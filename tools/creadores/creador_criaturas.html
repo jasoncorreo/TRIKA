@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TRIKA — creador de criaturas</title>
+<link rel="icon" type="image/png" href="../../favicon.png">
+<style>
+	:root { --fondo: #0f1020; --panel: #181a30; --panel2: #20233f; --linea: #323761; --texto: #ebedf8; --tenue: #9aa1c4; --oro: #e9c98a; --oro2: #b8903f; --azul: #6fc8ff; --ok: #5fd39a; --mal: #ff7b72; --aviso: #ffcf5a; }
+	* { box-sizing: border-box; }
+	html, body { height: 100%; }
+	body { margin: 0; background: radial-gradient(1200px 600px at 20% -10%, #231f4a 0%, var(--fondo) 60%); color: var(--texto); font: 14px/1.4 "Segoe UI", system-ui, -apple-system, sans-serif; }
+	header { padding: 10px 18px 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; border-bottom: 1px solid var(--linea); background: rgba(15, 16, 32, .85); }
+	h1 { margin: 0; font-size: 1.4em; color: var(--oro); font-weight: 600; letter-spacing: .04em; }
+	h2 { margin: 0 0 6px; font-size: .82em; color: var(--oro); font-weight: 600; text-transform: uppercase; letter-spacing: .08em; }
+	.sub { color: var(--tenue); }
+	/* dos mitades: lista de criaturas a la izquierda (alto completo) y, a la derecha, el área de trabajo (imagen + opciones) con las
+	   estadísticas debajo (pueden crecer hacia abajo sin estorbar) */
+	main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(640px, 1fr); gap: 14px; padding: 10px 18px 18px; align-items: start; }
+	.trabajo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; align-items: start; }
+	@media (max-width: 1300px) { main { grid-template-columns: 1fr; } }
+	section { background: var(--panel); border: 1px solid var(--linea); border-radius: 10px; padding: 12px; margin-bottom: 12px; }
+	button { font: inherit; color: var(--texto); background: #2a2f58; border: 1px solid #4a5290; border-radius: 6px; padding: 5px 11px; cursor: pointer; }
+	button:hover:not(:disabled) { background: #384080; }
+	button:disabled { opacity: .45; cursor: default; }
+	button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--oro); outline-offset: 1px; }
+	button.oro { background: linear-gradient(#5a4720, #3d2f12); border-color: var(--oro2); color: var(--oro); }
+	button.peligro { background: #4a2330; border-color: #8a4458; }
+	input, select, textarea { font: inherit; color: var(--texto); background: #0e1024; border: 1px solid var(--linea); border-radius: 6px; padding: 4px 7px; }
+	textarea { width: 100%; resize: vertical; }
+	label { color: var(--tenue); }
+	.botones { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+	.chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border: 1px solid var(--linea); border-radius: 99px; cursor: pointer; color: var(--texto); user-select: none; }
+	.chip input { display: none; }
+	.chip:has(input:checked) { background: #3a3070; border-color: var(--oro2); color: var(--oro); }
+	#toast { color: var(--aviso); min-height: 1.4em; }
+	/* filtros y cuadrícula */
+	.filtros { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin-bottom: 8px; }
+	.lista { position: sticky; top: 8px; }
+	.lista .filtros > * { flex: 0 1 auto; }
+	/* estadísticas debajo del área de trabajo: las tres tablas en columnas cuando hay ancho */
+	.stats-tablas { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 4px 16px; }
+	#rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; height: calc(100vh - 190px); min-height: 300px; overflow-y: auto; padding: 2px; }
+	.cri { background: #0e1024; border: 1px solid var(--linea); border-radius: 8px; padding: 4px; cursor: pointer; position: relative; }
+	.cri:hover { border-color: #5a63a8; }
+	.cri.sel { border-color: var(--oro); box-shadow: 0 0 0 1px var(--oro); }
+	.cri.err { border-color: var(--mal); }
+	.cri img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; background: #15172c; display: block; }
+	.cri .n { font-size: .8em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 3px; }
+	.cri .m { font-size: .72em; color: var(--tenue); display: flex; justify-content: space-between; gap: 4px; }
+	.cri .id { position: absolute; top: 6px; left: 6px; background: rgba(0, 0, 0, .7); color: var(--oro); font-size: .72em; padding: 0 4px; border-radius: 4px; }
+	.cri .pend { position: absolute; top: 6px; right: 6px; background: rgba(90, 60, 10, .9); color: var(--aviso); font-size: .68em; padding: 0 4px; border-radius: 4px; }
+	.orbe { display: inline-block; width: 11px; height: 11px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .45); vertical-align: -1px; }
+	.est { color: var(--oro); letter-spacing: -1px; }
+	.est i { color: #4a4f78; font-style: normal; }
+	/* editor */
+	/* editor: imagen (un 20 % más pequeña que antes: 324 px en vez de ~405) a la izquierda y todas las opciones a la derecha, sin desplazar */
+	.ed-cuerpo { display: grid; grid-template-columns: 324px minmax(0, 1fr); gap: 14px; align-items: start; }
+	@media (max-width: 700px) { .ed-cuerpo { grid-template-columns: 1fr; } }
+	#ed-img { width: 100%; max-width: 324px; aspect-ratio: 1; object-fit: contain; background: #0b0c18; border: 1px solid var(--linea); border-radius: 8px; display: block; }
+	#ed-archivo { font-size: .78em; color: var(--tenue); margin: 3px 0 8px; word-break: break-all; }
+	.campo { margin-bottom: 8px; }
+	.campo > label { display: block; font-size: .8em; margin-bottom: 2px; }
+	.grupo { display: flex; flex-wrap: wrap; gap: 4px; }
+	.grupo button { padding: 3px 8px; font-size: .86em; }
+	.grupo button.act { background: #3a3070; border-color: var(--oro2); color: var(--oro); }
+	#ed-errores { margin: 6px 0 0; padding-left: 18px; color: var(--mal); font-size: .88em; }
+	#ed-errores li.aviso { color: var(--aviso); }
+	/* estadísticas */
+	table.t { width: 100%; border-collapse: collapse; font-size: .86em; }
+	table.t th { text-align: left; color: var(--tenue); font-weight: normal; padding: 2px 6px; }
+	table.t td { padding: 3px 6px; border-top: 1px solid #262a4c; font-variant-numeric: tabular-nums; }
+	table.t td.n { text-align: right; }
+	.faltan { color: var(--aviso); } .sobran { color: var(--mal); } .exacto { color: var(--ok); }
+	.barra { height: 6px; background: #0e1024; border-radius: 3px; overflow: hidden; min-width: 60px; }
+	.barra > div { height: 100%; background: var(--azul); }
+	.barra.mal > div { background: var(--mal); }
+	ul.avisos { margin: 0; padding-left: 18px; font-size: .88em; }
+	#estado-archivo .ok { color: var(--ok); } #estado-archivo .mal { color: var(--aviso); }
+	ul.avisos li.mal { color: var(--mal); } ul.avisos li.aviso { color: var(--aviso); } ul.avisos li.ok { color: var(--ok); }
+	#importar textarea { height: 140px; font-family: Consolas, monospace; font-size: .85em; }
+</style>
+</head>
+<body>
+<header>
+	<h1>Creador de criaturas</h1>
+	<span class="sub"><b id="h-total">0</b> criaturas de 10.000 · datos: <code>tools/creadores/criaturas.js</code> · ilustración: <code>img/cards/&lt;id&gt;-….png</code></span>
+	<span id="estado-archivo"></span>
+	<div class="botones" style="margin-left: auto">
+		<button class="oro" id="b-nueva" title="Nueva criatura con el primer id libre">+ Nueva</button>
+		<label class="chip" title="Lee la carpeta img/cards para ver ilustraciones recién añadidas (no crea ni renombra criaturas)"><input type="file" id="carpeta" webkitdirectory multiple>Leer carpeta img/cards…</label>
+		<button id="b-importar">Importar…</button>
+		<button id="b-conectar" title="Elige tools/creadores/criaturas.js: desde entonces cada «Guardar» escribe en ese archivo (Chrome/Edge)">Conectar criaturas.js…</button>
+		<button id="b-js" title="Descarga criaturas.js (si el navegador no permite escribir el archivo)">Descargar criaturas.js</button>
+		<button class="oro" id="b-sql" title="Script T-SQL para SQL Server, generado desde criaturas.js: inserta y actualiza CAR_Criaturas">Exportar SQL</button>
+	</div>
+	<div id="toast" style="flex-basis: 100%"></div>
+</header>
+<section id="importar" hidden style="margin: 10px 18px 0">
+	<h2>Importar</h2>
+	<p class="sub" style="margin: 0 0 4px">Pega un <code>criaturas.js</code> o filas copiadas de SQL Server Management Studio (con o sin títulos: idCriatura, Nombre, Descrip, TipoCriatura, Elemento, Lvl, IDCarta). Las criaturas con el mismo id se sustituyen; las demás se añaden.</p>
+	<textarea id="t-importar" spellcheck="false"></textarea>
+	<div class="botones" style="margin-top: 6px"><input type="file" id="archivo" accept=".js,.txt,.csv,.tsv,.json"><button class="oro" id="b-cargar">Importar</button><button id="b-cerrar">Cerrar</button></div>
+</section>
+<main>
+	<div class="lista">
+		<section>
+			<div class="filtros">
+				<input id="f-texto" placeholder="Buscar id o nombre" style="width: 180px">
+				<select id="f-tipo"></select>
+				<select id="f-elem"></select>
+				<select id="f-nivel"><option value="">todos los niveles</option></select>
+				<label class="chip"><input type="checkbox" id="f-pend">Sin clasificar</label>
+				<label class="chip"><input type="checkbox" id="f-err">Con problemas</label>
+				<label class="chip"><input type="checkbox" id="f-mod">Modificadas</label>
+				<span class="sub">Mostrando <b id="n-vistas">0</b></span>
+			</div>
+			<div id="rejilla"></div>
+		</section>
+	</div>
+	<div class="trabajo">
+		<section id="editor">
+			<h2 id="ed-titulo">Criatura</h2>
+			<div class="ed-cuerpo">
+				<div>
+					<img id="ed-img" alt="">
+					<div id="ed-archivo"></div>
+					<div class="campo" style="display: flex; gap: 10px">
+						<div><label for="ed-id">Id (1-10000)</label><input id="ed-id" type="number" min="1" max="10000" style="width: 6em"></div>
+						<div><label for="ed-carta">IDCarta (0 = sin vincular)</label><input id="ed-carta" type="number" min="0" style="width: 6em"></div>
+					</div>
+				</div>
+				<div>
+					<div class="campo"><label for="ed-nombre">Nombre (único)</label><input id="ed-nombre" style="width: 100%"></div>
+					<div class="campo"><label for="ed-descrip">Descripción</label><textarea id="ed-descrip" rows="2"></textarea></div>
+					<div class="campo"><label>Tipo de criatura</label><div class="grupo" id="ed-tipo"></div></div>
+					<div class="campo"><label>Elemento</label><div class="grupo" id="ed-elem"></div></div>
+					<div class="campo"><label>Nivel</label><div class="grupo" id="ed-nivel"></div></div>
+					<ul id="ed-errores"></ul>
+					<div class="botones" style="margin-top: 8px">
+						<button class="oro" id="b-guardar" title="Ctrl+Enter">Guardar</button>
+						<button id="b-descartar">Descartar</button>
+						<button id="b-ant" title="Alt+←">◀</button><button id="b-sig" title="Alt+→">▶</button>
+						<button class="peligro" id="b-borrar" style="margin-left: auto">Eliminar</button>
+					</div>
+					<p class="sub" style="font-size: .8em; margin: 6px 0 0">Guardar con <b>Ctrl+Enter</b>; con <b>Alt+→ / Alt+←</b> guarda y pasa a la siguiente/anterior de la lista (para clasificar rápido).</p>
+				</div>
+			</div>
+		</section>
+		<div>
+		<section>
+			<h2>Estadísticas</h2>
+			<ul class="avisos" id="avisos"></ul>
+			<div class="stats-tablas">
+				<div><h2 style="margin-top: 10px">Por nivel</h2><table class="t" id="s-nivel"></table>
+					<h2 style="margin-top: 10px">Por tipo</h2><table class="t" id="s-tipo"></table></div>
+				<div><h2 style="margin-top: 10px">Por elemento</h2><table class="t" id="s-elem"></table></div>
+			</div>
+		</section>
+		<section>
+			<h2>Guardar y exportar</h2>
+			<p class="sub" style="font-size: .85em">Los datos son los de <code>tools/creadores/criaturas.js</code>: se leen al abrir esta página. Pulsa <b>Conectar criaturas.js…</b> y elige ese archivo (una vez; Chrome/Edge lo recuerdan): desde entonces cada <b>Guardar</b> lo escribe en el disco. Las imágenes de <code>img/cards</code> solo ilustran: el nombre es siempre el del archivo de datos.</p>
+			<p class="sub" style="font-size: .85em"><b>Exportar SQL</b> relee <code>criaturas.js</code> del disco y genera <code>CAR_Criaturas.sql</code> para SQL Server con <code>MERGE CAR_Criaturas</code>: inserta las criaturas nuevas y actualiza las existentes por <code>idCriatura</code>; no borra filas; IDCarta = 0 no pisa un vínculo existente. También sin navegador: <code>npm run criaturas:sql</code>.</p>
+		</section>
+		</div>
+	</div>
+</main>
+
+<script>var Game = {};</script>
+<script src="../../js/datos/imagenes_cartas.js"></script>
+<script src="criaturas.js"></script>
+<script src="creador_criaturas.js"></script>
+<script>
+"use strict";
+/*
+ * FUENTE DE VERDAD: tools/creadores/criaturas.js. El editor lo lee al abrirse (no guarda copias en el navegador) y, con el archivo
+ * CONECTADO (botón «Conectar criaturas.js», File System Access API de Chrome/Edge), cada «Guardar» lo reescribe en disco.
+ * Las imágenes de img/cards solo ilustran: el nombre de la criatura es siempre el de criaturas.js.
+ * «Exportar SQL» relee criaturas.js del disco y genera el script T-SQL (MERGE: inserta o actualiza). También: npm run criaturas:sql.
+ */
+(function() {
+	var K = CreadorCriaturas;
+	var COLOR = {0: "#9aa1bd", 1: "#ff6a3d", 2: "#3da5ff", 3: "#b08a4a", 4: "#ffe14d", 5: "#9fe8ff", 6: "#8be3b0", 7: "#b36bff", 8: "#4cc05a"};
+	var NOMBRE_EL = {0: "Neutral", 1: "Fuego", 2: "Agua", 3: "Tierra", 4: "Rayo", 5: "Hielo", 6: "Viento", 7: "Veneno", 8: "Bosque"};
+	var $ = function(id) { return document.getElementById(id); };
+	var esc = function(s) { return String(s).replace(/[&<>"]/g, function(c) { return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]; }); };
+	var urlArchivo = function(n) { return "../../img/cards/" + encodeURIComponent(n).replace(/[!'()*]/g, function(c) { return "%" + c.charCodeAt(0).toString(16).toUpperCase(); }); };
+	var FS = typeof window.showOpenFilePicker === "function";   // File System Access API (Chrome / Edge)
+
+	var estado = {lista: (typeof CRIATURAS !== "undefined" && Array.isArray(CRIATURAS)) ? CRIATURAS.map(K.nueva) : [], modificadas: {}};
+	var archivo = null;          // FileSystemFileHandle de tools/creadores/criaturas.js (conectado)
+	var sinGuardar = false;      // hay cambios en memoria que aún no están en criaturas.js
+	var imagenes = {};           // id -> {archivo, url}
+	var vista = [], selId = null, borrador = null, nuevaSinGuardar = false;
+	try { localStorage.removeItem("trika.creador_criaturas.v1"); } catch (e) {}   // copia local de versiones anteriores del editor: ya no se usa
+
+	// ---------- imágenes (solo ilustran): índice del juego (js/datos/imagenes_cartas.js) o carpeta leída en el navegador ----------
+	(function() {
+		var idx = Game.CARD_IMAGES || {};
+		for (var k in idx) if (Number(k) >= 1) imagenes[k] = {archivo: idx[k], url: urlArchivo(idx[k])};
+	})();
+	var DEFECTO = (Game.CARD_IMAGES && Game.CARD_IMAGES[0]) ? urlArchivo(Game.CARD_IMAGES[0]) : "../../img/cards/0.png";
+	function img(id) { return imagenes[id] ? imagenes[id].url : DEFECTO; }
+
+	var tToast;
+	function aviso(m) { $("toast").textContent = m || ""; clearTimeout(tToast); if (m) tToast = setTimeout(function() { $("toast").textContent = ""; }, 8000); }
+	function buscar(id) { for (var i = 0; i < estado.lista.length; i++) if (estado.lista[i].id === id) return estado.lista[i]; return null; }
+	function estrellas(n) { var s = ""; for (var i = 1; i <= 5; i++) s += (i <= n) ? "★" : "<i>★</i>"; return "<span class=\"est\">" + s + "</span>"; }
+
+	// ---------- archivo criaturas.js: conectar, leer y escribir ----------
+	var BD = "trika-creador-criaturas", ALM = "archivos";
+	function idb(modo, fn) {   // guarda el «permiso» del archivo entre sesiones (Chrome/Edge); si falla, se vuelve a conectar con un clic
+		return new Promise(function(ok, mal) {
+			try {
+				var r = indexedDB.open(BD, 1);
+				r.onupgradeneeded = function() { r.result.createObjectStore(ALM); };
+				r.onerror = function() { mal(r.error); };
+				r.onsuccess = function() { var tx = r.result.transaction(ALM, modo), q = fn(tx.objectStore(ALM)); tx.oncomplete = function() { ok(q && q.result); }; tx.onerror = function() { mal(tx.error); }; };
+			} catch (e) { mal(e); }
+		});
+	}
+	function leerTexto(txt) {
+		var r = K.importar(txt);
+		if (!/CRIATURAS\s*=/.test(txt) || !r.criaturas.length) throw new Error("no parece un criaturas.js (falta «var CRIATURAS = [...]»)");
+		return r.criaturas;
+	}
+	function usarArchivo(h, avisar) {
+		return h.getFile().then(function(f) { return f.text(); }).then(function(txt) {
+			var lista = leerTexto(txt);
+			archivo = h; sinGuardar = false; estado.lista = lista; estado.modificadas = {};
+			idb("readwrite", function(s) { return s.put(h, "criaturas"); }).catch(function() {});
+			if (selId !== null && !buscar(selId)) { selId = null; borrador = null; }
+			if (borrador && !nuevaSinGuardar) borrador = K.nueva(buscar(selId));
+			refrescar(); pintarEditor(true); pintarEstadoArchivo();
+			if (avisar) aviso("Conectado a " + h.name + " (" + lista.length + " criaturas leídas del disco). Cada «Guardar» escribe en él.");
+		});
+	}
+	function conectar() {
+		if (!FS) { aviso("Este navegador no permite escribir archivos (usa Chrome o Edge). Puedes descargar criaturas.js y reemplazar el de tools/."); return; }
+		window.showOpenFilePicker({types: [{description: "criaturas.js", accept: {"text/javascript": [".js"]}}], multiple: false})
+			.then(function(hs) { return hs[0].requestPermission({mode: "readwrite"}).then(function(p) { if (p !== "granted") throw new Error("sin permiso de escritura"); return usarArchivo(hs[0], true); }); })
+			.catch(function(e) { if (e && e.name !== "AbortError") aviso("No se pudo conectar: " + e.message); });
+	}
+	function reconectarGuardado() {   // al abrir: si el navegador recuerda el archivo y aún hay permiso, se usa sin preguntar
+		if (!FS) return;
+		idb("readonly", function(s) { return s.get("criaturas"); }).then(function(h) {
+			if (!h) return;
+			return h.queryPermission({mode: "readwrite"}).then(function(p) {
+				if (p === "granted") return usarArchivo(h, false);
+				archivoRecordado = h; pintarEstadoArchivo();
+			});
+		}).catch(function() {});
+	}
+	var archivoRecordado = null;
+	function escribir() {
+		if (!archivo) { sinGuardar = true; pintarEstadoArchivo(); return Promise.resolve(false); }
+		var texto = K.exportarJS(estado.lista);
+		return archivo.createWritable().then(function(w) { return w.write(texto).then(function() { return w.close(); }); })
+			.then(function() { sinGuardar = false; pintarEstadoArchivo(); return true; })
+			.catch(function(e) { sinGuardar = true; pintarEstadoArchivo(); aviso("No se pudo escribir criaturas.js: " + e.message); return false; });
+	}
+	function pintarEstadoArchivo() {
+		var e = $("estado-archivo");
+		if (archivo) e.innerHTML = "<span class=\"ok\">● criaturas.js conectado</span>" + (sinGuardar ? " <span class=\"mal\">(cambios sin guardar)</span>" : "");
+		else e.innerHTML = "<span class=\"mal\">● criaturas.js sin conectar</span>" + (sinGuardar ? " <span class=\"mal\">— hay cambios que aún no están en el archivo</span>" : " <span class=\"sub\">(solo lectura)</span>");
+		$("b-conectar").textContent = archivo ? "Reconectar criaturas.js" : (archivoRecordado ? "Reconectar criaturas.js" : "Conectar criaturas.js…");
+		$("b-js").hidden = !!archivo;
+	}
+
+	// ---------- lista ----------
+	var problemas = {};
+	function revisar() {
+		var v = K.validar(estado.lista); problemas = {};
+		v.errores.forEach(function(e) { problemas[e.id] = e.errores; });
+		return v;
+	}
+	function filtrar() {
+		var t = $("f-texto").value.trim(), kt = K.claveNombre(t), tp = $("f-tipo").value, el = $("f-elem").value, nv = $("f-nivel").value;
+		var pend = $("f-pend").checked, err = $("f-err").checked, mod = $("f-mod").checked;
+		vista = estado.lista.filter(function(c) {
+			if (t && String(c.id) !== t && K.claveNombre(c.nombre).indexOf(kt) < 0) return false;
+			if (tp && c.tipo !== Number(tp)) return false;
+			if (el && c.elemento !== Number(el)) return false;
+			if (nv && c.lvl !== Number(nv)) return false;
+			if (pend && c.tipo !== K.TIPO_OTRO) return false;
+			if (err && !problemas[c.id]) return false;
+			if (mod && !estado.modificadas[c.id]) return false;
+			return true;
+		});
+		$("n-vistas").textContent = vista.length;
+		$("rejilla").innerHTML = vista.map(function(c) {
+			return "<div class=\"cri" + (c.id === selId ? " sel" : "") + (problemas[c.id] ? " err" : "") + "\" data-id=\"" + c.id + "\" title=\"" + esc(c.nombre) + "\">" +
+				"<img loading=\"lazy\" src=\"" + img(c.id) + "\" alt=\"\"><span class=\"id\">" + c.id + "</span>" + (c.tipo === K.TIPO_OTRO ? "<span class=\"pend\">sin tipo</span>" : "") +
+				"<div class=\"n\">" + esc(c.nombre || "(sin nombre)") + "</div><div class=\"m\"><span><span class=\"orbe\" style=\"background:" + COLOR[c.elemento] + "\"></span> " +
+				esc(K.TIPOS[c.tipo] || "?") + "</span>" + estrellas(c.lvl) + "</div></div>";
+		}).join("");
+	}
+
+	// ---------- estadísticas ----------
+	function pintarEstadisticas(v) {
+		var s = K.estadisticas(estado.lista);
+		$("h-total").textContent = s.total;
+		var fila = function(etiqueta, x) {
+			var txt = x.diferencia === 0 ? "exacto" : (x.diferencia < 0 ? "faltan " + (-x.diferencia) : "sobran " + x.diferencia);
+			return "<tr><td>" + etiqueta + "</td><td class=\"n\">" + x.cantidad + "</td><td class=\"n\">" + x.cuota + "</td><td class=\"n\">" + x.porcentaje.toFixed(1) + " %</td>" +
+				"<td><div class=\"barra" + (x.diferencia > 0 ? " mal" : "") + "\"><div style=\"width:" + Math.min(100, 100 * x.cantidad / x.cuota) + "%\"></div></div></td><td class=\"" + x.estado + "\">" + txt + "</td></tr>";
+		};
+		var cab = "<tr><th></th><th>Hay</th><th>Máx.</th><th>% actual</th><th></th><th></th></tr>";
+		$("s-nivel").innerHTML = cab + [1, 2, 3, 4, 5].map(function(n) { return fila(estrellas(n) + " " + n, s.porNivel[n]); }).join("");
+		$("s-elem").innerHTML = cab + Object.keys(K.ELEMENTOS).map(function(e) { return fila("<span class=\"orbe\" style=\"background:" + COLOR[e] + "\"></span> " + e + " " + NOMBRE_EL[e], s.porElemento[e]); }).join("");
+		$("s-tipo").innerHTML = "<tr><th></th><th>Hay</th><th>%</th></tr>" + Object.keys(K.TIPOS).map(function(t) {
+			return "<tr><td>" + t + " · " + esc(K.TIPOS[t]) + (Number(t) === K.TIPO_OTRO ? " <span class=\"sub\">(sin clasificar)</span>" : "") + "</td><td class=\"n\">" + s.porTipo[t].cantidad + "</td><td class=\"n\">" + s.porTipo[t].porcentaje.toFixed(1) + " %</td></tr>";
+		}).join("");
+		var av = [];
+		v.idsRepetidos.forEach(function(id) { av.push(["mal", "Id repetido: " + id]); });
+		v.nombresRepetidos.forEach(function(ids) { av.push(["mal", "Nombre repetido: «" + esc(buscar(ids[0]).nombre) + "» (ids " + ids.join(", ") + ")"]); });
+		var otros = v.errores.filter(function(e) { return !e.errores.every(function(x) { return /repetido/.test(x); }); }).length;
+		if (otros) av.push(["mal", otros + " criaturas con datos no válidos (filtra «Con problemas»)."]);
+		if (v.sinClasificar.length) av.push(["aviso", v.sinClasificar.length + " sin clasificar (tipo 15 «Otro»)."]);
+		var sinImg = estado.lista.filter(function(c) { return !imagenes[c.id]; }).length;
+		if (sinImg) av.push(["aviso", sinImg + " criaturas sin imagen en img/cards."]);
+		var ids = {}; estado.lista.forEach(function(c) { ids[c.id] = true; });
+		var huerfanas = Object.keys(imagenes).filter(function(id) { return !ids[id]; });
+		if (huerfanas.length) av.push(["aviso", huerfanas.length + " imágenes de img/cards sin criatura en criaturas.js (ids " + huerfanas.slice(0, 10).join(", ") + (huerfanas.length > 10 ? "…" : "") + "): créalas con «+ Nueva» y ese id."]);
+		if (!av.length) av.push(["ok", "Sin problemas: ids y nombres únicos, todas clasificadas."]);
+		$("avisos").innerHTML = av.map(function(a) { return "<li class=\"" + a[0] + "\">" + a[1] + "</li>"; }).join("");
+	}
+	function refrescar() { var v = revisar(); pintarEstadisticas(v); filtrar(); }
+
+	// ---------- editor ----------
+	function montarGrupos() {
+		$("ed-tipo").innerHTML = Object.keys(K.TIPOS).map(function(t) { return "<button data-v=\"" + t + "\">" + t + " " + esc(K.TIPOS[t]) + "</button>"; }).join("");
+		$("ed-elem").innerHTML = Object.keys(K.ELEMENTOS).map(function(e) { return "<button data-v=\"" + e + "\"><span class=\"orbe\" style=\"background:" + COLOR[e] + "\"></span> " + NOMBRE_EL[e] + "</button>"; }).join("");
+		$("ed-nivel").innerHTML = [1, 2, 3, 4, 5].map(function(n) { return "<button data-v=\"" + n + "\">" + n + "</button>"; }).join("");
+		[["ed-tipo", "tipo"], ["ed-elem", "elemento"], ["ed-nivel", "lvl"]].forEach(function(p) {
+			$(p[0]).addEventListener("click", function(e) { var b = e.target.closest("button"); if (!b || !borrador) return; borrador[p[1]] = Number(b.dataset.v); pintarEditor(); });
+		});
+	}
+	function abrir(id) {
+		var c = buscar(id);
+		if (!c) return;
+		selId = id; nuevaSinGuardar = false; borrador = K.nueva(c);
+		pintarEditor(true); marcarSel();
+	}
+	function marcarSel() {
+		document.querySelectorAll(".cri.sel").forEach(function(e) { e.classList.remove("sel"); });
+		var e = document.querySelector(".cri[data-id=\"" + selId + "\"]"); if (e) { e.classList.add("sel"); e.scrollIntoView({block: "nearest"}); }
+	}
+	function leerCampos() {
+		if (!borrador) return;
+		borrador.id = Number($("ed-id").value); borrador.idCarta = $("ed-carta").value === "" ? 0 : Number($("ed-carta").value);
+		borrador.nombre = $("ed-nombre").value; borrador.descrip = $("ed-descrip").value;
+	}
+	function pintarEditor(campos) {
+		var b = borrador;
+		$("editor").style.opacity = b ? 1 : .5;
+		if (!b) { $("ed-titulo").textContent = "Elige una criatura o pulsa «+ Nueva»"; $("ed-img").src = DEFECTO; $("ed-errores").innerHTML = ""; return; }
+		if (campos) { $("ed-id").value = b.id; $("ed-carta").value = b.idCarta; $("ed-nombre").value = b.nombre; $("ed-descrip").value = b.descrip; }
+		$("ed-titulo").textContent = nuevaSinGuardar ? "Nueva criatura" : "Criatura " + selId;
+		$("ed-img").src = img(b.id);
+		$("ed-archivo").textContent = imagenes[b.id] ? "Ilustración: img/cards/" + imagenes[b.id].archivo : "Sin ilustración: añade img/cards/" + b.id + "-<nombre>.png y relee la carpeta.";
+		[["ed-tipo", b.tipo], ["ed-elem", b.elemento], ["ed-nivel", b.lvl]].forEach(function(p) {
+			$(p[0]).querySelectorAll("button").forEach(function(x) { x.classList.toggle("act", Number(x.dataset.v) === p[1]); });
+		});
+		var errs = K.erroresDe(K.nueva(b), estado.lista, nuevaSinGuardar ? undefined : selId).map(function(e) { return "<li>" + esc(e) + "</li>"; });
+		if (b.tipo === K.TIPO_OTRO) errs.push("<li class=\"aviso\">Sin clasificar (tipo 15 «Otro»): elige su tipo.</li>");
+		$("ed-errores").innerHTML = errs.join("");
+		$("b-borrar").disabled = nuevaSinGuardar;
+	}
+	function guardarEditor() {
+		if (!borrador) return false;
+		leerCampos();
+		var c = K.nueva(borrador), errs = K.erroresDe(c, estado.lista, nuevaSinGuardar ? undefined : selId);
+		if (errs.length) { aviso("No se guardó: " + errs.join(" ")); pintarEditor(); return false; }
+		if (nuevaSinGuardar) estado.lista.push(c);
+		else for (var i = 0; i < estado.lista.length; i++) if (estado.lista[i].id === selId) { estado.lista[i] = c; break; }
+		estado.lista.sort(function(a, b) { return a.id - b.id; });
+		estado.modificadas[c.id] = true; sinGuardar = true;
+		selId = c.id; nuevaSinGuardar = false; borrador = K.nueva(c);
+		refrescar(); pintarEditor(true); marcarSel();
+		escribir().then(function(ok) {
+			aviso(ok ? "Guardada la criatura " + c.id + " «" + c.nombre + "» en criaturas.js." :
+				(archivo ? "" : "Criatura " + c.id + " cambiada solo en pantalla: pulsa «Conectar criaturas.js…» para guardarla en el archivo."));
+		});
+		return true;
+	}
+	function mover(d) {
+		if (borrador && !guardarEditor()) return;
+		var i = vista.findIndex(function(c) { return c.id === selId; });
+		var n = vista[i + d]; if (n) abrir(n.id);
+	}
+
+	// ---------- exportar ----------
+	function descargar(nombre, texto, tipo) {
+		var a = document.createElement("a"), url = URL.createObjectURL(new Blob([texto], {type: tipo + ";charset=utf-8"}));
+		a.href = url; a.download = nombre; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function() { URL.revokeObjectURL(url); }, 2000);
+	}
+	/** Exporta a SQL Server DESDE el archivo criaturas.js: si está conectado se relee del disco; si no, el que se cargó al abrir. */
+	function exportarSQL() {
+		if (sinGuardar) { aviso("Hay cambios que aún no están en criaturas.js: conéctalo y guarda antes de exportar (se exporta el archivo, no la pantalla)."); return; }
+		var origen = archivo ? archivo.getFile().then(function(f) { return f.text(); }).then(leerTexto)
+			: Promise.resolve(typeof CRIATURAS !== "undefined" ? CRIATURAS.map(K.nueva) : []);
+		origen.then(function(lista) {
+			var v = K.validar(lista);
+			if (!v.valido) { aviso("criaturas.js tiene " + v.errores.length + " criaturas con problemas (ids o nombres repetidos, datos no válidos): corrígelas antes de exportar."); $("f-err").checked = true; filtrar(); return; }
+			var sql = K.exportarSQL(lista);
+			var guardar = (typeof window.showSaveFilePicker === "function")
+				? window.showSaveFilePicker({suggestedName: "CAR_Criaturas.sql", types: [{description: "Script SQL", accept: {"text/plain": [".sql"]}}]})
+					.then(function(h) { return h.createWritable(); }).then(function(w) { return w.write("\uFEFF" + sql).then(function() { return w.close(); }); })   // BOM: SSMS lee bien las tildes
+				: Promise.resolve(descargar("CAR_Criaturas.sql", "\uFEFF" + sql, "text/plain"));
+			return guardar.then(function() {
+				if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(sql).catch(function() {});
+				aviso("Script SQL de " + lista.length + " criaturas (de criaturas.js) guardado y copiado al portapapeles: ejecútalo en SQL Server (inserta las nuevas, actualiza las existentes).");
+			});
+		}).catch(function(e) { if (e && e.name !== "AbortError") aviso("No se pudo exportar: " + e.message); });
+	}
+
+	// ---------- montaje ----------
+	$("f-tipo").innerHTML = "<option value=\"\">todos los tipos</option>" + Object.keys(K.TIPOS).map(function(t) { return "<option value=\"" + t + "\">" + t + " " + esc(K.TIPOS[t]) + "</option>"; }).join("");
+	$("f-elem").innerHTML = "<option value=\"\">todos los elementos</option>" + Object.keys(K.ELEMENTOS).map(function(e) { return "<option value=\"" + e + "\">" + e + " " + NOMBRE_EL[e] + "</option>"; }).join("");
+	$("f-nivel").innerHTML += [1, 2, 3, 4, 5].map(function(n) { return "<option value=\"" + n + "\">nivel " + n + "</option>"; }).join("");
+	["f-texto", "f-tipo", "f-elem", "f-nivel", "f-pend", "f-err", "f-mod"].forEach(function(id) { $(id).addEventListener("input", filtrar); $(id).addEventListener("change", filtrar); });
+	montarGrupos();
+	$("rejilla").addEventListener("click", function(e) { var x = e.target.closest(".cri"); if (x) abrir(Number(x.dataset.id)); });
+	["ed-id", "ed-carta", "ed-nombre", "ed-descrip"].forEach(function(id) { $(id).addEventListener("input", function() { leerCampos(); pintarEditor(); }); });
+	$("b-guardar").onclick = guardarEditor;
+	$("b-descartar").onclick = function() { if (nuevaSinGuardar) { borrador = null; selId = null; pintarEditor(); } else abrir(selId); };
+	$("b-ant").onclick = function() { mover(-1); }; $("b-sig").onclick = function() { mover(1); };
+	$("b-borrar").onclick = function() {
+		var c = buscar(selId); if (!c || !confirm("¿Eliminar la criatura " + c.id + " «" + c.nombre + "» de criaturas.js? (La imagen no se borra; en SQL tampoco: bórrala allí si hace falta.)")) return;
+		estado.lista = estado.lista.filter(function(x) { return x.id !== selId; }); delete estado.modificadas[selId]; sinGuardar = true;
+		borrador = null; selId = null; refrescar(); pintarEditor();
+		escribir().then(function(ok) { aviso("Criatura " + c.id + " eliminada" + (ok ? " de criaturas.js." : " solo en pantalla (conecta criaturas.js para guardarlo).")); });
+	};
+	$("b-nueva").onclick = function() {
+		var id = K.siguienteId(estado.lista); if (id === null) { aviso("Ya hay 10.000 criaturas."); return; }
+		selId = null; nuevaSinGuardar = true; borrador = K.nueva({id: id, nombre: ""}); pintarEditor(true); marcarSel(); $("ed-nombre").focus();
+	};
+	document.addEventListener("keydown", function(e) {
+		if (e.ctrlKey && e.key === "Enter") { e.preventDefault(); guardarEditor(); }
+		else if (e.altKey && e.key === "ArrowRight") { e.preventDefault(); mover(1); }
+		else if (e.altKey && e.key === "ArrowLeft") { e.preventDefault(); mover(-1); }
+	});
+	$("carpeta").onchange = function() {   // solo ilustraciones: no crea ni renombra criaturas
+		var fs = Array.prototype.slice.call(this.files || []), n = 0;
+		var mapa = K.indiceImagenes(fs.map(function(f) { return f.name; })), porNombre = {};
+		fs.forEach(function(f) { porNombre[f.name] = f; });
+		Object.keys(imagenes).forEach(function(id) { if (imagenes[id].url.indexOf("blob:") === 0) URL.revokeObjectURL(imagenes[id].url); });
+		imagenes = {};
+		for (var id in mapa) { imagenes[id] = {archivo: mapa[id], url: URL.createObjectURL(porNombre[mapa[id]])}; n++; }
+		this.value = ""; refrescar(); pintarEditor();
+		aviso("Leídas " + n + " ilustraciones de la carpeta (solo para ver las imágenes; los nombres siguen siendo los de criaturas.js).");
+	};
+	$("b-conectar").onclick = function() {
+		if (archivoRecordado) {
+			var h = archivoRecordado;
+			h.requestPermission({mode: "readwrite"}).then(function(p) { if (p === "granted") { archivoRecordado = null; return usarArchivo(h, true); } conectar(); }).catch(conectar);
+		} else conectar();
+	};
+	$("b-js").onclick = function() {
+		var v = revisar();
+		if (!v.valido) { aviso("Corrige primero los problemas (filtro «Con problemas»)."); return; }
+		descargar("criaturas.js", K.exportarJS(estado.lista), "text/javascript");
+		aviso("Descargado criaturas.js: guárdalo en tools/ reemplazando al existente (o usa «Conectar criaturas.js…» para guardar directamente).");
+	};
+	$("b-sql").onclick = exportarSQL;
+	$("b-importar").onclick = function() { $("importar").hidden = !$("importar").hidden; };
+	$("b-cerrar").onclick = function() { $("importar").hidden = true; };
+	function importar(txt) {
+		var r = K.importar(txt);
+		if (!r.criaturas.length) { aviso("No se encontró ninguna criatura. " + (r.avisos[0] || "")); return; }
+		var c = K.combinar(estado.lista, r.criaturas);
+		estado.lista = c.lista; r.criaturas.forEach(function(x) { estado.modificadas[x.id] = true; }); sinGuardar = true;
+		refrescar(); $("importar").hidden = true;
+		escribir().then(function(ok) {
+			aviso("Importadas " + r.criaturas.length + " criaturas (" + c.nuevas + " nuevas, " + c.cambiadas + " sustituidas)" + (ok ? " y guardadas en criaturas.js" : " solo en pantalla: conecta criaturas.js para guardarlas") + (r.avisos.length ? " · " + r.avisos.slice(0, 2).join(" ") : "") + ".");
+		});
+	}
+	$("b-cargar").onclick = function() { importar($("t-importar").value); };
+	$("archivo").onchange = function() { var f = this.files && this.files[0]; if (!f) return; var rd = new FileReader(); rd.onload = function() { $("t-importar").value = rd.result; importar(rd.result); }; rd.readAsText(f); this.value = ""; };
+	window.addEventListener("beforeunload", function(e) {
+		if (borrador && !nuevaSinGuardar) { leerCampos(); var c = buscar(selId); if (c && JSON.stringify(K.nueva(borrador)) !== JSON.stringify(c)) { e.preventDefault(); e.returnValue = ""; return; } }
+		if (sinGuardar) { e.preventDefault(); e.returnValue = ""; }
+	});
+	if (!estado.lista.length) aviso("No se pudo leer tools/creadores/criaturas.js (¿falta o tiene un error?).");
+	refrescar(); pintarEditor(); pintarEstadoArchivo(); reconectarGuardado();
+})();
+</script>
+</body>
+</html>

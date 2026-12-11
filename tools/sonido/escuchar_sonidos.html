@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TRIKA — escuchar los sonidos</title>
+<style>
+	:root { --fondo: #12141f; --panel: #1b1e2e; --linea: #2c3149; --texto: #e9ebf5; --tenue: #9aa1bd; --oro: #e9c98a; --azul: #6fb4ff; --rojo: #ff8a80; }
+	* { box-sizing: border-box; }
+	body { margin: 0; background: var(--fondo); color: var(--texto); font: 15px/1.45 "Segoe UI", system-ui, -apple-system, sans-serif; }
+	main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 60px; }
+	h1 { font-size: 1.5em; margin: 0 0 4px; color: var(--oro); font-weight: 600; }
+	h2 { font-size: 1.05em; margin: 26px 0 8px; color: var(--oro); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+	p { margin: 6px 0; color: var(--tenue); }
+	code { background: #0c0e16; border: 1px solid var(--linea); border-radius: 4px; padding: 0 4px; color: #cfd6ff; font-size: .92em; }
+	.barra { position: sticky; top: 0; z-index: 5; background: rgba(18, 20, 31, .96); border-bottom: 1px solid var(--linea); margin: 0 -16px; padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; }
+	.barra label { display: flex; align-items: center; gap: 8px; color: var(--texto); }
+	.barra input[type=range] { width: 130px; }
+	.barra output { min-width: 3em; color: var(--tenue); font-variant-numeric: tabular-nums; }
+	button { font: inherit; color: var(--texto); background: #2a3050; border: 1px solid #47507c; border-radius: 6px; padding: 5px 11px; cursor: pointer; white-space: nowrap; }
+	button:hover { background: #364070; }
+	button:focus-visible { outline: 2px solid var(--oro); outline-offset: 2px; }
+	button.nuevo { background: #1f4a3a; border-color: #3f8a6c; }
+	button.nuevo:hover { background: #2a6450; }
+	button.hoy { background: #4a2f2a; border-color: #8a5a4c; }
+	button.hoy:hover { background: #643f36; }
+	button.antes { background: #2c3350; border-color: #55608f; color: #c5cbe6; }
+	button.antes:hover { background: #3a436a; }
+	button.sec { background: #3a2f5a; border-color: #6b58a8; white-space: normal; text-align: left; }
+	button.sec:hover { background: #4b3d75; }
+	.secuencias { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+	.secuencia { background: var(--panel); border: 1px solid var(--linea); border-radius: 8px; padding: 10px 12px; }
+	.secuencia small { display: block; color: var(--tenue); margin-top: 6px; }
+	.secuencia .pasos { margin-top: 6px; font-size: .85em; color: var(--tenue); }
+	.secuencia .pasos b { font-weight: 600; color: var(--tenue); }
+	.secuencia .pasos b.suena { color: var(--oro); }
+	.tabla { width: 100%; overflow-x: auto; }
+	table { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--linea); border-radius: 8px; overflow: hidden; }
+	th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--linea); vertical-align: middle; }
+	th { font-size: .78em; text-transform: uppercase; letter-spacing: .05em; color: var(--tenue); font-weight: 600; background: #171a28; }
+	tr:last-child td { border-bottom: 0; }
+	tr.suena td { background: #262b45; }
+	td.clave { font-family: Consolas, Menlo, monospace; color: var(--azul); white-space: nowrap; }
+	td.ms { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--tenue); }
+	td.sin { color: var(--tenue); font-style: italic; }
+	td .de { display: block; font-size: .8em; color: var(--tenue); }
+	.aviso { color: var(--rojo); }
+</style>
+</head>
+<body>
+<main>
+	<h1>TRIKA — escuchar los sonidos</h1>
+	<p>Sonidos propios generados por código con <code>tools/sonido/sounds.py</code>. <b style="color:#7fd6a8">Nuevo</b> es la propuesta actual (más oscura, con premios que emocionan); <b style="color:#e0a090">Hoy</b> es el sonido que tiene ese evento ahora, cuando lo tiene. Los volúmenes de esta página son los del juego: efectos al 80 % y música al 60 %.</p>
+
+	<div class="barra">
+		<label>Volumen de efectos <input type="range" id="vol" min="0" max="1" step="0.05" value="0.8"><output id="vol-n">80 %</output></label>
+		<label><input type="checkbox" id="musica"> Con la música de fondo (60 %)</label>
+		<button id="parar">Detener todo</button>
+		<span id="estado" class="aviso"></span>
+	</div>
+
+	<h2>Secuencias</h2>
+	<p>Para oír cómo encadenan. Los tiempos salen del código del juego.</p>
+	<div class="secuencias" id="secuencias"></div>
+
+	<div id="grupos"></div>
+
+	<h2>Cómo ajustar un sonido</h2>
+	<p>Cada sonido tiene su bloque de números en <code>SONIDOS</code>, dentro de <code>tools/sonido/sounds.py</code>: <code>ms</code> (duración), <code>nivel</code> (volumen en dB respecto a una jugada normal), <code>tono</code> (semitonos), <code>brillo</code>, <code>reverb</code> y <code>cola</code>. Cambia el número y vuelve a generar solo ese sonido, por ejemplo <code>python3 tools/sonido/sounds.py PLACE</code>; luego recarga esta página.</p>
+</main>
+
+<script src="sonidos_lista.js"></script>
+<script>
+"use strict";
+(function() {
+	var D = window.TRIKA_SONIDOS;
+	var estado = document.getElementById("estado");
+	if (!D) {
+		estado.textContent = "Falta tools/sonido/sonidos_lista.js: genera los sonidos con python3 tools/sonido/sounds.py";
+		return;
+	}
+	var incrustado = D.incrustado || {};
+	var porClave = {};
+	D.sonidos.forEach(function(s) { porClave[s.clave] = s; });
+
+	/** Dirección de un archivo: incrustado en la página (versión de un solo archivo) o en su carpeta. */
+	function origen(archivo, carpeta) { return incrustado[archivo] || (carpeta + archivo); }
+
+	var volumen = document.getElementById("vol"), volumenN = document.getElementById("vol-n");
+	volumen.addEventListener("input", function() { volumenN.textContent = Math.round(volumen.value * 100) + " %"; });
+
+	// cada archivo se carga una vez; para sonar se usa una copia, así puede sonar encima de sí mismo
+	var cargados = {}, sonando = [], esperas = [];
+	function cargar(src) {
+		if (!cargados[src]) {
+			var a = new Audio(src);
+			a.preload = "auto";
+			a.addEventListener("error", function() { estado.textContent = "No se pudo cargar un archivo de sonido (¿están las carpetas tools/sonido/muestras y sounds?)"; });
+			cargados[src] = a;
+		}
+		return cargados[src];
+	}
+	function tocar(src, tono) {
+		var a = cargar(src).cloneNode(true);
+		a.volume = Number(volumen.value);
+		if (tono) {   // como el juego: playbackRate sin conservar el tono (p. ej. la capa de MANA_GAIN acelerada por nivel de cadena)
+			a.preservesPitch = false; a.mozPreservesPitch = false; a.webkitPreservesPitch = false;
+			a.playbackRate = Math.pow(2, tono / 12);
+		}
+		sonando.push(a);
+		a.addEventListener("ended", function() { var i = sonando.indexOf(a); if (i >= 0) sonando.splice(i, 1); });
+		var p = a.play();
+		if (p && p.catch) p.catch(function() {});
+	}
+	function tocarNuevo(clave) { tocar(origen(porClave[clave].archivo, D.base)); }
+	// "hoy": el archivo original (_original_ff8) o, en los efectos de cadena, un sonido propio que ya suena (con su transposición de hoy)
+	function carpetaHoy(s) { return s.hoyPropio ? D.base : D.originales; }
+	function tocarHoy(clave) { var s = porClave[clave]; tocar(origen(s.hoyArchivo, carpetaHoy(s)), s.hoyTono); }
+	function tocarAntes(clave) { var a = porClave[clave].archivo; tocar(incrustado["ant/" + a] || (D.anterior + a)); }
+	function marcar(elemento, ms) {
+		elemento.classList.add("suena");
+		esperas.push(setTimeout(function() { elemento.classList.remove("suena"); }, ms));
+	}
+	function detener() {
+		esperas.forEach(clearTimeout);
+		esperas = [];
+		sonando.forEach(function(a) { a.pause(); });
+		sonando = [];
+		Array.prototype.forEach.call(document.querySelectorAll(".suena"), function(e) { e.classList.remove("suena"); });
+	}
+	document.getElementById("parar").addEventListener("click", detener);
+
+	// música de fondo: el mismo archivo del juego, solo para escuchar la mezcla (no se modifica)
+	var musica, caja = document.getElementById("musica");
+	caja.addEventListener("change", function() {
+		if (!musica) {
+			musica = new Audio(incrustado.bgm || D.musica);
+			musica.loop = true;
+			musica.volume = 0.6;
+			musica.addEventListener("error", function() { estado.textContent = "No se pudo cargar la música (sounds/bgm.mp3)"; caja.checked = false; });
+		}
+		if (caja.checked) { var p = musica.play(); if (p && p.catch) p.catch(function() {}); }
+		else musica.pause();
+	});
+
+	// secuencias
+	var zona = document.getElementById("secuencias");
+	D.secuencias.forEach(function(sec) {
+		var div = document.createElement("div"), boton = document.createElement("button");
+		div.className = "secuencia";
+		boton.className = "sec";
+		boton.textContent = "▶ " + sec.nombre;
+		div.appendChild(boton);
+		var nota = document.createElement("small");
+		nota.textContent = sec.nota;
+		div.appendChild(nota);
+		var pasos = document.createElement("div");
+		pasos.className = "pasos";
+		var etiquetas = sec.pasos.map(function(paso, i) {
+			var b = document.createElement("b");
+			b.textContent = paso[0];
+			pasos.appendChild(b);
+			if (i < sec.pasos.length - 1) pasos.appendChild(document.createTextNode(" · "));
+			return b;
+		});
+		div.appendChild(pasos);
+		boton.addEventListener("click", function() {
+			detener();
+			sec.pasos.forEach(function(paso, i) {
+				esperas.push(setTimeout(function() {
+					tocarNuevo(paso[0]);
+					marcar(etiquetas[i], Math.max(porClave[paso[0]].ms, 180));
+				}, paso[1]));
+			});
+		});
+		zona.appendChild(div);
+	});
+
+	// una tabla por grupo
+	var grupos = document.getElementById("grupos");
+	D.grupos.forEach(function(nombre) {
+		var h = document.createElement("h2");
+		h.textContent = nombre;
+		grupos.appendChild(h);
+		if (nombre.indexOf("Opcional") === 0) {
+			var p = document.createElement("p");
+			p.textContent = "Propuesta aparte: un acento por elemento que se suma al sonido de colocar cuando la carta cae en su casilla afín (+1), y uno apagado cuando cae en una casilla de otro elemento (−1).";
+			grupos.appendChild(p);
+		}
+		var caja = document.createElement("div"), tabla = document.createElement("table");
+		caja.className = "tabla";
+		tabla.innerHTML = "<thead><tr><th>Clave</th><th>Evento</th><th>Hoy</th><th>Nuevo</th><th>Cómo suena</th><th>ms</th></tr></thead>";
+		var cuerpo = document.createElement("tbody");
+		D.sonidos.filter(function(s) { return s.grupo === nombre; }).forEach(function(s) {
+			var tr = document.createElement("tr");
+			var celda = function(clase, texto) { var td = document.createElement("td"); if (clase) td.className = clase; if (texto !== undefined) td.textContent = texto; tr.appendChild(td); return td; };
+			celda("clave", s.clave);
+			celda("", s.evento);
+			var hoy = celda(s.hoyArchivo ? "" : "sin");
+			if (s.hoyArchivo) {
+				var b1 = document.createElement("button");
+				b1.className = "hoy";
+				b1.textContent = "▶ Hoy";
+				b1.title = "Sonido actual: " + s.hoy + " (" + s.hoyArchivo + ")" + (s.hoyTono ? ", " + s.hoyTono + " semitonos más agudo" : "");
+				b1.addEventListener("click", function() { tocarHoy(s.clave); marcar(tr, 400); });
+				hoy.appendChild(b1);
+				var de = document.createElement("span");
+				de.className = "de";
+				de.textContent = s.hoy + (s.hoyTono ? " +" + s.hoyTono : "");
+				hoy.appendChild(de);
+			} else hoy.textContent = "no suena";
+			var nuevo = celda("");
+			nuevo.style.whiteSpace = "nowrap";
+			var b2 = document.createElement("button");
+			b2.className = "nuevo";
+			b2.textContent = "▶ Nuevo";
+			b2.title = s.archivo;
+			b2.addEventListener("click", function() { tocarNuevo(s.clave); marcar(tr, Math.max(s.ms, 250)); });
+			nuevo.appendChild(b2);
+			if (D.anterior && s.tieneAnterior !== false) {
+				var b3 = document.createElement("button");
+				b3.className = "antes";
+				b3.textContent = "▶ Anterior";
+				b3.title = "Propuesta anterior";
+				b3.style.marginLeft = "6px";
+				b3.addEventListener("click", function() { tocarAntes(s.clave); marcar(tr, 300); });
+				nuevo.appendChild(b3);
+			}
+			celda("", s.timbre);
+			celda("ms", s.ms);
+			cuerpo.appendChild(tr);
+		});
+		tabla.appendChild(cuerpo);
+		caja.appendChild(tabla);
+		grupos.appendChild(caja);
+	});
+
+	// precarga
+	D.sonidos.forEach(function(s) {
+		cargar(origen(s.archivo, D.base));
+		if (s.hoyArchivo) cargar(origen(s.hoyArchivo, carpetaHoy(s)));
+	});
+})();
+</script>
+</body>
+</html>

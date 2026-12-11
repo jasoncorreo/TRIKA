@@ -1,0 +1,24 @@
+{
+  "model": "sonnet",
+  "permissions": {
+    "deny": [
+      "Read(./respaldos/**)",
+      "Read(./sounds/**)",
+      "Read(./img/**)",
+      "Read(./fonts/**)",
+      "Read(./tools/sonido/muestras/**)",
+      "Read(./tools/sonido/muestras/**)",
+      "Read(./tools/sonido/biblioteca/musica/**)",
+      "Read(./tools/sonido/biblioteca/efectos/**)",
+      "Read(./node_modules/**)",
+      "Read(./test/resultados/**)",
+      "Read(./js/lib/**)",
+      "Read(**/*.wav)",
+      "Read(**/*.mp3)",
+      "Read(**/*.ogg)",
+      "Read(**/*.png)",
+      "Read(**/*.jpg)",
+      "Read(**/*.zip)"
+    ]
+  }
+}

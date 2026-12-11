@@ -1,0 +1,18 @@
+{
+  // Comprobación de tipos del motor de reglas (js/motor/engine.js) a partir de sus comentarios JSDoc, sin compilar nada:
+  //   npx tsc            → revisa los tipos (no genera archivos)
+  //   npx tsc -p tsconfig.types.json → genera types/engine.d.ts para usar el motor desde TypeScript
+  // Paso a TypeScript "poco a poco": cada archivo que se añada a "include" queda comprobado; cuando un archivo
+  // se reescriba en .ts, basta con cambiar su extensión aquí.
+  "compilerOptions": {
+    "target": "ES2015",
+    "lib": ["ES2015"],
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "strict": false,
+    "noImplicitAny": false,
+    "module": "commonjs"
+  },
+  "include": ["js/motor/engine.js"]
+}

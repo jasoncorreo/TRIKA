@@ -1,0 +1,10 @@
+SELECT 
+    CHAR(9) + '{"id":' + CAST(COALESCE(idCriatura, 0) AS VARCHAR(20)) +
+    ',"nombre":"' + REPLACE(COALESCE(Nombre, ''), '"', '\"') + '"' +
+    ',"descrip":"' + REPLACE(COALESCE(Descrip, ''), '"', '\"') + '"' +
+    ',"tipo":' + CAST(COALESCE(TipoCriatura, 0) AS VARCHAR(20)) +
+    ',"elemento":' + CAST(COALESCE(Elemento, 0) AS VARCHAR(20)) +
+    ',"lvl":' + CAST(COALESCE(Lvl, 0) AS VARCHAR(20)) +
+    ',"idCarta":' + CAST(COALESCE(IDCarta, 0) AS VARCHAR(20)) + '},' AS LineaJSON
+FROM CAR_Criaturas
+ORDER BY idCriatura;

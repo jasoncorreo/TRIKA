@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<title>TRIKA - demostración de efectos de combos</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<!--
+	Demostración de la escalada de bonos (estilo Candy Crush): ábrela con doble clic, sin servidor (rutas relativas a esta carpeta tools/).
+	Carga solo lo necesario del juego (js/ajustes/settings.js, js/sonido/sound.js, js/grafica/fx.js, howler) y le da un tablero de ejemplo: no usa el motor de reglas,
+	dispara eventos "bonus" y "lines" inventados con la misma forma que los del motor. El sonido empieza al primer clic.
+-->
+<style>
+	@font-face { font-family: "Open Sans Light"; src: url('../../fonts/opensans-light-webfont.woff') format('woff'); }
+	html, body { margin: 0; height: 100%; overflow: hidden; background: #000 url('../../img/board-mat.jpg') no-repeat center; font-family: "Open Sans Light", sans-serif; color: #fff; }
+	canvas { display: block; position: fixed; left: 0; top: 0; }
+	#panel { position: fixed; left: 8px; top: 8px; z-index: 5; background: rgba(16, 18, 28, 0.9); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; padding: 10px 12px; max-width: 300px; font-size: 14px; }
+	#panel h1 { font-size: 15px; margin: 0 0 8px; }
+	#panel button { display: block; width: 100%; margin: 4px 0; padding: 7px 8px; font: inherit; font-size: 14px; color: #fff; background: #2d3350; border: 1px solid #5560a0; border-radius: 6px; cursor: pointer; }
+	#panel button:hover { background: #3b4470; }
+	#panel button.big { background: #6a2a8c; border-color: #b070e0; }
+	#panel label { display: flex; align-items: center; gap: 6px; margin: 6px 0 2px; font-size: 13px; }
+	#panel input[type=range] { flex: 1; }
+	#panel .nota { font-size: 12px; opacity: 0.7; margin-top: 8px; line-height: 1.3; }
+	#info { position: fixed; right: 10px; top: 8px; z-index: 5; background: rgba(16,18,28,0.8); padding: 6px 10px; border-radius: 6px; font-size: 13px; font-family: monospace; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="panel">
+	<h1>Efectos de combos (demo)</h1>
+	<button data-n="1">Cadena de 1 bono</button>
+	<button data-n="3">Cadena de 3 bonos</button>
+	<button data-n="5">Cadena de 5 bonos</button>
+	<button data-n="8" class="big">Cadena de 8 bonos (con remate)</button>
+	<button id="turno">Turno del rival: ¡BONUS! (TEMPLANZA) + Nexo (cadena nueva)</button>
+	<button data-raro="DOMINIO">Bono raro: ¡DOMINIO!</button>
+	<button data-raro="HUMILLACION">Bono raro: ¡HUMILLACIÓN!</button>
+	<button data-raro="ELEMENTAL" class="big">Legendario: ¡ELEMENTAL! puro</button>
+	<button id="nuevo">Olvidar los ya vistos (vuelve el sello ¡NUEVO!)</button>
+	<label><input type="checkbox" id="snd" checked /> Sonido</label>
+	<label><input type="checkbox" id="nsnd" checked /> Sonidos nuevos de cadena (NEW_CHAIN_SOUNDS)</label>
+	<label><input type="checkbox" id="red" /> Reducir efectos (REDUCED_FX)</label>
+	<label>Intensidad <input type="range" id="int" min="0.2" max="2" step="0.1" value="1" /><span id="intv">1</span></label>
+	<label>Semitonos por nivel <input type="range" id="pit" min="0" max="2" step="0.5" value="1" /><span id="pitv">1</span></label>
+	<label>Tope de partículas <input type="range" id="mp" min="50" max="900" step="10" value="420" /><span id="mpv">420</span></label>
+	<div class="nota">Cada bono sucesivo sube un nivel de cadena: el sonido sube de tono y volumen (con capas desde el nivel 4 y 7: con «sonidos nuevos» el brillo grave de cada nivel, rayos desde el 3 y tick del contador; sin ellos, MANA_GAIN acelerado y sin sonido de rayos ni contador), las partículas crecen, desde el 2 salen chispas radiales, desde el 3 rayos, desde el 4 destello de pantalla, y al final de una cadena larga hay un remate. Esquinas claras (blanco hueso) = casillas Nexo; las de color = elementales (las esquinas superior izquierda e inferior derecha son las dos cosas; las otras dos, Nexo puro).</div>
+</div>
+<div id="info"></div>
+
+<script src="../../js/lib/howler.js"></script>
+<script>
+	// ---- mínimo del entorno del juego que necesitan settings.js, sound.js y fx.js
+	var Game = {PLAYER: true, OPPONENT: false, BOARD_SIZE: 4, BOARD_CELLS: 16, LINE_LENGTH: 3, CARD_LENGTH: 100, isMuted: false};
+	var canvas = document.getElementById("c"), ctx = canvas.getContext("2d");
+	var jaws = {canvas: canvas, context: ctx, width: 800, height: 600};
+	Game.cellX = function(pos) { return jaws.width / 2 - ((Game.BOARD_SIZE - 1) / 2 - pos % Game.BOARD_SIZE) * Game.CARD_LENGTH; };
+	Game.cellY = function(pos) { return jaws.height / 2 - ((Game.BOARD_SIZE - 1) / 2 - Math.floor(pos / Game.BOARD_SIZE)) * Game.CARD_LENGTH; };
+</script>
+<script src="../../js/ajustes/settings.js"></script>
+<script src="../../js/sonido/sound.js"></script>
+<script src="../../js/grafica/fx.js"></script>
+<script>
+	"use strict";
+	// ---- imágenes de los textos
+	Game.Image = {BONUS_TEXT_SHEET: new Image(), BONUS_NUM_SHEET: new Image()};
+	Game.Image.BONUS_TEXT_SHEET.src = "../../" + Game.BONUS_ATLAS.textFile;
+	Game.Image.BONUS_NUM_SHEET.src = "../../" + Game.BONUS_ATLAS.numFile;
+
+	// ---- sonidos: los mismos archivos del juego (carpeta ../sounds/), sin música
+	Object.keys(Game.Sound).forEach(function(k) {
+		var v = Game.Sound[k];
+		if (k !== "BGM" && Array.isArray(v))
+			Game.Sound[k] = Game.Sound.effect(v.map(function(u) { return "../../" + u; }));
+	});
+	function unlock() { Game.Sound.unlocked = true; }
+	window.addEventListener("mousedown", unlock);
+	window.addEventListener("keydown", unlock);
+
+	// ---- tablero de ejemplo
+	var NEXUS = [0, 3, 12, 15];
+	var ELEMENTS = [1, 0, 0, 0,   0, 2, 0, 0,   0, 0, 8, 4,   0, 0, 3, 6];   // las esquinas 0 (Fuego) y 15 (Viento) son Nexo y elementales a la vez; la 3 y la 12 son Nexo puras
+	var ELEM_NAME = ["", "Fuego", "Agua", "Tierra", "Rayo", "Hielo", "Viento", "Veneno", "Bosque"];
+	var board = [];
+	var mana = {true: 12, false: 9};
+	var uid = 1;
+
+	function makeCard(owner, vals) {
+		var c = {uid: uid++, owner: owner, deckOwner: owner, element: 0, vals: vals};
+		c.draw = function(x, y, s) {
+			var l = Game.CARD_LENGTH * (s || 1), pad = l * 0.04;
+			ctx.save();
+			ctx.fillStyle = owner ? "#2b4f9c" : "#9c2b3a";
+			ctx.strokeStyle = owner ? "#8fb4ff" : "#ff9b9b";
+			ctx.lineWidth = Math.max(l * 0.025, 1.5);
+			ctx.beginPath(); ctx.rect(x + pad, y + pad, l - 2 * pad, l - 2 * pad); ctx.fill(); ctx.stroke();
+			ctx.fillStyle = "#fff"; ctx.font = "bold " + l * 0.2 + "px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+			ctx.fillText(vals[0], x + l / 2, y + l * 0.22); ctx.fillText(vals[2], x + l / 2, y + l * 0.78);
+			ctx.fillText(vals[3], x + l * 0.22, y + l / 2); ctx.fillText(vals[1], x + l * 0.78, y + l / 2);
+			ctx.restore();
+		};
+		c.drawCentered = function(x, y, s) { var l = Game.CARD_LENGTH * (s || 1); c.draw(x - l / 2, y - l / 2, s); };
+		return c;
+	}
+	function resetBoard() {
+		board = [];
+		board[1] = makeCard(false, [3, 7, 2, 5]); board[2] = makeCard(true, [6, 2, 8, 4]);
+		board[8] = makeCard(true, [4, 9, 3, 6]); board[9] = makeCard(false, [7, 4, 5, 2]); board[10] = makeCard(true, [2, 6, 7, 3]);
+		board[14] = makeCard(false, [5, 5, 4, 8]);
+	}
+	resetBoard();
+
+	// ---- geometría de las zonas de la pantalla (los orbes, a los lados del tablero)
+	function side(owner) { var L = Game.CARD_LENGTH; return {x: jaws.width / 2 + (owner ? 1 : -1) * (2.7 * L), y: jaws.height / 2 + (owner ? 1 : -1) * 1.1 * L}; }
+	Game.FX.setGeometry({
+		pile: function(o) { var s = side(o); return {x: s.x, y: s.y + Game.CARD_LENGTH * (o ? 0.9 : -0.9), scale: 0.45}; },
+		life: function(o) { var s = side(!o); return {x: s.x, y: s.y}; },
+		mana: function(o) { return side(o); },
+		deck: function(o) { return side(o); },
+		exile: function() { return {x: jaws.width - 60, y: 60}; },
+		portal: function() { return {x: jaws.width - 60, y: jaws.height / 2}; }
+	});
+
+	function resize() {
+		jaws.width = canvas.width = window.innerWidth; jaws.height = canvas.height = window.innerHeight;
+		Game.CARD_LENGTH = Math.min(window.innerHeight / 4.4, window.innerWidth / 9);
+		document.body.style.backgroundSize = "auto " + Math.round(Game.CARD_LENGTH * 4 / 0.8) + "px";   // como fitBoardMat() de main.js
+	}
+	window.addEventListener("resize", resize);
+	resize();
+
+	// ---- eventos de ejemplo
+	var SEQ = ["NEXO", "SUPER", "PLUS", "ULTRA", "ELEMENTAL", "HUMILLACION", "FURIA", "COMBO"];
+	function bonusEvents(n) {
+		var out = [];
+		for (var i = 0; i < n; i++) {
+			var t = SEQ[i], e = {type: "bonus", tipo: t, jugador: true, cantidad: 1 + (i % 3), origen: [4, 5, 6, 7], cartas: [4, 5, 6, 7], mana: 0};
+			if (t === "ELEMENTAL") e.nivel = 3;
+			if (t === "NEXO") e.origen = [0];
+			if (t === "FURIA") e.origen = "vida";
+			out.push(e);
+		}
+		if (n >= 8) out[7].cantidad = 4;   // un COMBO grande
+		return out;
+	}
+	function play(n) {
+		resetBoard();
+		var events = [], cards = [], positions = [4, 5, 6, 7];
+		for (var i = 0; i < 4; i++) { cards.push(makeCard(true, [5, 5, 5, 5])); board[positions[i]] = cards[i]; }
+		var bonuses = bonusEvents(n);
+		bonuses.forEach(function(b) { mana[true] += b.cantidad; });
+		// una línea de 4 de borde a borde que sale del tablero (sus cartas quedan como "fantasmas" mientras vuelan al cementerio)
+		var state = {board: board, player: {graveyard: []}, opponent: {graveyard: []}};
+		if (n >= 3) {
+			positions.forEach(function(p) { board[p] = undefined; });
+			events.push({type: "lines", owner: true, cards: cards, positions: positions, lines: [positions], damage: 4});
+			setTimeout(resetBoard, 4500 + n * 700);
+		}
+		bonuses.forEach(function(b) { events.push(b); });
+		Game.FX.onEvents(events, state);
+	}
+	function rivalTurn() {
+		var st = {board: board, player: {graveyard: []}, opponent: {graveyard: []}};
+		mana[false] += 2;
+		Game.FX.onEvents([{type: "turn", owner: false},
+			{type: "bonus", tipo: "TEMPLANZA", jugador: false, cantidad: 1, origen: "orbe", mana: 0},
+			{type: "bonus", tipo: "NEXO", jugador: false, cantidad: 1, origen: [12], mana: 0}], st);
+	}
+	[].forEach.call(document.querySelectorAll("button[data-n]"), function(b) { b.addEventListener("click", function() { play(+b.getAttribute("data-n")); }); });
+	document.getElementById("turno").addEventListener("click", rivalTurn);
+	// BONOS RAROS (24-nov-2026): un solo bono raro o legendario, con su preludio y celebración
+	[].forEach.call(document.querySelectorAll("button[data-raro]"), function(b) { b.addEventListener("click", function() {
+		resetBoard();
+		var t = b.getAttribute("data-raro"), e = {type: "bonus", tipo: t, jugador: true, cantidad: t === "HUMILLACION" ? 2 : t === "ELEMENTAL" ? 3 : 1, origen: [9], cartas: [9], mana: 0};
+		if (t === "ELEMENTAL") { e.nivel = 3; e.origen = e.cartas = [8, 9, 10]; }
+		mana[true] += e.cantidad;
+		Game.FX.onEvents([e], {board: board, player: {graveyard: []}, opponent: {graveyard: []}});
+	}); });
+	document.getElementById("nuevo").addEventListener("click", function() { try { window.localStorage.removeItem("trika.raros"); } catch (e) {} });
+	document.getElementById("snd").addEventListener("change", function(e) { Game.isMuted = !e.target.checked; });
+	document.getElementById("nsnd").addEventListener("change", function(e) { Game.settings.NEW_CHAIN_SOUNDS = e.target.checked; });   // apagado: sonidos reutilizados de antes
+	document.getElementById("red").addEventListener("change", function(e) { Game.settings.REDUCED_FX = e.target.checked; });
+	function slider(id, apply) { var el = document.getElementById(id), out = document.getElementById(id + "v"); el.addEventListener("input", function() { out.textContent = el.value; apply(+el.value); }); }
+	slider("int", function(v) { Game.settings.FX.INTENSITY = v; });
+	slider("pit", function(v) { Game.settings.FX.PITCH_STEP = v; });
+	slider("mp", function(v) { Game.settings.FX.MAX_PARTICLES = v; });
+
+	// ---- bucle: dibuja el tablero de ejemplo y las capas de efectos del juego en el mismo orden que main.js
+	function orb(owner, value) {
+		var p = side(owner), L = Game.CARD_LENGTH;
+		ctx.save();
+		var g = ctx.createRadialGradient(p.x - L * 0.1, p.y - L * 0.1, L * 0.02, p.x, p.y, L * 0.38);
+		g.addColorStop(0, owner ? "#7fb2ff" : "#ff8f8f"); g.addColorStop(1, owner ? "#16336e" : "#6e1626");
+		ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, L * 0.36, 0, Math.PI * 2); ctx.fill();
+		ctx.fillStyle = "#fff"; ctx.font = "bold " + L * 0.3 + "px 'Open Sans Light', sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+		ctx.fillText(value, p.x, p.y);
+		ctx.font = L * 0.14 + "px sans-serif"; ctx.fillText("Maná", p.x, p.y + L * 0.5);
+		ctx.restore();
+	}
+	var last = performance.now(), frames = 0, fpsT = 0, fps = 0;
+	function frame(now) {
+		var delta = Math.min(now - last, 100); last = now;
+		frames++; fpsT += delta; if (fpsT >= 500) { fps = Math.round(frames * 1000 / fpsT); frames = 0; fpsT = 0; }
+		Game.FX.update(delta, ELEMENTS, board);
+		ctx.clearRect(0, 0, jaws.width, jaws.height);
+		Game.FX.drawBoardCells(ELEMENTS, board, NEXUS);
+		Game.FX.drawAmbient(ELEMENTS, board);
+		for (var i = 0; i < 16; i++) if (board[i]) board[i].drawCentered(Game.cellX(i), Game.cellY(i));
+		Game.FX.drawGhosts();
+		Game.FX.drawNexus(NEXUS, board, ELEMENTS);
+		orb(true, mana[true] - Game.FX.pendingMana(true));
+		orb(false, mana[false] - Game.FX.pendingMana(false));
+		Game.FX.drawOver();
+		var d = Game.FX.debug();
+		document.getElementById("info").textContent = "cadena " + d.chain.count + " | total +" + d.chain.total + " | partículas " + d.fxParticles + "/" + d.maxParticles + " | rayos " + d.bolts + " | " + fps + " fps";
+		requestAnimationFrame(frame);
+	}
+	requestAnimationFrame(frame);
+</script>
+</body>
+</html>

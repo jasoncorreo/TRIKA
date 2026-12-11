@@ -1,0 +1,534 @@
+﻿// Prueba de humo de la CAPA GRÁFICA: partidas completas con el bucle real de main.js (update/draw con stubs
+// de canvas y sonido), el jugador en automático (F1) contra la IA. Comprueba que la pantalla sigue los eventos
+// del motor sin errores. Uso: node test/prueba_humo.js [partidas]. No sustituye probar en un navegador real.
+// (Las reglas se prueban en prueba_reglas.js y el equilibrio en simular_inicio.js, los dos sobre el motor puro.)
+const cargar = require('./entorno.js');
+const Engine = require('../js/motor/engine.js');
+const N = +process.argv[2] || 5;
+const {game, handlers, global, ev: evalJuego} = cargar();
+// SUBASTA DE INICIO (activa por defecto): las secciones de abajo empiezan por sorteo; pruebaSubasta la recorre aparte
+global('Game.START_AUCTION = false'); handlers.f5();
+let partidas = 0, ticks = 0, res = {jugador: 0, oponente: 0, empate: 0}, llenos = 0, porMana = 0, porCartas = 0, anomalias = 0, bloqueosIA = 0;
+const semillas = [];
+// Registro de fallos: toda línea que empiece por ANOMALÍA/ERROR se guarda para el resumen final y para test/resultados/humo_fallo.json
+// (así el motivo y la semilla no se pierden aunque la salida se filtre o se corte).
+const fallos = [], logOriginal = console.log;
+console.log = (...a) => {
+	const t = a.map(x => typeof x === 'string' ? x : (x && x.stack) || JSON.stringify(x)).join(' ');
+	if (/^(ANOMAL|ERROR)/.test(t)) fallos.push(t.slice(0, 500));
+	logOriginal(...a);
+};
+
+// Bonos de maná en pantalla (js/grafica/fx.js): la cola con eventos "bonus" sintéticos de todos los tipos, sin errores, y el orbe de maná
+// (maná del motor menos Game.FX.pendingMana) acaba mostrando el valor real cuando llegan todas las partículas.
+const FX = global('Game.FX');
+(function pruebaBonos() {
+	for (let i = 0; i < 3000 && !evalJuego('init'); i++) game.update();
+	const st = game.getState();
+	const tipos = ['NEXO', 'SUPER', 'PLUS', 'DOMINIO', 'MATAGIGANTES', 'ELEMENTAL', 'ELEMENTAL', 'ULTRA', 'HUMILLACION', 'COMBO'];
+	const ev = tipos.map((t, i) => ({type: 'bonus', tipo: t, jugador: true, cantidad: 1 + i % 3, origen: [0, 5, 10], cartas: [0, 5, 10],
+		nivel: t === 'ELEMENTAL' ? (i === 5 ? 1 : 3) : undefined, mana: 30}));
+	ev.push({type: 'bonus', tipo: 'FURIA', jugador: false, cantidad: 2, origen: 'vida', danio: 4, mana: 22},
+		{type: 'bonus', tipo: 'EXHUMAR', jugador: true, cantidad: 3, origen: 'cementerio', carta: st.player.hand[0], mana: 33},
+		{type: 'bonus', tipo: 'EXHUMAR', jugador: true, cantidad: 2, origen: 'cementerio', carta: st.player.hand[1], mana: 35},
+		{type: 'bonus', tipo: 'TEMPLANZA', jugador: true, cantidad: 1, origen: 'orbe', mana: 36});
+	const esperado = {true: 0, false: 0};
+	ev.forEach(e => esperado[e.jugador] += e.cantidad);
+	// La partida real sigue corriendo mientras se drena la cola (el rival IA puede jugar y ganar un bono real, p. ej. NEXO en una esquina):
+	// esos bonos llegan por FX.onEvents y SUBEN legítimamente el maná pendiente. Se anotan (solo los que no son los sintéticos) para que
+	// el tope permitido los incluya; sin entradas ajenas el pendiente nunca puede subir ni ser negativo.
+	const alOriginal = FX.onEvents;
+	let previo = {true: 0, false: 0}, ajenos = 0;
+	FX.onEvents = function(evs) {
+		for (const e of evs) if (e.type === 'bonus' && !ev.includes(e)) { previo[e.jugador] += e.cantidad; esperado[e.jugador] += e.cantidad; ajenos++; }
+		return alOriginal.apply(this, arguments);
+	};
+	try {
+		FX.onEvents(ev, st);
+		previo = {true: FX.pendingMana(true), false: FX.pendingMana(false)};
+		if (previo[true] !== esperado[true] || previo[false] !== esperado[false]) { anomalias++; console.log('ANOMALÍA: maná pendiente inicial', previo, esperado); }
+		const plan = FX.bonusPlan();
+		if (!plan || plan.span <= 0) { anomalias++; console.log('ANOMALÍA: sin plan de bonos', plan); }
+		let subidas = 0, mayorBajada = 0;
+		// suma estilo Balatro: los bonos del jugador azul (sin TEMPLANZA) llegan al orbe TODOS JUNTOS al final de la suma
+		const suma = ev.filter(e => e.jugador === true && e.tipo !== 'TEMPLANZA').reduce((a, e) => a + e.cantidad, 0);
+		for (let i = 0; i < 2000; i++) {
+			game.update(); if (i % 5 === 0) game.draw();
+			for (const o of [true, false]) {
+				const p = FX.pendingMana(o);
+				if (p < 0 || p > previo[o]) { anomalias++; console.log('ANOMALÍA: maná pendiente fuera de rango', o, p); i = 2000; }
+				if (p < previo[o]) { subidas++; if (o === true) mayorBajada = Math.max(mayorBajada, previo[o] - p); }
+				previo[o] = p;
+			}
+			if (!FX.pendingMana(true) && !FX.pendingMana(false)) break;
+		}
+		if (FX.pendingMana(true) || FX.pendingMana(false) || subidas < 3) { anomalias++; console.log('ANOMALÍA: la cola de bonos no terminó', subidas); }
+		else if (mayorBajada < suma) { anomalias++; console.log('ANOMALÍA: la suma no llegó al orbe de una vez', mayorBajada, suma); }
+		else console.log('bonos en pantalla OK: ' + ev.length + ' eventos (+' + ajenos + ' reales durante la cola), el orbe subió en ' + subidas + ' llegadas (la suma de ' + suma + ' de una vez)');
+	} catch (e) { anomalias++; console.log('ERROR en los bonos:', e.stack); }
+	FX.onEvents = alOriginal;
+	handlers.f5();
+})();
+// Escalada tipo Candy Crush (js/grafica/fx.js, Game.Sound.chainParams): cadenas de 1, 3, 5 y 8 bonos seguidos del mismo jugador. Comprueba que el tono
+// y el volumen de cada bono suben con el nivel de cadena (sin pasar del tope), que el maná pendiente se vacía, que las partículas vivas no pasan
+// de MAX_PARTICLES, que el contador acumulado suma, que un cambio de turno abre una cadena nueva y que REDUCED_FX no rompe nada.
+(function pruebaCadenas() {
+	const TIPOS = ['NEXO', 'SUPER', 'PLUS', 'ULTRA', 'ELEMENTAL', 'HUMILLACION', 'FURIA', 'COMBO'];
+	const hechos = [];
+	try {
+		for (const reducido of [false, true]) {
+			for (const largo of [1, 3, 5, 8]) {
+				handlers.f5();
+				for (let i = 0; i < 3000 && !evalJuego('init'); i++) game.update();
+				global('Game.settings.REDUCED_FX = ' + reducido + '; Game.settings.OPPONENT_AI = false');   // sin IA: ningún bono real se mezcla con los de la prueba
+				// se espía el sonido (Game.Sound.play real recibe tecla, volumen y tono) y se cuentan los sonidos lanzados
+				global('var _regSonidos = []; var _playOrig = Game.Sound.play; Game.Sound.play = function(k, s, r) { _regSonidos.push([k, s, r]); }; var _laterOrig = Game.Sound.later; Game.Sound.later = function(k, ms, s, r) { _regSonidos.push([k, s, r, ms]); };');
+				const st = game.getState();
+				const ev = [];
+				for (let i = 0; i < largo; i++)
+					ev.push({type: 'bonus', tipo: TIPOS[i], jugador: true, cantidad: 1 + i % 3, origen: [0, 5, 10, 15], cartas: [0, 5, 10, 15], nivel: 3, mana: 30});
+				const total = ev.reduce((a, e) => a + e.cantidad, 0);
+				FX.onEvents(ev, st);
+				const dbg0 = FX.debug();
+				if (dbg0.chain.count !== largo || dbg0.chain.total !== total) { anomalias++; console.log('ANOMALÍA: cadena', largo, dbg0.chain); }
+				let maxViva = 0, maxContador = 0, maxRayos = 0;
+				const fases = new Set();
+				for (let i = 0; i < 6000; i++) {
+					game.update(); if (i % 4 === 0) game.draw();
+					const d = FX.debug();
+					maxViva = Math.max(maxViva, d.fxParticles); maxRayos = Math.max(maxRayos, d.bolts);
+					if (d.counter) { maxContador = Math.max(maxContador, d.counter.shown); fases.add(d.counter.phase); }
+					if (d.fxParticles > d.maxParticles) { anomalias++; console.log('ANOMALÍA: partículas vivas sobre el tope', d); break; }
+					if (!d.pending[true] && !d.pending[false] && d.banners === 0 && !d.counter && d.fxParticles === 0 && d.bolts === 0) break;
+				}
+				const fin = FX.debug();
+				if (fin.pending[true] || fin.pending[false]) { anomalias++; console.log('ANOMALÍA: maná pendiente colgado tras la cadena de', largo, fin.pending); }
+				if (fin.fxParticles !== 0) { anomalias++; console.log('ANOMALÍA: partículas de efecto sin morir', fin.fxParticles); }
+				if (largo >= 2 && maxContador !== total) { anomalias++; console.log('ANOMALÍA: contador acumulado', maxContador, 'esperado', total); }
+				if (!reducido && largo >= 3 && maxRayos === 0) { anomalias++; console.log('ANOMALÍA: sin rayos en una cadena de', largo); }
+				if (reducido && maxRayos > 0) { anomalias++; console.log('ANOMALÍA: rayos con REDUCED_FX'); }
+				// el sonido de cada bono: el tono sube con el nivel (y no pasa del tope) y el volumen no baja; las capas aparecen en niveles altos
+				const reg = global('_regSonidos');
+				const base = reg.filter(r => r[3] === undefined && r[2] !== undefined && !/^(COUNTER_TICK|CHAIN_FINALE)/.test(r[0]));   // solo los sonidos de bonos llevan tono (los ticks del contador varían su tono a propósito y el remate CHAIN_FINALE suena siempre a su tono)
+				const tonos = base.map(r => r[2]);
+				const remates = reg.filter(r => r[3] === undefined && r[0] === 'CHAIN_FINALE').length;   // un bono de remate suena con CHAIN_FINALE
+				if (tonos.length + remates < largo) { anomalias++; console.log('ANOMALÍA: faltan sonidos de bonos', tonos.length + remates, largo); }
+				for (let i = 1; i < tonos.length; i++) if (tonos[i] + 1e-9 < tonos[i - 1]) { anomalias++; console.log('ANOMALÍA: el tono baja en la cadena', tonos); break; }
+				const tope = global('Math.pow(2, Game.settings.FX.PITCH_MAX / 12)');
+				if (tonos.some(r => r > tope + 1e-9)) { anomalias++; console.log('ANOMALÍA: el tono pasa del tope', tonos); }
+				// suma estilo Balatro (2+ bonos): textos sin "+N", el contador suma paso a paso con tono que sube (TALLY_1 -> TALLY_8),
+				// golpea (TALLY_TOTAL) y vuela al orbe (MANA_FLY); sin los ticks del contador de un solo bono
+				if (largo >= 2) {
+					const claves = reg.map(r => r[0]);
+					if (!fases.has('sum') || !fases.has('hit') || !fases.has('fly')) { anomalias++; console.log('ANOMALÍA: la suma no sumó, no golpeó o no voló', largo, [...fases]); }
+					for (const k of ['TALLY_1', 'TALLY_TOTAL', 'MANA_FLY']) if (!claves.includes(k)) { anomalias++; console.log('ANOMALÍA: falta', k, 'en una cadena de', largo); }
+					if (total >= 8 && !claves.includes('TALLY_8')) { anomalias++; console.log('ANOMALÍA: la suma no llegó a la nota más alta', largo); }
+					const tally = claves.filter(k => /^TALLY_\d$/.test(k)).map(k => +k.slice(6));
+					for (let i = 1; i < tally.length; i++) if (tally[i] < tally[i - 1]) { anomalias++; console.log('ANOMALÍA: el tono de la suma baja', tally); break; }
+					if (claves.some(k => /^COUNTER_TICK/.test(k))) { anomalias++; console.log('ANOMALÍA: ticks del contador en una suma', largo); }
+				}
+				const conCapas = reg.filter(r => r[3] !== undefined).length;
+				if (largo >= 5 && conCapas === 0) { anomalias++; console.log('ANOMALÍA: sin capas de sonido en una cadena de', largo); }
+				global('Game.Sound.play = _playOrig; Game.Sound.later = _laterOrig;');
+				hechos.push((reducido ? 'R' : '') + largo + ':' + Math.max(...tonos).toFixed(2) + 'x/' + maxViva + 'p/' + maxRayos + 'r');
+			}
+		}
+		global('Game.settings.REDUCED_FX = false; Game.settings.OPPONENT_AI = true');
+		// parámetros puros del sonido: 1, 3, 5, 8 y más allá del tope
+		const cp = n => global('Game.Sound.chainParams(' + n + ')');
+		const p1 = cp(1), p8 = cp(8), p20 = cp(20);
+		if (p1.rate !== 1 || p1.layers.length !== 0 || !(p8.rate > cp(5).rate && cp(5).rate > cp(3).rate && cp(3).rate > p1.rate) || p20.rate !== p8.rate || p8.layers.length < 2)
+			{ anomalias++; console.log('ANOMALÍA: chainParams', p1, p8, p20); }
+		// un cambio de turno entre bonos abre una cadena nueva (y TEMPLANZA, que abre el turno, no sube el nivel)
+		handlers.f5();
+		for (let i = 0; i < 3000 && !evalJuego('init'); i++) game.update();
+		const st2 = game.getState();
+		FX.onEvents([{type: 'bonus', tipo: 'PLUS', jugador: true, cantidad: 1, origen: [0], mana: 1}, {type: 'bonus', tipo: 'SUPER', jugador: true, cantidad: 1, origen: [0], mana: 2},
+			{type: 'turn', owner: false}, {type: 'bonus', tipo: 'TEMPLANZA', jugador: false, cantidad: 1, origen: 'orbe', mana: 3},
+			{type: 'bonus', tipo: 'NEXO', jugador: false, cantidad: 1, origen: [0], mana: 4}], st2);
+		const dc = FX.debug().chain;
+		if (dc.count !== 1 || dc.owner !== false || dc.total !== 1) { anomalias++; console.log('ANOMALÍA: la cadena no se reinició con el turno', dc); }
+		for (let i = 0; i < 6000 && (FX.pendingMana(true) || FX.pendingMana(false)); i++) game.update();
+		if (FX.pendingMana(true) || FX.pendingMana(false)) { anomalias++; console.log('ANOMALÍA: maná pendiente tras el cambio de turno'); }
+		console.log('cadenas OK (tono máx / partículas máx / rayos máx):', hechos.join('  '));
+	} catch (e) { anomalias++; console.log('ERROR en las cadenas:', e.stack); }
+	global('Game.settings.REDUCED_FX = false; Game.settings.OPPONENT_AI = true');
+	handlers.f5();
+})();
+// Adrenalina (js/grafica/fx.js): hit-stop y cámara lenta en FX.step, aplastamiento al caer (FX.squash), temblor del orbe y SCREEN_SHAKE.
+(function pruebaAdrenalina() {
+	try {
+		for (let i = 0; i < 3000 && !evalJuego('init'); i++) game.update();
+		FX.hitStop(100);
+		const congelado = [FX.step(16), FX.step(16), FX.step(16)];
+		let sigue = 0; for (let i = 0; i < 10 && FX.step(16) === 0; i++) sigue++;
+		if (congelado.some(d => d !== 0) || sigue > 5 || FX.step(16) !== 16) { anomalias++; console.log('ANOMALÍA: hit-stop', congelado, sigue); }
+		FX.slowMotion(0.5, 50);
+		if (FX.step(20) !== 10) { anomalias++; console.log('ANOMALÍA: cámara lenta'); }
+		for (let i = 0; i < 5; i++) FX.step(20);
+		const st = game.getState();
+		FX.landing(5, st.player.hand[0], 0);
+		if (FX.squash(5) === null || FX.squash(6) !== null) { anomalias++; console.log('ANOMALÍA: squash'); }
+		for (let i = 0; i < 40; i++) game.update();
+		if (FX.squash(5) !== null) { anomalias++; console.log('ANOMALÍA: el squash no termina'); }
+		const o = FX.orbShake(true);
+		if (typeof o.x !== 'number' || typeof o.y !== 'number') { anomalias++; console.log('ANOMALÍA: orbShake'); }
+		global('Game.settings.SCREEN_SHAKE = false');
+		FX.shake(1); FX.punch(0.03, 300); game.update();
+		if (global('jaws.canvas && jaws.canvas.style ? jaws.canvas.style.transform || "" : ""') !== '') { anomalias++; console.log('ANOMALÍA: tiembla con SCREEN_SHAKE = false'); }
+		global('Game.settings.SCREEN_SHAKE = true');
+		console.log('adrenalina OK: hit-stop, cámara lenta, squash, temblor del orbe, SCREEN_SHAKE');
+	} catch (e) { anomalias++; console.log('ERROR en la adrenalina:', e.stack); }
+	handlers.f5();
+})();
+// BONOS RAROS (24-nov-2026): clasificación (Game.bonusRarity), preludio más largo que un bono normal, dibujo sin errores y apagado con RARE_BONUS_FX
+(function pruebaRaros() {
+	try {
+		for (let i = 0; i < 3000 && !evalJuego('init'); i++) game.update();
+		const G = global('Game'), st = game.getState();
+		const r = b => G.bonusRarity(Object.assign({type: 'bonus', jugador: true, cantidad: 1, origen: [0]}, b));
+		const clas = [r({tipo: 'NEXO'}), r({tipo: 'SUPER', cantidad: 3}), r({tipo: 'DOMINIO'}), r({tipo: 'HUMILLACION', cantidad: 2}), r({tipo: 'PLUS', cantidad: 2}),
+			r({tipo: 'PLUS', cantidad: 3}), r({tipo: 'ELEMENTAL', nivel: 2}), r({tipo: 'ELEMENTAL', nivel: 3}), r({tipo: 'COMBO', cantidad: 2}), r({tipo: 'ULTRA'})].join();
+		if (clas !== '0,0,1,1,1,2,0,2,2,2') { anomalias++; console.log('ANOMALÍA: rareza de los bonos', clas); }
+		const duracion = (tipo, nivel) => {
+			FX.clear(); FX.onEvents([{type: 'bonus', tipo, nivel, jugador: true, cantidad: 2, origen: [0, 5, 10], cartas: [0, 5, 10], mana: 22}], st);
+			const span = FX.bonusPlan().span;
+			for (let i = 0; i < 600 && (FX.active() || FX.pendingMana(true)); i++) { game.update(); if (i % 3 === 0) game.draw(); }
+			if (FX.pendingMana(true)) { anomalias++; console.log('ANOMALÍA: el bono raro dejó maná pendiente', tipo); }
+			return span;
+		};
+		const normal = duracion('SUPER'), raro = duracion('DOMINIO'), leg = duracion('ELEMENTAL', 3);
+		global('Game.settings.FX.RARE_BONUS_FX = false'); const apagado = duracion('DOMINIO'); global('Game.settings.FX.RARE_BONUS_FX = true');
+		if (!(raro > normal + 400 && leg > raro && apagado < raro)) { anomalias++; console.log('ANOMALÍA: duración de los bonos raros', {normal, raro, leg, apagado}); }
+		else console.log('bonos raros OK: normal ' + normal + ' ms, raro ' + raro + ' ms, legendario ' + leg + ' ms (apagado ' + apagado + ' ms)');
+	} catch (e) { anomalias++; console.log('ERROR en los bonos raros:', e.stack); }
+	handlers.f5();
+})();
+// Las hojas img/bonus-text.png e img/bonus-num.png deben medir lo que dice Game.BONUS_ATLAS (si cambias settings.js, corre tools/arte/textos_bonos.py)
+(function pruebaAtlas() {
+	try {
+		const fs = require('fs'), path = require('path');
+		const dim = f => { const b = fs.readFileSync(path.join(__dirname, '..', f)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
+		const A = global('Game.BONUS_ATLAS');
+		const t = dim(A.textFile), n = dim(A.numFile);
+		if (t[0] !== A.textFrame[0] || t[1] !== A.textFrame[1] * A.textOrder.length) { anomalias++; console.log('ANOMALÍA: bonus-text.png no coincide con Game.BONUS_ATLAS', t); }
+		if (n[0] !== A.numCell[0] * A.numGlyphs.length || n[1] !== A.numCell[1] * A.levelColors.length) { anomalias++; console.log('ANOMALÍA: bonus-num.png no coincide con Game.BONUS_ATLAS', n); }
+		for (const tipo of ['PLUS', 'SUPER', 'ULTRA', 'DOMINIO', 'HUMILLACION', 'MATAGIGANTES', 'NEXO', 'COMBO', 'FURIA', 'EXHUMAR', 'TEMPLANZA'])
+			if (A.textOrder.indexOf(global('Game.bonusKey({tipo: "' + tipo + '"})')) < 0) { anomalias++; console.log('ANOMALÍA: sin imagen de texto para', tipo); }
+		for (const nivel of [1, 2, 3])
+			if (A.textOrder.indexOf(global('Game.bonusKey({tipo: "ELEMENTAL", nivel: ' + nivel + '})')) < 0) { anomalias++; console.log('ANOMALÍA: sin imagen de ELEMENTAL nivel', nivel); }
+	} catch (e) { anomalias++; console.log('ERROR en la prueba del atlas:', e.stack); }
+})();
+// Ayuda "Bonos de maná" y botón Exhumar de la lista del cementerio (HTML generado por js/interfaz/viewer.js)
+(function pruebaAyuda() {
+	try {
+		const ayuda = global('Game.Viewer.bonusHelp()');
+		for (const t of ['¡PLUS!', '¡SUPER!', '¡ULTRA!', '¡PRISMA!', '¡AFINIDAD!', '¡ELEMENTAL!', '¡DOMINIO!', '¡HUMILLACIÓN!', '¡MATAGIGANTES!', '¡NEXO!',
+			'¡COMBO!', '¡FURIA!', '¡EXHUMAR!', '¡BONUS!'])
+			if (ayuda.indexOf(t) < 0) { anomalias++; console.log('ANOMALÍA: la ayuda de bonos no tiene', t); }
+		const tile = global('Game.Viewer.kind = "graveyard"; Game.Viewer.owner = true; Game.Viewer.tile(Game.playerCardData[0], 0, true)');
+		global('Game.Viewer.kind = undefined; Game.Viewer.owner = undefined');   // (en Node isOpen() es siempre verdadero: no dejar la lista "abierta")
+		if (tile.indexOf('data-act="exhume"') < 0 || tile.indexOf('Exhumar (+') < 0 || tile.indexOf('data-act="sacrifice"') >= 0) { anomalias++; console.log('ANOMALÍA: botón Exhumar del cementerio'); }
+	} catch (e) { anomalias++; console.log('ERROR en la ayuda de bonos:', e.stack); }
+})();
+// Cuadro de habilidad (abajo a la izquierda): muestra la HABILIDAD de la carta, nunca su nombre. Una carta sin habilidad dice "Sin habilidad"
+// (el nombre solo va como título). La habilidad sobrevive a la resolución de ids del catálogo (Engine.resolveDeck) y llega a la carta del juego.
+(function pruebaCuadroHabilidad() {
+	try {
+		// 1) el catálogo -> mazo -> Card conserva la habilidad (1433, 3232 y 4112 la tienen; la 1 no)
+		const res = global('Engine.resolveDeck([1433, 3232, 4112, 1], Game.CARTAS)');
+		const hab = res.map(c => c.hability);
+		if (!hab[0] || !hab[1] || !hab[2] || hab[3] !== '') { anomalias++; console.log('ANOMALÍA: resolveDeck perdió la habilidad', hab); }
+		const textos = global('[1433, 1].map(function(id) { var d = Engine.resolveDeck([id], Game.CARTAS)[0]; var c = new Card(d); return [c.hability, Game.abilityText(c), c.name]; })');
+		if (textos[0][1] !== textos[0][0] || !textos[0][0]) { anomalias++; console.log('ANOMALÍA: abilityText de una carta con habilidad', textos[0]); }
+		if (textos[1][1] !== 'Sin habilidad' || textos[1][1] === textos[1][2]) { anomalias++; console.log('ANOMALÍA: abilityText de una carta sin habilidad', textos[1]); }
+		// 2) lo que dibuja el cuadro: se espía drawInfoBox con la carta seleccionada de la mano en turno
+		handlers.f5();
+		global('Game.settings.OPPONENT_AI = false');
+		for (let i = 0; i < 3000 && !evalJuego('init && isHumanTurn() && anim === undefined'); i++) game.update();
+		const visto = evalJuego(`var _self = this; (function() {
+			var out = [], orig = drawInfoBox, c = turnHand()[selectedCard], old = c.hability;
+			drawInfoBox = function(text, notice, extra) { out.push([text, extra && extra.head, extra && extra.dim]); };
+			c.hability = ""; _self.draw();
+			c.hability = "Roba una carta."; _self.draw();
+			drawInfoBox = orig; c.hability = old;
+			return {out: out, name: c.name};
+		})()`);
+		const o = visto.out.slice(-2);
+		if (!o[0] || o[0][0] !== 'Sin habilidad' || o[0][0] === visto.name || o[0][1] !== visto.name || o[0][2] !== true) { anomalias++; console.log('ANOMALÍA: cuadro de una carta sin habilidad', o[0], visto.name); }
+		if (!o[1] || o[1][0] !== 'Roba una carta.' || o[1][2] !== false) { anomalias++; console.log('ANOMALÍA: cuadro de una carta con habilidad', o[1]); }
+	} catch (e) { anomalias++; console.log('ERROR en el cuadro de habilidad:', e.stack); }
+	global('Game.settings.OPPONENT_AI = true');
+	handlers.f5();
+})();
+// Botón "A la mano del rival" del cementerio (js/interfaz/viewer.js, acción "move" del motor): existe junto a "A la mano" y "Desterrar"; desde el cementerio
+// propio regala la carta a la mano del rival (pasa a ser suya) y desde el del rival la lleva a la mano del rival; con la mano del rival llena avisa.
+(function pruebaCementerioRival() {
+	try {
+		handlers.f5();
+		global('Game.settings.OPPONENT_AI = false; Game.settings.GRAVEYARD_ACTIONS = true');
+		for (let i = 0; i < 3000 && !evalJuego('init && isHumanTurn() && anim === undefined'); i++) game.update();
+		const turno = game.humanTurnOwner(), rival = !turno, st = game.getState();
+		const tile = global('Game.Viewer.kind = "graveyard"; Game.Viewer.owner = ' + turno + '; Game.Viewer.tile(Game.playerCardData[0], 0, true)');
+		if (tile.indexOf('data-act="rivalhand"') < 0 || tile.indexOf('A la mano del rival') < 0 || tile.indexOf('data-act="hand"') < 0 || tile.indexOf('data-act="exile"') < 0) { anomalias++; console.log('ANOMALÍA: botones del cementerio', tile); }
+		const habilitado = t => !/data-act="rivalhand"[^>]*disabled/.test(t);
+		if (!habilitado(tile)) { anomalias++; console.log('ANOMALÍA: "A la mano del rival" desactivado con GRAVEYARD_ACTIONS en el turno de una persona'); }
+		const tileRival = global('Game.Viewer.owner = ' + rival + '; Game.Viewer.tile(Game.playerCardData[0], 0, true)');
+		if (!habilitado(tileRival)) { anomalias++; console.log('ANOMALÍA: "A la mano del rival" desactivado en el cementerio del rival'); }
+		global('Game.settings.GRAVEYARD_ACTIONS = false');
+		if (habilitado(global('Game.Viewer.owner = ' + turno + '; Game.Viewer.tile(Game.playerCardData[0], 0, true)'))) { anomalias++; console.log('ANOMALÍA: "A la mano del rival" activo sin GRAVEYARD_ACTIONS'); }
+		global('Game.settings.GRAVEYARD_ACTIONS = true');
+		global('Game.Viewer._render = Game.Viewer.render; Game.Viewer.render = function() {}');   // en Node no hay DOM de la lista
+		const pulsa = (dueno, i) => { global('Game.Viewer.kind = "graveyard"; Game.Viewer.owner = ' + dueno);
+			global('Game.Viewer.onAction({currentTarget: {getAttribute: function(k) { return k === "data-act" ? "rivalhand" : "' + i + '"; }}})'); return global('Game.Viewer.notice'); };
+		// del cementerio propio a la mano del rival (regalo)
+		game.moveCard(turno, 'hand', 0, turno, 'graveyard');
+		const mio = game.getGraveyard(turno), manoR = () => game.getState()[rival ? 'player' : 'opponent'].hand;
+		const n0 = manoR().length, carta = mio[mio.length - 1];
+		pulsa(turno, mio.length - 1);
+		if (manoR().length !== n0 + 1 || manoR()[manoR().length - 1] !== carta || carta.owner !== rival || mio.indexOf(carta) >= 0) { anomalias++; console.log('ANOMALÍA: del cementerio propio a la mano del rival'); }
+		// del cementerio del rival a la mano del rival
+		game.moveCard(rival, 'hand', 0, rival, 'graveyard');
+		const suyo = game.getGraveyard(rival), c2 = suyo[suyo.length - 1], n1 = manoR().length;
+		pulsa(rival, suyo.length - 1);
+		if (manoR().length !== n1 + 1 || manoR()[manoR().length - 1] !== c2 || c2.owner !== rival || suyo.indexOf(c2) >= 0) { anomalias++; console.log('ANOMALÍA: del cementerio del rival a la mano del rival'); }
+		// mano del rival llena: no mueve y avisa
+		for (let k = 0; k < 30 && manoR().length < global('Game.MAX_HAND'); k++) game.moveCard(turno, 'deck', 'top', rival, 'hand');
+		game.moveCard(turno, 'hand', 0, turno, 'graveyard');
+		const gl = game.getGraveyard(turno).length;
+		const aviso = pulsa(turno, gl - 1);
+		if (game.getGraveyard(turno).length !== gl || manoR().length !== global('Game.MAX_HAND') || aviso.indexOf('llena') < 0) { anomalias++; console.log('ANOMALÍA: mano del rival llena', aviso); }
+	} catch (e) { anomalias++; console.log('ERROR en "A la mano del rival":', e.stack); }
+	global('if (Game.Viewer._render) Game.Viewer.render = Game.Viewer._render; Game.Viewer.kind = undefined; Game.Viewer.owner = undefined; Game.settings.GRAVEYARD_ACTIONS = false; Game.settings.OPPONENT_AI = true');
+	handlers.f5();
+})();
+// SIN JUGADAS (27-nov-2026): antes de sacrificar la última carta main.js avisa «te quedarías sin jugadas» (window.confirm); si se cancela no
+// pasa nada; si se acepta, el jugador pierde con motivo "moves" y el motivo se dibuja sin errores.
+(function pruebaSinJugadas() {
+	try {
+		handlers.f5();
+		for (let i = 0; i < 3000 && !evalJuego('init'); i++) game.update();
+		const s = game.getState(); s.turn = true; s.phase = 'turn'; s.player.hand.length = 1; s.player.graveyard.length = 0;
+		global('window.confirm = function(m) { window._aviso = m; return window._acepta; }; window._acepta = false; window._aviso = ""');
+		evalJuego('sacrificeCard(0)');
+		if (s.player.hand.length !== 1 || s.loser !== undefined || !/sin jugadas/.test(global('window._aviso'))) { anomalias++; console.log('ANOMALÍA: sin jugadas, no avisa o sacrifica al cancelar', global('window._aviso')); }
+		global('window._acepta = true'); evalJuego('sacrificeCard(0)');
+		if (s.loseReason !== 'moves' || s.loser !== true) { anomalias++; console.log('ANOMALÍA: sin jugadas, al aceptar no pierde por "moves"', s.loseReason); }
+		for (let i = 0; i < 30; i++) { game.update(); game.draw(); }
+		console.log('sin jugadas OK: avisa antes de sacrificar la última carta; si acepta, pierde ("moves")');
+	} catch (e) { anomalias++; console.log('ERROR en sin jugadas:', e.stack); }
+	global('delete window.confirm; delete window._aviso; delete window._acepta');
+	handlers.f5();
+})();
+// RENDIRSE (B3): el botón del menú pide confirmación (window.confirm); con false no pasa nada; con true el jugador azul pierde con motivo "rendicion"
+// (contra la IA) y el motivo se dibuja sin errores. También: la carta bajo el cursor se amplía en el panel de detalle (LECTURA AMPLIADA) sin errores.
+(function pruebaRendirse() {
+	try {
+		handlers.f5();
+		for (let i = 0; i < 3000 && !evalJuego('init'); i++) game.update();
+		const s = game.getState();
+		global('window.confirm = function(m) { window._aviso = m; return window._acepta; }; window._acepta = false; window._aviso = ""');
+		// lectura ampliada: el cursor sobre una carta del tablero y de la mano
+		for (let i = 0; i < 20000 && !evalJuego('canAct()'); i++) game.update();
+		for (let i = 0; i < 20; i++) { game.update(); game.draw(); }
+		global('Game.settings.FX.INDICADOR_LECTURA = true');
+		const cx = global('jaws.width / 2'), cy = global('jaws.height / 2');
+		evalJuego('hoverX = ' + cx + '; hoverY = ' + cy);   // sobre el tablero (puede estar vacío) y luego sobre una carta de la mano
+		for (let i = 0; i < 5; i++) { game.update(); game.draw(); }
+		const hx = global('jaws.width / 2 + Game.CARD_LENGTH * Game.handOffset(false)'), hy = global('Game.handY(0, ' + s.player.hand.length + ')');
+		evalJuego('hoverX = ' + hx + '; hoverY = ' + hy);
+		for (let i = 0; i < 5; i++) { game.update(); game.draw(); }
+		if (!evalJuego('getHoverCard()') && s.player.hand.length > 0 && global('Game.isHandVisible(Game.PLAYER)')) { anomalias++; console.log('ANOMALÍA: lectura ampliada, no encuentra la carta de la mano bajo el cursor'); }
+		evalJuego('hoverX = -1; hoverY = -1');
+		evalJuego('rendirse()');
+		if (!/rendirte/.test(global('window._aviso')) || s.loser !== undefined) { anomalias++; console.log('ANOMALÍA: rendirse, no pide confirmación o se rinde al cancelar', global('window._aviso')); }
+		global('window._acepta = true'); evalJuego('rendirse()');
+		if (s.loser !== true || s.loseReason !== 'rendicion' || !evalJuego('isGameOver()')) { anomalias++; console.log('ANOMALÍA: rendirse, al aceptar no pierde por "rendicion"', s.loser, s.loseReason); }
+		for (let i = 0; i < 40; i++) { game.update(); game.draw(); }   // el motivo " se rindió" se dibuja
+		console.log('rendirse OK: confirma, cancelar no hace nada, aceptar termina la partida ("rendicion")');
+	} catch (e) { anomalias++; console.log('ERROR en rendirse:', e.stack); }
+	global('delete window.confirm; delete window._aviso; delete window._acepta');
+	handlers.f5();
+})();
+// OPCIÓN D en la capa gráfica (13-nov-2026, SECOND_PLAYER_FIRST_CARD_MIN_DISTANCE): con dos personas (sin IA rival) y la regla en 2 (chebyshev y manhattan):
+// en el primer turno del 2.º jugador main.js atenúa las casillas prohibidas (restrictedCells), el clic (playCard) y soltar la carta (getDropTarget) las
+// rechazan, dibujar no falla, y la jugada que hace la asistencia F1 respeta la distancia; fuera de ese turno no hay casillas atenuadas.
+(function pruebaOpcionD() {
+	const Game = global('Game');
+	try {
+		for (const metrica of ['chebyshev', 'manhattan']) {
+			for (let rep = 0; rep < 3; rep++) {
+				global('Game.SECOND_PLAYER_FIRST_CARD_MIN_DISTANCE = 2; Game.SECOND_PLAYER_FIRST_CARD_DISTANCE_METRIC = "' + metrica + '"; Game.settings.OPPONENT_AI = false; Game.settings.SEED = ' + (700 + rep));
+				handlers.f5();
+				for (let i = 0; i < 3000 && !evalJuego('init'); i++) game.update();
+				const listo = () => { for (let i = 0; i < 20000 && !evalJuego('canAct()'); i++) game.update(); return evalJuego('canAct()'); };
+				if (!listo()) { anomalias++; console.log('ANOMALÍA: opción D, el juego no queda listo'); continue; }
+				const s = game.getState();
+				if (evalJuego('restrictedCells()').length !== 0) { anomalias++; console.log('ANOMALÍA: opción D, casillas atenuadas en el turno de quien inicia'); }
+				if (handlers.f1) handlers.f1();   // la asistencia juega la 1.ª carta de quien inicia
+				if (!listo()) { anomalias++; console.log('ANOMALÍA: opción D, no llega el turno del 2.º jugador'); continue; }
+				if (s.board.some(c => c && c.protected)) { anomalias++; console.log('ANOMALÍA: opción D, aparece el indicador de carta protegida con FIRST_CARD_PROTECTED apagada'); }
+				const r = Engine.firstCardRestriction(s), prohibidas = evalJuego('restrictedCells()');
+				if (!r || prohibidas.join() !== r.forbidden.join() || prohibidas.length === 0) { anomalias++; console.log('ANOMALÍA: opción D, casillas atenuadas incorrectas', prohibidas, r && r.forbidden); continue; }
+				game.draw();   // dibuja el velo sin errores
+				const x = p => global('Game.cellX(' + p + ')'), y = p => global('Game.cellY(' + p + ')');
+				const mal = prohibidas.find(p => evalJuego('getDropTarget(' + x(p) + ', ' + y(p) + ')') !== undefined || evalJuego('playCard(0, ' + p + ')') !== false);
+				if (mal !== undefined) { anomalias++; console.log('ANOMALÍA: opción D, la interfaz acepta la casilla prohibida', mal); continue; }
+				const libre = r.allowed[0], blanco = evalJuego('getDropTarget(' + x(libre) + ', ' + y(libre) + ')');
+				if (!blanco || blanco.kind !== 'cell' || blanco.position !== libre) { anomalias++; console.log('ANOMALÍA: opción D, la casilla permitida no es destino de la carta', libre); continue; }
+				const antes = s.history.length; handlers.f1();   // F1 elige solo casillas válidas
+				const jug = s.history.filter(h => h.type === 'play');
+				if (s.history.length === antes || jug.length !== 2 || Engine.cellDistance(jug[0].position, jug[1].position, 4, metrica) < 2) { anomalias++; console.log('ANOMALÍA: opción D, F1 jugó una casilla no válida', jug); continue; }
+				// después de la jugada D ya no aplica; solo puede quedar el escudo de BLOQUEO EN SOLITARIO (la 1.ª carta del 2.º suele ir sola)
+				const pr = Engine.placementRestriction(s), quedan = evalJuego('restrictedCells()');
+				if (!listo() || Engine.firstCardRestriction(s) !== null || quedan.some(p => !pr || pr.forbidden.indexOf(p) < 0) || (pr && pr.distance.length)) { anomalias++; console.log('ANOMALÍA: opción D, las casillas siguen atenuadas después de la jugada', quedan, pr); }
+			}
+		}
+		console.log('opción D en pantalla OK: casillas atenuadas, clic y arrastre rechazados, F1 respeta la distancia (chebyshev y manhattan)');
+	} catch (e) { anomalias++; console.log('ERROR en la opción D:', e.stack); }
+	global('Game.SECOND_PLAYER_FIRST_CARD_MIN_DISTANCE = 2; Game.SECOND_PLAYER_FIRST_CARD_DISTANCE_METRIC = "manhattan"; Game.settings.OPPONENT_AI = true; Game.settings.SEED = undefined');
+	handlers.f5();
+})();
+// «Maná X2» (18-nov-2026): el evento sacrifice con doble muestra el texto sin errores
+try { FX.sacrificeDouble(); for (let i = 0; i < 5; i++) { game.update(); game.draw(); } }
+catch (e) { anomalias++; console.log('ERROR en «Maná X2»:', e.stack); }
+// SUBASTA DE INICIO (Game.Auction en viewer.js): tras repartir se abre el recuadro de ofertas, nadie puede jugar, F1 hace la oferta del azul
+// con la IA (la IA rival puja), el motor cobra al ganador y la animación termina sola; también con dos personas (azul, pasa, rojo).
+(function pruebaSubasta() {
+	try {
+		for (const [modo, conIA] of [['cartas', true], ['cartas', false], ['mana', true], ['mana', false]]) {
+			const cartas = modo === 'cartas';
+			global('Game.START_AUCTION = true; Game.AUCTION_MODE = "' + modo + '"; Game.settings.OPPONENT_AI = ' + conIA); handlers.f5();
+			for (let i = 0; i < 3000 && !evalJuego('init'); i++) game.update();
+			for (let i = 0; i < 5; i++) game.update();
+			if (game.getState().phase !== 'auction' || global('Game.Auction.stage') !== 'azul') { anomalias++; console.log('ANOMALÍA: subasta, no se abre el recuadro', game.getState().phase, global('Game.Auction.stage')); continue; }
+			if (evalJuego('canAct()')) { anomalias++; console.log('ANOMALÍA: subasta, se puede jugar antes de pujar'); }
+			// se puja después de ver la mano: el recuadro muestra la mano inicial de quien puja (y no la del otro)
+			for (const [quien, side] of [['Game.PLAYER', 'player'], ['Game.OPPONENT', 'opponent']]) {
+				const n = (String(global('Game.Auction.handHtml(' + quien + ')')).match(/class="mini/g) || []).length;
+				if (n !== game.getState()[side].hand.length || n === 0) { anomalias++; console.log('ANOMALÍA: subasta, la mano no se muestra', quien, n); }
+			}
+			game.draw();
+			if (cartas) {   // SUBASTA DE CARTAS: se marcan como mucho 6 cartas (boca abajo; la 7.ª no); la oferta de la IA rival sigue oculta hasta revelar
+				global('for (var q = 0; q < 7; q++) Game.Auction.toggleCard(q);');
+				if (global('Game.Auction.sel.length') !== 6) { anomalias++; console.log('ANOMALÍA: subasta de cartas, máximo 6', global('Game.Auction.sel.join()')); }
+				global('for (var q = 2; q < 6; q++) Game.Auction.toggleCard(q);');
+				if (global('Game.Auction.sel.join()') !== '0,1') { anomalias++; console.log('ANOMALÍA: subasta de cartas, selección', global('Game.Auction.sel.join()')); }
+				if ((String(global('Game.Auction.handHtml(Game.PLAYER)')).match(/mini[^"]*\bsel\b/g) || []).length !== 2) { anomalias++; console.log('ANOMALÍA: subasta de cartas, las marcadas no se ven boca abajo'); }
+				if (global('Game.Auction.bids.opponent') !== undefined) { anomalias++; console.log('ANOMALÍA: subasta de cartas, la oferta rival se conoce antes'); }
+			}
+			const manos0 = [game.getState().player.hand.length, game.getState().opponent.hand.length];
+			if (conIA) { if (cartas) global('Game.Auction.submit(false)'); else handlers.f1(); }
+			else {
+				global('Game.Auction.submit(' + !cartas + ')');
+				if (global('Game.Auction.stage') !== 'pasa') { anomalias++; console.log('ANOMALÍA: subasta con dos personas, no pasa al rojo'); continue; }
+				global('Game.Auction.stage = "rojo"; Game.Auction.submit(true)');
+			}
+			const s = game.getState(), a = s.auction;
+			if (global('Game.Auction.stage') !== 'revela' || s.phase !== 'turn' || !a) { anomalias++; console.log('ANOMALÍA: subasta, no se resolvió', global('Game.Auction.stage'), s.phase); continue; }
+			if (cartas) {
+				const g = Engine.side(s, a.winner), p = Engine.side(s, !a.winner);
+				if (a.mode !== 'cartas' || a.player !== 2 || g.exile.length !== a.cost || p.exile.length !== 0 ||
+					g.hand.length !== manos0[a.winner === Engine.PLAYER ? 0 : 1] - a.cost || p.hand.length !== manos0[a.winner === Engine.PLAYER ? 1 : 0] || g.mana !== 20 || p.mana !== 20 || s.first !== a.winner)
+					{ anomalias++; console.log('ANOMALÍA: subasta de cartas, destierro, manos o maná incorrectos', a); }
+			} else if (Engine.side(s, a.winner).mana !== 20 - a.cost || Engine.side(s, !a.winner).mana !== 20 || s.first !== a.winner || s.history[0].type !== 'auction') { anomalias++; console.log('ANOMALÍA: subasta, maná o inicio incorrectos', a); }
+			for (let i = 0; i < 3000 && global('Game.Auction.isBusy()'); i++) { game.update(); if (i % 5 === 0) game.draw(); }
+			if (global('Game.Auction.isBusy()')) { anomalias++; console.log('ANOMALÍA: subasta, la animación no termina'); continue; }
+			if (s.turn === true && !evalJuego('canAct()')) { anomalias++; console.log('ANOMALÍA: subasta, el azul ganó y no puede jugar'); }
+		}
+		console.log('subasta de inicio OK (cartas y maná): contra la IA y entre dos personas; el ganador destierra o paga y la animación termina');
+	} catch (e) { anomalias++; console.log('ERROR en la subasta:', e.stack); }
+	global('Game.START_AUCTION = false; Game.AUCTION_MODE = "cartas"; Game.settings.OPPONENT_AI = true'); handlers.f5();
+})();
+let bonosVistos = 0, exhumaciones = 0;
+// Acciones de maná de la IA RIVAL (js/juego/main.js, camino real de su turno: el jugador usa F1 solo en su turno): eventos "bonus" EXHUMAR del rival.
+const rival = {exhumaciones: 0};
+const onEventsOriginal = FX.onEvents;
+FX.onEvents = function(ev) {
+	for (const e of ev) if (e.type === 'bonus') {
+		bonosVistos++;
+		if (e.jugador === false && e.tipo === 'EXHUMAR') rival.exhumaciones++;
+	}
+	return onEventsOriginal.apply(this, arguments);
+};
+// MAZOS ALEATORIOS (13-nov-2026, Game.settings.RANDOM_DECKS = true por defecto): al empezar cada partida (también con F5) cada jugador recibe un mazo
+// distinto del catálogo, sin cartas repetidas y con exactamente MAX_DECK_MANA (300) de maná; con la misma semilla salen los mismos mazos.
+(function pruebaMazosAleatorios() {
+	const Game = global('Game'), mazos = [];
+	if (Game.settings.RANDOM_DECKS !== true) { anomalias++; console.log('ANOMALÍA: RANDOM_DECKS no está activo por defecto'); return; }
+	const firma = (lado) => lado.deck.concat(lado.hand).map(c => c.id);
+	for (let i = 0; i < 8; i++) {
+		handlers.f5();
+		const st = game.getState(), azul = firma(st.player), rojo = firma(st.opponent);
+		for (const [nombre, ids, lado, info] of [['azul', azul, st.player, st.deckInfo.player], ['rojo', rojo, st.opponent, st.deckInfo.opponent]]) {
+			const mana = lado.deck.concat(lado.hand).reduce((a, c) => a + c.mana, 0);
+			if (new Set(ids).size !== ids.length) { anomalias++; console.log('ANOMALÍA: mazo ' + nombre + ' con cartas repetidas'); }
+			if (mana !== Game.MAX_DECK_MANA || info.mana !== mana || info.cards !== ids.length) { anomalias++; console.log('ANOMALÍA: mazo ' + nombre + ' suma ' + mana + ' de maná (info ' + JSON.stringify(info) + ')'); }
+			if (ids.length < 40 || ids.length > 100) { anomalias++; console.log('ANOMALÍA: tamaño raro del mazo ' + nombre + ': ' + ids.length); }
+		}
+		if (azul.slice().sort().join() === rojo.slice().sort().join()) { anomalias++; console.log('ANOMALÍA: los dos jugadores tienen el mismo mazo'); }
+		mazos.push({seed: st.seed, azul: azul.slice().sort((a, b) => a - b).join(), rojo: rojo.slice().sort((a, b) => a - b).join(), cartas: [azul.length, rojo.length], mana: [st.deckInfo.player.mana, st.deckInfo.opponent.mana]});
+	}
+	if (new Set(mazos.map(m => m.azul)).size !== mazos.length || new Set(mazos.map(m => m.rojo)).size !== mazos.length) { anomalias++; console.log('ANOMALÍA: mazos repetidos entre partidas'); }
+	// misma semilla = mismos mazos
+	Game.settings.SEED = mazos[0].seed; handlers.f5();
+	const again = game.getState();
+	if (firma(again.player).slice().sort((a, b) => a - b).join() !== mazos[0].azul || firma(again.opponent).slice().sort((a, b) => a - b).join() !== mazos[0].rojo) { anomalias++; console.log('ANOMALÍA: con la misma semilla los mazos no se repiten'); }
+	Game.settings.SEED = undefined; handlers.f5();
+	console.log('mazos aleatorios OK: ' + mazos.length + ' partidas, tamaños azul/rojo ' + mazos.map(m => m.cartas.join('/')).join(' '), '| maná ' + mazos.map(m => m.mana.join('/')).join(' '));
+})();
+// Las exhumaciones del rival dependen de que su cementerio se llene: si en las N partidas no hubo ninguna se juegan más (hasta MAX_PARTIDAS)
+const MAX_PARTIDAS = Math.max(N, 12);
+const conExhumar = !!global('Engine.rule(Game, "BONUS_EXHUMAR")');   // desactivado por defecto desde el 21-nov-2026
+for (; (partidas < N || (conExhumar && rival.exhumaciones === 0 && partidas < MAX_PARTIDAS)) && ticks < 4e6; ticks++) {
+	game.update();
+	if (ticks % 7 === 0) try { game.draw(); } catch (e) { console.log('ERROR en draw:', e.message); anomalias++; }
+	const s = game.getState();
+	// BLOQUEO EN SOLITARIO: las casillas bloqueadas se dibujan en todos los turnos, también cuando responde la IA (rojo)
+	if (ticks % 11 === 0 && s.phase === 'turn' && s.turn === false) {
+		const pr = Engine.placementRestriction(s), vis = evalJuego('shownRestrictedCells()');
+		if (vis.join() !== (pr ? pr.forbidden : []).join()) { anomalias++; console.log('ANOMALÍA: casillas bloqueadas no visibles en el turno de la IA', vis, pr); }
+		else if (vis.length) bloqueosIA++;
+	}
+	// Exhumar (botón del cementerio): se usa de vez en cuando; el resto lo juega la asistencia de la IA (F1)
+	if (ticks % 41 === 0 && game.canExhume(s.turn) && game.exhume(s.turn, 0)) exhumaciones++;
+	if (ticks % 3 === 0 && s.turn === true && handlers.f1) handlers.f1();   // F1 solo para el jugador: el rival juega con su propia IA (main.js)
+	if (s.phase === 'over') {
+		// se vacía la cola de bonos: una cadena larga al final (suma, cámara lenta) puede pasar de 400 ticks; un cuelgue real sigue sin vaciarse en 3000
+		for (let q = 0; q < 3000 && (q < 400 || FX.pendingMana(true) || FX.pendingMana(false)); q++) game.update();
+		if (FX.pendingMana(true) || FX.pendingMana(false)) { anomalias++; console.log('ANOMALÍA: maná pendiente al terminar la partida'); }
+		const st = {semilla: s.seed, pm: s.player.mana, om: s.opponent.mana, vidaAzul: Engine.life(s, true), vidaRojo: Engine.life(s, false),
+			ph: s.player.hand.length, oh: s.opponent.hand.length, llenos: s.fullBoardCount, razon: s.loseReason || 'vida',
+			w: Engine.winner(s), cem: s.player.graveyard.length + s.opponent.graveyard.length, acciones: s.history.length};
+		if (st.ph > 14 || st.oh > 14) { anomalias++; console.log('ANOMALÍA mano > 14', st); }
+		// la partida se puede repetir exactamente con su semilla y su historial de acciones
+		const rep = Engine.replay(global('Game.settings.RANDOM_DECKS') ? {rules: s.rules, seed: s.seed, catalog: global('Game.CARTAS')} : {rules: s.rules, seed: s.seed, decks: {player: s.rules.playerCardData, opponent: s.rules.opponentCardData}}, s.history).state;
+		if (Engine.winner(rep) !== st.w || rep.player.mana !== st.pm) { anomalias++; console.log('ANOMALÍA: la repetición no coincide', st); }
+		res[st.w > 0 ? 'jugador' : st.w < 0 ? 'oponente' : 'empate']++;
+		llenos += st.llenos; if (st.razon === 'mana') porMana++; if (st.razon === 'cards' || st.razon === 'moves') porCartas++;
+		semillas.push(st.semilla);
+		if (partidas < 3) console.log('fin', JSON.stringify(st));
+		partidas++;
+		handlers.f5();
+	}
+}
+if (conExhumar && rival.exhumaciones === 0) { anomalias++; console.log(`ANOMALÍA: la IA rival no exhumó ninguna vez en ${partidas} partidas`); }
+console.log(`bonos procesados ${bonosVistos}, Exhumar ${exhumaciones} | IA rival: Exhumar ${rival.exhumaciones} | casillas bloqueadas visibles en turno de la IA: ${bloqueosIA}`);
+console.log(`partidas ${partidas} (${ticks} ticks) | resultados ${JSON.stringify(res)} | tableros llenos ${llenos} | ` +
+	`derrotas por maná ${porMana}, sin jugadas ${porCartas} | anomalías ${anomalias} | semillas ${semillas.join(' ')}`);
+if (anomalias || partidas < N) {
+	const enCurso = game.getState().seed;
+	if (partidas < N) fallos.push(`límite de ticks: solo ${partidas} de ${N} partidas terminaron (semilla en curso ${enCurso})`);
+	logOriginal('FALLO humo: ' + fallos.length + ' motivo(s) | semilla en curso ' + enCurso + ' | semillas terminadas ' + (semillas.join(' ') || '-'));
+	fallos.slice(0, 10).forEach(f => logOriginal('  - ' + f));
+	if (fallos.length > 10) logOriginal('  ... y ' + (fallos.length - 10) + ' más');
+	logOriginal('  Repetir en el navegador: index.html?seed=<semilla>. Detalle en test/resultados/humo_fallo.json');
+	try {
+		const fs = require('fs'), path = require('path'), dir = path.join(__dirname, 'resultados');
+		fs.mkdirSync(dir, {recursive: true});
+		fs.writeFileSync(path.join(dir, 'humo_fallo.json'), JSON.stringify({fecha: new Date().toISOString(), partidas, pedidas: N, ticks, anomalias,
+			semillaEnCurso: enCurso, semillas, rival, fallos}, null, 1));
+	} catch (e) { logOriginal('  (no se pudo escribir humo_fallo.json: ' + e.message + ')'); }
+}
+process.exit(anomalias || partidas < N ? 1 : 0);
+

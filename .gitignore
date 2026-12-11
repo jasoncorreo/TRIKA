@@ -1,0 +1,47 @@
+# Dependencias y artefactos de Node
+node_modules/
+npm-debug.log*
+*.tsbuildinfo
+
+# Sistema operativo / editores
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Estado local de Claude Code (los agentes y settings.json SÍ se versionan)
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Efectos de Final Fantasy VIII: no publicables (el juego usa solo los sfx-*.wav propios; se retiraron del proyecto el 18-nov-2026 y esta exclusión evita que vuelvan por accidente)
+sounds/_original_ff8/
+sounds/sound-*.wav
+# Resto del material heredado de FF8 (retirado el 10-dic-2026; tools/limpieza_ff8.bat lo borra del disco)
+sounds/bgm.mp3
+img/card.png
+img/bonus.png
+img/rank.png
+img/result.png
+img/info-box.png
+img/info-text.png
+img/frame-*.png
+img/icon-*.png
+
+# Resultados generados de test/equilibrio.js (se reproducen con la semilla y los parámetros que guarda cada JSON)
+test/resultados/
+
+# Respaldos locales hechos antes de cambios grandes (no se publican)
+respaldos/
+tools/CAR_Criaturas.sql
+
+# Voz del narrador (Piper): modelos pesados y entorno local
+tools/voz/modelos/
+tools/voz/.venv/
+
+# Prueba de bibliotecas libres (CC0): audio descargado, pesado
+tools/sonido/biblioteca/musica/
+tools/sonido/biblioteca/efectos/
+
+# Muestras de música de menú pendientes de elegir (CC0, descargadas el 11-dic-2026)
+tools/sonido/muestras_musica/

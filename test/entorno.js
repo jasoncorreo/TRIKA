@@ -1,0 +1,43 @@
+// Carga la versión completa en Node con stubs de jaws/DOM/audio (no dibuja nada).
+// Devuelve el juego creado y `ev(código)`, que evalúa código DENTRO del closure de Game
+// (acceso a board, playerHand, playerMana, playCard, ...). Lo usan prueba_humo.js y prueba_reglas.js.
+const fs = require('fs'), vm = require('vm'), path = require('path');
+const noop = function() {};
+function mk() {
+	return new Proxy(function() {}, {
+		get: (t, k) => k === 'frames' ? new Array(400).fill(0).map(() => mk()) :
+			(k === 'width' || k === 'height') ? 100 : (k === Symbol.toPrimitive ? () => 0 : mk()),
+		apply: () => mk(), construct: () => mk(), set: () => true
+	});
+}
+const howl = function() { return {play: noop, stop: noop, volume: noop, mute: noop, loop: noop, on: noop}; };
+
+module.exports = function cargar(root) {
+	root = root || path.join(__dirname, '..');
+	const handlers = {};
+	const jr = {width: 1600, height: 900, canvas: {width: 1600, height: 900}, context: mk(), game_loop: {tick_duration: 16},
+		on_keydown: (k, f) => { [].concat(k).forEach(x => handlers[x] = f); }, useSmoothScaling: noop,
+		assets: {add: noop, get: () => mk(), isLoaded: () => true, getOrLoad: () => mk()},
+		Sprite: function() { return mk(); }, SpriteSheet: function() { return {frames: new Array(400).fill(0).map(() => mk())}; },
+		preventDefaultKeys: noop};
+	const jaws = new Proxy(jr, {get: (t, k) => k in t ? t[k] : mk()});
+	const sb = {console, Math, Array, Object, JSON, Date, setTimeout, clearTimeout, Image: noop, Audio: noop, jaws, Howl: howl,
+		Howler: {mute: noop, volume: noop},
+		window: {innerWidth: 1600, innerHeight: 900, addEventListener: noop, jaws, Howl: howl, Howler: {mute: noop, volume: noop}},
+		document: {addEventListener: noop, body: {style: {}}, getElementById: () => ({style: {}, addEventListener: noop, src: '', classList: {add: noop, remove: noop, toggle: noop, contains: () => false}, contains: () => false, querySelector: () => null, querySelectorAll: () => [], innerHTML: ''}),
+			createElement: () => ({getContext: () => mk(), style: {}})}};
+	vm.createContext(sb);
+	for (const f of ['js/motor/engine.js', 'js/motor/mazos_logica.js', 'js/juego/main.js', 'js/juego/reglas.js', 'js/grafica/pantalla.js', 'js/grafica/dibujo.js', 'js/ajustes/settings.js', 'js/datos/musica.js', 'js/sonido/sound.js', 'js/grafica/images.js', 'js/grafica/fx.js', 'js/grafica/gauge.js', 'js/datos/cartas.js', 'js/datos/imagenes_cartas.js', 'js/datos/creditos.js','js/datos/deck1.js', 'js/datos/deck2.js', 'js/grafica/card.js', 'js/motor/ai.js', 'js/interfaz/viewer.js', 'js/interfaz/titulo.js', 'js/interfaz/mazos.js', 'js/red/red.js', 'js/red/red_ui.js', 'js/datos/tutorial.js', 'js/juego/tutorial.js']) {
+		let src = fs.readFileSync(path.join(root, f), 'utf8');
+		if (f === 'js/juego/main.js')
+			src = src.replace('this.setup = function() {', 'this.setup = function() { this.__eval = function(c) { return eval(c); };');
+		vm.runInContext(src, sb, {filename: f});
+	}
+	vm.runInContext("Game.loadDecks();" +
+		"for (var k in Game.Sound) if (Game.Sound[k] && typeof Game.Sound[k] !== 'function') Game.Sound[k] = {play(){}, stop(){}, volume(){}};", sb);
+	// las pruebas arrancan sin menú: modo de pruebas (como la partida de siempre, con las opciones guardadas)
+	vm.runInContext("Game.aplicarModo('pruebas');", sb);
+	const game = vm.runInContext('new Game()', sb);
+	game.setup();
+	return {sb, game, handlers, ev: (c) => game.__eval(c), global: (c) => vm.runInContext(c, sb)};
+};

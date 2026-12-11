@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TRIKA — creador de mazos</title>
+<link rel="icon" type="image/png" href="../../favicon.png">
+<style>
+	:root { --fondo: #0f1020; --panel: #181a30; --panel2: #20233f; --linea: #323761; --texto: #ebedf8; --tenue: #9aa1c4; --oro: #e9c98a; --oro2: #b8903f; --viol: #6b58a8; --azul: #6fc8ff; --ok: #5fd39a; --mal: #ff7b72; --aviso: #ffcf5a; }
+	* { box-sizing: border-box; }
+	html, body { height: 100%; }
+	body { margin: 0; background: radial-gradient(1200px 600px at 20% -10%, #231f4a 0%, var(--fondo) 60%); color: var(--texto); font: 14px/1.4 "Segoe UI", system-ui, -apple-system, sans-serif; }
+	header { padding: 12px 18px 8px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; border-bottom: 1px solid var(--linea); background: rgba(15, 16, 32, .85); }
+	h1 { margin: 0; font-size: 1.4em; color: var(--oro); font-weight: 600; letter-spacing: .04em; }
+	h2 { margin: 0 0 6px; font-size: .82em; color: var(--oro); font-weight: 600; text-transform: uppercase; letter-spacing: .08em; }
+	.sub { color: var(--tenue); }
+	code { background: #0b0c18; border: 1px solid var(--linea); border-radius: 4px; padding: 0 4px; color: #cfd6ff; font-size: .92em; }
+	main { display: grid; grid-template-columns: minmax(0, 1fr) 470px; gap: 14px; padding: 12px 18px 24px; align-items: start; }
+	@media (max-width: 1050px) { main { grid-template-columns: 1fr; } }
+	section { background: var(--panel); border: 1px solid var(--linea); border-radius: 10px; padding: 12px; margin-bottom: 12px; }
+	button { font: inherit; color: var(--texto); background: #2a2f58; border: 1px solid #4a5290; border-radius: 6px; padding: 5px 11px; cursor: pointer; }
+	button:hover:not(:disabled) { background: #384080; }
+	button:disabled { opacity: .45; cursor: default; }
+	button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--oro); outline-offset: 1px; }
+	button.oro { background: linear-gradient(#5a4720, #3d2f12); border-color: var(--oro2); color: var(--oro); }
+	button.oro:hover:not(:disabled) { background: linear-gradient(#6d5527, #4a3a17); }
+	button.peligro { background: #4a2330; border-color: #8a4458; }
+	input, select, textarea { font: inherit; color: var(--texto); background: #0e1024; border: 1px solid var(--linea); border-radius: 6px; padding: 4px 7px; }
+	input[type=number] { width: 4.2em; }
+	label { color: var(--tenue); }
+	/* filtros */
+	.filtros { display: grid; gap: 8px; }
+	.fila-f { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+	.fila-f .par { display: inline-flex; align-items: center; gap: 4px; }
+	.chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border: 1px solid var(--linea); border-radius: 99px; cursor: pointer; color: var(--texto); user-select: none; }
+	.chip input { display: none; }
+	.chip:has(input:checked) { background: #3a3070; border-color: var(--oro2); color: var(--oro); }
+	details summary { cursor: pointer; color: var(--oro); }
+	.contador { color: var(--tenue); margin: 8px 0 6px; }
+	.contador b { color: var(--oro); }
+	/* lista virtual */
+	#lista { position: relative; height: calc(100vh - 330px); min-height: 280px; overflow-y: auto; border: 1px solid var(--linea); border-radius: 8px; background: #0e1024; }
+	#espacio { position: relative; width: 100%; }
+	#ventana { position: absolute; left: 0; right: 0; top: 0; }
+	.fila { height: 44px; display: grid; grid-template-columns: 56px 1fr 112px 36px 70px 88px 34px; align-items: center; gap: 6px; padding: 0 8px; border-bottom: 1px solid #1b1e3a; cursor: pointer; }
+	.fila:hover { background: #1a1d3d; }
+	.fila.en { background: #1c2a2a; }
+	.fila.en .nom { color: var(--tenue); }
+	.fila .id { color: var(--oro); font-variant-numeric: tabular-nums; }
+	.fila .nom { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.fila .hab { font-size: .72em; color: var(--azul); margin-left: 4px; border: 1px solid #2d5a78; border-radius: 4px; padding: 0 3px; }
+	.cruz { display: inline-grid; grid-template: 11px 11px 11px / 15px 15px 15px; font-size: 10px; line-height: 11px; text-align: center; color: var(--oro); font-weight: 700; }
+	.cruz span:nth-child(1) { grid-area: 1 / 2; } .cruz span:nth-child(2) { grid-area: 2 / 3; } .cruz span:nth-child(3) { grid-area: 3 / 2; } .cruz span:nth-child(4) { grid-area: 2 / 1; }
+	.fila .cruz { transform: scale(1); }
+	.mana { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #7b6bd6, #35306e); border: 1.5px solid var(--oro); color: #fff; font-weight: 700; font-size: 13px; }
+	.est { color: var(--oro); letter-spacing: -1px; font-size: 12px; white-space: nowrap; }
+	.est i { color: #4a4f78; font-style: normal; }
+	.el { display: inline-flex; align-items: center; gap: 5px; font-size: .85em; }
+	.orbe { display: inline-block; width: 13px; height: 13px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .45); flex: none; }
+	.fila button { padding: 1px 0; width: 28px; height: 26px; line-height: 1; font-size: 16px; }
+	.cab { display: grid; grid-template-columns: 56px 1fr 112px 36px 70px 88px 34px; gap: 6px; padding: 4px 8px; font-size: .75em; color: var(--tenue); text-transform: uppercase; letter-spacing: .06em; }
+	/* peso */
+	.peso-t { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+	.peso-t b { font-size: 1.5em; color: var(--oro); }
+	.barra { position: relative; height: 18px; border-radius: 9px; background: #0b0c18; border: 1px solid var(--linea); overflow: hidden; }
+	.barra > div { height: 100%; width: 0; background: linear-gradient(90deg, #4b3fa0, #7a62d8); transition: width .15s; }
+	.barra.casi > div { background: linear-gradient(90deg, #8a6a2a, var(--oro)); }
+	.barra.lleno > div { background: linear-gradient(90deg, #2f8a63, var(--ok)); }
+	.barra.mal > div { background: linear-gradient(90deg, #8a2f3a, var(--mal)); }
+	.avisos { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+	.avisos li { padding: 5px 9px; border-radius: 6px; border: 1px solid; font-size: .92em; }
+	.avisos .mal { background: #3a1a22; border-color: #8a3a48; color: #ffc5c0; }
+	.avisos .ok { background: #16302a; border-color: #2f7a5a; color: #b9f0d6; }
+	.avisos .info { background: #2a2540; border-color: var(--viol); color: #d8d0ff; }
+	#toast { min-height: 1.5em; margin-top: 6px; color: var(--aviso); font-weight: 600; }
+	/* pestañas de mazo */
+	.tabs { display: flex; gap: 6px; margin-bottom: 8px; }
+	.tabs button { flex: 1; border-radius: 8px 8px 0 0; background: #15172c; }
+	.tabs button.act { background: linear-gradient(#3c3380, #28235a); border-color: var(--oro2); color: var(--oro); }
+	.tabs .azul.act { box-shadow: inset 0 -3px 0 #4a8dff; } .tabs .rojo.act { box-shadow: inset 0 -3px 0 #ff5a5a; }
+	.botones { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+	/* estadísticas */
+	.num-est { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
+	.num-est div { background: #0e1024; border: 1px solid var(--linea); border-radius: 8px; padding: 4px 8px; text-align: center; }
+	.num-est b { display: block; font-size: 1.25em; color: var(--oro); }
+	.num-est span { font-size: .72em; color: var(--tenue); text-transform: uppercase; letter-spacing: .05em; }
+	.hist { display: flex; align-items: flex-end; gap: 4px; height: 92px; padding-top: 14px; }
+	.hist .col { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; font-size: .72em; color: var(--tenue); }
+	.hist .col .b { width: 100%; background: linear-gradient(#a88838, #5f4a1c); border-radius: 3px 3px 0 0; min-height: 0; }
+	.hist .col span { color: var(--texto); }
+	.hbar { display: grid; grid-template-columns: 92px 1fr 26px; align-items: center; gap: 6px; font-size: .85em; margin: 2px 0; }
+	.hbar .t { height: 9px; background: #0b0c18; border-radius: 5px; overflow: hidden; }
+	.hbar .t > div { height: 100%; background: linear-gradient(90deg, #4b3fa0, #7a62d8); }
+	.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
+	/* mazo en construcción */
+	#mazo { max-height: 270px; overflow-y: auto; border: 1px solid var(--linea); border-radius: 8px; background: #0e1024; }
+	#mazo .fila { grid-template-columns: 50px 1fr 54px 26px 56px 32px; height: 36px; }
+	#mazo .fila.rep { background: #3a1a22; }
+	.vacio { padding: 16px; text-align: center; color: var(--tenue); }
+	textarea { width: 100%; height: 110px; font-family: Consolas, monospace; font-size: 12px; }
+	.recordatorio { border-color: var(--oro2); background: #221d12; color: #e8dcc0; }
+	.recordatorio b { color: var(--oro); }
+	/* carta */
+	#vista { display: flex; justify-content: center; padding: 4px 0 2px; }
+	.carta { --c: #8c8f99; font-size: 15px; position: relative; width: 14em; height: 19.6em; border-radius: .9em; border: .3em solid var(--c); color: var(--oro);
+		background: radial-gradient(ellipse at 50% 38%, #3c3a82 0%, #1d1a47 55%, #0e0c26 100%); box-shadow: 0 0 0 .1em #0b0a1c, 0 .5em 1.2em rgba(0, 0, 0, .55), inset 0 0 1.6em rgba(0, 0, 0, .6); overflow: hidden; }
+	.carta::before { content: ""; position: absolute; inset: .3em; border: .08em solid var(--oro2); border-radius: .6em; pointer-events: none; }
+	.carta::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(45deg, rgba(233, 201, 138, .05) 0 .1em, transparent .1em 1.1em), repeating-linear-gradient(-45deg, rgba(233, 201, 138, .05) 0 .1em, transparent .1em 1.1em); pointer-events: none; }
+	.carta .cab-c { position: absolute; left: .7em; right: .7em; top: .6em; display: flex; justify-content: space-between; align-items: center; z-index: 2; }
+	.carta .cab-c .mana { width: 2.3em; height: 2.3em; font-size: 1em; }
+	.carta .cab-c .idc { font-size: .72em; color: var(--tenue); }
+	.carta .cab-c .est { font-size: .95em; }
+	.carta .nom-c { position: absolute; top: 3.9em; left: 0; right: 0; text-align: center; font-size: .82em; letter-spacing: .08em; z-index: 2; }
+	.carta .arte { position: absolute; left: 1em; right: 1em; top: 4.7em; height: 9em; z-index: 2; }
+	.carta .arte .v { position: absolute; font-size: 2.1em; font-weight: 800; line-height: 1; color: #fff3d0; text-shadow: 0 0 .3em #000, 0 .06em .1em #000, 0 0 .5em var(--oro2); }
+	.carta .arte .vt { top: 0; left: 50%; transform: translateX(-50%); } .carta .arte .vb { bottom: 0; left: 50%; transform: translateX(-50%); }
+	.carta .arte .vl { left: .1em; top: 50%; transform: translateY(-50%); } .carta .arte .vr { right: .1em; top: 50%; transform: translateY(-50%); }
+	.carta .arte .centro { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; }
+	.carta .arte .centro .orbe { width: 3.2em; height: 3.2em; box-shadow: 0 0 1em currentColor; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #10101e; }
+	.carta .arte .centro small { display: block; font-size: .62em; letter-spacing: .1em; margin-top: .25em; color: var(--tenue); }
+	.carta .pie { position: absolute; left: 1.2em; right: 1.2em; bottom: 1.06em; top: 21.4em; z-index: 2; font-size: .66em; line-height: 1.3; color: #d9d3ee; background: rgba(8, 7, 24, .55); border: .1em solid #3b3a78; border-radius: .5em; padding: .45em .6em; overflow: hidden; }
+	.carta .pie b { color: var(--oro); }
+	.carta .pie.sin { color: var(--tenue); font-style: italic; display: flex; align-items: center; justify-content: center; }
+	.carta.nv1 { --c: #8c8f99; } .carta.nv2 { --c: #6fbf73; } .carta.nv3 { --c: #5aa2ff; } .carta.nv4 { --c: #b36bff; } .carta.nv5 { --c: #ffcf5a; }
+	.carta.nv5 { box-shadow: 0 0 1.2em rgba(255, 207, 90, .45), 0 .5em 1.2em rgba(0, 0, 0, .55), inset 0 0 1.6em rgba(0, 0, 0, .6); }
+	.leyenda-nv { text-align: center; color: var(--tenue); font-size: .85em; margin-top: 4px; }
+</style>
+</head>
+<body>
+<header>
+	<h1>TRIKA · Creador de mazos</h1>
+	<span class="sub">Catálogo de 10.000 cartas · <b>mazo legal</b>: sin repetidas (la misma carta sí puede estar en los dos mazos), al menos 8 cartas y máximo <b id="maxmana">300</b> de maná por mazo · maná de una carta = suma de sus 4 valores ÷ 4 (parte entera)</span>
+</header>
+<main>
+	<div>
+		<section>
+			<h2>Catálogo</h2>
+			<div class="filtros">
+				<div class="fila-f">
+					<span class="par"><label for="f-texto">Buscar</label><input id="f-texto" type="search" placeholder="id o nombre" style="width: 12em"></span>
+					<span class="par"><label>Id</label><input id="f-idmin" type="number" min="1" max="10000" placeholder="desde"><input id="f-idmax" type="number" min="1" max="10000" placeholder="hasta"></span>
+					<span class="par"><label>Maná</label><input id="f-manamin" type="number" min="1" max="10" placeholder="mín"><input id="f-manamax" type="number" min="1" max="10" placeholder="máx"></span>
+					<span class="par"><label>Suma</label><input id="f-sumamin" type="number" min="4" max="40" placeholder="mín"><input id="f-sumamax" type="number" min="4" max="40" placeholder="máx"></span>
+				</div>
+				<div class="fila-f">
+					<span class="par"><label>Nivel</label><span id="f-niveles"></span></span>
+					<span class="par"><label for="f-elemento">Elemento</label><select id="f-elemento"></select></span>
+					<span class="par"><label for="f-hab">Habilidad</label><select id="f-hab"><option value="">todas</option><option value="con">con habilidad</option><option value="sin">sin habilidad</option></select></span>
+					<label class="chip"><input type="checkbox" id="f-ocultar"> ocultar las del mazo</label>
+				</div>
+				<details>
+					<summary>Valores por lado (1 a 10; el 10 es A)</summary>
+					<div class="fila-f" style="margin-top: 6px" id="f-lados"></div>
+				</details>
+				<div class="fila-f">
+					<span class="par"><label for="f-orden">Ordenar por</label><select id="f-orden"><option value="id">id</option><option value="mana">maná</option><option value="nivel">nivel</option><option value="suma">suma de valores</option></select>
+						<button id="f-dir" title="Cambiar el sentido del orden">↑ ascendente</button></span>
+					<button id="f-limpiar">Limpiar filtros</button>
+				</div>
+			</div>
+			<div class="contador" id="contador"></div>
+			<div class="cab"><span>Id</span><span>Nombre</span><span>Valores</span><span>Maná</span><span>Nivel</span><span>Elemento</span><span></span></div>
+			<div id="lista" tabindex="0" aria-label="Catálogo de cartas"><div id="espacio"><div id="ventana"></div></div></div>
+			<p class="sub" style="margin: 6px 0 0">Clic en una carta para verla; <b>+</b> o doble clic la añade al mazo (en el mazo, <b>✕</b> la quita).</p>
+		</section>
+	</div>
+	<div>
+		<section>
+			<h2>Carta</h2>
+			<div id="vista"></div>
+			<div class="leyenda-nv" id="leyenda"></div>
+		</section>
+		<section>
+			<div class="tabs">
+				<button class="azul" data-slot="1">Mazo 1 · azul (deck1.js)</button>
+				<button class="rojo" data-slot="2">Mazo 2 · rojo (deck2.js)</button>
+			</div>
+			<div class="peso-t"><span>Peso del mazo</span><span><b id="peso-n">0</b> / <span id="peso-max">300</span> de maná</span></div>
+			<div class="barra" id="barra"><div></div></div>
+			<ul class="avisos" id="avisos"></ul>
+			<div id="toast" role="status"></div>
+			<div class="botones">
+				<button class="oro" id="b-azar">Rellenar al azar hasta 300</button>
+				<button id="b-norep" hidden title="Quita las repetidas y, si pasa de 300 de maná, las últimas cartas añadidas">Hacer legal</button>
+				<button class="peligro" id="b-vaciar">Vaciar</button>
+			</div>
+		</section>
+		<section>
+			<h2>Mazo en construcción · <span id="mazo-n">0</span> cartas</h2>
+			<div id="mazo"></div>
+		</section>
+		<section>
+			<h2>Estadísticas</h2>
+			<div class="num-est">
+				<div><b id="e-cartas">0</b><span>cartas</span></div><div><b id="e-mana">0</b><span>maná total</span></div>
+				<div><b id="e-medio">0</b><span>maná medio</span></div><div><b id="e-hab">0</b><span>con habilidad</span></div>
+			</div>
+			<div style="font-size: .8em; color: var(--tenue)">Curva de maná (cartas por coste)</div>
+			<div class="hist" id="curva"></div>
+			<div class="dos"><div><div style="font-size: .8em; color: var(--tenue)">Por nivel</div><div id="e-nivel"></div></div><div><div style="font-size: .8em; color: var(--tenue)">Por elemento</div><div id="e-elem"></div></div></div>
+		</section>
+		<section>
+			<h2>Importar y exportar</h2>
+			<div class="botones" style="margin-top: 0">
+				<button class="oro" id="b-descargar">Descargar deck1.js</button>
+				<button id="b-copiar">Copiar al portapapeles</button>
+				<button id="b-importar">Importar…</button>
+			</div>
+			<div id="importar" hidden style="margin-top: 8px">
+				<p class="sub" style="margin: 0 0 4px">Pega aquí el contenido de un <code>deck1.js</code>/<code>deck2.js</code> (o una lista de ids, o de cartas) o carga el archivo. Sustituye el mazo que tienes abierto.</p>
+				<textarea id="t-importar" spellcheck="false" placeholder="Game.deck1 = [500, 604, 645, ...];"></textarea>
+				<div class="botones"><input type="file" id="archivo" accept=".js,.txt,.json"><button class="oro" id="b-cargar">Cargar en el mazo</button><button id="b-cerrar">Cerrar</button></div>
+			</div>
+			<label class="chip" style="margin-top: 10px"><input type="checkbox" id="c-guardar" checked> Guardar mis mazos en este navegador (localStorage)</label>
+		</section>
+		<section class="recordatorio">
+			<b>Para usar el mazo en el juego:</b> guarda el archivo descargado como <code>js/datos/deck1.js</code> (azul) o <code>js/datos/deck2.js</code> (rojo), sustituyendo al existente, y pon
+			<code>"RANDOM_DECKS": false</code> en <code>js/ajustes/settings.js</code> (con <code>true</code>, el valor por defecto, el juego ignora estos archivos y reparte mazos aleatorios).
+		</section>
+	</div>
+</main>
+
+<script>var Game = {};</script>
+<script src="../../js/datos/cartas.js"></script>
+<script src="../../js/motor/engine.js"></script>
+<script src="../../js/motor/mazos_logica.js"></script>
+<script>
+"use strict";
+(function() {
+	var C = CreadorMazos.crear(Engine, Game.CARTAS);
+	var MAX = C.maxMana, FILA = 44, CLAVE = "trika.creador_mazos.v1";
+	var MIN_CARTAS = ((Engine.DEFAULT_RULES && Engine.DEFAULT_RULES.HAND_SIZE) || 7) + ((Engine.DEFAULT_RULES && Engine.DEFAULT_RULES.EMPTY_DECK_LOSS) ? 1 : 0);   // la mano inicial (+1: con mazo vacío = derrota, repartir no puede vaciarlo)
+	var COLOR = {NEUTRAL: "#9aa1bd", FUEGO: "#ff6a3d", AGUA: "#3da5ff", TIERRA: "#b08a4a", RAYO: "#ffe14d", HIELO: "#9fe8ff", VIENTO: "#8be3b0", VENENO: "#b36bff", BOSQUE: "#4cc05a"};
+	var NOMBRE_EL = {NEUTRAL: "Neutral", FUEGO: "Fuego", AGUA: "Agua", TIERRA: "Tierra", RAYO: "Rayo", HIELO: "Hielo", VIENTO: "Viento", VENENO: "Veneno", BOSQUE: "Bosque"};
+	var NOMBRE_NV = {1: "Común", 2: "Poco común", 3: "Rara", 4: "Épica", 5: "Legendaria"};
+	var TRIGGERS = {1: "al colocarla", 2: "al sacrificarla", 3: "al dejar el tablero", 4: "aura en el tablero", 5: "en la mano", 6: "condición de invocación", 7: "al revivir y volver al tablero", 8: "aura en el cementerio"};
+	var $ = function(id) { return document.getElementById(id); };
+	var el = function(t, c, h) { var e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; return e; };
+	var esc = function(s) { return String(s).replace(/[&<>"]/g, function(c) { return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]; }); };
+	var val = function(v) { return v >= 10 ? "A" : String(v); };
+
+	var estado = {mazos: {1: [], 2: []}, activo: 1, guardar: true};
+	var dir = 1, resultado = [], vistaId = null;
+
+	// ---------- guardado local (opcional, siempre con try/catch) ----------
+	function cargarGuardado() {
+		try {
+			var g = JSON.parse(localStorage.getItem(CLAVE) || "null");
+			if (!g) return;
+			[1, 2].forEach(function(n) { if (Array.isArray(g.mazos && g.mazos[n])) estado.mazos[n] = g.mazos[n].filter(function(i) { return C.porId[i]; }); });
+			if (g.activo === 2) estado.activo = 2;
+			if (g.guardar === false) estado.guardar = false;
+		} catch (e) { /* sin localStorage o datos dañados: se empieza en blanco */ }
+	}
+	function guardar() {
+		try {
+			if (estado.guardar) localStorage.setItem(CLAVE, JSON.stringify({mazos: estado.mazos, activo: estado.activo, guardar: true}));
+			else localStorage.setItem(CLAVE, JSON.stringify({guardar: false}));
+		} catch (e) { /* ignorar */ }
+	}
+	function mazo() { return estado.mazos[estado.activo]; }
+	function poner(ids) { estado.mazos[estado.activo] = ids; cambio(); }
+
+	// ---------- piezas visuales ----------
+	function estrellas(n) { var s = ""; for (var i = 1; i <= 5; i++) s += (i <= n) ? "★" : "<i>★</i>"; return "<span class=\"est\" title=\"Nivel " + n + " · " + NOMBRE_NV[n] + "\">" + s + "</span>"; }
+	function orbe(e) { return "<span class=\"orbe\" style=\"background:" + COLOR[e] + "\"></span>"; }
+	function cruz(c) { return "<span class=\"cruz\" title=\"arriba " + val(c.v[0]) + ", derecha " + val(c.v[1]) + ", abajo " + val(c.v[2]) + ", izquierda " + val(c.v[3]) + "\"><span>" + val(c.v[0]) + "</span><span>" + val(c.v[1]) + "</span><span>" + val(c.v[2]) + "</span><span>" + val(c.v[3]) + "</span></span>"; }
+
+	/** La carta dibujada solo con CSS (sin imágenes con derechos): valores arriba/derecha/abajo/izquierda, maná, nivel, elemento y habilidad. */
+	function cartaHTML(c) {
+		var hab = c.habilidad
+			? "<b>" + (c.activa ? "Activador " + c.activa + " (" + (TRIGGERS[c.activa] || "?") + ")" + (c.turnos ? " · " + c.turnos + " turnos" : (c.activa === 4 || c.activa === 8 ? " · ∞" : "")) + ".</b><br>" : "") + esc(c.texto)
+			: "Sin habilidad";
+		return "<div class=\"carta nv" + c.nivel + "\">" +
+			"<div class=\"cab-c\"><span class=\"mana\" title=\"Maná = " + c.suma + " ÷ 4\">" + c.mana + "</span><span class=\"idc\">#" + c.id + "</span>" + estrellas(c.nivel) + "</div>" +
+			"<div class=\"nom-c\">" + esc(c.nombre.toUpperCase()) + "</div>" +
+			"<div class=\"arte\"><span class=\"v vt\">" + val(c.v[0]) + "</span><span class=\"v vr\">" + val(c.v[1]) + "</span><span class=\"v vb\">" + val(c.v[2]) + "</span><span class=\"v vl\">" + val(c.v[3]) + "</span>" +
+			"<div class=\"centro\" style=\"color:" + COLOR[c.elemento] + "\"><span class=\"orbe\" style=\"background:radial-gradient(circle at 35% 30%, #fff8, " + COLOR[c.elemento] + " 60%)\">" + (c.elemento === "NEUTRAL" ? "" : NOMBRE_EL[c.elemento].charAt(0)) + "</span><small>" + NOMBRE_EL[c.elemento].toUpperCase() + "</small></div></div>" +
+			"<div class=\"pie" + (c.habilidad ? "" : " sin") + "\">" + hab + "</div></div>";
+	}
+	function mostrar(id) {
+		var c = C.porId[id]; if (!c) return;
+		vistaId = id;
+		$("vista").innerHTML = cartaHTML(c);
+		$("leyenda").textContent = "Nivel " + c.nivel + " · " + NOMBRE_NV[c.nivel] + " · suma " + c.suma + " → maná " + c.mana + (mazo().indexOf(id) >= 0 ? " · ya está en el mazo" : "");
+	}
+
+	// ---------- filtros ----------
+	function num(id) { var v = $(id).value; return v === "" ? null : Number(v); }
+	function criterios() {
+		var niveles = [].slice.call(document.querySelectorAll("#f-niveles input:checked")).map(function(i) { return Number(i.value); });
+		var lado = [0, 1, 2, 3].map(function(i) { return {min: num("l" + i + "min"), max: num("l" + i + "max")}; });
+		var excluir = null;
+		if ($("f-ocultar").checked) { excluir = {}; mazo().forEach(function(i) { excluir[i] = true; }); }
+		return {texto: $("f-texto").value, idMin: num("f-idmin"), idMax: num("f-idmax"), manaMin: num("f-manamin"), manaMax: num("f-manamax"),
+			sumaMin: num("f-sumamin"), sumaMax: num("f-sumamax"), niveles: niveles, elemento: $("f-elemento").value, habilidad: $("f-hab").value,
+			lado: lado, excluir: excluir, orden: $("f-orden").value, dir: dir};
+	}
+	var tFiltro = 0;
+	function filtrarYa() {
+		resultado = C.filtrar(criterios());
+		$("espacio").style.height = (resultado.length * FILA) + "px";
+		$("contador").innerHTML = "<b>" + resultado.length.toLocaleString("es") + "</b> de " + C.cartas.length.toLocaleString("es") + " cartas coinciden";
+		pintarLista();
+	}
+	function filtrarPronto() { clearTimeout(tFiltro); tFiltro = setTimeout(filtrarYa, 120); }
+
+	// ---------- lista virtual ----------
+	function pintarLista() {
+		var lista = $("lista"), top = lista.scrollTop, h = lista.clientHeight;
+		var ini = Math.max(0, Math.floor(top / FILA) - 6), fin = Math.min(resultado.length, Math.ceil((top + h) / FILA) + 6);
+		var enMazo = {}; mazo().forEach(function(i) { enMazo[i] = true; });
+		var html = [];
+		for (var i = ini; i < fin; i++) {
+			var c = resultado[i], en = enMazo[c.id];
+			html.push("<div class=\"fila" + (en ? " en" : "") + "\" data-id=\"" + c.id + "\"><span class=\"id\">" + c.id + "</span><span class=\"nom\">" + esc(c.nombre) + (c.habilidad ? "<span class=\"hab\">hab.</span>" : "") + "</span>" +
+				cruz(c) + "<span class=\"mana\">" + c.mana + "</span>" + estrellas(c.nivel) + "<span class=\"el\">" + orbe(c.elemento) + NOMBRE_EL[c.elemento] + "</span>" +
+				"<button data-accion=\"" + (en ? "quitar" : "anadir") + "\" title=\"" + (en ? "Quitar del mazo" : "Añadir al mazo") + "\">" + (en ? "−" : "+") + "</button></div>");
+		}
+		$("ventana").style.top = (ini * FILA) + "px";
+		$("ventana").innerHTML = html.join("");
+	}
+
+	// ---------- acciones ----------
+	var tToast = 0;
+	function aviso(msg) { $("toast").textContent = msg || ""; clearTimeout(tToast); if (msg) tToast = setTimeout(function() { $("toast").textContent = ""; }, 5000); }
+	function anadir(id) {
+		var r = C.anadir(mazo(), id);
+		if (!r.ok) { aviso(r.mensaje); return; }
+		aviso(""); poner(r.ids);
+	}
+	function quitar(id) { poner(C.quitar(mazo(), id)); aviso(""); }
+
+	function cambio() { guardar(); pintarMazo(); pintarLista(); if (vistaId) mostrar(vistaId); if ($("f-ocultar").checked) filtrarPronto(); }
+
+	function pintarMazo() {
+		var ids = mazo(), v = C.validar(ids), s = C.estadisticas(ids);
+		$("peso-n").textContent = v.mana; $("peso-max").textContent = MAX; $("maxmana").textContent = MAX;
+		var b = $("barra"); b.firstElementChild.style.width = Math.min(100, v.mana / MAX * 100) + "%";
+		b.className = "barra" + (v.excede ? " mal" : v.mana === MAX ? " lleno" : v.mana >= MAX * 0.9 ? " casi" : "");
+		var av = $("avisos"); av.innerHTML = "";
+		v.mensajes.forEach(function(m) { av.appendChild(el("li", "mal", "⚠ " + esc(m))); });
+		if (v.valido && v.mana === MAX) av.appendChild(el("li", "ok", "✔ Mazo completo: " + v.cartas + " cartas y " + MAX + " de maná, sin repetidas."));
+		else if (v.valido) av.appendChild(el("li", "info", "Mazo válido (" + v.cartas + " cartas); faltan " + v.restante + " de maná para completar " + MAX + "."));
+		$("b-norep").hidden = v.valido;
+		$("mazo-n").textContent = ids.length;
+		document.querySelectorAll(".tabs button").forEach(function(t) { t.classList.toggle("act", Number(t.dataset.slot) === estado.activo); });
+		$("b-descargar").textContent = "Descargar deck" + estado.activo + ".js";
+		// solo se exporta un MAZO LEGAL (sin repetidas, <= MAX de maná, al menos 7 cartas para repartir la mano inicial)
+		var exportable = v.valido && ids.length >= MIN_CARTAS;
+		$("b-descargar").disabled = $("b-copiar").disabled = !exportable;
+		$("b-descargar").title = $("b-copiar").title = exportable ? "" : (ids.length < MIN_CARTAS ? "El mazo necesita al menos " + MIN_CARTAS + " cartas" : "El mazo no es legal: corrígelo (botón «Hacer legal»)");
+		if (v.valido && ids.length && ids.length < MIN_CARTAS) av.appendChild(el("li", "mal", "⚠ Faltan cartas: un mazo necesita al menos " + MIN_CARTAS + " (la mano inicial)."));
+		$("b-azar").textContent = "Rellenar al azar hasta " + MAX;
+		// lista del mazo (por id)
+		var rep = {}; v.repetidas.forEach(function(i) { rep[i] = true; });
+		var orden = ids.slice().sort(function(a, b) { return a - b; }), m = $("mazo");
+		if (!orden.length) m.innerHTML = "<div class=\"vacio\">El mazo está vacío. Añade cartas del catálogo o pulsa «Rellenar al azar».</div>";
+		else m.innerHTML = orden.map(function(id) {
+			var c = C.porId[id];
+			return "<div class=\"fila" + (rep[id] ? " rep" : "") + "\" data-id=\"" + id + "\"><span class=\"id\">" + id + "</span><span class=\"nom\">" + esc(c.nombre) + (rep[id] ? " (repetida)" : "") + "</span>" + cruz(c) +
+				"<span class=\"mana\">" + c.mana + "</span>" + estrellas(c.nivel) + "<button data-accion=\"quitar\" title=\"Quitar del mazo\">✕</button></div>";
+		}).join("");
+		// estadísticas
+		$("e-cartas").textContent = s.cartas; $("e-mana").textContent = s.mana; $("e-medio").textContent = s.cartas ? s.manaMedio.toFixed(2).replace(".", ",") : "0"; $("e-hab").textContent = s.conHabilidad;
+		var maxc = 1; for (var k = 1; k <= 10; k++) maxc = Math.max(maxc, s.curva[k] || 0);
+		var cur = ""; for (var q = 1; q <= 10; q++) cur += "<div class=\"col\"><span>" + (s.curva[q] || "") + "</span><div class=\"b\" style=\"height:" + ((s.curva[q] || 0) / maxc * 100) + "%\"></div>" + q + "</div>";
+		$("curva").innerHTML = cur;
+		var maxn = Math.max(1, s.cartas), nv = "";
+		for (var n = 1; n <= 5; n++) nv += "<div class=\"hbar\"><span>" + n + " · " + NOMBRE_NV[n] + "</span><div class=\"t\"><div style=\"width:" + (s.porNivel[n] / maxn * 100) + "%\"></div></div><span>" + s.porNivel[n] + "</span></div>";
+		$("e-nivel").innerHTML = nv;
+		$("e-elem").innerHTML = C.elementos.map(function(e) {
+			return "<div class=\"hbar\" style=\"" + (s.porElemento[e] ? "" : "opacity:.45") + "\"><span>" + orbe(e) + " " + NOMBRE_EL[e] + "</span><div class=\"t\"><div style=\"width:" + (s.porElemento[e] / maxn * 100) + "%;background:" + COLOR[e] + "\"></div></div><span>" + s.porElemento[e] + "</span></div>";
+		}).join("");
+	}
+
+	function descargar() {
+		var ids = mazo(), v = C.validar(ids);
+		if (!v.valido || ids.length < MIN_CARTAS) { aviso("Solo se pueden exportar mazos legales: " + (v.mensajes.join(" ") || "al menos " + MIN_CARTAS + " cartas.")); return; }
+		var texto = C.exportar(ids, estado.activo), a = document.createElement("a");
+		var url = URL.createObjectURL(new Blob([texto], {type: "text/javascript;charset=utf-8"}));
+		a.href = url; a.download = "deck" + estado.activo + ".js"; document.body.appendChild(a); a.click(); a.remove();
+		setTimeout(function() { URL.revokeObjectURL(url); }, 2000);
+		aviso("Descargado deck" + estado.activo + ".js (" + ids.length + " cartas, " + v.mana + " de maná). Guárdalo en js/ y pon RANDOM_DECKS en false.");
+	}
+	function copiar() {
+		var vc = C.validar(mazo());
+		if (!vc.valido || mazo().length < MIN_CARTAS) { aviso("Solo se pueden exportar mazos legales: " + (vc.mensajes.join(" ") || "al menos " + MIN_CARTAS + " cartas.")); return; }
+		var texto = C.exportar(mazo(), estado.activo);
+		var respaldo = function() {
+			var t = document.createElement("textarea"); t.value = texto; t.style.position = "fixed"; t.style.opacity = "0"; document.body.appendChild(t); t.select();
+			var ok = false; try { ok = document.execCommand("copy"); } catch (e) {} t.remove();
+			aviso(ok ? "Copiado al portapapeles (deck" + estado.activo + ".js)." : "No se pudo copiar: usa «Descargar».");
+		};
+		if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texto).then(function() { aviso("Copiado al portapapeles (deck" + estado.activo + ".js)."); }, respaldo);
+		else respaldo();
+	}
+	function importar(texto) {
+		var r = C.importar(texto);
+		if (!r.ids.length) { aviso("No se encontró ninguna carta válida. " + (r.avisos[0] || "")); return; }
+		if (mazo().length && !confirm("Esto sustituye las " + mazo().length + " cartas del mazo " + estado.activo + ". ¿Continuar?")) return;
+		poner(r.ids);
+		var v = C.validar(r.ids);
+		aviso("Importadas " + r.ids.length + " cartas" + (r.numero && r.numero !== estado.activo ? " (el archivo era deck" + r.numero + ".js)" : "") + (r.avisos.length ? " · " + r.avisos.length + " avisos: " + r.avisos.slice(0, 2).join(" ") : "") + (v.valido ? "" : " · el mazo no cumple las reglas: mira los avisos."));
+		$("importar").hidden = true;
+	}
+
+	// ---------- montaje ----------
+	function montar() {
+		for (var n = 1; n <= 5; n++) $("f-niveles").appendChild(el("label", "chip", "<input type=\"checkbox\" value=\"" + n + "\">" + n));
+		$("f-elemento").innerHTML = "<option value=\"\">todos</option>" + C.elementos.map(function(e) { return "<option value=\"" + e + "\">" + NOMBRE_EL[e] + (e === "NEUTRAL" ? " (sin elemento)" : "") + "</option>"; }).join("");
+		["arriba ↑", "derecha →", "abajo ↓", "izquierda ←"].forEach(function(t, i) {
+			$("f-lados").appendChild(el("span", "par", "<label>" + t + "</label><input id=\"l" + i + "min\" type=\"number\" min=\"1\" max=\"10\" placeholder=\"mín\"><input id=\"l" + i + "max\" type=\"number\" min=\"1\" max=\"10\" placeholder=\"máx\">"));
+		});
+		document.querySelectorAll(".filtros input, .filtros select").forEach(function(e) { e.addEventListener("input", filtrarPronto); e.addEventListener("change", filtrarPronto); });
+		$("f-dir").onclick = function() { dir = -dir; this.textContent = dir === 1 ? "↑ ascendente" : "↓ descendente"; filtrarYa(); };
+		$("f-limpiar").onclick = function() {
+			document.querySelectorAll(".filtros input").forEach(function(e) { if (e.type === "checkbox") e.checked = false; else e.value = ""; });
+			$("f-elemento").value = ""; $("f-hab").value = ""; $("f-orden").value = "id"; dir = 1; $("f-dir").textContent = "↑ ascendente"; filtrarYa();
+		};
+		$("lista").addEventListener("scroll", function() { requestAnimationFrame(pintarLista); });
+		window.addEventListener("resize", pintarLista);
+		function delegar(cont) {
+			cont.addEventListener("click", function(e) {
+				var fila = e.target.closest(".fila"); if (!fila) return;
+				var id = Number(fila.dataset.id), b = e.target.closest("button");
+				if (b) { if (b.dataset.accion === "anadir") anadir(id); else quitar(id); mostrar(id); return; }
+				mostrar(id);
+			});
+			cont.addEventListener("dblclick", function(e) {
+				var fila = e.target.closest(".fila"); if (!fila || e.target.closest("button")) return;
+				var id = Number(fila.dataset.id);
+				if (cont.id === "lista") { if (mazo().indexOf(id) < 0) anadir(id); } else quitar(id);
+			});
+		}
+		delegar($("ventana")); delegar($("mazo"));
+		document.querySelectorAll(".tabs button").forEach(function(t) { t.onclick = function() { estado.activo = Number(t.dataset.slot); aviso(""); guardar(); cambio(); }; });
+		$("b-azar").onclick = function() {
+			var r = C.rellenarAlAzar(mazo(), Math.floor(Math.random() * 2147483647));
+			if (r.anadidas) poner(r.ids);
+			aviso(r.mensaje);
+		};
+		$("b-vaciar").onclick = function() { if (!mazo().length) return; if (confirm("¿Vaciar el mazo " + estado.activo + " (" + mazo().length + " cartas)?")) { poner([]); aviso("Mazo vaciado."); } };
+		$("b-norep").onclick = function() { var r = C.legalizar(mazo()); poner(r.ids); aviso(r.mensaje); };
+		$("b-descargar").onclick = descargar; $("b-copiar").onclick = copiar;
+		$("b-importar").onclick = function() { $("importar").hidden = !$("importar").hidden; };
+		$("b-cerrar").onclick = function() { $("importar").hidden = true; };
+		$("b-cargar").onclick = function() { importar($("t-importar").value); };
+		$("archivo").onchange = function() {
+			var f = this.files && this.files[0]; if (!f) return;
+			var rd = new FileReader(); rd.onload = function() { $("t-importar").value = rd.result; importar(rd.result); }; rd.readAsText(f);
+			this.value = "";
+		};
+		$("c-guardar").checked = estado.guardar;
+		$("c-guardar").onchange = function() { estado.guardar = this.checked; if (!this.checked) { try { localStorage.removeItem(CLAVE); } catch (e) {} } guardar(); aviso(this.checked ? "Se guardarán tus mazos en este navegador." : "Guardado local desactivado (se borró lo guardado)."); };
+	}
+
+	cargarGuardado();
+	montar();
+	pintarMazo();
+	filtrarYa();
+	mostrar(mazo().length ? mazo()[0] : 10000);
+})();
+</script>
+</body>
+</html>

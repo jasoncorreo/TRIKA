@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TRIKA · Voces del narrador</title>
+<style>
+	:root { --fondo: #12141f; --panel: #1b1e2e; --linea: #2c3149; --texto: #e9ebf5; --tenue: #9aa1bd; --oro: #e9c98a; --azul: #6fb4ff; --rojo: #ff8a80; }
+	* { box-sizing: border-box; }
+	body { margin: 0; background: var(--fondo); color: var(--texto); font: 15px/1.45 "Segoe UI", system-ui, -apple-system, sans-serif; }
+	main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 60px; }
+	h1 { font-size: 22px; margin: 0 0 4px; color: var(--oro); }
+	p.nota { color: var(--tenue); margin: 4px 0 18px; }
+	.modo { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+	.modo button, button.play { background: var(--panel); color: var(--texto); border: 1px solid var(--linea); border-radius: 6px; padding: 6px 12px; cursor: pointer; font: inherit; }
+	.modo button.on { border-color: var(--oro); color: var(--oro); }
+	button.play:hover, .modo button:hover { border-color: var(--azul); }
+	button.play.sonando { border-color: var(--oro); color: var(--oro); }
+	section { background: var(--panel); border: 1px solid var(--linea); border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; }
+	section h2 { font-size: 17px; margin: 0 0 2px; }
+	section .meta { color: var(--tenue); font-size: 13px; margin-bottom: 10px; }
+	table { width: 100%; border-collapse: collapse; }
+	th, td { text-align: left; padding: 6px 8px; border-top: 1px solid var(--linea); vertical-align: middle; }
+	th { color: var(--tenue); font-weight: 600; font-size: 13px; border-top: none; }
+	td.clave { font-family: Consolas, Menlo, monospace; color: var(--azul); white-space: nowrap; }
+	td.grupo { color: var(--tenue); font-size: 13px; white-space: nowrap; }
+	.fila { display: flex; gap: 6px; flex-wrap: wrap; }
+	.vacio { color: var(--rojo); }
+</style>
+</head>
+<body>
+<main>
+	<h1>Voces del narrador (propuesta)</h1>
+	<p class="nota">Muestras de <code>tools/sonido/muestras/vox-*.wav</code>, generadas con Piper por <code>tools/voz/generar_voz.py</code> desde <code>tools/voz/frases.json</code>.
+		Licencias en <code>tools/voz/LICENCIAS.md</code>. Elige una voz (o una por frase) para la fase 2.</p>
+	<div class="modo">
+		<button id="porVoz" class="on">Agrupar por voz</button>
+		<button id="porFrase">Comparar por frase</button>
+		<button id="todo">Reproducir todo lo visible</button>
+		<button id="parar">Parar</button>
+	</div>
+	<div id="lista"></div>
+</main>
+<script src="voces_lista.js"></script>
+<script>
+(function () {
+	"use strict";
+	var D = window.TRIKA_VOCES, lista = document.getElementById("lista"), audio = new Audio(), cola = [], boton = null;
+	if (!D) { lista.innerHTML = '<p class="vacio">No se encontró voz/voces_lista.js: ejecuta tools/voz/generar_voz.py.</p>'; return; }
+	function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]; }); }
+	function src(m) { return "../sonido/muestras/" + m.archivo; }
+	function boton_(m, texto) { return '<button class="play" data-src="' + esc(src(m)) + '">▶ ' + esc(texto) + '</button>'; }
+	function sonar(b) {
+		if (boton) boton.classList.remove("sonando");
+		boton = b; b.classList.add("sonando");
+		audio.src = b.getAttribute("data-src"); audio.currentTime = 0; audio.play();
+	}
+	audio.addEventListener("ended", function () {
+		if (boton) boton.classList.remove("sonando");
+		if (cola.length) setTimeout(function () { sonar(cola.shift()); }, 350);
+	});
+	function porVoz() {
+		var html = "";
+		Object.keys(D.voces).forEach(function (vid) {
+			var v = D.voces[vid], filas = D.muestras.filter(function (m) { return m.voz === vid; });
+			html += '<section><h2>' + esc(v.nombre) + '</h2><div class="meta">' + esc(v.pais) + ' · ' + esc(v.genero) + ' · modelo ' + esc(v.modelo) +
+				' · licencia ' + esc(v.licencia) + '</div><table><tr><th>Grupo</th><th>Clave</th><th>Frase</th></tr>';
+			filas.forEach(function (m) { html += '<tr><td class="grupo">' + esc(m.grupo) + '</td><td class="clave">' + esc(m.clave) + '</td><td>' + boton_(m, m.texto) + '</td></tr>'; });
+			html += '</table></section>';
+		});
+		lista.innerHTML = html;
+	}
+	function porFrase() {
+		var claves = [], html = '<section><table><tr><th>Grupo</th><th>Frase</th><th>Voces</th></tr>';
+		D.muestras.forEach(function (m) { if (claves.indexOf(m.clave) < 0) claves.push(m.clave); });
+		claves.forEach(function (k) {
+			var ms = D.muestras.filter(function (m) { return m.clave === k; });
+			html += '<tr><td class="grupo">' + esc(ms[0].grupo) + '</td><td>' + esc(ms[0].texto) + '</td><td><div class="fila">' +
+				ms.map(function (m) { return boton_(m, D.voces[m.voz] ? D.voces[m.voz].nombre : m.voz); }).join("") + '</div></td></tr>';
+		});
+		lista.innerHTML = html + '</table></section>';
+	}
+	function modo(id) {
+		document.getElementById("porVoz").classList.toggle("on", id === "porVoz");
+		document.getElementById("porFrase").classList.toggle("on", id === "porFrase");
+		(id === "porVoz" ? porVoz : porFrase)();
+	}
+	lista.addEventListener("click", function (e) { var b = e.target.closest("button.play"); if (b) { cola = []; sonar(b); } });
+	document.getElementById("porVoz").addEventListener("click", function () { modo("porVoz"); });
+	document.getElementById("porFrase").addEventListener("click", function () { modo("porFrase"); });
+	document.getElementById("todo").addEventListener("click", function () {
+		cola = [].slice.call(lista.querySelectorAll("button.play"));
+		if (cola.length) sonar(cola.shift());
+	});
+	document.getElementById("parar").addEventListener("click", function () { cola = []; audio.pause(); if (boton) boton.classList.remove("sonando"); });
+	modo("porVoz");
+})();
+</script>
+</body>
+</html>

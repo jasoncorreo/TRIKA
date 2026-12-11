@@ -1,0 +1,2698 @@
+/*
+ * Triple Triad (HTML5) - a card game from FFVIII
+ * Copyright (C) 2014 Jeffrey Han
+ *
+ * Triple Triad is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * Triple Triad is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with Triple Triad.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+"use strict";
+
+/**
+ * Capa gráfica de TRIKA: entrada (teclado, ratón, arrastre), dibujo en el canvas, sonido y animaciones.
+ * Las reglas viven en js/motor/engine.js: esta capa solo construye acciones (Engine.apply) y anima los eventos
+ * que devuelve el motor. Nada aquí decide quién captura, cuánto daño hace una línea o quién pierde.
+ */
+function Game() {
+
+	// funciones de dibujo sin estado y sus constantes: js/grafica/dibujo.js (26-nov-2026)
+	var COUNTER_CAPTION_SIZE = Game.Draw.COUNTER_CAPTION_SIZE;
+	var COUNTER_CAPTION_LINE = Game.Draw.COUNTER_CAPTION_LINE;
+	var PILE_LABEL_SIZE = Game.Draw.PILE_LABEL_SIZE;
+	var drawPreviewCells = Game.Draw.drawPreviewCells;
+	var drawArrow = Game.Draw.drawArrow;
+	var wrapText = Game.Draw.wrapText;
+	var drawCounter = Game.Draw.drawCounter;
+	var drawCardPile = Game.Draw.drawCardPile;
+	var drawDeckPile = Game.Draw.drawDeckPile;
+	var drawHand = Game.Draw.drawHand;
+	var drawAuraBadge = Game.Draw.drawAuraBadge;
+	var drawTurnsBadge = Game.Draw.drawTurnsBadge;
+	/** Wait time unit, in milliseconds, between actions. */
+	var WAIT_TIME = 1000;
+
+	/** Opponent AI sacrificing cards: time (ms) to move the selection one card and to wait on the card. */
+	var AI_BANISH_STEP = 160;
+	var AI_BANISH_WAIT = 450;
+
+	/** Estado de la partida (Engine.createGame). Todo lo que es regla está aquí. */
+	var state;
+
+	/** Jugada en animación: {phase: "placing" | "flipping"} mientras la carta sube y las capturas se voltean. */
+	var anim;
+
+	/** Timer. */
+	var timer;
+
+	/** AIs. */
+	var playerAI, opponentAI;
+
+	/** Selected card index (hand of the player in turn). */
+	var selectedCard;
+
+	/** Selected board position, or -1 if none. */
+	var selectedPosition;
+
+	/** Whether or not the cards have been dealt (the dealing animation is over). */
+	var init;
+
+	/** Number of cards dealt so far (dealing animation). */
+	var loadCardCount;
+
+	/** Offset of the card being dealt. */
+	var loadCardOffset;
+
+	/** Alpha of the result text. */
+	var textAlpha;
+
+	/** Whether or not to force a full render on the next frame. */
+	var forceRender;
+
+
+	/** Smallest font of the hability text in the info box (in card lengths). */
+	var MIN_INFO_FONT = 0.058;
+
+
+	/** Current message (img/special.png): {img, time, dur}. */
+	var message;
+
+	/** Messages waiting to be shown after the current one. */
+	var messageQueue = [];
+
+	/** Time (ms) a message stays on the screen (less when several are queued). */
+	var MESSAGE_TIME = 1100;
+	var QUEUED_MESSAGE_TIME = 850;
+
+	/** Cards flying into the "Sacrificios" portal or the "Destierro" button: {card, owner, x, y, t, target}. */
+	var swallows = [];
+
+	/** Duration (ms) of the animation of a card swallowed by the portal. */
+	var SWALLOW_TIME = 650;
+
+	/** AI sacrifices waiting to be animated, one by one. */
+	var aiBanishQueue = [];
+	var aiBanishTimer = 0;
+	var aiExhumeQueue = [];      // cards of its graveyard the opponent's AI exhumes first (EXHUMAR), one at a time
+
+	/** The summary of the mana bonuses of the last play, under the counters of whoever got them: {owner, combo, time, dur}
+	 *  (time < 0 while the queue of bonuses of js/grafica/fx.js has not reached it yet). */
+	var comboShown;
+
+	/**
+	 * Abilities activated, waiting to be shown in the "Habilidad" box: {card, code, owner, time}.
+	 * The game waits (AI and people) until all of them were shown; a click on the box closes the one shown.
+	 */
+	var abilityQueue = [];
+
+	/** Every ability activated in this game, oldest first (list "Historial de habilidades"). */
+	var abilityHistory = [];
+
+	/** Time (ms) each activated ability is shown, if nobody closes it (Game.settings.ABILITY_TIME). */
+	function abilityTime() { return Game.settings.ABILITY_TIME || 4000; }
+
+	/** Time (ms) the summary of the bonuses stays on the screen once the first one appears (more if the queue is long). */
+	var COMBO_TIME = 1800;
+
+	/** Last mouse position (preview of the play under the mouse). */
+	var hoverX = -1, hoverY = -1;
+
+	/** Preview cache: {key, value}. */
+	var previewCache;
+
+	/** Card of the hand being dragged: {index, wasSelected, x0, y0, moved}. */
+	var drag;
+
+	/** The last card that went to the "Destierro" zone. */
+	var lastExiled;
+
+	/** Number of cards shown on the "Destierro" button. */
+	var shownExileCount;
+
+	/** The board card whose hability is shown in the info box (clicked). */
+	var pinnedCard;
+
+	/** Position of the pinned card on the board. */
+	var pinnedPosition = -1;
+
+	/** Remaining time (ms) the pinned card hability is shown. */
+	var pinnedTimer = 0;
+
+	this.setup = function() {
+		Game.instance = this;  // used by the menu and the card lists (js/interfaz/viewer.js)
+		// scale to window dimensions
+		jaws.width = jaws.canvas.width = window.innerWidth;
+		jaws.height = jaws.canvas.height = window.innerHeight;
+
+		// set the background
+		var style = document.body.style;
+		style.backgroundImage = "url(img/board-mat.jpg)";
+		fitBoardMat();
+		style.backgroundRepeat = "no-repeat";
+		style.backgroundPosition = "center";
+
+		// use smooth antialiased scaling
+		jaws.useSmoothScaling();
+
+		// initialize game images
+		Game.Image.setup();
+
+		// key bindings
+		jaws.on_keydown(["z", "enter"], keySelect);
+		jaws.on_keydown(["x", "backspace"], keyUnselect);
+		jaws.on_keydown("up", keyUp);
+		jaws.on_keydown("down", keyDown);
+		jaws.on_keydown("left", keyLeft);
+		jaws.on_keydown("right", keyRight);
+		jaws.on_keydown(["d", "delete"], keySacrifice);
+		jaws.on_keydown("c", keyDraw);
+		jaws.on_keydown("f1", keyAuto);
+		jaws.on_keydown("f5", keyRestart);
+		jaws.on_keydown("m", function() { Game.Sound.toggle(); });
+		jaws.on_keydown("i", function() { Game.toggleOpponentAI(); });
+		jaws.on_keydown("o", function() { if (Game.Menu) Game.Menu.toggle(); });
+		jaws.on_keydown("esc", function() { if (Game.Viewer) Game.Viewer.close(); if (Game.Menu) Game.Menu.close(); });
+
+		// mouse listeners (click, and dragging cards of the hand)
+		window.addEventListener("mousedown", mousePressed, false);
+		window.addEventListener("mousemove", mouseMoved, false);
+		window.addEventListener("mouseup", mouseReleased, false);
+
+		// icons
+		document.getElementById("restart").addEventListener("click", keyRestart, false);
+		document.getElementById("auto").addEventListener("click", keyAuto, false);
+		var botonRendirse = document.getElementById("rendirse");
+		if (botonRendirse)
+			botonRendirse.addEventListener("click", function() { rendirse(); }, false);
+
+		// resize listener
+		window.addEventListener("resize", resize, false);
+
+		// effects layer (js/grafica/fx.js): where the piles and counters are
+		Game.FX.setGeometry({
+			pile: function(owner) { var a = getSideArea(Game.ladoDerecho(owner)); return {x: a.pileX, y: a.pileY, scale: a.pileScale}; },
+			life: function(owner) { var a = getSideArea(Game.ladoDerecho(owner)); return {x: a.vpX, y: a.counterY}; },
+			mana: function(owner) { var a = getSideArea(Game.ladoDerecho(owner)); return {x: a.manaX, y: a.counterY}; },
+			deck: function(owner) { var a = getSideArea(Game.ladoDerecho(owner)); return {x: a.deckX, y: a.pileY, scale: a.pileScale}; },
+			exile: function() { var e = getExileArea(); return {x: e.x, y: e.y}; },
+			portal: function() { return getPortalArea(); }
+		});
+
+		// MENÚ PRINCIPAL (fase C): la partida se crea al elegir modo (Game.elegirModo → nuevaPartida); con ?modo=... ya viene elegido
+		// JUEGO EN RED: pestaña recargada en mitad de una partida (sessionStorage) y transporte disponible: se recupera la sala y se reconecta
+		if (!Game.modo && Game.Red && Game.Red.disponible() && Game.Red.hayGuardada()) {
+			Game.aplicarModo("red");
+			if (!Game.Red.restaurar(this.redGanchos()))
+				Game.modo = undefined;
+		}
+		if (Game.modo === "red") {
+			// partida en red restaurada: redReiniciar ya la dejó lista (la reconexión sigue en la pausa)
+		} else if (Game.modo) {
+			Game.enMenu = false;
+			restart(true);
+		} else
+			Game.enMenu = true;
+	}
+
+	/** Nueva partida en el modo ya aplicado (Game.aplicarModo): la llama el menú principal. */
+	this.nuevaPartida = function() { Game.enMenu = false; restart(true); };
+
+	/** Hay una partida empezada y sin terminar (el menú principal pide confirmación para salir de ella). */
+	this.partidaEnCurso = function() { return !Game.enMenu && state !== undefined && !isGameOver(); };
+
+	// ---------------------------------------------------------------- atajos al estado
+
+	/** Player/opponent side of the state. */
+	function side(owner) { return Engine.side(state, owner); }
+	function playerLife() { return Engine.life(state, Game.PLAYER); }
+	function opponentLife() { return Engine.life(state, Game.OPPONENT); }
+	function isGameOver() { return Engine.isOver(state); }
+	function getWinner() { return Engine.winner(state); }
+	/** The hand of the player in turn. */
+	function turnHand() { return Engine.turnHand(state); }
+	/** Whether or not a person plays the current turn (the player, or the opponent when its AI is off). */
+	function isHumanTurn() {
+		if (Game.modo === "red")
+			return state.turn === Game.duenoLocal();   // en red solo juega el jugador local, en su turno
+		return state.turn == Game.PLAYER || !Game.settings.OPPONENT_AI;
+	}
+	/** Whether or not a person can act now: their turn, no animation in progress, game not over. */
+	function canAct() {
+		return init && !auctionBusy() && isHumanTurn() && anim === undefined && !isGameOver() && abilityQueue.length === 0 &&
+			(Game.modo !== "red" || (Game.Red.sesion !== null && Game.Red.sesion.puedeActuar()));   // red: pausa o propuesta sin confirmar = nadie actúa
+	}
+	/** SUBASTA DE INICIO: el motor espera las ofertas (fase "auction") o se está mostrando su resultado: nadie juega todavía. */
+	function auctionBusy() { return state.phase === "auction" || Game.Auction.isBusy(); }
+
+	/**
+	 * Values for the AIs, which count "points towards the goal" (CARDS_TO_WIN): the damage still
+	 * needed to bring a life to 0 is converted to that scale.
+	 * @param {bool} who the player the AI plays for
+	 * @return {array} [own points, opponent points]
+	 */
+	function aiScores(who) {
+		var toKill = Engine.life(state, !who);   // damage needed to win
+		var toDie = Engine.life(state, who);     // damage that makes it lose
+		return [Game.CARDS_TO_WIN - toKill, Game.CARDS_TO_WIN - toDie];
+	}
+
+	/**
+	 * Makes the AI of `who` (the player in turn) decide with the state of now, giving it the mana actions (6th argument:
+	 * own graveyard, real lives). Same call as test/partida_ia.js.
+	 */
+	function aiUpdate(ai, who) {
+		var sc = aiScores(who), mine = side(who);
+		ai.update(sc[0], sc[1], mine.mana, side(!who).mana, mine.deck.length,
+			{graveyard: mine.graveyard, exhumes: state.exhumes, thisLife: Engine.life(state, who), thatLife: Engine.life(state, !who), cardBonus: Engine.firstCardBonus(state, who), mods: Engine.turnModifiers(state, who), state: state});
+	}
+
+	/** Forgets what the opponent's AI had planned for its turn (new game, its AI turned off, or F1 played in its place). */
+	function aiReset() {
+		aiBanishQueue = [];
+		aiExhumeQueue = [];
+		aiBanishTimer = 0;
+		timer = 0;
+	}
+
+	// ---------------------------------------------------------------- acciones y eventos
+
+	/**
+	 * Applies an action to the engine and animates its events.
+	 * @return {bool} true if the action was valid
+	 */
+	function act(action) {
+		if (Game.modo === "red" && accionDeRed(action)) {   // JUEGO EN RED: las acciones de quien juega van por la sesión (el invitado propone y espera)
+			var r = Game.Red.sesion ? Game.Red.sesion.accionLocal(action) : {ok: false};
+			ultimoInvalido = r.reason;
+			return r.ok ? (r.pendiente ? PENDIENTE : true) : false;
+		}
+		return actReal(action);
+	}
+
+	/** Aplica la acción en el motor y anima sus eventos (lo que hace `act` fuera de la red, y la sesión de red con las acciones ya validadas). */
+	function actReal(action) {
+		var events = Engine.apply(state, action).events;
+		return handleEvents(events);
+	}
+
+	/** Valor que devuelve `act` cuando el invitado ha propuesto la acción y espera que el anfitrión la confirme (truthy, pero aún no aplicada). */
+	var PENDIENTE = "pendiente";
+
+	/** Motivo de la última acción inválida (para el rechazo en red). */
+	var ultimoInvalido;
+
+	/** Acciones que viajan por la red: las de quien juega; resolve / endTurn las deriva cada cliente de la jugada. */
+	function accionDeRed(action) {
+		return action.type === "play" || action.type === "sacrifice" || action.type === "exhume" || action.type === "rendirse";
+	}
+
+	/**
+	 * Reacts to the events of the engine: sounds, messages, animations. The rules were already applied.
+	 * @return {bool} false if the batch contains an "invalid" event
+	 */
+	function handleEvents(events) {
+		var ok = true, linesRemoved = 0, newCombo, captures = 0, fullBoard = false;
+		for (var i = 0; i < events.length; i++) {
+			var e = events[i];
+			switch (e.type) {
+			case "invalid":
+				ok = false;
+				ultimoInvalido = e.reason;
+				break;
+			case "place":
+				e.card.playAtPosition(e.position, e.index, e.handLength);   // its sound: placeSound, when it lands
+				break;
+			case "capture":
+				e.card.isNewColor = true;
+				captures++;
+				break;
+			case "lines":
+				linesRemoved = Math.max(linesRemoved, e.damage);   // its sound comes with its message ("Línea!" / "Plus!")
+				break;
+			case "combo":
+				// the legacy event: only the summary under the counters (the texts "¡PLUS!", "¡SUPER!"... come from the "bonus" events, see js/grafica/fx.js)
+				newCombo = {owner: e.owner, combo: e.combo, time: 0, dur: COMBO_TIME};
+				comboShown = newCombo;
+				break;
+			case "fullBoard":
+				fullBoard = true;
+				showMessage(Game.Image.SPECIAL_FULL);   // sound FULL (with the message)
+				break;
+			case "pay":
+				// al pagar, el maná de sacrificios / Exhumar que aún «vuela» al orbe se da por llegado: si no, el orbe
+				// (maná real − pendiente) caería por debajo de lo que había y luego subiría solo (p. ej. 20 → 0 → 4)
+				Game.FX.settleMana(e.owner);
+				break;
+			case "lifeLoss":
+				// EXHUMAR (24-nov-2026): cada carta exhumada cuesta vida a quien la exhuma
+				Game.FX.lifeLoss(e.owner, e.amount);
+				break;
+			case "volatile":
+				// MANÁ VOLÁTIL: el maná de bonos sin gastar se evapora al terminar su turno
+				Game.FX.manaExpired(e.owner, e.amount);
+				Game.Sound.play("MANA_FLY");
+				break;
+			case "sacrifice":
+				if (e.exhume)
+					break;   // EXHUMAR: its text, mana and sound come from its "bonus" event, not from the normal sacrifice
+				if (e.from === "hand")
+					swallowFromHand(e.card, e.owner, e.index, side(e.owner).hand.length + 1, undefined);
+				showMessage(Game.Image.SPECIAL_SACRIFICE);
+				Game.Sound.play("SACRIFICE");
+				if (e.mana > 0) {
+					Game.Sound.later("MANA_GAIN", SWALLOW_TIME - 30);   // when the card is inside the portal
+					Game.FX.manaGain(e.owner, e.mana, SWALLOW_TIME - 30);   // "+N" over the mana orb, which rises then
+				}
+				if (e.doble)
+					Game.FX.sacrificeDouble();   // "Maná X2": solo quien tiene menos vida (SACRIFICE_DOUBLE_ONLY_TRAILING)
+				break;
+			case "exile":
+				lastExiled = e.card;
+				if (e.reason === "destierro")
+					Game.Sound.play("BANISH");
+				break;
+			case "draw":
+				// the card of the turn (just after TURN_START) or the extra card; the deal of the start has its own sound
+				if (e.reason === "turn")
+					Game.Sound.later("DRAW", 180);
+				else if (e.reason === "extra")
+					Game.Sound.play("EXTRA_CARD");
+				break;
+			case "ability":
+				// an ability of a hidden hand (trigger 5) is not shown: it would reveal the card
+				if (e.code === 5 && !Game.isHandVisible(e.owner))
+					break;
+				abilityQueue.push({card: e.card, code: e.code, owner: e.owner, turnos: e.turnos || 0, time: 0});
+				abilityHistory.push({n: abilityHistory.length + 1, turn: state.player.turns + state.opponent.turns,
+					card: e.card, code: e.code, owner: e.owner, turnos: e.turnos || 0});
+				shownAbilityCounts = undefined;
+				break;
+			case "abilityEnd":
+				// the countdown of an ability reached 0: it is written down in the history (no message: nothing to read)
+				if (e.code === 5 && !Game.isHandVisible(e.owner))
+					break;
+				abilityHistory.push({n: abilityHistory.length + 1, turn: state.player.turns + state.opponent.turns,
+					card: e.card, code: e.code, owner: e.owner, ended: true});
+				shownAbilityCounts = undefined;
+				break;
+			case "turn":
+				Game.Sound.play("TURN_START");
+				// every turn starts with the first card of the hand selected (and the cursor on the hand)
+				selectedCard = 0;
+				selectedPosition = -1;
+				clearPinnedCard();
+				break;
+			case "move":
+				// a card from a graveyard to a hand ("A la mano", "A la mano del rival", abilities): it flies from the pile to its slot
+				if (e.from === "graveyard" && e.to === "hand") {
+					var toHand = side(e.toOwner).hand;
+					var hx = (jaws.width / 2) + (Game.ladoDerecho(e.toOwner) ? 1 : -1) * Game.CARD_LENGTH * Game.handOffset(false);
+					Game.FX.flyFromPile(e.card, e.fromOwner, hx, Game.handY(toHand.length - 1, toHand.length));
+				}
+				// the selected card of the hand in turn stays inside the hand
+				if (e.from === "hand" && e.fromOwner === state.turn && selectedCard >= side(e.fromOwner).hand.length)
+					selectedCard = Math.max(side(e.fromOwner).hand.length - 1, 0);
+				break;
+			}
+		}
+		if (captures > 0) {
+			Card.isColorChange = true;
+			Card.animationProgress = 2;
+			Game.Sound.later("CAPTURE", 80, 1 + 0.12 * Math.min(captures - 1, 3));   // one sound, stronger with several; just after PLACE
+		}
+		// message "Línea!" (the bonuses have their own texts, in the queue of js/grafica/fx.js: "¡PLUS!", "¡SUPER!", "¡COMBO!"...)
+		if (!fullBoard && linesRemoved >= Game.LINE_LENGTH)
+			showMessage(Game.Image.SPECIAL_LINE);
+		Game.FX.onEvents(events, state);
+		if (Game.modo === "tutorial")
+			Game.Tutorial.alEventos(events, state);   // APRENDER: avanza los pasos y la meta
+		if (newCombo !== undefined) {
+			// the summary appears when the first bonus of the queue does, and stays until the last one arrives
+			var plan = Game.FX.bonusPlan();
+			if (plan) {
+				newCombo.time = -plan.start;
+				newCombo.dur = plan.span + COMBO_TIME;
+			}
+		}
+		forceRender = true;
+		return ok;
+	}
+
+	/** Animation of a card of a hand flying into the "Sacrificios" portal (target undefined) or to a point. */
+	function swallowFromHand(card, owner, index, handLength, target) {
+		swallows.push({
+			card: card,
+			owner: owner,
+			x: (jaws.width / 2) + (Game.ladoDerecho(owner) ? 1 : -1) * Game.CARD_LENGTH * Game.handOffset(index == selectedCard),
+			y: Game.handY(index, handLength),
+			t: 0,
+			target: target
+		});
+	}
+
+	/**
+	 * Plays a card of the hand of the player in turn (the turn ends when the animation finishes).
+	 * @return {bool} true if a card was played
+	 */
+	function playCard(index, position) {
+		if (anim !== undefined)
+			return false;
+		var r = act({type: "play", index: index, position: position});
+		if (!r)
+			return false;
+		if (r === PENDIENTE)
+			return true;   // red (invitado): la jugada se aplicará cuando el anfitrión la confirme
+		anim = {phase: "placing"};
+		selectedCard = 0;
+		selectedPosition = -1;
+		return true;
+	}
+
+	/** Sacrifices a card of the hand of the player in turn (gives mana; the turn does not end). */
+	function sacrificeCard(index) {
+		if (!init || anim !== undefined || isGameOver())
+			return false;
+		if (!confirmNoMoves({type: "sacrifice", index: index}))
+			return false;
+		var r = act({type: "sacrifice", index: index});
+		if (!r)
+			return false;
+		if (r === PENDIENTE)
+			return true;
+		selectedCard = Math.min(selectedCard, Math.max(turnHand().length - 1, 0));
+		selectedPosition = -1;
+		return true;
+	}
+
+	/**
+	 * SIN JUGADAS (NO_MOVES_LOSS): antes de que una persona sacrifique, destierre o exhume, si con eso se quedaría sin ninguna colocación
+	 * legal (Engine.legalPlayAfter), avisa «te quedarías sin jugadas»; si acepta, la acción se hace y pierde. Sin diálogo (pruebas): sigue.
+	 * @return {bool} true para seguir con la acción
+	 */
+	function confirmNoMoves(action) {
+		if (!isHumanTurn() || !Engine.rule(Game, "NO_MOVES_LOSS") || Engine.legalPlayAfter(state, action))
+			return true;
+		if (typeof window === "undefined" || typeof window.confirm !== "function")
+			return true;
+		return window.confirm("Te quedarías sin jugadas: no podrías colocar ninguna carta y perderías la partida.\n¿Hacerlo de todos modos?");
+	}
+
+	/**
+	 * RENDIRSE (menú de opciones): pide confirmación y, si se acepta, el jugador pierde con motivo "rendicion" (acción del motor) y sigue el flujo
+	 * normal de fin de partida. Contra la IA se rinde el humano (azul); con dos personas, quien está en turno (en la subasta, quien oferta).
+	 * @return {bool} true si se rindió
+	 */
+	function rendirse() {
+		if (!init || isGameOver())
+			return false;
+		if (typeof window !== "undefined" && typeof window.confirm === "function" && !window.confirm("¿Seguro que quieres rendirte?"))
+			return false;
+		var quien;
+		if (Game.modo === "red")
+			quien = Game.duenoLocal();   // en red se rinde quien está delante de la pantalla, sea o no su turno
+		else if (Game.settings.OPPONENT_AI !== false)
+			quien = Game.PLAYER;
+		else if (state.phase === "auction")
+			quien = (Game.Auction.stage === "rojo") ? Game.OPPONENT : Game.PLAYER;
+		else
+			quien = state.turn;
+		var ok = act({type: "rendirse", player: quien});
+		if (ok === PENDIENTE)
+			return true;   // red (invitado): el anfitrión la aplica y la reenvía
+		if (ok) {
+			Game.Auction.close();
+			if (Game.Menu) Game.Menu.close();
+			forceRender = true;
+		}
+		return ok;
+	}
+
+	/** Takes an extra card from the player's own deck (click on the "Mazo" pile or key C). */
+	function drawExtraCard() {
+		if (!canDrawExtra() || !act({type: "drawExtra"})) {
+			Game.Sound.INVALID.play();
+			return false;
+		}
+		return true;   // sound EXTRA_CARD (the "draw" event)
+	}
+
+	/** Whether or not the player in turn can take an extra card now (a person, with no animation running). */
+	function canDrawExtra() {
+		return canAct() && Engine.canDrawExtra(state);
+	}
+
+	/**
+	 * Banishes ("Destierro") a card of the hand of the player in turn, without mana: it flies to
+	 * the "Destierro" button. The turn does not end.
+	 */
+	function banishFromHand(index) {
+		var hand = turnHand();
+		if (!canAct() || index < 0 || index >= hand.length)
+			return false;
+		if (!confirmNoMoves({type: "banish", index: index}))
+			return false;
+		var ex = getExileArea();
+		swallowFromHand(hand[index], state.turn, index, hand.length, {x: ex.x, y: ex.y});
+		if (!act({type: "banish", index: index})) {
+			swallows.pop();
+			return false;
+		}
+		selectedCard = Math.min(selectedCard, Math.max(hand.length - 1, 0));
+		selectedPosition = -1;   // sound BANISH (the "exile" event)
+		return true;
+	}
+
+	/** Ends the turn (after the animations of the play) and starts the rival's. */
+	function endTurn() {
+		anim = undefined;
+		act({type: "endTurn"});
+		timer = 0;
+		aiBanishQueue = [];
+	}
+
+	// ---------------------------------------------------------------- dibujo
+
+	this.draw = function() {
+		if (Game.enMenu || state === undefined)
+			return;   // pantalla de título: la partida no se dibuja
+		Game.turnNow = state.turn;  // with two people, only the hand of the player in turn is face up (see Game.isHandVisible)
+		var playerHand = state.player.hand, opponentHand = state.opponent.hand, board = state.board;
+
+		// card loading
+		if (!init) {
+			jaws.clear();
+			for (var i = 0, len = Math.min(loadCardCount, Game.HAND_SIZE); i < len; i++)
+				opponentHand[i].drawInHand(i, false, Game.HAND_SIZE);
+			if (loadCardCount >= Game.HAND_SIZE) {
+				for (var i = 0, len = loadCardCount - Game.HAND_SIZE; i < len; i++)
+					playerHand[i].drawInHand(i, false, Game.HAND_SIZE);
+			}
+
+			if (loadCardCount < Game.HAND_SIZE)
+				opponentHand[loadCardCount].drawInHand(loadCardOffset, false, Game.HAND_SIZE);
+			else if (loadCardCount < Game.HAND_SIZE * 2)
+				playerHand[loadCardCount % Game.HAND_SIZE].drawInHand(loadCardOffset, false, Game.HAND_SIZE);
+			else if (state.phase !== "auction") {
+				// the crystal spins and then points to the player that starts (not with the start auction: it decides)
+				Game.Crystal.getSprite(timer, state.turn == Game.PLAYER).drawCentered(jaws.width / 2, jaws.height / 2);
+			}
+			return;
+		}
+
+		if (Game.needsRender) {
+			forceRender = true;
+			Game.needsRender = false;
+		}
+
+		// clear canvas (everything is drawn again in every frame)
+		if (!forceRender && isGameOver() && textAlpha >= 1 && anim === undefined && !Game.FX.active())
+			return;  // game over: the screen stays as it is
+		jaws.clear();
+
+		// cards (hands)
+		Game.playerManaNow = state.player.mana;  // cards whose cost would leave the owner at 0 mana or less (= defeat) show their cost in red
+		Game.opponentManaNow = state.opponent.mana;
+		var noSelect = (anim !== undefined || isGameOver() || (Game.modo === "red" && !isHumanTurn()));   // red: en el turno del rival no se ve su selección
+		var dragging = (drag !== undefined && drag.moved) ? drag.index : -1;
+		drawHand(playerHand, (state.turn == Game.PLAYER && !noSelect) ? selectedCard : -1, (state.turn == Game.PLAYER) ? dragging : -1);
+		drawHand(opponentHand, (state.turn != Game.PLAYER && !noSelect) ? selectedCard : -1, (state.turn != Game.PLAYER) ? dragging : -1);
+
+		// living elemental cells (below the cards)
+		Game.FX.drawBoardCells(state.elements, board, nexusCells());   // Nexo cells: the tile itself gets a subtle violet tint (elemental cells keep their original look)
+		Game.FX.drawAmbient(state.elements, board);
+		Game.FX.drawRestricted(shownRestrictedCells());   // option D + SOLO_LOCK: blocked cells (veil + shield) on every turn, also the AI's
+
+		// preview of the play under the mouse (captures, line, damage): below the cards it describes
+		var preview = getPreview();
+		if (preview !== undefined && Game.settings.HELP_PREVIEW)
+			drawPreviewCells(preview);
+
+		// cards (board), and the cards that already left it but are still animated (line, full board)
+		for (var i = 0; i < Game.BOARD_CELLS; i++) {
+			if (board[i] !== undefined) {
+				var squash = Game.FX.squash(i);   // a card that just landed is squashed for a moment (anchored at its bottom edge)
+				if (squash !== null) {
+					var sqx = Game.cellX(i), sqy = Game.cellY(i) + Game.CARD_LENGTH / 2;
+					jaws.context.save();
+					jaws.context.translate(sqx, sqy);
+					jaws.context.scale(squash.sx, squash.sy);
+					jaws.context.translate(-sqx, -sqy);
+					board[i].drawOnBoard();
+					jaws.context.restore();
+				} else
+					board[i].drawOnBoard();
+			}
+		}
+		Game.FX.drawGhosts();
+		if (!isGameOver() && state.phase !== "auction")   // LED de la casilla donde empieza la resolución de este turno (orden de lectura)
+			Game.FX.drawIndicadorLectura(Engine.ordenLectura(state)[0]);
+
+		// side columns: orb of the player in turn, counters, deck and graveyard (both sides),
+		// "Sacrificios" (right), info box "Habilidad" (left)
+		// (aquí `right` es la columna del azul y `left` la del rojo; con la vista invertida de la red están en el lado contrario de la pantalla)
+		var right = getSideArea(Game.ladoDerecho(Game.PLAYER)), left = getSideArea(Game.ladoDerecho(Game.OPPONENT));
+		if (!isGameOver() && state.phase !== "auction") {   // durante la subasta aún no hay jugador en turno
+			var orbSide = (state.turn == Game.PLAYER) ? right : left;
+			Game.Orb.getSprite(state.turn == Game.PLAYER).drawCentered(orbSide.orbX, orbSide.orbY);
+		}
+		// the mana orb shows the mana of the engine minus the bonuses whose particles are still flying (js/grafica/fx.js),
+		// so the number rises when each bonus arrives; the real value at once when the game is over
+		var shownPlayerMana = state.player.mana - (isGameOver() ? 0 : Game.FX.pendingMana(Game.PLAYER));
+		var shownOpponentMana = state.opponent.mana - (isGameOver() ? 0 : Game.FX.pendingMana(Game.OPPONENT));
+		drawCounters(right, playerLife(), shownPlayerMana, Game.PLAYER);
+		drawCounters(left, opponentLife(), shownOpponentMana, Game.OPPONENT);
+		var pg = state.player.graveyard, og = state.opponent.graveyard;
+		drawCardPile(pg[pg.length - 1], pg.length, right.pileX, right.pileY, right.pileScale, "Cementerio", right.labelWidth);
+		drawCardPile(og[og.length - 1], og.length, left.pileX, left.pileY, left.pileScale, "Cementerio", left.labelWidth);
+		var canDraw = canDrawExtra();
+		drawDeckPile(state.player.deck.length, right, canDraw && state.turn == Game.PLAYER);
+		drawDeckPile(state.opponent.deck.length, left, canDraw && state.turn == Game.OPPONENT);
+		drawSacrificeZone(canAct());
+		updateExileButton();
+		updateAbilityButtons();
+		updateGraveyardViewer();
+		drawSwallows();
+		drawDrag();
+		if (comboShown !== undefined && comboShown.time >= 0 && !isGameOver())
+			drawComboBonus();
+
+		// elements
+		if (state.elements !== undefined) {
+			for (var i = 0; i < Game.BOARD_CELLS; i++)
+				if (!Game.FX.hasGhostAt(i))
+					Game.Element.drawOnBoard(state.elements[i], i, board[i]);
+		}
+
+		// continuous abilities ("aura"): trigger 4 on the board and trigger 8 in the graveyards
+		for (var a = 0; a < Game.BOARD_CELLS; a++) {
+			if (board[a] !== undefined && !board[a].isPlaying()) {
+				var turnsLeft = Engine.abilityTurnsLeft(state, board[a]);
+				if (turnsLeft > 0)
+					drawBoardAura(a, turnsLeft, board[a].turnos);
+			}
+		}
+		drawGraveyardAura(pg, right);
+		drawGraveyardAura(og, left);
+
+		// effects over the cards: line glow, cards flying, particles, light pulses, floating numbers
+		Game.FX.drawOver();
+		if (Game.modo === "tutorial" && !isGameOver())
+			drawTutorialHighlight();
+		if (preview !== undefined)
+			drawPreviewInfo(preview);
+
+		forceRender = false;
+
+		// card hability (info box "Habilidad", bottom-left corner): always shown, empty if no card
+		// an activated ability takes the box while it is announced (it no longer covers the board)
+		var notice = getAbilityNotice();
+		if (jaws.canvas && jaws.canvas.style)
+			jaws.canvas.style.cursor = ((notice !== undefined && isOverInfoBox(hoverX, hoverY))) ? "pointer" : "";
+		if (notice !== undefined)
+			drawInfoBox(notice.text, notice);
+		else {
+			var hoverCard = getHoverCard();   // la carta bajo el cursor tiene prioridad: se muestra ampliada junto a su texto
+			var infoCard = hoverCard || getInfoCard();
+			// the ability text, never the name: a card without ability says so (the name goes on top as a title)
+			drawInfoBox(infoCard ? Game.abilityText(infoCard) : "", undefined, infoCard ? {head: infoCard.name || "", dim: !infoCard.hability, card: hoverCard} : undefined);
+		}
+
+		// messages ("Línea!", "Plus!", "Super!", "Elemental!", "Combo!", "Sacrificio!", "Lleno!"):
+		// not when the game is over, so that the result can be read
+		if (isGameOver()) {
+			message = undefined;
+			messageQueue = [];
+			comboShown = undefined;
+			abilityQueue = [];
+		} else {
+			drawMessage();
+		}
+
+		// a play is being animated: nothing else to show
+		if (anim !== undefined)
+			return;
+
+		// game over
+		if (isGameOver()) {
+			// resultado en el canvas (estilo forja): oro / carmesí / acero; entra con el mismo golpe que los mensajes
+			var win = getWinner();
+			if (Game.modo === "red" && Game.duenoLocal() === Game.OPPONENT) win = -win;   // red: el invitado (rojo) ve el resultado desde su lado
+			Game.FX.drawForgeMessage(win > 0 ? "VICTORIA" : win < 0 ? "DERROTA" : "EMPATE",
+				Math.min(textAlpha, 1) * 750, 1e9, win > 0 ? "232,184,72" : win < 0 ? "214,44,36" : "206,210,220");
+			drawLoseReason();
+			return;
+		}
+
+		// turn of a person...
+		if (isHumanTurn() && turnHand().length > 0 && !(drag !== undefined && drag.moved)) {
+			// cursor
+			var cursor = Game.Image.CURSOR, curFrames = Game.Image.CURSOR_FRAMES, curFps = Game.settings.FX.CURSOR_FPS;
+			if (curFrames !== undefined && curFps > 0 && !Game.settings.REDUCED_FX)
+				cursor = curFrames[Math.floor(Date.now() * curFps / 1000) % curFrames.length];
+			cursor.alpha = 1;
+			if (selectedPosition != -1) {
+				cursor.drawCentered(
+					Game.cellX(selectedPosition) - cursor.width,
+					Game.cellY(selectedPosition)
+				);
+				cursor.alpha = 0.5;
+			}
+			var sgn = Game.ladoDerecho(state.turn) ? 1 : -1;
+			cursor.drawAt(
+				(jaws.width / 2) + sgn * Game.CARD_LENGTH * Game.handOffset(true) -
+					(Game.CARD_LENGTH * Game.HAND_CARD_SCALE * 0.45) - (cursor.width / 1.25),
+				Game.handY(selectedCard, turnHand().length)
+			);
+		}
+	}
+
+	// ---------------------------------------------------------------- bucle
+
+	this.update = function() {
+		if (Game.modo === "red") {   // red: latidos, pausa y acciones pendientes (también mientras el anfitrión espera en el título)
+			Game.Red.tick();
+			if (Game.RedUI) Game.RedUI.actualizar();
+		}
+		if (Game.enMenu || state === undefined)
+			return;   // pantalla de título: la partida no avanza
+		var delta = jaws.game_loop.tick_duration;
+
+		// "Sacrificios" portal, cards being swallowed and messages
+		Game.Portal.update(delta);
+		var fxDelta = Game.FX.step(delta);   // 0 during a hit-stop, a fraction in slow motion
+		Game.FX.update(fxDelta, state.elements, state.board);
+		if (Game.FX.active())
+			forceRender = true;
+		if (swallows.length > 0) {
+			for (var s = swallows.length - 1; s >= 0; s--) {
+				swallows[s].t += delta;
+				if (swallows[s].t >= SWALLOW_TIME)
+					swallows.splice(s, 1);
+			}
+			forceRender = true;  // the card crosses the screen: redraw everything
+		}
+		if (comboShown !== undefined) {
+			comboShown.time += delta;
+			if (comboShown.time >= comboShown.dur)
+				comboShown = undefined;
+			forceRender = true;  // drawn on both sides of the screen: redraw everything (also once more to erase it)
+		}
+		if (abilityQueue.length > 0) {
+			if (!abilityQueue[0].sounded && !isGameOver()) {   // it appears in the "Habilidad" box
+				abilityQueue[0].sounded = true;
+				Game.Sound.play("ABILITY");
+			}
+			abilityQueue[0].time += delta;
+			if (abilityQueue[0].time >= abilityTime())
+				abilityQueue.shift();
+			forceRender = true;  // shown in the "Habilidad" box, glowing when it arrives: redraw everything (also once more to erase it)
+		}
+		if (message !== undefined) {
+			message.time += delta;
+			if (message.time >= message.dur)
+			{
+				message = (messageQueue.length > 0) ? {img: messageQueue.shift(), time: 0, dur: QUEUED_MESSAGE_TIME} : undefined;
+				if (message !== undefined)
+					messageSound(message.img);
+			}
+		}
+
+		// hability of a clicked board card: stop showing it after INFO_TIME ms
+		if (pinnedTimer > 0) {
+			pinnedTimer -= delta;
+			if (pinnedTimer <= 0)
+				clearPinnedCard();
+		}
+
+		if (!isGameOver())
+			Game.Orb.update(delta);
+
+		// card loading
+		if (!init) {
+			// sound effect timer
+			if (timer > 0) {
+				if (timer < 1500)  // "start" sound effect length
+					timer += delta;
+				else {  // the crystal stopped: start game
+					timer = 0;
+					init = true;
+					Game.Sound.play("START");
+				}
+				return;
+			}
+
+			var targetOffset = loadCardCount % Game.HAND_SIZE;
+			if (loadCardOffset > targetOffset)  // the whole deal lasts about the same, whatever the hand size
+				loadCardOffset -= delta * Game.handDealSlot() / (1400 / Game.HAND_SIZE);
+
+			// next card
+			if (loadCardOffset <= targetOffset) {
+				if (++loadCardCount > Game.HAND_SIZE * 2 - 1) {  // finished dealing: the crystal spins
+					if (state.phase === "auction") {   // SUBASTA DE INICIO: quien empieza lo decide la subasta, no el cristal (no gira)
+						init = true;
+						return;
+					}
+					Game.Sound.play("CRYSTAL");
+					timer = 1;
+				} else {
+					loadCardOffset = Game.handDealSlot();
+					Game.Sound.CARD.play();
+				}
+			}
+			return;
+		}
+
+		// SUBASTA DE INICIO (regla START_AUCTION): tras repartir, el recuadro de ofertas secretas y la animación del resultado; la partida espera
+		if (auctionBusy()) {
+			if (!Game.Auction.isBusy())
+				Game.Auction.open();
+			Game.Auction.update(delta);
+			return;
+		}
+
+		// update element animation
+		if (state.elements !== undefined)
+			Game.Element.update(state.elements);
+
+		// a play in progress: the card rises to the board, then the captures flip, then the turn ends
+		if (anim !== undefined) {
+			Card.update(fxDelta);
+			if (anim.phase === "placing") {
+				if (!Card.isCardPlaying) {
+					if (state.phase === "placed") {
+						if (state.lastPlay !== undefined && state.lastPlay !== null) {   // the card hits the board: sound, squash, dust ring, sparks
+							placeSound(state.lastPlay.card, state.lastPlay.position);
+							Game.FX.landing(state.lastPlay.position, state.lastPlay.card, state.elements ? state.elements[state.lastPlay.position] : 0);
+						}
+						act({type: "resolve"});
+					}
+					anim.phase = "flipping";
+				}
+			} else if (!Card.isColorChange && !Game.FX.blocking() && (abilityQueue.length === 0 || isGameOver()))
+				endTurn();   // the turn ends when every activated ability was shown
+			forceRender = true;
+			return;
+		}
+
+		// game over
+		if (isGameOver()) {
+			// fade in result (with its sound: against the AI, WIN if blue wins and LOSE if red wins; two people: WIN)
+			if (textAlpha === 0) {
+				var w = getWinner();
+				if (Game.modo === "red" && Game.duenoLocal() === Game.OPPONENT) w = -w;   // red: el invitado (rojo) oye su propio resultado
+				Game.Sound.play(w === 0 ? "TIE" : (w > 0 || (!Game.settings.OPPONENT_AI && Game.modo !== "red")) ? "WIN" : "LOSE");
+			}
+			if (textAlpha < 1)
+				textAlpha += (delta / 750);
+			return;
+		}
+
+		// the game waits while activated abilities are being shown (the AI too): a click on the box closes each one
+		// (the turn only ends after placing a card: whoever is left without cards in the hand in their own turn
+		// loses at once; the engine decides it, see handEmptyLoss in engine.js)
+		if (abilityQueue.length > 0)
+			return;
+
+		// the opponent's AI was turned off in the middle of its move: a person plays now
+		if (state.turn == Game.OPPONENT && !Game.settings.OPPONENT_AI && (timer > 0 || aiBanishQueue.length > 0 || aiExhumeQueue.length > 0)) {
+			aiReset();
+			selectedCard = 0;
+		}
+
+		// opponent turn (its AI)
+		if (state.turn == Game.OPPONENT && Game.settings.OPPONENT_AI) {
+			var opponentHand = state.opponent.hand;
+			if (timer == 0) {  // calculate next move (the AI may sacrifice cards first)
+				aiUpdate(opponentAI, Game.OPPONENT);
+				var guion = (Game.modo === "tutorial") ? Game.Tutorial.jugadaRival(state) : null;   // APRENDER: la jugada del guion sustituye a la de la IA
+				if (guion) {
+					opponentAI.nextCard = opponentHand[guion.index];
+					opponentAI.nextPosition = guion.position;
+					opponentAI.exhume = [];
+					opponentAI.banish = [];
+				}
+				aiExhumeQueue = opponentAI.exhume.slice();
+				aiBanishQueue = opponentAI.banish.slice();
+				aiBanishTimer = 0;
+				timer += delta;
+			} else if (aiExhumeQueue.length > 0) {  // EXHUMAR the cards it chose (the same actions and effects as a person)
+				aiBanishTimer += delta;
+				if (aiBanishTimer >= AI_BANISH_WAIT) {
+					aiBanishTimer = 0;
+					var gy = state.opponent.graveyard.indexOf(aiExhumeQueue.shift());
+					if (gy >= 0)
+						act({type: "exhume", index: gy});
+				}
+			} else if (aiBanishQueue.length > 0) {  // sacrifice a card to recover mana
+				var target = opponentHand.indexOf(aiBanishQueue[0]);
+				if (target === -1)
+					aiBanishQueue.shift();
+				else if (selectedCard != target) {  // move the selection to the card
+					aiBanishTimer += delta;
+					if (aiBanishTimer >= AI_BANISH_STEP) {
+						aiBanishTimer = 0;
+						selectedCard += (selectedCard < target) ? 1 : -1;
+					}
+				} else {  // wait a moment and put it in the "Sacrificios"
+					aiBanishTimer += delta;
+					if (aiBanishTimer >= AI_BANISH_WAIT) {
+						aiBanishTimer = 0;
+						sacrificeCard(target);
+						aiBanishQueue.shift();
+					}
+				}
+				if (aiBanishQueue.length < 1) {  // done: now select the card to play
+					selectedCard = 0;
+					timer = 1;
+				}
+			} else if (opponentAI.nextCard === undefined) {  // no card can be played: it ran out of options
+				timer = 0;
+			} else if (timer < WAIT_TIME) {  // delay, move card
+				var nextIndex = opponentHand.indexOf(opponentAI.nextCard);
+				if (selectedCard < nextIndex &&
+					timer >= (selectedCard + 1) * WAIT_TIME / (nextIndex + 1))
+					selectedCard++;
+				timer += delta;
+			} else {  // play card
+				playCard(opponentHand.indexOf(opponentAI.nextCard), opponentAI.nextPosition);
+				timer = 0;
+			}
+			return;
+		}
+	}
+
+	// ---------------------------------------------------------------- teclado
+
+	/**
+	 * Handles key press events.
+	 * @param {string} key the key pressed
+	 */
+	function keyPress(key) {
+		if (Game.enMenu || state === undefined)
+			return;   // las teclas son del menú principal
+		// fuera del modo de pruebas no hay carta extra ni asistencia de la IA (F1)
+		if ((key === "draw" || key === "auto") && !Game.esPruebas())
+			return;
+		if ((isGameOver() &&
+			textAlpha >= 1 && anim === undefined && key == "select")) {
+			reiniciarOSalir();
+			return;
+		}
+
+		// an activated ability is being shown: Z / Enter closes it (the next one follows)
+		if (key == "select" && dismissAbility())
+			return;
+
+		// SUBASTA DE INICIO: F1 elige con la IA la oferta del jugador que está escribiendo
+		if (key === "auto" && init && Game.Auction.isBusy()) {
+			Game.Auction.autoBid();
+			return;
+		}
+
+		// not a human turn
+		if (!canAct())
+			return;
+		var hand = turnHand();
+		// vista invertida (red): las flechas mueven el cursor del tablero en pantalla, que está girado 180 grados
+		if (Game.vistaInvertida && selectedPosition != -1)
+			key = {up: "down", down: "up", left: "right", right: "left"}[key] || key;
+
+		switch (key) {
+		case "down":
+			if (selectedPosition == -1) {
+				selectedCard = (selectedCard + 1) % hand.length;
+				clearPinnedCard();
+				Game.Sound.SELECT.play();
+			} else {
+				if (selectedPosition < Game.BOARD_CELLS - Game.BOARD_SIZE) {
+					selectedPosition += Game.BOARD_SIZE;
+					Game.Sound.SELECT.play();
+				}
+			}
+			break;
+		case "up":
+			if (selectedPosition == -1) {
+				var len = hand.length;
+				selectedCard = (selectedCard + (len - 1)) % len;
+				clearPinnedCard();
+				Game.Sound.SELECT.play();
+			} else {
+				if (selectedPosition >= Game.BOARD_SIZE) {
+					selectedPosition -= Game.BOARD_SIZE;
+					Game.Sound.SELECT.play();
+				}
+			}
+			break;
+		case "left":
+			if (selectedPosition != -1 && selectedPosition % Game.BOARD_SIZE != 0) {
+				selectedPosition--;
+				Game.Sound.SELECT.play();
+			}
+			break;
+		case "right":
+			if (selectedPosition != -1 && selectedPosition % Game.BOARD_SIZE != Game.BOARD_SIZE - 1) {
+				selectedPosition++;
+				Game.Sound.SELECT.play();
+			}
+			break;
+		case "select":
+			if (selectedPosition == -1) {
+				selectedPosition = Game.CENTER_CELL;
+				Game.Sound.SELECT.play();
+			} else if (state.board[selectedPosition] !== undefined) {
+				// a card is already there: show its hability
+				pinCard(selectedPosition);
+				Game.Sound.SELECT.play();
+			} else {
+				if (playCard(selectedCard, selectedPosition))
+					Game.Sound.SELECT.play();
+				else
+					Game.Sound.INVALID.play();
+			}
+			break;
+		case "unselect":
+			if (selectedPosition != -1) {
+				selectedPosition = -1;
+				Game.Sound.BACK.play();
+			}
+			break;
+		case "draw":
+			// take an extra card (the turn does not end)
+			drawExtraCard();
+			break;
+		case "sacrifice":
+			// put the selected card in the "Sacrificios" box (the turn does not end)
+			sacrificeCard(selectedCard);
+			break;
+		case "auto":
+			// AI assistance: the AI of the player in turn makes the move
+			var mine = (state.turn == Game.PLAYER);
+			var ai = mine ? playerAI : opponentAI;
+			if (anim !== undefined || isGameOver() || abilityQueue.length > 0)
+				break;   // an animation or an ability is being shown: the AI waits (as for a person)
+			if (state.turn == Game.OPPONENT && Game.settings.OPPONENT_AI)
+				aiReset();   // F1 plays for the opponent: its own AI must not go on with a plan made for another state
+			aiUpdate(ai, state.turn);
+			// mana actions in the order the AI expects: EXHUME its graveyard, sacrifice from the hand, play
+			for (var x = 0; x < ai.exhume.length && !isGameOver(); x++) {
+				var gi = side(state.turn).graveyard.indexOf(ai.exhume[x]);
+				if (gi >= 0)
+					act({type: "exhume", index: gi});
+			}
+			for (var b = 0; b < ai.banish.length; b++)
+				sacrificeCard(hand.indexOf(ai.banish[b]));
+			if (!isGameOver() && ai.nextCard !== undefined) {
+				selectedCard = hand.indexOf(ai.nextCard);
+				selectedPosition = ai.nextPosition;
+				playCard(selectedCard, selectedPosition);
+			}
+			Game.Sound.SELECT.play();
+			break;
+		}
+	}
+	function keySelect() { keyPress("select"); }
+	function keyUnselect() { keyPress("unselect"); }
+	function keyUp() { keyPress("up"); }
+	function keyDown() { keyPress("down"); }
+	function keyLeft() { keyPress("left"); }
+	function keyRight() { keyPress("right"); }
+	function keySacrifice() { keyPress("sacrifice"); }
+	function keyDraw() { keyPress("draw"); }
+	function keyAuto() { keyPress("auto"); }
+	function keyRestart() { if (!Game.enMenu && state !== undefined && Game.modo !== "red") restart(true); }
+	/** Fin de la partida (clic / Z): se vuelve a empezar; en red no hay revancha (la sala se cierra y se vuelve al título). */
+	function reiniciarOSalir() {
+		if (Game.modo === "red") {
+			Game.Red.cerrar();
+			Game.Titulo.mostrar();
+		} else
+			restart(true);
+	}
+
+	// ---------------------------------------------------------------- ratón
+
+	/**
+	 * Handles mouse press events.
+	 */
+	function mousePressed(e) {
+		// clicks on the menu or on the card lists are not for the board
+		if (e && e.target && jaws.canvas && e.target !== jaws.canvas)
+			return;
+
+		// only allow left click
+		var left = (function(e) {
+		    if ("buttons" in e)
+		        return e.buttons === 1;
+		    else if ("which" in e)
+		        return e.which === 1;
+		    else
+		        return e.button === 1;
+		})(e || window.event);
+		if (!left)
+			return;
+
+		// deck, graveyard and "Destierro" piles: take an extra card / show their cards (at any moment)
+		if (init) {
+			var pile = getPileAt(jaws.mouse_x, jaws.mouse_y);
+			if (pile !== undefined && pile.kind === "deck") {
+				// the deck of the player in turn: take an extra card (the deck of the other player does nothing)
+				if (pile.owner === state.turn && !isGameOver())
+					keyPress("draw");
+				else
+					Game.Sound.INVALID.play();
+				return;
+			}
+			if (pile !== undefined) {
+				if (Game.Viewer)
+					Game.Viewer.open(pile.kind, pile.owner);
+				return;
+			}
+		}
+
+		// restart game
+		if (isGameOver() &&
+			textAlpha >= 1 && anim === undefined) {
+			reiniciarOSalir();
+			return;
+		}
+
+		if (!init || isGameOver())
+			return;
+
+		// click on the "Habilidad" box while it shows an activated ability: close it (the next one follows)
+		if (abilityQueue.length > 0 && isOverInfoBox(jaws.mouse_x, jaws.mouse_y)) {
+			dismissAbility();
+			return;
+		}
+
+		var x = jaws.mouse_x;
+		var y = jaws.mouse_y;
+		var centerX = jaws.width / 2;
+
+		// click on a card of the board: show its hability for INFO_TIME ms
+		// (allowed at any moment, even while the opponent is playing)
+		var clickedPosition = getBoardPosition(x, y);
+		if (clickedPosition !== -1 && state.board[clickedPosition] !== undefined) {
+			pinCard(clickedPosition);
+			Game.Sound.SELECT.play();
+			return;
+		}
+
+		// not a human turn
+		if (!canAct())
+			return;
+		var hand = turnHand();
+		var sgn = Game.ladoDerecho(state.turn) ? 1 : -1;
+
+		// "Sacrificios" box: sacrifice the selected card
+		var zone = getSacrificeArea();
+		if (x >= zone.x && x < zone.x + zone.w && y >= zone.y && y < zone.y + zone.h) {
+			sacrificeCard(selectedCard);
+			return;
+		}
+
+		// hand of the player in turn (the selected card is drawn on top of the others, so it is tested first)
+		var handSize = hand.length;
+		var order = [];
+		if (selectedCard >= 0 && selectedCard < handSize)
+			order.push(selectedCard);
+		for (var i = 0; i < handSize; i++) {
+			if (handSize - i - 1 !== selectedCard)
+				order.push(handSize - i - 1);
+		}
+		for (var k = 0; k < order.length; k++) {
+			var index = order[k];
+			var hl = Game.CARD_LENGTH * Game.HAND_CARD_SCALE;  // size of a hand card
+			var posX = centerX + Math.floor(sgn * Game.CARD_LENGTH * Game.handOffset(selectedCard == index) - hl / 2);
+			var posY = Game.handY(index, handSize) - (hl / 2);
+			if (x >= posX && x < posX + hl &&
+				y >= posY && y < posY + hl) {
+				// the card can be dragged (see mouseReleased); a click without moving works as before
+				drag = {index: index, wasSelected: (selectedCard == index), x0: x, y0: y, moved: false};
+				if (selectedCard != index) {
+					selectedCard = index;
+					selectedPosition = -1;
+					clearPinnedCard();
+					Game.Sound.SELECT.play();
+				}
+				return;
+			}
+		}
+
+		// board
+		if (clickedPosition !== -1) {
+			if (selectedPosition != clickedPosition) {
+				selectedPosition = clickedPosition;
+				Game.Sound.SELECT.play();
+			} else if (playCard(selectedCard, clickedPosition))
+				Game.Sound.SELECT.play();
+			else
+				Game.Sound.INVALID.play();
+			return;
+		}
+	}
+
+	/**
+	 * Mouse moved: a card pressed in the hand starts to be dragged when it moves a few pixels.
+	 */
+	function mouseMoved() {
+		hoverX = jaws.mouse_x;
+		hoverY = jaws.mouse_y;
+		if (jaws.canvas)
+		if (drag === undefined)
+			return;
+		var dx = jaws.mouse_x - drag.x0, dy = jaws.mouse_y - drag.y0;
+		if (!drag.moved && (dx * dx + dy * dy) > 64)
+			drag.moved = true;
+	}
+
+	/**
+	 * Mouse released: drops the dragged card on "Sacrificios" (sacrifice: gives mana), "Destierro"
+	 * (banish: no mana) or an empty cell of the board (plays it). Without moving it is a click
+	 * on the card: a second click on the selected card shows/hides the cursor on the board.
+	 */
+	function mouseReleased() {
+		var d = drag;
+		drag = undefined;
+		if (d === undefined || !canAct())
+			return;
+		if (!d.moved) {
+			if (d.wasSelected) {
+				if (selectedPosition == -1) {
+					selectedPosition = Game.CENTER_CELL;
+					Game.Sound.SELECT.play();
+				} else {
+					selectedPosition = -1;
+					Game.Sound.BACK.play();
+				}
+			}
+			return;
+		}
+		var target = getDropTarget(jaws.mouse_x, jaws.mouse_y);
+		if (target === undefined) {
+			if (restrictedCells().indexOf(getBoardPosition(jaws.mouse_x, jaws.mouse_y)) >= 0)
+				Game.Sound.INVALID.play();   // dropped on a cell forbidden by option D: the card goes back to the hand
+			return;
+		}
+		if (target.kind === "sacrifice")
+			sacrificeCard(d.index);
+		else if (target.kind === "exile")
+			banishFromHand(d.index);
+		else if (target.kind === "cell") {
+			selectedCard = d.index;
+			if (playCard(d.index, target.position))
+				Game.Sound.SELECT.play();
+			else
+				Game.Sound.INVALID.play();
+		}
+	}
+
+	/**
+	 * Returns the place under a point where a dragged card can be dropped:
+	 * {kind: "sacrifice" | "exile" | "cell", x, y, w, h, position (cell)} or undefined.
+	 */
+	function getDropTarget(x, y) {
+		var L = Game.CARD_LENGTH;
+		var zone = getSacrificeArea();
+		if (x >= zone.x && x < zone.x + zone.w && y >= zone.y && y < zone.y + zone.h)
+			return {kind: "sacrifice", x: zone.x, y: zone.y, w: zone.w, h: zone.h};
+		var ex = getExileArea();
+		var m = L * 0.15;  // a little margin around the button
+		if (Game.settings.GRAVEYARD_ACTIONS !== false && x >= ex.left - m && x < ex.left + ex.w + m && y >= ex.top - m && y < ex.top + ex.h + m)
+			return {kind: "exile", x: ex.left - m / 2, y: ex.top - m / 2, w: ex.w + m, h: ex.h + m};
+		var pos = getBoardPosition(x, y);
+		if (pos !== -1 && state.board[pos] === undefined && restrictedCells().indexOf(pos) < 0)   // a cell forbidden by option D is not a drop target
+			return {kind: "cell", position: pos, x: Game.cellX(pos) - L / 2, y: Game.cellY(pos) - L / 2, w: L, h: L};
+		return undefined;
+	}
+
+	/**
+	 * Returns the board position (0 to BOARD_CELLS - 1) under a point of the
+	 * canvas, or -1 if the point is outside the board.
+	 */
+	function getBoardPosition(x, y) {
+		var centerX = jaws.width / 2;
+		var centerY = jaws.height / 2;
+		var half = Game.CARD_LENGTH * Game.BOARD_SIZE / 2;
+		if (x < centerX - half || x >= centerX + half || y < centerY - half || y >= centerY + half)
+			return -1;
+		return Game.casillaVista(Math.floor((x - (centerX - half)) / Game.CARD_LENGTH) +
+			Math.floor((y - (centerY - half)) / Game.CARD_LENGTH) * Game.BOARD_SIZE);   // vista invertida (red): la casilla de pantalla es la opuesta
+	}
+
+	// ---------------------------------------------------------------- partida
+
+	/**
+	 * Scales the board picture (body background, img/board-mat.jpg) to the board: its grid
+	 * takes 80 % of the height of the picture.
+	 */
+	function fitBoardMat() {
+		document.body.style.backgroundSize = "auto " + Math.round(Game.CARD_LENGTH * Game.BOARD_SIZE / 0.8) + "px";
+	}
+
+	/**
+	 * Handles window resize events.
+	 */
+	function resize() {
+		// set new window dimensions
+		jaws.width = jaws.canvas.width = window.innerWidth;
+		jaws.height = jaws.canvas.height = window.innerHeight;
+
+		// set new card length
+		Game.CARD_LENGTH = Game.getCardLength();
+		fitBoardMat();
+		if (state === undefined)
+			return;   // todavía no hay partida (pantalla de título)
+
+		// resize all images
+		var p = state.player, o = state.opponent;
+		var liveCards = p.hand.concat(o.hand, p.graveyard, o.graveyard, p.exile, o.exile, p.deck, o.deck);
+		for (var i = 0; i < Game.BOARD_CELLS; i++) {
+			if (state.board[i] !== undefined)
+				liveCards.push(state.board[i]);
+		}
+		for (var i = 0, len = liveCards.length; i < len; i++)
+			liveCards[i].resize();
+		Game.Image.resize();
+
+		// force full render
+		forceRender = true;
+	}
+
+	/**
+	 * Starts a new game: the engine shuffles the decks, deals the hands and sorts out who starts;
+	 * this layer animates the deal. Game.settings.SEED (or ?seed=N in the URL) repeats an exact game.
+	 * @param {bool} newHand whether or not to animate the deal
+	 */
+	function restart(newHand) {
+		// MÚSICA POR PISTAS: cada partida nueva, otra pista de partida; el modo Aprender mantiene la tranquila de menú
+		if (Game.Sound && Game.Sound.musica) Game.Sound.musica(Game.modo === "tutorial" ? "menu" : "partida");
+		var options = {
+			rules: Game,
+			seed: (Game.modo === "red" && semillaRed !== undefined) ? semillaRed : Game.settings.SEED,   // red: la semilla la fija el anfitrión
+			makeCard: function(data) { return new Card(data); }
+		};
+		// RANDOM_DECKS (settings.js): mazos aleatorios del catálogo con la semilla de la partida; con DECK_MODE "set" (por defecto) cada
+		// jugador recibe el sub-mazo de un set distinto (Engine.setDeck), con "random" cartas de todo el catálogo (Engine.randomDeck);
+		// maná <= MAX_DECK_MANA y sin repetidas. false: los de js/datos/deck1.js y js/datos/deck2.js
+		if (Game.settings.RANDOM_DECKS && Game.CARTAS && Game.CARTAS.length)
+			options.catalog = Game.CARTAS;
+		else
+			options.decks = {player: Game.playerCardData, opponent: Game.opponentCardData};
+		// MAZOS PROPIOS (pantalla «Mazos», 11-dic-2026): el azul usa tu mazo activo (CPU y dos jugadores; el rojo, el elegido o aleatorio);
+		// en red cada jugador juega con el suyo, ya validado por el anfitrión (config.mazos). Ilegal o sin mazo = aleatorio como siempre.
+		var avisosMazo = [];
+		if (Game.modo === "red") {
+			if (mazosRed) options.mazosIds = {player: mazosRed.player || null, opponent: mazosRed.opponent || null};
+			var miLado = (Game.Red.sesion && !Game.Red.sesion.anfitrion) ? "opponent" : "player";
+			(avisosRed || []).forEach(function(a) { if (a.lado === miLado) avisosMazo.push("Tu mazo no es legal (" + a.motivo + "): se usa uno aleatorio."); });
+		} else if ((Game.modo === "cpu" || Game.modo === "local") && Game.Mazos) {
+			var sel = Game.Mazos.seleccionPartida(Game.modo);
+			if (sel.player || sel.opponent) options.mazosIds = {player: sel.player, opponent: sel.opponent};
+			avisosMazo = sel.avisos;
+		}
+		if (options.mazosIds && !options.catalog && Game.CARTAS) options.catalog = Game.CARTAS;
+		var leccion = (Game.modo === "tutorial") ? Game.Tutorial.leccion(Game.Tutorial.actual) : undefined;   // APRENDER: mazos, semilla y elementos fijos
+		if (leccion) {
+			Game.Tutorial.aplicarReglas(leccion);
+			Game.settings.AI_OPPONENT = "BALANCED";   // sin guion (o si una jugada no es legal) juega la IA normal
+			delete options.catalog;
+			var op = Game.Tutorial.opcionesPartida(leccion, Game.CARTAS);
+			options.seed = op.seed; options.decks = op.decks; options.ordenFijo = op.ordenFijo; options.inicia = op.inicia; options.elementos = op.elementos;
+		}
+		state = Engine.createGame(options);
+		if (leccion) {
+			Game.Tutorial.prepararPartida(state, leccion);   // jugadas previas (sin animar)
+			Game.Tutorial.empezar(state);
+		}
+		if (window.console && console.info) {
+			console.info("TRIKA: partida con semilla " + state.seed + " (añade ?seed=" + state.seed + " a la dirección para repetirla)");
+			var setTxt = function(info) { return info.fuente === "propio" ? " (mazo propio)" : (info.set ? " (set " + info.set + ")" : ""); };
+			console.info("TRIKA: mazos " + (options.catalog ? (state.deckInfo.player.set ? "de set" : "aleatorios") : "de deck1.js/datos/deck2.js") + ": azul " +
+				state.deckInfo.player.cards + " cartas, " + state.deckInfo.player.mana + " de maná" + setTxt(state.deckInfo.player) + "; rojo " +
+				state.deckInfo.opponent.cards + " cartas, " + state.deckInfo.opponent.mana + " de maná" + setTxt(state.deckInfo.opponent));
+		}
+		if (avisosMazo.length && Game.Mazos && Game.Mazos.avisar) Game.Mazos.avisar(avisosMazo.join(" "));
+		// illustrations on demand: only the cards of the two decks of this game (Game.Image.preloadCardArt)
+		Game.Image.preloadCardArt(state.player.hand.concat(state.player.deck, state.opponent.hand, state.opponent.deck));
+		var board = state.board, elements = state.elements;
+		// estilos de IA: createAI / AI_STYLES (js/motor/ai.js); el rival se elige en el menú (Game.settings.AI_OPPONENT)
+		opponentAI = createAI(Game.settings.AI_OPPONENT, state.opponent.hand, board, elements);
+		playerAI = createAI(Game.settings.AI_PLAYER, state.player.hand, board, elements);
+		if (newHand)
+			init = false;
+		Game.Auction.close();
+		anim = undefined;
+		Game.FX.clear();
+		Game.Gauge.clear();
+		Game.Sound.cancel();
+		previewCache = undefined;
+		message = undefined;
+		messageQueue = [];
+		abilityQueue = [];
+		abilityHistory = [];
+		shownAbilityCounts = undefined;
+		swallows = [];
+		lastExiled = undefined;
+		shownExileCount = undefined;
+		comboShown = undefined;
+		aiBanishQueue = [];
+		aiExhumeQueue = [];
+		aiBanishTimer = 0;
+		drag = undefined;
+		clearPinnedCard();
+		selectedCard = 0;
+		selectedPosition = -1;
+		timer = 0;
+		loadCardCount = 0;
+		loadCardOffset = Game.handDealSlot();
+		textAlpha = 0;
+		forceRender = true;
+	}
+
+	/**
+	 * Shows the hability of the card at a board position for INFO_TIME ms.
+	 * @param {int} position the board position
+	 */
+	function pinCard(position) {
+		pinnedCard = state.board[position];
+		pinnedPosition = position;
+		pinnedTimer = Game.INFO_TIME;
+		forceRender = true;
+	}
+
+	/**
+	 * Stops showing the hability of a clicked board card.
+	 */
+	function clearPinnedCard() {
+		pinnedCard = undefined;
+		pinnedPosition = -1;
+		pinnedTimer = 0;
+		forceRender = true;
+	}
+
+	/**
+	 * Returns the card whose hability must be shown in the info box:
+	 * the board card clicked in the last INFO_TIME ms (if it is still on the
+	 * board), otherwise the card selected in the player's hand.
+	 * @return {Card} the card, or undefined if nothing must be shown
+	 */
+	function getInfoCard() {
+		if (!init || isGameOver())
+			return undefined;
+		if (pinnedTimer > 0 && pinnedCard !== undefined && state.board[pinnedPosition] === pinnedCard)
+			return pinnedCard;
+		if (isHumanTurn() && anim === undefined)
+			return turnHand()[selectedCard];
+		return undefined;
+	}
+
+	/**
+	 * LECTURA AMPLIADA: la carta VISIBLE bajo el cursor (tablero, mano propia o mano rival si es visible), o undefined.
+	 * Las cartas ocultas (mano rival no visible) y el mazo no se amplían.
+	 */
+	function getHoverCard() {
+		if (!init || hoverX < 0 || anim !== undefined || state.phase === "auction")
+			return undefined;
+		var pos = getBoardPosition(hoverX, hoverY);
+		if (pos !== -1)
+			return state.board[pos];
+		var centerX = jaws.width / 2, hl = Game.CARD_LENGTH * Game.HAND_CARD_SCALE;
+		var owners = [Game.PLAYER, Game.OPPONENT];
+		for (var o = 0; o < owners.length; o++) {
+			if (!Game.isHandVisible(owners[o]))
+				continue;
+			var hand = side(owners[o]).hand, n = hand.length, sgn = Game.ladoDerecho(owners[o]) ? 1 : -1;
+			var mine = (state.turn == owners[o]);
+			var order = [];   // de la de arriba (la seleccionada, dibujada encima) hacia abajo
+			if (mine && selectedCard >= 0 && selectedCard < n)
+				order.push(selectedCard);
+			for (var q = n - 1; q >= 0; q--)
+				if (!(mine && q === selectedCard))
+					order.push(q);
+			for (var k = 0; k < order.length; k++) {
+				var index = order[k];
+				var posX = centerX + Math.floor(sgn * Game.CARD_LENGTH * Game.handOffset(mine && selectedCard == index) - hl / 2);
+				var posY = Game.handY(index, n) - hl / 2;
+				if (hoverX >= posX && hoverX < posX + hl && hoverY >= posY && hoverY < posY + hl)
+					return hand[index];
+			}
+		}
+		return undefined;
+	}
+
+	// ---------------------------------------------------------------- vista previa de la jugada
+
+	/**
+	 * The play a person is about to make: the selected (or dragged) card on the cell under the mouse, or on the
+	 * board cursor (keyboard). The engine computes it without changing anything (Engine.preview).
+	 * @return {Object} the preview, or undefined
+	 */
+	function getPreview() {
+		if (!(Game.settings.HELP_PREVIEW || Game.settings.HELP_ELEMENT) || !canAct() || swallows.length > 0)
+			return undefined;
+		var hand = turnHand();
+		var index = (drag !== undefined && drag.moved) ? drag.index : selectedCard;
+		if (!(index >= 0 && index < hand.length))
+			return undefined;
+		var pos = -1;
+		if (drag !== undefined && drag.moved)
+			pos = getBoardPosition(jaws.mouse_x, jaws.mouse_y);
+		else if (selectedPosition != -1)
+			pos = selectedPosition;
+		else if (hoverX >= 0)
+			pos = getBoardPosition(hoverX, hoverY);
+		if (pos === -1 || state.board[pos] !== undefined)
+			return undefined;
+		var key = state.history.length + "|" + state.turn + "|" + index + "|" + pos + "|" + hand[index].uid;
+		if (previewCache === undefined || previewCache.key !== key)
+			previewCache = {key: key, value: Engine.preview(state, index, pos)};
+		var v = previewCache.value;
+		return (v && v.valid) ? v : undefined;
+	}
+
+
+	/** APRENDER: resalta (pulso dorado, sutil) la casilla y/o la carta de la mano que indica el paso actual de la lección. */
+	function drawTutorialHighlight() {
+		var h = Game.Tutorial.resaltado();
+		if (!h || !init || !isHumanTurn() || anim !== undefined || drag !== undefined)
+			return;
+		var ctx = jaws.context, L = Game.CARD_LENGTH, pulse = 0.5 + 0.5 * Math.sin(Date.now() / 280);
+		ctx.save();
+		ctx.strokeStyle = "rgba(233,201,138," + (0.4 + 0.45 * pulse) + ")";
+		ctx.lineWidth = Math.max(2, L * 0.035);
+		if (h.casilla >= 0 && state.board[h.casilla] === undefined)
+			ctx.strokeRect(Game.cellX(h.casilla) - L / 2, Game.cellY(h.casilla) - L / 2, L, L);
+		if (h.carta) {
+			var hand = state.player.hand, hl = L * Game.HAND_CARD_SCALE;
+			for (var i = 0; i < hand.length; i++) {
+				if (hand[i].id !== h.carta)
+					continue;
+				var px = (jaws.width / 2) + Math.floor(L * Game.handOffset(state.turn == Game.PLAYER && selectedCard == i) - hl / 2);
+				ctx.strokeRect(px, Game.handY(i, hand.length) - hl / 2, hl, hl);
+			}
+		}
+		ctx.restore();
+	}
+
+	/** Preview over the cards: arrows to the captures, the line and a small box with the numbers. */
+	function drawPreviewInfo(v) {
+		var ctx = jaws.context, L = Game.CARD_LENGTH, t = Date.now() / 1000;
+		var pulse = 0.65 + 0.35 * Math.sin(t * 5);
+		var mine = (v.owner === Game.PLAYER) ? "120,185,255" : "255,120,110";
+		var x = Game.cellX(v.position), y = Game.cellY(v.position);
+		var full = (Game.settings.HELP_PREVIEW === true);   // with only the element help: just its warning
+		ctx.save();
+		// the card, translucent, on the target cell
+		var card = turnHand()[(drag !== undefined && drag.moved) ? drag.index : selectedCard];
+		if (full && card !== undefined && !(drag !== undefined && drag.moved)) {
+			ctx.globalAlpha = 0.42;
+			card.draw(x - L / 2, y - L / 2, 1, undefined, Engine.orientacionDe(Game, v.owner) === 180);   // con la orientación que tendrá al colocarla
+			ctx.globalAlpha = 1;
+		}
+		if (full && !v.losesByMana) {
+			// captures: a frame in the new color and an arrow from the card
+			for (var i = 0; i < v.captures.length; i++) {
+				var cx = Game.cellX(v.captures[i]), cy = Game.cellY(v.captures[i]);
+				ctx.strokeStyle = "rgba(" + mine + "," + pulse + ")";
+				ctx.lineWidth = L * 0.04;
+				Card.facePath(ctx, cx - L * 0.46, cy - L * 0.46, L * 0.92, L * 0.07);
+				ctx.stroke();
+				ctx.fillStyle = "rgba(" + mine + ", 0.22)";
+				ctx.fill();
+				drawArrow(ctx, x + (cx - x) * 0.32, y + (cy - y) * 0.32, x + (cx - x) * 0.68, y + (cy - y) * 0.68, L, "rgba(255,255,255,0.95)", "rgba(" + mine + ",1)");
+			}
+			// the line: golden frame on every card of it
+			for (var j = 0; j < v.lineCells.length; j++) {
+				var lx = Game.cellX(v.lineCells[j]), ly = Game.cellY(v.lineCells[j]);
+				ctx.strokeStyle = "rgba(255, 215, 90, " + (0.6 + 0.4 * pulse) + ")";
+				ctx.lineWidth = L * 0.03;
+				ctx.setLineDash([L * 0.08, L * 0.05]);
+				ctx.lineDashOffset = -t * L * 0.3;
+				Card.facePath(ctx, lx - L * 0.49, ly - L * 0.49, L * 0.98, L * 0.08);
+				ctx.stroke();
+				ctx.setLineDash([]);
+			}
+		}
+		// the box with the numbers, next to the cell (towards the centre of the board)
+		var rows = [];
+		if (!full) {
+			// nothing else
+		} else if (v.losesByMana)
+			rows.push({text: "¡Pierdes! Coste " + v.cost + ": te quedarías con " + v.manaAfter + " de maná", color: "#ff7a70", bold: true});
+		else {
+			if (v.wins)
+				rows.push({text: "¡Ganas la partida!", color: "#ffe28a", bold: true});
+			rows.push({text: "Capturas: " + v.captures.length, color: v.captures.length ? "#ffffff" : "#9aa3b5"});
+			if (v.fullBoard)
+				rows.push({text: "Tablero lleno: " + v.fullBoard.player + " de daño al rojo · " + v.fullBoard.opponent + " al azul", color: "#ffe28a"});
+			else
+				rows.push({text: v.damage ? "Línea: " + v.damage + " de daño" : "Sin línea", color: v.damage ? "#ffd966" : "#9aa3b5"});
+			if (v.combo.total)
+				rows.push({text: "Combos: +" + v.combo.total + " de maná", color: "#7fe0ff"});
+			rows.push({text: "Maná: " + side(v.owner).mana + " − " + v.cost + (v.combo.total ? " + " + v.combo.total : "") + " = " + v.manaAfter,
+				color: v.manaAfter <= 3 ? "#ffb070" : "#c9d6ff"});
+		}
+		// the element of the cell: +1 to every value with the same element (afín), −1 otherwise (no afín)
+		if (Game.settings.HELP_ELEMENT && v.element) {
+			var cellName = Game.ELEMENT_NAMES[v.element.cell] || "?";
+			if (v.element.bonus > 0)
+				rows.push({text: "✦ Elemento afín (" + cellName + "): +1 a sus valores", color: "#8ef0a0", bold: true});
+			else
+				rows.push({text: "✖ Elemento no afín (casilla de " + cellName + "): −1 a sus valores", color: "#ffa070", bold: true});
+		}
+		if (!rows.length) {
+			ctx.restore();
+			return;
+		}
+		var size = L * 0.085, pad = L * 0.06, lh = size * 1.35;
+		ctx.font = "bold " + size + "px 'Open Sans Light', sans-serif";
+		var w = 0;
+		for (var r = 0; r < rows.length; r++)
+			w = Math.max(w, ctx.measureText(rows[r].text).width);
+		w += pad * 2;
+		var h = rows.length * lh + pad * 1.4;
+		var col = v.position % Game.BOARD_SIZE, row = Math.floor(v.position / Game.BOARD_SIZE);
+		var bx = (col < Game.BOARD_SIZE / 2) ? x + L * 0.52 : x - L * 0.52 - w;
+		var by = (row < Game.BOARD_SIZE / 2) ? y + L * 0.1 : y - L * 0.1 - h;
+		bx = Math.max(4, Math.min(bx, jaws.width - w - 4));
+		by = Math.max(4, Math.min(by, jaws.height - h - 4));
+		ctx.fillStyle = "rgba(10, 12, 24, 0.9)";
+		ctx.strokeStyle = (full && v.losesByMana) ? "#ff6b60" : (!full && v.element) ? (v.element.bonus > 0 ? "#8ef0a0" : "#ffa070") : "rgba(" + mine + ",0.9)";
+		ctx.lineWidth = Math.max(L * 0.01, 1.5);
+		ctx.beginPath();
+		if (ctx.roundRect) ctx.roundRect(bx, by, w, h, L * 0.04); else ctx.rect(bx, by, w, h);
+		ctx.fill();
+		ctx.stroke();
+		ctx.textAlign = "left";
+		ctx.textBaseline = "middle";
+		for (var k = 0; k < rows.length; k++) {
+			ctx.font = (rows[k].bold ? "bold " : "") + size + "px 'Open Sans Light', sans-serif";
+			ctx.fillStyle = rows[k].color;
+			ctx.fillText(rows[k].text, bx + pad, by + pad * 0.7 + lh * (k + 0.5));
+		}
+		ctx.restore();
+	}
+
+
+	// ---------------------------------------------------------------- zonas de la pantalla
+
+	/**
+	 * Returns where the counters are drawn: the top corners of the screen, between
+	 * the hand columns and the screen edges (left of the right-hand icons).
+	 * The mana counter goes right below the victory counter.
+	 */
+	function getSideArea(right) {
+		var L = Game.CARD_LENGTH;
+		var handOuter = (Game.handOffset(false) + Game.HAND_CARD_SCALE / 2) * L;
+		var pad = L * 0.06;
+		var x0 = right ? (jaws.width / 2) + handOuter + pad : pad;
+		var x1 = right ? jaws.width - pad : (jaws.width / 2) - handOuter - pad;
+		var w = Math.max(x1 - x0, L * 0.5);
+		var counterSize = L * 0.30;
+		var counterY = L * 0.42 + counterSize / 2;
+		// orbs of life and mana (Game.settings.COUNTER_ORBS): two spheres side by side
+		var orbs = (Game.settings.COUNTER_ORBS !== false);
+		var gaugeR = Math.min(w * 0.245, L * 0.2);
+		if (orbs)
+			counterY = L * 0.42 + gaugeR;
+		// two piles side by side: "Mazo" (outer side) and "Cementerio" (next to the hand)
+		var pileScale = Math.min(0.5, (w * 0.42) / (L * 0.92));
+		var pileY = L * 1.22 + (pileScale * L / 2);
+		var outerX = right ? x0 + w * 0.75 : x0 + w * 0.25, innerX = right ? x0 + w * 0.25 : x0 + w * 0.75;
+		return {
+			x: x0, w: w, cx: x0 + w / 2,
+			orbX: right ? x0 + w * 0.22 : x0 + w * 0.9, orbY: L * 0.2,   // left: clear of the small buttons of the corner
+			counterSize: counterSize, counterY: counterY, gaugeR: gaugeR,
+			vpX: x0 + w * 0.25, manaX: x0 + w * (orbs ? 0.75 : 0.77),
+			pileX: innerX, deckX: outerX, pileY: pileY, pileScale: pileScale, labelWidth: w * 0.48,
+			pileBottom: pileY + (pileScale * L / 2) + (L * 0.16)
+		};
+	}
+
+	/**
+	 * Returns the area of the info box: the free strip at the bottom-left
+	 * corner, to the left of the opponent's hand (never over the board or cards).
+	 */
+	function getInfoBoxArea() {
+		var L = Game.CARD_LENGTH;
+		var s = getSideArea(false);
+		var top = s.pileBottom + L * 0.16;
+		var bottom = jaws.height - L * 0.08;
+		return {x: s.x, width: s.w, top: top, bottom: bottom, maxHeight: Math.max(bottom - top, L * 0.6)};
+	}
+
+	/**
+	 * Returns the area of the "Sacrificios" box: bottom-right corner, between the
+	 * player's hand column and the controls menu (the icons on the right).
+	 */
+	function getSacrificeArea() {
+		var L = Game.CARD_LENGTH;
+		var s = getSideArea(true);
+		var portal = Math.min(s.w, L * 0.8) * 0.96;
+		var h = portal + (L * 0.15);   // the portal and a small label below it
+		var bottom = jaws.height - L * 0.08;
+		return {x: s.x, y: bottom - h, w: s.w, h: h, portal: portal};
+	}
+
+	/**
+	 * Returns the "Destierro" button (top-left corner, HTML): a card dragged onto it is banished.
+	 */
+	function getExileArea() {
+		var button = document.getElementById("exile-btn");
+		var r = (button && button.getBoundingClientRect) ? button.getBoundingClientRect() : undefined;
+		if (!r || !r.width)  // without the button (tests): the same corner
+			r = {left: jaws.width * 0.01, top: jaws.height * 0.01, width: jaws.height * 0.14, height: jaws.height * 0.05};
+		return {x: r.left + r.width / 2, y: r.top + r.height / 2, left: r.left, top: r.top, w: r.width, h: r.height};
+	}
+
+	/**
+	 * Option D (SECOND_PLAYER_FIRST_CARD_MIN_DISTANCE): the empty cells where the player in turn cannot place their first card
+	 * (Engine.firstCardRestriction), only while a person is to move; otherwise an empty list.
+	 */
+	function restrictedCells() {
+		if (!canAct()) return [];
+		var r = Engine.placementRestriction(state);   // option D + SOLO_LOCK (cells next to a card the rival placed alone)
+		return r ? r.forbidden : [];
+	}
+
+	/**
+	 * Cells drawn as blocked (veil + shield): the same as restrictedCells() but on EVERY turn, also while the AI is to move,
+	 * so the cells next to a card placed alone are visible for both players.
+	 */
+	function shownRestrictedCells() {
+		if (!init || isGameOver()) return [];
+		var r = Engine.placementRestriction(state);
+		return r ? r.forbidden : [];
+	}
+
+	/** Nexo cells (the corners by default) while the rule BONUS_NEXO is on. */
+	function nexusCells() {
+		return Engine.rule(state.rules, "BONUS_NEXO") ? Engine.nexusCells(state.rules) : [];
+	}
+
+	/** The list of the graveyard is redrawn when what its buttons depend on changes (turn, Exhumar possible, cards). */
+	var shownGraveKey;
+	function updateGraveyardViewer() {
+		if (!Game.Viewer || !Game.Viewer.isOpen() || Game.Viewer.kind !== "graveyard") {
+			shownGraveKey = undefined;
+			return;
+		}
+		var key = (canAct() ? 1 : 0) + "|" + state.turn + "|" + Engine.canExhume(state) + "|" + side(Game.Viewer.owner).graveyard.length;
+		if (key === shownGraveKey)
+			return;
+		shownGraveKey = key;
+		Game.Viewer.render();
+	}
+
+	/** Returns where the portal is drawn: the top of the "Sacrificios" box. */
+	function getPortalArea() {
+		var zone = getSacrificeArea();
+		return {x: zone.x + zone.w / 2, y: zone.y + zone.portal / 2, size: zone.portal};
+	}
+
+	/**
+	 * Returns which pile is under a point: "deck" or "graveyard" (with owner), or undefined.
+	 */
+	function getPileAt(x, y) {
+		var L = Game.CARD_LENGTH;
+		var hit = function(cx, cy, scale) {
+			var half = L * scale / 2;
+			return x >= cx - half && x <= cx + half && y >= cy - half && y <= cy + half + L * 0.2;
+		};
+		var right = getSideArea(true), left = getSideArea(false);
+		var duenoDerecha = Game.ladoDerecho(Game.PLAYER) ? Game.PLAYER : Game.OPPONENT;   // vista invertida (red): el rojo está a la derecha
+		if (hit(right.deckX, right.pileY, right.pileScale))
+			return {kind: "deck", owner: duenoDerecha};
+		if (hit(left.deckX, left.pileY, left.pileScale))
+			return {kind: "deck", owner: !duenoDerecha};
+		if (hit(right.pileX, right.pileY, right.pileScale))
+			return {kind: "graveyard", owner: duenoDerecha};
+		if (hit(left.pileX, left.pileY, left.pileScale))
+			return {kind: "graveyard", owner: !duenoDerecha};
+		return undefined;
+	}
+
+	// ---------------------------------------------------------------- funciones de dibujo
+
+
+	/**
+	 * Draws the info box with a text (the card's hability) in the bottom-left corner.
+	 */
+	function drawInfoBox(text, notice, extra) {
+		var L = Game.CARD_LENGTH;
+		var area = getInfoBoxArea();
+		var ctx = jaws.context;
+		var pad = L * 0.065;
+		var fontSize = L * 0.084;          // más pequeña que antes: al maximizar el texto se apiñaba
+		var lineHeight = fontSize * 1.38;
+		var titleSize = L * 0.1;
+		var innerWidth = area.width - pad * 2;
+		var face = "'Open Sans Light', sans-serif";
+		var x = area.x, y = area.top, w = area.width, h = area.bottom - area.top;
+
+		ctx.save();
+		// box
+		var gradient = ctx.createLinearGradient(x, 0, x + w, 0);
+		gradient.addColorStop(0, "rgba(40, 42, 50, 0.85)");
+		gradient.addColorStop(1, "rgba(70, 72, 82, 0.85)");
+		var r = L * 0.04;
+		var box = function() {
+			ctx.beginPath();
+			ctx.moveTo(x + r, y);
+			ctx.arcTo(x + w, y, x + w, y + h, r);
+			ctx.arcTo(x + w, y + h, x, y + h, r);
+			ctx.arcTo(x, y + h, x, y, r);
+			ctx.arcTo(x, y, x + w, y, r);
+			ctx.closePath();
+		};
+		box();
+		ctx.fillStyle = gradient;
+		ctx.fill();
+
+		// border with a gap for the title (like a form "fieldset": --Habilidad-----)
+		ctx.font = "bold " + titleSize + "px " + face;
+		var title = notice ? "Habilidad activada" : "Habilidad";
+		var tx = x + L * 0.12, tw = ctx.measureText(title).width, gap = L * 0.04;
+		if (tx + tw > x + w - L * 0.06) {   // the title must fit on the border of the box
+			tx = x + L * 0.06;
+			titleSize *= Math.max((w - L * 0.16) / tw, 0.6);
+			ctx.font = "bold " + titleSize + "px " + face;
+			tw = ctx.measureText(title).width;
+		}
+		ctx.save();
+		ctx.beginPath();
+		ctx.rect(0, 0, jaws.width, jaws.height);
+		ctx.rect(tx - gap, y - titleSize, tw + gap * 2, titleSize * 2);
+		ctx.clip("evenodd");
+		box();
+		ctx.lineWidth = Math.max(L * (notice ? 0.018 : 0.012), 1);
+		ctx.strokeStyle = notice ? notice.color : "rgba(190, 190, 200, 0.9)";
+		if (notice) {
+			ctx.shadowColor = notice.color;
+			ctx.shadowBlur = L * 0.12 * notice.glow;
+		}
+		ctx.stroke();
+		ctx.restore();
+		ctx.fillStyle = notice ? "#ffe68c" : "#d8dcff";
+		ctx.textAlign = "left";
+		ctx.textBaseline = "middle";
+		ctx.fillText(title, tx, y);
+
+		// text: the font gets smaller until the whole text fits the box (down to MIN_INFO_FONT);
+		// only if it still does not fit, the last line is cut with an ellipsis
+		// with an activated ability: first the trigger and the card (gold, bold), then its text
+		// foot of an activated ability: how to close it and how many are waiting (two lines if the box is narrow)
+		var footSize = Math.max(L * 0.062, 9), footLines = [];
+		if (notice) {
+			var more = (notice.waiting > 0) ? (notice.waiting === 1 ? "falta 1 más" : "faltan " + notice.waiting + " más") : "";
+			ctx.font = footSize + "px " + face;
+			var one = "Clic para continuar" + (more ? " · " + more : "");
+			footLines = (!more || ctx.measureText(one).width <= innerWidth) ? [one] : ["Clic para continuar", "(" + more + ")"];
+		}
+		var footRoom = notice ? footSize * (0.9 + 1.25 * footLines.length) : 0;
+		// LECTURA AMPLIADA: la carta bajo el cursor, al derecho (giro 0) y ampliada, sobre el texto de la habilidad (en la columna libre de la izquierda)
+		var cardSize = (extra && extra.card) ? Math.max(Math.min(innerWidth, L * 1.8, (h - pad * 2) * 0.55), 0) : 0;
+		var cardRoom = cardSize > 0 ? cardSize + pad : 0;
+		if (cardSize > 0) {
+			ctx.save();
+			extra.card.draw(x + (w - cardSize) / 2, y + pad + titleSize * 0.6, cardSize / L, undefined, false);
+			ctx.restore();
+			cardRoom += titleSize * 0.6;
+		}
+		var room = h - pad * 2 - titleSize * 0.4 - footRoom - cardRoom;
+		var headLines = [];
+		var layout = function() {
+			ctx.font = "bold " + fontSize + "px " + face;
+			headLines = notice ? wrapText(ctx, notice.head, innerWidth) : ((extra && extra.head) ? wrapText(ctx, extra.head, innerWidth) : []);
+			ctx.font = fontSize + "px " + face;
+			return text ? wrapText(ctx, text, innerWidth) : [];
+		};
+		var lines = layout();
+		var headRoom = function() { return headLines.length ? headLines.length * lineHeight + lineHeight * 0.35 : 0; };
+		while ((lines.length * lineHeight + headRoom()) > room && fontSize > L * MIN_INFO_FONT) {
+			fontSize = Math.max(fontSize * 0.93, L * MIN_INFO_FONT);
+			lineHeight = fontSize * 1.34;
+			lines = layout();
+		}
+		room -= headRoom();
+		var maxLines = Math.max(Math.floor(room / lineHeight), 1);
+		if (lines.length > maxLines) {
+			lines = lines.slice(0, maxLines);
+			var last = lines[maxLines - 1];
+			while (last.length > 0 && ctx.measureText(last + "…").width > innerWidth)
+				last = last.slice(0, -1);
+			lines[maxLines - 1] = last.replace(/\s+$/, "") + "…";
+		}
+		ctx.textBaseline = "top";
+		var ty = y + pad + titleSize * 0.4 + cardRoom + (lineHeight - fontSize) / 2;
+		if (headLines.length) {
+			ctx.font = "bold " + fontSize + "px " + face;
+			ctx.fillStyle = "#ffe68c";
+			for (var hl = 0; hl < headLines.length; hl++) {
+				ctx.fillText(headLines[hl], x + pad, ty);
+				ty += lineHeight;
+			}
+			ty += lineHeight * 0.35;
+			ctx.font = fontSize + "px " + face;
+		}
+		ctx.fillStyle = (extra && extra.dim) ? "#9aa0b8" : "#eef0f8";   // "Sin habilidad" in a muted color
+		for (var i = 0; i < lines.length; i++) {
+			ctx.fillText(lines[i], x + pad, ty);
+			ty += lineHeight;
+		}
+		if (notice) {
+			// foot: the time left (a bar that empties) and how to close it
+			var fy = y + h - pad * 0.7 - footSize * 1.25 * footLines.length;
+			ctx.font = footSize + "px " + face;
+			ctx.fillStyle = "rgba(255, 230, 140, 0.9)";
+			for (var fl = 0; fl < footLines.length; fl++)
+				ctx.fillText(footLines[fl], x + pad, fy + fl * footSize * 1.25);
+			var by = fy - footSize * 0.6, bh = Math.max(L * 0.012, 2);
+			ctx.fillStyle = "rgba(255, 255, 255, 0.15)";
+			ctx.fillRect(x + pad, by, innerWidth, bh);
+			ctx.fillStyle = notice.color;
+			ctx.fillRect(x + pad, by, innerWidth * Math.max(1 - notice.progress, 0), bh);
+		}
+		ctx.restore();
+	}
+
+
+	/**
+	 * Whose life orb makes the heartbeat sound (Game.settings.HEARTBEAT): the human player with 5 life or less
+	 * (against the AI: blue; with two people: the one with less life, blue on a tie). Never when the game is over.
+	 * @return {boolean|undefined} PLAYER or OPPONENT, or undefined
+	 */
+	function heartbeatOwner() {
+		if (Game.settings.HEARTBEAT === false || isGameOver())
+			return undefined;
+		var pl = playerLife(), ol = opponentLife();
+		if (Game.modo === "red")   // red: solo late la vida propia
+			return (Game.duenoLocal() === Game.PLAYER ? pl : ol) <= 5 ? Game.duenoLocal() : undefined;
+		if (Game.settings.OPPONENT_AI !== false)
+			return (pl <= 5) ? Game.PLAYER : undefined;
+		if (Math.min(pl, ol) > 5)
+			return undefined;
+		return (pl <= ol) ? Game.PLAYER : Game.OPPONENT;
+	}
+
+	/** Motivo de la derrota bajo el resultado (sin vida no hace falta decirlo): mazo vacío, maná, mano vacía o sin cartas. */
+	function drawLoseReason() {
+		if (state.anulada) {   // red: se desconectaron los dos
+			drawFinalText("Partida anulada");
+			return;
+		}
+		var r = state.loseReason, who = (state.loser === Game.PLAYER) ? "El azul" : "El rojo";
+		var txt = {deck: " se quedó sin cartas en el mazo", mana: " se quedó sin maná al pagar", hand: " se quedó sin cartas en la mano", cards: " empezó su turno sin cartas",
+			moves: " se quedó sin jugadas (ninguna carta que pudiera colocar)", rendicion: " se rindió", abandono: " abandonó la partida"}[r];
+		if (!txt || state.loser === undefined) return;
+		drawFinalText(who + txt);
+	}
+
+	/** Línea de texto bajo el resultado (motivo de la derrota). */
+	function drawFinalText(texto) {
+		var ctx = jaws.context, L = Game.CARD_LENGTH;
+		ctx.save();
+		ctx.globalAlpha = Math.min(1, textAlpha);
+		ctx.font = "bold " + Math.max(L * 0.16, 11) + "px 'Open Sans Light', sans-serif";
+		ctx.textAlign = "center";
+		ctx.textBaseline = "middle";
+		ctx.lineWidth = Math.max(L * 0.03, 2);
+		ctx.strokeStyle = "rgba(0, 0, 0, 0.8)";
+		ctx.fillStyle = "#ffe7a8";
+		var y = jaws.height / 2 + L * 0.85;
+		ctx.strokeText(texto, jaws.width / 2, y);
+		ctx.fillText(texto, jaws.width / 2, y);
+		ctx.restore();
+	}
+
+	/**
+	 * MANÁ VOLÁTIL (VOLATILE_MANA): insignia violeta en el borde del orbe de maná con el maná de bonos que caduca («⚡N»). Late cuando
+	 * caduca al final del turno en curso de ese jugador (o de su próximo turno, mientras juega el rival): úsalo o piérdelo.
+	 */
+	function drawVolatile(owner, x, y, r) {
+		if (!Engine.rule(Game, "VOLATILE_MANA") || isGameOver()) return;
+		var v = Engine.volatileMana(state, owner);
+		if (!(v.total > 0)) return;
+		var ctx = jaws.context, urgent = v.expiring > 0 && state.turn === owner;
+		var pulse = urgent ? 0.5 + 0.5 * Math.sin(Date.now() / 160) : 0;
+		ctx.save();
+		ctx.beginPath();
+		ctx.arc(x, y, r * (1 + 0.12 * pulse), 0, Math.PI * 2);
+		ctx.fillStyle = "rgba(96, 52, 150, 0.92)";
+		ctx.shadowColor = "rgba(200, 150, 255, " + (0.6 + 0.4 * pulse) + ")";
+		ctx.shadowBlur = r * (0.8 + pulse);
+		ctx.fill();
+		ctx.shadowBlur = 0;
+		ctx.lineWidth = Math.max(r * 0.12, 1);
+		ctx.strokeStyle = "rgba(225, 195, 255, 0.9)";
+		ctx.stroke();
+		ctx.fillStyle = "#f3e6ff";
+		ctx.textAlign = "center";
+		ctx.textBaseline = "middle";
+		ctx.font = "bold " + Math.max(r * 0.95, 8) + "px 'Open Sans Light', sans-serif";
+		ctx.fillText("⚡" + v.total, x, y + r * 0.04);
+		ctx.restore();
+		if (urgent) forceRender = true;   // late mientras está a punto de caducar
+	}
+
+	/**
+	 * Juego en red: etiqueta pequeña y fija bajo el orbe de vida con el color de cada jugador: «Tú · AZUL» / «Rival · ROJO»
+	 * (el anfitrión es siempre el azul; texto y color: Game.RedUI.etiquetaLado).
+	 */
+	function drawEtiquetaRed(s, owner) {
+		var e = Game.RedUI.etiquetaLado(owner), ctx = jaws.context;
+		var orbs = (Game.settings.COUNTER_ORBS !== false);
+		var cs = Math.max(Game.CARD_LENGTH * 0.052, 8);
+		var y = s.counterY + (orbs ? s.gaugeR : s.counterSize / 2) + cs * 2.5;   // bajo el rótulo «Vida» del orbe
+		ctx.save();
+		ctx.font = "bold " + (cs * 1.1) + "px 'Open Sans Light', sans-serif";
+		ctx.textAlign = "center";
+		ctx.textBaseline = "middle";
+		ctx.lineJoin = "round";
+		ctx.lineWidth = cs * 0.3;
+		ctx.strokeStyle = "rgba(6, 6, 14, 0.9)";
+		ctx.strokeText(e.texto, s.vpX, y);
+		ctx.fillStyle = e.color;
+		ctx.fillText(e.texto, s.vpX, y);
+		ctx.restore();
+	}
+
+	/**
+	 * Draws the two counters of a player side by side, both of the same size: life (left) and mana (right).
+	 */
+	function drawCounters(s, life, mana, owner) {
+		if (Game.modo === "red" && Game.RedUI) drawEtiquetaRed(s, owner);
+		if (Game.settings.COUNTER_ORBS !== false) {
+			// orbs: the liquid goes down as life is lost and mana is spent (full = what the game started with)
+			// the life orb trembles when hit (FX.orbShake) and beats with a heartbeat when life is critical
+			var who = side(owner), key = (owner === Game.PLAYER) ? "p" : "o", shake = Game.FX.orbShake(owner);
+			Game.Gauge.draw(key + "-life", s.vpX + shake.x, s.counterY + shake.y, s.gaugeR, life, life / Math.max(who.startLife, 1), "life", "Vida",
+				{heartbeat: heartbeatOwner() === owner});
+			// full = the mana this player started with (START_MANA, plus the bonus of whoever starts), as life is full at its own startLife
+			var startMana = Game.START_MANA + ((state.first === owner) ? Game.FIRST_PLAYER_EXTRA_MANA + Engine.rule(Game, "FIRST_PLAYER_MANA_PER_TURN") : 0);
+			Game.Gauge.draw(key + "-mana", s.manaX, s.counterY, s.gaugeR, mana, mana / Math.max(startMana, 1), "mana", "Maná");
+			drawVolatile(owner, s.manaX + s.gaugeR * 0.78, s.counterY - s.gaugeR * 0.78, s.gaugeR * 0.36);
+			return;
+		}
+		drawCounter(life, s.vpX, s.counterY, s.counterSize, ["Vida"], "#ffd9d9", "#d65a5a", s.w * 0.4);
+		drawCounter(mana, s.manaX, s.counterY, s.counterSize, ["Maná"], "#e6f3ff", "#4f86d6", s.w * 0.4);
+	}
+
+
+
+
+	/**
+	 * Draws the card being dragged under the mouse, and highlights the place where it would go:
+	 * "Sacrificios" (gives mana), "Destierro" (no mana) or an empty cell of the board (plays it).
+	 */
+	function drawDrag() {
+		if (drag === undefined || !drag.moved)
+			return;
+		var hand = turnHand();
+		var card = hand[drag.index];
+		if (card === undefined)
+			return;
+		var L = Game.CARD_LENGTH;
+		var ctx = jaws.context;
+		var target = getDropTarget(jaws.mouse_x, jaws.mouse_y);
+		if (target !== undefined) {
+			ctx.save();
+			ctx.lineWidth = Math.max(L * 0.025, 2);
+			ctx.strokeStyle = (target.kind === "exile") ? "#c9a0ff" : (target.kind === "sacrifice") ? "#ff9f43" : "#ffe066";
+			ctx.strokeRect(target.x, target.y, target.w, target.h);
+			ctx.font = "bold " + (L * 0.1) + "px 'Open Sans Light', sans-serif";
+			ctx.textAlign = "center";
+			ctx.fillStyle = ctx.strokeStyle;
+			var label = (target.kind === "exile") ? "Desterrar (sin maná)" :
+				(target.kind === "sacrifice") ? "Sacrificar (+" + Engine.sacrificeMana(card, Game, Engine.life(state, state.turn), Engine.life(state, !state.turn)) + " maná)" : "";
+			if (label) {
+				if (target.kind === "exile") {
+					ctx.textAlign = "left";
+					ctx.fillText(label, target.x, target.y + target.h + L * 0.12);
+				} else
+					ctx.fillText(label, target.x + target.w / 2, target.y - L * 0.05);
+			}
+			ctx.restore();
+		}
+		ctx.save();
+		ctx.globalAlpha = 0.9;
+		card.drawHandCard(jaws.mouse_x, jaws.mouse_y, Game.HAND_CARD_SCALE);
+		ctx.restore();
+	}
+
+	/** Shows the number of cards in the "Destierro" zone on its button. */
+	function updateExileButton() {
+		var count = state.player.exile.length + state.opponent.exile.length;
+		if (count === shownExileCount)
+			return;
+		shownExileCount = count;
+		var label = document.getElementById("exile-count");
+		if (label)
+			label.textContent = count;
+	}
+
+	/**
+	 * Draws the "Sacrificios" box.
+	 * @param {bool} active whether or not cards can be sacrificed now (a person's turn)
+	 */
+	function drawSacrificeZone(active) {
+		var L = Game.CARD_LENGTH;
+		var zone = getSacrificeArea();
+		var portalArea = getPortalArea();
+		var ctx = jaws.context;
+		// labels below the portal (reduced until they fit the box)
+		ctx.save();
+		// small: the portal already says what it is
+		var fontSize = Math.max(L * 0.062, 8);
+		ctx.textAlign = "center";
+		ctx.textBaseline = "middle";
+		ctx.font = fontSize + "px 'Open Sans Light', sans-serif";
+		ctx.fillStyle = active ? "rgba(255, 255, 255, 0.8)" : "rgba(255, 255, 255, 0.45)";
+		var below = portalArea.y + portalArea.size / 2;
+		ctx.fillText("Sacrificios (tecla D)", zone.x + zone.w / 2, below + fontSize * 0.9, zone.w * 0.96);
+		ctx.restore();
+
+		// the portal (black hole); it glows while it swallows a card
+		var portal = portalArea;
+		var flare = 0;
+		for (var i = 0; i < swallows.length; i++) {
+			if (swallows[i].target === undefined)  // only the cards that go into the portal
+				flare = Math.max(flare, Math.sin(Math.PI * Math.min(swallows[i].t / SWALLOW_TIME, 1)));
+		}
+		if (flare > 0) {
+			ctx.save();
+			var g = ctx.createRadialGradient(portal.x, portal.y, 0, portal.x, portal.y, portal.size * 0.62);
+			g.addColorStop(0, "rgba(220, 120, 255, " + (0.75 * flare) + ")");
+			g.addColorStop(1, "rgba(120, 40, 230, 0)");
+			ctx.fillStyle = g;
+			ctx.beginPath();
+			ctx.arc(portal.x, portal.y, portal.size * 0.62, 0, Math.PI * 2);
+			ctx.fill();
+			ctx.restore();
+		}
+		var sprite = Game.Portal.getSprite();
+		if (sprite !== undefined) {
+			sprite.setScale(portal.size / Game.Portal.FRAME_SIZE);
+			sprite.alpha = active ? 1 : 0.7;
+			sprite.drawCentered(portal.x, portal.y);
+			sprite.alpha = 1;
+		}
+	}
+
+	/**
+	 * Draws the cards being swallowed by the portal: each one flies from the hand
+	 * to the portal along a curve, spinning and shrinking until it disappears.
+	 */
+	function drawSwallows() {
+		if (swallows.length < 1)
+			return;
+		var L = Game.CARD_LENGTH;
+		var ctx = jaws.context;
+		for (var i = 0; i < swallows.length; i++) {
+			var s = swallows[i];
+			var portal = s.target || getPortalArea();  // "Sacrificios" portal, or the "Destierro" button
+			var p = Math.min(s.t / SWALLOW_TIME, 1);
+			var e = p * p;  // it speeds up when it gets closer to the black hole
+			var cx = (s.x + portal.x) / 2, cy = Math.min(s.y, portal.y) - L * 0.6;
+			var x = (1 - e) * (1 - e) * s.x + 2 * (1 - e) * e * cx + e * e * portal.x;
+			var y = (1 - e) * (1 - e) * s.y + 2 * (1 - e) * e * cy + e * e * portal.y;
+			var scale = Game.HAND_CARD_SCALE * Math.max(0.02, Math.pow(1 - e, 1.3));  // it starts at the size of a hand card
+			ctx.save();
+			ctx.translate(x, y);
+			ctx.rotate(e * Math.PI * 6 * ((s.owner == Game.PLAYER) ? 1 : -1));
+			ctx.scale(scale, scale);
+			if (!s.faceUp && !Game.isHandVisible(s.owner) && Game.Image.CARD_BACK !== undefined)
+				Game.Image.CARD_BACK.drawAt(-L / 2, -L / 2);   // hidden cards are swallowed face down
+			else
+				s.card.draw(-L / 2, -L / 2);
+			ctx.restore();
+		}
+	}
+
+	/**
+	 * Shows a message in the center of the board (a picture of img/special.png).
+	 */
+	function showMessage(img) {
+		if (img === undefined)
+			return;
+		message = {img: img, time: 0, dur: MESSAGE_TIME};
+		messageQueue = [];
+		messageSound(img);
+	}
+
+	/**
+	 * Sound of a message, when it appears: "Línea!" LINE, "Plus!" LINE and PLUS 0.2 s later (one phrase that
+	 * keeps rising), "Elemental!", "Super!", "Combo!" and "Lleno!" their own; "Sacrificio!" has the portal's.
+	 */
+	function messageSound(img) {
+		var I = Game.Image;
+		if (img === I.SPECIAL_LINE)
+			Game.Sound.play("LINE");
+		else if (img === I.SPECIAL_PLUS) {
+			Game.Sound.play("LINE");
+			Game.Sound.later("PLUS", 200);
+		}
+		else if (img === I.SPECIAL_ELEMENTAL)
+			Game.Sound.play("ELEMENTAL");
+		else if (img === I.SPECIAL_SUPER)
+			Game.Sound.play("SUPER");
+		else if (img === I.SPECIAL_COMBO)
+			Game.Sound.play("COMBO");
+		else if (img === I.SPECIAL_FULL)
+			Game.Sound.play("FULL");
+	}
+
+	/**
+	 * Sound of a card placed on the board, when it lands (the card first rises from the hand): PLACE, and on a
+	 * cell with an element the accent of that element (+1: same element) or the dull one (−1: another element).
+	 */
+	function placeSound(card, position) {
+		// it sounds when the card hits the board (just before the play is resolved: PLACE first, then CAPTURE),
+		// not on a timer: the landing depends on the animation (see the "placing" phase in update)
+		Game.Sound.play("PLACE");
+		var el = (state.elements === undefined) ? 0 : state.elements[position];
+		if (el)
+			Game.Sound.play((card.element == el) ? SOUND_ELEMENT_KEYS[el] : "ELEM_MISMATCH");
+	}
+
+	/**
+	 * Draws the current message: it pops in, stays and fades out.
+	 */
+	function drawMessage() {
+		if (message === undefined)
+			return;
+		var t = message.time;
+		var dur = message.dur;
+		// estilo forja (24-nov-2026, Game.settings.FX.TEXT_STYLE): el mensaje se escribe en metal sobre humo en lugar de la imagen lila
+		var I = Game.Image, forge = Game.FX && Game.FX.forgeOn && Game.FX.forgeOn() && Game.FX.drawForgeMessage;
+		// (25-nov-2026) mientras haya un texto de bono en el centro, el mensaje no se dibuja encima
+		if (Game.FX && Game.FX.bannerShowing && Game.FX.bannerShowing())
+			return;
+		if (forge) {
+			var words = [[I.SPECIAL_LINE, "Línea", "214,220,230"], [I.SPECIAL_PLUS, "Plus", "242,140,52"], [I.SPECIAL_SUPER, "Super", "226,186,104"],
+				[I.SPECIAL_ELEMENTAL, "Elemental", "214,220,232"], [I.SPECIAL_COMBO, "Combo", "255,112,46"], [I.SPECIAL_FULL, "Lleno", "196,200,210"],
+				[I.SPECIAL_SACRIFICE, "Sacrificio", "200,40,40"]];
+			for (var w = 0; w < words.length; w++)
+				if (message.img === words[w][0]) { Game.FX.drawForgeMessage(words[w][1], t, dur, words[w][2]); return; }
+		}
+		var alpha = (t < 150) ? t / 150 : (t > dur - 300) ? Math.max(0, (dur - t) / 300) : 1;
+		var pop = (t < 180) ? 1.25 - 0.25 * (t / 180) : 1;
+		var base = Game.CARD_LENGTH / 256;
+		message.img.setScale(base * pop);
+		message.img.alpha = alpha;
+		message.img.drawCentered(jaws.width / 2, jaws.height / 2);
+		message.img.setScale(base);
+		message.img.alpha = 1;
+	}
+
+	/**
+	 * Draws the summary of the mana bonuses of the last play below the counters of the player who got them:
+	 * "+N Maná" and each bonus with its value (the list comes from the "bonus" events of the play).
+	 */
+	function drawComboBonus() {
+		var L = Game.CARD_LENGTH;
+		var ctx = jaws.context;
+		var c = comboShown.combo;
+		var s = getSideArea(Game.ladoDerecho(comboShown.owner));
+		var x = s.cx;
+		var y = s.pileY - L * 0.12;
+		var alpha = Math.min(1, (comboShown.dur - comboShown.time) / 400, 0.2 + comboShown.time / 200);
+		var parts = [];
+		var list = c.bonuses || [];
+		for (var b = 0; b < list.length; b++)
+			parts.push(Game.bonusText(list[b]).replace(/[¡!]/g, "") + " +" + list[b].cantidad);
+		ctx.save();
+		ctx.globalAlpha = Math.max(alpha, 0);
+		ctx.fillStyle = "rgba(8, 10, 24, 0.82)";
+		ctx.fillRect(s.x, y - L * 0.14, s.w, L * (0.3 + 0.13 * parts.length));
+		ctx.textAlign = "center";
+		ctx.textBaseline = "middle";
+		ctx.lineJoin = "round";
+		ctx.strokeStyle = "#0b0d18";
+		var size = L * 0.16;
+		ctx.font = "bold " + size + "px 'Open Sans Light', sans-serif";
+		ctx.lineWidth = size * 0.22;
+		ctx.fillStyle = "#7fe0ff";
+		ctx.strokeText("+" + c.total + " Maná", x, y);
+		ctx.fillText("+" + c.total + " Maná", x, y);
+		size = L * 0.095;
+		ctx.font = size + "px 'Open Sans Light', sans-serif";
+		ctx.lineWidth = size * 0.25;
+		ctx.fillStyle = "#ffffff";
+		var lines = [];
+		for (var i = 0; i < parts.length; i++)
+			lines = lines.concat(wrapText(ctx, parts[i], s.w * 0.95));
+		for (var j = 0; j < lines.length; j++) {
+			var ly = y + L * 0.17 + j * size * 1.3;
+			ctx.strokeText(lines[j], x, ly);
+			ctx.fillText(lines[j], x, ly);
+		}
+		ctx.restore();
+	}
+
+
+	/**
+	 * Marks a board card with an "aura" (trigger 4: its ability lasts while it is on the board):
+	 * a golden frame and the badge at its bottom-left corner.
+	 */
+	function drawBoardAura(pos, turnsLeft, total) {
+		var L = Game.CARD_LENGTH;
+		var ctx = jaws.context;
+		var x = Game.cellX(pos) - L / 2, y = Game.cellY(pos) - L / 2;
+		ctx.save();
+		ctx.strokeStyle = "rgba(255, 230, 140, 0.85)";
+		ctx.lineWidth = Math.max(L * 0.022, 2);
+		ctx.shadowColor = "rgba(255, 230, 140, 0.9)";
+		ctx.shadowBlur = L * 0.08;
+		ctx.strokeRect(x + L * 0.025, y + L * 0.025, L * 0.95, L * 0.95);
+		ctx.restore();
+		if (turnsLeft === Infinity)
+			drawAuraBadge(x + L * 0.13, y + L * 0.87, L * 0.075);
+		else
+			drawTurnsBadge(x + L * 0.13, y + L * 0.87, L * 0.085, turnsLeft, total);
+	}
+
+
+	/**
+	 * Marks a graveyard pile when it has cards with an aura in the graveyard (trigger 8): the badge with
+	 * the number of those cards, at the top-right corner of the pile (the list shows which ones).
+	 */
+	function drawGraveyardAura(grave, s) {
+		// without limit: the sign ∞ and how many; with a countdown: the turns left of the one that ends first
+		var n = 0, soonest, total = 0;
+		for (var i = 0; i < grave.length; i++) {
+			var left = Engine.abilityTurnsLeft(state, grave[i]);
+			if (left === Infinity)
+				n++;
+			else if (left > 0 && (soonest === undefined || left < soonest)) {
+				soonest = left;
+				total = grave[i].turnos;
+			}
+		}
+		var L = Game.CARD_LENGTH;
+		var half = L * s.pileScale * 0.46;
+		if (n > 0)
+			drawAuraBadge(s.pileX + half - L * 0.02, s.pileY - half + L * 0.02, L * 0.06, n);
+		if (soonest !== undefined)
+			drawTurnsBadge(s.pileX - half + L * 0.02, s.pileY + half - L * 0.02, L * 0.065, soonest, total);   // bottom-left: the corners above have the cost and the ∞
+	}
+
+	/**
+	 * The activated ability being announced (first of the queue), for the "Habilidad" box: the trigger and
+	 * the card as a header, its text, and the border in the owner's color, glowing when it arrives.
+	 */
+	function getAbilityNotice() {
+		if (abilityQueue.length < 1 || isGameOver())
+			return undefined;
+		var a = abilityQueue[0];
+		var blue = (a.owner === Game.PLAYER);
+		var glow = (a.time < 900) ? 0.6 + 0.4 * Math.cos(a.time / 900 * Math.PI * 3) : 0.35;
+		return {
+			head: "⚡ " + (Game.TRIGGERS[a.code] || "Habilidad").replace(/,$/, "") + " — " + a.card.name + (blue ? " (azul)" : " (rojo)") +
+				(a.turnos > 0 ? " · dura " + a.turnos + (a.turnos === 1 ? " turno" : " turnos") : ""),
+			text: Game.abilityText(a.card),
+			color: blue ? "#5f9cff" : "#ff6a6a",
+			glow: glow,
+			waiting: abilityQueue.length - 1,
+			progress: a.time / abilityTime()
+		};
+	}
+
+	/** Closes the activated ability shown now (click on the box, Z / Enter); the next one follows. */
+	function dismissAbility() {
+		if (abilityQueue.length < 1)
+			return false;
+		abilityQueue.shift();
+		forceRender = true;
+		Game.Sound.SELECT.play();
+		return true;
+	}
+
+	/** Whether or not a point is over the "Habilidad" box. */
+	function isOverInfoBox(px, py) {
+		var a = getInfoBoxArea();
+		return px >= a.x && px <= a.x + a.width && py >= a.top && py <= a.bottom;
+	}
+
+	/**
+	 * Abilities in force now, for the list "Habilidades activas": the auras in their zone (trigger 4 on the
+	 * board, 8 in a graveyard) and the abilities with a countdown still running ("turnos"), wherever their card is.
+	 * @return {array} [{card, code, where: "board"|"graveyard"|"other", owner, position, turnsLeft}]
+	 */
+	function activeAbilities() {
+		var all = Engine.activeAbilities(state), list = [];
+		for (var i = 0; i < all.length; i++) {
+			// a card of a hidden hand is not listed: it would reveal it
+			if (all[i].where === "other" && side(all[i].owner).hand.indexOf(all[i].card) >= 0 && !Game.isHandVisible(all[i].owner))
+				continue;
+			list.push(all[i]);
+		}
+		return list;
+	}
+
+	/** Numbers on the two small buttons of the top-left corner: abilities activated so far and in force now. */
+	var shownAbilityCounts;
+	function updateAbilityButtons() {
+		var active = activeAbilities(), key = abilityHistory.length + "|";
+		for (var k = 0; k < active.length; k++)
+			key += active[k].card.uid + ":" + active[k].turnsLeft + ",";
+		if (key === shownAbilityCounts)
+			return;
+		shownAbilityCounts = key;
+		var a = document.getElementById("ability-log-count"), b = document.getElementById("ability-active-count");
+		if (a)
+			a.textContent = abilityHistory.length;
+		if (b)
+			b.textContent = active.length;
+		if (Game.Viewer && Game.Viewer.isOpen() && (Game.Viewer.kind === "abilityLog" || Game.Viewer.kind === "abilityActive"))
+			Game.Viewer.render();
+	}
+
+	// ---------------------------------------------------------------- JUEGO EN RED (js/red/red.js)
+
+	/** Semilla de la partida en red (la fija el anfitrión en la configuración). */
+	var semillaRed;
+	/** Mazos de la partida en red (config.mazos del anfitrión, ya validados) y los descartados (config.avisos). */
+	var mazosRed, avisosRed;
+
+	/**
+	 * Ganchos de la sesión de red (Game.Red.crearSala / unirse): ver la descripción en js/red/red.js. La partida local usa los mismos
+	 * flujos que contra la IA (animaciones, eventos); lo único propio de la red es que las acciones llegan ya validadas por el anfitrión.
+	 */
+	this.redGanchos = function() {
+		return {
+			crearPartida: redEmpezar,
+			aplicar: redAplicar,
+			puedeAplicar: redPuedeAplicar,
+			reiniciar: redReiniciar,
+			turno: function() { return (state !== undefined && state.phase === "turn") ? state.turn : undefined; },
+			terminada: function() { return state !== undefined && isGameOver(); },
+			alEstado: function() { forceRender = true; if (Game.RedUI) Game.RedUI.alEstado(); },
+			alRechazo: function(info) { if (Game.RedUI) Game.RedUI.rechazo(info); },
+			alInvalida: function(accion) {
+				Game.Sound.play("INVALID");
+				if (accion && accion.type === "auction" && Game.Auction.isBusy() && Game.Auction.stage === "espera")
+					Game.Auction.reabrir();   // oferta no válida: se vuelve a pedir
+			},
+			alError: function(mensaje) { if (Game.RedUI) Game.RedUI.error(mensaje); }
+		};
+	};
+
+	/** Mi oferta secreta de la subasta (la sesión la envía al anfitrión, que aplica la subasta con las dos). */
+	this.redOfrecer = function(oferta) { return Game.Red.sesion ? Game.Red.sesion.ofrecer(oferta) : false; };
+
+	/** Empieza la partida en red: el invitado ve el tablero girado 180 grados (vista invertida); semilla y reglas son las del anfitrión. */
+	function redEmpezar(config) {
+		var s = Game.Red.sesion;
+		Game.vistaInvertida = !!(s && !s.anfitrion);
+		semillaRed = config.semilla; mazosRed = config.mazos; avisosRed = config.avisos;
+		Game.Titulo.ocultar();
+		Game.enMenu = false;
+		restart(true);
+		if (Game.RedUI) Game.RedUI.alEmpezar();
+	}
+
+	/** Reconstruye la partida (misma semilla) y repite la lista completa de acciones sin animar: reconexión o recarga de la pestaña. */
+	function redReiniciar(config, acciones) {
+		var s = Game.Red.sesion;
+		Game.vistaInvertida = !!(s && !s.anfitrion);
+		semillaRed = config.semilla; mazosRed = config.mazos; avisosRed = undefined;   // (el aviso solo al empezar, no al reconectar)
+		Game.Titulo.ocultar();
+		Game.enMenu = false;
+		restart(true);
+		init = true; timer = 0; loadCardCount = Game.HAND_SIZE * 2;   // sin reparto animado
+		for (var i = 0; i < acciones.length; i++) {
+			Engine.apply(state, acciones[i]);
+			if (acciones[i].type === "play") {   // el resto del turno lo deriva cada cliente de la jugada
+				if (state.phase === "placed") Engine.apply(state, {type: "resolve"});
+				if (state.phase === "resolved") Engine.apply(state, {type: "endTurn"});
+			}
+		}
+		Game.FX.clear();
+		abilityQueue = []; message = undefined; messageQueue = []; comboShown = undefined; swallows = [];
+		anim = undefined; selectedCard = 0; selectedPosition = -1; textAlpha = isGameOver() ? 1 : 0;
+		forceRender = true;
+		if (Game.RedUI) Game.RedUI.alEmpezar();
+	}
+
+	/** ¿Puede aplicarse ya esta acción? No mientras hay una jugada a medias, habilidades por mostrar o la subasta animándose. */
+	function redPuedeAplicar(accion) {
+		if (state === undefined || !init)
+			return false;
+		if (accion.type === "rendirse")
+			return true;   // se puede en cualquier momento
+		if (accion.type === "auction")
+			return state.phase === "auction" && Game.Auction.isBusy() && Game.Auction.stage === "espera";
+		return anim === undefined && abilityQueue.length === 0 && state.phase === "turn" && !Game.Auction.isBusy();
+	}
+
+	/** Aplica una acción de la red (ya validada por el anfitrión; el anfitrión la valida aquí mismo con el motor). Devuelve {ok, reason}. */
+	function redAplicar(accion) {
+		var ok = false;
+		ultimoInvalido = undefined;
+		switch (accion.type) {
+		case "play":
+			ok = actReal(accion);
+			if (ok) { anim = {phase: "placing"}; selectedCard = 0; selectedPosition = -1; }
+			break;
+		case "sacrifice":
+			ok = actReal(accion);
+			if (ok) { selectedCard = Math.min(selectedCard, Math.max(turnHand().length - 1, 0)); selectedPosition = -1; }
+			break;
+		case "exhume":
+			ok = actReal(accion);
+			break;
+		case "auction": {
+			var r = Game.instance.resolveAuction(accion.player, accion.opponent);
+			ok = !!r;
+			if (r) Game.Auction.mostrar(r); else ultimoInvalido = "offer";
+			break;
+		}
+		case "rendirse":
+		case "abandono":
+		case "anular":
+			ok = actReal(accion);
+			if (ok) {
+				Game.Auction.close();
+				if (Game.Menu) Game.Menu.close();
+				forceRender = true;
+			}
+			break;
+		default:
+			ultimoInvalido = "no permitida";
+		}
+		return {ok: !!ok, reason: ok ? undefined : ultimoInvalido};
+	}
+
+	// ---------------------------------------------------------------- API para el menú y las listas (viewer.js)
+
+	/** Abilities (called from the graveyard viewer and the testing panel): moves through the engine. */
+	this.exileCard = function(owner, from, index) {
+		var r = Engine.apply(state, {type: "move", fromOwner: owner, from: from, index: index, toOwner: owner, to: "exile"});
+		handleEvents(r.events);
+		return r.events[r.events.length - 1].type !== "invalid";
+	};
+	this.graveyardToHand = function(owner, index) {
+		return this.moveCard(owner, "graveyard", index, owner, "hand") !== undefined;
+	};
+	/** EXHUMAR (the graveyard list): can a person exhume from this graveyard now (own graveyard, their turn, before placing)? */
+	this.canExhume = function(owner) { return canAct() && state.turn === owner && Engine.canExhume(state); };
+	/** EXHUMAR: sacrifices a card of the own graveyard for its simple mana (it goes to the Destierro). */
+	this.exhume = function(owner, index) {
+		if (!this.canExhume(owner) || !confirmNoMoves({type: "exhume", index: index}))
+			return false;
+		return act({type: "exhume", index: index});
+	};
+	this.sacrificeFromGraveyard = function(owner, index) {
+		return act({type: "graveyardSacrifice", owner: owner, index: index});
+	};
+	this.moveCard = function(fromOwner, from, index, toOwner, to) {
+		var r = Engine.apply(state, {type: "move", fromOwner: fromOwner, from: from, index: index, toOwner: toOwner, to: to});
+		handleEvents(r.events);
+		for (var i = 0; i < r.events.length; i++) {
+			if (r.events[i].type === "move")
+				return r.events[i].card;
+		}
+		return undefined;
+	};
+	this.zoneSize = function(owner, zone) { var z = Engine.zone(state, owner, zone); return z ? z.length : 0; };
+	/** The ability shown now (in the "Habilidad" box), or undefined; the ones waiting come after it. */
+	this.shownAbility = function() { return abilityQueue[0]; };
+	this.pendingAbilities = function() { return abilityQueue.length; };
+	this.dismissAbility = function() { return dismissAbility(); };
+	/** Every ability activated in this game (oldest first): {n, turn, card, code, owner}. */
+	this.getAbilityHistory = function() { return abilityHistory; };
+	/** Continuous abilities in force now: {card, where, owner, position}. */
+	this.getActiveAbilities = function() { return activeAbilities(); };
+	/** Turns left of the ability of a card: Infinity (aura without limit, in its zone), a number, or 0 (not in force). */
+	this.abilityTurnsLeft = function(card) { return Engine.abilityTurnsLeft(state, card); };
+	/** RENDIRSE (botón del menú; pruebas): pide confirmación y se rinde. */
+	this.rendirse = function() { return rendirse(); };
+	/** The engine state (read only for the menu and the lists; tests). */
+	this.getState = function() { return state; };
+
+	/** The "Destierro" zone of a player (sacrificed and banished cards, oldest first). */
+	this.getExile = function(owner) { return side(owner).exile; };
+
+	/** Whether or not it is the turn of the human player and they can act now. */
+	this.isPlayerTurn = function() { return canAct() && state.turn == Game.PLAYER; };
+
+	// ---- SUBASTA DE INICIO (Game.Auction en viewer.js) ----
+	/** Datos para el recuadro: si el rival es la IA, oferta máxima y maná inicial. */
+	this.auctionInfo = function() {
+		return {ai: Game.settings.OPPONENT_AI !== false, max: Engine.auctionMaxBid(Game), mana: Engine.rule(Game, "START_MANA"),
+			mode: Engine.auctionMode(Game), maxCards: Engine.auctionMaxCards(Game)};
+	};
+	/** SUBASTA DE CARTAS: índices de la mano que ofrece la IA de un jugador (la del rival, o la de F1 para quien elige). */
+	this.aiAuctionOffer = function(owner) { return (owner === Game.PLAYER ? playerAI : opponentAI).auctionOffer(Engine.auctionMaxCards(Game, side(owner).hand.length)); };
+	/** Oferta de la IA de un jugador (la del rival, o la de F1 para quien escribe). */
+	/** Mano inicial de un jugador para el recuadro de la subasta (se puja después de verla): valores, coste y elemento de cada carta. */
+	this.auctionHand = function(owner) {
+		return side(owner).hand.map(function(c) { return {ranks: c.ranks.slice(), mana: c.mana, element: c.element || 0, level: c.level}; });
+	};
+	this.aiAuctionBid = function(owner) { return (owner === Game.PLAYER ? playerAI : opponentAI).auctionBid(Engine.auctionMaxBid(Game)); };
+	/** Aplica la subasta en el motor; devuelve su evento ({bids, winner, tie, cost}) o null si no es válida. */
+	this.resolveAuction = function(bidPlayer, bidOpponent) {
+		var evs = Engine.apply(state, {type: "auction", player: bidPlayer, opponent: bidOpponent}).events;
+		for (var i = 0; i < evs.length; i++)
+			if (evs[i].type === "auction") {
+				if (window.console && console.info)   // de la subasta de cartas solo las cantidades (las del perdedor no se revelan)
+					console.info("TRIKA: subasta de inicio azul " + evs[i].bids.player + " / rojo " + evs[i].bids.opponent + (evs[i].mode === "cartas" ? " cartas" : "") + (evs[i].tie ? " (empate, sorteo)" : "") +
+						": empieza el " + (evs[i].winner === Game.PLAYER ? "azul" : "rojo") + " y " + (evs[i].mode === "cartas" ? "destierra " + evs[i].cost : "paga " + evs[i].cost));
+				return evs[i];
+			}
+		return null;
+	};
+	/** Fin de la animación de la subasta: el orbe del ganador muestra lo que pagó y empieza la partida. */
+	this.auctionDone = function(r) {
+		if (r && r.mode === "cartas") {   // las cartas del ganador vuelan de su mano al Destierro (boca arriba)
+			if (r.exiled && r.exiled.length) {
+				var ex = getExileArea();
+				for (var k = 0; k < r.exiled.length; k++)
+				{
+					swallowFromHand(r.exiled[k], r.winner, r.indices[k], r.handLength, {x: ex.x, y: ex.y});
+					swallows[swallows.length - 1].faceUp = true;
+				}
+				Game.Sound.play("BANISH");
+			}
+		} else if (r && r.cost > 0) Game.FX.manaSpent(r.winner, r.cost);
+		Game.Sound.play("START");   // empieza la partida (sin subasta lo marca el cristal)
+		selectedCard = 0; selectedPosition = -1; forceRender = true;
+	};
+
+	/** The player (PLAYER/OPPONENT) whose turn a person is playing now, or undefined. */
+	this.humanTurnOwner = function() { return canAct() ? state.turn : undefined; };
+
+	/** The graveyard of a player (cards taken off the board, oldest first). */
+	this.getGraveyard = function(owner) { return side(owner).graveyard; };
+};

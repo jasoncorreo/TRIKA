@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TRIKA · Prueba de bibliotecas libres</title>
+<style>
+	:root { --fondo: #12141f; --panel: #1b1e2e; --linea: #2c3149; --texto: #e9ebf5; --tenue: #9aa1bd; --oro: #e9c98a; --azul: #6fb4ff; --rojo: #ff8a80; }
+	* { box-sizing: border-box; }
+	body { margin: 0; background: var(--fondo); color: var(--texto); font: 15px/1.45 "Segoe UI", system-ui, -apple-system, sans-serif; }
+	main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 60px; }
+	h1 { font-size: 22px; margin: 0 0 4px; color: var(--oro); }
+	h2 { font-size: 18px; margin: 26px 0 8px; color: var(--oro); }
+	p.nota { color: var(--tenue); margin: 4px 0 14px; }
+	section { background: var(--panel); border: 1px solid var(--linea); border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
+	section h3 { font-size: 16px; margin: 0 0 2px; }
+	.meta { color: var(--tenue); font-size: 13px; margin-bottom: 10px; }
+	.meta a { color: var(--azul); }
+	button { background: #232741; color: var(--texto); border: 1px solid var(--linea); border-radius: 6px; padding: 6px 11px; cursor: pointer; font: inherit; margin: 2px 4px 2px 0; }
+	button:hover { border-color: var(--azul); }
+	button.sonando { border-color: var(--oro); color: var(--oro); }
+	button.nuestro { border-style: dashed; color: var(--tenue); }
+	.fila { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+	.tiempo { font-family: Consolas, Menlo, monospace; color: var(--tenue); min-width: 120px; }
+	input[type=range] { width: 140px; }
+	.barra { position: sticky; top: 0; background: var(--fondo); padding: 8px 0; z-index: 2; border-bottom: 1px solid var(--linea); }
+</style>
+</head>
+<body>
+<main>
+	<h1>Prueba de bibliotecas libres (CC0)</h1>
+	<p class="nota">Archivos descargados de OpenGameArt con licencia CC0 (dominio público: uso comercial sin atribución obligatoria) en <code>tools/sonido/biblioteca/</code>.
+		No están en el juego: es solo para escuchar y decidir. Los botones con borde discontinuo son nuestros sonidos actuales, para comparar.</p>
+	<div class="barra fila">
+		<span>Volumen</span><input id="vol" type="range" min="0" max="1" step="0.05" value="0.8" />
+		<button id="parar">Parar todo</button>
+		<span class="tiempo" id="estado"></span>
+	</div>
+
+	<h2>Música en bucle</h2>
+	<p class="nota">Pulsa «Bucle» y deja que suene: al terminar vuelve a empezar sola. «Probar el empalme» salta a 4 s del final para oír enseguida
+		si el paso del final al principio se nota. (Los .wav empalman limpio; un .mp3 puede dejar un hueco de milisegundos al volver al principio.)</p>
+	<div id="musica"></div>
+
+	<h2>Efectos</h2>
+	<div id="efectos"></div>
+</main>
+<script src="biblioteca/lista.js"></script>
+<script>
+(function () {
+	"use strict";
+	var D = window.TRIKA_BIBLIOTECA;
+	var musica = new Audio(), efecto = new Audio(), btnMusica = null, btnEfecto = null, vol = document.getElementById("vol"), estado = document.getElementById("estado");
+	musica.loop = true;
+	function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]; }); }
+	function nombre(ruta) { return ruta.split("/").pop().replace(/\.(wav|ogg|mp3|flac)$/i, ""); }
+	function marcar(viejo, nuevo) { if (viejo) viejo.classList.remove("sonando"); if (nuevo) nuevo.classList.add("sonando"); return nuevo; }
+	function mmss(s) { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2); }
+	if (!D) { document.getElementById("musica").innerHTML = '<p class="nota" style="color:var(--rojo)">Falta biblioteca/lista.js: ejecuta node tools/sonido/biblioteca/generar_lista.js</p>'; return; }
+
+	var html = "";
+	D.musica.forEach(function (m, i) {
+		html += '<section><h3>' + esc(m.titulo) + '</h3><div class="meta">' + esc(m.ambiente || "") + ' · ' + esc(m.autor || "") + ' · ' + esc(m.licencia || "") +
+			' · ' + m.mb + ' MB · <a href="' + esc(m.url || "#") + '" target="_blank" rel="noopener">ficha</a></div><div class="fila">' +
+			'<button data-m="' + i + '" data-modo="bucle">▶ Bucle</button><button data-m="' + i + '" data-modo="empalme">⟲ Probar el empalme</button></div></section>';
+	});
+	document.getElementById("musica").innerHTML = html;
+
+	html = "";
+	D.efectos.forEach(function (g) {
+		html += '<section><h3>' + esc(g.nombre) + ' (' + g.archivos.length + ')</h3><div class="meta">' + esc(g.autor) + ' · ' + esc(g.licencia) +
+			' · <a href="' + esc(g.url) + '" target="_blank" rel="noopener">ficha</a></div><div>';
+		g.archivos.forEach(function (a) { html += '<button data-e="' + esc(a) + '">▶ ' + esc(nombre(a)) + '</button>'; });
+		html += '</div><div class="meta" style="margin-top:8px">Nuestros actuales: ';
+		(g.comparar || []).forEach(function (f) { html += '<button class="nuestro" data-e="../../sounds/' + esc(f) + '">▶ ' + esc(f.replace(/^sfx-|\.wav$/g, "")) + '</button>'; });
+		html += '</div></section>';
+	});
+	document.getElementById("efectos").innerHTML = html;
+
+	document.body.addEventListener("click", function (e) {
+		var b = e.target.closest("button");
+		if (!b) return;
+		if (b.hasAttribute("data-m")) {
+			var m = D.musica[+b.getAttribute("data-m")];
+			if (btnMusica === b && !musica.paused && b.getAttribute("data-modo") === "bucle") { musica.pause(); btnMusica = marcar(btnMusica, null); return; }
+			if (musica.getAttribute("src") !== m.archivo) musica.src = m.archivo;
+			musica.volume = +vol.value;
+			var empalme = b.getAttribute("data-modo") === "empalme";
+			var arranca = function () { if (empalme && musica.duration) musica.currentTime = Math.max(musica.duration - 4, 0); musica.play(); };
+			if (musica.readyState >= 1) arranca(); else musica.addEventListener("loadedmetadata", arranca, {once: true});
+			btnMusica = marcar(btnMusica, b);
+		} else if (b.hasAttribute("data-e")) {
+			efecto.src = b.getAttribute("data-e"); efecto.volume = +vol.value; efecto.currentTime = 0; efecto.play();
+			btnEfecto = marcar(btnEfecto, b);
+		} else if (b.id === "parar") {
+			musica.pause(); efecto.pause(); btnMusica = marcar(btnMusica, null); btnEfecto = marcar(btnEfecto, null);
+		}
+	});
+	efecto.addEventListener("ended", function () { btnEfecto = marcar(btnEfecto, null); });
+	vol.addEventListener("input", function () { musica.volume = efecto.volume = +vol.value; });
+	var vueltas = 0, antes = 0;
+	setInterval(function () {
+		if (musica.paused || !btnMusica) { estado.textContent = ""; return; }
+		if (musica.currentTime + 1 < antes) vueltas++;
+		antes = musica.currentTime;
+		estado.textContent = "♪ " + mmss(musica.currentTime) + " / " + mmss(musica.duration) + (vueltas ? "  · vueltas: " + vueltas : "");
+	}, 250);
+})();
+</script>
+</body>
+</html>

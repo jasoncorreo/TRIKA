@@ -1,0 +1,35 @@
+{
+  "name": "trika-prototipo",
+  "version": "0.2.0",
+  "private": true,
+  "description": "TRIKA: motor de reglas puro (js/motor/engine.js) + capa gráfica HTML5 (js/juego/main.js). El juego se abre con index.html; estos scripts son para pruebas y simulación en Node.",
+  "scripts": {
+    "test": "node test/prueba_reglas.js && node test/prueba_ia.js && node test/prueba_sonidos.js && node test/prueba_creador.js && node test/prueba_mazos.js &&node test/prueba_version.js && node test/prueba_imagenes.js && node test/prueba_menu.js && node test/prueba_criaturas.js && node test/prueba_tutorial.js && node test/prueba_red.js && node test/prueba_transporte.js && node test/prueba_humo.js 3",
+    "test:criaturas": "node test/prueba_criaturas.js",
+    "criaturas:sql": "node tools/creadores/exportar_criaturas_sql.js",
+    "test:menu": "node test/prueba_menu.js",
+    "test:tutorial": "node test/prueba_tutorial.js",
+    "test:red": "node test/prueba_red.js",
+    "imagenes": "node tools/imagenes_cartas.js",
+    "creditos": "node tools/creditos.js",
+    "musica": "node tools/musica.js",
+    "recursos": "node tools/recursos_sin_uso.js",
+    "test:imagenes": "node test/prueba_imagenes.js",
+    "test:ia": "node test/prueba_ia.js",
+    "test:sonidos": "node test/prueba_sonidos.js",
+    "test:creador": "node test/prueba_creador.js",
+    "test:mazos": "node test/prueba_mazos.js",
+    "test:reglas": "node test/prueba_reglas.js",
+    "test:humo": "node test/prueba_humo.js",
+    "simular": "node test/simular_inicio.js",
+    "equilibrio": "node test/equilibrio.js",
+    "bonos": "node test/bonos.js",
+    "palancas": "node test/palancas.js",
+    "tipos": "tsc && tsc -p tsconfig.types.json",
+    "test:version": "node test/prueba_version.js",
+    "compilar": "node tools/compilar.js"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0"
+  }
+}

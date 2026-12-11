@@ -1,0 +1,296 @@
+"use strict";
+
+/* LÓGICA PURA del creador de mazos de TRIKA. La comparten la herramienta tools/creadores/creador_mazos.html y la pantalla «Mazos»
+ * del juego (js/interfaz/mazos.js). Sin DOM: funciona igual en el navegador (queda como global `CreadorMazos`) y en Node
+ * (`require('../js/motor/mazos_logica.js')`, ver test/prueba_creador.js). Movida desde tools/creadores/ el 11-dic-2026.
+ *
+ * Uso:   var C = CreadorMazos.crear(Engine, Game.CARTAS);
+ *        C.validar(ids) · C.anadir(ids, id) · C.quitar(ids, id) · C.rellenarAlAzar(ids, semilla) · C.estadisticas(ids)
+ *        C.filtrar(criterios) · C.exportar(ids, 1|2) · C.importar(texto)
+ * Un mazo es una lista de ids del catálogo (puede traer repetidas si se importó así: se avisa, no se oculta).
+ * Reglas (las del motor): sin cartas repetidas y maná total <= Engine.DEFAULT_RULES.MAX_DECK_MANA (300);
+ * maná de una carta = Engine.manaCost = floor(suma de sus 4 valores / 4); el relleno usa Engine.randomDeck.
+ */
+(function(raiz, fabrica) {
+	if (typeof module === "object" && module.exports) module.exports = fabrica();
+	else raiz.CreadorMazos = fabrica();
+})(typeof self !== "undefined" ? self : this, function() {
+
+	var NOMBRES_MAZO = {1: "Mazo 1: jugador AZUL (tú, lado derecho)", 2: "Mazo 2: jugador ROJO (rival, lado izquierdo)"};
+
+	function crear(Engine, catalogo, opciones) {
+		opciones = opciones || {};
+		var maxMana = opciones.maxMana || (Engine.DEFAULT_RULES && Engine.DEFAULT_RULES.MAX_DECK_MANA) || 300;
+		var elementos = Object.keys(Engine.ELEMENTS);   // NEUTRAL, FUEGO, AGUA...
+
+		// catálogo enriquecido (una vez): maná, suma, nivel, elemento y si tiene habilidad
+		var cartas = [], porId = {};
+		for (var i = 0; i < catalogo.length; i++) {
+			var c = catalogo[i], suma = 0;
+			for (var k = 0; k < c.ranks.length; k++) suma += Number(c.ranks[k]) || 0;
+			var e = {
+				id: c.id, nombre: c.name || ("Carta " + c.id), v: c.ranks, suma: suma, mana: Engine.manaCost(c.ranks),
+				nivel: c.level || 1, set: c.set | 0, rareza: c.rarity | 0, elemento: (typeof c.element === "string" && c.element) ? c.element : "NEUTRAL",
+				habilidad: !!((c.hability && String(c.hability).length) || (c.activa | 0) > 0),
+				texto: c.hability || "", activa: c.activa | 0, turnos: c.turnos | 0, datos: c,
+				buscar: (c.id + " " + (c.name || "Carta " + c.id)).toLowerCase()
+			};
+			cartas.push(e); porId[c.id] = e;
+		}
+
+		function manaDe(id) { return porId[id] ? porId[id].mana : 0; }
+
+		/** Estado de un mazo frente a las reglas. */
+		function validar(ids) {
+			var vistos = {}, repetidas = [], desconocidas = [], mana = 0;
+			for (var i = 0; i < ids.length; i++) {
+				var id = ids[i];
+				if (!porId[id]) { desconocidas.push(id); continue; }
+				if (vistos[id]) { if (vistos[id] === 1) repetidas.push(id); vistos[id]++; }
+				else vistos[id] = 1;
+				mana += porId[id].mana;
+			}
+			var excede = mana > maxMana, mensajes = [];
+			if (repetidas.length) mensajes.push("Cartas repetidas: " + repetidas.join(", ") + " (el mazo no admite repetidas).");
+			if (excede) mensajes.push("El maná total (" + mana + ") supera el máximo de " + maxMana + " por " + (mana - maxMana) + ".");
+			if (desconocidas.length) mensajes.push("Ids que no están en el catálogo: " + desconocidas.join(", ") + ".");
+			return {cartas: ids.length, mana: mana, maxMana: maxMana, restante: maxMana - mana, repetidas: repetidas,
+				desconocidas: desconocidas, excede: excede, valido: !repetidas.length && !excede && !desconocidas.length, mensajes: mensajes};
+		}
+
+		/**
+		 * Legalidad para JUGAR (la misma que aplica el motor al empezar: Engine.validateDeck con las reglas dadas: maná <= máximo, sin
+		 * repetidas y mínimo de cartas para la mano inicial) más los ids que no existen. `errores` son los motivos exactos del motor.
+		 * @return {{valido: boolean, errores: string[], cartas: number, mana: number, maxMana: number}}
+		 */
+		function legalidad(ids, reglas) {
+			var desconocidas = ids.filter(function(id) { return !porId[id]; });
+			var datos = ids.filter(function(id) { return !!porId[id]; }).map(function(id) { return porId[id].datos; });
+			var v = Engine.validateDeck(datos, reglas || Engine.DEFAULT_RULES), errores = v.errors.slice();
+			if (desconocidas.length) errores.push("ids que no existen en el catálogo: " + desconocidas.join(", "));
+			return {valido: !errores.length, errores: errores, cartas: ids.length, mana: v.mana, maxMana: v.maxMana};
+		}
+
+		/** «Hacer legal»: legalizar y, si quedan menos cartas que el mínimo de la mano inicial, rellenar al azar. @return {{ids, mensaje}} */
+		function hacerLegal(ids, semilla, reglas) {
+			var l = legalizar(ids), msg = l.mensaje, r = l.ids;
+			if (!legalidad(r, reglas).valido) {
+				var f = rellenarAlAzar(r, semilla);
+				r = f.ids; msg += " " + f.mensaje;
+			}
+			return {ids: r, mensaje: msg};
+		}
+
+		/** ¿Se puede añadir la carta? {ok, razon: "repetida"|"excede"|"desconocida", mensaje} */
+		function puedeAnadir(ids, id) {
+			var c = porId[id];
+			if (!c) return {ok: false, razon: "desconocida", mensaje: "La carta " + id + " no existe en el catálogo."};
+			if (ids.indexOf(id) >= 0) return {ok: false, razon: "repetida", mensaje: "La carta " + id + " ya está en el mazo: no se admiten repetidas."};
+			var mana = validar(ids).mana;
+			if (mana + c.mana > maxMana)
+				return {ok: false, razon: "excede", mensaje: "No cabe: la carta " + id + " cuesta " + c.mana + " y solo quedan " + (maxMana - mana) + " de " + maxMana + " de maná."};
+			return {ok: true};
+		}
+
+		/** Devuelve {ok, ids (nuevo array), razon, mensaje}; si no se puede añadir, ids es el mismo mazo. */
+		function anadir(ids, id) {
+			var p = puedeAnadir(ids, id);
+			if (!p.ok) return {ok: false, ids: ids, razon: p.razon, mensaje: p.mensaje};
+			return {ok: true, ids: ids.concat([id])};
+		}
+
+		/** Quita UNA aparición del id. */
+		function quitar(ids, id) {
+			var p = ids.indexOf(id);
+			if (p < 0) return ids;
+			var r = ids.slice(); r.splice(p, 1);
+			return r;
+		}
+
+		function quitarRepetidas(ids) {
+			var vistos = {}, r = [];
+			for (var i = 0; i < ids.length; i++)
+				if (!vistos[ids[i]]) { vistos[ids[i]] = true; r.push(ids[i]); }
+			return r;
+		}
+
+		/**
+		 * Hace legal un mazo: quita los ids desconocidos y las repetidas y, si aún pasa del maná máximo, quita las últimas
+		 * cartas añadidas hasta que quepa. @return {{ids: number[], quitadas: number, mensaje: string}}
+		 */
+		function legalizar(ids) {
+			var r = quitarRepetidas(ids.filter(function(id) { return !!porId[id]; }));
+			var mana = validar(r).mana, n = r.length;
+			while (mana > maxMana && r.length) mana -= porId[r.pop()].mana;
+			var quitadas = ids.length - r.length;
+			return {ids: r, quitadas: quitadas, mensaje: quitadas ? "Se quitaron " + quitadas + " cartas (" + (ids.length - n) + " repetidas o desconocidas y " +
+				(n - r.length) + " por exceso de maná): " + r.length + " cartas, " + mana + " de " + maxMana + "." : "El mazo ya era legal."};
+		}
+
+		/**
+		 * Rellena al azar sin repetir hasta el maná máximo, partiendo de lo que ya hay. Usa Engine.randomDeck sobre el
+		 * catálogo sin las cartas del mazo, con el maná que falta (cierra exacto cuando es posible).
+		 * @return {{ids: number[], anadidas: number, mana: number, mensaje: string}}
+		 */
+		function rellenarAlAzar(ids, semilla) {
+			var v = validar(ids);
+			if (v.excede || v.repetidas.length)
+				return {ids: ids, anadidas: 0, mana: v.mana, mensaje: "Corrige antes el mazo (exceso de maná o repetidas)."};
+			if (v.restante <= 0)
+				return {ids: ids, anadidas: 0, mana: v.mana, mensaje: "El mazo ya está completo (" + v.mana + " de " + maxMana + ")."};
+			var usados = {};
+			for (var i = 0; i < ids.length; i++) usados[ids[i]] = true;
+			var libre = [];
+			for (var j = 0; j < catalogo.length; j++) if (!usados[catalogo[j].id]) libre.push(catalogo[j]);
+			var extra = Engine.randomDeck(libre, v.restante, (semilla === undefined) ? (Date.now() & 0x7fffffff) : semilla);
+			var nuevo = ids.slice();
+			for (var k = 0; k < extra.length; k++) nuevo.push(extra[k].id);
+			var f = validar(nuevo);
+			return {ids: nuevo, anadidas: extra.length, mana: f.mana,
+				mensaje: "Se añadieron " + extra.length + " cartas: maná " + f.mana + " de " + maxMana + (f.mana === maxMana ? " (exacto)." : ".")};
+		}
+
+		/** Estadísticas del mazo (ids desconocidos se ignoran; las repetidas cuentan cada vez). */
+		function estadisticas(ids) {
+			var porNivel = {1: 0, 2: 0, 3: 0, 4: 0, 5: 0}, porElemento = {}, curva = {}, conHab = 0, mana = 0, n = 0;
+			elementos.forEach(function(e) { porElemento[e] = 0; });
+			for (var m = 1; m <= 10; m++) curva[m] = 0;
+			for (var i = 0; i < ids.length; i++) {
+				var c = porId[ids[i]];
+				if (!c) continue;
+				n++; mana += c.mana;
+				porNivel[Math.min(5, Math.max(1, c.nivel))]++;
+				porElemento[c.elemento] = (porElemento[c.elemento] || 0) + 1;
+				curva[c.mana] = (curva[c.mana] || 0) + 1;
+				if (c.habilidad) conHab++;
+			}
+			return {cartas: n, mana: mana, manaMedio: n ? mana / n : 0, porNivel: porNivel, porElemento: porElemento, curva: curva, conHabilidad: conHab};
+		}
+
+		/**
+		 * Filtra y ordena el catálogo. Todos los campos son opcionales:
+		 * {texto, idMin, idMax, lado: [{min,max} x4 (arriba, derecha, abajo, izquierda)], sumaMin, sumaMax, manaMin, manaMax,
+		 *  niveles: [1..5] (vacío = todos), elemento: "" | "NEUTRAL" | "FUEGO"..., habilidad: "" | "con" | "sin", set: 0 | 1..100, rareza: 0 | 1..7,
+		 *  excluir: {id: true}, orden: "id"|"mana"|"nivel"|"suma", dir: 1|-1}
+		 * @return {Array} cartas enriquecidas ({id, nombre, v, suma, mana, nivel, elemento, habilidad, ...})
+		 */
+		function filtrar(f) {
+			f = f || {};
+			var texto = (f.texto || "").trim().toLowerCase(), lado = f.lado || [];
+			var niveles = (f.niveles && f.niveles.length) ? f.niveles : null;
+			var out = [];
+			for (var i = 0; i < cartas.length; i++) {
+				var c = cartas[i];
+				if (f.idMin != null && c.id < f.idMin) continue;
+				if (f.idMax != null && c.id > f.idMax) continue;
+				if (f.manaMin != null && c.mana < f.manaMin) continue;
+				if (f.manaMax != null && c.mana > f.manaMax) continue;
+				if (f.sumaMin != null && c.suma < f.sumaMin) continue;
+				if (f.sumaMax != null && c.suma > f.sumaMax) continue;
+				if (niveles && niveles.indexOf(c.nivel) < 0) continue;
+				if (f.elemento && c.elemento !== f.elemento) continue;
+				if (f.set && c.set !== f.set) continue;
+				if (f.rareza && c.rareza !== f.rareza) continue;
+				if (f.habilidad === "con" && !c.habilidad) continue;
+				if (f.habilidad === "sin" && c.habilidad) continue;
+				if (f.excluir && f.excluir[c.id]) continue;
+				var ok = true;
+				for (var s = 0; s < 4 && ok; s++) {
+					var r = lado[s];
+					if (!r) continue;
+					if (r.min != null && c.v[s] < r.min) ok = false;
+					else if (r.max != null && c.v[s] > r.max) ok = false;
+				}
+				if (!ok) continue;
+				if (texto && c.buscar.indexOf(texto) < 0) continue;
+				out.push(c);
+			}
+			var clave = f.orden || "id", dir = (f.dir === -1) ? -1 : 1;
+			if (clave !== "id" || dir === -1)
+				out.sort(function(a, b) {
+					var d = (clave === "id") ? a.id - b.id : (a[clave] - b[clave]);
+					return (d !== 0 ? d : a.id - b.id) * dir;
+				});
+			return out;
+		}
+
+		/** Texto de js/datos/deck1.js (n = 1) o js/datos/deck2.js (n = 2) con la cabecera del proyecto; 10 ids por línea, orden ascendente. */
+		function exportar(ids, n) {
+			n = (n === 2) ? 2 : 1;
+			var orden = ids.slice().sort(function(a, b) { return a - b; });
+			var lineas = [];
+			for (var i = 0; i < orden.length; i += 10) lineas.push("\t" + orden.slice(i, i + 10).join(", ") + ",");
+			var v = validar(ids);
+			return "\"use strict\";\n\n" +
+				"/* " + NOMBRES_MAZO[n] + "\n" +
+				" * Es una LISTA DE IDS del catálogo maestro (Game.CARTAS en js/datos/cartas.js, que se carga antes): cada número es el id\n" +
+				" * de una carta del catálogo (sus valores, elemento, nivel y habilidad están allí). MAZO LEGAL: cada id una sola vez\n" +
+				" * (sin repetidas; la misma carta sí puede estar en deck1 y en deck2). El orden no importa: al empezar la partida el\n" +
+				" * mazo se baraja y el jugador roba de él al azar.\n" +
+				" * Una entrada también puede ser un OBJETO de carta completo, con el formato de cartas.js ({\"id\": ..., \"name\": ...,\n" +
+				" * \"ranks\": [...], \"element\": ..., \"level\": ..., \"hability\": ..., \"activa\": ..., \"turnos\": ...}): se usa tal cual y\n" +
+				" * sobrescribe al catálogo (útil para probar una carta modificada sin tocar el catálogo).\n" +
+				" * Un id que no existe en el catálogo da un error en la consola y esa carta se omite.\n" +
+				" * Regla de mazo (Game.MAX_DECK_MANA): sin cartas repetidas y " + maxMana + " de maná como máximo en total.\n" +
+				" * (Generado con tools/creadores/creador_mazos.html: " + ids.length + " cartas, " + v.mana + " de maná.)\n" +
+				" */\n" +
+				"Game.deck" + n + " = [\n" + lineas.join("\n") + (lineas.length ? "\n" : "") + "];\n";
+		}
+
+		/**
+		 * Lee un mazo de texto: un deck1.js/datos/deck2.js completo (con comentarios y `Game.deckN = [...]`), una lista JSON/JS de ids
+		 * o de objetos de carta (se usa su "id"), o simplemente números separados por comas, espacios o saltos de línea.
+		 * @return {{ids: number[], avisos: string[], numero: number|null}}  numero = 1/2 si el texto era Game.deck1/Game.deck2
+		 */
+		function importar(texto) {
+			var avisos = [], ids = [];
+			var limpio = quitarComentarios(String(texto || ""));
+			var numero = null, m = /Game\s*\.\s*deck([12])\b/.exec(limpio);
+			if (m) numero = parseInt(m[1], 10);
+			var a = limpio.indexOf("["), b = limpio.lastIndexOf("]"), entradas = null;
+			if (a >= 0 && b > a) {
+				var cuerpo = limpio.slice(a, b + 1).replace(/,\s*([\]}])/g, "$1");
+				try { entradas = JSON.parse(cuerpo); } catch (err) { avisos.push("No se pudo leer la lista (" + err.message + "); se buscan solo números."); }
+			}
+			if (!Array.isArray(entradas)) {
+				entradas = (limpio.match(/\d+/g) || []).map(Number);
+				if (!entradas.length) avisos.push("No se encontró ningún id en el texto.");
+			}
+			entradas.forEach(function(e, i) {
+				var id = (typeof e === "number") ? e : (e && typeof e === "object" && typeof e.id === "number") ? e.id : null;
+				if (id === null) { avisos.push("Entrada " + i + " no válida: se omite."); return; }
+				if (!porId[id]) { avisos.push("El id " + id + " no existe en el catálogo: se omite."); return; }
+				if (e && typeof e === "object") avisos.push("La entrada " + id + " era un objeto de carta: se usa la del catálogo (sin sus cambios).");
+				ids.push(id);
+			});
+			return {ids: ids, avisos: avisos, numero: numero};
+		}
+
+		return {
+			maxMana: maxMana, elementos: elementos, cartas: cartas, porId: porId, manaDe: manaDe, validar: validar, legalidad: legalidad, hacerLegal: hacerLegal, puedeAnadir: puedeAnadir,
+			anadir: anadir, quitar: quitar, quitarRepetidas: quitarRepetidas, legalizar: legalizar, rellenarAlAzar: rellenarAlAzar, estadisticas: estadisticas,
+			filtrar: filtrar, exportar: exportar, importar: importar
+		};
+	}
+
+	/** Quita comentarios /* *\/ y // respetando las cadenas entre comillas. */
+	function quitarComentarios(s) {
+		var out = "", i = 0, n = s.length;
+		while (i < n) {
+			var c = s[i], d = s[i + 1];
+			if (c === "\"" || c === "'") {
+				var j = i + 1;
+				while (j < n && s[j] !== c) { if (s[j] === "\\") j++; j++; }
+				out += s.slice(i, j + 1); i = j + 1;
+			} else if (c === "/" && d === "*") {
+				var f = s.indexOf("*/", i + 2);
+				i = (f < 0) ? n : f + 2; out += " ";
+			} else if (c === "/" && d === "/") {
+				while (i < n && s[i] !== "\n") i++;
+			} else { out += c; i++; }
+		}
+		return out;
+	}
+
+	return {crear: crear, quitarComentarios: quitarComentarios};
+});

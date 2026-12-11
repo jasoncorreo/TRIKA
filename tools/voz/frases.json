@@ -1,0 +1,38 @@
+{
+  "_nota": "Voz del narrador de TRIKA (fase 1: propuesta). tools/voz/generar_voz.py lee este archivo. voz '*' = todas las candidatas (para comparar); desde el 25-nov-2026 todas las frases usan davefx (elegida por el usuario) y salen como vox-<clave>.wav. velocidad: 1 = normal, menos = más lento. intensidad: expresividad de Piper (noise_scale) y fuerza antes de la compresión. Los parámetros de 'posproceso' se aplican a todas las frases.",
+  "voces": {
+    "davefx":   {"modelo": "es_ES-davefx-medium.onnx",   "hablante": 0, "nombre": "davefx", "pais": "España", "genero": "masculina", "licencia": "CC0"},
+    "sharvardF": {"modelo": "es_ES-sharvard-medium.onnx", "hablante": 1, "nombre": "sharvard (F)", "pais": "España", "genero": "femenina", "licencia": "CC BY 3.0"},
+    "ald":      {"modelo": "es_MX-ald-medium.onnx",      "hablante": 0, "nombre": "ald", "pais": "México", "genero": "masculina", "licencia": "Unlicense"}
+  },
+  "posproceso": {
+    "semitonos": -2.5,
+    "reverb": 0.18,
+    "cola_s": 0.9,
+    "sala_brillo_hz": 2600,
+    "compresion_umbral_db": -20,
+    "compresion_razon": 3.0,
+    "graves_db": 3.0,
+    "pico_dbfs": -1.0,
+    "silencio_final_s": 0.1
+  },
+  "frases": [
+    {"clave": "combo",        "texto": "¡Combo!",                  "voz": "davefx", "velocidad": 0.85, "intensidad": 1.2, "grupo": "Bonos grandes"},
+    {"clave": "elemental",    "texto": "¡Elemental!",              "voz": "davefx", "velocidad": 0.85, "intensidad": 1.1, "grupo": "Bonos grandes"},
+    {"clave": "afinidad",     "texto": "¡Afinidad!",               "voz": "davefx", "velocidad": 0.85, "intensidad": 1.1, "grupo": "Bonos grandes"},
+    {"clave": "prisma",       "texto": "¡Prisma!",                 "voz": "davefx", "velocidad": 0.85, "intensidad": 1.1, "grupo": "Bonos grandes"},
+    {"clave": "humillacion",  "texto": "¡Humillación!",            "voz": "davefx", "velocidad": 0.85, "intensidad": 1.2, "grupo": "Bonos grandes"},
+    {"clave": "dominio",      "texto": "¡Dominio!",                "voz": "davefx", "velocidad": 0.82, "intensidad": 1.2, "grupo": "Bonos grandes"},
+    {"clave": "super",        "texto": "¡Súper!",                  "voz": "davefx", "velocidad": 0.85, "intensidad": 1.1, "grupo": "Bonos grandes"},
+    {"clave": "plus",         "texto": "¡Plus!",                   "voz": "davefx", "velocidad": 0.85, "intensidad": 1.1, "grupo": "Bonos grandes"},
+    {"clave": "nexo",         "texto": "¡Nexo!",                   "voz": "davefx", "velocidad": 0.82, "intensidad": 1.1, "grupo": "Bonos grandes"},
+    {"clave": "duelo",        "texto": "Que comience el duelo.",   "voz": "davefx", "velocidad": 0.8,  "intensidad": 1.0, "grupo": "Partida"},
+    {"clave": "turno",        "texto": "Tu turno.",                "voz": "davefx", "velocidad": 0.9,  "intensidad": 0.9, "grupo": "Partida"},
+    {"clave": "linea",        "texto": "Línea.",                   "voz": "davefx", "velocidad": 0.9,  "intensidad": 1.0, "grupo": "Partida"},
+    {"clave": "lleno",        "texto": "Tablero lleno.",           "voz": "davefx", "velocidad": 0.85, "intensidad": 1.0, "grupo": "Partida"},
+    {"clave": "aliento",      "texto": "Último aliento.",          "voz": "davefx", "velocidad": 0.78, "intensidad": 1.0, "grupo": "Partida"},
+    {"clave": "victoria",     "texto": "Victoria.",                "voz": "davefx", "velocidad": 0.78, "intensidad": 1.1, "grupo": "Final"},
+    {"clave": "derrota",      "texto": "Derrota.",                 "voz": "davefx", "velocidad": 0.75, "intensidad": 0.9, "grupo": "Final"},
+    {"clave": "empate",       "texto": "Empate.",                  "voz": "davefx", "velocidad": 0.8,  "intensidad": 0.9, "grupo": "Final"}
+  ]
+}

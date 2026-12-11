@@ -1,0 +1,161 @@
+"use strict";
+
+/**
+ * Pantalla de título (fase C): superposición HTML (#titulo en index.html) con Jugar / Aprender / Pruebas / Créditos.
+ * Paneles: "principal", "jugar" (Contra la CPU, En red [próximamente], Dos jugadores) y "aprender" (las 6 lecciones).
+ * Teclado: flechas arriba/abajo, Enter, Esc (vuelve al panel principal). La partida se crea al elegir modo (Game.elegirModo).
+ */
+Game.Titulo = {
+	panel: "principal",
+	indice: 0,
+
+	el: function(id) { return (typeof document !== "undefined") ? document.getElementById(id) : null; },
+
+	visible: function() {
+		var t = Game.Titulo.el("titulo");
+		return !!t && !t.hidden;
+	},
+
+	/** Botones activos del panel actual, en orden. */
+	botones: function() {
+		var p = Game.Titulo.el("titulo-" + Game.Titulo.panel);
+		if (!p || !p.querySelectorAll) return [];
+		return Array.prototype.slice.call(p.querySelectorAll("button:not([disabled])"));
+	},
+
+	marcar: function() {
+		var b = Game.Titulo.botones(), i;
+		if (Game.Titulo.indice >= b.length) Game.Titulo.indice = 0;
+		for (i = 0; i < b.length; i++)
+			b[i].className = b[i].className.replace(/\s*\bsel\b/g, "") + (i === Game.Titulo.indice ? " sel" : "");
+	},
+
+	/** Muestra un panel y selecciona su primer botón (o el que tenga data-modo = pref). */
+	irA: function(nombre, pref) {
+		var T = Game.Titulo, paneles = ["principal", "jugar", "aprender", "red"], i;
+		T.panel = nombre;
+		for (i = 0; i < paneles.length; i++) {
+			var p = T.el("titulo-" + paneles[i]);
+			if (p) p.hidden = (paneles[i] !== nombre);
+		}
+		T.indice = 0;
+		if (nombre === "aprender" && Game.Tutorial && Game.Tutorial.actualizarMarcas) Game.Tutorial.actualizarMarcas();   // ✓ en las lecciones superadas
+		if (pref) {
+			var b = T.botones();
+			for (i = 0; i < b.length; i++)
+				if (b[i].getAttribute("data-modo") === pref || b[i].getAttribute("data-ir") === pref) T.indice = i;
+		}
+		T.marcar();
+		if (nombre === "red" && Game.RedUI) Game.RedUI.alMostrar();   // JUEGO EN RED: avisa si aún no hay conexión disponible
+	},
+
+	/** Vuelve a la pantalla de título (desde el menú de opciones o al arrancar sin ?modo). */
+	mostrar: function() {
+		var T = Game.Titulo, t = T.el("titulo");
+		Game.enMenu = true;
+		if (Game.Sound && Game.Sound.musica) Game.Sound.musica("menu");   // música tranquila de menú (si ya suena una, sigue)
+		if (Game.Auction && Game.Auction.close) Game.Auction.close();
+		if (Game.Viewer) Game.Viewer.close();
+		if (Game.Menu) Game.Menu.close();
+		if (Game.Tutorial && Game.Tutorial.cerrar) Game.Tutorial.cerrar();   // sale del modo Aprender (oculta el recuadro de guía)
+		if (t) t.hidden = false;
+		// preselecciona el último modo usado (solo preselecciona: no salta el menú)
+		var modo;
+		try { modo = window.localStorage.getItem(Game.MODO_KEY); } catch (e) { modo = null; }
+		T.irA("principal", modo === "pruebas" ? "pruebas" : (modo === "tutorial" ? "aprender" : (modo ? "jugar" : null)));
+	},
+
+	ocultar: function() {
+		var t = Game.Titulo.el("titulo");
+		if (t) t.hidden = true;
+		Game.enMenu = false;
+	},
+
+	/** Ejecuta la acción de un botón (data-ir, data-modo, data-leccion, data-volver, data-creditos). */
+	accion: function(btn) {
+		var T = Game.Titulo, v;
+		if (!btn || btn.disabled) return;
+		if ((v = btn.getAttribute("data-ir"))) {
+			var modo;
+			try { modo = window.localStorage.getItem(Game.MODO_KEY); } catch (e) { modo = null; }
+			T.irA(v, v === "jugar" ? modo : null);
+		} else if (btn.getAttribute("data-mazos") !== null)
+			Game.Mazos.abrir();   // pantalla «Mazos» (js/interfaz/mazos.js)
+		else if ((v = btn.getAttribute("data-modo"))) {
+			if (v === "local" && Game.Mazos && Game.Mazos.pedirRival()) return;   // dos jugadores: primero se elige el mazo del rojo (la partida empieza al elegir)
+			Game.elegirModo(v);
+		}
+		else if ((v = btn.getAttribute("data-red")))
+			Game.RedUI.accion(v);
+		else if ((v = btn.getAttribute("data-leccion")))
+			Game.Tutorial.iniciar(Number(v));
+		else if (btn.getAttribute("data-volver") !== null)
+			T.irA("principal");
+		else if (btn.getAttribute("data-creditos") !== null)
+			Game.Viewer.open("credits");
+	},
+
+	/** Teclado del título: true si la tecla se usó. */
+	tecla: function(codigo) {
+		var T = Game.Titulo, b = T.botones();
+		if (codigo === 38 || codigo === 40) {
+			if (b.length) T.indice = (T.indice + (codigo === 40 ? 1 : b.length - 1)) % b.length;
+			T.marcar();
+			return true;
+		}
+		if (codigo === 13 || codigo === 32) { T.accion(b[T.indice]); return true; }
+		if (codigo === 27) { if (T.panel !== "principal") T.irA("principal"); return true; }
+		return false;
+	},
+
+	setup: function() {
+		if (Game.Mazos && Game.Mazos.setup) Game.Mazos.setup();
+		var mp = Game.Titulo.el("menu-principal");
+		if (mp && mp.addEventListener)
+			mp.addEventListener("click", function() { Game.irAlMenuPrincipal(); }, false);
+		var t = Game.Titulo.el("titulo");
+		if (!t || !t.addEventListener) return;
+		var botonDe = function(n) {
+			while (n && n !== t) { if (n.tagName === "BUTTON") return n; n = n.parentNode; }
+			return null;
+		};
+		t.addEventListener("click", function(e) { Game.Titulo.accion(botonDe(e.target)); }, false);
+		t.addEventListener("mouseover", function(e) {
+			var b = botonDe(e.target), lista = Game.Titulo.botones(), i = b ? lista.indexOf(b) : -1;
+			if (i >= 0) { Game.Titulo.indice = i; Game.Titulo.marcar(); }
+		}, false);
+		document.addEventListener("keydown", function(e) {
+			if (!Game.Titulo.visible() || (Game.Viewer && Game.Viewer.isOpen()) || (Game.Mazos && Game.Mazos.abierto())) return;
+			if (e.target && e.target.tagName === "INPUT") {   // escribiendo el código de la sala: Enter = unirse, Esc = salir del campo; el resto es del campo
+				if (Game.RedUI && Game.RedUI.tecla(e)) e.preventDefault();
+				else if (e.keyCode === 27) e.target.blur();
+				return;
+			}
+			if (Game.Titulo.tecla(e.keyCode)) e.preventDefault();
+		}, false);
+	}
+};
+
+/**
+ * Elige el modo de juego y empieza la partida: aplica el modo (reglas, rival, herramientas), oculta el título, deja sonar la música
+ * y crea la partida (si jaws aún carga los recursos, Game.setup la crea al terminar porque Game.modo ya está fijado).
+ */
+Game.elegirModo = function(modo) {
+	if (!Game.aplicarModo(modo)) return false;
+	Game.Titulo.ocultar();
+	Game.Sound.startBgm();
+	if (Game.instance && Game.instance.nuevaPartida)
+		Game.instance.nuevaPartida();
+	return true;
+};
+
+/** «Menú principal» del menú de opciones: vuelve al título (con confirmación si la partida está en curso). */
+Game.irAlMenuPrincipal = function() {
+	var g = Game.instance;
+	if (g && g.partidaEnCurso && g.partidaEnCurso() && typeof window !== "undefined" && typeof window.confirm === "function" &&
+		!window.confirm("Hay una partida en curso: se perderá. ¿Volver al menú principal?"))
+		return false;
+	if (Game.modo === "red" && Game.Red) Game.Red.cerrar();   // sale de la sala (el otro lo verá como una desconexión)
+	Game.Titulo.mostrar();
+	return true;
+};
