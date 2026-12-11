@@ -483,7 +483,7 @@ Card.prototype = {
 		ctx.save();
 		ctx.globalCompositeOperation = "lighter";
 		// franja diagonal que cruza la carta (ciclo de 5,2 s; entre pasada y pasada no se ve)
-		var p = ((t % 5200) / 5200) * 1.7 - 0.35, w = 0.13, a = [0, 0, 0, 0.12, 0.17, 0.19, 0.2][r];
+		var p = ((t % 5200) / 5200) * 1.7 - 0.35, w = 0.13, a = [0, 0, 0, 0, 0.12, 0.17, 0.19, 0.2][r];   // índice = rareza 0-7
 		var g = ctx.createLinearGradient(fx, fy, fx + s, fy + s);
 		g.addColorStop(cl(p - w), "rgba(255, 244, 214, 0)");
 		g.addColorStop(cl(p), "rgba(255, 244, 214, " + a + ")");

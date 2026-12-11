@@ -236,16 +236,21 @@ const FX = global('Game.FX');
 (function pruebaFoil() {
 	try {
 		const r = global(`(function() {
-			var out = {}, d = Engine.resolveDeck([4112], Game.CARTAS)[0], fx = Game.settings.FX;
+			var out = {malos: []}, d = Engine.resolveDeck([4112], Game.CARTAS)[0], fx = Game.settings.FX;
+			// el stub del canvas acepta cualquier color: aquí se exige que cada color del foil sea válido (la Legendaria daba "undefined")
+			var base = jaws.context, grad = function() { return {addColorStop: function(o, col) { if (!isFinite(o) || /undefined|NaN/.test(String(col))) out.malos.push(String(col)); }}; };
+			jaws.context = new Proxy({}, {get: function(t, k) { return (k === 'createLinearGradient' || k === 'createRadialGradient') ? grad : base[k]; }, set: function() { return true; }});
 			var dibujar = function(rz, fijo) { var c = new Card(d); c.rareza = rz; c.position = -1; c.owner = Game.PLAYER; var n = Card.foilDibujos; if (fijo) c.draw(10, 10, 0.8); else c.draw(10, 10); return Card.foilDibujos - n; };
 			out.porRareza = [1, 2, 3, 4, 5, 6, 7].map(function(rz) { return dibujar(rz, false); });
 			out.pila = dibujar(7, true);
 			fx.FOIL = false; out.apagado = [4, 7].map(function(rz) { return dibujar(rz, false); }); fx.FOIL = true;
 			Game.settings.REDUCED_FX = true; out.reducido = [4, 7].map(function(rz) { return dibujar(rz, false); }); Game.settings.REDUCED_FX = false;
 			var n = Card.foilDibujos; Card.dibujarVistaPrevia(jaws.context, Engine.resolveDeck([4112], Game.CARTAS)[0], 200, 16); out.vista = Card.foilDibujos - n; out.previo = Card._vistaPrevia;
+			jaws.context = base;
 			out.rareza = new Card(d).rareza; return out;
 		})()`);
 		if (JSON.stringify(r.porRareza) !== '[0,0,0,1,1,1,1]') { anomalias++; console.log('ANOMALÍA: foil por rareza', JSON.stringify(r.porRareza)); }
+		if (r.malos.length) { anomalias++; console.log('ANOMALÍA: color de foil inválido', r.malos.slice(0, 3).join(' | ')); }
 		if (r.pila !== 0) { anomalias++; console.log('ANOMALÍA: una carta de pila (escala fija) dibujó foil'); }
 		if (JSON.stringify(r.apagado) !== '[0,0]') { anomalias++; console.log('ANOMALÍA: FX.FOIL false dibujó foil'); }
 		if (JSON.stringify(r.reducido) !== '[1,1]') { anomalias++; console.log('ANOMALÍA: con REDUCED_FX el foil debe dibujarse estático'); }

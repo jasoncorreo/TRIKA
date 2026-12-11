@@ -4,6 +4,7 @@ Cada compilación queda aquí (la más nueva arriba). Se hace con `npm run compi
 
 | Versión | Fecha y hora (Costa Rica) | Qué cambió | Pruebas |
 |---|---|---|---|
+| 111226.0715 | 2026-12-11 07:15 | Corrige el foil de las cartas Legendarias (color inválido que cortaba el dibujo); la prueba de humo vigila los colores del foil | reglas 295 · IA 32 · sonidos 15 · creador 9 · humo 3 partidas, 0 anomalías |
 | 111226.0708 | 2026-12-11 07:08 | Mazos: vista previa de carta (mismo dibujo que la partida), filtros nombre/ID, nivel, elemento, coste, set y 4 lados; foil por rareza (4-7) en el creador y en partida, opción FX.FOIL | reglas 295 · IA 32 · sonidos 15 · creador 9 · humo 3 partidas, 0 anomalías |
 | 111226.0653 | 2026-12-11 06:53 | Publicado en GitHub Pages (https://jasoncorreo.github.io/TRIKA/); README: cómo jugar en línea y sin internet | reglas 295 · IA 32 · sonidos 15 · creador 9 · humo 3 partidas, 0 anomalías |
 | 111226.0018 | 2026-12-11 00:18 | Creador de mazos en el juego (pantalla Mazos, mazo activo en CPU/misma PC/red), música por pistas (menú y partida, bgm1..N, sin dos a la vez), color fijo en red con aviso y etiquetas | reglas 295 · IA 32 · sonidos 15 · creador 9 · humo 3 partidas, 0 anomalías |
