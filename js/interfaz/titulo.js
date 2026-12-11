@@ -133,6 +133,11 @@ Game.Titulo = {
 			}
 			if (Game.Titulo.tecla(e.keyCode)) e.preventDefault();
 		}, false);
+		t.addEventListener("keydown", function(e) {   // escribiendo el código: Enter = unirse; jaws no debe ver la tecla (bloquea x, z, retroceso, flechas... en toda la página)
+			if (!e.target || e.target.tagName !== "INPUT" || e.keyCode === 27 || e.keyCode === 116) return;
+			if (Game.RedUI && Game.RedUI.tecla(e)) e.preventDefault();
+			e.stopPropagation();
+		}, false);
 	}
 };
 

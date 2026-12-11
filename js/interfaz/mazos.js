@@ -215,7 +215,7 @@ Game.Mazos = {
 			'<span class="mz-v"><em>↑</em>' + M.rank(v[0]) + ' <em>→</em>' + M.rank(v[1]) + ' <em>↓</em>' + M.rank(v[2]) + ' <em>←</em>' + M.rank(v[3]) + '</span>' +
 			'<span class="mz-n">' + M.esc(c.nombre) + ' <small>#' + c.id + '</small></span>' +
 			'<i class="mz-meta el-' + c.elemento + '">N' + c.nivel + ' · ' + (c.elemento === "NEUTRAL" ? "neutral" : c.elemento.toLowerCase()) + (c.set ? ' · set ' + c.set : '') + '</i>' +
-			(c.rareza ? '<i class="mz-gema rz' + c.rareza + '" title="Rareza: ' + M.esc(M.RAREZAS[c.rareza] || "") + ' (solo estética)"></i>' : '') + '</div>';
+			(c.rareza ? '<i class="mz-gema rz' + c.rareza + '" title="Rareza: ' + M.esc(M.RAREZAS[c.rareza] || "") + '"></i>' : '') + '</div>';
 	},
 
 	/** Criterios de filtrado del editor → argumento de CreadorMazos.filtrar. */
@@ -324,9 +324,8 @@ Game.Mazos = {
 		var d = M.datosVistaPrevia(c), v = d.valores, col = M.ELEM_COLOR[d.elementoId] || M.ELEM_COLOR.NEUTRAL;
 		return '<div class="mz-pn"><b>' + M.esc(d.nombre) + '</b> <small>#' + d.id + (d.set ? ' · set ' + d.set : '') + '</small></div>' +
 			'<div class="mz-pd"><span class="mz-mana">' + d.mana + '</span> maná · <span class="mz-est" title="Nivel ' + d.nivel + '">' + d.estrellas + '</span></div>' +
-			'<div class="mz-pd mz-v"><em>↑</em>' + M.rank(v[0]) + ' <em>→</em>' + M.rank(v[1]) + ' <em>↓</em>' + M.rank(v[2]) + ' <em>←</em>' + M.rank(v[3]) + '</div>' +
 			'<div class="mz-pd"><i class="mz-pto" style="background:' + col + '"></i>' + M.esc(d.elemento) + '</div>' +
-			'<div class="mz-pd"><i class="mz-gema rz' + d.rareza + '"></i>' + M.esc(d.rarezaNombre) + ' <small>(solo estética)</small></div>' +
+			'<div class="mz-pd"><i class="mz-gema rz' + d.rareza + '"></i>' + M.esc(d.rarezaNombre) + '</div>' +
 			'<div class="mz-ph' + (d.tieneHabilidad ? '' : ' sin') + '">' + (d.activador ? '<small>' + M.esc(d.activador) + (d.turnos ? ' · ' + d.turnos + ' turnos' : '') + '</small><br>' : '') +
 			M.esc(d.habilidad) + (d.nota ? ' <small>' + d.nota + '</small>' : '') + '</div>';
 	},
@@ -365,7 +364,7 @@ Game.Mazos = {
 			var c = (ed.ver && L) ? L.porId[ed.ver] : null;
 			if (c && !(typeof document !== "undefined" && document.hidden)) {
 				var art = Game.Image && Game.Image.artCache && Game.Image.artCache[Game.getCardImageFile(c.id)], clave = c.id + "|" + (art && art.ok ? 1 : 0);
-				var anima = c.rareza >= 4 && Card.foilActivo() && !Game.settings.REDUCED_FX;
+				var anima = c.rareza >= 2 && Card.foilActivo() && !Game.settings.REDUCED_FX;
 				if (anima || clave !== M._vistaClave) { M._vistaClave = clave; M.dibujarVista(); }
 			}
 			M._raf = raf(paso);
@@ -624,6 +623,9 @@ Game.Mazos = {
 		el.addEventListener("keydown", function(e) {   // teclado: Intro o espacio sobre una fila = añadir / quitar
 			var f = (e.keyCode === 13 || e.keyCode === 32) ? conFila(e.target) : null;
 			if (f && f.tagName !== "BUTTON") { e.preventDefault(); M.accion(f.getAttribute("data-acc"), f); }
+			// escribiendo en un campo: jaws no debe ver la tecla (bloquea z, x, retroceso, supr, flechas e Intro en toda la página)
+			var tg = e.target && e.target.tagName;
+			if ((tg === "INPUT" || tg === "TEXTAREA" || tg === "SELECT") && e.keyCode !== 27 && e.keyCode !== 116) e.stopPropagation();
 		}, false);
 		var alCambiar = function(e) {
 			var t = e.target, f = t && t.getAttribute ? t.getAttribute("data-f") : null;

@@ -40,7 +40,7 @@ function Card(obj) {
 	/** Card level. */
 	this.level = Math.min(Math.max(parseInt(obj.level, 10) || 1, 1), Game.MAX_LEVEL);
 
-	/** Rareza 1-7 del catálogo (0 = sin dato): solo estética, ver Card.drawFoil (4 en adelante tiene foil). */
+	/** Rareza 1-7 del catálogo (0 = sin dato): solo estética, ver Card.drawFoil (2 en adelante tiene foil). */
 	this.rareza = Math.min(Math.max(parseInt(obj.rarity, 10) || 0, 0), 7);
 
 	/** Card image. */
@@ -443,7 +443,7 @@ Card.prototype = {
 		ctx.strokeStyle = rim;
 		Card.facePath(ctx, fx, fy, side, radius);
 		ctx.stroke();
-		if (this.rareza >= 4 && (!fixed || Card._vistaPrevia) && Card.foilActivo())   // foil de rareza (solo estético), dentro del recorte de la cara
+		if (this.rareza >= 2 && (!fixed || Card._vistaPrevia) && Card.foilActivo())   // foil de rareza (solo estético), dentro del recorte de la cara
 			this.drawFoil(ctx, x, y, length0, fx, fy, side, radius);
 		if ((this.protected || this.soloProtected) && !fixed)   // FIRST_CARD_PROTECTED o SOLO_PROTECTION: mismo indicador
 			this.drawProtected(x, y, length0, fx, fy, side, radius);
@@ -471,7 +471,7 @@ Card.prototype = {
 	},
 
 	/**
-	 * FOIL de rareza (estético, sobrio): 4 Rara = franja de luz diagonal que cruza despacio; 5 Muy rara = franja algo más intensa + tinte
+	 * FOIL de rareza (estético, sobrio; escala revisada el 11-dic-2026): 2 Poco común = brillo plateado suave en el borde; 3 Infrecuente = borde + franja plateada tenue; 4 Rara = franja de luz diagonal que cruza despacio; 5 Muy rara = franja algo más intensa + tinte
 	 * iridiscente sutil; 6 Hiper rara = iridiscente + destello que recorre el marco; 7 Legendaria = iridiscente rico, destello del marco más vivo,
 	 * brasas doradas discretas en el borde y un destello ocasional. Solo gradientes con alpha baja ('lighter'/'overlay'), sin getImageData
 	 * y sin caché (la cara cacheada no lleva foil). Con REDUCED_FX queda estático (sin brasas ni destellos). Se dibuja DENTRO del recorte de la cara.
@@ -483,16 +483,27 @@ Card.prototype = {
 		ctx.save();
 		ctx.globalCompositeOperation = "lighter";
 		// franja diagonal que cruza la carta (ciclo de 5,2 s; entre pasada y pasada no se ve)
-		var p = ((t % 5200) / 5200) * 1.7 - 0.35, w = 0.13, a = [0, 0, 0, 0, 0.12, 0.17, 0.19, 0.2][r];   // índice = rareza 0-7
+		if (r <= 3) {   // borde plateado que respira despacio (2 y 3)
+			var br = ctx.createLinearGradient(fx, fy, fx + s, fy + s), pu = quieto ? 1 : 0.75 + 0.25 * Math.sin(t / 1300);
+			br.addColorStop(0, 'rgba(225, 235, 255, ' + (0.42 * pu) + ')');
+			br.addColorStop(0.5, 'rgba(225, 235, 255, ' + (0.12 * pu) + ')');
+			br.addColorStop(1, 'rgba(225, 235, 255, ' + (0.42 * pu) + ')');
+			ctx.strokeStyle = br;
+			ctx.lineWidth = L * 0.03;
+			Card.facePath(ctx, fx, fy, s, radius);
+			ctx.stroke();
+		}
+		if (r === 2) { ctx.restore(); return; }
+		var p = ((t % 5200) / 5200) * 1.7 - 0.35, w = 0.13, a = [0, 0, 0, 0.09, 0.15, 0.17, 0.19, 0.2][r], tono = (r === 3) ? '225, 235, 255' : '255, 244, 214';   // índice = rareza 0-7
 		var g = ctx.createLinearGradient(fx, fy, fx + s, fy + s);
-		g.addColorStop(cl(p - w), "rgba(255, 244, 214, 0)");
-		g.addColorStop(cl(p), "rgba(255, 244, 214, " + a + ")");
-		g.addColorStop(cl(p + w), "rgba(255, 244, 214, 0)");
+		g.addColorStop(cl(p - w), "rgba(" + tono + ", 0)");
+		g.addColorStop(cl(p), "rgba(" + tono + ", " + a + ")");
+		g.addColorStop(cl(p + w), "rgba(" + tono + ", 0)");
 		ctx.fillStyle = g;
 		Card.facePath(ctx, fx, fy, s, radius);
 		ctx.fill();
 		if (r >= 5) {   // tinte iridiscente: bandas de color suaves que se desplazan lentamente
-			var q = quieto ? 0.5 : 0.5 + 0.5 * Math.sin(t / 2600), k = [0, 0, 0, 0, 0, 0.2, 0.26, 0.32][r];
+			var q = quieto ? 0.5 : 0.5 + 0.5 * Math.sin(t / 2600), k = [0, 0, 0, 0, 0, 0.4, 0.42, 0.46][r];
 			var ir = ctx.createLinearGradient(fx + s * (q - 1), fy + s, fx + s * q, fy);
 			ir.addColorStop(0, "rgba(90, 170, 255, " + k + ")");
 			ir.addColorStop(0.33, "rgba(190, 120, 255, " + k + ")");

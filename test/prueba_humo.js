@@ -231,7 +231,7 @@ const FX = global('Game.FX');
 		if (tile.indexOf('data-act="exhume"') < 0 || tile.indexOf('Exhumar (+') < 0 || tile.indexOf('data-act="sacrifice"') >= 0) { anomalias++; console.log('ANOMALÍA: botón Exhumar del cementerio'); }
 	} catch (e) { anomalias++; console.log('ERROR en la ayuda de bonos:', e.stack); }
 })();
-// FOIL de rareza (solo estético): Card.draw no lanza con rarezas 1-7, dibuja el foil solo desde la 4 (y no en las pilas ni con FX.FOIL false),
+// FOIL de rareza (solo estético): Card.draw no lanza con rarezas 1-7, dibuja el foil desde la 2 (Poco común; y no en las pilas ni con FX.FOIL false),
 // con REDUCED_FX sigue dibujándolo (estático) y la vista previa de «Mazos» usa el mismo dibujo. Card.foilDibujos cuenta los dibujos del foil.
 (function pruebaFoil() {
 	try {
@@ -243,13 +243,13 @@ const FX = global('Game.FX');
 			var dibujar = function(rz, fijo) { var c = new Card(d); c.rareza = rz; c.position = -1; c.owner = Game.PLAYER; var n = Card.foilDibujos; if (fijo) c.draw(10, 10, 0.8); else c.draw(10, 10); return Card.foilDibujos - n; };
 			out.porRareza = [1, 2, 3, 4, 5, 6, 7].map(function(rz) { return dibujar(rz, false); });
 			out.pila = dibujar(7, true);
-			fx.FOIL = false; out.apagado = [4, 7].map(function(rz) { return dibujar(rz, false); }); fx.FOIL = true;
-			Game.settings.REDUCED_FX = true; out.reducido = [4, 7].map(function(rz) { return dibujar(rz, false); }); Game.settings.REDUCED_FX = false;
+			fx.FOIL = false; out.apagado = [2, 7].map(function(rz) { return dibujar(rz, false); }); fx.FOIL = true;
+			Game.settings.REDUCED_FX = true; out.reducido = [2, 7].map(function(rz) { return dibujar(rz, false); }); Game.settings.REDUCED_FX = false;
 			var n = Card.foilDibujos; Card.dibujarVistaPrevia(jaws.context, Engine.resolveDeck([4112], Game.CARTAS)[0], 200, 16); out.vista = Card.foilDibujos - n; out.previo = Card._vistaPrevia;
 			jaws.context = base;
 			out.rareza = new Card(d).rareza; return out;
 		})()`);
-		if (JSON.stringify(r.porRareza) !== '[0,0,0,1,1,1,1]') { anomalias++; console.log('ANOMALÍA: foil por rareza', JSON.stringify(r.porRareza)); }
+		if (JSON.stringify(r.porRareza) !== '[0,1,1,1,1,1,1]') { anomalias++; console.log('ANOMALÍA: foil por rareza', JSON.stringify(r.porRareza)); }
 		if (r.malos.length) { anomalias++; console.log('ANOMALÍA: color de foil inválido', r.malos.slice(0, 3).join(' | ')); }
 		if (r.pila !== 0) { anomalias++; console.log('ANOMALÍA: una carta de pila (escala fija) dibujó foil'); }
 		if (JSON.stringify(r.apagado) !== '[0,0]') { anomalias++; console.log('ANOMALÍA: FX.FOIL false dibujó foil'); }

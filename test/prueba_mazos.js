@@ -150,7 +150,7 @@ prueba('vista previa: datosVistaPrevia da nombre, coste, valores, elemento, estr
 	eq(M.datosVistaPrevia(L.filtrar({niveles: [5]})[0]).estrellas, '★★★★★');
 	eq(M.RAREZAS.slice(1), ['Común', 'Poco común', 'Infrecuente', 'Rara', 'Muy rara', 'Hiper rara', 'Legendaria']);
 	M.nuevo(); M.verCarta(4112); eq(M.ed.ver, 4112);
-	const h = M.htmlDatos(4112); cierto(/Carta 4112/.test(h) && /Rara/.test(h) && /solo estética/.test(h) && /★/.test(h) && /Agua/.test(h) && /no programado/.test(h), 'panel: ' + h.slice(0, 120));
+	const h = M.htmlDatos(4112); cierto(/Carta 4112/.test(h) && /Rara/.test(h) && !/solo estética/.test(h) && !/↑/.test(h) && /★/.test(h) && /Agua/.test(h) && /no programado/.test(h), 'panel: ' + h.slice(0, 120));
 	cierto(/Sin habilidad/.test(M.htmlDatos(1)), 'sin habilidad');
 	cierto(M.htmlEditor().indexOf('id="mz-canvas"') > 0 && M.htmlEditor().indexOf('id="mz-datos"') > 0, 'canvas y datos en el editor');
 	eq((M.htmlCatalogo().match(/data-acc="add"/g) || []).length, 60, 'la lista sigue en 60 por página');
