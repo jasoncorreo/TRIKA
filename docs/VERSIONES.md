@@ -4,6 +4,7 @@ Cada compilación queda aquí (la más nueva arriba). Se hace con `npm run compi
 
 | Versión | Fecha y hora (Costa Rica) | Qué cambió | Pruebas |
 |---|---|---|---|
+| 111226.0653 | 2026-12-11 06:53 | Publicado en GitHub Pages (https://jasoncorreo.github.io/TRIKA/); README: cómo jugar en línea y sin internet | reglas 295 · IA 32 · sonidos 15 · creador 9 · humo 3 partidas, 0 anomalías |
 | 111226.0018 | 2026-12-11 00:18 | Creador de mazos en el juego (pantalla Mazos, mazo activo en CPU/misma PC/red), música por pistas (menú y partida, bgm1..N, sin dos a la vez), color fijo en red con aviso y etiquetas | reglas 295 · IA 32 · sonidos 15 · creador 9 · humo 3 partidas, 0 anomalías |
 | 101226.2348 | 2026-12-10 23:48 | Fase D: juego en red 1 vs 1 (PeerJS local bajo demanda, sala con código, anfitrión manda, vista girada del invitado, pausa 60 s con reconexión, abandono, anulada, versión); abandono/anular en el motor | reglas 294 · IA 32 · sonidos 11 · creador 9 · humo 3 partidas, 0 anomalías |
 | 101226.2314 | 2026-12-10 23:14 | Fase C: menú principal (Jugar: CPU / En red próximamente / misma PC; Aprender; Pruebas; Créditos), modo Aprender con 6 lecciones con guion (textos en borrador), valores de carta sin rombo | reglas 293 · IA 32 · sonidos 11 · creador 9 · humo 3 partidas, 0 anomalías |

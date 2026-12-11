@@ -4,7 +4,7 @@ Fork de [triple-triad-html5](https://github.com/itdelatrisu/triple-triad-html5) 
 Abrir `index.html` en el navegador.
 
 ## Cómo jugar
-- **En línea:** abre la página publicada en GitHub Pages (`https://<usuario>.github.io/<repositorio>/`). Funcionan todos los modos; «Jugar → En red» necesita internet: uno elige «Crear sala» y le pasa el código de 5 letras al otro, que elige «Unirse». Los dos deben tener la misma versión (esquina inferior derecha); si no, la conexión se rechaza mostrando ambas.
+- **En línea:** abre https://jasoncorreo.github.io/TRIKA/ (GitHub Pages; se actualiza sola unos minutos después de cada `git push`). Funcionan todos los modos; «Jugar → En red» necesita internet: uno elige «Crear sala» y le pasa el código de 5 letras al otro, que elige «Unirse». Los dos deben tener la misma versión (esquina inferior derecha); si no, la conexión se rechaza mostrando ambas.
 - **Sin internet:** descarga el repositorio (botón «Code → Download ZIP» o `git clone`), descomprímelo y abre `index.html` con doble clic. Contra la CPU, dos jugadores en la misma PC, Aprender y Pruebas funcionan sin conexión; solo «En red» la necesita.
 
 ## Versión y compilaciones
