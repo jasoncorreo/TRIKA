@@ -523,4 +523,22 @@ body.sin-pruebas #rules_popup, body.sin-pruebas #sep-reglas { display: none; }
 #mazos .mz-msg { color: #9fd8ff; font-size: 0.85em; margin: 4px 0; }
 #mazos .mz-der .mz-lista { max-height: 52vh; overflow: auto; }
 #mazos-aviso { position: fixed; left: 50%; bottom: 3vh; transform: translateX(-50%); z-index: 17; max-width: min(92vw, 560px); padding: 8px 14px; background: rgba(20, 22, 32, 0.92); border: 1px solid #6b5a2a; border-radius: 4px; color: #e9d596; font-size: 13px; font-family: Georgia, serif; pointer-events: none; }
-@media (max-width: 820px) { #mazos .mz-ed { flex-direction: column; } #mazos .mz-der { position: static; width: 100%; } }
+#mazos .mz-prev { flex: none; width: 230px; position: sticky; top: 0; display: flex; flex-direction: column; gap: 5px; font-size: 0.85em; }
+#mazos .mz-prev canvas { width: 230px; height: 230px; display: block; }
+#mazos .mz-pn b { color: #f6e7b8; font-weight: normal; font-size: 1.15em; }
+#mazos .mz-pn small, #mazos .mz-pd small, #mazos .mz-ph small { color: #6b7184; }
+#mazos .mz-pd { display: flex; align-items: center; gap: 6px; color: #b9bccb; }
+#mazos .mz-pd .mz-mana { width: 1.6em; height: 1.6em; line-height: 1.6em; }
+#mazos .mz-est { color: #e6b955; letter-spacing: 0.1em; }
+#mazos .mz-pto { width: 9px; height: 9px; border-radius: 50%; display: inline-block; box-shadow: 0 0 5px rgba(255, 255, 255, 0.25); }
+#mazos .mz-ph { padding: 6px 8px; background: rgba(11, 12, 24, 0.7); border: 1px solid #3a3f52; border-radius: 4px; color: #d8d4c8; line-height: 1.35; max-height: 16vh; overflow: auto; }
+#mazos .mz-ph.sin { color: #6b7184; }
+#mazos .mz-gema { flex: none; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #5d6376; }
+#mazos .mz-gema.rz2 { background: #7f9a7a; }
+#mazos .mz-gema.rz3 { background: #6f8fb0; }
+#mazos .mz-gema.rz4 { background: #c3ccd9; box-shadow: 0 0 4px rgba(220, 230, 245, 0.6); }
+#mazos .mz-gema.rz5 { background: linear-gradient(135deg, #7fb4ff, #c28bff, #ffc27a); box-shadow: 0 0 4px rgba(190, 150, 255, 0.6); }
+#mazos .mz-gema.rz6 { background: linear-gradient(135deg, #7fe0c0, #c28bff, #ffb56a); box-shadow: 0 0 5px rgba(255, 190, 120, 0.7); }
+#mazos .mz-gema.rz7 { background: radial-gradient(circle at 35% 30%, #fff1b8, #e6b955 55%, #8a5f14); box-shadow: 0 0 6px rgba(230, 185, 85, 0.9); }
+#mazos .mz-fila:focus { outline: none; border-color: #d4b05a; background: rgba(40, 36, 20, 0.5); }
+@media (max-width: 820px) { #mazos .mz-ed { flex-direction: column; } #mazos .mz-der, #mazos .mz-prev { position: static; width: 100%; } #mazos .mz-prev canvas { width: 230px; margin: 0 auto; } }

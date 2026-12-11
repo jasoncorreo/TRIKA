@@ -85,6 +85,9 @@ Game.settings = {
 		"INTENSITY": 1,
 		// BONOS RAROS (Game.bonusRarity): celebración propia (preludio que oscurece la pantalla, rayos, etiqueta y brasas)
 		"RARE_BONUS_FX": true,
+		// FOIL de rareza (11-dic-2026, solo estético): las cartas de rareza 4-7 llevan un brillo sobrio (franja de luz, tinte iridiscente, destello
+		// en el marco, brasas doradas en la 7) en la partida y en la vista previa de «Mazos»; con REDUCED_FX queda estático. false = sin foil
+		"FOIL": true,
 		// ESTILO ADULTO (24-nov-2026, pedido del usuario: «tipo hack and slash, menos pastel»): "forja" = los textos de los bonos se dibujan
 		// en el canvas en serif metálico con contorno negro sobre una banda de humo, entran de golpe (sin rebote) con un tajo de luz;
 		// "imagen" = las imágenes de antes (img/bonus-text.png, estilo FF8 lila)
@@ -183,7 +186,18 @@ Game.helpNames = {
 	"HELP_MANA": ["Coste en rojo si no puedes pagar", "Las cartas que te dejarían en 0 de maná o menos (perderías) muestran su coste en rojo"],
 	"HELP_ELEMENT": ["Aviso de elemento afín / no afín", "En una casilla con elemento: +1 a los valores si la carta es del mismo elemento, −1 si no"],
 	"SCREEN_SHAKE": ["Temblor de pantalla", "La pantalla tiembla en los golpes y da un zoom breve en las cadenas de bonos y en la jugada que gana"],
+	"FX.FOIL": ["Brillo de rareza (foil)", "Las cartas Rara, Muy rara, Hiper rara y Legendaria brillan con un efecto sutil; es solo estético (con «Reducir efectos» queda estático)"],
 	"REDUCED_FX": ["Reducir efectos", "Menos partículas, sin rayos, sin destello de pantalla y sin temblor (accesibilidad y rendimiento); el sonido no cambia"]
+};
+
+/** Estado de una ayuda: las claves «FX.X» viven en Game.settings.FX (encendidas salvo que valgan false). */
+Game.helpGet = function(k) {
+	return (k.indexOf("FX.") === 0) ? (Game.settings.FX[k.slice(3)] !== false) : (Game.settings[k] === true);
+};
+
+/** Pone una ayuda: las claves «FX.X» viven en Game.settings.FX. */
+Game.helpSet = function(k, v) {
+	if (k.indexOf("FX.") === 0) Game.settings.FX[k.slice(3)] = !!v; else Game.settings[k] = !!v;
 };
 
 /** Recupera las ayudas que el jugador dejó encendidas (si el navegador lo permite). */
@@ -193,7 +207,7 @@ Game.loadHelp = function() {
 		if (saved)
 			for (var k in Game.helpNames)
 				if (typeof saved[k] === "boolean")
-					Game.settings[k] = saved[k];
+					Game.helpSet(k, saved[k]);
 	} catch (e) { /* sin almacenamiento: valores por defecto */ }
 };
 
@@ -201,7 +215,7 @@ Game.loadHelp = function() {
 Game.updateHelpDisplay = function() {
 	var str = "";
 	for (var k in Game.helpNames) {
-		var on = (Game.settings[k] === true);
+		var on = Game.helpGet(k);
 		str += "<div class=\"item rule\" onclick=\"Game.toggleHelp('" + k + "')\" title=\"" + Game.helpNames[k][1] + "\"><span>" +
 			Game.helpNames[k][0] + "</span><b class=\"" + (on ? "on" : "off") + "\">" + (on ? "Sí" : "No") + "</b></div>";
 	}
@@ -212,11 +226,11 @@ Game.updateHelpDisplay = function() {
 
 /** Enciende o apaga una ayuda. */
 Game.toggleHelp = function(key) {
-	Game.settings[key] = !Game.settings[key];
+	Game.helpSet(key, !Game.helpGet(key));
 	try {
 		var saved = {};
 		for (var k in Game.helpNames)
-			saved[k] = Game.settings[k] === true;
+			saved[k] = Game.helpGet(k);
 		window.localStorage.setItem("trika.ayudas", JSON.stringify(saved));
 	} catch (e) { /* sin almacenamiento: solo esta sesión */ }
 	Game.updateHelpDisplay();

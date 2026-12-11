@@ -23,6 +23,12 @@
 		var maxMana = opciones.maxMana || (Engine.DEFAULT_RULES && Engine.DEFAULT_RULES.MAX_DECK_MANA) || 300;
 		var elementos = Object.keys(Engine.ELEMENTS);   // NEUTRAL, FUEGO, AGUA...
 
+		/** Minúsculas y sin acentos (la búsqueda por nombre no distingue). */
+		function normalizar(t) {
+			t = String(t === undefined || t === null ? "" : t).toLowerCase();
+			return (typeof t.normalize === "function") ? t.normalize("NFD").replace(/[\u0300-\u036f]/g, "") : t;
+		}
+
 		// catálogo enriquecido (una vez): maná, suma, nivel, elemento y si tiene habilidad
 		var cartas = [], porId = {};
 		for (var i = 0; i < catalogo.length; i++) {
@@ -33,7 +39,7 @@
 				nivel: c.level || 1, set: c.set | 0, rareza: c.rarity | 0, elemento: (typeof c.element === "string" && c.element) ? c.element : "NEUTRAL",
 				habilidad: !!((c.hability && String(c.hability).length) || (c.activa | 0) > 0),
 				texto: c.hability || "", activa: c.activa | 0, turnos: c.turnos | 0, datos: c,
-				buscar: (c.id + " " + (c.name || "Carta " + c.id)).toLowerCase()
+				buscar: (c.id + " " + (c.name || "Carta " + c.id)).toLowerCase(), nombreNorm: normalizar(c.name || ("Carta " + c.id)), idTexto: String(c.id)
 			};
 			cartas.push(e); porId[c.id] = e;
 		}
@@ -169,14 +175,14 @@
 
 		/**
 		 * Filtra y ordena el catálogo. Todos los campos son opcionales:
-		 * {texto, idMin, idMax, lado: [{min,max} x4 (arriba, derecha, abajo, izquierda)], sumaMin, sumaMax, manaMin, manaMax,
+		 * {texto (número = id exacto o prefijo; si no, el nombre contiene el texto, sin acentos ni mayúsculas), idMin, idMax, lado: [{min,max} x4 (arriba, derecha, abajo, izquierda)], sumaMin, sumaMax, manaMin, manaMax,
 		 *  niveles: [1..5] (vacío = todos), elemento: "" | "NEUTRAL" | "FUEGO"..., habilidad: "" | "con" | "sin", set: 0 | 1..100, rareza: 0 | 1..7,
 		 *  excluir: {id: true}, orden: "id"|"mana"|"nivel"|"suma", dir: 1|-1}
 		 * @return {Array} cartas enriquecidas ({id, nombre, v, suma, mana, nivel, elemento, habilidad, ...})
 		 */
 		function filtrar(f) {
 			f = f || {};
-			var texto = (f.texto || "").trim().toLowerCase(), lado = f.lado || [];
+			var texto = normalizar(String(f.texto || "").trim()), soloId = /^[0-9]+$/.test(texto), lado = f.lado || [];
 			var niveles = (f.niveles && f.niveles.length) ? f.niveles : null;
 			var out = [];
 			for (var i = 0; i < cartas.length; i++) {
@@ -202,7 +208,7 @@
 					else if (r.max != null && c.v[s] > r.max) ok = false;
 				}
 				if (!ok) continue;
-				if (texto && c.buscar.indexOf(texto) < 0) continue;
+				if (texto && (soloId ? c.idTexto.indexOf(texto) !== 0 : c.nombreNorm.indexOf(texto) < 0)) continue;
 				out.push(c);
 			}
 			var clave = f.orden || "id", dir = (f.dir === -1) ? -1 : 1;

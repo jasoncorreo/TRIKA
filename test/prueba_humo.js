@@ -231,6 +231,27 @@ const FX = global('Game.FX');
 		if (tile.indexOf('data-act="exhume"') < 0 || tile.indexOf('Exhumar (+') < 0 || tile.indexOf('data-act="sacrifice"') >= 0) { anomalias++; console.log('ANOMALÍA: botón Exhumar del cementerio'); }
 	} catch (e) { anomalias++; console.log('ERROR en la ayuda de bonos:', e.stack); }
 })();
+// FOIL de rareza (solo estético): Card.draw no lanza con rarezas 1-7, dibuja el foil solo desde la 4 (y no en las pilas ni con FX.FOIL false),
+// con REDUCED_FX sigue dibujándolo (estático) y la vista previa de «Mazos» usa el mismo dibujo. Card.foilDibujos cuenta los dibujos del foil.
+(function pruebaFoil() {
+	try {
+		const r = global(`(function() {
+			var out = {}, d = Engine.resolveDeck([4112], Game.CARTAS)[0], fx = Game.settings.FX;
+			var dibujar = function(rz, fijo) { var c = new Card(d); c.rareza = rz; c.position = -1; c.owner = Game.PLAYER; var n = Card.foilDibujos; if (fijo) c.draw(10, 10, 0.8); else c.draw(10, 10); return Card.foilDibujos - n; };
+			out.porRareza = [1, 2, 3, 4, 5, 6, 7].map(function(rz) { return dibujar(rz, false); });
+			out.pila = dibujar(7, true);
+			fx.FOIL = false; out.apagado = [4, 7].map(function(rz) { return dibujar(rz, false); }); fx.FOIL = true;
+			Game.settings.REDUCED_FX = true; out.reducido = [4, 7].map(function(rz) { return dibujar(rz, false); }); Game.settings.REDUCED_FX = false;
+			var n = Card.foilDibujos; Card.dibujarVistaPrevia(jaws.context, Engine.resolveDeck([4112], Game.CARTAS)[0], 200, 16); out.vista = Card.foilDibujos - n; out.previo = Card._vistaPrevia;
+			out.rareza = new Card(d).rareza; return out;
+		})()`);
+		if (JSON.stringify(r.porRareza) !== '[0,0,0,1,1,1,1]') { anomalias++; console.log('ANOMALÍA: foil por rareza', JSON.stringify(r.porRareza)); }
+		if (r.pila !== 0) { anomalias++; console.log('ANOMALÍA: una carta de pila (escala fija) dibujó foil'); }
+		if (JSON.stringify(r.apagado) !== '[0,0]') { anomalias++; console.log('ANOMALÍA: FX.FOIL false dibujó foil'); }
+		if (JSON.stringify(r.reducido) !== '[1,1]') { anomalias++; console.log('ANOMALÍA: con REDUCED_FX el foil debe dibujarse estático'); }
+		if (r.vista !== 1 || r.previo !== false || r.rareza !== 4) { anomalias++; console.log('ANOMALÍA: vista previa del foil', JSON.stringify(r)); }
+	} catch (e) { anomalias++; console.log('ERROR en el foil:', e.stack); }
+})();
 // Cuadro de habilidad (abajo a la izquierda): muestra la HABILIDAD de la carta, nunca su nombre. Una carta sin habilidad dice "Sin habilidad"
 // (el nombre solo va como título). La habilidad sobrevive a la resolución de ids del catálogo (Engine.resolveDeck) y llega a la carta del juego.
 (function pruebaCuadroHabilidad() {

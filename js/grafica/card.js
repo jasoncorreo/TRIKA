@@ -40,6 +40,9 @@ function Card(obj) {
 	/** Card level. */
 	this.level = Math.min(Math.max(parseInt(obj.level, 10) || 1, 1), Game.MAX_LEVEL);
 
+	/** Rareza 1-7 del catálogo (0 = sin dato): solo estética, ver Card.drawFoil (4 en adelante tiene foil). */
+	this.rareza = Math.min(Math.max(parseInt(obj.rarity, 10) || 0, 0), 7);
+
 	/** Card image. */
 	this.img = undefined;
 
@@ -173,6 +176,37 @@ Card.anilloPath = function(ctx, f, side, r, a, b) {
 
 Card._cache = {};
 Card._cacheN = 0;
+
+/** Foil de rareza encendido (Game.settings.FX.FOIL, true por defecto; opción «Brillo de rareza» del menú). */
+Card.foilActivo = function() {
+	var fx = Game.settings && Game.settings.FX;
+	return !(fx && fx.FOIL === false);
+};
+/** Cuántas veces se ha dibujado el foil (las pruebas lo leen para comprobar que FX.FOIL false no dibuja nada). */
+Card.foilDibujos = 0;
+Card._vistaPrevia = false;
+
+/**
+ * VISTA PREVIA de una carta del catálogo en un canvas aparte (pantalla «Mazos»): la dibuja con el MISMO código de Card.draw (marco por nivel,
+ * ilustración, valores, elemento, maná y foil), cuadrada de L px dentro de un canvas de al menos L + 2*margen. Cambia jaws.context solo durante
+ * el dibujo. @param {CanvasRenderingContext2D} ctx @param {object} datos carta del catálogo ({id, ranks, element, level, rarity, ...})
+ * @param {number} L lado de la carta (px) @param {number} [margen] hueco para la sombra (por defecto 8% de L)
+ */
+Card.dibujarVistaPrevia = function(ctx, datos, L, margen) {
+	var previo = jaws.context, m = (margen === undefined) ? Math.round(L * 0.08) : margen;
+	var c = new Card(datos);
+	c.owner = Game.PLAYER;
+	c.position = -1;
+	jaws.context = ctx;
+	Card._vistaPrevia = true;
+	try {
+		ctx.clearRect(0, 0, L + 2 * m, L + 2 * m);
+		c.draw(m, m, L / Game.CARD_LENGTH);
+	} finally {
+		Card._vistaPrevia = false;
+		jaws.context = previo;
+	}
+};
 /** Empties the cache of faces (the card size changed). */
 Card.vaciarCache = function() { Card._cache = {}; Card._cacheN = 0; };
 
@@ -409,6 +443,8 @@ Card.prototype = {
 		ctx.strokeStyle = rim;
 		Card.facePath(ctx, fx, fy, side, radius);
 		ctx.stroke();
+		if (this.rareza >= 4 && (!fixed || Card._vistaPrevia) && Card.foilActivo())   // foil de rareza (solo estético), dentro del recorte de la cara
+			this.drawFoil(ctx, x, y, length0, fx, fy, side, radius);
 		if ((this.protected || this.soloProtected) && !fixed)   // FIRST_CARD_PROTECTED o SOLO_PROTECTION: mismo indicador
 			this.drawProtected(x, y, length0, fx, fy, side, radius);
 		ctx.restore();   // end of the clip
@@ -432,6 +468,69 @@ Card.prototype = {
 		}
 		if (giro)
 			ctx.restore();
+	},
+
+	/**
+	 * FOIL de rareza (estético, sobrio): 4 Rara = franja de luz diagonal que cruza despacio; 5 Muy rara = franja algo más intensa + tinte
+	 * iridiscente sutil; 6 Hiper rara = iridiscente + destello que recorre el marco; 7 Legendaria = iridiscente rico, destello del marco más vivo,
+	 * brasas doradas discretas en el borde y un destello ocasional. Solo gradientes con alpha baja ('lighter'/'overlay'), sin getImageData
+	 * y sin caché (la cara cacheada no lleva foil). Con REDUCED_FX queda estático (sin brasas ni destellos). Se dibuja DENTRO del recorte de la cara.
+	 */
+	drawFoil: function(ctx, x, y, L, fx, fy, side, radius) {
+		var r = this.rareza, quieto = !!(Game.settings && Game.settings.REDUCED_FX), t = quieto ? 2600 : Date.now(), s = side, i;
+		var cl = function(v) { return Math.min(Math.max(v, 0), 1); };
+		Card.foilDibujos++;
+		ctx.save();
+		ctx.globalCompositeOperation = "lighter";
+		// franja diagonal que cruza la carta (ciclo de 5,2 s; entre pasada y pasada no se ve)
+		var p = ((t % 5200) / 5200) * 1.7 - 0.35, w = 0.13, a = [0, 0, 0, 0.12, 0.17, 0.19, 0.2][r];
+		var g = ctx.createLinearGradient(fx, fy, fx + s, fy + s);
+		g.addColorStop(cl(p - w), "rgba(255, 244, 214, 0)");
+		g.addColorStop(cl(p), "rgba(255, 244, 214, " + a + ")");
+		g.addColorStop(cl(p + w), "rgba(255, 244, 214, 0)");
+		ctx.fillStyle = g;
+		Card.facePath(ctx, fx, fy, s, radius);
+		ctx.fill();
+		if (r >= 5) {   // tinte iridiscente: bandas de color suaves que se desplazan lentamente
+			var q = quieto ? 0.5 : 0.5 + 0.5 * Math.sin(t / 2600), k = [0, 0, 0, 0, 0, 0.2, 0.26, 0.32][r];
+			var ir = ctx.createLinearGradient(fx + s * (q - 1), fy + s, fx + s * q, fy);
+			ir.addColorStop(0, "rgba(90, 170, 255, " + k + ")");
+			ir.addColorStop(0.33, "rgba(190, 120, 255, " + k + ")");
+			ir.addColorStop(0.66, "rgba(255, 190, 110, " + k + ")");
+			ir.addColorStop(1, "rgba(110, 230, 190, " + k + ")");
+			ctx.globalCompositeOperation = "overlay";
+			ctx.fillStyle = ir;
+			Card.facePath(ctx, fx, fy, s, radius);
+			ctx.fill();
+			ctx.globalCompositeOperation = "lighter";
+		}
+		if (r >= 6) {   // destello que recorre el marco
+			var p2 = (((t + 2100) % 4400) / 4400) * 1.7 - 0.35, a2 = (r === 7) ? 0.55 : 0.4;
+			var gm = ctx.createLinearGradient(fx, fy + s, fx + s, fy);
+			gm.addColorStop(cl(p2 - 0.16), "rgba(255, 226, 160, 0)");
+			gm.addColorStop(cl(p2), "rgba(255, 226, 160, " + a2 + ")");
+			gm.addColorStop(cl(p2 + 0.16), "rgba(255, 226, 160, 0)");
+			ctx.strokeStyle = gm;
+			ctx.lineWidth = L * 0.04;
+			Card.facePath(ctx, fx, fy, s, radius);
+			ctx.stroke();
+		}
+		if (r === 7 && !quieto) {   // brasas doradas muy discretas en el borde y un destello ocasional
+			for (i = 0; i < 6; i++) {
+				var u = ((t / 4200) + i * 0.167) % 1, lado = i % 3, ex, ey;
+				if (lado === 0) { ex = fx + s * (0.1 + 0.8 * ((i * 0.381 + 0.17) % 1)); ey = fy + s * (0.98 - u * 0.22); }
+				else { ex = fx + s * (lado === 1 ? 0.03 : 0.97); ey = fy + s * (0.92 - u * 0.5); }
+				ctx.fillStyle = "rgba(255, 200, 96, " + (0.75 * Math.sin(Math.PI * u)) + ")";
+				ctx.beginPath(); ctx.arc(ex, ey, Math.max(L * 0.007, 0.8), 0, Math.PI * 2); ctx.fill();
+			}
+			var f = (t % 7000) / 7000;
+			if (f < 0.07) {
+				ctx.fillStyle = "rgba(255, 236, 190, " + (0.14 * Math.sin(Math.PI * f / 0.07)) + ")";
+				Card.facePath(ctx, fx, fy, s, radius);
+				ctx.fill();
+			}
+		}
+		ctx.restore();
 	},
 
 	/**

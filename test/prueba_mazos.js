@@ -123,6 +123,40 @@ prueba('el editor pinta una sola página del catálogo (nunca las 10.000 cartas)
 	M.ed.ids = aleatorio(w, 4); const r = M.anadirCarta(M.logica().filtrar({manaMin: 10})[0].id); cierto(!r.ok && r.razon === 'excede'); cierto(/LEGAL/.test(M.htmlMazo()) && /300<\/b> \/ 300/.test(M.htmlMazo()));
 });
 
+prueba('filtros del editor: Nombre o ID (id exacto o prefijo / nombre sin acentos ni mayúsculas), cuatro lados y sin rareza', () => {
+	const w = mundo(), M = w.M, L = w.L;
+	M.nuevo();
+	const n = f => L.filtrar(Object.assign(M.criterios(), f || {})).length;
+	M.cambiarFiltro('texto', '4112'); eq(M.logica().filtrar(M.criterios()).map(c => c.id), [4112], 'id exacto');
+	M.cambiarFiltro('texto', '999'); eq(M.logica().filtrar(M.criterios()).map(c => c.id).join(), '999,9990,9991,9992,9993,9994,9995,9996,9997,9998,9999', 'prefijo de id');
+	M.cambiarFiltro('texto', 'CARTA 4112'); eq(M.logica().filtrar(M.criterios()).map(c => c.id), [4112], 'nombre sin distinguir mayúsculas');
+	const sb = L.filtrar({texto: 'carta 100'}).length; cierto(sb > 0 && L.filtrar({texto: 'cárta 100'}).length === sb, 'sin acentos');
+	M.cambiarFiltro('texto', 'zzz'); eq(n(), 0);
+	M.cambiarFiltro('texto', ''); M.cambiarFiltro('v0', '10'); const a = n(); M.cambiarFiltro('v1', '10'); cierto(n() < a && n() > 0, 'cada lado filtra su propio mínimo');
+	M.cambiarFiltro('v1', ''); M.cambiarFiltro('v0', ''); M.cambiarFiltro('v3', '10'); cierto(M.logica().filtrar(M.criterios()).every(c => c.v[3] === 10), 'lado izquierdo');
+	M.cambiarFiltro('v3', '');
+	cierto(!('rareza' in M.criterios()) && !('rareza' in M.filtrosNuevos()) && M.htmlFiltros().indexOf('data-f="rareza"') < 0, 'sin filtro de rareza');
+	M.cambiarFiltro('rareza', '7'); eq(n(), 10000, 'cambiarFiltro ignora la rareza');
+	cierto(/<input[^>]*data-f="texto"[^>]*placeholder="Nombre o ID"/.test(M.htmlFiltros()) && ['v0', 'v1', 'v2', 'v3'].every(k => M.htmlFiltros().indexOf('data-f="' + k + '"') > 0));
+});
+
+prueba('vista previa: datosVistaPrevia da nombre, coste, valores, elemento, estrellas, rareza y habilidad; la página sigue pintando 60', () => {
+	const w = mundo(), M = w.M, L = w.L;
+	const d = M.datosVistaPrevia(L.porId[4112]);
+	eq([d.id, d.nombre, d.mana, d.valores, d.elemento, d.nivel, d.estrellas, d.rareza, d.rarezaNombre], [4112, 'Carta 4112', 2, [5, 2, 2, 2], 'Agua', 1, '★☆☆☆☆', 4, 'Rara']);
+	cierto(d.tieneHabilidad && /invoca una carta/.test(d.habilidad) && /retira del tablero/.test(d.activador) && /no programado/.test(d.nota), 'habilidad con activador y nota');
+	const e = M.datosVistaPrevia(L.porId[10000]);
+	eq([e.mana, e.rarezaNombre, e.habilidad, e.tieneHabilidad, e.nota], [10, 'Legendaria', 'Sin habilidad', false, '']);
+	eq(M.datosVistaPrevia(L.filtrar({niveles: [5]})[0]).estrellas, '★★★★★');
+	eq(M.RAREZAS.slice(1), ['Común', 'Poco común', 'Infrecuente', 'Rara', 'Muy rara', 'Hiper rara', 'Legendaria']);
+	M.nuevo(); M.verCarta(4112); eq(M.ed.ver, 4112);
+	const h = M.htmlDatos(4112); cierto(/Carta 4112/.test(h) && /Rara/.test(h) && /solo estética/.test(h) && /★/.test(h) && /Agua/.test(h) && /no programado/.test(h), 'panel: ' + h.slice(0, 120));
+	cierto(/Sin habilidad/.test(M.htmlDatos(1)), 'sin habilidad');
+	cierto(M.htmlEditor().indexOf('id="mz-canvas"') > 0 && M.htmlEditor().indexOf('id="mz-datos"') > 0, 'canvas y datos en el editor');
+	eq((M.htmlCatalogo().match(/data-acc="add"/g) || []).length, 60, 'la lista sigue en 60 por página');
+	cierto(/class="mz-gema rz\d"/.test(M.htmlCatalogo()), 'distintivo de rareza en las filas');
+});
+
 prueba('cartas.js enriquecido: el filtro por set y rareza usa los campos del catálogo', () => {
 	const w = mundo(), L = w.L;
 	eq(L.filtrar({set: 1}).length, 100); cierto(L.filtrar({rareza: 7}).every(c => c.rareza === 7) && L.filtrar({rareza: 7}).length > 0);
