@@ -589,7 +589,6 @@ Game.FX = (function() {
 			info.rarity = Game.bonusRarity ? Game.bonusRarity(b) : 0;
 			var intro = RARE_INTRO[info.rarity] || 0;
 			if (info.rarity) {
-				info.discovered = Game.rareDiscover ? Game.rareDiscover(b) : false;
 				at(when - clock, function() { rareIntro(b, info, intro); });
 			}
 			manaPending[b.jugador] = (manaPending[b.jugador] || 0) + b.cantidad;
@@ -773,7 +772,7 @@ Game.FX = (function() {
 		var sources = bonusSources(b);
 		var dur = bonusSlot(tier, lv) + 120 + (info.finale ? 380 : 0) + (RARE_HOLD[info.rarity] || 0);
 		banners.push({key: Game.bonusKey ? Game.bonusKey(b) : b.tipo, text: info.text, num: info.multi ? -1 : b.cantidad, t: 0, dur: dur, color: info.color,
-			tier: tier, level: lv, finale: info.finale, rarity: info.rarity || 0, discovered: !!info.discovered});
+			tier: tier, level: lv, finale: info.finale, rarity: info.rarity || 0});
 		if (info.rarity)
 			rareLanding(b, info);
 		if (!info.multi)
@@ -950,7 +949,7 @@ Game.FX = (function() {
 
 	/**
 	 * Adornos del texto de un bono raro: brillo que late sobre la palabra, la etiqueta «✦ BONO RARO ✦» / «✦ LEGENDARIO ✦» encima
-	 * (la del legendario cambia de color) y, la primera vez que el jugador lo ve, el sello «¡NUEVO!» que cae sobre la esquina.
+	 * (la del legendario cambia de color). El sello «¡NUEVO!» se quitó el 11-dic-2026 (desentonaba).
 	 */
 	function drawRareDecor(ctx, b, x, y, blockH, textW) {
 		var l = L();
@@ -980,30 +979,6 @@ Game.FX = (function() {
 				ctx.fillRect(Math.min(x0, x1), ly - Math.max(size * 0.05, 1), Math.abs(line), Math.max(size * 0.1, 1.5));
 			}
 			ctx.restore();
-		}
-		// marca «NUEVO» (primera vez que se ve este bono raro en este navegador): cae de golpe, rojo sangre con filo de oro
-		if (b.discovered) {
-			var sk = Math.min(Math.max((b.t - 380) / 120, 0), 1);
-			if (sk > 0) {
-				var ss = Math.max(blockH * 0.3, l * 0.09) * (1 + 0.8 * Math.pow(1 - sk, 3));
-				ctx.save();
-				ctx.globalAlpha *= sk;
-				ctx.translate(x + textW * 0.5, y - blockH * 0.62);
-				ctx.rotate(-0.2);
-				ctx.textAlign = "center";
-				ctx.textBaseline = "middle";
-				ctx.font = "700 " + Math.max(ss, 1) + "px " + FORGE_FONT;
-				if ("letterSpacing" in ctx) ctx.letterSpacing = Math.round(ss * 0.15) + "px";
-				var nw = ctx.measureText("NUEVO").width, pad = ss * 0.35;
-				ctx.fillStyle = "rgba(120,14,16,0.92)";
-				ctx.fillRect(-nw / 2 - pad, -ss * 0.62, nw + pad * 2, ss * 1.24);
-				ctx.lineWidth = Math.max(ss * 0.07, 1);
-				ctx.strokeStyle = "rgb(226,186,104)";
-				ctx.strokeRect(-nw / 2 - pad, -ss * 0.62, nw + pad * 2, ss * 1.24);
-				ctx.fillStyle = "rgb(255,236,210)";
-				ctx.fillText("NUEVO", 0, ss * 0.04);
-				ctx.restore();
-			}
 		}
 	}
 	/** Las partículas de un bono llegan al orbe: el número sube (main.js deja de restarlo) con un pulso y "+N" (imagen de número). */

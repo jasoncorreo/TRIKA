@@ -36,7 +36,6 @@
 	<button data-raro="DOMINIO">Bono raro: ¡DOMINIO!</button>
 	<button data-raro="HUMILLACION">Bono raro: ¡HUMILLACIÓN!</button>
 	<button data-raro="ELEMENTAL" class="big">Legendario: ¡ELEMENTAL! puro</button>
-	<button id="nuevo">Olvidar los ya vistos (vuelve el sello ¡NUEVO!)</button>
 	<label><input type="checkbox" id="snd" checked /> Sonido</label>
 	<label><input type="checkbox" id="nsnd" checked /> Sonidos nuevos de cadena (NEW_CHAIN_SOUNDS)</label>
 	<label><input type="checkbox" id="red" /> Reducir efectos (REDUCED_FX)</label>
@@ -175,7 +174,6 @@
 		mana[true] += e.cantidad;
 		Game.FX.onEvents([e], {board: board, player: {graveyard: []}, opponent: {graveyard: []}});
 	}); });
-	document.getElementById("nuevo").addEventListener("click", function() { try { window.localStorage.removeItem("trika.raros"); } catch (e) {} });
 	document.getElementById("snd").addEventListener("change", function(e) { Game.isMuted = !e.target.checked; });
 	document.getElementById("nsnd").addEventListener("change", function(e) { Game.settings.NEW_CHAIN_SOUNDS = e.target.checked; });   // apagado: sonidos reutilizados de antes
 	document.getElementById("red").addEventListener("change", function(e) { Game.settings.REDUCED_FX = e.target.checked; });

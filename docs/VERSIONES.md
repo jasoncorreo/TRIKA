@@ -4,6 +4,7 @@ Cada compilación queda aquí (la más nueva arriba). Se hace con `npm run compi
 
 | Versión | Fecha y hora (Costa Rica) | Qué cambió | Pruebas |
 |---|---|---|---|
+| 111226.0913 | 2026-12-11 09:13 | Bonos raros: sin el sello NUEVO | reglas 295 · IA 32 · sonidos 15 · creador 9 · humo 3 partidas, 0 anomalías |
 | 111226.0850 | 2026-12-11 08:50 | Mazos: teclas en el nombre, vista previa sin flechas ni leyenda, foil desde Poco común | reglas 295 · IA 32 · sonidos 15 · creador 9 · humo 3 partidas, 0 anomalías |
 | 111226.0715 | 2026-12-11 07:15 | Corrige el foil de las cartas Legendarias (color inválido que cortaba el dibujo); la prueba de humo vigila los colores del foil | reglas 295 · IA 32 · sonidos 15 · creador 9 · humo 3 partidas, 0 anomalías |
 | 111226.0708 | 2026-12-11 07:08 | Mazos: vista previa de carta (mismo dibujo que la partida), filtros nombre/ID, nivel, elemento, coste, set y 4 lados; foil por rareza (4-7) en el creador y en partida, opción FX.FOIL | reglas 295 · IA 32 · sonidos 15 · creador 9 · humo 3 partidas, 0 anomalías |

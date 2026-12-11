@@ -509,18 +509,6 @@ Game.bonusRarity = function(b) {
 	if (b.tipo === "COMBO") return b.cantidad >= 2 ? 2 : 0;
 	return Game.BONUS_RARITY[b.tipo] || 0;
 };
-/** ¿Es la primera vez que este jugador (este navegador) ve este bono raro? Lo apunta (localStorage "trika.raros"). */
-Game.rareDiscover = function(b) {
-	var key = Game.bonusKey(b) + (b.tipo === "PLUS" || b.tipo === "COMBO" ? "_" + Math.min(b.cantidad, 3) : "");
-	try {
-		var seen = JSON.parse(window.localStorage.getItem("trika.raros") || "{}");
-		if (seen[key]) return false;
-		seen[key] = 1;
-		window.localStorage.setItem("trika.raros", JSON.stringify(seen));
-		return true;
-	} catch (e) { return false; }   // sin almacenamiento: sin sello
-};
-
 /** Intensidad (1 a 3) de un evento "bonus". */
 Game.bonusTier = function(b) {
 	if (b.tipo === "ELEMENTAL")
