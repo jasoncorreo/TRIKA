@@ -4,6 +4,11 @@ Cada compilación queda aquí (la más nueva arriba). Se hace con `npm run compi
 
 | Versión | Fecha y hora (Costa Rica) | Qué cambió | Pruebas |
 |---|---|---|---|
+| 111226.2306 | 2026-12-11 23:06 | Música: 4 pistas de partida nuevas (bgm4-7) y 3 intensas (intensa1-3), CC0 | reglas 295 · IA 32 · sonidos 16 · creador 9 · humo 3 partidas, 0 anomalías |
+| 111226.2303 | 2026-12-11 23:03 | Música dinámica en partida (rotación con transición, pista intensa con poca vida) y texto de habilidad más pequeño | reglas 295 · IA 32 · sonidos 16 · creador 9 · humo 3 partidas, 0 anomalías |
+| 111226.2152 | 2026-12-11 21:52 | HUD: alma de turno, orbes más grandes, pilas junto a la placa, portal centrado, iconos arriba a la derecha y sin medallón | reglas 295 · IA 32 · sonidos 15 · creador 9 · humo 3 partidas, 0 anomalías |
+| 111226.1443 | 2026-12-11 14:43 | HUD Frente a frente, fase 2: indicadores de turno (placa iluminada, borde del tablero, mano oscurecida, rótulo y luz de inicio; sin orbe de turno) | reglas 295 · IA 32 · sonidos 15 · creador 9 · humo 3 partidas, 0 anomalías |
+| 111226.1431 | 2026-12-11 14:31 | HUD Frente a frente, fase 1: distribución en diagonal, placas con cinta y orbes nuevos | reglas 295 · IA 32 · sonidos 15 · creador 9 · humo 3 partidas, 0 anomalías |
 | 111226.0913 | 2026-12-11 09:13 | Bonos raros: sin el sello NUEVO | reglas 295 · IA 32 · sonidos 15 · creador 9 · humo 3 partidas, 0 anomalías |
 | 111226.0850 | 2026-12-11 08:50 | Mazos: teclas en el nombre, vista previa sin flechas ni leyenda, foil desde Poco común | reglas 295 · IA 32 · sonidos 15 · creador 9 · humo 3 partidas, 0 anomalías |
 | 111226.0715 | 2026-12-11 07:15 | Corrige el foil de las cartas Legendarias (color inválido que cortaba el dibujo); la prueba de humo vigila los colores del foil | reglas 295 · IA 32 · sonidos 15 · creador 9 · humo 3 partidas, 0 anomalías |

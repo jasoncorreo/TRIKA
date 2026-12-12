@@ -466,6 +466,147 @@ catch (e) { anomalias++; console.log('ERROR en «Maná X2»:', e.stack); }
 	} catch (e) { anomalias++; console.log('ERROR en la subasta:', e.stack); }
 	global('Game.START_AUCTION = false; Game.AUCTION_MODE = "cartas"; Game.settings.OPPONENT_AI = true'); handlers.f5();
 })();
+// HUD «Frente a frente» (11-dic-2026): el jugador local abajo a la derecha, el rival arriba a la izquierda, el portal de Sacrificios arriba a la
+// derecha sin tocar el HUD local, y el nombre de cada cinta según el modo (cpu, local, tutorial, red anfitrión e invitado, pruebas).
+(function pruebaHud() {
+	let n = 0, malos = 0;
+	const falla = (m) => { anomalias++; malos++; console.log("ANOMALÍA: HUD, " + m); };
+	const guardado = global("JSON.stringify({m: Game.modo, v: Game.vistaInvertida, ia: Game.settings.OPPONENT_AI})");
+	try {
+		const W = global("jaws.width"), H = global("jaws.height");
+		const casos = [
+			// modo, vistaInvertida, IA, nombre del azul, nombre del rojo
+			["cpu", false, true, "TÚ·AZUL", "CPU·ROJO"],
+			["local", false, false, "AZUL·", "ROJO·"],
+			["tutorial", false, true, "TÚ·AZUL", "RIVAL·ROJO"],
+			["red", false, false, "TÚ·AZUL", "RIVAL·ROJO"],
+			["red", true, false, "RIVAL·AZUL", "TÚ·ROJO"],
+			["pruebas", false, true, "TÚ·AZUL", "CPU·ROJO"],
+			["pruebas", false, false, "AZUL·", "ROJO·"]
+		];
+		casos.forEach(c => {
+			global("Game.modo = \"" + c[0] + "\"; Game.vistaInvertida = " + c[1] + "; Game.settings.OPPONENT_AI = " + c[2]);
+			const azul = JSON.parse(global("JSON.stringify(Game.hudNombre(Game.PLAYER))")), rojo = JSON.parse(global("JSON.stringify(Game.hudNombre(Game.OPPONENT))"));
+			if (azul.nombre + "·" + azul.letra !== c[3] || rojo.nombre + "·" + rojo.letra !== c[4]) falla(c[0] + (c[1] ? " invitado" : "") + ": cinta \"" + azul.nombre + "·" + azul.letra + "\" / \"" + rojo.nombre + "·" + rojo.letra + "\"");
+			// el local (el que ve esta pantalla) va abajo a la derecha: su columna es la de la derecha (ladoDerecho)
+			const hl = JSON.parse(evalJuego("JSON.stringify(getSideArea(Game.ladoDerecho(Game.duenoLocal())).hud)"));
+			const hr = JSON.parse(evalJuego("JSON.stringify(getSideArea(Game.ladoDerecho(!Game.duenoLocal())).hud)"));
+			const zona = JSON.parse(evalJuego("JSON.stringify(getSacrificeArea())"));
+			if (!(hl.local && hl.x > W / 2 && hl.y > H / 2 && hl.x + hl.w <= W && hl.y + hl.h <= H)) falla(c[0] + ": el HUD local no está abajo a la derecha");
+			if (!(!hr.local && hr.x + hr.w < W / 2 && hr.y < H / 2 && hr.x >= 0 && hr.y >= 0)) falla(c[0] + ": el HUD del rival no está arriba a la izquierda");
+			if (!(zona.x > W / 2 && zona.y < H / 2 && zona.x + zona.w <= W && zona.y + zona.h < hl.y && zona.x >= hl.x - 1)) falla(c[0] + ": el portal no está arriba a la derecha sin solaparse con el HUD local");
+			const sl = JSON.parse(evalJuego("JSON.stringify(getSideArea(Game.ladoDerecho(Game.duenoLocal())))")), sr = JSON.parse(evalJuego("JSON.stringify(getSideArea(Game.ladoDerecho(!Game.duenoLocal())))"));
+			const L = global("Game.CARD_LENGTH"), k = L / 266;
+			if (!(sl.vpX > hl.x && sl.manaX < hl.x + hl.w && sl.counterY > hl.placaY && sl.counterY < hl.placaY + hl.placaH)) falla(c[0] + ": los orbes no están dentro de la placa");
+			if (!(sl.gaugeR >= 49 * k && sl.gaugeR <= 52 * k && sl.manaX - sl.gaugeR >= sl.vpX + sl.gaugeR - 2 * k)) falla(c[0] + ": radio de orbe " + sl.gaugeR + " (esperado ~50 px a 1080) o orbes superpuestos");
+			// cada placa centrada en su columna lateral (entre la mano y el borde de la pantalla)
+			const hand = (global("Game.handOffset(false)") + global("Game.HAND_CARD_SCALE") / 2) * L;
+			if (Math.abs(hl.cx - (W / 2 + hand + L * 0.06 + W - L * 0.06) / 2) > 1.5 || Math.abs(hr.cx - (L * 0.06 + W / 2 - hand - L * 0.06) / 2) > 1.5) falla(c[0] + ": la placa no está centrada en su columna");
+			if (!(hl.x >= W / 2 + hand && hr.x + hr.w <= W / 2 - hand)) falla(c[0] + ": una placa invade la mano");
+			// pilas: las del local JUSTO ENCIMA de su placa (y del hueco del alma), las del rival JUSTO DEBAJO; sin solaparse entre sí ni con la placa
+			const alto = (s) => L * s.pileScale / 2, bajo = (s) => L * s.pileScale * 0.46 + L * 0.075 + L * 0.04;
+			if (!(sl.pileY + bajo(sl) <= hl.placaY - 2 && sl.pileY + bajo(sl) >= hl.almaTop - 8 * k)) falla(c[0] + ": las pilas del local no están justo encima de la placa (" + (sl.pileY + bajo(sl)) + " vs " + hl.placaY + ")");
+			if (!(sr.pileY - alto(sr) >= hr.placaY + hr.placaH && sr.pileY - alto(sr) <= hr.placaY + hr.placaH + 16 * k)) falla(c[0] + ": las pilas del rival no están justo debajo de su placa");
+			[sl, sr].forEach(s => { if (!(Math.abs(s.deckX - s.pileX) >= L * s.pileScale && Math.min(s.deckX, s.pileX) - alto(s) >= s.hud.x && Math.max(s.deckX, s.pileX) + alto(s) <= s.hud.x + s.hud.w)) falla(c[0] + ": las dos pilas se solapan o salen de la placa"); });
+			if (!(sl.pileY - alto(sl) > zona.y + zona.h)) falla(c[0] + ": el portal se solapa con las pilas del local");
+			if (!(Math.abs(zona.x + zona.w / 2 - hl.cx) < 1.5 && zona.portal >= 185 * k && zona.portal <= 192 * k)) falla(c[0] + ": portal descentrado o de tamaño " + zona.portal);
+			const caja = JSON.parse(evalJuego("JSON.stringify(getInfoBoxArea())"));
+			if (!(caja.top >= sr.pileBottom && sr.hud.almaTop >= 0)) falla(c[0] + ": el recuadro de información se solapa con las pilas o la placa del rival, o el alma se sale por arriba");
+			// el Destierro (HTML, arriba a la derecha) no cae sobre el portal ni sobre el HUD
+			const ex = JSON.parse(evalJuego("JSON.stringify(getExileArea())"));
+			if (!(ex.left > W / 2 && ex.top + ex.h <= zona.y + 1)) falla(c[0] + ": el Destierro no está arriba a la derecha sobre el portal");
+			n++;
+		});
+	} catch (e) { anomalias++; console.log("ERROR en el HUD:", e.stack); }
+	const g = JSON.parse(guardado);
+	global("Game.modo = " + JSON.stringify(g.m) + "; Game.vistaInvertida = " + g.v + "; Game.settings.OPPONENT_AI = " + g.ia);
+	if (!malos) console.log("HUD Frente a frente OK: " + n + " casos (cpu, local, tutorial, red anfitrión e invitado, pruebas): posiciones y cinta");
+})();
+// HUD fase 2 (11-dic-2026, solo gráfico): sin Game.Orb; texto del rótulo por modo y turno; lado del borde encendido; mano oscurecida = la de quien espera
+// (nunca en la subasta); alma de turno (solo sobre la placa de quien juega, ambos lados, quieta con REDUCED_FX); el rótulo dura 1,2 s y no cambia canAct.
+(function pruebaHudTurno() {
+	let malos = 0;
+	const falla = (m) => { anomalias++; malos++; console.log("ANOMALÍA: HUD turno, " + m); };
+	const guardado = global("JSON.stringify({m: Game.modo, v: Game.vistaInvertida, ia: Game.settings.OPPONENT_AI})");
+	try {
+		if (global("typeof Game.Orb") !== "undefined") falla("Game.Orb sigue existiendo");
+		// 1) texto del rótulo y lado del borde: modo, vista invertida, IA, [azul, rojo], lado del borde del azul
+		[["cpu", false, true, "TU TURNO", "TURNO DEL RIVAL"], ["local", false, false, "TURNO DE AZUL", "TURNO DE ROJO"],
+		 ["tutorial", false, true, "TU TURNO", "TURNO DEL RIVAL"], ["red", false, false, "TU TURNO", "TURNO DEL RIVAL"],
+		 ["red", true, false, "TURNO DEL RIVAL", "TU TURNO"], ["pruebas", false, true, "TU TURNO", "TURNO DEL RIVAL"],
+		 ["pruebas", false, false, "TURNO DE AZUL", "TURNO DE ROJO"]].forEach(c => {
+			global("Game.modo = \"" + c[0] + "\"; Game.vistaInvertida = " + c[1] + "; Game.settings.OPPONENT_AI = " + c[2]);
+			const t = [global("Game.textoTurno(Game.PLAYER)"), global("Game.textoTurno(Game.OPPONENT)")];
+			if (t[0] !== c[3] || t[1] !== c[4]) falla(c[0] + (c[1] ? " invitado" : "") + ": rótulo \"" + t.join("\" / \"") + "\"");
+			const local = global("Game.duenoLocal()"), lado = [global("Game.Hud.ladoBorde(" + local + ")"), global("Game.Hud.ladoBorde(" + !local + ")")];
+			if (lado[0] !== "derecha" || lado[1] !== "izquierda") falla(c[0] + (c[1] ? " invitado" : "") + ": borde " + lado.join("/") + " (tu turno = derecha)");
+			// 2) el medallón de luz de inicio se eliminó (12-dic-2026): ni la función ni su opción
+			if (global("typeof Game.FX.medallonEsquina") !== "undefined" || global("typeof Game.FX.drawIndicadorLectura") !== "undefined" || global("'LUZ_INICIO' in Game.settings.FX")) falla("el medallón de luz de inicio sigue existiendo");
+		});
+		// 3) rótulo y mano oscurecida con una partida real: mismo PC, sin IA, hasta el primer turno
+		global("Game.modo = \"pruebas\"; Game.vistaInvertida = false; Game.settings.OPPONENT_AI = false; Game.settings.REDUCED_FX = false");
+		handlers.f5();
+		for (let i = 0; i < 3000 && !evalJuego("init"); i++) game.update();
+		if (!evalJuego("turnoActivo()")) falla("no hay turno activo tras el reparto");
+		game.update();
+		let est = game.estadoTurnoHud(), turno = game.getState().turn;
+		if (!est.rotulo || est.rotulo.texto !== (turno ? "TURNO DE AZUL" : "TURNO DE ROJO") || est.rotulo.owner !== turno) falla("no sale el rótulo del primer turno");
+		// dura 1,2 s: aparece (0,2 s), se mantiene y se va; y no cambia canAct
+		const a = evalJuego("canAct()"), tick = global("jaws.game_loop.tick_duration") || 16;
+		let ms = tick;
+		while (game.estadoTurnoHud().rotulo && ms < 3000) { if (evalJuego("canAct()") !== a) { falla("el rótulo cambió canAct"); break; } game.update(); ms += tick; }
+		if (Math.abs(ms - 1200) > 2 * tick) falla("el rótulo duró " + ms + " ms (esperado 1200)");
+		const al = [0, 100, 500, 1050, 1200].map(t => global("Game.Hud.rotuloAlfa(" + t + ")"));
+		if (JSON.stringify(al) !== "[0,0.5,1,0.5,0]") falla("curva del rótulo " + JSON.stringify(al));
+		// la mano oscurecida es la del que espera, tras la transición de 250 ms
+		for (let i = 0; i < 40; i++) game.update();
+		est = game.estadoTurnoHud();
+		const quien = turno ? "o" : "p", otro = turno ? "p" : "o";
+		if (!(est.oscuro[quien] > 0.5 && est.oscuro[otro] === 0)) falla("mano oscurecida " + JSON.stringify(est.oscuro) + " en el turno " + (turno ? "azul" : "rojo"));
+		// en la subasta ninguna; terminada la partida tampoco
+		const fase = evalJuego("state.phase");
+		evalJuego("state.phase = 'auction'");
+		if (evalJuego("oscuroObjetivo(true) + oscuroObjetivo(false)") !== 0 || evalJuego("turnoActivo()")) falla("hay mano oscurecida o turno activo durante la subasta");
+		evalJuego("state.phase = " + JSON.stringify(fase));
+		// 4) alma de turno: solo sobre la placa de quien juega (en ambos turnos), centrada y por encima del bloque de la placa; se funde entre placas
+		const dueno = (t) => t ? "Game.PLAYER" : "Game.OPPONENT";
+		[turno, !turno].forEach(t => {
+			evalJuego("state.turn = " + t);
+			for (let i = 0; i < 40; i++) game.update();
+			const e = game.estadoTurnoHud();
+			if (!(e.alma[t ? "p" : "o"] === 1 && e.alma[t ? "o" : "p"] === 0)) falla("alma " + JSON.stringify(e.alma) + " en el turno " + (t ? "azul" : "rojo"));
+			global("Game.Hud.almaDibujos = 0");
+			game.draw();
+			const hud = JSON.parse(evalJuego("JSON.stringify(getSideArea(Game.ladoDerecho(" + dueno(t) + ")).hud)")), u = JSON.parse(global("JSON.stringify(Game.Hud.almaUltima)"));
+			const arriba = hud.local ? hud.placaY : hud.cintaY;   // local: encima de su placa; rival: entre su cinta (borde exterior) y el borde de la pantalla
+			if (global("Game.Hud.almaDibujos") !== 1) falla("se dibujaron " + global("Game.Hud.almaDibujos") + " almas en el turno " + (t ? "azul" : "rojo") + " (esperada 1)");
+			else if (!(Math.abs(u.x - hud.cx) < 1.5 && u.y < arriba && u.y > arriba - 62 * hud.k && u.y - 40 * hud.k >= 0 && u.alfa === 1)) falla("alma mal situada " + JSON.stringify(u) + " para " + JSON.stringify({cx: hud.cx, arriba: arriba}));
+		});
+		evalJuego("state.turn = " + turno);   // el alma estaba en la placa del otro: a los ~100 ms ambas se ven a medias
+		for (let i = 0; i < Math.max(1, Math.round(100 / tick)); i++) game.update();
+		const mid = game.estadoTurnoHud().alma;
+		if (!(mid.p > 0 && mid.p < 1 && mid.o > 0 && mid.o < 1)) falla("el alma no se desvanece entre placas: " + JSON.stringify(mid));
+		evalJuego("state.turn = " + turno);
+		for (let i = 0; i < 40; i++) game.update();
+		// con REDUCED_FX la forma queda quieta; sin él se mueve
+		global("Game.settings.REDUCED_FX = true");
+		if (JSON.stringify(global("Game.Hud.almaForma(0.1)")) !== JSON.stringify(global("Game.Hud.almaForma(0.9)")) || global("Game.Hud.almaForma(0.9).dy") !== 0) falla("el alma se mueve con REDUCED_FX");
+		global("Game.settings.REDUCED_FX = false");
+		if (JSON.stringify(global("Game.Hud.almaForma(0.1)")) === JSON.stringify(global("Game.Hud.almaForma(0.9)"))) falla("el alma está quieta sin REDUCED_FX");
+		// REDUCED_FX: brillo fijo, sin pulso
+		global("Game.settings.REDUCED_FX = true");
+		if (global("Game.Hud.pulso()") !== 0.6) falla("con REDUCED_FX el brillo debe ser fijo");
+		global("Game.settings.REDUCED_FX = false");
+		const p = global("Game.Hud.pulso()");
+		if (!(p >= 0.35 && p <= 0.85)) falla("pulso fuera de 0,35-0,85: " + p);
+		game.update(); game.draw();   // el dibujo completo con la luz, el borde, la mano oscurecida y el rótulo no lanza
+		game.depurarRotulo(true, 500); game.draw(); game.depurarRotulo();
+	} catch (e) { anomalias++; malos++; console.log("ERROR en el HUD de turno:", e.stack); }
+	const g = JSON.parse(guardado);
+	global("Game.modo = " + JSON.stringify(g.m) + "; Game.vistaInvertida = " + g.v + "; Game.settings.OPPONENT_AI = " + g.ia + "; Game.settings.REDUCED_FX = false");
+	handlers.f5();
+	if (!malos) console.log("HUD turno OK: sin Game.Orb ni medallón, rótulo por modo/turno (1,2 s, sin tocar canAct), borde, mano oscurecida, alma de turno (una, sobre la placa de quien juega, con fundido; quieta con REDUCED_FX)");
+})();
 let bonosVistos = 0, exhumaciones = 0;
 // Acciones de maná de la IA RIVAL (js/juego/main.js, camino real de su turno: el jugador usa F1 solo en su turno): eventos "bonus" EXHUMAR del rival.
 const rival = {exhumaciones: 0};

@@ -219,7 +219,7 @@ prueba('tools/musica.js: lista por orden numérico (bgm2 < bgm10), ignora otros 
 		const l = musicaTool.listar(dir);
 		eq(l.partida.join(','), ['bgm1.ogg', 'bgm2.mp3', 'BGM3.WAV', 'bgm10.wav'].map(n => 'sounds/musica/' + n).join(','), 'partida');
 		eq(l.menu.join(','), ['menu1.wav', 'menu2.mp3', 'menu10.wav'].map(n => 'sounds/musica/' + n).join(','), 'menú');
-		eq(JSON.stringify(musicaTool.listar(path.join(dir, 'no_existe'))), '{"partida":[],"menu":[]}', 'carpeta inexistente');
+		eq(JSON.stringify(musicaTool.listar(path.join(dir, 'no_existe'))), '{"partida":[],"menu":[],"intensa":[]}', 'carpeta inexistente');
 		const src = musicaTool.generar(l);
 		eq(src.charCodeAt(0) === 0xFEFF || src.includes('\r'), false, 'LF y sin BOM');
 		eq(/^\/\/ GENERADO por tools\/musica\.js/.test(src), true, 'cabecera');
@@ -230,8 +230,8 @@ prueba('tools/musica.js: lista por orden numérico (bgm2 < bgm10), ignora otros 
 prueba('js/datos/musica.js: listas con nombres bgmN/menuN que existen; se carga antes de sound.js en index.html y test/entorno.js', () => {
 	const L = sb.Game.MUSICA_ARCHIVOS;
 	eq(Array.isArray(L.partida) && Array.isArray(L.menu), true, 'dos listas');
-	for (const u of L.partida.concat(L.menu)) {
-		if (!/^sounds\/musica\/(bgm|menu)\d+\.(wav|mp3|ogg)$/i.test(u)) throw new Error('nombre inesperado: ' + u);
+	for (const u of L.partida.concat(L.menu, L.intensa || [])) {
+		if (!/^sounds\/musica\/(bgm|menu|intensa)\d+\.(wav|mp3|ogg)$/i.test(u)) throw new Error('nombre inesperado: ' + u);
 		if (!fs.existsSync(path.join(root, u))) throw new Error('falta ' + u);
 	}
 	for (const f of ['index.html', 'test/entorno.js']) {
@@ -298,6 +298,28 @@ prueba('música: menú y partida eligen su lista; la de menú no cambia al repet
 	// una sola pista en la lista: se repite (no hay otra), pero no falla
 	const U = sandboxMusica({partida: [LP[0]], menu: []});
 	U.S.musica('partida'); U.cargar(U.ultimo()); U.S.musica('partida'); U.avanzar(700); U.cargar(U.ultimo()); U.avanzar(700); eq(U.sonando().length, 1, 'lista de una pista');
+});
+prueba('música dinámica: rota la pista de partida cada 3 min con transición (nunca dos), pasa a intensa con vida <= 6 una vez y no actúa en el menú', () => {
+	const LI = ['sounds/musica/intensa1.ogg', 'sounds/musica/intensa2.ogg'];
+	const M = sandboxMusica({partida: LP, menu: LM, intensa: LI});
+	M.S.musica('menu'); M.cargar(M.ultimo()); const n0 = M.vivos.length;
+	M.avanzar(200000); M.S.pulsoMusica(1); eq(M.vivos.length, n0, 'en el menú no rota ni pasa a intensa');
+	M.S.musica('partida'); const a = M.ultimo(); M.cargar(a); M.avanzar(700);
+	M.S.pulsoMusica(20); eq(M.vivos.length, n0 + 1, 'antes de 3 min no cambia');
+	M.avanzar(180000); M.S.pulsoMusica(20); const b = M.ultimo();
+	eq(b !== a && LP.includes(b.url) && b.url !== a.url, true, 'a los 3 min, otra de partida'); eq(a.fundiendo, true, 'la anterior sale con fundido');
+	M.cargar(b); eq(b.sonando, false, 'la nueva espera la transición'); M.avanzar(2100); eq(b.sonando && a.descargado, true, 'entra la nueva');
+	M.S.pulsoMusica(20); eq(M.ultimo(), b, 'no vuelve a cambiar enseguida');
+	M.S.pulsoMusica(6); const c = M.ultimo(); eq(LI.includes(c.url) && M.S.tipoMusica() === 'intensa', true, 'vida 6: intensa');
+	M.cargar(c); M.avanzar(2100); M.S.pulsoMusica(3); eq(M.ultimo(), c, 'ya intensa: no cambia por la vida');
+	M.avanzar(180000); M.S.pulsoMusica(3); eq(LI.includes(M.ultimo().url) && M.ultimo() !== c, true, 'rota entre intensas');
+	// sin pistas intensas: con poca vida pasa a otra de partida distinta de la que suena
+	const P = sandboxMusica({partida: LP, menu: []});
+	P.S.musica('partida'); const x = P.ultimo(); P.cargar(x); P.avanzar(700); P.S.pulsoMusica(2);
+	eq(P.ultimo() !== x && LP.includes(P.ultimo().url) && P.ultimo().url !== x.url, true, 'sin intensas: otra de partida');
+	// una sola pista: no rota
+	const U = sandboxMusica({partida: [LP[0]], menu: []});
+	U.S.musica('partida'); U.cargar(U.ultimo()); const k = U.vivos.length; U.avanzar(400000); U.S.pulsoMusica(20); eq(U.vivos.length, k, 'una sola pista: no rota');
 });
 prueba('música: el fundido deja salir a la anterior antes de que entre la nueva (nunca dos), y se descarta la carga tardía de una pista ya sustituida', () => {
 	const M = sandboxMusica({partida: LP, menu: LM});

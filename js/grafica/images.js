@@ -140,14 +140,6 @@ Game.Image = {
 			Game.Crystal.sprites[i] = new jaws.Sprite({});
 			Game.Crystal.sprites[i].setImage(crystal.frames[i]);
 		}
-		var orb = new jaws.SpriteSheet({image: "img/orb.png",
-			frame_size: [Game.Orb.FRAME_SIZE, Game.Orb.FRAME_SIZE]});
-		for (var i = 0; i < Game.Orb.FRAMES; i++) {
-			Game.Orb.player[i] = new jaws.Sprite({});
-			Game.Orb.player[i].setImage(orb.frames[i]);
-			Game.Orb.opponent[i] = new jaws.Sprite({});
-			Game.Orb.opponent[i].setImage(orb.frames[Game.Orb.FRAMES + i]);
-		}
 		// resize images
 		Game.Image.resize();
 	},
@@ -183,15 +175,10 @@ Game.Image = {
 		Game.Image.SPECIAL_ELEMENTAL.setScale(baseScale);
 		Game.Image.SPECIAL_COMBO.setScale(baseScale);
 
-		// crystal and orb animations
+		// crystal animation
 		var crystalScale = Game.CARD_LENGTH * Game.Crystal.DRAW_SIZE / Game.Crystal.FRAME_SIZE;
 		for (var i = 0; i < Game.Crystal.sprites.length; i++)
 			Game.Crystal.sprites[i].setScale(crystalScale);
-		var orbScale = Game.CARD_LENGTH * Game.Orb.DRAW_SIZE / Game.Orb.FRAME_SIZE;
-		for (var i = 0; i < Game.Orb.FRAMES; i++) {
-			Game.Orb.player[i].setScale(orbScale);
-			Game.Orb.opponent[i].setScale(orbScale);
-		}
 	}
 };
 
@@ -402,57 +389,5 @@ Game.Crystal = {
 	 */
 	getSprite: function(elapsed, startsPlayer) {
 		return Game.Crystal.sprites[Game.Crystal.getFrameIndex(elapsed, startsPlayer)];
-	}
-};
-
-/**
- * Orb: the indicator shown over the player whose turn it is. img/orb.png has square
- * frames stacked in a column: FRAMES frames of a blue orb (the player) followed by
- * FRAMES frames of a red orb (the opponent). The animation loops seamlessly.
- */
-Game.Orb = {
-	/** Size (px) of a frame of the image. */
-	FRAME_SIZE: 96,
-
-	/** Frames of each color and time (ms) of each frame. */
-	FRAMES: 32,
-	FRAME_TIME: 50,
-
-	/** Size of the frame on screen (in card lengths). */
-	DRAW_SIZE: 0.42,
-
-	/** Sprite objects of each color. */
-	player: [],
-	opponent: [],
-
-	/** Time (ms) of the animation cycle. */
-	time: 0,
-
-	/**
-	 * Advances the animation.
-	 * @param {float} delta the time (ms) since the last update
-	 */
-	update: function(delta) {
-		var O = Game.Orb;
-		O.time = (O.time + delta) % (O.FRAMES * O.FRAME_TIME);
-	},
-
-	/**
-	 * Returns the index of the current frame.
-	 * @return {int} the frame index [0, FRAMES)
-	 */
-	getFrameIndex: function() {
-		var O = Game.Orb;
-		return Math.floor(O.time / O.FRAME_TIME) % O.FRAMES;
-	},
-
-	/**
-	 * Returns the sprite to draw.
-	 * @param {bool} isPlayer true for the blue orb (the player), false for the red one
-	 * @return {jaws.Sprite} the sprite
-	 */
-	getSprite: function(isPlayer) {
-		var O = Game.Orb;
-		return (isPlayer ? O.player : O.opponent)[O.getFrameIndex()];
 	}
 };

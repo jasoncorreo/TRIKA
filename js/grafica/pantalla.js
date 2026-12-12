@@ -118,6 +118,30 @@ Game.ladoDerecho = function(owner) {
 	return (owner === Game.PLAYER) !== Game.vistaInvertida;
 };
 
+/** Dos personas comparten la pantalla: Dos jugadores, o pruebas sin la IA rival (los textos hablan de AZUL / ROJO y no de TÚ / RIVAL). */
+Game.mismaPC = function() {
+	var modo = Game.modo;
+	return (modo === "local") || (modo !== "red" && modo !== "tutorial" && modo !== "cpu" && !(Game.settings && Game.settings.OPPONENT_AI));
+};
+
+/** Rótulo del inicio de turno (fase 2 del HUD): «TU TURNO» / «TURNO DEL RIVAL», o «TURNO DE AZUL» / «TURNO DE ROJO» con dos personas en la misma PC. */
+Game.textoTurno = function(owner) {
+	if (Game.mismaPC()) return "TURNO DE " + (owner === Game.PLAYER ? "AZUL" : "ROJO");
+	return (owner === Game.duenoLocal()) ? "TU TURNO" : "TURNO DEL RIVAL";
+};
+
+/**
+ * Texto de la cinta del HUD de un jugador: {nombre, letra, colorPunto, colorLetra}. Red y Aprender: TÚ / RIVAL (con su color en letra pequeña);
+ * contra la CPU (y pruebas con la IA rival): TÚ / CPU; misma PC (Dos jugadores, o pruebas sin IA): AZUL / ROJO sin repetir el color.
+ */
+Game.hudNombre = function(owner) {
+	var azul = (owner === Game.PLAYER), c = azul ? "AZUL" : "ROJO", col = Game.Hud ? Game.Hud.COLOR[c] : {punto: "#fff", letra: "#fff"};
+	var local = (owner === Game.duenoLocal()), modo = Game.modo;
+	var mismaPC = Game.mismaPC();
+	var nombre = mismaPC ? c : (local ? "TÚ" : ((modo === "red" || modo === "tutorial") ? "RIVAL" : "CPU"));
+	return {nombre: nombre, letra: mismaPC ? "" : c, colorPunto: col.punto, colorLetra: col.letra};
+};
+
 /** La casilla tal como se ve en pantalla (con la vista invertida, la opuesta). */
 Game.casillaVista = function(pos) {
 	return Game.vistaInvertida ? (Game.BOARD_SIZE * Game.BOARD_SIZE - 1 - pos) : pos;

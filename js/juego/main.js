@@ -80,7 +80,7 @@ function Game() {
 
 
 	/** Smallest font of the hability text in the info box (in card lengths). */
-	var MIN_INFO_FONT = 0.058;
+	var MIN_INFO_FONT = 0.048;
 
 
 	/** Current message (img/special.png): {img, time, dur}. */
@@ -107,6 +107,14 @@ function Game() {
 	/** The summary of the mana bonuses of the last play, under the counters of whoever got them: {owner, combo, time, dur}
 	 *  (time < 0 while the queue of bonuses of js/grafica/fx.js has not reached it yet). */
 	var comboShown;
+
+	/** HUD fase 2: rótulo de inicio de turno {owner, texto, t} (t en ms; congelado = true lo fija la consola), clave del último turno rotulado y
+	 *  oscuridad actual (0 a OSCURO_MANO) de la mano de cada jugador (la del que espera se oscurece en OSCURO_MS). */
+	var rotulo, turnoRotulado, rotuloCongelado = false;
+	var manoOscura = {p: 0, o: 0};
+	var OSCURO_MANO = 0.55, OSCURO_MS = 250;
+	/** Alma de turno (Game.Hud.dibujarAlma): opacidad actual (0 a 1) sobre la placa de cada jugador; entra y sale en ALMA_MS. */
+	var almaAlfa = {p: 0, o: 0}, ALMA_MS = 300;
 
 	/**
 	 * Abilities activated, waiting to be shown in the "Habilidad" box: {card, code, owner, time}.
@@ -250,6 +258,10 @@ function Game() {
 		return init && !auctionBusy() && isHumanTurn() && anim === undefined && !isGameOver() && abilityQueue.length === 0 &&
 			(Game.modo !== "red" || (Game.Red.sesion !== null && Game.Red.sesion.puedeActuar()));   // red: pausa o propuesta sin confirmar = nadie actúa
 	}
+	/** Hay un jugador en turno que mostrar (HUD fase 2): ya repartido, sin subasta (ni su animación) y sin fin de partida. */
+	function turnoActivo() { return init && state !== undefined && !isGameOver() && !auctionBusy(); }
+	/** Oscuridad objetivo de la mano de `owner`: la del que espera (solo visual; nunca durante la subasta ni al terminar). */
+	function oscuroObjetivo(owner) { return (turnoActivo() && state.turn !== owner) ? OSCURO_MANO : 0; }
 	/** SUBASTA DE INICIO: el motor espera las ofertas (fase "auction") o se está mostrando su resultado: nadie juega todavía. */
 	function auctionBusy() { return state.phase === "auction" || Game.Auction.isBusy(); }
 
@@ -625,11 +637,15 @@ function Game() {
 		var dragging = (drag !== undefined && drag.moved) ? drag.index : -1;
 		drawHand(playerHand, (state.turn == Game.PLAYER && !noSelect) ? selectedCard : -1, (state.turn == Game.PLAYER) ? dragging : -1);
 		drawHand(opponentHand, (state.turn != Game.PLAYER && !noSelect) ? selectedCard : -1, (state.turn != Game.PLAYER) ? dragging : -1);
+		drawManoOscura(Game.PLAYER, playerHand.length);   // la mano de quien espera se ve oscurecida (solo visual)
+		drawManoOscura(Game.OPPONENT, opponentHand.length);
 
 		// living elemental cells (below the cards)
 		Game.FX.drawBoardCells(state.elements, board, nexusCells());   // Nexo cells: the tile itself gets a subtle violet tint (elemental cells keep their original look)
 		Game.FX.drawAmbient(state.elements, board);
 		Game.FX.drawRestricted(shownRestrictedCells());   // option D + SOLO_LOCK: blocked cells (veil + shield) on every turn, also the AI's
+		if (turnoActivo())   // el borde del tablero del lado de quien juega se enciende (tira de luz del color del jugador)
+			Game.Hud.dibujarBorde(Game.ladoDerecho(state.turn), Game.Hud.colorDe(state.turn), Game.Hud.pulso());
 
 		// preview of the play under the mouse (captures, line, damage): below the cards it describes
 		var preview = getPreview();
@@ -653,17 +669,11 @@ function Game() {
 			}
 		}
 		Game.FX.drawGhosts();
-		if (!isGameOver() && state.phase !== "auction")   // LED de la casilla donde empieza la resolución de este turno (orden de lectura)
-			Game.FX.drawIndicadorLectura(Engine.ordenLectura(state)[0]);
 
-		// side columns: orb of the player in turn, counters, deck and graveyard (both sides),
+		// side columns: counters (placa + cinta, iluminadas en el turno), deck and graveyard (both sides),
 		// "Sacrificios" (right), info box "Habilidad" (left)
 		// (aquí `right` es la columna del azul y `left` la del rojo; con la vista invertida de la red están en el lado contrario de la pantalla)
 		var right = getSideArea(Game.ladoDerecho(Game.PLAYER)), left = getSideArea(Game.ladoDerecho(Game.OPPONENT));
-		if (!isGameOver() && state.phase !== "auction") {   // durante la subasta aún no hay jugador en turno
-			var orbSide = (state.turn == Game.PLAYER) ? right : left;
-			Game.Orb.getSprite(state.turn == Game.PLAYER).drawCentered(orbSide.orbX, orbSide.orbY);
-		}
 		// the mana orb shows the mana of the engine minus the bonuses whose particles are still flying (js/grafica/fx.js),
 		// so the number rises when each bonus arrives; the real value at once when the game is over
 		var shownPlayerMana = state.player.mana - (isGameOver() ? 0 : Game.FX.pendingMana(Game.PLAYER));
@@ -709,6 +719,8 @@ function Game() {
 			drawTutorialHighlight();
 		if (preview !== undefined)
 			drawPreviewInfo(preview);
+		if (rotulo !== undefined && turnoActivo())   // rótulo breve de inicio de turno: solo dibujo, no bloquea nada
+			Game.Hud.dibujarRotulo(rotulo.texto, rotulo.owner, rotulo.t);
 
 		forceRender = false;
 
@@ -786,6 +798,9 @@ function Game() {
 			return;   // pantalla de título: la partida no avanza
 		var delta = jaws.game_loop.tick_duration;
 
+		// música dinámica (11-dic-2026): rota la pista cada pocos minutos y pasa a una intensa con poca vida (no en Aprender ni al acabar)
+		if (Game.Sound && Game.Sound.pulsoMusica && Game.modo !== "tutorial" && !isGameOver())
+			Game.Sound.pulsoMusica(Math.min(playerLife(), opponentLife()));
 		// "Sacrificios" portal, cards being swallowed and messages
 		Game.Portal.update(delta);
 		var fxDelta = Game.FX.step(delta);   // 0 during a hit-stop, a fraction in slow motion
@@ -833,8 +848,34 @@ function Game() {
 				clearPinnedCard();
 		}
 
-		if (!isGameOver())
-			Game.Orb.update(delta);
+		// HUD fase 2: rótulo de inicio de turno (aparece al empezar cada turno de juego, también el primero), mano oscurecida del que espera
+		if (turnoActivo()) {
+			var claveTurno = (state.turn ? 1 : 0) + ":" + (state.player.turns + state.opponent.turns);
+			if (claveTurno !== turnoRotulado) {
+				turnoRotulado = claveTurno;
+				rotulo = {owner: state.turn, texto: Game.textoTurno(state.turn), t: 0};
+			}
+			if (rotulo !== undefined && !rotuloCongelado) {
+				rotulo.t += delta;
+				if (rotulo.t >= Game.Hud.ROTULO_MS) rotulo = undefined;
+			}
+			if (rotulo !== undefined)
+				forceRender = true;
+		}
+		var pasoOscuro = delta * OSCURO_MANO / OSCURO_MS;
+		["p", "o"].forEach(function(k) {
+			var meta = oscuroObjetivo(k === "p" ? Game.PLAYER : Game.OPPONENT), v = manoOscura[k];
+			if (v !== meta) {
+				manoOscura[k] = (v < meta) ? Math.min(v + pasoOscuro, meta) : Math.max(v - pasoOscuro, meta);
+				forceRender = true;
+			}
+			// alma de turno: aparece sobre la placa de quien juega y se desvanece de la otra (ALMA_MS)
+			var metaAlma = (turnoActivo() && state.turn === (k === "p" ? Game.PLAYER : Game.OPPONENT)) ? 1 : 0, va = almaAlfa[k];
+			if (va !== metaAlma) {
+				almaAlfa[k] = (va < metaAlma) ? Math.min(va + delta / ALMA_MS, metaAlma) : Math.max(va - delta / ALMA_MS, metaAlma);
+				forceRender = true;
+			}
+		});
 
 		// card loading
 		if (!init) {
@@ -1476,6 +1517,11 @@ function Game() {
 		loadCardCount = 0;
 		loadCardOffset = Game.handDealSlot();
 		textAlpha = 0;
+		rotulo = undefined;
+		turnoRotulado = undefined;
+		rotuloCongelado = false;
+		manoOscura = {p: 0, o: 0};
+		almaAlfa = {p: 0, o: 0};
 		forceRender = true;
 	}
 
@@ -1725,15 +1771,22 @@ function Game() {
 		var gaugeR = Math.min(w * 0.245, L * 0.2);
 		if (orbs)
 			counterY = L * 0.42 + gaugeR;
-		// two piles side by side: "Mazo" (outer side) and "Cementerio" (next to the hand)
-		var pileScale = Math.min(0.5, (w * 0.42) / (L * 0.92));
-		var pileY = L * 1.22 + (pileScale * L / 2);
-		var outerX = right ? x0 + w * 0.75 : x0 + w * 0.25, innerX = right ? x0 + w * 0.25 : x0 + w * 0.75;
+		// HUD «Frente a frente»: `right` = columna de la derecha = jugador local (abajo a la derecha); la otra, el rival (arriba a la izquierda)
+		var hud = Game.Hud.area(right);
+		if (orbs) {
+			counterY = hud.orbY;
+			gaugeR = hud.r;
+		}
+		// two piles side by side, centered on the placa: "Mazo" (outer side) and "Cementerio" (next to the hand).
+		// The local ones go JUST ABOVE the placa (and the space of the alma de turno); the rival's JUST BELOW its placa.
+		var pileScale = Math.min(0.5, hud.w * 0.45 / L);
+		var pileUp = L * pileScale / 2 + L * 0.02, pileDown = L * pileScale * 0.46 + L * 0.075 + L * 0.04;   // reach above/below the center (card; label)
+		var pileY = right ? hud.almaTop - 4 * hud.k - pileDown : hud.placaY + hud.placaH + 8 * hud.k + pileUp;
+		var outerX = hud.cx + (right ? 1 : -1) * hud.w * 0.25, innerX = hud.cx - (right ? 1 : -1) * hud.w * 0.25;
 		return {
-			x: x0, w: w, cx: x0 + w / 2,
-			orbX: right ? x0 + w * 0.22 : x0 + w * 0.9, orbY: L * 0.2,   // left: clear of the small buttons of the corner
+			x: x0, w: w, cx: hud.cx, hud: hud,
 			counterSize: counterSize, counterY: counterY, gaugeR: gaugeR,
-			vpX: x0 + w * 0.25, manaX: x0 + w * (orbs ? 0.75 : 0.77),
+			vpX: orbs ? hud.vpX : x0 + w * 0.25, manaX: orbs ? hud.manaX : x0 + w * 0.77,
 			pileX: innerX, deckX: outerX, pileY: pileY, pileScale: pileScale, labelWidth: w * 0.48,
 			pileBottom: pileY + (pileScale * L / 2) + (L * 0.16)
 		};
@@ -1752,26 +1805,25 @@ function Game() {
 	}
 
 	/**
-	 * Returns the area of the "Sacrificios" box: bottom-right corner, between the
-	 * player's hand column and the controls menu (the icons on the right).
+	 * Returns the area of the "Sacrificios" box: top-right corner (HUD «Frente a frente»), centered on the right column,
+	 * under the row of icons (Destierro, historiales, opciones) and above the local piles.
 	 */
 	function getSacrificeArea() {
 		var L = Game.CARD_LENGTH;
-		var s = getSideArea(true);
-		var portal = Math.min(s.w, L * 0.8) * 0.96;
+		var hud = Game.Hud.area(true);   // sobre el ancho del HUD del jugador local
+		var portal = 189 * hud.k;   // 140 antes de la fase 3 (x1,35)
 		var h = portal + (L * 0.15);   // the portal and a small label below it
-		var bottom = jaws.height - L * 0.08;
-		return {x: s.x, y: bottom - h, w: s.w, h: h, portal: portal};
+		return {x: hud.x, y: 74 * hud.k, w: hud.w, h: h, portal: portal};
 	}
 
 	/**
-	 * Returns the "Destierro" button (top-left corner, HTML): a card dragged onto it is banished.
+	 * Returns the "Destierro" button (top-right corner, HTML, next to the options button): a card dragged onto it is banished.
 	 */
 	function getExileArea() {
 		var button = document.getElementById("exile-btn");
 		var r = (button && button.getBoundingClientRect) ? button.getBoundingClientRect() : undefined;
 		if (!r || !r.width)  // without the button (tests): the same corner
-			r = {left: jaws.width * 0.01, top: jaws.height * 0.01, width: jaws.height * 0.14, height: jaws.height * 0.05};
+			r = {left: jaws.width * 0.84, top: jaws.height * 0.015, width: jaws.height * 0.035, height: jaws.height * 0.035};
 		return {x: r.left + r.width / 2, y: r.top + r.height / 2, left: r.left, top: r.top, w: r.width, h: r.height};
 	}
 
@@ -1853,8 +1905,8 @@ function Game() {
 		var area = getInfoBoxArea();
 		var ctx = jaws.context;
 		var pad = L * 0.065;
-		var fontSize = L * 0.084;          // más pequeña que antes: al maximizar el texto se apiñaba
-		var lineHeight = fontSize * 1.38;
+		var fontSize = L * 0.068;          // 11-dic-2026: más pequeña para que quepa más texto de habilidad (antes 0.084)
+		var lineHeight = fontSize * 1.32;
 		var titleSize = L * 0.1;
 		var innerWidth = area.width - pad * 2;
 		var face = "'Open Sans Light', sans-serif";
@@ -2066,24 +2118,20 @@ function Game() {
 	}
 
 	/**
-	 * Juego en red: etiqueta pequeña y fija bajo el orbe de vida con el color de cada jugador: «Tú · AZUL» / «Rival · ROJO»
-	 * (el anfitrión es siempre el azul; texto y color: Game.RedUI.etiquetaLado).
+	 * Oscurece la mano de `owner` mientras espera (manoOscura, con transición de 250 ms): un velo sobre la banda que ocupan sus cartas.
+	 * Solo visual: no cambia qué se ve ni qué se puede hacer.
 	 */
-	function drawEtiquetaRed(s, owner) {
-		var e = Game.RedUI.etiquetaLado(owner), ctx = jaws.context;
-		var orbs = (Game.settings.COUNTER_ORBS !== false);
-		var cs = Math.max(Game.CARD_LENGTH * 0.052, 8);
-		var y = s.counterY + (orbs ? s.gaugeR : s.counterSize / 2) + cs * 2.5;   // bajo el rótulo «Vida» del orbe
+	function drawManoOscura(owner, len) {
+		var a = manoOscura[owner === Game.PLAYER ? "p" : "o"];
+		if (a < 0.005 || len < 1) return;
+		var L = Game.CARD_LENGTH, s = Game.HAND_CARD_SCALE * L, ctx = jaws.context;
+		var x = jaws.width / 2 + (Game.ladoDerecho(owner) ? 1 : -1) * L * Game.handOffset(false) - s / 2;
+		var y0 = Game.handY(0, len) - s / 2, y1 = Game.handY(len - 1, len) + s / 2;
 		ctx.save();
-		ctx.font = "bold " + (cs * 1.1) + "px 'Open Sans Light', sans-serif";
-		ctx.textAlign = "center";
-		ctx.textBaseline = "middle";
-		ctx.lineJoin = "round";
-		ctx.lineWidth = cs * 0.3;
-		ctx.strokeStyle = "rgba(6, 6, 14, 0.9)";
-		ctx.strokeText(e.texto, s.vpX, y);
-		ctx.fillStyle = e.color;
-		ctx.fillText(e.texto, s.vpX, y);
+		ctx.fillStyle = "rgba(6, 6, 12, " + a + ")";
+		ctx.beginPath();
+		if (ctx.roundRect) ctx.roundRect(x, y0, s, y1 - y0, s * 0.05); else ctx.rect(x, y0, s, y1 - y0);
+		ctx.fill();
 		ctx.restore();
 	}
 
@@ -2091,7 +2139,10 @@ function Game() {
 	 * Draws the two counters of a player side by side, both of the same size: life (left) and mana (right).
 	 */
 	function drawCounters(s, life, mana, owner) {
-		if (Game.modo === "red" && Game.RedUI) drawEtiquetaRed(s, owner);
+		// placa + cinta con el nombre (HUD «Frente a frente»); en turno el borde toma el color del jugador y pulsa, esperando es dorado tenue
+		var enTurno = turnoActivo() && state.turn === owner;
+		Game.Hud.dibujarMarco(s.hud, Game.hudNombre(owner), enTurno ? {turno: true, color: Game.Hud.colorDe(owner), alfa: Game.Hud.pulso(), fondo: Game.Hud.fondoDe(owner)} : {turno: false});
+		Game.Hud.dibujarAlma(s.hud, Game.Hud.colorDe(owner), almaAlfa[owner === Game.PLAYER ? "p" : "o"]);   // alma de turno sobre la placa (con fundido de ~300 ms)
 		if (Game.settings.COUNTER_ORBS !== false) {
 			// orbs: the liquid goes down as life is lost and mana is spent (full = what the game started with)
 			// the life orb trembles when hit (FX.orbShake) and beats with a heartbeat when life is critical
@@ -2689,6 +2740,19 @@ function Game() {
 		Game.Sound.play("START");   // empieza la partida (sin subasta lo marca el cristal)
 		selectedCard = 0; selectedPosition = -1; forceRender = true;
 	};
+
+	/**
+	 * Depuración (consola): muestra el rótulo de turno de `owner` (true = azul) congelado a `t` ms de su animación (0 a 1200; 500 = en pleno);
+	 * sin argumentos lo suelta y sigue su curso. Ej.: jaws.game_state.depurarRotulo(true, 500)
+	 */
+	this.depurarRotulo = function(owner, t) {
+		if (t === undefined) { rotuloCongelado = false; return; }
+		rotulo = {owner: owner, texto: Game.textoTurno(owner), t: t};
+		rotuloCongelado = true;
+		forceRender = true;
+	};
+	/** Prueba: estado del rótulo ({owner, texto, t} o undefined) y oscuridad actual de las manos. */
+	this.estadoTurnoHud = function() { return {rotulo: rotulo, oscuro: {p: manoOscura.p, o: manoOscura.o}, alma: {p: almaAlfa.p, o: almaAlfa.o}, activo: turnoActivo()}; };
 
 	/** The player (PLAYER/OPPONENT) whose turn a person is playing now, or undefined. */
 	this.humanTurnOwner = function() { return canAct() ? state.turn : undefined; };

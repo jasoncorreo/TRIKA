@@ -1,2 +1,2 @@
 // GENERADO por tools/musica.js (npm run musica) desde sounds/musica/: no editar a mano.
-Game.MUSICA_ARCHIVOS = {partida: ["sounds/musica/bgm1.wav","sounds/musica/bgm2.mp3","sounds/musica/bgm3.mp3"], menu: []};
+Game.MUSICA_ARCHIVOS = {partida: ["sounds/musica/bgm1.wav","sounds/musica/bgm2.mp3","sounds/musica/bgm3.mp3","sounds/musica/bgm4.mp3","sounds/musica/bgm5.mp3","sounds/musica/bgm6.ogg","sounds/musica/bgm7.mp3"], menu: [], intensa: ["sounds/musica/intensa1.wav","sounds/musica/intensa2.ogg","sounds/musica/intensa3.wav"]};

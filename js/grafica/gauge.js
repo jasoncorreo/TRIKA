@@ -22,8 +22,11 @@ Game.Gauge = (function() {
 	var G = {};
 
 	var KINDS = {
-		life: {deep: "70, 6, 14", mid: "190, 24, 34", bright: "255, 96, 84", glow: "255, 70, 60", glass: "44, 12, 18"},
-		mana: {deep: "8, 22, 84", mid: "30, 96, 214", bright: "110, 200, 255", glow: "80, 170, 255", glass: "10, 18, 44"}
+		// stops: líquido estilo Diablo 2, degradado radial desde (38 %, 22 %) del cristal; surface: línea de la superficie
+		life: {deep: "70, 6, 14", mid: "190, 24, 34", bright: "255, 96, 84", glow: "255, 70, 60", glass: "44, 12, 18",
+			stops: ["#ff6a55", "#c4161f", "#6a050b", "#3a0206"], surface: "rgba(255, 150, 130, 0.6)"},
+		mana: {deep: "8, 22, 84", mid: "30, 96, 214", bright: "110, 200, 255", glow: "80, 170, 255", glass: "10, 18, 44",
+			stops: ["#7ea6ff", "#2047cc", "#0a1660", "#050a33"], surface: "rgba(160, 195, 255, 0.6)"}
 	};
 
 	/** Frecuencia (Hz) del latido en el umbral y con 1 punto, y de la respiración dorada. */
@@ -123,8 +126,8 @@ Game.Gauge = (function() {
 
 		// cristal vacío
 		var glass = ctx.createRadialGradient(x, y - ri * 0.2, ri * 0.1, x, y, ri);
-		glass.addColorStop(0, "rgba(" + c.glass + ", 1)");
-		glass.addColorStop(1, "#050508");
+		glass.addColorStop(0, "#1d1c28");
+		glass.addColorStop(1, "#06060a");
 		ctx.fillStyle = glass;
 		ctx.beginPath();
 		ctx.arc(x, y, ri, 0, Math.PI * 2);
@@ -153,10 +156,12 @@ Game.Gauge = (function() {
 			ctx.fillStyle = "rgba(" + c.mid + ", 0.55)";
 			ctx.fill();
 			wave(0, amp);
-			var liquid = ctx.createLinearGradient(0, top, 0, y + ri);
-			liquid.addColorStop(0, "rgba(" + c.bright + ", 0.95)");
-			liquid.addColorStop(0.18, "rgba(" + c.mid + ", 0.97)");
-			liquid.addColorStop(1, "rgba(" + c.deep + ", 1)");
+			var lx0 = x - ri + 2 * ri * 0.38, ly0 = y - ri + 2 * ri * 0.22;   // luz del líquido arriba a la izquierda (estilo Diablo 2)
+				var liquid = ctx.createRadialGradient(lx0, ly0, 0, lx0, ly0, ri * 1.7);
+			liquid.addColorStop(0, c.stops[0]);
+			liquid.addColorStop(0.38, c.stops[1]);
+			liquid.addColorStop(0.78, c.stops[2]);
+				liquid.addColorStop(1, c.stops[3]);
 			ctx.fillStyle = liquid;
 			ctx.fill();
 			// remolino de luz dentro del líquido
@@ -168,13 +173,14 @@ Game.Gauge = (function() {
 			ctx.fillStyle = swirl;
 			ctx.fillRect(x - ri, Math.max(top - amp * 2, y - ri), 2 * ri, 2 * ri);
 			// burbujas que suben
-			for (var b = 0; b < 5; b++) {
-				var cycle = (t * (0.16 + b * 0.035) + b * 0.37) % 1;
+			var quieto = !!(Game.settings && Game.settings.REDUCED_FX);   // burbujas quietas con «Reducir efectos»
+				for (var b = 0; b < 3; b++) {
+				var cycle = quieto ? (0.25 + b * 0.25) : (t * (0.16 + b * 0.05) + b * 0.37) % 1;
 				var by = y + ri - cycle * 2 * ri * st.level;
-				var bx = x + Math.sin(b * 2.3 + t * (0.8 + b * 0.2)) * ri * 0.55;
-				var br = ri * (0.025 + 0.012 * b) * (1 - cycle * 0.4);
+				var bx = x + Math.sin(b * 2.3 + (quieto ? 0 : t * (0.8 + b * 0.2))) * ri * 0.55;
+				var br = ri * (0.035 + 0.014 * b) * (1 - cycle * 0.4);
 				if (by > top + br) {
-					ctx.strokeStyle = "rgba(255, 255, 255, " + (0.35 * (1 - cycle)) + ")";
+					ctx.strokeStyle = "rgba(255, 255, 255, " + (0.45 * (1 - cycle)) + ")";
 					ctx.lineWidth = Math.max(ri * 0.02, 0.8);
 					ctx.beginPath();
 					ctx.arc(bx, by, br, 0, Math.PI * 2);
@@ -184,8 +190,8 @@ Game.Gauge = (function() {
 			ctx.globalCompositeOperation = "source-over";
 			// línea de la superficie
 			if (st.level < 0.985) {
-				ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
-				ctx.lineWidth = Math.max(ri * 0.03, 1);
+				ctx.strokeStyle = c.surface;
+				ctx.lineWidth = Math.max(ri * 0.04, 1);
 				ctx.beginPath();
 				for (var k = 0; k <= 16; k++) {
 					var lx = x - ri + (2 * ri * k / 16);
@@ -208,11 +214,19 @@ Game.Gauge = (function() {
 		ctx.fillRect(x - ri, y - ri, 2 * ri, 2 * ri);
 		// reflejos del cristal
 		ctx.globalCompositeOperation = "lighter";
-		var shine = ctx.createRadialGradient(x - ri * 0.38, y - ri * 0.48, 0, x - ri * 0.38, y - ri * 0.48, ri * 0.55);
-		shine.addColorStop(0, "rgba(255, 255, 255, 0.5)");
+		// brillo de vidrio: elipse blanca arriba a la izquierda (opacidad 0,6 -> 0)
+		ctx.save();
+		ctx.translate(x - ri * 0.36, y - ri * 0.52);
+		ctx.rotate(-0.55);
+		ctx.scale(1, 0.55);
+		var shine = ctx.createRadialGradient(0, 0, 0, 0, 0, ri * 0.5);
+		shine.addColorStop(0, "rgba(255, 255, 255, 0.6)");
 		shine.addColorStop(1, "rgba(255, 255, 255, 0)");
 		ctx.fillStyle = shine;
-		ctx.fillRect(x - ri, y - ri, 2 * ri, 2 * ri);
+		ctx.beginPath();
+		ctx.arc(0, 0, ri * 0.5, 0, Math.PI * 2);
+		ctx.fill();
+		ctx.restore();
 		ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
 		ctx.lineWidth = ri * 0.06;
 		ctx.beginPath();
@@ -222,11 +236,10 @@ Game.Gauge = (function() {
 
 		// aro dorado
 		var metal = ctx.createLinearGradient(x - r, y - r, x + r, y + r);
-		metal.addColorStop(0, "#f6e2ac");
-		metal.addColorStop(0.3, "#a17c3a");
-		metal.addColorStop(0.5, "#ecd090");
-		metal.addColorStop(0.75, "#6e4f1f");
-		metal.addColorStop(1, "#d8b46c");
+		metal.addColorStop(0, "#b39a62");
+		metal.addColorStop(0.35, "#6b5631");
+		metal.addColorStop(0.7, "#2c2213");
+		metal.addColorStop(1, "#0b0805");
 		ctx.strokeStyle = metal;
 		ctx.lineWidth = ring;
 		ctx.beginPath();
@@ -294,8 +307,13 @@ Game.Gauge = (function() {
 		ctx.lineWidth = size * 0.16;
 		ctx.strokeStyle = "rgba(6, 6, 14, 0.9)";
 		ctx.strokeText(text, x, y + size * 0.04);
+		ctx.save();
+		ctx.shadowColor = "rgba(0, 0, 0, 0.85)";
+		ctx.shadowBlur = size * 0.25;
+		ctx.shadowOffsetY = size * 0.05;
 		ctx.fillStyle = "#ffffff";
 		ctx.fillText(text, x, y + size * 0.04);
+		ctx.restore();
 
 		// texto pequeño debajo
 		if (caption) {
@@ -308,4 +326,325 @@ Game.Gauge = (function() {
 	};
 
 	return G;
+})();
+
+/**
+ * HUD «Frente a frente» (11-dic-2026): una placa de piedra por jugador con los orbes de Vida (izquierda) y Maná (derecha) y,
+ * en el borde exterior de la pantalla, una cinta con el nombre (Game.hudNombre). El jugador local va ABAJO A LA DERECHA
+ * (cinta debajo de sus orbes) y el rival ARRIBA A LA IZQUIERDA (cinta encima): simetría a 180 grados.
+ * Las medidas son px a 1080 de alto con CARD_LENGTH ~ 266 (REF) y escalan con él. Placa y cinta se dibujan una vez en un canvas
+ * aparte (caché por tamaño y texto); los orbes se dibujan cada cuadro con Game.Gauge.
+ */
+Game.Hud = (function() {
+	var H = {}, REF = 266, cache = {}, cacheN = 0;
+	H.FUENTE = "'Palatino Linotype', 'Book Antiqua', Palatino, Constantia, Georgia, serif";
+	H.COLOR = {AZUL: {punto: "#4f8dff", letra: "#8fb6ff"}, ROJO: {punto: "#e0484a", letra: "#ff8a86"}, ORO: "#c9a45c"};
+
+	/**
+	 * Geometría del HUD (local = true: abajo a la derecha; false: arriba a la izquierda). Fase 3: la placa va centrada en su columna lateral (la franja
+	 * entre la mano y el borde de la pantalla, la misma de getSideArea) y, como en la fase 1, `y`/`h` abarcan placa + cinta. Reserva `almaH` px (a 1080)
+	 * para el alma de turno: encima de la placa del local (entre la placa y sus pilas) y encima de la cinta del rival (entre la cinta y el borde superior).
+	 * Devuelve además almaTop (borde superior de ese espacio en el local) y alma {x, y, h} (centro y alto de la caja del alma).
+	 */
+	H.area = function(local) {
+		var L = Game.CARD_LENGTH, k = L / REF, w = 208 * k, h = 172 * k, m = 3 * k;
+		var handOuter = (Game.handOffset(false) + Game.HAND_CARD_SCALE / 2) * L, pad = L * 0.06;
+		var x0 = local ? jaws.width / 2 + handOuter + pad : pad, x1 = local ? jaws.width - pad : jaws.width / 2 - handOuter - pad;
+		var x = Math.max(m, Math.min((x0 + x1) / 2 - w / 2, jaws.width - m - w));
+		var placaH = 134 * k, cintaH = 34 * k, hueco = 4 * k, almaH = 62 * k;
+		var y = local ? jaws.height - 36 * k - h : 2 * k + almaH;
+		var placaY = local ? y : y + cintaH + hueco, cintaY = local ? y + placaH + hueco : y;
+		var almaTop = local ? placaY - almaH : y - almaH;
+		return {local: !!local, k: k, x: x, y: y, w: w, h: h, cx: x + w / 2, placaY: placaY, placaH: placaH, cintaY: cintaY, cintaH: cintaH,
+			r: 50 * k, orbY: placaY + 58 * k, vpX: x + w / 2 - 51 * k, manaX: x + w / 2 + 51 * k,
+			almaTop: almaTop, alma: {x: x + w / 2, y: almaTop + almaH / 2, h: 52 * k}};
+	};
+
+	function rect(ctx, x, y, w, h, r) {
+		ctx.beginPath();
+		ctx.moveTo(x + r, y);
+		ctx.arcTo(x + w, y, x + w, y + h, r);
+		ctx.arcTo(x + w, y + h, x, y + h, r);
+		ctx.arcTo(x, y + h, x, y, r);
+		ctx.arcTo(x, y, x + w, y, r);
+		ctx.closePath();
+	}
+
+	function anchoEsp(ctx, t, sp) {
+		var n = 0;
+		for (var i = 0; i < t.length; i++) n += ctx.measureText(t.charAt(i)).width + sp;
+		return n - sp;
+	}
+
+	function textoEsp(ctx, t, x, y, sp) {
+		for (var i = 0; i < t.length; i++) {
+			ctx.fillText(t.charAt(i), x, y);
+			x += ctx.measureText(t.charAt(i)).width + sp;
+		}
+	}
+
+	function crear(a, n) {
+		var c = document.createElement("canvas"), k = a.k;
+		c.width = Math.ceil(a.w);
+		c.height = Math.ceil(a.h);
+		var ctx = c.getContext("2d");
+		if (!ctx) return null;
+		var py = a.placaY - a.y, cy = a.cintaY - a.y;
+		// placa de piedra oscura
+		rect(ctx, 0.5, py + 0.5, a.w - 1, a.placaH - 1, 14 * k);
+		ctx.fillStyle = "rgba(16, 15, 22, 0.78)";
+		ctx.fill();
+		ctx.strokeStyle = "rgba(201, 164, 92, 0.3)";
+		ctx.lineWidth = Math.max(k, 1);
+		ctx.stroke();
+		// cinta con el nombre
+		var g = ctx.createLinearGradient(0, cy, 0, cy + a.cintaH);
+		g.addColorStop(0, "#1c1b27");
+		g.addColorStop(1, "#0d0c14");
+		rect(ctx, 0.5, cy + 0.5, a.w - 1, a.cintaH - 1, 6 * k);
+		ctx.fillStyle = g;
+		ctx.fill();
+		ctx.stroke();
+		// punto de color + nombre (serif, espaciado) + color en letra pequeña
+		var sp = 4 * k, fn = 22 * k, fl = 12 * k, pr = 5 * k, hueco = 9 * k;
+		ctx.textBaseline = "middle";
+		ctx.textAlign = "left";
+		ctx.font = "bold " + fn + "px " + H.FUENTE;
+		var wn = anchoEsp(ctx, n.nombre, sp);
+		ctx.font = "bold " + fl + "px " + H.FUENTE;
+		var wl = n.letra ? anchoEsp(ctx, n.letra, sp * 0.5) : 0;
+		var total = pr * 2 + hueco + wn + (n.letra ? hueco + wl : 0);
+		var libre = a.w - 20 * k, esc = (total > libre) ? libre / total : 1;
+		var x = (a.w - total * esc) / 2, my = cy + a.cintaH / 2;
+		ctx.save();
+		ctx.translate(x, my);
+		ctx.scale(esc, esc);
+		ctx.fillStyle = n.colorPunto;
+		ctx.beginPath();
+		ctx.arc(pr, 0, pr, 0, Math.PI * 2);
+		ctx.fill();
+		var tx = pr * 2 + hueco;
+		ctx.font = "bold " + fn + "px " + H.FUENTE;
+		ctx.fillStyle = "#f3e7c9";
+		textoEsp(ctx, n.nombre, tx, 0, sp);
+		if (n.letra) {
+			ctx.font = "bold " + fl + "px " + H.FUENTE;
+			ctx.fillStyle = n.colorLetra;
+			textoEsp(ctx, n.letra, tx + wn + hueco, 0, sp * 0.5);
+		}
+		ctx.restore();
+		return c;
+	}
+
+	/** Opacidad del brillo del jugador en turno: pulsa entre 0,35 y 0,85 en ciclos de 2,4 s; con REDUCED_FX queda fija (0,6). */
+	H.pulso = function() {
+		if (Game.settings && Game.settings.REDUCED_FX) return 0.6;
+		return 0.6 + 0.25 * Math.sin(Date.now() * Math.PI * 2 / 2400);
+	};
+
+	/** Lado del tablero (y del HUD) que se enciende en el turno de `owner`: el de su columna. */
+	H.ladoBorde = function(owner) { return Game.ladoDerecho(owner) ? "derecha" : "izquierda"; };
+
+	/** Color del jugador (azul / rojo). */
+	H.colorDe = function(owner) { return (owner === Game.PLAYER) ? H.COLOR.AZUL.punto : H.COLOR.ROJO.punto; };
+
+	/** Fondo de la placa del jugador en turno (tinte oscuro del color del jugador; el que espera conserva la piedra neutra). */
+	H.fondoDe = function(owner) { return (owner === Game.PLAYER) ? "rgba(16, 26, 64, 0.85)" : "rgba(64, 16, 26, 0.85)"; };
+
+	/**
+	 * Forma del alma de turno (hitodama) en el instante t (s), en unidades de 1 px a 1080 de alto con el origen en el centro de la bola:
+	 * {dy: flotación, pulso: escala de la bola, onda: desplazamiento lateral de la punta de la lengua, gotas: [{x, y, r, a}]}.
+	 * Con REDUCED_FX queda quieta (sin flotar, latir ni ondular; las gotitas fijas).
+	 */
+	H.almaForma = function(t) {
+		if (Game.settings && Game.settings.REDUCED_FX)
+			return {dy: 0, pulso: 1, onda: 0, gotas: [{x: -13, y: -22, r: 2.3, a: 0.7}, {x: 14, y: -30, r: 1.8, a: 0.55}]};
+		var gotas = [];
+		for (var i = 0; i < 2; i++) {
+			var ph = (t * 0.55 + i * 0.5) % 1;   // la gotita sube y se desvanece
+			gotas.push({x: (i ? 14 : -13) + Math.sin(t * 2 + i * 3) * 2, y: -12 - ph * 26, r: (i ? 1.9 : 2.5) * (1 - 0.5 * ph), a: Math.sin(Math.PI * ph) * 0.85});
+		}
+		return {dy: Math.sin(t * 2.1) * 3, pulso: 1 + 0.06 * Math.sin(t * 4.4), onda: Math.sin(t * 3.3) * 3 + Math.sin(t * 5.3) * 1, gotas: gotas};
+	};
+
+	/** Registro para las pruebas: cuántas almas se han dibujado y la última {x, y, color, alfa}. */
+	H.almaDibujos = 0;
+	H.almaUltima = null;
+
+	/**
+	 * Alma de turno (hitodama japonesa) sobre la placa de `a` (H.area): bola redondeada con una lengua de llama que se curva hacia arriba, dos gotitas
+	 * sueltas, centro blanco y el color del jugador alrededor con halo suave. ~52 px de alto a 1080; solo canvas. `alfa` (0 a 1) = fundido de entrada/salida.
+	 */
+	H.dibujarAlma = function(a, color, alfa) {
+		if (!(alfa > 0.004) || !a.alma) return;
+		var ctx = jaws.context, k = a.k, f = H.almaForma(Date.now() / 1000), u = k, r0 = 11 * u * f.pulso;
+		var bx = a.alma.x, by = a.alma.y + 14 * u + f.dy * u;   // centro de la bola (la caja del alma va de -26 a +26 u alrededor de a.alma.y)
+		H.almaDibujos++;
+		H.almaUltima = {x: bx, y: by, color: color, alfa: alfa};
+		var cuerpo = function(esc) {   // bola + lengua, escalados desde el centro de la bola
+			var s = esc * u, w = f.onda;
+			ctx.beginPath();
+			ctx.arc(0, 0, r0 * esc, 0, Math.PI * 2);
+			ctx.moveTo(-8.5 * s, -4 * s);
+			ctx.bezierCurveTo(-9 * s, -17 * s, (-3 + 0.5 * w) * s, -26 * s, (7 + w) * s, -38 * s);
+			ctx.bezierCurveTo((5 + 0.5 * w) * s, -26 * s, 9 * s, -17 * s, 8.5 * s, -4 * s);
+			ctx.closePath();
+		};
+		ctx.save();
+		ctx.globalAlpha = Math.min(alfa, 1);
+		ctx.translate(bx, by);
+		// halo suave del color del jugador
+		ctx.globalCompositeOperation = "lighter";
+		var hg = ctx.createRadialGradient(0, -10 * u, 2 * u, 0, -10 * u, 34 * u);
+		hg.addColorStop(0, color);
+		hg.addColorStop(1, "rgba(0, 0, 0, 0)");
+		ctx.globalAlpha = Math.min(alfa, 1) * 0.35;
+		ctx.fillStyle = hg;
+		ctx.beginPath();
+		ctx.arc(0, -10 * u, 34 * u, 0, Math.PI * 2);
+		ctx.fill();
+		ctx.globalCompositeOperation = "source-over";
+		ctx.globalAlpha = Math.min(alfa, 1);
+		// cuerpo del color del jugador
+		ctx.shadowColor = color;
+		ctx.shadowBlur = 12 * u;
+		var cg = ctx.createRadialGradient(0, -2 * u, 1 * u, 0, -6 * u, 28 * u);
+		cg.addColorStop(0, "#ffffff");
+		cg.addColorStop(0.35, color);
+		cg.addColorStop(1, color);
+		ctx.fillStyle = cg;
+		cuerpo(1);
+		ctx.fill();
+		ctx.shadowBlur = 0;
+		// núcleo blanco luminoso
+		var ng = ctx.createRadialGradient(0, 1 * u, 0, 0, -4 * u, 15 * u);
+		ng.addColorStop(0, "rgba(255, 255, 255, 1)");
+		ng.addColorStop(0.6, "rgba(255, 255, 255, 0.85)");
+		ng.addColorStop(1, "rgba(255, 255, 255, 0)");
+		ctx.fillStyle = ng;
+		cuerpo(0.62);
+		ctx.fill();
+		// gotitas sueltas
+		ctx.globalCompositeOperation = "lighter";
+		for (var i = 0; i < f.gotas.length; i++) {
+			var g = f.gotas[i];
+			ctx.globalAlpha = Math.min(alfa, 1) * g.a;
+			ctx.fillStyle = "#ffffff";
+			ctx.shadowColor = color;
+			ctx.shadowBlur = 6 * u;
+			ctx.beginPath();
+			ctx.arc(g.x * u, g.y * u, g.r * u, 0, Math.PI * 2);
+			ctx.fill();
+		}
+		ctx.restore();
+	};
+
+	/**
+	 * Borde iluminado encima de la placa y la cinta (no entra en la caché del marco: el pulso cambia cada cuadro).
+	 * luz: {turno: true, color, alfa} = borde del color con brillo; {turno: false} = borde dorado tenue; sin luz = nada.
+	 */
+	function dibujarLuz(a, luz) {
+		var ctx = jaws.context, k = a.k;
+		ctx.save();
+		ctx.translate(Math.round(a.x), Math.round(a.y));
+		var py = a.placaY - a.y, cy = a.cintaY - a.y;
+		if (luz.turno && luz.fondo) {   // tinte del fondo de la placa con el color del jugador en turno
+			rect(ctx, 0.5, py + 0.5, a.w - 1, a.placaH - 1, 14 * k);
+			ctx.fillStyle = luz.fondo;
+			ctx.fill();
+		}
+		if (luz.turno) {
+			ctx.strokeStyle = luz.color;
+			ctx.shadowColor = luz.color;
+			ctx.shadowBlur = 16 * k;
+			ctx.lineWidth = Math.max(2.5 * k, 1.5);
+			ctx.globalAlpha = Math.max(0, Math.min(1, luz.alfa));
+		} else {
+			ctx.strokeStyle = "rgba(201, 164, 92, 0.4)";
+			ctx.lineWidth = Math.max(1.5 * k, 1);
+		}
+		rect(ctx, 0.5, py + 0.5, a.w - 1, a.placaH - 1, 14 * k);
+		ctx.stroke();
+		rect(ctx, 0.5, cy + 0.5, a.w - 1, a.cintaH - 1, 6 * k);
+		ctx.stroke();
+		ctx.restore();
+	}
+
+	/**
+	 * Tira de luz a lo largo del borde del tablero del lado del jugador en turno (como la tira LED del tablero físico): ~8 px a 1080 de alto,
+	 * del color del jugador, desvanecida arriba y abajo.
+	 */
+	H.dibujarBorde = function(derecha, color, alfa) {
+		var ctx = jaws.context, L = Game.CARD_LENGTH, k = L / REF, cx = jaws.width / 2, cy = jaws.height / 2;
+		var borde = cx + (derecha ? 1 : -1) * Game.BOARD_SIZE * L / 2;
+		var x = derecha ? borde - 3 * k : borde - 5 * k, w = 8 * k, h = Game.BOARD_SIZE * L - 16 * k, y = cy - h / 2;
+		var g = ctx.createLinearGradient(0, y, 0, y + h);
+		g.addColorStop(0, "rgba(0,0,0,0)");
+		g.addColorStop(0.18, color);
+		g.addColorStop(0.82, color);
+		g.addColorStop(1, "rgba(0,0,0,0)");
+		ctx.save();
+		ctx.globalAlpha = Math.max(0, Math.min(1, alfa));
+		ctx.shadowColor = color;
+		ctx.shadowBlur = 14 * k;
+		ctx.fillStyle = g;
+		ctx.fillRect(x, y, w, h);
+		ctx.restore();
+	};
+
+	/**
+	 * Rótulo de inicio de turno: cinta centrada sobre el tablero (~96 px a 1080), fondo oscuro del color del jugador que se desvanece hacia los
+	 * lados, líneas doradas arriba y abajo y el texto con brillo. t = ms desde que empezó (dura H.ROTULO_MS: entra 200, se mantiene 700, sale 300).
+	 */
+	H.ROTULO_MS = 1200;
+	H.rotuloAlfa = function(t) {
+		if (t < 0 || t >= H.ROTULO_MS) return 0;
+		return (t < 200) ? t / 200 : (t < 900 ? 1 : (H.ROTULO_MS - t) / 300);
+	};
+	H.dibujarRotulo = function(texto, owner, t) {
+		var al = H.rotuloAlfa(t);
+		if (al <= 0) return;
+		var ctx = jaws.context, k = Game.CARD_LENGTH / REF, w = Game.CARD_LENGTH * 5, h = 96 * k, x = jaws.width / 2 - w / 2, y = jaws.height / 2 - h / 2;
+		var azul = (owner === Game.PLAYER), fondo = azul ? "16, 26, 64" : "64, 16, 26", reducido = !!(Game.settings && Game.settings.REDUCED_FX);
+		ctx.save();
+		ctx.globalAlpha = al;
+		var g = ctx.createLinearGradient(x, 0, x + w, 0);
+		g.addColorStop(0, "rgba(" + fondo + ", 0)");
+		g.addColorStop(0.22, "rgba(" + fondo + ", 0.95)");
+		g.addColorStop(0.78, "rgba(" + fondo + ", 0.95)");
+		g.addColorStop(1, "rgba(" + fondo + ", 0)");
+		ctx.fillStyle = g;
+		ctx.fillRect(x, y, w, h);
+		var gl = ctx.createLinearGradient(x, 0, x + w, 0);
+		gl.addColorStop(0, "rgba(201, 164, 92, 0)");
+		gl.addColorStop(0.25, H.COLOR.ORO);
+		gl.addColorStop(0.75, H.COLOR.ORO);
+		gl.addColorStop(1, "rgba(201, 164, 92, 0)");
+		ctx.fillStyle = gl;
+		ctx.fillRect(x, y, w, Math.max(2 * k, 1));
+		ctx.fillRect(x, y + h - Math.max(2 * k, 1), w, Math.max(2 * k, 1));
+		ctx.textBaseline = "middle";
+		ctx.textAlign = "left";
+		ctx.font = "bold " + 46 * k + "px " + H.FUENTE;
+		var sp = 10 * k, tw = anchoEsp(ctx, texto, sp);
+		ctx.fillStyle = "#f3e7c9";
+		if (!reducido) { ctx.shadowColor = H.colorDe(owner); ctx.shadowBlur = 22 * k; }
+		textoEsp(ctx, texto, jaws.width / 2 - tw / 2, y + h / 2 + 2 * k, sp);
+		ctx.restore();
+	};
+
+	/** Dibuja la placa y la cinta de un jugador (a = H.area, n = Game.hudNombre, luz = ver dibujarLuz; sin luz = solo el marco). */
+	H.dibujarMarco = function(a, n, luz) {
+		var key = Math.round(a.w) + "x" + Math.round(a.h) + (a.local ? "L" : "R") + "|" + n.nombre + "|" + n.letra + "|" + n.colorPunto;
+		var c = cache[key];
+		if (c === undefined) {
+			if (cacheN > 16) { cache = {}; cacheN = 0; }   // al cambiar el tamaño de la ventana
+			c = cache[key] = crear(a, n);
+			cacheN++;
+		}
+		if (c) jaws.context.drawImage(c, Math.round(a.x), Math.round(a.y));
+		if (luz) dibujarLuz(a, luz);
+	};
+
+	return H;
 })();

@@ -31,8 +31,15 @@ TRIKA es un juego de cartas de estrategia de Yei. El código de reglas, la IA, l
 | `sounds/musica/bgm1.wav` | Determined Pursuit | Emma_MA | CC0 | https://opengameart.org/content/determined-pursuit-epic-orchestra-loop |
 | `sounds/musica/bgm2.mp3` | Evil Awaits | bosslevelaudio | CC0 (elegida entre las licencias que ofrece) | https://opengameart.org/content/evil-awaits |
 | `sounds/musica/bgm3.*` | (pista propia) | Yei, autor del juego | Propia | Compuesta por el autor del juego |
+| `sounds/musica/bgm4.mp3` | Battle Theme A | cynicmusic | CC0 | https://opengameart.org/content/battle-theme-a |
+| `sounds/musica/bgm5.mp3` | Final Stand | iamoneabe | CC0 | https://opengameart.org/content/final-stand |
+| `sounds/musica/bgm6.ogg` | War Theme (ver. 2) | Spring Spring | CC0 | https://opengameart.org/content/war-theme |
+| `sounds/musica/bgm7.mp3` | Arcanum | vitalezzz | CC0 | https://opengameart.org/content/arcanum |
+| `sounds/musica/intensa1.wav` | Epic Boss Battle | Juhani Junkala (SubspaceAudio) | CC0 | https://opengameart.org/content/boss-battle-music |
+| `sounds/musica/intensa2.ogg` | The Final Battle | skrjablin | CC0 | https://opengameart.org/content/the-final-battle |
+| `sounds/musica/intensa3.wav` | Massive Battle | Eldritch Grim | CC0 | https://opengameart.org/content/massive-battle |
 
-Las pistas de partida (`bgm1`, `bgm2`, `bgm3`...) se alternan: cada partida nueva suena una distinta de la anterior. Música de menú (`menu1`, `menu2`...): pendiente de elegir (CC0).
+Las pistas de partida (`bgm1`... `bgm7`) se alternan: cada partida empieza con una distinta de la anterior y cambia cada ~3 minutos; con poca vida suenan las intensas (`intensa1`... `intensa3`). Licencias CC0 comprobadas en cada ficha el 11-dic-2026. Música de menú (`menu1`, `menu2`...): pendiente de elegir (CC0).
 
 ## Efectos de sonido
 

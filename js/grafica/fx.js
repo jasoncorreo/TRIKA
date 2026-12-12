@@ -1189,30 +1189,6 @@ Game.FX = (function() {
 			ctx.restore();
 		}
 	};
-	/**
-	 * Indicador del orden de lectura (Engine.ordenLectura): un punto tenue (LED) en la esquina exterior de la casilla donde empieza la
-	 * resolución del turno. Se dibuja sobre la casilla y su carta, pero es muy pequeño (no tapa los efectos de elemento ni de Nexo).
-	 * @param {number} pos  primera casilla del orden de lectura (0 con el turno azul, la última con el rojo)
-	 */
-	FX.drawIndicadorLectura = function(pos) {
-		var o = Game.settings && Game.settings.FX;
-		if (o && o.INDICADOR_LECTURA === false) return;
-		var ctx = jaws.context, l = L(), n = Game.BOARD_SIZE;
-		var vp = Game.casillaVista(pos);   // vista invertida (red): la casilla y su esquina exterior se ven al otro lado
-		var sx = (vp % n === 0) ? -1 : 1, sy = (Math.floor(vp / n) === 0) ? -1 : 1;   // la esquina exterior del tablero de esa casilla
-		var cx = Game.cellX(pos) + sx * l * 0.40, cy = Game.cellY(pos) + sy * l * 0.40;
-		var pulso = 0.5 + 0.5 * Math.sin(clock / 700), r = l * 0.035;
-		ctx.save();
-		ctx.globalAlpha = 0.55 + 0.2 * pulso;
-		ctx.shadowColor = "rgba(255, 190, 90, 0.9)";
-		ctx.shadowBlur = r * 3;
-		ctx.fillStyle = "rgba(255, 214, 140, 0.95)";
-		ctx.beginPath();
-		ctx.arc(cx, cy, r, 0, Math.PI * 2);
-		ctx.fill();
-		ctx.restore();
-	};
-
 	/** Opacidad base (0 a 1) del tinte violeta de las casillas Nexo: sobre la piedra gris oscuro da un tono ciruela apenas más vivo. */
 	FX.NEXUS_TINT_ALPHA = 0.17;
 
