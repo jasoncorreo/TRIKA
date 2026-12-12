@@ -28,7 +28,7 @@ Game.Image = {
 	addAssets: function() {
 		var files = [
 			"card-back", "element",
-			"special", "crystal", "orb", "portal", "cursor", "cursor-anim","bonus-text", "bonus-num"
+			"special", "crystal", "portal", "cursor", "cursor-anim","bonus-text", "bonus-num"
 		];
 		for (var i = 0, len = files.length; i < len; i++)
 			jaws.assets.add("img/" + files[i] + ".png");

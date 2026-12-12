@@ -4,6 +4,7 @@ Cada compilación queda aquí (la más nueva arriba). Se hace con `npm run compi
 
 | Versión | Fecha y hora (Costa Rica) | Qué cambió | Pruebas |
 |---|---|---|---|
+| 111226.2314 | 2026-12-11 23:14 | Quita la carga de img/orb.png (ya no existe; daba 404) | reglas 295 · IA 32 · sonidos 16 · creador 9 · humo 3 partidas, 0 anomalías |
 | 111226.2306 | 2026-12-11 23:06 | Música: 4 pistas de partida nuevas (bgm4-7) y 3 intensas (intensa1-3), CC0 | reglas 295 · IA 32 · sonidos 16 · creador 9 · humo 3 partidas, 0 anomalías |
 | 111226.2303 | 2026-12-11 23:03 | Música dinámica en partida (rotación con transición, pista intensa con poca vida) y texto de habilidad más pequeño | reglas 295 · IA 32 · sonidos 16 · creador 9 · humo 3 partidas, 0 anomalías |
 | 111226.2152 | 2026-12-11 21:52 | HUD: alma de turno, orbes más grandes, pilas junto a la placa, portal centrado, iconos arriba a la derecha y sin medallón | reglas 295 · IA 32 · sonidos 15 · creador 9 · humo 3 partidas, 0 anomalías |
