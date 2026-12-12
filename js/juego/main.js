@@ -798,7 +798,7 @@ function Game() {
 			return;   // pantalla de título: la partida no avanza
 		var delta = jaws.game_loop.tick_duration;
 
-		// música dinámica (11-dic-2026): rota la pista cada pocos minutos y pasa a una intensa con poca vida (no en Aprender ni al acabar)
+		// música dinámica (11-dic-2026): sube de intensidad al bajar la vida y rota la pista cada pocos minutos (no en Aprender ni al acabar)
 		if (Game.Sound && Game.Sound.pulsoMusica && Game.modo !== "tutorial" && !isGameOver())
 			Game.Sound.pulsoMusica(Math.min(playerLife(), opponentLife()));
 		// "Sacrificios" portal, cards being swallowed and messages
@@ -951,6 +951,9 @@ function Game() {
 				var w = getWinner();
 				if (Game.modo === "red" && Game.duenoLocal() === Game.OPPONENT) w = -w;   // red: el invitado (rojo) oye su propio resultado
 				Game.Sound.play(w === 0 ? "TIE" : (w > 0 || (!Game.settings.OPPONENT_AI && Game.modo !== "red")) ? "WIN" : "LOSE");
+				// música del final (en Aprender sigue la de menú; en empate, la de derrota: nadie ganó)
+				if (Game.Sound.musica && Game.modo !== "tutorial")
+					Game.Sound.musica((w > 0 || (w !== 0 && !Game.settings.OPPONENT_AI && Game.modo !== "red")) ? "victoria" : "derrota");
 			}
 			if (textAlpha < 1)
 				textAlpha += (delta / 750);

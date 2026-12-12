@@ -4,6 +4,7 @@ Cada compilación queda aquí (la más nueva arriba). Se hace con `npm run compi
 
 | Versión | Fecha y hora (Costa Rica) | Qué cambió | Pruebas |
 |---|---|---|---|
+| 111226.2349 | 2026-12-11 23:49 | Música: un solo reproductor (arregla dos canciones a la vez), música de menú, intensidad creciente y música de victoria y derrota | reglas 295 · IA 32 · sonidos 16 · creador 9 · humo 3 partidas, 0 anomalías |
 | 111226.2314 | 2026-12-11 23:14 | Quita la carga de img/orb.png (ya no existe; daba 404) | reglas 295 · IA 32 · sonidos 16 · creador 9 · humo 3 partidas, 0 anomalías |
 | 111226.2306 | 2026-12-11 23:06 | Música: 4 pistas de partida nuevas (bgm4-7) y 3 intensas (intensa1-3), CC0 | reglas 295 · IA 32 · sonidos 16 · creador 9 · humo 3 partidas, 0 anomalías |
 | 111226.2303 | 2026-12-11 23:03 | Música dinámica en partida (rotación con transición, pista intensa con poca vida) y texto de habilidad más pequeño | reglas 295 · IA 32 · sonidos 16 · creador 9 · humo 3 partidas, 0 anomalías |

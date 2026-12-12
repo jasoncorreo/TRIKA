@@ -219,7 +219,7 @@ prueba('tools/musica.js: lista por orden numérico (bgm2 < bgm10), ignora otros 
 		const l = musicaTool.listar(dir);
 		eq(l.partida.join(','), ['bgm1.ogg', 'bgm2.mp3', 'BGM3.WAV', 'bgm10.wav'].map(n => 'sounds/musica/' + n).join(','), 'partida');
 		eq(l.menu.join(','), ['menu1.wav', 'menu2.mp3', 'menu10.wav'].map(n => 'sounds/musica/' + n).join(','), 'menú');
-		eq(JSON.stringify(musicaTool.listar(path.join(dir, 'no_existe'))), '{"partida":[],"menu":[],"intensa":[]}', 'carpeta inexistente');
+		eq(JSON.stringify(musicaTool.listar(path.join(dir, 'no_existe'))), '{"partida":[],"menu":[],"intensa":[],"victoria":[],"derrota":[]}', 'carpeta inexistente');
 		const src = musicaTool.generar(l);
 		eq(src.charCodeAt(0) === 0xFEFF || src.includes('\r'), false, 'LF y sin BOM');
 		eq(/^\/\/ GENERADO por tools\/musica\.js/.test(src), true, 'cabecera');
@@ -230,8 +230,8 @@ prueba('tools/musica.js: lista por orden numérico (bgm2 < bgm10), ignora otros 
 prueba('js/datos/musica.js: listas con nombres bgmN/menuN que existen; se carga antes de sound.js en index.html y test/entorno.js', () => {
 	const L = sb.Game.MUSICA_ARCHIVOS;
 	eq(Array.isArray(L.partida) && Array.isArray(L.menu), true, 'dos listas');
-	for (const u of L.partida.concat(L.menu, L.intensa || [])) {
-		if (!/^sounds\/musica\/(bgm|menu|intensa)\d+\.(wav|mp3|ogg)$/i.test(u)) throw new Error('nombre inesperado: ' + u);
+	for (const u of L.partida.concat(L.menu, L.intensa, L.victoria, L.derrota)) {
+		if (!/^sounds\/musica\/(bgm|menu|intensa|victoria|derrota)\d+\.(wav|mp3|ogg)$/i.test(u)) throw new Error('nombre inesperado: ' + u);
 		if (!fs.existsSync(path.join(root, u))) throw new Error('falta ' + u);
 	}
 	for (const f of ['index.html', 'test/entorno.js']) {
@@ -240,116 +240,89 @@ prueba('js/datos/musica.js: listas con nombres bgmN/menuN que existen; se carga 
 	}
 });
 
-/** Sandbox de sound.js con reloj y temporizadores falsos y un Howl de mentira: sirve para ver qué pista suena y cuándo. */
-function sandboxMusica(listas, silencio) {
-	const reloj = {t: 1000, timers: []};
-	const vivos = [];
-	function Howl(o) {
-		const h = this; h.o = o; h.url = o.urls[0]; h.sonando = false; h.descargado = false; h.fundiendo = false; h._audioNode = [{paused: true}];
-		h.play = () => { h.sonando = true; h._audioNode[0].paused = false; };
-		h.stop = () => { h.sonando = false; h._audioNode[0].paused = true; };
-		h.unload = () => { h.stop(); h.descargado = true; };
-		h.fade = () => { h.fundiendo = true; };
-		h.volume = () => {};
-		vivos.push(h);
+/** Sandbox de sound.js con reloj y temporizadores falsos y un Audio de mentira: sirve para ver qué pista suena y cuándo. */
+function sandboxMusica(listas, o) {
+	o = o || {};
+	const reloj = {t: 1000, timers: []}, nodos = [];
+	function Audio() {
+		const a = this, ev = {}; a.paused = true; a.ended = false; a.volume = 1; a.src = ''; a.plays = 0; nodos.push(a);
+		a.addEventListener = (n, f) => { ev[n] = f; };
+		a.play = () => { if (o.bloqueado) return Promise.reject(new Error('bloqueado')); a.plays++; a.paused = false; return Promise.resolve(); };
+		a.pause = () => { a.paused = true; };
+		a.removeAttribute = () => { a.src = ''; };
+		a.error = () => { a.paused = true; ev.error(); };
 	}
-	const s = {Game: {settings: {SOUND: 0.8, MUSIC: 0.6}, isMuted: !!silencio, MUSICA_ARCHIVOS: listas},
-		Date: {now: () => reloj.t}, Math, Array, Howl, Howler: {mute() {}, unmute() {}}, window: {addEventListener() {}},
+	const s = {Game: {settings: {SOUND: 0.8, MUSIC: 0.6}, isMuted: !!o.silencio, MUSICA_ARCHIVOS: listas},
+		Date: {now: () => reloj.t}, Math, Array, Audio, Howl: function() {}, Howler: {mute() {}, unmute() {}}, window: {addEventListener() {}},
 		setTimeout: (fn, ms) => { reloj.timers.push({t: reloj.t + (ms || 0), fn}); },
 		document: {getElementById: () => ({addEventListener() {}, textContent: '', setAttribute() {}})}};
 	vm.createContext(s);
 	vm.runInContext(fs.readFileSync(path.join(root, 'js/sonido/sound.js'), 'utf8'), s);
-	const M = {
-		S: s.Game.Sound, vivos, G: s.Game,
-		sonando: () => vivos.filter(h => h.sonando && !h.descargado),
-		cargadas: () => vivos.filter(h => !h.descargado),
-		avanzar(ms) {   // ejecuta los temporizadores vencidos en orden
+	s.Game.Sound.updateIcon = () => {};
+	return {S: s.Game.Sound, G: s.Game, nodos, o,
+		get n() { return nodos[0]; },
+		suena() { return nodos.length && !nodos[0].paused ? nodos[0].src : ''; },
+		avanzar(ms) {
 			const fin = reloj.t + ms;
 			for (;;) {
 				const sig = reloj.timers.filter(x => x.t <= fin).sort((a, b) => a.t - b.t)[0];
 				if (!sig) break;
 				reloj.timers.splice(reloj.timers.indexOf(sig), 1); reloj.t = Math.max(reloj.t, sig.t); sig.fn();
-				if (M.sonando().length > 1) throw new Error('dos pistas sonando a la vez');
 			}
 			reloj.t = fin;
-		},
-		cargar(h) { h.o.onload(); if (M.sonando().length > 1) throw new Error('dos pistas sonando a la vez'); },
-		ultimo() { return vivos[vivos.length - 1]; }
-	};
-	return M;
+		}};
 }
-const LP = ['sounds/musica/bgm1.wav', 'sounds/musica/bgm2.mp3', 'sounds/musica/bgm3.ogg'], LM = ['sounds/musica/menu1.wav', 'sounds/musica/menu2.mp3'];
-prueba('música: menú y partida eligen su lista; la de menú no cambia al repetirla; partida nunca repite la anterior (barajado por vueltas); siempre ≤ 1 sonando', () => {
-	const M = sandboxMusica({partida: LP, menu: LM});
-	M.S.musica('menu'); const m1 = M.ultimo(); M.cargar(m1);
-	eq(LM.includes(m1.url), true, 'menú de la lista de menú'); eq(M.sonando().length, 1, 'suena la de menú'); eq(m1.o.loop, true, 'en bucle');
-	const n = M.vivos.length; M.S.musica('menu'); eq(M.vivos.length, n, 'menú otra vez: no carga otra');
-	const vistas = [];
-	for (let i = 0; i < 9; i++) {
-		M.S.musica('partida'); const h = M.ultimo(); M.cargar(h); M.avanzar(700);
-		eq(LP.includes(h.url), true, 'partida de la lista de partida'); eq(M.sonando().length, 1, 'una sola'); eq(M.sonando()[0], h, 'es la nueva');
-		vistas.push(h.url);
+const mus = (n, k) => Array.from({length: k}, (_, i) => 'sounds/musica/' + n + (i + 1) + '.mp3');
+const LISTAS = {partida: mus('bgm', 7), menu: mus('menu', 1), intensa: mus('intensa', 3), victoria: mus('victoria', 2), derrota: mus('derrota', 2)};
+prueba('música: un solo reproductor aunque se entre y salga de partidas, con clics y vueltas de por medio (antes sonaban dos a la vez)', () => {
+	const M = sandboxMusica(LISTAS);
+	for (let i = 0; i < 12; i++) {
+		M.S.musica('menu'); M.S.startBgm(); M.avanzar(i % 3 ? 900 : 100);
+		M.S.musica('partida'); M.S.startBgm(); M.avanzar(i % 2 ? 900 : 200); M.S.startBgm();
 	}
-	for (let i = 1; i < vistas.length; i++) eq(vistas[i] !== vistas[i - 1], true, 'repite la anterior en ' + i);
-	for (let v = 0; v < 3; v++) eq(new Set(vistas.slice(3 * v, 3 * v + 3)).size, 3, 'la vuelta ' + v + ' agota la lista sin repetir');
-	eq(M.cargadas().length, 1, 'las anteriores se descargan');
-	M.S.musica('menu'); const m2 = M.ultimo(); M.cargar(m2); M.avanzar(700);
-	eq(LM.includes(m2.url) && M.sonando()[0] === m2, true, 'al volver al menú suena la de menú');
-	// una sola pista en la lista: se repite (no hay otra), pero no falla
-	const U = sandboxMusica({partida: [LP[0]], menu: []});
-	U.S.musica('partida'); U.cargar(U.ultimo()); U.S.musica('partida'); U.avanzar(700); U.cargar(U.ultimo()); U.avanzar(700); eq(U.sonando().length, 1, 'lista de una pista');
+	M.avanzar(1000);
+	eq(M.nodos.length, 1, 'un solo <audio>'); eq(/bgm/.test(M.suena()), true, 'suena la última pedida'); eq(M.n.volume, 0.6, 'a su volumen');
+	eq(M.n.loop, true, 'en bucle propio del <audio>');
+	const antes = M.n.plays; M.S.startBgm(); M.S.startBgm(); eq(M.n.plays, antes, 'startBgm repetido no hace nada');
+	M.S.musica('menu'); M.avanzar(900); const p = M.n.plays; M.S.musica('menu'); M.avanzar(900);
+	eq(M.n.plays === p && /menu1/.test(M.suena()), true, 'la de menú sigue sin reiniciarse');
 });
-prueba('música dinámica: rota la pista de partida cada 3 min con transición (nunca dos), pasa a intensa con vida <= 6 una vez y no actúa en el menú', () => {
-	const LI = ['sounds/musica/intensa1.ogg', 'sounds/musica/intensa2.ogg'];
-	const M = sandboxMusica({partida: LP, menu: LM, intensa: LI});
-	M.S.musica('menu'); M.cargar(M.ultimo()); const n0 = M.vivos.length;
-	M.avanzar(200000); M.S.pulsoMusica(1); eq(M.vivos.length, n0, 'en el menú no rota ni pasa a intensa');
-	M.S.musica('partida'); const a = M.ultimo(); M.cargar(a); M.avanzar(700);
-	M.S.pulsoMusica(20); eq(M.vivos.length, n0 + 1, 'antes de 3 min no cambia');
-	M.avanzar(180000); M.S.pulsoMusica(20); const b = M.ultimo();
-	eq(b !== a && LP.includes(b.url) && b.url !== a.url, true, 'a los 3 min, otra de partida'); eq(a.fundiendo, true, 'la anterior sale con fundido');
-	M.cargar(b); eq(b.sonando, false, 'la nueva espera la transición'); M.avanzar(2100); eq(b.sonando && a.descargado, true, 'entra la nueva');
-	M.S.pulsoMusica(20); eq(M.ultimo(), b, 'no vuelve a cambiar enseguida');
-	M.S.pulsoMusica(6); const c = M.ultimo(); eq(LI.includes(c.url) && M.S.tipoMusica() === 'intensa', true, 'vida 6: intensa');
-	M.cargar(c); M.avanzar(2100); M.S.pulsoMusica(3); eq(M.ultimo(), c, 'ya intensa: no cambia por la vida');
-	M.avanzar(180000); M.S.pulsoMusica(3); eq(LI.includes(M.ultimo().url) && M.ultimo() !== c, true, 'rota entre intensas');
-	// sin pistas intensas: con poca vida pasa a otra de partida distinta de la que suena
-	const P = sandboxMusica({partida: LP, menu: []});
-	P.S.musica('partida'); const x = P.ultimo(); P.cargar(x); P.avanzar(700); P.S.pulsoMusica(2);
-	eq(P.ultimo() !== x && LP.includes(P.ultimo().url) && P.ultimo().url !== x.url, true, 'sin intensas: otra de partida');
-	// una sola pista: no rota
-	const U = sandboxMusica({partida: [LP[0]], menu: []});
-	U.S.musica('partida'); U.cargar(U.ultimo()); const k = U.vivos.length; U.avanzar(400000); U.S.pulsoMusica(20); eq(U.vivos.length, k, 'una sola pista: no rota');
+prueba('música: cada partida nueva empieza con otra pista de inicio; la anterior se funde antes de cambiar', () => {
+	const M = sandboxMusica(LISTAS), vistas = [];
+	for (let i = 0; i < 9; i++) { M.S.musica('partida'); M.avanzar(700); vistas.push(M.suena()); }
+	for (let i = 1; i < 9; i++) eq(vistas[i] !== vistas[i - 1], true, 'repite la anterior en ' + i);
+	for (let v = 0; v < 3; v++) eq(vistas.slice(3 * v, 3 * v + 3).sort().join().replace(/\D+/g, ' ').trim(), '2 3 3 3 7 3', 'vuelta ' + v + ': bgm2, 3 y 7');
+	const a = M.suena(); M.S.musica('partida'); M.avanzar(300);
+	eq(M.suena(), a, 'a mitad del fundido sigue la anterior'); eq(M.n.volume < 0.6 && M.n.volume > 0, true, 'bajando');
+	M.avanzar(400); eq(M.suena() !== a && M.n.volume === 0.6, true, 'entra la nueva');
 });
-prueba('música: el fundido deja salir a la anterior antes de que entre la nueva (nunca dos), y se descarta la carga tardía de una pista ya sustituida', () => {
-	const M = sandboxMusica({partida: LP, menu: LM});
-	M.S.musica('partida'); const a = M.ultimo(); M.cargar(a); eq(a.sonando, true, 'A suena');
-	M.S.musica('partida'); const b = M.ultimo();
-	eq(a.fundiendo, true, 'A se funde'); M.cargar(b);   // B carga durante el fundido de A
-	eq(b.sonando, false, 'B espera a que acabe el fundido'); eq(M.sonando().length, 1, 'solo A');
-	M.avanzar(300); eq(M.sonando().length, 1, 'a mitad del fundido sigue solo A');
-	M.avanzar(500); eq(a.descargado, true, 'A descargada'); eq(b.sonando, true, 'B entra'); eq(M.sonando().length, 1, 'solo B');
-	// tres peticiones seguidas sin que cargue ninguna, y luego cargan en desorden (la primera, tarde)
-	M.S.musica('menu'); const c = M.ultimo(); M.S.musica('partida'); const d = M.ultimo(); M.S.musica('menu'); const e = M.ultimo();
-	M.cargar(e); M.avanzar(700); M.cargar(d); M.cargar(c); M.avanzar(1500);
-	eq(M.sonando().length, 1, 'tras cargas tardías, una sola'); eq(M.sonando()[0], e, 'la actual es la última pedida');
-	eq(c.descargado && d.descargado, true, 'las tardías se descargan sin sonar'); eq(c.sonando || d.sonando, false);
-	// la tardía llega durante el fundido pendiente de la actual
-	M.S.musica('partida'); const f = M.ultimo(); M.S.musica('partida'); const g = M.ultimo();
-	M.cargar(g); M.cargar(f); M.avanzar(2000);
-	eq(M.sonando().length === 1 && M.sonando()[0] === g, true, 'solo la última'); eq(f.descargado, true, 'la anterior, descartada');
+prueba('música dinámica: sube de nivel con la vida (13 media, 6 intensa), no baja, rota cada 3 min y no actúa en el menú ni al final', () => {
+	const M = sandboxMusica(LISTAS), S = M.S;
+	S.musica('menu'); M.avanzar(200000); S.pulsoMusica(1); eq(S.tipoMusica(), 'menu');
+	S.musica('partida'); S.pulsoMusica(3); eq(S.tipoMusica(), 'partida', 'espera a que acabe el cambio en curso'); M.avanzar(700);
+	S.pulsoMusica(14); eq(S.tipoMusica(), 'partida', 'vida 14: inicio');
+	const a = M.suena(); M.avanzar(180000); S.pulsoMusica(20); M.avanzar(1900); eq(M.suena(), a, 'transición de 2 s');
+	M.avanzar(200); eq(M.suena() !== a && M.n.volume < 0.2, true, 'rota y entra subiendo'); M.avanzar(1600); eq(M.n.volume, 0.6);
+	S.pulsoMusica(13); M.avanzar(4000); eq(S.tipoMusica() + ' ' + /bgm[1456]\./.test(M.suena()), 'media true');
+	S.pulsoMusica(20); eq(S.tipoMusica(), 'media', 'no baja');
+	S.pulsoMusica(6); M.avanzar(4000); eq(S.tipoMusica() + ' ' + /intensa/.test(M.suena()), 'intensa true');
+	S.musica('victoria'); M.avanzar(700); eq(/victoria/.test(M.suena()) && M.n.loop === false, true, 'final: una vez, sin bucle');
+	S.pulsoMusica(0); eq(S.tipoMusica(), 'victoria');
+	M.n.paused = true; M.n.ended = true; const p = M.n.plays; S.startBgm(); eq(M.n.plays, p, 'terminada: un clic no la repite');
+	M.n.ended = false; S.musica('partida'); M.avanzar(100); eq(/bgm[237]\./.test(M.suena()) && M.n.loop, true, 'partida nueva: vuelve a empezar');
+	const P = sandboxMusica({partida: LISTAS.partida.slice(0, 1)});   // sin listas de nivel: usa la que haya
+	P.S.musica('partida'); P.avanzar(400000); const q = P.n.plays; P.S.pulsoMusica(20); P.avanzar(3000); eq(P.n.plays, q, 'una sola pista: no rota');
 });
-prueba('música: con el sonido apagado no suena hasta encenderlo; sin pistas queda en silencio sin fallar; una pista que no carga prueba otra', () => {
-	const M = sandboxMusica({partida: LP, menu: LM}, true);
-	M.S.musica('partida'); M.cargar(M.ultimo()); eq(M.sonando().length, 0, 'apagado: no suena');
-	M.G.isMuted = false; M.S.startBgm(); eq(M.sonando().length, 1, 'al encender suena');
-	const V = sandboxMusica({partida: [], menu: []});
-	V.S.musica('menu'); V.S.musica('partida'); eq(V.vivos.length, 0, 'sin pistas no se crea nada'); V.S.startBgm(); V.S.toggle && 0;
-	const sinLista = sandboxMusica({});
-	sinLista.S.musica('partida'); eq(sinLista.vivos.length, 0, 'sin Game.MUSICA_ARCHIVOS');
-	const F = sandboxMusica({partida: LP.slice(0, 2), menu: []});
-	F.S.musica('partida'); const x = F.ultimo();
-	for (let i = 0; i <= F.S.bgmRetries; i++) { F.vivos[F.vivos.length - 1].o.onloaderror(); F.avanzar(2100); }
-	const otra = F.ultimo(); eq(otra.url !== x.url, true, 'prueba la otra pista'); F.cargar(otra); eq(F.sonando()[0], otra, 'suena la otra');
-});console.log(ok + ' pruebas correctas, ' + fallas + ' fallidas');
+prueba('música: apagada no suena hasta encenderla; bloqueada por el navegador entra con el clic; sin pistas, silencio; archivo roto, prueba otra', () => {
+	const M = sandboxMusica(LISTAS, {silencio: true});
+	M.S.musica('partida'); M.avanzar(700); eq(M.suena(), '', 'apagado');
+	M.S.toggle(); eq(/bgm/.test(M.suena()), true, 'al encender suena'); M.S.toggle(); eq(M.suena(), '', 'al apagar se para');
+	const B = sandboxMusica(LISTAS, {bloqueado: true});
+	B.S.musica('menu'); eq(B.suena(), '', 'bloqueada'); B.o.bloqueado = false; B.S.startBgm(); eq(/menu1/.test(B.suena()), true, 'tras el clic');
+	const V = sandboxMusica({}); V.S.musica('menu'); V.S.musica('partida'); V.S.startBgm(); V.avanzar(900); eq(V.suena(), '', 'sin pistas');
+	const F = sandboxMusica(LISTAS); F.S.musica('partida'); const x = F.suena();
+	for (let i = 0; i <= F.S.bgmRetries; i++) { F.n.error(); F.avanzar(2100); }
+	eq(F.suena() !== x && /bgm/.test(F.suena()), true, 'prueba la otra pista'); eq(F.nodos.length, 1);
+});
+console.log(ok + ' pruebas correctas, ' + fallas + ' fallidas');
 process.exit(fallas ? 1 : 0);

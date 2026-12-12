@@ -1,20 +1,20 @@
 // Genera js/datos/musica.js (Game.MUSICA_ARCHIVOS) desde sounds/musica/. Uso: npm run musica   (también lo corre npm run compilar)
 // El juego se abre con doble clic (file://) y no puede listar carpetas: por eso la lista se incrusta.
-// Nombres: partida = bgm1.<ext>, bgm2.<ext>, ... ; menú = menu1.<ext>, ... ; intensa (poca vida) = intensa1.<ext>, ... (ext: wav, mp3 u ogg). Se ordenan por número.
+// Nombres: partida = bgm1.<ext>, bgm2.<ext>, ... ; menú = menu1.<ext>, ... ; intensa (poca vida) = intensa1.<ext>, ... ; final = victoria1.<ext>, derrota1.<ext>, ... (ext: wav, mp3 u ogg). Se ordenan por número.
 'use strict';
 const fs = require('fs'), path = require('path');
 
-const PATRON = /^(bgm|menu|intensa)(\d+)\.(wav|mp3|ogg)$/i;
+const PATRON = /^(bgm|menu|intensa|victoria|derrota)(\d+)\.(wav|mp3|ogg)$/i;
 
 /** {partida: [...], menu: [...]} con las rutas «sounds/musica/xxx» de los nombres dados (ignora los que no siguen el patrón). */
 function clasificar(nombres) {
-	const g = {partida: [], menu: [], intensa: []};
+	const g = {partida: [], menu: [], intensa: [], victoria: [], derrota: []};
 	nombres.forEach(function(n) {
 		const m = PATRON.exec(n);
-		if (m) g[{bgm: 'partida', menu: 'menu', intensa: 'intensa'}[m[1].toLowerCase()]].push({n: Number(m[2]), ruta: 'sounds/musica/' + n});
+		if (m) g[m[1].toLowerCase() === 'bgm' ? 'partida' : m[1].toLowerCase()].push({n: Number(m[2]), ruta: 'sounds/musica/' + n});
 	});
 	const ordena = function(a) { return a.sort(function(x, y) { return x.n - y.n || (x.ruta < y.ruta ? -1 : 1); }).map(function(e) { return e.ruta; }); };
-	return {partida: ordena(g.partida), menu: ordena(g.menu), intensa: ordena(g.intensa)};
+	return {partida: ordena(g.partida), menu: ordena(g.menu), intensa: ordena(g.intensa), victoria: ordena(g.victoria), derrota: ordena(g.derrota)};
 }
 
 /** Lee una carpeta (si no existe, listas vacías). */
@@ -27,7 +27,8 @@ function listar(dir) {
 /** Contenido de js/datos/musica.js (LF, sin BOM). */
 function generar(listas) {
 	return '// GENERADO por tools/musica.js (npm run musica) desde sounds/musica/: no editar a mano.\n' +
-		'Game.MUSICA_ARCHIVOS = {partida: ' + JSON.stringify(listas.partida) + ', menu: ' + JSON.stringify(listas.menu) + ', intensa: ' + JSON.stringify(listas.intensa || []) + '};\n';
+		'Game.MUSICA_ARCHIVOS = {partida: ' + JSON.stringify(listas.partida) + ', menu: ' + JSON.stringify(listas.menu) + ', intensa: ' + JSON.stringify(listas.intensa || []) +
+		', victoria: ' + JSON.stringify(listas.victoria || []) + ', derrota: ' + JSON.stringify(listas.derrota || []) + '};\n';
 }
 
 module.exports = {clasificar, listar, generar};
@@ -37,5 +38,5 @@ if (require.main === module) {
 	const l = listar(path.join(raiz, 'sounds', 'musica'));
 	fs.mkdirSync(path.join(raiz, 'js', 'datos'), {recursive: true});
 	fs.writeFileSync(path.join(raiz, 'js', 'datos', 'musica.js'), generar(l), 'utf8');
-	console.log('Música: js/datos/musica.js generado (' + l.partida.length + ' de partida, ' + l.menu.length + ' de menú, ' + l.intensa.length + ' intensas).');
+	console.log('Música: js/datos/musica.js generado (' + l.partida.length + ' de partida, ' + l.menu.length + ' de menú, ' + l.intensa.length + ' intensas, ' + l.victoria.length + ' de victoria, ' + l.derrota.length + ' de derrota).');
 }

@@ -38,8 +38,13 @@ TRIKA es un juego de cartas de estrategia de Yei. El código de reglas, la IA, l
 | `sounds/musica/intensa1.wav` | Epic Boss Battle | Juhani Junkala (SubspaceAudio) | CC0 | https://opengameart.org/content/boss-battle-music |
 | `sounds/musica/intensa2.ogg` | The Final Battle | skrjablin | CC0 | https://opengameart.org/content/the-final-battle |
 | `sounds/musica/intensa3.wav` | Massive Battle | Eldritch Grim | CC0 | https://opengameart.org/content/massive-battle |
+| `sounds/musica/menu1.mp3` | A New Town | cynicmusic (The Cynic Project) | CC0 | https://opengameart.org/content/a-new-town-rpg-theme |
+| `sounds/musica/victoria1.mp3` | Medieval Victory Theme | RandomMind | CC0 | https://opengameart.org/content/medieval-victory-theme |
+| `sounds/musica/victoria2.mp3` | Victory Theme for RPG | cynicmusic | CC0 | https://opengameart.org/content/victory-theme-for-rpg |
+| `sounds/musica/derrota1.mp3` | Medieval Defeat Theme | RandomMind | CC0 | https://opengameart.org/content/medieval-defeat-theme |
+| `sounds/musica/derrota2.mp3` | Gladiator's Lament | Sorth | CC0 | https://opengameart.org/content/gladiators-lament-epic-tragic-music |
 
-Las pistas de partida (`bgm1`... `bgm7`) se alternan: cada partida empieza con una distinta de la anterior y cambia cada ~3 minutos; con poca vida suenan las intensas (`intensa1`... `intensa3`). Licencias CC0 comprobadas en cada ficha el 11-dic-2026. Música de menú (`menu1`, `menu2`...): pendiente de elegir (CC0).
+Las pistas de partida (`bgm1`... `bgm7`) se alternan: cada partida empieza con una distinta de la anterior y cambia cada ~3 minutos; con poca vida suenan las intensas (`intensa1`... `intensa3`) y al terminar, una de victoria o de derrota. Licencias CC0 comprobadas en cada ficha el 11-dic-2026. `menu1` suena en los menús.
 
 ## Efectos de sonido
 
