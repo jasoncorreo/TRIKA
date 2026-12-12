@@ -107,12 +107,13 @@ Game.settings = {
 	// (también con ?seed=N en la dirección); undefined = una semilla distinta cada partida
 	"SEED": undefined,
 
-	// AYUDAS (se activan y desactivan en el menú de opciones; apagadas por defecto; el navegador recuerda la elección)
+	// AYUDAS (se activan y desactivan en el menú de opciones; apagadas por defecto salvo HELP_MANA; el navegador recuerda la elección)
 	// vista previa al pasar el ratón por una casilla (o con el cursor del teclado): qué capturarías,
 	// si formas línea, cuánto daño harías y cuánto maná te queda
 	"HELP_PREVIEW": false,
-	// el coste de las cartas que no puedes pagar (te dejarían en 0 de maná o menos = derrota) se ve en rojo
-	"HELP_MANA": false,
+	// el coste de las cartas que no puedes pagar (te dejarían en 0 de maná o menos = derrota) se ve en rojo, y al intentar
+	// colocar una sale un aviso: hay que repetir la jugada para hacerla (encendida por defecto desde el 12-dic-2026)
+	"HELP_MANA": true,
 	// aviso del elemento de la casilla: +1 si la carta es del mismo elemento (afín), −1 si no (no afín)
 	"HELP_ELEMENT": false,
 
@@ -183,7 +184,7 @@ Game.toggleOpponentAI = function() {
 /** Ayudas del menú: nombre y explicación. */
 Game.helpNames = {
 	"HELP_PREVIEW": ["Vista previa de la jugada", "Al pasar el ratón por una casilla: capturas, línea, daño, combos y maná que te queda"],
-	"HELP_MANA": ["Coste en rojo si no puedes pagar", "Las cartas que te dejarían en 0 de maná o menos (perderías) muestran su coste en rojo"],
+	"HELP_MANA": ["Aviso de maná insuficiente", "Las cartas que te dejarían en 0 de maná o menos (perderías) muestran su coste en rojo, y el juego avisa antes de colocarlas"],
 	"HELP_ELEMENT": ["Aviso de elemento afín / no afín", "En una casilla con elemento: +1 a los valores si la carta es del mismo elemento, −1 si no"],
 	"SCREEN_SHAKE": ["Temblor de pantalla", "La pantalla tiembla en los golpes y da un zoom breve en las cadenas de bonos y en la jugada que gana"],
 	"FX.FOIL": ["Brillo de rareza (foil)", "Las cartas Rara, Muy rara, Hiper rara y Legendaria brillan con un efecto sutil; es solo estético (con «Reducir efectos» queda estático)"],
@@ -206,7 +207,8 @@ Game.loadHelp = function() {
 		var saved = JSON.parse(window.localStorage.getItem("trika.ayudas") || "null");
 		if (saved)
 			for (var k in Game.helpNames)
-				if (typeof saved[k] === "boolean")
+				// lo guardado antes de que HELP_MANA viniera encendida (sin «v») no cuenta como una elección del jugador
+				if (typeof saved[k] === "boolean" && !(k === "HELP_MANA" && saved.v === undefined))
 					Game.helpSet(k, saved[k]);
 	} catch (e) { /* sin almacenamiento: valores por defecto */ }
 };
@@ -228,7 +230,7 @@ Game.updateHelpDisplay = function() {
 Game.toggleHelp = function(key) {
 	Game.helpSet(key, !Game.helpGet(key));
 	try {
-		var saved = {};
+		var saved = {v: 2};
 		for (var k in Game.helpNames)
 			saved[k] = Game.helpGet(k);
 		window.localStorage.setItem("trika.ayudas", JSON.stringify(saved));

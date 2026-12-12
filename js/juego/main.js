@@ -111,6 +111,7 @@ function Game() {
 	/** HUD fase 2: rótulo de inicio de turno {owner, texto, t} (t en ms; congelado = true lo fija la consola), clave del último turno rotulado y
 	 *  oscuridad actual (0 a OSCURO_MANO) de la mano de cada jugador (la del que espera se oscurece en OSCURO_MS). */
 	var rotulo, turnoRotulado, rotuloCongelado = false;
+	var avisoMana;   // aviso «te quedarías sin maná» ({clave, coste, mana, position, t}), ver jugarCarta
 	var manoOscura = {p: 0, o: 0};
 	var OSCURO_MANO = 0.55, OSCURO_MS = 250;
 	/** Alma de turno (Game.Hud.dibujarAlma): opacidad actual (0 a 1) sobre la placa de cada jugador; entra y sale en ALMA_MS. */
@@ -489,6 +490,73 @@ function Game() {
 		return true;
 	}
 
+	/** Aviso de maná: ms que dura en pantalla y ms mínimos antes de aceptar la repetición (un doble clic no cuenta como confirmación). */
+	var AVISO_MANA_MS = 6000, AVISO_MANA_ESPERA = 500;
+
+	/**
+	 * Jugada de una PERSONA (teclado, clic o arrastre). Si pagar la carta la deja sin maná y pierde (HELP_MANA), la primera vez no se juega:
+	 * sale el aviso; repetir la jugada con la misma carta mientras se ve el aviso la hace igual. No usa un diálogo: en red pararía la conexión.
+	 * @return {bool} true if a card was played
+	 */
+	function jugarCarta(index, position) {
+		if (Game.settings.HELP_MANA === true && anim === undefined && turnHand()[index] !== undefined) {
+			var v = Engine.preview(state, index, position);
+			if (v && v.valid && v.losesByMana) {
+				var clave = state.history.length + "|" + turnHand()[index].uid;
+				if (avisoMana === undefined || avisoMana.clave !== clave || avisoMana.t < AVISO_MANA_ESPERA) {
+					if (avisoMana === undefined || avisoMana.clave !== clave)
+						avisoMana = {clave: clave, coste: v.cost, mana: side(state.turn).mana, position: position, t: 0};
+					forceRender = true;
+					return false;
+				}
+			}
+		}
+		avisoMana = undefined;
+		return playCard(index, position);
+	}
+
+	/** Si el aviso de maná sigue vigente: misma mano y misma carta elegida (sacrificar, exhumar o elegir otra carta lo quita). */
+	function avisoManaVigente() {
+		if (avisoMana === undefined || !turnoActivo())
+			return false;
+		var c = turnHand()[selectedCard];
+		return avisoMana.t < AVISO_MANA_MS && c !== undefined &&
+			avisoMana.clave === state.history.length + "|" + c.uid;
+	}
+
+	/** Recuadro del aviso de maná, en la mitad del tablero donde no está la casilla elegida. */
+	function drawAvisoMana() {
+		var ctx = jaws.context, L = Game.CARD_LENGTH, size = L * 0.105;
+		var filas = ["¡Te quedarías sin maná y perderías!", "La carta cuesta " + avisoMana.coste + " y tienes " + avisoMana.mana + ".",
+			"Elige otra o sacrifica antes para ganar maná.", "Repite la jugada si quieres hacerla igual."];
+		ctx.save();
+		if (!Game.settings.REDUCED_FX)
+			ctx.globalAlpha = Math.min(avisoMana.t / 120, (AVISO_MANA_MS - avisoMana.t) / 300, 1);
+		var w = 0, i;
+		for (i = 0; i < filas.length; i++) {
+			ctx.font = (i ? "" : "bold ") + (i ? size : size * 1.15) + "px 'Open Sans Light', sans-serif";
+			w = Math.max(w, ctx.measureText(filas[i]).width);
+		}
+		w += L * 0.3;
+		var lh = size * 1.5, h = filas.length * lh + L * 0.16;
+		var x = jaws.width / 2 - w / 2, y = jaws.height / 2 + (Game.cellY(avisoMana.position) < jaws.height / 2 ? L : -L) - h / 2;
+		ctx.fillStyle = "rgba(34, 10, 12, 0.94)";
+		ctx.strokeStyle = "#d6483c";
+		ctx.lineWidth = Math.max(L * 0.014, 1.5);
+		ctx.beginPath();
+		if (ctx.roundRect) ctx.roundRect(x, y, w, h, L * 0.05); else ctx.rect(x, y, w, h);
+		ctx.fill();
+		ctx.stroke();
+		ctx.textAlign = "center";
+		ctx.textBaseline = "middle";
+		for (i = 0; i < filas.length; i++) {
+			ctx.font = (i ? "" : "bold ") + (i ? size : size * 1.15) + "px 'Open Sans Light', sans-serif";
+			ctx.fillStyle = (i === 0) ? "#ff9a8c" : (i === 3 ? "#b9a9a4" : "#f3e7d9");
+			ctx.fillText(filas[i], jaws.width / 2, y + L * 0.08 + lh * (i + 0.5));
+		}
+		ctx.restore();
+	}
+
 	/** Sacrifices a card of the hand of the player in turn (gives mana; the turn does not end). */
 	function sacrificeCard(index) {
 		if (!init || anim !== undefined || isGameOver())
@@ -721,6 +789,8 @@ function Game() {
 			drawPreviewInfo(preview);
 		if (rotulo !== undefined && turnoActivo())   // rótulo breve de inicio de turno: solo dibujo, no bloquea nada
 			Game.Hud.dibujarRotulo(rotulo.texto, rotulo.owner, rotulo.t);
+		if (avisoManaVigente())
+			drawAvisoMana();
 
 		forceRender = false;
 
@@ -861,6 +931,11 @@ function Game() {
 			}
 			if (rotulo !== undefined)
 				forceRender = true;
+		}
+		if (avisoMana !== undefined) {   // aviso de maná: se va solo, o al cambiar de carta o de mano
+			avisoMana.t += delta;
+			if (!avisoManaVigente()) avisoMana = undefined;
+			forceRender = true;
 		}
 		var pasoOscuro = delta * OSCURO_MANO / OSCURO_MS;
 		["p", "o"].forEach(function(k) {
@@ -1117,7 +1192,7 @@ function Game() {
 				pinCard(selectedPosition);
 				Game.Sound.SELECT.play();
 			} else {
-				if (playCard(selectedCard, selectedPosition))
+				if (jugarCarta(selectedCard, selectedPosition))
 					Game.Sound.SELECT.play();
 				else
 					Game.Sound.INVALID.play();
@@ -1297,7 +1372,7 @@ function Game() {
 			if (selectedPosition != clickedPosition) {
 				selectedPosition = clickedPosition;
 				Game.Sound.SELECT.play();
-			} else if (playCard(selectedCard, clickedPosition))
+			} else if (jugarCarta(selectedCard, clickedPosition))
 				Game.Sound.SELECT.play();
 			else
 				Game.Sound.INVALID.play();
@@ -1353,7 +1428,7 @@ function Game() {
 			banishFromHand(d.index);
 		else if (target.kind === "cell") {
 			selectedCard = d.index;
-			if (playCard(d.index, target.position))
+			if (jugarCarta(d.index, target.position))
 				Game.Sound.SELECT.play();
 			else
 				Game.Sound.INVALID.play();
@@ -1521,6 +1596,7 @@ function Game() {
 		loadCardOffset = Game.handDealSlot();
 		textAlpha = 0;
 		rotulo = undefined;
+		avisoMana = undefined;
 		turnoRotulado = undefined;
 		rotuloCongelado = false;
 		manoOscura = {p: 0, o: 0};

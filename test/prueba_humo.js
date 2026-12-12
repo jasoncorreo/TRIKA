@@ -607,6 +607,41 @@ catch (e) { anomalias++; console.log('ERROR en «Maná X2»:', e.stack); }
 	handlers.f5();
 	if (!malos) console.log("HUD turno OK: sin Game.Orb ni medallón, rótulo por modo/turno (1,2 s, sin tocar canAct), borde, mano oscurecida, alma de turno (una, sobre la placa de quien juega, con fundido; quieta con REDUCED_FX)");
 })();
+// AVISO DE MANÁ (12-dic-2026): una persona que coloca una carta que la deja sin maná recibe el aviso; solo repetir la jugada la hace
+(function pruebaAvisoMana() {
+	let malos = 0;
+	const falla = (m) => { anomalias++; malos++; console.log("ANOMALÍA: aviso de maná, " + m); };
+	const guardado = global("JSON.stringify({m: Game.modo, ia: Game.settings.OPPONENT_AI})");
+	const reparte = () => { handlers.f5(); for (let i = 0; i < 3000 && !evalJuego("canAct()"); i++) game.update(); };
+	const pasa = (ms) => { const tick = global("jaws.game_loop.tick_duration") || 16; for (let t = 0; t < ms; t += tick) game.update(); };
+	const cartas = () => evalJuego("state.board.filter(function(c) { return c !== undefined; }).length");
+	const jugar = () => evalJuego("jugarCarta(0, restrictedCells().indexOf(5) < 0 ? 5 : 10)");
+	const pobre = () => evalJuego("selectedCard = 0, side(state.turn).mana = turnHand()[0].mana");
+	try {
+		if (global("Game.settings.HELP_MANA") !== true) falla("HELP_MANA no viene encendida");
+		global("Game.modo = \"pruebas\"; Game.settings.OPPONENT_AI = false");
+		reparte(); pobre();
+		if (jugar() !== false || cartas() !== 0 || !evalJuego("avisoManaVigente()")) falla("la primera vez debía avisar sin jugar");
+		game.draw();
+		if (jugar() !== false || cartas() !== 0) falla("un doble clic inmediato no debe confirmar");
+		pasa(600); evalJuego("selectedCard = 1"); pasa(50);
+		if (evalJuego("avisoMana") !== undefined) falla("elegir otra carta debía quitar el aviso");
+		evalJuego("selectedCard = 0"); jugar(); pasa(6200);
+		if (evalJuego("avisoMana") !== undefined) falla("el aviso debía irse solo");
+		jugar(); pasa(600);
+		if (jugar() !== true || evalJuego("isGameOver()") !== true) falla("repetir la jugada debía hacerla (y perder)");
+		reparte();   // con maná de sobra no hay aviso; con la ayuda apagada tampoco
+		if (jugar() !== true || evalJuego("avisoMana") !== undefined) falla("avisó con maná de sobra");
+		global("Game.settings.HELP_MANA = false");
+		reparte(); pobre();
+		if (jugar() !== true) falla("con HELP_MANA apagada no debía avisar");
+	} catch (e) { anomalias++; malos++; console.log("ERROR en el aviso de maná:", e.stack); }
+	global("Game.settings.HELP_MANA = true");
+	const g = JSON.parse(guardado);
+	global("Game.modo = " + JSON.stringify(g.m) + "; Game.settings.OPPONENT_AI = " + g.ia);
+	handlers.f5();
+	if (!malos) console.log("Aviso de maná OK: avisa antes de perder, repetir confirma, se quita solo");
+})();
 let bonosVistos = 0, exhumaciones = 0;
 // Acciones de maná de la IA RIVAL (js/juego/main.js, camino real de su turno: el jugador usa F1 solo en su turno): eventos "bonus" EXHUMAR del rival.
 const rival = {exhumaciones: 0};
