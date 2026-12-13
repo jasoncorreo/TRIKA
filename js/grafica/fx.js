@@ -947,40 +947,6 @@ Game.FX = (function() {
 		}
 	}
 
-	/**
-	 * Adornos del texto de un bono raro: brillo que late sobre la palabra, la etiqueta «✦ BONO RARO ✦» / «✦ LEGENDARIO ✦» encima
-	 * (la del legendario cambia de color). El sello «¡NUEVO!» se quitó el 11-dic-2026 (desentonaba).
-	 */
-	function drawRareDecor(ctx, b, x, y, blockH, textW) {
-		var l = L();
-		// etiqueta «BONO RARO» / «LEGENDARIO» (24-nov-2026, estilo forja: serif espaciado entre dos filos, oro o metal al rojo que parpadea)
-		var lk = Math.min(Math.max((b.t - 60) / 220, 0), 1);
-		if (lk > 0) {
-			var col = b.rarity >= 2 ? (Math.floor(b.t / 70) % 3 ? "255,196,96" : "255,236,210") : "226,186,104";
-			var size = Math.max(blockH * 0.28, l * 0.085), ly = y - blockH * 1.02;
-			var label = Game.RARITY_LABEL ? Game.RARITY_LABEL[b.rarity] : "";
-			ctx.save();
-			ctx.globalAlpha *= lk;
-			ctx.textAlign = "center";
-			ctx.textBaseline = "middle";
-			ctx.font = "700 " + size + "px " + FORGE_FONT;
-			if ("letterSpacing" in ctx) ctx.letterSpacing = Math.round(size * 0.32) + "px";
-			var lw = ctx.measureText(label).width, line = size * 2.4 * lk, gap = size * 0.6;
-			ctx.lineWidth = size * 0.22;
-			ctx.strokeStyle = "rgba(6,5,6,0.95)";
-			ctx.strokeText(label, x, ly);
-			ctx.fillStyle = "rgb(" + col + ")";
-			ctx.fillText(label, x, ly);
-			for (var s = -1; s <= 1; s += 2) {   // filos a los lados
-				var x0 = x + s * (lw / 2 + gap), x1 = x0 + s * line, g = ctx.createLinearGradient(x0, 0, x1, 0);
-				g.addColorStop(0, "rgba(" + col + ",0.9)");
-				g.addColorStop(1, "rgba(" + col + ",0)");
-				ctx.fillStyle = g;
-				ctx.fillRect(Math.min(x0, x1), ly - Math.max(size * 0.05, 1), Math.abs(line), Math.max(size * 0.1, 1.5));
-			}
-			ctx.restore();
-		}
-	}
 	/** Las partículas de un bono llegan al orbe: el número sube (main.js deja de restarlo) con un pulso y "+N" (imagen de número). */
 	function arriveBonus(b, info) {
 		manaPending[b.jugador] = Math.max((manaPending[b.jugador] || 0) - b.cantidad, 0);
@@ -1718,8 +1684,6 @@ Game.FX = (function() {
 			ctx.globalAlpha *= nk;
 			drawForgeAmount(ctx, b.num, x, y + h * 1.05, h * 0.46 * (1 + 0.4 * Math.pow(1 - nk, 3)), b.level);
 		}
-		if (b.rarity)
-			drawRareDecor(ctx, b, x, y, h, tw);
 		ctx.restore();
 	}
 
@@ -1991,8 +1955,6 @@ Game.FX = (function() {
 					ctx.fillText(sub, x, y + size * 0.72);
 				}
 			}
-			if (b.rarity)
-				drawRareDecor(ctx, b, x, y, blockH, dwT > 0 ? dwT * vis / 1280 : blockH * 0.8 * b.text.length);
 			ctx.restore();
 		}
 	}

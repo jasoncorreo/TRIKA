@@ -494,12 +494,12 @@ function Game() {
 	var AVISO_MANA_MS = 6000, AVISO_MANA_ESPERA = 500;
 
 	/**
-	 * Jugada de una PERSONA (teclado, clic o arrastre). Si pagar la carta la deja sin maná y pierde (HELP_MANA), la primera vez no se juega:
+	 * Jugada de una PERSONA (teclado, clic o arrastre). Si pagar la carta la deja sin maná y pierde (HELP_MANA_AVISO), la primera vez no se juega:
 	 * sale el aviso; repetir la jugada con la misma carta mientras se ve el aviso la hace igual. No usa un diálogo: en red pararía la conexión.
 	 * @return {bool} true if a card was played
 	 */
 	function jugarCarta(index, position) {
-		if (Game.settings.HELP_MANA === true && anim === undefined && turnHand()[index] !== undefined) {
+		if (Game.settings.HELP_MANA_AVISO === true && anim === undefined && turnHand()[index] !== undefined) {
 			var v = Engine.preview(state, index, position);
 			if (v && v.valid && v.losesByMana) {
 				var clave = state.history.length + "|" + turnHand()[index].uid;

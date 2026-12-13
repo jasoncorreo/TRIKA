@@ -4,6 +4,8 @@ Cada compilación queda aquí (la más nueva arriba). Se hace con `npm run compi
 
 | Versión | Fecha y hora (Costa Rica) | Qué cambió | Pruebas |
 |---|---|---|---|
+| 121226.1545 | 2026-12-12 15:45 | Corrige el dibujo de los bonos tras quitar la etiqueta de rareza (el canvas no se restauraba con bonos normales); prueba nueva de save/restore | reglas 295 · IA 32 · sonidos 16 · creador 9 · humo 3 partidas, 0 anomalías |
+| 121226.1542 | 2026-12-12 15:42 | Advertencia de maná insuficiente como opción propia en Ayudas (encendida por defecto), separada del coste en rojo; bonos raros sin la etiqueta «BONO RARO» / «LEGENDARIO» | reglas 295 · IA 32 · sonidos 16 · creador 9 · humo 3 partidas, 0 anomalías |
 | 121226.1523 | 2026-12-12 15:23 | Aviso de maná insuficiente en el juego normal: coste en rojo encendido por defecto y aviso antes de colocar una carta que te haría perder por maná (repetir la jugada la confirma) | reglas 295 · IA 32 · sonidos 16 · creador 9 · humo 3 partidas, 0 anomalías |
 | 111226.2349 | 2026-12-11 23:49 | Música: un solo reproductor (arregla dos canciones a la vez), música de menú, intensidad creciente y música de victoria y derrota | reglas 295 · IA 32 · sonidos 16 · creador 9 · humo 3 partidas, 0 anomalías |
 | 111226.2314 | 2026-12-11 23:14 | Quita la carga de img/orb.png (ya no existe; daba 404) | reglas 295 · IA 32 · sonidos 16 · creador 9 · humo 3 partidas, 0 anomalías |

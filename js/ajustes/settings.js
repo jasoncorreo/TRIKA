@@ -83,7 +83,7 @@ Game.settings = {
 		"MAX_PARTICLES": 420,
 		// multiplicador general de partículas y rayos (1 = normal; 0,5 = la mitad)
 		"INTENSITY": 1,
-		// BONOS RAROS (Game.bonusRarity): celebración propia (preludio que oscurece la pantalla, rayos, etiqueta y brasas)
+		// BONOS RAROS (Game.bonusRarity): celebración propia (preludio que oscurece la pantalla, rayos y brasas)
 		"RARE_BONUS_FX": true,
 		// FOIL de rareza (11-dic-2026, solo estético): las cartas de rareza 4-7 llevan un brillo sobrio (franja de luz, tinte iridiscente, destello
 		// en el marco, brasas doradas en la 7) en la partida y en la vista previa de «Mazos»; con REDUCED_FX queda estático. false = sin foil
@@ -107,13 +107,14 @@ Game.settings = {
 	// (también con ?seed=N en la dirección); undefined = una semilla distinta cada partida
 	"SEED": undefined,
 
-	// AYUDAS (se activan y desactivan en el menú de opciones; apagadas por defecto salvo HELP_MANA; el navegador recuerda la elección)
+	// AYUDAS (se activan y desactivan en el menú de opciones; apagadas por defecto salvo HELP_MANA y HELP_MANA_AVISO; el navegador recuerda la elección)
 	// vista previa al pasar el ratón por una casilla (o con el cursor del teclado): qué capturarías,
 	// si formas línea, cuánto daño harías y cuánto maná te queda
 	"HELP_PREVIEW": false,
-	// el coste de las cartas que no puedes pagar (te dejarían en 0 de maná o menos = derrota) se ve en rojo, y al intentar
-	// colocar una sale un aviso: hay que repetir la jugada para hacerla (encendida por defecto desde el 12-dic-2026)
+	// el coste de las cartas que no puedes pagar (te dejarían en 0 de maná o menos = derrota) se ve en rojo (encendida por defecto desde el 12-dic-2026)
 	"HELP_MANA": true,
+	// al intentar colocar una de esas cartas sale un recuadro de advertencia: hay que repetir la jugada para hacerla (encendida por defecto)
+	"HELP_MANA_AVISO": true,
 	// aviso del elemento de la casilla: +1 si la carta es del mismo elemento (afín), −1 si no (no afín)
 	"HELP_ELEMENT": false,
 
@@ -184,7 +185,8 @@ Game.toggleOpponentAI = function() {
 /** Ayudas del menú: nombre y explicación. */
 Game.helpNames = {
 	"HELP_PREVIEW": ["Vista previa de la jugada", "Al pasar el ratón por una casilla: capturas, línea, daño, combos y maná que te queda"],
-	"HELP_MANA": ["Aviso de maná insuficiente", "Las cartas que te dejarían en 0 de maná o menos (perderías) muestran su coste en rojo, y el juego avisa antes de colocarlas"],
+	"HELP_MANA": ["Coste en rojo si no puedes pagar", "Las cartas que te dejarían en 0 de maná o menos (perderías) muestran su coste en rojo"],
+	"HELP_MANA_AVISO": ["Advertencia de maná insuficiente", "Al colocar una carta que te dejaría sin maná (perderías) sale una advertencia; repetir la jugada la hace igual"],
 	"HELP_ELEMENT": ["Aviso de elemento afín / no afín", "En una casilla con elemento: +1 a los valores si la carta es del mismo elemento, −1 si no"],
 	"SCREEN_SHAKE": ["Temblor de pantalla", "La pantalla tiembla en los golpes y da un zoom breve en las cadenas de bonos y en la jugada que gana"],
 	"FX.FOIL": ["Brillo de rareza (foil)", "Las cartas Rara, Muy rara, Hiper rara y Legendaria brillan con un efecto sutil; es solo estético (con «Reducir efectos» queda estático)"],
@@ -497,13 +499,12 @@ Game.bonusKey = function(b) {
 
 /**
  * BONOS RAROS (24-nov-2026, pedido del usuario): una celebración propia para los bonos que casi no se ven (js/grafica/fx.js: oscurece la
- * pantalla, rayos de luz que giran detrás del texto, etiqueta «BONO RARO» / «LEGENDARIO», sello «¡NUEVO!» la primera vez y lluvia de
- * estrellas). Frecuencia medida (300 partidas BALANCED, reglas por defecto; 1 de cada N jugadas): HUMILLACIÓN 1/163, DOMINIO 1/215,
+ * pantalla, rayos de luz que giran detrás del texto y lluvia de estrellas; sin etiqueta
+ * de rareza desde el 12-dic-2026: solo el texto del bono). Frecuencia medida (300 partidas BALANCED, reglas por defecto; 1 de cada N jugadas): HUMILLACIÓN 1/163, DOMINIO 1/215,
  * PLUS de 2 1/523, ELEMENTAL puro 1/916, PLUS de 3 1/1465, COMBO de 3 1/7326; SUPER 1/14 y NEXO 1/6 no son raros.
  * 0 = normal, 1 = raro, 2 = legendario. Game.settings.FX.RARE_BONUS_FX = false lo apaga.
  */
 Game.BONUS_RARITY = {DOMINIO: 1, HUMILLACION: 1, MATAGIGANTES: 1, ULTRA: 2};
-Game.RARITY_LABEL = ["", "BONO RARO", "LEGENDARIO"];
 Game.bonusRarity = function(b) {
 	if (!b || (Game.settings && Game.settings.FX && Game.settings.FX.RARE_BONUS_FX === false)) return 0;
 	if (b.tipo === "ELEMENTAL") return b.nivel >= 3 ? 2 : 0;

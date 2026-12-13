@@ -197,6 +197,12 @@ const FX = global('Game.FX');
 			if (FX.pendingMana(true)) { anomalias++; console.log('ANOMALÍA: el bono raro dejó maná pendiente', tipo); }
 			return span;
 		};
+		// el dibujo de los bonos (normal y raro) deja el canvas como estaba: tantos restore como save
+		const J = global('jaws'), cx = J.context; let nivel = 0, saves = 0;
+		J.context = new Proxy(cx, {get: (t, k) => k === 'save' ? () => { nivel++; saves++; } : k === 'restore' ? () => { nivel--; } : t[k]});
+		duracion('SUPER'); duracion('DOMINIO');
+		J.context = cx;
+		if (nivel !== 0 || !saves) { anomalias++; console.log('ANOMALÍA: save/restore del canvas descompensados', nivel, saves); }
 		const normal = duracion('SUPER'), raro = duracion('DOMINIO'), leg = duracion('ELEMENTAL', 3);
 		global('Game.settings.FX.RARE_BONUS_FX = false'); const apagado = duracion('DOMINIO'); global('Game.settings.FX.RARE_BONUS_FX = true');
 		if (!(raro > normal + 400 && leg > raro && apagado < raro)) { anomalias++; console.log('ANOMALÍA: duración de los bonos raros', {normal, raro, leg, apagado}); }
@@ -618,7 +624,7 @@ catch (e) { anomalias++; console.log('ERROR en «Maná X2»:', e.stack); }
 	const jugar = () => evalJuego("jugarCarta(0, restrictedCells().indexOf(5) < 0 ? 5 : 10)");
 	const pobre = () => evalJuego("selectedCard = 0, side(state.turn).mana = turnHand()[0].mana");
 	try {
-		if (global("Game.settings.HELP_MANA") !== true) falla("HELP_MANA no viene encendida");
+		if (global("Game.settings.HELP_MANA && Game.settings.HELP_MANA_AVISO && Game.helpNames.HELP_MANA_AVISO !== undefined") !== true) falla("las ayudas de maná no vienen encendidas o no están en el menú");
 		global("Game.modo = \"pruebas\"; Game.settings.OPPONENT_AI = false");
 		reparte(); pobre();
 		if (jugar() !== false || cartas() !== 0 || !evalJuego("avisoManaVigente()")) falla("la primera vez debía avisar sin jugar");
@@ -632,11 +638,11 @@ catch (e) { anomalias++; console.log('ERROR en «Maná X2»:', e.stack); }
 		if (jugar() !== true || evalJuego("isGameOver()") !== true) falla("repetir la jugada debía hacerla (y perder)");
 		reparte();   // con maná de sobra no hay aviso; con la ayuda apagada tampoco
 		if (jugar() !== true || evalJuego("avisoMana") !== undefined) falla("avisó con maná de sobra");
-		global("Game.settings.HELP_MANA = false");
+		global("Game.settings.HELP_MANA_AVISO = false");
 		reparte(); pobre();
-		if (jugar() !== true) falla("con HELP_MANA apagada no debía avisar");
+		if (jugar() !== true) falla("con HELP_MANA_AVISO apagada no debía avisar");
 	} catch (e) { anomalias++; malos++; console.log("ERROR en el aviso de maná:", e.stack); }
-	global("Game.settings.HELP_MANA = true");
+	global("Game.settings.HELP_MANA_AVISO = true");
 	const g = JSON.parse(guardado);
 	global("Game.modo = " + JSON.stringify(g.m) + "; Game.settings.OPPONENT_AI = " + g.ia);
 	handlers.f5();
