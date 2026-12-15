@@ -759,12 +759,12 @@ Game.FX = (function() {
 		FX.punch(0.016, 380);
 	}
 
-	/** El número se dobla (base → total del motor) con un sonido más grave (TALLY_TOTAL transpuesto hacia abajo). */
+	/** El número se dobla (base → total del motor) con su sonido grave (MULTIPLICA). */
 	function multDouble(tok, grp) {
 		if (tok !== flourishToken || !counter || counter.group !== grp) return;
 		counter.total = grp.total; counter.shown = grp.total;
 		counter.phase = "hit"; counter.hitAt = clock; counter.bump = 0;
-		sound("TALLY_TOTAL", 1.15, 0.6);
+		sound("MULTIPLICA");
 		if (reduced()) return;
 		var c = counterPos(L());
 		sparkBurst(c.x, c.y, "255,150,60", Math.round(26 * amount()), 1.7);
@@ -849,8 +849,7 @@ Game.FX = (function() {
 		if (!info.multi)
 			touchCounter(b, info, dur);
 		if (info.finale && Game.Sound && Game.Sound.finale) Game.Sound.finale(lv);
-		else bonusSound((Game.Sound && Game.Sound.bonusSoundKey ? Game.Sound.bonusSoundKey(b) : (Game.BONUS_SOUND && Game.BONUS_SOUND[b.tipo])), tier === 3 ? 1 : tier === 1 ? 0.8 : 0.95,
-				b.tipo === "RACHA" && b.nivel ? Math.max(lv, b.nivel) : lv);   // RACHA sube de tono con el nivel de la racha
+		else bonusSound((Game.Sound && Game.Sound.bonusSoundKey ? Game.Sound.bonusSoundKey(b) : (Game.BONUS_SOUND && Game.BONUS_SOUND[b.tipo])), tier === 3 ? 1 : tier === 1 ? 0.8 : 0.95, lv);   // RACHA tiene un sonido por nivel (bonusSoundKey)
 		var shk = cfg.shake + (lv > 1 ? fxs("SHAKE_PER_LEVEL") * n1 : 0);
 		if (shk > 0)
 			FX.shake(Math.min(shk, 1.4));

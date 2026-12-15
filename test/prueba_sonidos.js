@@ -152,8 +152,11 @@ const BONOS = {  // bono (clave de Game.bonusKey) -> [clave de sonido, mín ms, 
 	EXHUMAR: ['BONUS_EXHUMAR', 500, 1000], OFRENDA: ['BONUS_OFRENDA', 500, 1000],
 	PLUS: ['PLUS', 400, 800], SUPER: ['SUPER', 500, 1000], PRISMA: ['BONUS_PRISMA', 450, 900], AFINIDAD: ['BONUS_AFINIDAD', 600, 1100],
 	ELEMENTAL: ['ELEMENTAL', 600, 1200], DOMINIO: ['BONUS_DOMINIO', 600, 1100],
-	ULTRA: ['BONUS_ULTRA', 900, 1400], HUMILLACION: ['BONUS_HUMILLACION', 700, 1300], COMBO: ['COMBO', 900, 1500]
+	ULTRA: ['ULTRA', 900, 1500], TRIADA: ['TRIADA', 400, 1600], ESCALERA: ['ESCALERA', 400, 1600], VENGANZA: ['VENGANZA', 400, 1600], ASEDIO: ['ASEDIO', 400, 1600],
+	RACHA: ['RACHA_1', 400, 1600], RESILIENCIA: ['RESILIENCIA', 400, 1600], HUMILLACION: ['BONUS_HUMILLACION', 700, 1300], COMBO: ['COMBO', 900, 1500]
 };
+/** Claves reales de un sonido: sus variantes (CLAVE_1, CLAVE_2...) o él mismo. */
+const variantesDe = k => { const n = vm.runInContext('SONIDO_VARIANTES', sb)[k]; return n ? Array.from({length: n}, (_, i) => k + '_' + (i + 1)) : [k]; };
 function infoWav(clave) {
 	const b = fs.readFileSync(path.join(root, rutas[clave]));
 	const datos = b.readUInt32LE(40);
@@ -166,8 +169,9 @@ prueba('cada bono de maná tiene un sonido existente (registrado, WAV propio, du
 	delete G.settings.NEW_BONUS_SOUNDS;
 	eq(S.newBonusSounds(), true, 'por defecto: encendido');
 	for (const tipo of Object.keys(BONOS)) {
-		const [clave, min, max] = BONOS[tipo];
-		eq(G.BONUS_SOUND[tipo], clave, 'Game.BONUS_SOUND[' + tipo + ']');
+		const [base, min, max] = BONOS[tipo];
+		eq(G.BONUS_SOUND[tipo], base, 'Game.BONUS_SOUND[' + tipo + ']');
+		for (const clave of variantesDe(base)) {
 		if (!claves.includes(clave)) throw new Error(tipo + ': ' + clave + ' no está en Game.Sound');
 		const f = path.join(root, rutas[clave]);
 		if (!fs.existsSync(f)) throw new Error(tipo + ': falta ' + rutas[clave]);
@@ -179,24 +183,37 @@ prueba('cada bono de maná tiene un sonido existente (registrado, WAV propio, du
 			if (!/^sounds\/sfx-bonus-[a-z]+\.wav$/.test(rutas[clave])) throw new Error(clave + ' con nombre inesperado: ' + rutas[clave]);
 			if (!fs.existsSync(path.join(root, 'tools/sonido/muestras', path.basename(rutas[clave])))) throw new Error(clave + ': falta la copia en tools/sonido/muestras/');
 		}
+		}
 	}
+});
+prueba('RACHA tiene un sonido por nivel (2 a 6 o más turnos) y el multiplicador el suyo: existen, con copia en muestras/ y sin repetir contenido', () => {
+	eq([undefined, 2, 3, 4, 5, 6, 9].map(n => S.bonusSoundKey({tipo: 'RACHA', nivel: n})).join(), 'RACHA_1,RACHA_1,RACHA_2,RACHA_3,RACHA_4,RACHA_5,RACHA_5');
+	const vistos = new Set();
+	for (const k of ['RACHA_1', 'RACHA_2', 'RACHA_3', 'RACHA_4', 'RACHA_5'].concat(variantesDe('MULTIPLICA'))) {
+		const w = infoWav(k); eq(w.silencio, false, k); eq(w.ms >= 400 && w.ms <= 1600, true, k + ' dura ' + w.ms);
+		vistos.add(crypto.createHash('sha256').update(w.b).digest('hex'));
+		eq(fs.existsSync(path.join(root, 'tools/sonido/muestras', path.basename(rutas[k]))), true, k + ' en muestras/');
+	}
+	eq(vistos.size, 7, 'todos distintos');
 });
 prueba('no hay dos bonos con el mismo archivo (ni el mismo contenido), todos los bonos del motor tienen sonido', () => {
 	const archivos = {}, huellas = {};
 	for (const tipo of Object.keys(BONOS)) {
-		const clave = BONOS[tipo][0], f = rutas[clave];
+		for (const clave of variantesDe(BONOS[tipo][0])) {
+		const f = rutas[clave];
 		if (archivos[f]) throw new Error(tipo + ' y ' + archivos[f] + ' comparten ' + f);
 		archivos[f] = tipo;
 		const h = crypto.createHash('sha256').update(infoWav(clave).b).digest('hex');
 		if (huellas[h]) throw new Error(tipo + ' y ' + huellas[h] + ' tienen el mismo contenido');
 		huellas[h] = tipo;
+		}
 	}
-	eq(Object.keys(archivos).length, 14, 'bonos con sonido distinto');
+	eq(Object.keys(archivos).length, 26, 'archivos distintos (14 tipos con uno, 6 con dos variantes)');
 	// todos los tipos que el motor emite (y los niveles de ELEMENTAL) están en el mapa
 	const motor = fs.readFileSync(path.join(root, 'js/motor/engine.js'), 'utf8');
 	const emitidos = new Set([...motor.matchAll(/(?:add\(|grantBonus\(state, events, )"([A-Z]+)"/g)].map(m => m[1]));
-	// bonos nuevos de la fase 1 («bonos y combos»): sin sonido propio hasta la fase 2; usan el de reserva de Game.Sound.bonusSoundKey
-	const SIN_SONIDO_PROPIO = ['TRIADA', 'ESCALERA', 'ESPEJO', 'VENGANZA', 'VINCULO', 'ASEDIO', 'RACHA', 'UMBRAL'];
+	// ESPEJO, VÍNCULO y UMBRAL comparten un sonido existente
+	const SIN_SONIDO_PROPIO = ['ESPEJO', 'VINCULO', 'UMBRAL'];
 	for (const t of SIN_SONIDO_PROPIO) {
 		if (!emitidos.has(t)) throw new Error('el motor ya no emite ' + t + ': actualiza SIN_SONIDO_PROPIO');
 		const k = S.bonusSoundKey({tipo: t}); if (!claves.includes(k)) throw new Error(t + ': el sonido de reserva ' + k + ' no existe');
@@ -218,7 +235,7 @@ prueba('NEW_BONUS_SOUNDS: false vuelve al mapa anterior (varios bonos comparten 
 		const llave = {ELEMENTAL: ['ELEMENTAL', 'PRISMA', 'AFINIDAD', 'ELEMENTAL']};
 		G.bonusKey = b => b.tipo === 'ELEMENTAL' ? llave.ELEMENTAL[b.nivel] || 'ELEMENTAL' : b.tipo;
 		eq(S.bonusSoundKey({tipo: 'ELEMENTAL', nivel: 1}), 'BONUS_PRISMA'); eq(S.bonusSoundKey({tipo: 'ELEMENTAL', nivel: 2}), 'BONUS_AFINIDAD');
-		eq(S.bonusSoundKey({tipo: 'ELEMENTAL', nivel: 3}), 'ELEMENTAL'); eq(S.bonusSoundKey({tipo: 'ULTRA'}), 'BONUS_ULTRA');
+		eq(S.bonusSoundKey({tipo: 'ELEMENTAL', nivel: 3}), 'ELEMENTAL'); eq(S.bonusSoundKey({tipo: 'ULTRA'}), 'ULTRA');
 		G.settings.NEW_BONUS_SOUNDS = false;
 		eq(S.bonusSoundKey({tipo: 'ELEMENTAL', nivel: 1}), 'ELEMENTAL', 'apagado: PRISMA suena como antes');
 		delete G.bonusKey;

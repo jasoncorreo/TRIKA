@@ -3041,6 +3041,22 @@ def generar_propuesta(clave):
         del SONIDOS["_P_" + clave]
 
 
+# Sonidos de bonos aprobados por el usuario (15-dic-2026): muestra -> archivo del juego (variantes 1 y 2; RACHA, un archivo por nivel)
+BONOS_APROBADOS = dict([("%s_%s" % (b, v), "sfx-bonus-%s-%d.wav" % (n, i)) for b, n in (("TRIADA", "triada"), ("ESCALERA", "escalera"), ("VENGANZA", "venganza"),
+    ("ASEDIO", "asedio"), ("RESILIENCIA", "resiliencia"), ("ULTRA", "ultra"), ("MULT", "multiplica")) for i, v in ((1, "A"), (2, "B"))] +
+    [("RACHA_%d" % n, "sfx-bonus-racha-%d.wav" % n) for n in range(1, 6)])
+
+
+def integrar_bonos():
+    """Escribe los sonidos aprobados en sounds/ y su copia en tools/sonido/muestras/ (la misma síntesis que las muestras que oyó el usuario)."""
+    aqui = os.path.dirname(os.path.abspath(__file__))
+    for clave, archivo in BONOS_APROBADOS.items():
+        x, m = generar_propuesta(clave)
+        for d in (os.path.join(aqui, "..", "..", "sounds"), os.path.join(aqui, "muestras")):
+            escribir_wav(os.path.join(d, archivo), a_wav(x, clave))
+        print("%-14s %-30s %5d ms" % (clave, archivo, m["ms"]))
+
+
 def escribir_propuesta_bonos():
     aqui = os.path.dirname(os.path.abspath(__file__))
     out = os.path.join(aqui, "propuesta_bonos")
@@ -3061,11 +3077,15 @@ def main():
     ap.add_argument("claves", nargs="*", help="sonidos a generar (por defecto, todos)")
     ap.add_argument("--out", default=os.path.join(aqui, "muestras"), help="carpeta de salida (por defecto tools/sonido/muestras)")
     ap.add_argument("--lista", action="store_true", help="solo muestra la tabla")
+    ap.add_argument("--integrar-bonos", action="store_true", help="escribe los sonidos de bonos aprobados en sounds/ y tools/sonido/muestras/")
     ap.add_argument("--propuesta-bonos", action="store_true", help="genera SOLO las muestras de propuesta de bonos (fase 2) en tools/sonido/propuesta_bonos/")
     ap.add_argument("--autonoma", metavar="HTML", help="escribe la página de escucha en un solo archivo")
     ap.add_argument("--estilo", default=ESTILO, choices=["acero", "filo", "filo2", "filo3", "clasico"], help="acero (24-nov-2026), filo (25-nov-2026), filo2 (26-nov-2026, sin campanas), filo3 (26-nov-2026, propuesta: elementos, corriente, revelación mística, latido) o clasico")
     a = ap.parse_args()
     aplicar_estilo(a.estilo)
+    if a.integrar_bonos:
+        integrar_bonos()
+        return
     if a.propuesta_bonos:
         escribir_propuesta_bonos()
         return

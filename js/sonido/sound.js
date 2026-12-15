@@ -9,7 +9,7 @@ var _soundTimers = [];
 /** Whether the counter ticks are asked directly (Game.Sound.counterTick): then chainParams stops adding its stand-in tick layer. */
 var _tickDriven = false;
 /** Sonidos con variantes que se alternan (clave pedida a play -> cuántas: CLAVE_1, CLAVE_2...) y la última que sonó de cada uno. */
-var SONIDO_VARIANTES = {PICK: 3, PLACE: 3}, _variante = {};
+var SONIDO_VARIANTES = {PICK: 3, PLACE: 3, TRIADA: 2, ESCALERA: 2, VENGANZA: 2, ASEDIO: 2, RESILIENCIA: 2, ULTRA: 2, MULTIPLICA: 2}, _variante = {};
 /** Rotation of the three COUNTER_TICK variants, and the last tick time (ms) to avoid a rattle. */
 var _tickIndex = 0, _tickLast = -1e9;
 
@@ -140,8 +140,28 @@ Game.Sound = {
 	BONUS_PRISMA: ["sounds/sfx-bonus-prisma.wav"],             // ELEMENTAL level 1: arpeggio of three dark notes
 	BONUS_AFINIDAD: ["sounds/sfx-bonus-afinidad.wav"],         // ELEMENTAL level 2: two notes that merge into one
 	BONUS_DOMINIO: ["sounds/sfx-bonus-dominio.wav"],           // chord of authority
-	BONUS_ULTRA: ["sounds/sfx-bonus-ultra.wav"],               // sweep from edge to edge (the ULTRA multiplier, phase 2)
 	BONUS_HUMILLACION: ["sounds/sfx-bonus-humillacion.wav"],   // dry mockery and a collapse
+	// «Bonos y combos» (aprobados por el usuario el 15-dic-2026): dos variantes que se alternan (SONIDO_VARIANTES), se piden sin el número;
+	// RACHA_1..5 = racha de 2, 3, 4, 5 y 6 o más turnos; MULTIPLICA = el total se dobla (×2 / ×3)
+	TRIADA_1: ["sounds/sfx-bonus-triada-1.wav"],
+	TRIADA_2: ["sounds/sfx-bonus-triada-2.wav"],
+	ESCALERA_1: ["sounds/sfx-bonus-escalera-1.wav"],
+	ESCALERA_2: ["sounds/sfx-bonus-escalera-2.wav"],
+	VENGANZA_1: ["sounds/sfx-bonus-venganza-1.wav"],
+	VENGANZA_2: ["sounds/sfx-bonus-venganza-2.wav"],
+	ASEDIO_1: ["sounds/sfx-bonus-asedio-1.wav"],
+	ASEDIO_2: ["sounds/sfx-bonus-asedio-2.wav"],
+	RACHA_1: ["sounds/sfx-bonus-racha-1.wav"],
+	RACHA_2: ["sounds/sfx-bonus-racha-2.wav"],
+	RACHA_3: ["sounds/sfx-bonus-racha-3.wav"],
+	RACHA_4: ["sounds/sfx-bonus-racha-4.wav"],
+	RACHA_5: ["sounds/sfx-bonus-racha-5.wav"],
+	RESILIENCIA_1: ["sounds/sfx-bonus-resiliencia-1.wav"],
+	RESILIENCIA_2: ["sounds/sfx-bonus-resiliencia-2.wav"],
+	ULTRA_1: ["sounds/sfx-bonus-ultra-1.wav"],
+	ULTRA_2: ["sounds/sfx-bonus-ultra-2.wav"],
+	MULTIPLICA_1: ["sounds/sfx-bonus-multiplica-1.wav"],
+	MULTIPLICA_2: ["sounds/sfx-bonus-multiplica-2.wav"],
 	// RARE BONUSES (24-nov-2026, «acero» style approved by the user): announcement before the text of a rare / legendary bonus (js/grafica/fx.js)
 	RARE_REVEAL: ["sounds/sfx-rare-reveal.wav"],             // the air gathers over a low choir, a void and the hit (war drum, tam-tam, horns, steel)
 	LEGENDARY_REVEAL: ["sounds/sfx-legendary-reveal.wav"],   // two heartbeats, a timpani roll under a rising choir and the great impact
@@ -544,10 +564,10 @@ Game.BONUS_SOUND_OWN = {
 	EXHUMAR: "BONUS_EXHUMAR", OFRENDA: "BONUS_OFRENDA",
 	PLUS: "PLUS", DOMINIO: "BONUS_DOMINIO", SUPER: "SUPER",
 	PRISMA: "BONUS_PRISMA", AFINIDAD: "BONUS_AFINIDAD", ELEMENTAL: "ELEMENTAL",
-	ULTRA: "BONUS_ULTRA", HUMILLACION: "BONUS_HUMILLACION", COMBO: "COMBO",
-	// phase 2 of «bonos y combos» (15-dic-2026): existing approved sounds until the samples of the new ones are approved
-	TRIADA: "BONUS_NEXO", ESCALERA: "SUPER", ESPEJO: "BONUS_PRISMA", VENGANZA: "BONUS_FURIA", VINCULO: "BONUS_AFINIDAD",
-	ASEDIO: "BONUS_DOMINIO", RACHA: "PLUS", UMBRAL: "BONUS_EXHUMAR", RESILIENCIA: "BONUS_TEMPLANZA"
+	ULTRA: "ULTRA", HUMILLACION: "BONUS_HUMILLACION", COMBO: "COMBO",
+	// «bonos y combos» (15-dic-2026): propios salvo ESPEJO, VINCULO y UMBRAL, que comparten uno existente; RACHA va por nivel (bonusSoundKey)
+	TRIADA: "TRIADA", ESCALERA: "ESCALERA", ESPEJO: "BONUS_PRISMA", VENGANZA: "VENGANZA", VINCULO: "BONUS_AFINIDAD",
+	ASEDIO: "ASEDIO", RACHA: "RACHA_1", UMBRAL: "BONUS_EXHUMAR", RESILIENCIA: "RESILIENCIA"
 };
 /** The map of shared sounds used before the own ones (NEW_BONUS_SOUNDS: false). PRISMA and AFINIDAD were ELEMENTAL. */
 Game.BONUS_SOUND_SHARED = {
@@ -576,6 +596,8 @@ Game.BONUS_SOUND = {};
  * js/grafica/fx.js can use it in place of Game.BONUS_SOUND[b.tipo] so that PRISMA and AFINIDAD get their own sounds.
  */
 Game.Sound.bonusSoundKey = function(b) {
+	if (b.tipo === "RACHA" && Game.Sound.newBonusSounds())
+		return "RACHA_" + Math.max(1, Math.min(5, (b.nivel || 2) - 1));   // nivel = turnos seguidos (2 o más)
 	var clave = Game.bonusKey ? Game.bonusKey(b) : b.tipo;
 	return Game.BONUS_SOUND[clave] || Game.BONUS_SOUND[b.tipo] || "MANA_GAIN";   // bonos nuevos sin sonido propio (fase 2): el de ganar maná
 };

@@ -809,8 +809,8 @@ catch (e) { anomalias++; console.log('ERROR en «Maná X2»:', e.stack); }
 			if (dosTextos) falla(n + ': dos textos de bono a la vez en ' + dosTextos + ' cuadros');
 			const idx = c.textos.map(t => orden.indexOf(t));
 			if (idx.some((v, k) => v < 0 || (k && v <= idx[k - 1]))) falla(n + ': textos del multiplicador ' + orden.join('>'));
-			const claves = reg.map(r => r[0]), total = reg.filter(r => r[0] === 'TALLY_TOTAL');
-			if (!total.some(r => r[2] !== undefined && r[2] < 0.9) || claves.lastIndexOf('MANA_FLY') < claves.indexOf('TALLY_TOTAL')) falla(n + ': falta el sonido grave del número que se dobla antes de volar');
+			const claves = reg.map(r => r[0].replace(/_[12]$/, '')), dobla = claves.indexOf('MULTIPLICA');
+			if (dobla < claves.indexOf('TALLY_TOTAL') || claves.indexOf('TALLY_TOTAL') < 0 || claves.lastIndexOf('MANA_FLY') < dobla) falla(n + ': falta el sonido grave del número que se dobla antes de volar');
 			notas.push(c.factor + '/' + c.total);
 		}
 		global('Game.settings.REDUCED_FX = false');

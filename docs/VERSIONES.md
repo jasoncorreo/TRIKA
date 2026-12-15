@@ -4,6 +4,7 @@ Cada compilación queda aquí (la más nueva arriba). Se hace con `npm run compi
 
 | Versión | Fecha y hora (Costa Rica) | Qué cambió | Pruebas |
 |---|---|---|---|
+| 151226.1143 | 2026-12-15 11:43 | Sonidos propios de los bonos nuevos (Tríada, Escalera, Venganza, Asedio, Racha por nivel, Resiliencia, Ultra y golpe del multiplicador), aprobados por el usuario | reglas 308 · IA 33 · sonidos 18 · creador 9 · humo 3 partidas, 0 anomalías |
 | 151226.1105 | 2026-12-15 11:05 | Lema del título «Prueba del sistema de juego»; medición ampliada de los bonos (paquetes, todos menos uno, diferencia pareada) | reglas 308 · IA 33 · sonidos 17 · creador 9 · humo 3 partidas, 0 anomalías |
 | 151226.0839 | 2026-12-15 08:39 | Panel «Bonos y combos» con guardado permanente en todos los modos; textos de los bonos nuevos, golpe ×2/×3, aura de Racha y brillo de Resiliencia; Asedio cuenta el borde; muestras de sonido en propuesta | reglas 308 · IA 33 · sonidos 17 · creador 9 · humo 3 partidas, 0 anomalías |
 | 151226.0039 | 2026-12-15 00:39 | Motor: bonos nuevos (Tríada, Escalera, Espejo, Venganza, Vínculo, Asedio, Racha, Umbral) y multiplicadores (Resiliencia, Ultra), todos apagados por defecto; eliminados Matagigantes y el Ultra antiguo; medición npm run medir-bonos | reglas 308 · IA 33 · sonidos 17 · creador 9 · humo 3 partidas, 0 anomalías |
