@@ -8,6 +8,8 @@ var _soundTimers = [];
 
 /** Whether the counter ticks are asked directly (Game.Sound.counterTick): then chainParams stops adding its stand-in tick layer. */
 var _tickDriven = false;
+/** Sonidos con variantes que se alternan (clave pedida a play -> cuántas: CLAVE_1, CLAVE_2...) y la última que sonó de cada uno. */
+var SONIDO_VARIANTES = {PICK: 3, PLACE: 3}, _variante = {};
 /** Rotation of the three COUNTER_TICK variants, and the last tick time (ms) to avoid a rattle. */
 var _tickIndex = 0, _tickLast = -1e9;
 
@@ -21,12 +23,18 @@ var _musica = {tipo: "", url: "", puesta: "", nodo: null, token: 0, rampa: 0, fa
 /** Duración del fundido al cambiar de pista (ms). */
 var MUSICA_FUNDIDO = 600;
 /**
- * MÚSICA DINÁMICA EN PARTIDA (11-dic-2026, decisión del usuario): la intensidad sube con la partida y nunca baja, según la vida más baja de
- * los dos jugadores: "partida" (inicio) -> "media" (vida <= MUSICA_VIDA_MEDIA) -> "intensa" (vida <= MUSICA_VIDA_INTENSA). Dentro de cada
- * nivel, cada MUSICA_ROTAR_MS pasa a otra pista. Sale en MUSICA_TRANSICION ms y la nueva entra subiendo en MUSICA_ENTRADA ms.
- * MUSICA_MEDIAS: números de las bgmN de intensidad media; las demás bgmN son de inicio.
+ * MÚSICA DINÁMICA EN PARTIDA (decisión del usuario, 14-dic-2026): la intensidad sube con la partida y nunca baja:
+ *  - "partida": tranquila, al empezar (calmaN);
+ *  - "media": moderada (bgmN), cuando los dos jugadores van de media por la mitad del maná (<= MUSICA_MANA_MEDIO) y ya se han colocado
+ *    MUSICA_JUGADAS_MEDIA cartas (el maná baja muy pronto: sin ese mínimo empezaría al 4.º turno), o con vida <= MUSICA_VIDA_MEDIA;
+ *  - "intensa": épica (intensaN), con vida <= MUSICA_VIDA_INTENSA (hacia el 65 % de la partida).
+ * Medido en 100 partidas BALANCED: media hacia el 32 % de la partida e intensa hacia el 65 %.
+ * Las pistas suenan enteras: al acabar una entra otra del mismo nivel (nunca se corta a la mitad); las cortas se repiten hasta
+ * MUSICA_MINIMO ms. Lo que ya sonó se recuerda entre partidas (localStorage «trika.musica») para no repetir.
+ * MUSICA_MEDIAS: solo mientras no haya calmaN: números de las bgmN moderadas; las demás bgmN hacen de inicio.
  */
-var MUSICA_ROTAR_MS = 180000, MUSICA_TRANSICION = 2000, MUSICA_ENTRADA = 1500, MUSICA_VIDA_MEDIA = 13, MUSICA_VIDA_INTENSA = 6;
+var MUSICA_MINIMO = 120000, MUSICA_TRANSICION = 2000, MUSICA_ENTRADA = 1500;
+var MUSICA_MANA_MEDIO = 10, MUSICA_JUGADAS_MEDIA = 8, MUSICA_VIDA_MEDIA = 10, MUSICA_VIDA_INTENSA = 6;
 var MUSICA_MEDIAS = [1, 4, 5, 6], MUSICA_NIVELES = ["partida", "media", "intensa"];
 
 /**
@@ -41,7 +49,28 @@ Game.Sound = {
 	INVALID: ["sounds/sfx-invalid.wav"],         // action not allowed
 	CARD: ["sounds/sfx-card.wav"],               // each card of the deal
 	// plays
-	PLACE: ["sounds/sfx-place.wav"],             // a card placed on the board
+	// sonidos de pergamino (15-dic-2026, aprobados por el usuario; tools/sonido/pergamino.py y grabaciones CC0 de Kenney).
+	// PICK y PLACE no son claves: se piden con play("PICK") / play("PLACE") y se alternan sus variantes (SONIDO_VARIANTES)
+	PICK_1: ["sounds/sfx-pick-1.wav"],           // se elige una carta de la mano
+	PICK_2: ["sounds/sfx-pick-2.wav"],
+	PICK_3: ["sounds/sfx-pick-3.wav"],
+	PLACE_1: ["sounds/sfx-place-1.wav"],         // la carta cae en el tablero
+	PLACE_2: ["sounds/sfx-place-2.wav"],
+	PLACE_3: ["sounds/sfx-place-3.wav"],
+	DRAG_BACK: ["sounds/sfx-drag-back.wav"],     // carta arrastrada y soltada fuera: vuelve a la mano
+	PILE_OPEN: ["sounds/sfx-pile-open.wav"],     // se abre el cementerio o el Destierro
+	EXHUME: ["sounds/sfx-exhume.wav"],           // una carta sale del cementerio al exhumarla
+	PANEL_OPEN: ["sounds/sfx-panel-open.wav"],   // se abre el menú, una ayuda o la pantalla Mazos
+	PANEL_CLOSE: ["sounds/sfx-panel-close.wav"],
+	BUTTON: ["sounds/sfx-button.wav"],           // botones del título y de Mazos
+	HOVER: ["sounds/sfx-hover.wav"],             // pasar por un botón del título
+	DECK_REMOVE: ["sounds/sfx-deck-remove.wav"], // quitar una carta del mazo (añadirla suena como PICK)
+	DECK_SAVE: ["sounds/sfx-deck-save.wav"],     // guardar o usar un mazo
+	WARNING: ["sounds/sfx-warning.wav"],         // aviso de maná insuficiente
+	SURRENDER: ["sounds/sfx-surrender.wav"],     // rendirse
+	LESSON_STEP: ["sounds/sfx-lesson-step.wav"], // paso de una lección superado
+	NET_JOIN: ["sounds/sfx-net-join.wav"],       // en red: empieza la partida con el otro jugador
+	NET_LOST: ["sounds/sfx-net-lost.wav"],       // en red: se pierde la conexión
 	CAPTURE: ["sounds/sfx-capture.wav"],         // captures (one sound, stronger with several)
 	LINE: ["sounds/sfx-line.wav"],               // message "Línea!" (and before PLUS)
 	FULL: ["sounds/sfx-full.wav"],               // message "Lleno!"
@@ -111,8 +140,7 @@ Game.Sound = {
 	BONUS_PRISMA: ["sounds/sfx-bonus-prisma.wav"],             // ELEMENTAL level 1: arpeggio of three dark notes
 	BONUS_AFINIDAD: ["sounds/sfx-bonus-afinidad.wav"],         // ELEMENTAL level 2: two notes that merge into one
 	BONUS_DOMINIO: ["sounds/sfx-bonus-dominio.wav"],           // chord of authority
-	BONUS_MATAGIGANTES: ["sounds/sfx-bonus-matagigantes.wav"], // something huge falls
-	BONUS_ULTRA: ["sounds/sfx-bonus-ultra.wav"],               // sweep from edge to edge
+	BONUS_ULTRA: ["sounds/sfx-bonus-ultra.wav"],               // sweep from edge to edge (the ULTRA multiplier, phase 2)
 	BONUS_HUMILLACION: ["sounds/sfx-bonus-humillacion.wav"],   // dry mockery and a collapse
 	// RARE BONUSES (24-nov-2026, «acero» style approved by the user): announcement before the text of a rare / legendary bonus (js/grafica/fx.js)
 	RARE_REVEAL: ["sounds/sfx-rare-reveal.wav"],             // the air gathers over a low choir, a void and the hit (war drum, tam-tam, horns, steel)
@@ -126,9 +154,13 @@ Game.Sound = {
 	 * Listas vacías = silencio sin fallar. Un solo reproductor: nunca dos a la vez (ver _musica).
 	 */
 
-	/** Rutas de la lista de un tipo; [] si no hay. "partida" y "media" se reparten las bgmN; sin pistas propias, un nivel usa todas las bgmN. */
+	/** Rutas de la lista de un tipo; [] si no hay. "partida" = calmaN y "media" = bgmN; sin calmaN se reparten las bgmN; sin pistas propias, un nivel usa todas las bgmN. */
 	archivosMusica: function(tipo) {
 		var todas = Game.MUSICA_ARCHIVOS || {}, bgm = todas.partida || [];
+		if (todas.calma && todas.calma.length) {
+			if (tipo === "partida") return todas.calma;
+			if (tipo === "media" && bgm.length) return bgm;
+		}
 		if (tipo === "partida" || tipo === "media") {
 			var propias = bgm.filter(function(u) {
 				var m = /bgm(\d+)\.[^.]+$/i.exec(u);
@@ -147,6 +179,7 @@ Game.Sound = {
 	elegirPista: function(tipo, evitar) {
 		var lista = Game.Sound.archivosMusica(tipo);
 		if (!lista.length) return null;
+		Game.Sound.memoriaMusica();
 		var cola = (_musica.baraja[tipo] || []).filter(function(u) { return lista.indexOf(u) >= 0; });
 		if (!cola.length) {
 			cola = lista.slice();
@@ -162,7 +195,21 @@ Game.Sound = {
 		_musica.baraja[tipo] = cola;
 		var url = cola.pop();
 		_musica.ultima[tipo] = url;
+		Game.Sound.memoriaMusica(true);
 		return url;
+	},
+
+	/** Recuerda entre visitas qué pistas faltan por sonar: lee una vez al principio; con guardar = true, escribe. */
+	memoriaMusica: function(guardar) {
+		try {
+			if (guardar)
+				window.localStorage.setItem("trika.musica", JSON.stringify({baraja: _musica.baraja, ultima: _musica.ultima}));
+			else if (!_musica.leida) {
+				_musica.leida = true;
+				var m = JSON.parse(window.localStorage.getItem("trika.musica"));
+				if (m && m.baraja && m.ultima) { _musica.baraja = m.baraja; _musica.ultima = m.ultima; }
+			}
+		} catch (e) { /* sin almacenamiento: solo se recuerda mientras la página siga abierta */ }
 	},
 
 	/**
@@ -171,7 +218,7 @@ Game.Sound = {
 	 * @param {bool} [transicion] cambio lento (dentro de la partida) en vez del corto
 	 */
 	musica: function(tipo, transicion) {
-		if (tipo === "menu" && _musica.tipo === "menu" && _musica.url) return;
+		if (tipo === "menu" && _musica.tipo === "menu" && _musica.url && !transicion) return;
 		var token = ++_musica.token;
 		var url = Game.Sound.elegirPista(tipo, _musica.url) || "";
 		_musica.tipo = tipo;
@@ -203,6 +250,14 @@ Game.Sound = {
 		var nodo = new Audio();
 		_musica.nodo = nodo;
 		if (!nodo.addEventListener) return nodo;
+		nodo.addEventListener("ended", function() {   // la pista acabó entera
+			if (_musica.tipo === "victoria" || _musica.tipo === "derrota" || _musica.puesta !== _musica.url) return;
+			if (Date.now() - _musica.desde >= MUSICA_MINIMO) { Game.Sound.musica(_musica.tipo, true); return; }
+			nodo.currentTime = 0;   // corta: se repite
+			if (Game.isMuted) return;
+			var promesa = nodo.play();
+			if (promesa && promesa["catch"]) promesa["catch"](function() { /* bloqueada: se reintenta con un clic */ });
+		}, false);
 		nodo.addEventListener("error", function() {
 			if (!_musica.puesta || _musica.puesta !== _musica.url) return;   // ya se pidió otra (o no hay ninguna)
 			var token = _musica.token, n = ++_musica.fallos, max = Game.Sound.archivosMusica(_musica.tipo).length;
@@ -228,7 +283,8 @@ Game.Sound = {
 			if (nodo.removeAttribute) nodo.removeAttribute("src");
 			return;
 		}
-		nodo.loop = _musica.tipo !== "victoria" && _musica.tipo !== "derrota";   // las del final suenan una vez
+		// las del final suenan una vez; con varias pistas, al acabar una entra otra («ended»); si solo hay una, en bucle
+		nodo.loop = _musica.tipo !== "victoria" && _musica.tipo !== "derrota" && Game.Sound.archivosMusica(_musica.tipo).length < 2;
 		nodo.src = url;
 		nodo.volume = entrada ? 0 : Game.settings.MUSIC;
 		Game.Sound.startBgm();
@@ -236,17 +292,17 @@ Game.Sound = {
 	},
 
 	/**
-	 * Llamada en cada fotograma de la partida: sube de nivel según la vida más baja y rota la pista cada MUSICA_ROTAR_MS.
+	 * Llamada en cada fotograma de la partida: sube de nivel según avanza (ver «MÚSICA DINÁMICA EN PARTIDA»).
 	 * @param {number} vidaMin la vida más baja de los dos jugadores
+	 * @param {number} manaMedio el maná medio de los dos
+	 * @param {number} jugadas cartas colocadas en la partida
 	 */
-	pulsoMusica: function(vidaMin) {
+	pulsoMusica: function(vidaMin, manaMedio, jugadas) {
 		var nivel = MUSICA_NIVELES.indexOf(_musica.tipo);
 		if (nivel < 0 || !_musica.url || _musica.puesta !== _musica.url) return;   // fuera de partida o a mitad de un cambio
-		var toca = (vidaMin <= MUSICA_VIDA_INTENSA) ? 2 : ((vidaMin <= MUSICA_VIDA_MEDIA) ? 1 : 0);
+		var toca = (vidaMin <= MUSICA_VIDA_INTENSA) ? 2 : ((vidaMin <= MUSICA_VIDA_MEDIA || (manaMedio <= MUSICA_MANA_MEDIO && jugadas >= MUSICA_JUGADAS_MEDIA)) ? 1 : 0);
 		if (toca > nivel)
 			Game.Sound.musica(MUSICA_NIVELES[toca], true);
-		else if (Date.now() - _musica.desde >= MUSICA_ROTAR_MS && Game.Sound.archivosMusica(_musica.tipo).length > 1)
-			Game.Sound.musica(_musica.tipo, true);
 	},
 
 	/** Tipo de música actual, para las pruebas. */
@@ -317,6 +373,13 @@ Game.Sound = {
 
 	/** Plays a sound by its key (nothing if the key does not exist). `rate`: see effect().play. */
 	play: function(key, strength, rate) {
+		var n = SONIDO_VARIANTES[key];
+		if (n) {   // una variante al azar, nunca la misma dos veces seguidas
+			var ultima = _variante[key] || 0, k = 1 + Math.floor(Math.random() * (ultima ? n - 1 : n));
+			if (ultima && k >= ultima) k++;
+			_variante[key] = k;
+			key += "_" + k;
+		}
 		var sound = Game.Sound[key];
 		if (sound && typeof sound.play === "function")
 			sound.play(strength, rate);
@@ -418,16 +481,8 @@ Game.Sound = {
 		// la música la piden la pantalla de título (Game.Sound.musica("menu")) y cada partida nueva (musica("partida")); si ninguna lo hizo
 		// aún estando en el menú, el menú (con ?modo= entra directo: la pedirá la partida)
 		if (!_musica.tipo && Game.enMenu) Game.Sound.musica("menu");
-		var effects = ["SELECT", "BACK", "INVALID", "CARD", "PLACE", "CAPTURE", "LINE", "FULL", "SACRIFICE", "BANISH",
-			"DAMAGE", "MANA_GAIN", "GRAVEYARD", "ABILITY", "PLUS", "ELEMENTAL", "SUPER", "COMBO", "TURN_START", "DRAW",
-			"EXTRA_CARD", "CRYSTAL", "START", "WIN", "LOSE", "TIE", "ELEM_FUEGO", "ELEM_AGUA", "ELEM_TIERRA", "ELEM_RAYO",
-			"ELEM_HIELO", "ELEM_VIENTO", "ELEM_VENENO", "ELEM_BOSQUE", "ELEM_MISMATCH", "CHAIN_SHIMMER_1", "CHAIN_SHIMMER_2",
-			"CHAIN_SHIMMER_3", "CHAIN_SHIMMER_4", "CHAIN_SHIMMER_5", "CHAIN_SHIMMER_6", "CHAIN_SHIMMER_7", "CHAIN_SHIMMER_8",
-			"CHAIN_FINALE", "COUNTER_TICK_1", "COUNTER_TICK_2", "COUNTER_TICK_3", "LIGHTNING", "BONUS_NEXO", "BONUS_TEMPLANZA", "BONUS_FURIA",
-			"BONUS_EXHUMAR", "BONUS_OFRENDA", "BONUS_PRISMA", "BONUS_AFINIDAD", "BONUS_DOMINIO", "BONUS_MATAGIGANTES", "BONUS_ULTRA",
-			"BONUS_HUMILLACION", "TALLY_1", "TALLY_2", "TALLY_3", "TALLY_4", "TALLY_5", "TALLY_6", "TALLY_7", "TALLY_8", "TALLY_TOTAL", "MANA_FLY", "HEARTBEAT", "RARE_REVEAL", "LEGENDARY_REVEAL"];
-		for (var i = 0; i < effects.length; i++)
-			Game.Sound[effects[i]] = Game.Sound.effect(Game.Sound[effects[i]]);
+		for (var clave in Game.Sound)   // cada lista de archivos pasa a ser un sonido
+			if (Game.Sound[clave] instanceof Array) Game.Sound[clave] = Game.Sound.effect(Game.Sound[clave]);
 
 		// browsers only allow audio after a user gesture: retry on the first one
 		// (27-nov-2026) the listeners are removed only once the music is really playing: before, a first click while the track was
@@ -487,15 +542,18 @@ Game.Sound = {
 Game.BONUS_SOUND_OWN = {
 	NEXO: "BONUS_NEXO", TEMPLANZA: "BONUS_TEMPLANZA", FURIA: "BONUS_FURIA",
 	EXHUMAR: "BONUS_EXHUMAR", OFRENDA: "BONUS_OFRENDA",
-	PLUS: "PLUS", DOMINIO: "BONUS_DOMINIO", SUPER: "SUPER", MATAGIGANTES: "BONUS_MATAGIGANTES",
+	PLUS: "PLUS", DOMINIO: "BONUS_DOMINIO", SUPER: "SUPER",
 	PRISMA: "BONUS_PRISMA", AFINIDAD: "BONUS_AFINIDAD", ELEMENTAL: "ELEMENTAL",
-	ULTRA: "BONUS_ULTRA", HUMILLACION: "BONUS_HUMILLACION", COMBO: "COMBO"
+	ULTRA: "BONUS_ULTRA", HUMILLACION: "BONUS_HUMILLACION", COMBO: "COMBO",
+	// phase 2 of «bonos y combos» (15-dic-2026): existing approved sounds until the samples of the new ones are approved
+	TRIADA: "BONUS_NEXO", ESCALERA: "SUPER", ESPEJO: "BONUS_PRISMA", VENGANZA: "BONUS_FURIA", VINCULO: "BONUS_AFINIDAD",
+	ASEDIO: "BONUS_DOMINIO", RACHA: "PLUS", UMBRAL: "BONUS_EXHUMAR", RESILIENCIA: "BONUS_TEMPLANZA"
 };
 /** The map of shared sounds used before the own ones (NEW_BONUS_SOUNDS: false). PRISMA and AFINIDAD were ELEMENTAL. */
 Game.BONUS_SOUND_SHARED = {
 	NEXO: "MANA_GAIN", TEMPLANZA: "MANA_GAIN", FURIA: "MANA_GAIN",
 	EXHUMAR: "GRAVEYARD", OFRENDA: "BANISH",
-	PLUS: "PLUS", DOMINIO: "PLUS", SUPER: "SUPER", MATAGIGANTES: "SUPER",
+	PLUS: "PLUS", DOMINIO: "PLUS", SUPER: "SUPER",
 	PRISMA: "ELEMENTAL", AFINIDAD: "ELEMENTAL", ELEMENTAL: "ELEMENTAL", ULTRA: "COMBO", HUMILLACION: "COMBO", COMBO: "COMBO"
 };
 /** Whether each bonus has its own sound (Game.settings.NEW_BONUS_SOUNDS, default true). */
@@ -519,6 +577,6 @@ Game.BONUS_SOUND = {};
  */
 Game.Sound.bonusSoundKey = function(b) {
 	var clave = Game.bonusKey ? Game.bonusKey(b) : b.tipo;
-	return Game.BONUS_SOUND[clave] || Game.BONUS_SOUND[b.tipo];
+	return Game.BONUS_SOUND[clave] || Game.BONUS_SOUND[b.tipo] || "MANA_GAIN";   // bonos nuevos sin sonido propio (fase 2): el de ganar maná
 };
 

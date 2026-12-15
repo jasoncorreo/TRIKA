@@ -69,6 +69,7 @@
  * @typedef {Object} GameState
  * @property {Object} rules           constantes (ver Engine.DEFAULT_RULES); se leen en vivo
  * @property {number} seed
+ * @property {number} [esquina] esquina de inicio de los efectos (0-3, en sentido horario desde arriba a la izquierda); undefined con ESQUINA_INICIO apagada
  * @property {number} rngState
  * @property {Array<EngineCard|undefined>} board
  * @property {number[]|undefined} elements   elemento de cada casilla (undefined: regla apagada)
@@ -112,34 +113,47 @@
  * Cada concesión de maná de un bono emite UN evento (un bono por tipo y jugada; ELEMENTAL suma sus líneas en uno solo):
  *
  *   {type: "bonus", tipo, jugador, cantidad, origen, mana, nivel?, cartas?, carta?, danio?}
- *     tipo      "PLUS"|"SUPER"|"ULTRA"|"ELEMENTAL"|"DOMINIO"|"HUMILLACION"|"MATAGIGANTES"|"NEXO"|"COMBO"
- *               |"FURIA"|"EXHUMAR"|"TEMPLANZA"
+ *     tipo      "PLUS"|"SUPER"|"ELEMENTAL"|"DOMINIO"|"HUMILLACION"|"NEXO"|"COMBO"
+ *               |"TRIADA"|"ESCALERA"|"ESPEJO"|"VENGANZA"|"VINCULO"|"ASEDIO"|"RACHA" (nuevos, apagados por defecto)
+ *               |"FURIA"|"EXHUMAR"|"UMBRAL"|"TEMPLANZA"
  *     jugador   Owner que RECIBE el maná (FURIA: quien recibió el daño; los demás: quien juega / actúa / empieza turno)
  *     cantidad  maná ganado (> 0)
  *     origen    number[] (posiciones del tablero de las cartas que lo originan; ver abajo) o, para los bonos de recursos,
  *               "cementerio" (EXHUMAR) | "vida" (FURIA) | "orbe" (TEMPLANZA)
  *     mana      maná del jugador DESPUÉS de esta concesión (para sincronizar el contador)
  *     nivel     solo ELEMENTAL: 1 (PRISMA) | 2 (AFINIDAD) | 3 (ELEMENTAL), el mejor nivel logrado en la jugada
- *     cartas    (PLUS, ULTRA, ELEMENTAL: posiciones de las cartas de las líneas que lo dan; SUPER, DOMINIO, HUMILLACION,
- *               MATAGIGANTES: posiciones de las cartas capturadas que lo dan)
+ *     cartas    (PLUS, ELEMENTAL, TRIADA, ESCALERA, ESPEJO: posiciones de las cartas de las líneas que lo dan; SUPER, DOMINIO,
+ *               HUMILLACION, VENGANZA, ASEDIO: posiciones de las cartas capturadas que lo dan; VINCULO: las vecinas vinculadas;
+ *               RACHA: [casilla colocada])
  *     carta     EXHUMAR: la EngineCard sacrificada
  *     danio     FURIA: el daño del golpe
- *   Orígenes de los bonos de jugada (number[]): PLUS/ULTRA/ELEMENTAL = casillas de las cartas de las líneas que lo dan
- *   (las cartas ya habrán salido al cementerio cuando llegue el evento, pero las posiciones se conservan); SUPER =
- *   casillas de las cartas capturadas; DOMINIO/HUMILLACION/MATAGIGANTES = [casilla de la carta colocada] (las capturadas
- *   en `cartas`); NEXO = [casilla colocada]; COMBO = [casilla colocada].
+ *     nivel     (también) RACHA: la racha lograda
+ *   Orígenes de los bonos de jugada (number[]): PLUS/ELEMENTAL/TRIADA/ESCALERA/ESPEJO = casillas de las cartas de las líneas que lo dan
+ *   (las cartas ya habrán salido al cementerio cuando llegue el evento, pero las posiciones se conservan); SUPER/VENGANZA/ASEDIO =
+ *   casillas de las cartas capturadas; DOMINIO/HUMILLACION = [casilla de la carta colocada] (las capturadas
+ *   en `cartas`); NEXO, COMBO, RACHA = [casilla colocada]; VINCULO = la colocada y sus vecinas vinculadas.
+ *   UMBRAL (no es bono de jugada: no cuenta para Combo ni multiplicadores): se emite justo después del bono EXHUMAR (origen "cementerio").
  *
- *   Orden: los bonos de jugada salen DEL MENOR AL MAYOR por `cantidad` (empate: NEXO, SUPER, PLUS, DOMINIO, MATAGIGANTES,
- *   ELEMENTAL, ULTRA, HUMILLACION) y COMBO siempre el último. Van después de los eventos de capturas, líneas
- *   (y FURIA, que se emite justo después del daño), y antes del evento heredado "combo".
+ *   Orden: los bonos de jugada salen DEL MENOR AL MAYOR por `cantidad` (empate: E.BONUS_TIE_ORDER) y COMBO siempre el último.
+ *   Van después de los eventos de capturas, líneas (y FURIA, que se emite justo después del daño), y antes del evento heredado "combo".
  *   EXHUMAR: "sacrifice", "exile", "ability" (si EXHUMAR_TRIGGERS) y por último "bonus".
  *   TEMPLANZA: después del evento "turn" del jugador que empieza.
  *
+ *   MULTIPLICADORES (RESILIENCIA, ULTRA): tras sumar todos los bonos de jugada (incluidos NEXO y COMBO), si la suma `base` > 0 y el factor
+ *   (1 + RESILIENCIA + ULTRA, tope MULTIPLICADOR_MAX) > 1, se emite {type: "multiplicador", jugador, tipos: ["RESILIENCIA","ULTRA"] (los
+ *   activos), base, multiplicador, total, extra: total - base, mana} DESPUÉS de los "bonus" y ANTES de "combo". Los "bonus" conservan su
+ *   cantidad sin multiplicar; `extra` se suma al maná del jugador. No afecta a daño, Sacrificio, Exhumar, Umbral, ¡BONUS! ni FURIA.
+ *   RESILIENCIA: vida propia <= RESILIENCIA_VIDA ("absoluto") o vida rival - propia >= RESILIENCIA_DIFERENCIA ("relativo"), con las vidas
+ *   ANTES del daño de la jugada. ULTRA: >= ULTRA_TIPOS tipos distintos de bono de jugada (sin NEXO ni COMBO).
+ *   RACHA: {type: "racha", jugador, nivel} cuando la racha de quien juega queda en >= 1 y {type: "rachaRota", jugador, nivel: anterior}
+ *   al romperse una racha de >= 2; ambos se emiten al final de la resolución (después de "combo"), también con tablero lleno.
+ *
  *   Compatibilidad: el evento heredado {type: "combo", owner, combo} se sigue emitiendo tras los bonos de jugada (nunca
- *   FURIA/EXHUMAR/TEMPLANZA) cuando hay alguno; `combo` es {removed, plus, capture, elemental, elementalLevel,
- *   ultra, dominio, humillacion, matagigantes, nexo, multiple, total, bonuses}: los campos antiguos se mantienen
+ *   FURIA/EXHUMAR/UMBRAL/TEMPLANZA) cuando hay alguno; `combo` es {removed, plus, capture, elemental, elementalLevel,
+ *   dominio, humillacion, nexo, multiple, triada, escalera, espejo, venganza, vinculo, asedio, racha, base, multiplicador,
+ *   tiposMultiplicador, total, bonuses}: los campos antiguos se mantienen
  *   (capture = SUPER, multiple = COMBO, elemental = maná del bono ELEMENTAL) y `total` ya incluye todos los bonos de
- *   jugada; `bonuses` es la lista de los eventos "bonus" de la jugada.
+ *   jugada y el multiplicador; `bonuses` es la lista de los eventos "bonus" de la jugada (sin multiplicar).
  *
  * Otros eventos nuevos: {type: "sacrifice", ...,
  * from: "graveyard", exhume: true} para EXHUMAR (el "sacrifice" de la mano no cambia).
@@ -184,8 +198,8 @@ var Engine = (function() {
 		FIRST_PLAYER_EXTRA_MANA: 0,
 		FIRST_PLAYER_EXTRA_LIFE: 0,
 		// Bonificador de carta de quien inicia ("blindaje"). RETIRADO por decisión del usuario (13-nov-2026): FIRST_PLAYER_CARD_BONUS vale 0 por
-		// defecto y no tiene ningún efecto (ni en el motor, ni en pantalla, ni en la IA). El código se conserva desactivado (como DOMINIO y
-		// MATAGIGANTES) por si se retoma; las pruebas que lo cubren lo activan explícitamente. La regla que tuvo (13-nov-2026): "La primera carta colocada por quien comienza recibe +1 a
+		// defecto y no tiene ningún efecto (ni en el motor, ni en pantalla, ni en la IA). El código se conserva desactivado (como DOMINIO)
+		// por si se retoma; las pruebas que lo cubren lo activan explícitamente. La regla que tuvo (13-nov-2026): "La primera carta colocada por quien comienza recibe +1 a
 		// sus valores hasta que la carta abandone el tablero." Se suma al ±1 de la casilla elemental; no cambia el valor impreso (HUMILLACIÓN/
 		// DOMINIO, maná y coste usan el impreso). MODE:
 		//   "first_card" (defecto): solo la PRIMERA carta que coloca quien inicia (state.firstCardPlaced); el bonus es de la carta (card.firstBonus)
@@ -226,7 +240,11 @@ var Engine = (function() {
 		// ORIENTACIÓN FIJA POR DUEÑO (decisión del usuario, 10-dic-2026): cada carta toma la orientación de quien la COLOCA: 0° el jugador 1
 		// (azul, abajo) y 180° el jugador 2 (rojo, arriba); su valor "de arriba" apunta siempre hacia el rival (arriba<->abajo e izquierda<->derecha
 		// para las de 180°). Al capturarla conserva su orientación; al salir del tablero la pierde. false = todas a 0° (como antes).
-		ORIENTACION_POR_DUENO: true,
+		// 14-dic-2026 (decisión del usuario): APAGADA por defecto: en pantalla todas las cartas van al derecho; el giro queda solo para el juego físico.
+		ORIENTACION_POR_DUENO: false,
+		// ESQUINA DE INICIO (decisión del usuario, 14-dic-2026): cada partida sortea una esquina del tablero (state.esquina) y todo efecto en serie se
+		// resuelve desde ella como se lee un libro (E.ordenLectura). false = desde los ojos del jugador activo (regla anterior, 10-dic-2026).
+		ESQUINA_INICIO: true,
 		// SUBASTA DE INICIO (23-nov-2026; desactivada el 24-nov-2026 y REACTIVADA el 27-nov-2026, decisión del usuario): antes de
 		// empezar cada jugador ofrece en secreto maná por iniciar; empieza quien ofrece más y se le descuenta; empate = sorteo. Máximo
 		// AUCTION_MAX_BID (null = START_MANA − 1 = 19).
@@ -247,7 +265,7 @@ var Engine = (function() {
 		// empezar su turno y tras cada acción suya (sacrificar la última carta deja sin jugadas). false = la regla anterior ("hand"/"cards").
 		NO_MOVES_LOSS: true,
 		VOLATILE_MANA: false,             // ELIMINADO el 24-nov-2026 (decisión del usuario: todo el maná en un solo contador); el código queda inactivo
-		VOLATILE_BONUSES: ["PLUS", "SUPER", "ULTRA", "ELEMENTAL", "DOMINIO", "MATAGIGANTES", "COMBO"],
+		VOLATILE_BONUSES: ["PLUS", "SUPER", "ELEMENTAL", "DOMINIO", "COMBO"],
 		AUCTION_MAX_BID: null,
 		FIRST_PLAYER_LINE_BONUS_DAMAGE: 0,      // daño extra que hacen las líneas de quien inicia (se suma al número de cartas de la línea)
 		FIRST_PLAYER_LINE_BONUS_MODE: "first",   // "first" = solo su primera línea de la partida; un número N = sus primeras N líneas; "all" = todas sus líneas
@@ -283,9 +301,7 @@ var Engine = (function() {
 		// Bonos de la jugada (los recibe quien coloca):
 		BONUS_PLUS: true,                 // +1 por carta retirada del tablero más allá de LINE_LENGTH
 		BONUS_SUPER: true,                // +1 por carta capturada más allá de la primera
-		BONUS_ULTRA: false,               // (desactivado el 21-nov-2026, decisión del usuario: se parece mucho a ¡PLUS!) por cada línea de BOARD_SIZE cartas de borde a borde
-		ULTRA_VALUE: 1,
-		BONUS_ELEMENTAL: true,            // por línea de cartas todas elementales (elemento de la carta, no de la casilla)
+		BONUS_ELEMENTAL: true,           // por línea de cartas todas elementales (elemento de la carta, no de la casilla)
 		BONUS_ELEMENTAL_LEVELS: [1, 2, 3], // maná por nivel: [todas distintas (PRISMA), al menos 2 iguales (AFINIDAD), todas iguales (ELEMENTAL)]
 		BONUS_DOMINIO: true,              // captura con un lado de valor IMPRESO A (10), sea cual sea su valor efectivo (9 en casilla con −1, 11 con +1); reactivado el 23-nov-2026 (maná volátil)
 		DOMINIO_VALUE: 1,
@@ -294,14 +310,39 @@ var Engine = (function() {
 		DOMINIO_MODE: "defense",
 		BONUS_HUMILLACION: true,          // captura con un lado de valor IMPRESO 1
 		HUMILLACION_VALUE: 2,
-		BONUS_MATAGIGANTES: false,      // captura de una carta de NIVEL mayor que la colocada
-		MATAGIGANTES_VALUE: 1,
-		BONUS_NEXO: true,                 // colocar en una casilla Nexo
+		// BONOS NUEVOS (fase 1 de «bonos y combos»; todos apagados por defecto). «Coste» = card.mana. Se evalúan en el tablero tras las capturas y
+		// antes de retirar las líneas. Todos cuentan para COMBO.
+		BONUS_TRIADA: false,              // por línea, todas las cartas con el mismo coste: +(n-2)
+		BONUS_ESCALERA: false,            // por línea, costes consecutivos distintos en cualquier orden (max-min = n-1): +(n-2)
+		BONUS_ESPEJO: false,              // por línea, las dos cartas de los extremos con el mismo coste: +ESPEJO_VALUE
+		ESPEJO_VALUE: 1,
+		BONUS_VENGANZA: false,            // capturas la carta que el rival colocó en su turno anterior, si esa carta capturó algo en ese turno: +VENGANZA_VALUE
+		VENGANZA_VALUE: 2,
+		BONUS_VINCULO: false,             // la carta colocada es elemental y tiene vecinas ortogonales tuyas de su mismo elemento: VINCULO_NIVELES[min(n,3)-1]
+		VINCULO_NIVELES: [1, 2, 3],
+		BONUS_ASEDIO: false,              // por carta capturada cuyas 4 vecinas ortogonales son tuyas: +ASEDIO_VALUE
+		ASEDIO_VALUE: 2,
+		ASEDIO_BORDES: true,              // true (por defecto desde el 15-dic-2026: sin bordes casi nunca ocurre): el borde del tablero cuenta como lado cerrado; false: una casilla de borde nunca cuenta
+		BONUS_RACHA: false,               // turnos seguidos cumpliendo RACHA_CONDICION: el n-ésimo da min(n-1, RACHA_MAX); si no se cumple, la racha vuelve a 0
+		RACHA_CONDICION: "linea",         // "linea" (formaste una línea) | "captura" (capturaste >= 1) | "ambas" (las dos en la misma jugada)
+		RACHA_MAX: 5,
+		BONUS_UMBRAL: false,              // al exhumar con >= UMBRAL_MIN cartas en tu cementerio (antes de exhumar): +UMBRAL_VALUE (no es bono de jugada)
+		UMBRAL_MIN: 7,
+		UMBRAL_VALUE: 1,
+		// MULTIPLICADORES de la suma de los bonos de jugada (NEXO y COMBO incluidos): factor = 1 + RESILIENCIA + ULTRA, tope MULTIPLICADOR_MAX
+		BONUS_RESILIENCIA: false,         // con poca vida (o muy por detrás) los bonos de la jugada valen más
+		RESILIENCIA_MODO: "absoluto",     // "absoluto": vida propia <= RESILIENCIA_VIDA | "relativo": vida rival - propia >= RESILIENCIA_DIFERENCIA (vidas antes del daño de la jugada)
+		RESILIENCIA_VIDA: 5,
+		RESILIENCIA_DIFERENCIA: 5,
+		BONUS_ULTRA: false,               // (nuevo significado) >= ULTRA_TIPOS tipos distintos de bono de jugada (sin NEXO ni COMBO): suma +1 al factor; el ULTRA antiguo (línea de borde a borde) se eliminó
+		ULTRA_TIPOS: 3,
+		MULTIPLICADOR_MAX: 3,
+		BONUS_NEXO: true,                // colocar en una casilla Nexo
 		NEXO_VALUE: 1,
 		NEXUS_CELLS: [0, 3, 12, 15],      // casillas Nexo (esquinas del 4x4; posiciones del motor: fila * BOARD_SIZE + columna); null = esquinas de BOARD_SIZE
 		BONUS_COMBO: true,                // +1 por cada tipo de bono de jugada más allá del primero
 		COMBO_MAX: null,                  // tope del bono COMBO (null = sin tope)
-		COMBO_COUNTS: ["PLUS", "SUPER", "ULTRA", "ELEMENTAL", "DOMINIO", "HUMILLACION", "MATAGIGANTES"],  // tipos que cuentan para COMBO (NEXO no por defecto)
+		COMBO_COUNTS: ["PLUS", "SUPER", "ELEMENTAL", "DOMINIO", "HUMILLACION", "TRIADA", "ESCALERA", "ESPEJO", "VENGANZA", "VINCULO", "ASEDIO", "RACHA"],  // tipos que cuentan para COMBO (NEXO no por defecto)
 		// Bonos de recursos:
 		BONUS_FURIA: false,               // (desactivada el 20-nov-2026, decisión del usuario; código y pruebas se conservan) quien recibe daño gana floor(daño / FURIA_DAMAGE_PER_MANA) de maná por golpe, salvo si queda con vida <= 0
 		FURIA_DAMAGE_PER_MANA: 1,         // (20-nov-2026, experimento) 1 = +1 de maná por cada punto de daño recibido; antes 2 (la mitad)
@@ -337,7 +378,7 @@ var Engine = (function() {
 	};
 
 	/** Orden de los bonos de jugada con igual cantidad (de menor a mayor intensidad visual). COMBO va siempre al final. */
-	E.BONUS_TIE_ORDER = ["NEXO", "SUPER", "PLUS", "DOMINIO", "MATAGIGANTES", "ELEMENTAL", "ULTRA", "HUMILLACION"];
+	E.BONUS_TIE_ORDER = ["NEXO", "SUPER", "PLUS", "DOMINIO", "TRIADA", "ESCALERA", "ESPEJO", "VINCULO", "ASEDIO", "VENGANZA", "RACHA", "ELEMENTAL", "HUMILLACION"];
 
 	/**
 	 * Valor de una regla; si el objeto de reglas no la define (p. ej. el `Game` del navegador, que copia las constantes
@@ -362,16 +403,26 @@ var Engine = (function() {
 	};
 
 	/**
-	 * Orden de resolución «como leer un libro» desde los ojos del jugador ACTIVO (state.turn): con el turno del jugador 1 (azul) las posiciones
-	 * 0..15 (casillas 1→16); con el del jugador 2 (rojo), 15..0 (16→1). Es el orden de todo efecto en serie (cartas que salen del tablero,
-	 * activadores 3, etc.), aunque la habilidad sea del rival.
+	 * Orden de resolución «como leer un libro». Es el orden de todo efecto en serie (cartas que salen del tablero, activadores 3, etc.), aunque
+	 * la habilidad sea del rival. Con ESQUINA_INICIO (por defecto) empieza en la esquina sorteada de la partida, state.esquina (0 arriba a la
+	 * izquierda, 1 arriba a la derecha, 2 abajo a la derecha, 3 abajo a la izquierda), y es el mismo para los dos jugadores: se mira el tablero
+	 * con esa esquina arriba a la izquierda y se lee de izquierda a derecha y de arriba abajo. Sin ella, desde los ojos del jugador ACTIVO:
+	 * 0..15 con el turno del azul y 15..0 con el del rojo.
 	 * @param {GameState} state
 	 * @return {number[]}
 	 */
 	E.ordenLectura = function(state) {
-		var n = E.cells(state.rules), out = [];
-		for (var i = 0; i < n; i++)
-			out.push(state.turn === E.OPPONENT ? n - 1 - i : i);
+		var n = E.cells(state.rules), out = [], i;
+		if (state.esquina === undefined) {
+			for (i = 0; i < n; i++)
+				out.push(state.turn === E.OPPONENT ? n - 1 - i : i);
+			return out;
+		}
+		var lado = state.rules.BOARD_SIZE;
+		for (i = 0; i < n; i++) {
+			var f = Math.floor(i / lado), c = i % lado;   // fila y columna vistas desde la esquina
+			out.push(state.esquina === 0 ? i : state.esquina === 1 ? c * lado + (lado - 1 - f) : state.esquina === 2 ? n - 1 - i : (lado - 1 - c) * lado + f);
+		}
 		return out;
 	};
 
@@ -913,7 +964,7 @@ var Engine = (function() {
 	 * `ai.update(..., {mods})` para conocer las mismas reglas que el motor.
 	 * @param {GameState} state
 	 * @param {boolean} [owner]  por defecto el jugador en turno
-	 * @return {{cardBonus: number, noCapture: boolean, lineBonus: number, noCombo: boolean, freeCard: boolean, forbidden: number[]}}
+	 * @return {{cardBonus: number, noCapture: boolean, lineBonus: number, noCombo: boolean, freeCard: boolean, forbidden: number[], racha: number, jugadaPrevia: ?{uid: number, capturas: number}}}
 	 */
 	E.turnModifiers = function(state, owner) {
 		if (owner === undefined) owner = state.turn;
@@ -929,6 +980,8 @@ var Engine = (function() {
 			noCombo: E.leaderNoCombo(state, owner),
 			freeCard: isFirst && !state.firstCardPlaced && !!R(rules, "FIRST_PLAYER_FIRST_CARD_FREE"),
 			forbidden: restr ? restr.forbidden.slice() : [],
+			racha: E.side(state, owner).racha || 0,   // RACHA y VENGANZA: la IA los necesita para valorar la jugada
+			jugadaPrevia: state.jugadaPrevia || null,
 			// PROTECCIÓN EN SOLITARIO: una carta colocada sola ahora la recibiría (con FIRST_ONLY, solo la primera carta de la partida)
 			soloProtection: (!!R(rules, "SOLO_PROTECTION") || !!R(rules, "SOLO_LOCK")) &&
 				(!R(rules, "SOLO_PROTECTION_FIRST_ONLY") || (isFirst && !state.firstCardPlaced))
@@ -1092,36 +1145,64 @@ var Engine = (function() {
 		return segs;
 	}
 
+	/** true si se cumple la condición de RACHA (RACHA_CONDICION) en una jugada con `nLines` líneas y `nCaptures` capturas. */
+	E.rachaCumple = function(rules, nLines, nCaptures) {
+		var c = R(rules, "RACHA_CONDICION");
+		if (c === "captura") return nCaptures > 0;
+		if (c === "ambas") return nLines > 0 && nCaptures > 0;
+		return nLines > 0;
+	};
+
+	/** RESILIENCIA: ¿está activa para quien tiene `vidaPropia` frente a `vidaRival`? (misma condición que usa comboMana; también la pantalla, para el brillo de los orbes). Pura. */
+	E.resilienciaActiva = function(rules, vidaPropia, vidaRival) {
+		if (!R(rules, "BONUS_RESILIENCIA") || vidaPropia === undefined || vidaRival === undefined) return false;
+		return R(rules, "RESILIENCIA_MODO") === "relativo" ? vidaRival - vidaPropia >= R(rules, "RESILIENCIA_DIFERENCIA") : vidaPropia <= R(rules, "RESILIENCIA_VIDA");
+	};
+
+	/** UMBRAL: maná extra al exhumar una carta de un cementerio que tenía `tamano` cartas ANTES de exhumar (0 si la regla no aplica). Pura. */
+	E.umbralMana = function(tamano, rules) {
+		return (R(rules || E.DEFAULT_RULES, "BONUS_UMBRAL") && tamano >= R(rules || E.DEFAULT_RULES, "UMBRAL_MIN")) ? R(rules || E.DEFAULT_RULES, "UMBRAL_VALUE") : 0;
+	};
+
 	/**
-	 * Bonos de maná de la JUGADA de quien colocó (PLUS, SUPER, ULTRA, ELEMENTAL, DOMINIO, HUMILLACION, MATAGIGANTES, NEXO
-	 * y COMBO), cada uno con su regla BONUS_*. Una línea normal de 3 no da nada. Ver el formato en GameEvent.
+	 * Bonos de maná de la JUGADA de quien colocó (PLUS, SUPER, ELEMENTAL, DOMINIO, HUMILLACION, NEXO, COMBO y los nuevos TRIADA,
+	 * ESCALERA, ESPEJO, VENGANZA, VINCULO, ASEDIO, RACHA), cada uno con su regla BONUS_*, y los MULTIPLICADORES (RESILIENCIA, ULTRA).
+	 * Una línea normal de 3 no da nada. Ver el formato en GameEvent.
 	 *  - PLUS:         +1 por cada carta retirada de más sobre LINE_LENGTH (todas las líneas de la jugada juntas)
 	 *  - SUPER:        +1 por cada captura después de la primera, con o sin línea
-	 *  - ULTRA:        ULTRA_VALUE por cada línea de BOARD_SIZE cartas (de borde a borde); se suma al PLUS
 	 *  - ELEMENTAL:    por línea con todas las cartas elementales (elemento de la carta; una neutral anula la línea):
 	 *                  todas iguales BONUS_ELEMENTAL_LEVELS[2], si no al menos 2 iguales [1], todas distintas [0]
 	 *  - DOMINIO:      DOMINIO_VALUE por carta capturada por su lado de valor IMPRESO 10 (DOMINIO_MODE "defense"; "attack": con tu lado A)
 	 *  - HUMILLACION:  HUMILLACION_VALUE por carta capturada con un lado de valor IMPRESO 1
-	 *  - MATAGIGANTES: MATAGIGANTES_VALUE por carta capturada de nivel mayor que el de la colocada
 	 *  - NEXO:         NEXO_VALUE si la carta se colocó en una casilla de NEXUS_CELLS
+	 *  - TRIADA/ESCALERA/ESPEJO (por línea, con el coste = card.mana), VENGANZA, VINCULO, ASEDIO, RACHA: ver las reglas en DEFAULT_RULES;
+	 *    necesitan `opts` (cartaEn, jugadaPrevia, racha); sin ese contexto simplemente no salen
 	 *  - COMBO:        +1 por cada tipo de COMBO_COUNTS con maná > 0 más allá del primero (tope COMBO_MAX; NEXO no cuenta por defecto)
+	 *  - MULTIPLICADORES: sobre la suma de todo lo anterior (ver GameEvent): `base`, `multiplicador`, `tiposMultiplicador`; `total` ya multiplicado
 	 * @param {number[][]} lines   líneas del jugador en esta jugada
 	 * @param {number|Array<{card: EngineCard, position: number, side: number, printed: number}>} captured  número de cartas
-	 *   capturadas (solo cuenta SUPER) o el detalle de E.captureDetails (necesario para DOMINIO, HUMILLACION y MATAGIGANTES)
+	 *   capturadas (solo cuenta SUPER) o el detalle de E.captureDetails (necesario para DOMINIO, HUMILLACION, VENGANZA y ASEDIO)
 	 * @param {(pos: number) => number} elementAt  elemento de la carta en una casilla
 	 * @param {Object} rules
-	 * @param {{position: number, level: number}} [placed]  la carta colocada (necesaria para NEXO y MATAGIGANTES)
-	 * @param {{noCombo?: boolean}} [opts]  noCombo: no calcula ¡COMBO! (LEADER_NO_COMBO_LEAD)
-	 * @return {{removed: number, plus: number, capture: number, elemental: number, elementalLevel: number, ultra: number,
-	 *   dominio: number, humillacion: number, matagigantes: number, nexo: number, multiple: number, total: number,
-	 *   bonuses: Object[]}}  `bonuses` son los eventos "bonus" ya ordenados (sin `jugador` ni `mana`, que pone quien los emite)
+	 * @param {{position: number, level: number}} [placed]  la carta colocada (necesaria para NEXO, VINCULO y ASEDIO)
+	 * @param {{noCombo?: boolean, cartaEn?: (pos: number) => ?{mana: number, element: number, owner: Owner, uid: number}, vidaPropia?: number,
+	 *   vidaRival?: number, jugadaPrevia?: ?{uid: number, capturas: number}, racha?: number}} [opts]  noCombo: no calcula ¡COMBO! (LEADER_NO_COMBO_LEAD);
+	 *   cartaEn: carta de una casilla con el dueño DESPUÉS de las capturas (undefined si está vacía); vidaPropia/vidaRival: antes del daño de la
+	 *   jugada (RESILIENCIA); jugadaPrevia: state.jugadaPrevia (VENGANZA); racha: la racha de quien juega ANTES de esta jugada (RACHA)
+	 * @return {{removed: number, plus: number, capture: number, elemental: number, elementalLevel: number,
+	 *   dominio: number, humillacion: number, nexo: number, multiple: number, triada: number, escalera: number, espejo: number,
+	 *   venganza: number, vinculo: number, asedio: number, racha: number, base: number, multiplicador: number,
+	 *   tiposMultiplicador: string[], total: number, bonuses: Object[]}}  `bonuses` son los eventos "bonus" ya ordenados (sin `jugador` ni `mana`, que pone quien los emite)
 	 */
 	E.comboMana = function(lines, captured, elementAt, rules, placed, opts) {
 		var details = Array.isArray(captured) ? captured : null;
 		var capturedCount = details ? details.length : /** @type {number} */ (captured);
+		var cartaEn = opts && opts.cartaEn;
 		var cellSet = {}, removed = 0, i, j;
-		var ultraCells = [], ultraLines = 0, elemCells = [], elemental = 0, elemLevel = 0;
+		var elemCells = [], elemental = 0, elemLevel = 0;
 		var levels = R(rules, "BONUS_ELEMENTAL_LEVELS");
+		var bTri = !!cartaEn && !!R(rules, "BONUS_TRIADA"), bEsc = !!cartaEn && !!R(rules, "BONUS_ESCALERA"), bEsp = !!cartaEn && !!R(rules, "BONUS_ESPEJO");
+		var triada = 0, triCells = [], escalera = 0, escCells = [], espejo = 0, espCells = [];
 		for (i = 0; i < lines.length; i++) {
 			var line = lines[i];
 			for (j = 0; j < line.length; j++) {
@@ -1130,9 +1211,21 @@ var Engine = (function() {
 					removed++;
 				}
 			}
-			if (line.length === rules.BOARD_SIZE) {
-				ultraLines++;
-				addCells(ultraCells, line);
+			// costes de la línea: TRIADA (todos iguales), ESCALERA (consecutivos distintos), ESPEJO (los extremos iguales)
+			if (bTri || bEsc || bEsp) {
+				var nl = line.length, mn = Infinity, mx = -Infinity, vistos = {}, distintos = true, c0 = 0, c1 = 0;
+				for (j = 0; j < nl; j++) {
+					var cc = cartaEn(line[j]).mana;
+					if (cc < mn) mn = cc;
+					if (cc > mx) mx = cc;
+					if (vistos[cc]) distintos = false;
+					vistos[cc] = true;
+					if (j === 0) c0 = cc;
+					if (j === nl - 1) c1 = cc;
+				}
+				if (bTri && mn === mx) { triada += nl - 2; addCells(triCells, line); }
+				if (bEsc && distintos && mx - mn === nl - 1) { escalera += nl - 2; addCells(escCells, line); }
+				if (bEsp && c0 === c1) { espejo += R(rules, "ESPEJO_VALUE"); addCells(espCells, line); }
 			}
 			// elemento de las cartas de la línea: todas elementales; todas iguales / al menos 2 iguales / todas distintas
 			var kinds = {}, distinct = 0, neutral = false;
@@ -1151,8 +1244,9 @@ var Engine = (function() {
 				}
 			}
 		}
-		var out = {removed: removed, plus: 0, capture: 0, elemental: 0, elementalLevel: 0, ultra: 0,
-			dominio: 0, humillacion: 0, matagigantes: 0, nexo: 0, multiple: 0, total: 0, bonuses: []};
+		var out = {removed: removed, plus: 0, capture: 0, elemental: 0, elementalLevel: 0,
+			dominio: 0, humillacion: 0, nexo: 0, multiple: 0, triada: 0, escalera: 0, espejo: 0, venganza: 0, vinculo: 0, asedio: 0, racha: 0,
+			base: 0, multiplicador: 1, tiposMultiplicador: [], total: 0, bonuses: []};
 		var list = [];
 		function add(tipo, cantidad, origen, extra) {
 			if (cantidad <= 0) return;
@@ -1168,26 +1262,74 @@ var Engine = (function() {
 			add("PLUS", removed - rules.LINE_LENGTH, allCells, {cartas: allCells});
 		if (R(rules, "BONUS_SUPER") && capturedCount > 1)
 			add("SUPER", capturedCount - 1, capturedPositions, {cartas: capturedPositions});
-		if (R(rules, "BONUS_ULTRA") && ultraLines > 0)
-			add("ULTRA", ultraLines * R(rules, "ULTRA_VALUE"), ultraCells, {cartas: ultraCells});
 		if (R(rules, "BONUS_ELEMENTAL") && elemental > 0)
 			add("ELEMENTAL", elemental, elemCells, {nivel: elemLevel, cartas: elemCells});
+		if (triada > 0) add("TRIADA", triada, triCells, {cartas: triCells});
+		if (escalera > 0) add("ESCALERA", escalera, escCells, {cartas: escCells});
+		if (espejo > 0) add("ESPEJO", espejo, espCells, {cartas: espCells});
 		if (details) {
-			var dom = [], hum = [], mat = [];
+			var dom = [], hum = [];
 			for (i = 0; i < details.length; i++) {
 				if (R(rules, "DOMINIO_MODE") === "attack" ? details[i].printed === 10 : details[i].defended === 10) dom.push(details[i].position);
 				if (details[i].printed === 1) hum.push(details[i].position);
-				if (placed && details[i].card.level > placed.level) mat.push(details[i].position);
 			}
 			if (R(rules, "BONUS_DOMINIO") && dom.length)
 				add("DOMINIO", dom.length * R(rules, "DOMINIO_VALUE"), placedOrigin, {cartas: dom});
 			if (R(rules, "BONUS_HUMILLACION") && hum.length)
 				add("HUMILLACION", hum.length * R(rules, "HUMILLACION_VALUE"), placedOrigin, {cartas: hum});
-			if (R(rules, "BONUS_MATAGIGANTES") && mat.length)
-				add("MATAGIGANTES", mat.length * R(rules, "MATAGIGANTES_VALUE"), placedOrigin, {cartas: mat});
+			// VENGANZA: capturas la carta que el rival colocó en su turno anterior, si esa carta capturó algo en ese turno
+			var jp = opts && opts.jugadaPrevia;
+			if (jp && jp.capturas > 0 && R(rules, "BONUS_VENGANZA")) {
+				for (i = 0; i < details.length; i++) {
+					if (details[i].card.uid === jp.uid) {
+						add("VENGANZA", R(rules, "VENGANZA_VALUE"), placedOrigin, {cartas: [details[i].position]});
+						break;
+					}
+				}
+			}
 		}
 		if (R(rules, "BONUS_NEXO") && placed && E.nexusCells(rules).indexOf(placed.position) >= 0)
 			add("NEXO", R(rules, "NEXO_VALUE"), placedOrigin, {});
+		if (cartaEn && placed && placed.position !== undefined && (R(rules, "BONUS_VINCULO") || (R(rules, "BONUS_ASEDIO") && details && details.length))) {
+			var pc = cartaEn(placed.position), size = rules.BOARD_SIZE || E.DEFAULT_RULES.BOARD_SIZE;
+			if (pc) {
+				var pr = Math.floor(placed.position / size), pcol = placed.position % size;
+				// VINCULO: vecinas ortogonales tuyas (tras las capturas) de tu mismo elemento
+				if (R(rules, "BONUS_VINCULO") && pc.element && pc.element != E.NEUTRAL) {
+					var vn = [], dv = [[-1, 0], [0, 1], [1, 0], [0, -1]];
+					for (j = 0; j < 4; j++) {
+						var vr = pr + dv[j][0], vc = pcol + dv[j][1];
+						if (vr < 0 || vr >= size || vc < 0 || vc >= size) continue;
+						var vcard = cartaEn(vr * size + vc);
+						if (vcard && vcard.owner === pc.owner && vcard.element == pc.element) vn.push(vr * size + vc);
+					}
+					if (vn.length) {
+						var niv = R(rules, "VINCULO_NIVELES");
+						add("VINCULO", niv[Math.min(vn.length, 3) - 1] || 0, [placed.position].concat(vn), {cartas: vn});
+					}
+				}
+				// ASEDIO: cartas capturadas rodeadas por 4 vecinas tuyas (el borde solo cuenta como lado cerrado con ASEDIO_BORDES)
+				if (R(rules, "BONUS_ASEDIO") && details && details.length) {
+					var asedio = [], bordes = !!R(rules, "ASEDIO_BORDES"), da = [[-1, 0], [0, 1], [1, 0], [0, -1]];
+					for (i = 0; i < details.length; i++) {
+						var ap = details[i].position, ar = Math.floor(ap / size), ac = ap % size, cerrada = true;
+						for (j = 0; j < 4 && cerrada; j++) {
+							var nr = ar + da[j][0], nc = ac + da[j][1];
+							if (nr < 0 || nr >= size || nc < 0 || nc >= size) { if (!bordes) cerrada = false; continue; }
+							var ncard = cartaEn(nr * size + nc);
+							if (!ncard || ncard.owner !== pc.owner) cerrada = false;
+						}
+						if (cerrada) asedio.push(ap);
+					}
+					if (asedio.length) add("ASEDIO", asedio.length * R(rules, "ASEDIO_VALUE"), asedio, {cartas: asedio});
+				}
+			}
+		}
+		// RACHA: turnos seguidos cumpliendo la condición; el n-ésimo da min(n-1, RACHA_MAX)
+		if (opts && opts.racha !== undefined && R(rules, "BONUS_RACHA") && E.rachaCumple(rules, lines.length, capturedCount)) {
+			var nueva = opts.racha + 1;
+			add("RACHA", Math.min(nueva - 1, R(rules, "RACHA_MAX")), placedOrigin, {nivel: nueva, cartas: placedOrigin});
+		}
 
 		// orden: del menor al mayor (empate: E.BONUS_TIE_ORDER); COMBO al final
 		list.sort(function(x, y) {
@@ -1204,19 +1346,41 @@ var Engine = (function() {
 				combo = Math.min(combo, max);
 			add("COMBO", combo, placedOrigin, {});
 		}
+		var tiposJugada = 0;
 		for (i = 0; i < list.length; i++) {
 			var t = list[i];
 			out.total += t.cantidad;
+			if (t.tipo !== "NEXO" && t.tipo !== "COMBO") tiposJugada++;
 			switch (t.tipo) {
 				case "PLUS": out.plus = t.cantidad; break;
 				case "SUPER": out.capture = t.cantidad; break;
-				case "ULTRA": out.ultra = t.cantidad; break;
 				case "ELEMENTAL": out.elemental = t.cantidad; out.elementalLevel = t.nivel; break;
 				case "DOMINIO": out.dominio = t.cantidad; break;
 				case "HUMILLACION": out.humillacion = t.cantidad; break;
-				case "MATAGIGANTES": out.matagigantes = t.cantidad; break;
 				case "NEXO": out.nexo = t.cantidad; break;
 				case "COMBO": out.multiple = t.cantidad; break;
+				case "TRIADA": out.triada = t.cantidad; break;
+				case "ESCALERA": out.escalera = t.cantidad; break;
+				case "ESPEJO": out.espejo = t.cantidad; break;
+				case "VENGANZA": out.venganza = t.cantidad; break;
+				case "VINCULO": out.vinculo = t.cantidad; break;
+				case "ASEDIO": out.asedio = t.cantidad; break;
+				case "RACHA": out.racha = t.cantidad; break;
+			}
+		}
+		out.base = out.total;
+		// MULTIPLICADORES de la suma (NEXO y COMBO incluidos): RESILIENCIA (poca vida) y ULTRA (muchos tipos distintos), tope MULTIPLICADOR_MAX
+		if (out.total > 0 && (R(rules, "BONUS_RESILIENCIA") || R(rules, "BONUS_ULTRA"))) {
+			var mult = [];
+			if (opts && E.resilienciaActiva(rules, opts.vidaPropia, opts.vidaRival))
+				mult.push("RESILIENCIA");
+			if (R(rules, "BONUS_ULTRA") && tiposJugada >= R(rules, "ULTRA_TIPOS"))
+				mult.push("ULTRA");
+			var factor = Math.min(1 + mult.length, R(rules, "MULTIPLICADOR_MAX"));
+			if (factor > 1) {
+				out.multiplicador = factor;
+				out.tiposMultiplicador = mult;
+				out.total = out.base * factor;
 			}
 		}
 		out.bonuses = list;
@@ -1354,7 +1518,7 @@ var Engine = (function() {
 			var lifeCost = R(rules, "EXHUMAR_LIFE_COST") || 0, k = Math.max(0, E.exhumeLimit(rules, life) - exhumes);
 			if (lifeCost > 0) k = Math.min(k, Math.max(0, Math.ceil(life / lifeCost) - 1));
 			var gm = grave.map(function(g) { return E.exhumeMana(g, rules); }).sort(function(a, b) { return b - a; });
-			for (var e = 0; e < Math.min(k, gm.length); e++) extraEx += Math.max(0, gm[e]);
+			for (var e = 0; e < Math.min(k, gm.length); e++) extraEx += Math.max(0, gm[e]) + E.umbralMana(grave.length - e, rules);
 		}
 		var sac = hand.map(function(h) { return E.sacrificeMana(h, rules, life, foe); }), sacTotal = 0;
 		for (var s = 0; s < sac.length; s++) sacTotal += sac[s];
@@ -1380,7 +1544,7 @@ var Engine = (function() {
 			var g = side.graveyard[action.index], cost = R(state.rules, "EXHUMAR_LIFE_COST") || 0;
 			if (E.life(state, me) - cost <= 0) return false;
 			return E.hasLegalPlay(state, {graveyard: side.graveyard.filter(function(c, i) { return i !== action.index; }),
-				mana: side.mana + E.exhumeMana(g, state.rules), life: E.life(state, me) - cost, exhumes: state.exhumes + 1});
+				mana: side.mana + E.exhumeMana(g, state.rules) + E.umbralMana(side.graveyard.length, state.rules), life: E.life(state, me) - cost, exhumes: state.exhumes + 1});
 		}
 		return true;
 	};
@@ -1434,11 +1598,14 @@ var Engine = (function() {
 			board: [], elements: undefined,
 			player: newSide(), opponent: newSide(),
 			turn: E.PLAYER, first: E.PLAYER, phase: "turn", extraDraws: 0, exhumes: 0,
-			loser: undefined, loseReason: undefined, pendingCost: undefined, lastPlay: undefined,
+			loser: undefined, loseReason: undefined, pendingCost: undefined, lastPlay: undefined, jugadaPrevia: null,
 			firstCardPlaced: false, secondCardPlaced: false, firstCardPos: undefined, firstCardUid: undefined, firstLines: 0, fullBoardCount: 0, sacrificedCount: 0, abilityLog: [], timed: [], history: [], nextUid: 1
 		};
 		for (var i = 0, n = E.cells(rules); i < n; i++)
 			state.board[i] = undefined;
+		// esquina de inicio: sale de la semilla con un azar aparte, para no cambiar el reparto de las partidas con semilla
+		if (R(rules, "ESQUINA_INICIO"))
+			state.esquina = Math.floor(E.random({rngState: seed ^ 0x5BD1E995}) * 4);
 
 		// mazos: CARD_COPIES copias de cada carta del archivo, barajadas
 		var build = function(data, owner) {
@@ -1631,7 +1798,7 @@ var Engine = (function() {
 	}
 
 	function newSide() {
-		return {deck: [], hand: [], graveyard: [], exile: [], mana: 0, damage: 0, lifeLost: 0, startLife: 0, turns: 0, manaActions: 0, prevManaActions: undefined, volatile: []};
+		return {deck: [], hand: [], graveyard: [], exile: [], mana: 0, damage: 0, lifeLost: 0, startLife: 0, turns: 0, manaActions: 0, prevManaActions: undefined, volatile: [], racha: 0};
 	}
 
 	/** Roba una carta del mazo de un jugador a su mano (false si el mazo está vacío). */
@@ -1976,6 +2143,8 @@ var Engine = (function() {
 			state.turn = !state.turn;
 			state.extraDraws = 0;
 			state.exhumes = 0;
+			// VENGANZA: lo que hizo la carta colocada en el turno que termina (la que se puede vengar en el turno del rival)
+			state.jugadaPrevia = (state.lastPlay !== undefined) ? {uid: state.lastPlay.card.uid, capturas: state.lastPlay.captured.length} : null;
 			state.lastPlay = undefined;
 			state.phase = "turn";
 			var s = E.side(state, state.turn);
@@ -2112,6 +2281,7 @@ var Engine = (function() {
 		var exLimit = E.exhumeLimit(rules, E.life(state, state.turn));
 		if (exLimit === 0 && lowLife(rules, "LOW_LIFE_NO_EXHUME_LIFE", E.life(state, state.turn))) return "life";
 		if (state.exhumes >= exLimit) return "limit";
+		var umbral = E.umbralMana(g.length, rules);   // UMBRAL: el cementerio tenía >= UMBRAL_MIN cartas antes de exhumar
 		var card = g.splice(action.index, 1)[0];
 		var gain = E.exhumeMana(card, rules);
 		state.exhumes++;
@@ -2121,6 +2291,8 @@ var Engine = (function() {
 		if (R(rules, "EXHUMAR_TRIGGERS"))
 			ability(state, events, card, 2);   // desde el 23-nov-2026 no: la carta exhumada no tiene su efecto de sacrificio
 		grantBonus(state, events, "EXHUMAR", state.turn, gain, "cementerio", {carta: card});
+		if (umbral > 0)
+			grantBonus(state, events, "UMBRAL", state.turn, umbral, "cementerio", {carta: card});
 		// 24-nov-2026 (decisión del usuario): cada carta exhumada cuesta EXHUMAR_LIFE_COST de vida (con vida <= 0, derrota por vida)
 		var lifeCost = R(rules, "EXHUMAR_LIFE_COST") || 0;
 		if (lifeCost > 0) {
@@ -2160,7 +2332,10 @@ var Engine = (function() {
 		lines[E.OPPONENT] = E.findLines(state.board, E.OPPONENT, rules);
 		var mover = card.owner;
 		var board = state.board;
-		var combo = E.comboMana(lines[mover], details, function(pos) { return board[pos].element; }, rules, {position: position, level: card.level}, {noCombo: E.leaderNoCombo(state, mover)});
+		var rachaAntes = E.side(state, mover).racha || 0;
+		var combo = E.comboMana(lines[mover], details, function(pos) { return board[pos].element; }, rules, {position: position, level: card.level},
+			{noCombo: E.leaderNoCombo(state, mover), cartaEn: function(pos) { return board[pos]; }, vidaPropia: E.life(state, mover), vidaRival: E.life(state, !mover),
+				jugadaPrevia: state.jugadaPrevia, racha: rachaAntes});
 
 		// daño (líneas o tablero lleno) y, ya aplicado a los dos, FURIA para quien lo recibe
 		var hits = [];
@@ -2187,7 +2362,24 @@ var Engine = (function() {
 				}
 				events.push(bonus);
 			}
+			if (combo.total > combo.base) {   // MULTIPLICADORES: el maná de más va después de los bonos (que conservan su cantidad)
+				ms.mana += combo.total - combo.base;
+				events.push({type: "multiplicador", jugador: mover, tipos: combo.tiposMultiplicador.slice(), base: combo.base, multiplicador: combo.multiplicador,
+					total: combo.total, extra: combo.total - combo.base, mana: ms.mana});
+			}
 			events.push({type: "combo", owner: mover, combo: combo});
+		}
+		// RACHA: el contador se actualiza en cada jugada (también con tablero lleno); solo cambia con BONUS_RACHA
+		if (R(rules, "BONUS_RACHA")) {
+			var rs = E.side(state, mover);
+			if (E.rachaCumple(rules, lines[mover].length, details.length)) {
+				rs.racha = rachaAntes + 1;
+				events.push({type: "racha", jugador: mover, nivel: rs.racha});
+			} else {
+				rs.racha = 0;
+				if (rachaAntes >= 2)
+					events.push({type: "rachaRota", jugador: mover, nivel: rachaAntes});
+			}
 		}
 		if (rules.MANA_CHARGE !== "start")
 			chargePlay(state, events);
@@ -2203,7 +2395,7 @@ var Engine = (function() {
 			for (var j = 0; j < lines[i].length; j++)
 				seen[lines[i][j]] = true;
 		}
-		var orden = E.ordenLectura(state);   // las cartas salen en orden de lectura desde los ojos del jugador activo
+		var orden = E.ordenLectura(state);   // las cartas salen en orden de lectura
 		for (var oi = 0; oi < orden.length; oi++)
 			if (seen[orden[oi]] && state.board[orden[oi]] !== undefined)
 				cards.push(state.board[orden[oi]]);
@@ -2229,7 +2421,7 @@ var Engine = (function() {
 		var cards = [], counts = {};
 		counts[E.PLAYER] = 0;
 		counts[E.OPPONENT] = 0;
-		var orden = E.ordenLectura(state);   // las cartas salen en orden de lectura desde los ojos del jugador activo
+		var orden = E.ordenLectura(state);   // las cartas salen en orden de lectura
 		for (var i = 0; i < orden.length; i++) {
 			var card = state.board[orden[i]];
 			if (card === undefined)
@@ -2322,7 +2514,7 @@ var Engine = (function() {
 		var src = hand[index];
 		// copia ligera del tablero: solo lo que leen las reglas
 		/** @type {(c: EngineCard, pos: number) => EngineCard} */
-		var copy = function(c, pos) { return /** @type {EngineCard} */ (/** @type {any} */ ({owner: c.owner, element: c.element, ranks: c.ranks, orientacion: (c.orientacion === undefined) ? null : c.orientacion, level: c.level, position: pos, firstBonus: c.firstBonus || 0, protected: !!c.protected, soloProtected: !!c.soloProtected})); };
+		var copy = function(c, pos) { return /** @type {EngineCard} */ (/** @type {any} */ ({owner: c.owner, element: c.element, mana: c.mana, uid: c.uid, ranks: c.ranks, orientacion: (c.orientacion === undefined) ? null : c.orientacion, level: c.level, position: pos, firstBonus: c.firstBonus || 0, protected: !!c.protected, soloProtected: !!c.soloProtected})); };
 		var board = [];
 		for (var i = 0, n = E.cells(rules); i < n; i++)
 			board[i] = (state.board[i] === undefined) ? undefined : copy(state.board[i], i);
@@ -2337,8 +2529,9 @@ var Engine = (function() {
 		var cost = mods.freeCard ? 0 : src.mana;
 		var payFirst = (rules.MANA_CHARGE === "start");
 		var out = {valid: true, owner: owner, position: position, captures: [], lines: [], lineCells: [], damage: 0,
-			combo: {removed: 0, plus: 0, capture: 0, elemental: 0, elementalLevel: 0, ultra: 0, dominio: 0, humillacion: 0,
-				matagigantes: 0, nexo: 0, multiple: 0, total: 0, bonuses: []}, fullBoard: null, furia: {self: 0, rival: 0},
+			combo: {removed: 0, plus: 0, capture: 0, elemental: 0, elementalLevel: 0, dominio: 0, humillacion: 0,
+				nexo: 0, multiple: 0, triada: 0, escalera: 0, espejo: 0, venganza: 0, vinculo: 0, asedio: 0, racha: 0, base: 0, multiplicador: 1,
+				tiposMultiplicador: [], total: 0, bonuses: []}, fullBoard: null, furia: {self: 0, rival: 0},
 			cost: cost, manaAfter: mana - cost, losesByMana: false, wins: false, element: null,
 			firstBonus: E.firstCardBonus(state, owner)};
 		// elemento de la casilla: +1 a los cuatro valores si la carta es del mismo elemento, −1 si no
@@ -2356,7 +2549,9 @@ var Engine = (function() {
 			out.captures.push(details[k].position);
 		}
 		var lines = E.findLines(board, owner, rules);
-		var combo = E.comboMana(lines, details, function(pos) { return board[pos].element; }, rules, {position: position, level: src.level}, {noCombo: mods.noCombo});
+		var combo = E.comboMana(lines, details, function(pos) { return board[pos].element; }, rules, {position: position, level: src.level},
+			{noCombo: mods.noCombo, cartaEn: function(pos) { return board[pos]; }, vidaPropia: E.life(state, owner), vidaRival: E.life(state, !owner),
+				jugadaPrevia: state.jugadaPrevia, racha: E.side(state, owner).racha || 0});
 		out.lines = lines;
 		var seen = {};
 		for (var l = 0; l < lines.length; l++) {

@@ -204,7 +204,7 @@ Game.Mazos = {
 	/** Valor de un lado: A para el 10 y el 6 y el 9 subrayados (como Viewer.rank). */
 	rank: function(v) {
 		if (Game.Viewer && Game.Viewer.rank) return Game.Viewer.rank(v);
-		return v == 10 ? "A" : ((v == 6 || v == 9) ? "<u>" + v + "</u>" : String(v));
+		return v == 10 ? "X" : ((v == 6 || v == 9) ? "<u>" + v + "</u>" : String(v));
 	},
 
 	/** Una carta en una fila: coste, los cuatro lados (↑ → ↓ ←), nombre, nivel, elemento, set y rareza. */
@@ -594,6 +594,17 @@ Game.Mazos = {
 		return true;
 	},
 
+	/** Lo mismo que accion, con su sonido: añadir, quitar, guardar, salir o un botón cualquiera. */
+	accionConSonido: function(acc, nodo) {
+		var M = Game.Mazos, n = M.ed ? M.ed.ids.length : 0, r = M.accion(acc, nodo), ahora = M.ed ? M.ed.ids.length : 0, s = "BUTTON";
+		if (acc === "add" || acc === "del") s = ahora > n ? "PICK" : (ahora < n ? "DECK_REMOVE" : "INVALID");
+		else if (acc === "guardar" || acc === "guardarUsar") s = (M.ed && M.ed.sucio) ? "INVALID" : "DECK_SAVE";
+		else if (acc === "usar") s = "DECK_SAVE";
+		else if (acc === "cerrar") s = "PANEL_CLOSE";
+		if (Game.Sound) Game.Sound.play(s);
+		return r;
+	},
+
 	/** Esc: vuelve. true si se usó la tecla. */
 	tecla: function(codigo) {
 		var M = Game.Mazos;
@@ -611,7 +622,7 @@ Game.Mazos = {
 		};
 		el.addEventListener("click", function(e) {
 			var n = conAcc(e.target);
-			if (n && !n.disabled) M.accion(n.getAttribute("data-acc"), n);
+			if (n && !n.disabled) M.accionConSonido(n.getAttribute("data-acc"), n);
 		}, false);
 		var conFila = function(n) {
 			while (n && n !== el) { if (n.getAttribute && n.getAttribute("data-id") && n.getAttribute("data-acc")) return n; n = n.parentNode; }
@@ -622,7 +633,7 @@ Game.Mazos = {
 		el.addEventListener("focusin", verFila, false);
 		el.addEventListener("keydown", function(e) {   // teclado: Intro o espacio sobre una fila = añadir / quitar
 			var f = (e.keyCode === 13 || e.keyCode === 32) ? conFila(e.target) : null;
-			if (f && f.tagName !== "BUTTON") { e.preventDefault(); M.accion(f.getAttribute("data-acc"), f); }
+			if (f && f.tagName !== "BUTTON") { e.preventDefault(); M.accionConSonido(f.getAttribute("data-acc"), f); }
 			// escribiendo en un campo: jaws no debe ver la tecla (bloquea z, x, retroceso, supr, flechas e Intro en toda la página)
 			var tg = e.target && e.target.tagName;
 			if ((tg === "INPUT" || tg === "TEXTAREA" || tg === "SELECT") && e.keyCode !== 27 && e.keyCode !== 116) e.stopPropagation();

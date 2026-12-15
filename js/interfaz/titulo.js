@@ -75,12 +75,14 @@ Game.Titulo = {
 	accion: function(btn) {
 		var T = Game.Titulo, v;
 		if (!btn || btn.disabled) return;
+		if (btn.getAttribute("data-mazos") === null && btn.getAttribute("data-creditos") === null && btn.getAttribute("data-historial") === null && btn.getAttribute("data-bonos") === null)
+			Game.Sound.play("BUTTON");   // esos cuatro abren un panel, que ya suena
 		if ((v = btn.getAttribute("data-ir"))) {
 			var modo;
 			try { modo = window.localStorage.getItem(Game.MODO_KEY); } catch (e) { modo = null; }
 			T.irA(v, v === "jugar" ? modo : null);
 		} else if (btn.getAttribute("data-mazos") !== null)
-			Game.Mazos.abrir();   // pantalla «Mazos» (js/interfaz/mazos.js)
+			{ Game.Sound.play("PANEL_OPEN"); Game.Mazos.abrir(); }   // pantalla «Mazos» (js/interfaz/mazos.js)
 		else if ((v = btn.getAttribute("data-modo"))) {
 			if (v === "local" && Game.Mazos && Game.Mazos.pedirRival()) return;   // dos jugadores: primero se elige el mazo del rojo (la partida empieza al elegir)
 			Game.elegirModo(v);
@@ -93,6 +95,10 @@ Game.Titulo = {
 			T.irA("principal");
 		else if (btn.getAttribute("data-creditos") !== null)
 			Game.Viewer.open("credits");
+		else if (btn.getAttribute("data-historial") !== null)
+			Game.Viewer.open("historial");   // js/juego/historial.js
+		else if (btn.getAttribute("data-bonos") !== null)
+			Game.Viewer.open("bonos");   // panel «Bonos y combos» (viewer.js; se guarda en trika.bonos)
 	},
 
 	/** Teclado del título: true si la tecla se usó. */
@@ -101,6 +107,7 @@ Game.Titulo = {
 		if (codigo === 38 || codigo === 40) {
 			if (b.length) T.indice = (T.indice + (codigo === 40 ? 1 : b.length - 1)) % b.length;
 			T.marcar();
+			Game.Sound.play("HOVER");
 			return true;
 		}
 		if (codigo === 13 || codigo === 32) { T.accion(b[T.indice]); return true; }
@@ -122,6 +129,7 @@ Game.Titulo = {
 		t.addEventListener("click", function(e) { Game.Titulo.accion(botonDe(e.target)); }, false);
 		t.addEventListener("mouseover", function(e) {
 			var b = botonDe(e.target), lista = Game.Titulo.botones(), i = b ? lista.indexOf(b) : -1;
+			if (i >= 0 && i !== Game.Titulo.indice) Game.Sound.play("HOVER");
 			if (i >= 0) { Game.Titulo.indice = i; Game.Titulo.marcar(); }
 		}, false);
 		document.addEventListener("keydown", function(e) {

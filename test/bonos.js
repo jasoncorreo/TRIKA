@@ -20,7 +20,7 @@
 //   --sin B1,B2         configuración extra: TODOS menos esos bonos (nombre TODOS_SIN_B1_B2)
 //   --solo B1,B2        configuración extra: SOLO esos bonos encendidos, el resto apagado (nombre SOLO_B1_B2)
 //   --combo-max N       COMBO_MAX de las configuraciones TODOS/SIN/SOLO extra (por defecto sin tope)
-//   Bonos (13): PLUS SUPER ULTRA ELEMENTAL DOMINIO HUMILLACION MATAGIGANTES NEXO COMBO FURIA EXHUMAR TEMPLANZA (OFRENDA eliminada el 27-nov-2026).
+//   Bonos (13): PLUS SUPER ULTRA(multiplicador) ELEMENTAL DOMINIO HUMILLACION NEXO COMBO FURIA EXHUMAR TEMPLANZA (OFRENDA eliminada el 27-nov-2026).
 //   BASE (A) = solo PLUS, SUPER y COMBO (los bonos de antes; el ELEMENTAL antiguo ya no existe: va apagado).
 //   Partidas:
 //   --partidas N        partidas por configuración A, B, D y las extra (por defecto 1500)
@@ -47,9 +47,10 @@ const {Worker, isMainThread, parentPort} = require('worker_threads');
 const {jugarPartida, crearPartida, BONOS_JUGADA, BONOS_RECURSO, TODOS_BONOS} = require('./partida_ia.js');
 
 const CONMUTABLES = TODOS_BONOS.concat(['PLUS', 'SUPER']).filter((x, i, a) => a.indexOf(x) === i);   // 13 bonos con regla BONUS_<NOMBRE>
-const ABLACION = ['ULTRA', 'ELEMENTAL', 'DOMINIO', 'HUMILLACION', 'MATAGIGANTES', 'NEXO', 'COMBO', 'FURIA', 'EXHUMAR', 'TEMPLANZA'];
+const ABLACION = ['ULTRA', 'ELEMENTAL', 'DOMINIO', 'HUMILLACION', 'NEXO', 'COMBO', 'FURIA', 'EXHUMAR', 'TEMPLANZA'];
 const BASE_ACTIVOS = ['PLUS', 'SUPER', 'COMBO'];
-const DEFECTO_ACTIVOS = CONMUTABLES.filter(b => b !== 'DOMINIO' && b !== 'MATAGIGANTES');   // = Engine.DEFAULT_RULES (BONUS_DOMINIO y BONUS_MATAGIGANTES en false)
+const NUEVOS = ['TRIADA', 'ESCALERA', 'ESPEJO', 'VENGANZA', 'VINCULO', 'ASEDIO', 'RACHA', 'UMBRAL'];
+const DEFECTO_ACTIVOS = CONMUTABLES.filter(b => b !== 'DOMINIO' && b !== 'ULTRA' && !NUEVOS.includes(b));   // = Engine.DEFAULT_RULES (BONUS_DOMINIO y BONUS_MATAGIGANTES en false)
 
 /** Reglas (solo los BONUS_* y COMBO_MAX) de una configuración: `activos` = bonos encendidos. */
 function reglasDe(activos, comboMax) {

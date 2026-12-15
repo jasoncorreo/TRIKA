@@ -9,11 +9,13 @@
 Game.Menu = {
 	toggle: function() {
 		var panel = document.getElementById("menu-panel");
+		if (panel && !panel.hidden) Game.Sound.play("PANEL_CLOSE");
 		if (panel)
 			panel.hidden ? Game.Menu.open() : Game.Menu.close();
 	},
 	open: function() {
 		var panel = document.getElementById("menu-panel");
+		if (panel && panel.hidden) Game.Sound.play("PANEL_OPEN");
 		if (panel)
 			panel.hidden = false;
 	},
@@ -60,6 +62,7 @@ Game.Viewer = {
 		Game.Viewer.kind = kind;
 		Game.Viewer.owner = owner;
 		Game.Viewer.render();
+		Game.Sound.play(kind === "graveyard" || kind === "exile" ? "PILE_OPEN" : "PANEL_OPEN");
 		var box = document.getElementById("viewer");
 		if (box)
 			box.hidden = false;
@@ -68,14 +71,15 @@ Game.Viewer = {
 
 	close: function() {
 		var box = document.getElementById("viewer");
+		if (box && box.hidden === false) Game.Sound.play("PANEL_CLOSE");
 		if (box)
 			box.hidden = true;
 	},
 
-	/** HTML of a rank (10 is shown as "A"; 6 and 9 are underlined so they can be told apart upside down). */
+	/** HTML of a rank (10 is shown as "X"; 6 and 9 are underlined so they can be told apart upside down). */
 	rank: function(value) {
 		if (value == 10)
-			return "A";
+			return "X";
 		return (value == 6 || value == 9) ? "<u>" + value + "</u>" : String(value);
 	},
 
@@ -121,9 +125,10 @@ Game.Viewer = {
 				'Solo en el turno de este jugador' : 'Solo con una habilidad que lo permita') + '"';
 			// EXHUMAR: a rule of the game, always in your turn before placing (does not depend on GRAVEYARD_ACTIONS)
 			var canExhume = !!(game && game.canExhume && game.canExhume(Game.Viewer.owner));
+			var exMana = (game && game.exhumeMana) ? game.exhumeMana(Game.Viewer.owner, card) : Game.exhumeMana(card);   // con UMBRAL suma el extra
 			var exOff = canExhume ? '' : ' disabled title="' + (Engine.rule(Game, "BONUS_EXHUMAR") ?
 				'Solo desde tu propio cementerio, en tu turno y antes de colocar' : 'Regla desactivada') + '"';
-			var exTitle = canExhume ? ' title="Exhumar: sacrifica esta carta de tu cementerio (+' + Game.exhumeMana(card) + ' de maná' + (Engine.rule(Game, "EXHUMAR_LIFE_COST") ? ', −' + Engine.rule(Game, "EXHUMAR_LIFE_COST") + ' de vida' : '') + ') y va al Destierro, sin su habilidad"' : '';
+			var exTitle = canExhume ? ' title="Exhumar: sacrifica esta carta de tu cementerio (+' + exMana + ' de maná' + (Engine.rule(Game, "EXHUMAR_LIFE_COST") ? ', −' + Engine.rule(Game, "EXHUMAR_LIFE_COST") + ' de vida' : '') + ') y va al Destierro, sin su habilidad"' : '';
 			// "A la mano del rival": also from the rival's graveyard (the target is always the hand of the rival of the player in turn,
 			// see onAction); it needs GRAVEYARD_ACTIONS and a person acting, but not that the graveyard is the own one
 			var rivalOk = !!(Game.settings.GRAVEYARD_ACTIONS && game && game.humanTurnOwner() !== undefined);
@@ -133,7 +138,7 @@ Game.Viewer = {
 			html += '<div class="acts">' +
 				'<button data-act="hand" data-i="' + index + '"' + off + '>A la mano</button>' +
 				'<button data-act="rivalhand" data-i="' + index + '"' + rOff + rTitle + '>A la mano del rival</button>' +
-				'<button data-act="exhume" data-i="' + index + '"' + exOff + exTitle + '>Exhumar (+' + Game.exhumeMana(card) + (Engine.rule(Game, "EXHUMAR_LIFE_COST") ? ' / −' + Engine.rule(Game, "EXHUMAR_LIFE_COST") + '♥' : '') + ')</button>' +
+				'<button data-act="exhume" data-i="' + index + '"' + exOff + exTitle + '>Exhumar (+' + exMana + (Engine.rule(Game, "EXHUMAR_LIFE_COST") ? ' / −' + Engine.rule(Game, "EXHUMAR_LIFE_COST") + '♥' : '') + ')</button>' +
 				'<button data-act="exile" data-i="' + index + '"' + off + '>Desterrar</button>' +
 				'</div>';
 		}
@@ -152,12 +157,10 @@ Game.Viewer = {
 		var play = [
 			["PLUS", T("PLUS"), "+1 por cada carta que sale del tablero más allá de " + Game.LINE_LENGTH + " (sumando las líneas)", "+1 por carta"],
 			["SUPER", T("SUPER"), "+1 por cada carta capturada más allá de la primera", "+1 por carta"],
-			["ULTRA", T("ULTRA"), "Línea de " + Game.BOARD_SIZE + " cartas, de borde a borde (se suma al Plus)", "+" + R("ULTRA_VALUE") + " por línea"],
 			["ELEMENTAL", T("ELEMENTAL", 1) + " / " + T("ELEMENTAL", 2) + " / " + T("ELEMENTAL", 3),
 				"Línea con todas las cartas elementales (el elemento de la carta, no el de la casilla; una neutral lo anula): todas distintas / al menos dos iguales / todas iguales", "+" + lv.join(" / +") + " por línea"],
-			["DOMINIO", T("DOMINIO"), R("DOMINIO_MODE") === "attack" ? "Capturar con un lado cuyo valor impreso es A (10)" : "Capturar una carta por su lado A (10): un A debilitado (−1 por estar en una casilla de otro elemento) vencido por un valor mayor, p. ej. un A normal", "+" + R("DOMINIO_VALUE") + " por carta"],
+			["DOMINIO", T("DOMINIO"), R("DOMINIO_MODE") === "attack" ? "Capturar con un lado cuyo valor impreso es X (10)" : "Capturar una carta por su lado X (10): una X debilitada (−1 por estar en una casilla de otro elemento) vencido por un valor mayor, p. ej. un A normal", "+" + R("DOMINIO_VALUE") + " por carta"],
 			["HUMILLACION", T("HUMILLACION"), "Capturar con un lado cuyo valor impreso es 1 (muy raro)", "+" + R("HUMILLACION_VALUE") + " por carta"],
-			["MATAGIGANTES", T("MATAGIGANTES"), "Capturar una carta de nivel mayor que el de la carta colocada", "+" + R("MATAGIGANTES_VALUE") + " por carta"],
 			["NEXO", T("NEXO"), "Colocar una carta en una casilla Nexo (las 4 esquinas, de baldosa más clara y sin elemento; fila-columna: " + nexus + ")", "+" + R("NEXO_VALUE")],
 			["COMBO", T("COMBO"), "+1 por cada tipo de bono de jugada más allá del primero (Nexo no cuenta)", "+1 por tipo" + (R("COMBO_MAX") != null ? " (máx. " + R("COMBO_MAX") + ")" : "")]
 		];
@@ -319,9 +322,15 @@ Game.Viewer = {
 		} else if (V.kind === "bonuses") {
 			title = "Bonos de maná";
 			body = V.bonusHelp();
+		} else if (V.kind === "bonos") {
+			title = "Bonos y combos";
+			body = V.bonosHtml();
 		} else if (V.kind === "ruleOptions") {
-			title = "Reglas de maná y bonos";
+			title = "Reglas de prueba";
 			body = V.ruleOptionsHtml();
+		} else if (V.kind === "historial") {
+			title = "Historial de partidas";
+			body = Game.Historial.html();
 		} else if (V.kind === "credits") {
 			title = "Créditos";
 			body = V.creditsHtml();
@@ -342,6 +351,7 @@ Game.Viewer = {
 		box.innerHTML = '<div class="panel"><div class="head"><h2>' + V.esc(title) + '</h2>' +
 			'<button class="close" title="Cerrar (Esc)">&times;</button></div>' + body + '</div>';
 		box.querySelector(".close").addEventListener("click", V.close, false);
+		if (V.kind === "historial") Game.Historial.conectar(box);
 		var moves = box.querySelectorAll("button[data-move]");
 		for (var mb = 0; mb < moves.length; mb++)
 			moves[mb].addEventListener("click", V.onMove, false);
@@ -354,6 +364,19 @@ Game.Viewer = {
 		var reset = box.querySelector("button.rule-reset");
 		if (reset)
 			reset.addEventListener("click", function() { Game.resetRuleOptions(); Game.Viewer.render(); }, false);
+		// panel «Bonos y combos»: interruptores, variantes y restablecer (cambian al instante y se guardan; Game.alternarBono & co.)
+		var bonosAccion = function(fn) { return function(e) { Game.Sound.play(fn(e.currentTarget) ? "BUTTON" : "INVALID"); Game.Viewer.render(); }; };
+		var bt = box.querySelectorAll("[data-bono]"), vb = box.querySelectorAll("[data-variante]"), bi;
+		for (bi = 0; bi < bt.length; bi++)
+			bt[bi].addEventListener("click", bonosAccion(function(el) { return Game.alternarBono(el.getAttribute("data-bono")); }), false);
+		for (bi = 0; bi < vb.length; bi++)
+			vb[bi].addEventListener("click", bonosAccion(function(el) {
+				var o = Game.bonoPorId(el.getAttribute("data-variante"));
+				return !!o && Game.fijarVariante(o.id, o.variante.opciones[parseInt(el.getAttribute("data-i"), 10)].valor);
+			}), false);
+		var bReset = box.querySelector("button.bonos-reset");
+		if (bReset)
+			bReset.addEventListener("click", bonosAccion(function() { return Game.restablecerBonos(); }), false);
 	},
 
 	/** Markdown mínimo en línea: `código`, **negrita** y enlaces http(s); todo lo demás se escapa. */
@@ -418,7 +441,48 @@ Game.Viewer = {
 	},
 
 	/**
-	 * HTML del submenú «Reglas de maná y bonos» (Game.RULE_OPTIONS): cada regla con su interruptor Sí/No, su texto, qué hace y su valor.
+	 * HTML del panel «Bonos y combos» (Game.BONUS_OPTIONS): tres apartados (existentes, nuevos, multiplicadores), cada bono con su interruptor
+	 * Sí/No, su explicación, su valor y, si tiene, un selector de variante. De solo lectura en red (anfitrión) y en el tutorial.
+	 */
+	bonosHtml: function() {
+		var V = Game.Viewer, ro = Game.bonosSoloLectura(), dis = ro ? ' disabled' : '';
+		var avisos = {
+			invitado: "Los elige el anfitrión. Aquí ves los de esta partida; los tuyos no cambian.",
+			anfitrion: "No se pueden cambiar mientras dura la partida en red (los dos jugadores usan los tuyos).",
+			tutorial: "En Aprender se usan siempre las reglas por defecto."
+		};
+		var grupos = [
+			["existentes", "Bonos existentes", ""],
+			["nuevos", "Bonos nuevos", "Apagados por defecto: se encienden aquí."],
+			["multiplicadores", "Multiplicadores", "Solo multiplican el maná de los bonos de la jugada (nunca el daño ni el maná de Sacrificio o Exhumar). Se suman entre sí: ×2 + ×2 = ×3, tope ×" + Engine.rule(Game, "MULTIPLICADOR_MAX") + "."]
+		];
+		var html = ro ? '<p class="note warn">' + V.esc(avisos[ro] || "") + '</p>' :
+			'<p class="note">Sí/No enciende o apaga cada bono. El cambio vale al instante y queda guardado en este navegador.</p>';
+		for (var g = 0; g < grupos.length; g++) {
+			html += '<h3>' + V.esc(grupos[g][1]) + '</h3>' + (grupos[g][2] ? '<p class="note">' + V.esc(grupos[g][2]) + '</p>' : '');
+			for (var i = 0; i < Game.BONUS_OPTIONS.length; i++) {
+				var o = Game.BONUS_OPTIONS[i];
+				if (o.grupo !== grupos[g][0]) continue;
+				var on = Game.ruleOptionOn(o);
+				html += '<div class="bono-fila' + (on ? '' : ' off') + '"><button class="rule-toggle ' + (on ? 'on' : 'off') + '" data-bono="' + o.id + '"' + dis +
+					' title="Encender o apagar">' + (on ? 'Sí' : 'No') + '</button><div class="bono-cuerpo"><div><span class="bono-nombre">' + V.esc(o.texto) +
+					'</span> <span class="bono-valor">' + V.esc(o.valor()) + '</span></div><div class="bono-desc">' + V.esc(o.desc()) + '</div>';
+				if (o.variante) {
+					var actual = Game.bonoVariante(o);
+					html += '<div class="bono-var"><span>' + V.esc(o.variante.etiqueta) + ':</span>';
+					for (var j = 0; j < o.variante.opciones.length; j++)
+						html += '<button class="' + (o.variante.opciones[j].valor === actual ? 'on' : '') + '" data-variante="' + o.id + '" data-i="' + j + '"' + dis + '>' +
+							V.esc(o.variante.opciones[j].texto()) + '</button>';
+					html += '</div>';
+				}
+				html += '</div></div>';
+			}
+		}
+		return html + '<div class="acts"><button class="bonos-reset"' + dis + '>Restablecer valores por defecto</button></div>';
+	},
+
+	/**
+	 * HTML del submenú «Reglas de prueba» (Game.RULE_OPTIONS): cada regla con su interruptor Sí/No, su texto, qué hace y su valor.
 	 * Las apagadas por defecto van en el apartado EXPERIMENTAL.
 	 */
 	ruleOptionsHtml: function() {
@@ -509,6 +573,9 @@ Game.Viewer = {
 		var ruleOpts = document.getElementById("rule-options");
 		if (ruleOpts)
 			ruleOpts.addEventListener("click", function() { Game.Viewer.open("ruleOptions"); }, false);
+		var bonosBtn = document.getElementById("bonos-btn");
+		if (bonosBtn)
+			bonosBtn.addEventListener("click", function() { Game.Viewer.open("bonos"); }, false);
 		var credits = document.getElementById("credits-btn");
 		if (credits)
 			credits.addEventListener("click", function() { Game.Viewer.open("credits"); }, false);
@@ -700,7 +767,7 @@ Game.Auction = {
 
 	/**
 	 * Tu mano inicial dentro del recuadro (se puja DESPUÉS de verla): cada carta con sus cuatro lados (arriba, derecha, abajo, izquierda;
-	 * 10 = «A»), su coste de maná y su elemento. Quien empieza pone la primera carta con el tablero vacío; quien responde ya ve dónde la puso.
+	 * 10 = «X»), su coste de maná y su elemento. Quien empieza pone la primera carta con el tablero vacío; quien responde ya ve dónde la puso.
 	 */
 	handHtml: function(owner) {
 		var A = Game.Auction, game = Game.instance, hand = (game && game.auctionHand) ? game.auctionHand(owner) : [];
@@ -716,9 +783,9 @@ Game.Auction = {
 			'<p class="note small">¿Te conviene empezar (pones la primera carta con el tablero vacío) o responder (juegas viendo la del rival)?</p>';
 	},
 
-	/** Una carta en miniatura (cuatro lados, 10 = «A», coste y borde del elemento); `cls` = clases extra, `attrs` = atributos extra. */
+	/** Una carta en miniatura (cuatro lados, 10 = «X», coste y borde del elemento); `cls` = clases extra, `attrs` = atributos extra. */
 	miniHtml: function(c, cls, attrs) {
-		var E = Game.Auction.esc, v = function(n) { return n === 10 ? 'A' : (n === 6 || n === 9) ? '<u>' + n + '</u>' : String(n); };   // 6 y 9 subrayados
+		var E = Game.Auction.esc, v = function(n) { return n === 10 ? 'X' : (n === 6 || n === 9) ? '<u>' + n + '</u>' : String(n); };   // 6 y 9 subrayados
 		var ELEM = ['', 'Fuego', 'Agua', 'Tierra', 'Rayo', 'Hielo', 'Viento', 'Veneno', 'Bosque'];
 		var el = ELEM[c.element] || '';
 		return '<div class="mini' + (el ? ' el-' + c.element : '') + (cls ? ' ' + cls : '') + '"' + (attrs || '') + ' title="' + E((el ? el + ', ' : 'Sin elemento, ') + 'coste ' + c.mana + ' de maná') + '">' +
@@ -732,7 +799,7 @@ Game.Auction = {
 		if (k >= 0) A.sel.splice(k, 1);
 		else if (A.sel.length < A.maxCards) A.sel.push(i);
 		else { Game.Sound.play("INVALID"); return; }
-		Game.Sound.play("CARD");
+		Game.Sound.play("PICK");
 		A.render();
 	},
 

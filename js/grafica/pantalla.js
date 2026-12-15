@@ -55,12 +55,18 @@ Game.HAND_HEIGHT = 4;
  * than fit, so that the hand is never taller than HAND_HEIGHT.
  */
 Game.handSpacing = function(len) {
+	if (Game.vertical)   // manos en horizontal: caben a lo ancho de la pantalla
+		return Math.min(Game.HAND_CARD_SCALE * 0.8, (Game.anchoUtil() / Game.CARD_LENGTH - 0.1 - Game.HAND_CARD_SCALE) / Math.max((len || Game.HAND_SIZE) - 1, 1));
 	return Math.min(0.5, (Game.HAND_HEIGHT - 1) / Math.max((len || Game.HAND_SIZE) - 1, 1));
 };
 
 /** Hand position (see handY) where the cards start, below the screen, when they are dealt. */
 Game.handDealSlot = function() {
 	var len = Game.HAND_SIZE;
+	if (Game.vertical) {   // pantalla vertical: entran por la derecha
+		var esp = Game.handSpacing(len) * Game.CARD_LENGTH;
+		return (len - 1) + ((window.innerWidth / 2 + Game.CARD_LENGTH - (len - 1) / 2 * esp) / esp);
+	}
 	var bottomY = (window.innerHeight / 2) + ((Game.HAND_HEIGHT / 2 - 0.5) * Game.CARD_LENGTH);
 	return (len - 1) + ((window.innerHeight + Game.CARD_LENGTH - bottomY) / (Game.handSpacing(len) * Game.CARD_LENGTH));
 };
@@ -74,14 +80,41 @@ Game.handOffset = function(selected) {
 };
 
 /**
+ * PANTALLA VERTICAL (celular de pie; 14-dic-2026): el tablero sigue en el centro y las columnas laterales pasan a ser franjas: arriba la mano y el
+ * HUD del rival, abajo los del jugador local (Game.ladoDerecho = franja de abajo). Se elige sola (Game.getCardLength): la disposición con la
+ * que las casillas salen más grandes.
+ */
+Game.vertical = false;
+
+/** Alto (en casillas) de la fila del HUD en la pantalla vertical (orbes, pilas, portal). */
+Game.FILA_HUD = 0.8;
+
+/** Ancho aprovechado en la pantalla vertical (px): toda la pantalla, sin separar demasiado las cosas en las tabletas. */
+Game.anchoUtil = function() {
+	return Math.min((typeof jaws !== "undefined" && jaws.width) || window.innerWidth, Game.CARD_LENGTH * 5);
+};
+
+/** Tamaño de las cartas de la mano (en casillas) y su separación del tablero en cada disposición: {escala, hueco}. */
+Game.MANO_HORIZONTAL = {escala: 0.72, hueco: 0.44};
+Game.MANO_VERTICAL = {escala: 0.82, hueco: 0.49};
+
+/**
  * Returns the card length (size of a board cell): the board goes from the top to the bottom of
  * the window when the window is wide enough for the board, both hands (HAND_CARD_SCALE) and both
  * side columns (SIDE_PANEL); otherwise the width decides. The board picture is scaled to match (fitBoardMat).
+ * Elige también la disposición (Game.vertical) y el tamaño de las cartas de la mano.
  */
 Game.getCardLength = function() {
 	var byHeight = window.innerHeight / (Game.BOARD_SIZE + 0.06);
-	var units = 2 * ((Game.BOARD_SIZE / 2) + Game.HAND_GAP + (Game.HAND_CARD_SCALE / 2) + Game.SIDE_PANEL);
-	return Math.min(byHeight, window.innerWidth / units);
+	var h = Game.MANO_HORIZONTAL, v = Game.MANO_VERTICAL;
+	var units = 2 * ((Game.BOARD_SIZE / 2) + h.hueco + (h.escala / 2) + Game.SIDE_PANEL);
+	var horizontal = Math.min(byHeight, window.innerWidth / units);
+	var vertical = Math.min(window.innerWidth / (Game.BOARD_SIZE + 0.06), window.innerHeight / (2 * (Game.BOARD_SIZE / 2 + v.hueco + v.escala / 2 + Game.FILA_HUD + 0.1)));
+	Game.vertical = (vertical > horizontal);
+	var m = Game.vertical ? v : h;
+	Game.HAND_CARD_SCALE = m.escala;
+	Game.HAND_GAP = m.hueco;
+	return Game.vertical ? vertical : horizontal;
 }
 
 /** Card length. */
@@ -98,15 +131,33 @@ Game.handY = function(pos, len) {
 	return bottomY - ((len - 1 - pos) * Game.handSpacing(len) * Game.CARD_LENGTH);
 };
 
+/**
+ * Centro en pantalla de la carta `pos` de la mano de `owner` (con `len` cartas): en columna junto al tablero, o en fila encima / debajo de él
+ * en la pantalla vertical.
+ * @return {{x: number, y: number}}
+ */
+Game.handPos = function(owner, pos, len, selected) {
+	var lado = Game.ladoDerecho(owner) ? 1 : -1, fuera = lado * Game.CARD_LENGTH * Game.handOffset(selected);
+	len = len || Game.HAND_SIZE;
+	if (Game.vertical)
+		return {x: jaws.width / 2 + (pos - (len - 1) / 2) * Game.handSpacing(len) * Game.CARD_LENGTH, y: jaws.height / 2 + fuera};
+	return {x: jaws.width / 2 + fuera, y: Game.handY(pos, len)};
+};
+
 /** Names of the elements (engine codes 1-8), for the help texts. */
 Game.ELEMENT_NAMES = ["", "Fuego", "Agua", "Tierra", "Rayo", "Hielo", "Viento", "Veneno", "Bosque"];
 
 /**
- * VISTA INVERTIDA (juego en red): el invitado juega con el rojo y ve la partida girada 180 grados: el tablero (casilla 1 abajo a la derecha),
- * las columnas de cada jugador, sus contadores, cementerios y mazos intercambian lado, y las cartas se dibujan giradas (Card.draw). Con false
- * (siempre, salvo el invitado en red) todo queda como siempre.
+ * VISTA INVERTIDA (juego en red): el invitado juega con el rojo y lo ve en el lado del jugador local: las columnas de cada jugador, sus contadores,
+ * cementerios y mazos intercambian lado. El tablero y las cartas NO se giran (14-dic-2026: en pantalla todas van al derecho), salvo con la
+ * orientación del juego físico (ORIENTACION_POR_DUENO; ver Game.tableroGirado). Con false (siempre, salvo el invitado en red) todo queda como siempre.
  */
 Game.vistaInvertida = false;
+
+/** Si el tablero se dibuja girado 180 grados (casilla 1 abajo a la derecha): solo la vista invertida con la orientación del juego físico. */
+Game.tableroGirado = function() {
+	return !!Game.vistaInvertida && !!Engine.rule(Game, "ORIENTACION_POR_DUENO");
+};
 
 /** El jugador que ve esta pantalla: siempre el azul salvo el invitado en red (rojo). */
 Game.duenoLocal = function() {
@@ -142,9 +193,9 @@ Game.hudNombre = function(owner) {
 	return {nombre: nombre, letra: mismaPC ? "" : c, colorPunto: col.punto, colorLetra: col.letra};
 };
 
-/** La casilla tal como se ve en pantalla (con la vista invertida, la opuesta). */
+/** La casilla tal como se ve en pantalla (con el tablero girado, la opuesta). */
 Game.casillaVista = function(pos) {
-	return Game.vistaInvertida ? (Game.BOARD_SIZE * Game.BOARD_SIZE - 1 - pos) : pos;
+	return Game.tableroGirado() ? (Game.BOARD_SIZE * Game.BOARD_SIZE - 1 - pos) : pos;
 };
 
 /** Returns the x coordinate (center) of a board cell. */

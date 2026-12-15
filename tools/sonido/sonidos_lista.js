@@ -956,20 +956,6 @@ window.TRIKA_SONIDOS = {
    "nivel": 0
   },
   {
-   "clave": "BONUS_MATAGIGANTES",
-   "archivo": "sfx-bonus-matagigantes.wav",
-   "grupo": "Bonos de maná (propios)",
-   "evento": "¡MATAGIGANTES! (captura de nivel mayor; desactivado por defecto)",
-   "hoy": "SUPER",
-   "hoyArchivo": "sfx-super.wav",
-   "hoyPropio": true,
-   "hoyTono": 0,
-   "timbre": "[filo] [acero] Tono grave que se desploma, impacto con tambor profundo y gong, escombros y un segundo golpe al asentarse",
-   "tieneAnterior": true,
-   "ms": 1050,
-   "nivel": 1
-  },
-  {
    "clave": "BONUS_ULTRA",
    "archivo": "sfx-bonus-ultra.wav",
    "grupo": "Bonos de maná (propios)",
@@ -1001,7 +987,7 @@ window.TRIKA_SONIDOS = {
    "clave": "RARE_REVEAL",
    "archivo": "sfx-rare-reveal.wav",
    "grupo": "Bonos raros",
-   "evento": "Bono RARO (DOMINIO, HUMILLACIÓN, MATAGIGANTES, PLUS ×2): antes de su sonido",
+   "evento": "Bono RARO (DOMINIO, HUMILLACIÓN, PLUS ×2): antes de su sonido",
    "hoy": "LIGHTNING",
    "hoyArchivo": "sfx-lightning.wav",
    "hoyPropio": true,
@@ -1203,7 +1189,7 @@ window.TRIKA_SONIDOS = {
   },
   {
    "nombre": "Bonos propios: de línea y captura",
-   "nota": "PRISMA → AFINIDAD → ELEMENTAL (nivel 3, el de siempre) → DOMINIO → MATAGIGANTES → HUMILLACIÓN → ULTRA",
+   "nota": "PRISMA → AFINIDAD → ELEMENTAL (nivel 3, el de siempre) → DOMINIO → HUMILLACIÓN → ULTRA",
    "pasos": [
     [
      "BONUS_PRISMA",
@@ -1220,10 +1206,6 @@ window.TRIKA_SONIDOS = {
     [
      "BONUS_DOMINIO",
      2850
-    ],
-    [
-     "BONUS_MATAGIGANTES",
-     3850
     ],
     [
      "BONUS_HUMILLACION",

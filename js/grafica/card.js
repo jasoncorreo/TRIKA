@@ -351,7 +351,7 @@ Card.prototype = {
 		this.loadImage();
 		var fixed = (fixedScale !== undefined && fixedScale !== null);
 		if (giro === undefined)
-			giro = (!fixed && this.position >= 0) && ((this.orientacion === 180) !== !!Game.vistaInvertida);   // vista invertida (red): todo el tablero girado 180 grados
+			giro = (!fixed && this.position >= 0) && ((this.orientacion === 180) !== Game.tableroGirado());
 
 		// card placing: calculate scale (baseScale: cards in the hand are smaller, see Game.HAND_CARD_SCALE)
 		var scale = 1;
@@ -546,7 +546,7 @@ Card.prototype = {
 
 	/**
 	 * The 4 values, each in the center of its side over a soft dark shadow (no border; 10-dic-2026: the rhombus with a metal edge looked too busy).
-	 * The first player's bonus (if any) shows the raised value in gold over a glow. 10 = "A"; 6 and 9 are underlined.
+	 * The first player's bonus (if any) shows the raised value in gold over a glow. 10 = "X"; 6 and 9 are underlined.
 	 * @param {array} shown the 4 values to show (see shownRanks)
 	 */
 	drawValores: function(ctx, x, y, L, shown, mat) {
@@ -574,7 +574,7 @@ Card.prototype = {
 			sombra.addColorStop(1, "rgba(10, 8, 6, 0)");
 			ctx.fillStyle = sombra;
 			ctx.fillRect(cx - sr, cy - sr, sr * 2, sr * 2);
-			var t = (v >= 10) ? "A" : String(v), ty = cy + fs * 0.04;
+			var t = (v >= 10) ? "X" : String(v), ty = cy + fs * 0.04;
 			ctx.lineWidth = Math.max(fs * 0.12, 1);
 			ctx.strokeStyle = "rgba(0, 0, 0, 0.7)";
 			ctx.strokeText(t, cx, ty);
@@ -702,8 +702,7 @@ Card.prototype = {
 		if (Card.isCardPlaying && this.oldHandIndex != -1) {
 			if (Card.animationProgress >= 1) {
 				// it rises from its place in the hand (0.75 screens for each unit of progress)
-				var spacing = Game.handSpacing(this.oldHandLength);
-				this.drawInHand(this.oldHandIndex - (0.75 * (2 - Card.animationProgress) * jaws.height / (spacing * Game.CARD_LENGTH)), true, this.oldHandLength);
+				this.drawInHand(this.oldHandIndex, true, this.oldHandLength, -0.75 * (2 - Card.animationProgress) * jaws.height);
 				return;
 			} else
 				y -= Card.animationProgress * jaws.height;
@@ -716,15 +715,13 @@ Card.prototype = {
 	 * Draws the card at a position in the owner's hand.
 	 * @param {float} pos the position in the hand [0, len - 1]
 	 * @param {bool} selected true if the card is currently selected
-	 * @param {int} len the number of cards in the hand (see Game.handY)
+	 * @param {int} len the number of cards in the hand (see Game.handPos)
+	 * @param {float} dy optional: vertical displacement in pixels (the card that rises when it is played)
 	 */
-	drawInHand: function(pos, selected, len) {
-		var posX = jaws.width / 2;
-		var posY = Game.handY(pos, len);
-		var offsetX = Game.CARD_LENGTH * Game.handOffset(selected);
+	drawInHand: function(pos, selected, len, dy) {
+		var p = Game.handPos(this.owner, pos, len, selected), x = p.x, posY = p.y + (dy || 0);
 		var hs = Game.HAND_CARD_SCALE;  // the cards in the hand are smaller than on the board
 
-		var x = Game.ladoDerecho(this.owner) ? posX + offsetX : posX - offsetX;
 		if (Game.isHandVisible(this.owner))
 			this.drawHandCard(x, posY, hs);
 		else {
@@ -746,7 +743,7 @@ Card.prototype = {
 		this.loadImage();
 		var half = Game.CARD_LENGTH * hs / 2;
 		// the red player's cards are placed turned 180 degrees (ORIENTACION_POR_DUENO): their visible hand is shown that way too
-		this.draw(x - half, y - half, null, hs, (Engine.orientacionDe(Game, this.owner) === 180) !== !!Game.vistaInvertida);
+		this.draw(x - half, y - half, null, hs, (Engine.orientacionDe(Game, this.owner) === 180) !== Game.tableroGirado());
 	},
 
 	/**

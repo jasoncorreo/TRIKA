@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>TRIKA: música y sonidos propuestos</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body { background: #14151c; color: #e6e1d3; font: 16px/1.5 Georgia, serif; max-width: 820px; margin: 0 auto; padding: 20px 20px 90px; }
+h1 { color: #e9c98a; font-size: 1.5em; } h2 { color: #c9b27c; font-size: 1.1em; margin: 1.6em 0 0.3em; }
+.fila { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid #2a2c38; }
+.fila span { flex: 1 1 240px; } small { color: #a09c90; } a { color: #c9b27c; }
+button { background: #2b2f45; color: #f0e6cc; border: 1px solid #6b6248; border-radius: 6px; padding: 8px 14px; font: inherit; cursor: pointer; }
+button:hover { border-color: #e9c98a; } button.viejo { opacity: 0.75; } button.suena { background: #6b5524; }
+button.si.on { background: #2f6b3c; } button.no.on { background: #7a2f2f; }
+#pie { position: fixed; left: 0; right: 0; bottom: 0; background: #1c1e29; border-top: 1px solid #6b6248; padding: 10px; display: flex; gap: 12px; justify-content: center; align-items: center; }
+#texto { width: 100%; height: 90px; background: #0e0f15; color: inherit; }
+</style></head><body>
+<h1>Música y sonidos propuestos</h1>
+<p>Nada de esto suena aún en el juego. Marca Sí o No en lo que quieras y pulsa «Copiar mi elección». Lo que marques se recuerda en este navegador. La música suena aquí con el volumen igualado.</p>
+<div id="lista"></div>
+<h2>Un turno completo, con variantes al azar</h2>
+<div class="fila"><span>Elegir, colocar, elegir, colocar…</span><button id="t1">Hechos por código</button><button id="t2">Grabados</button></div>
+<p><textarea id="texto" readonly aria-label="Tu elección" hidden></textarea></p>
+<div id="pie"><span id="cuenta"></span><button id="copiar">Copiar mi elección</button></div>
+<script src="propuesta_musica/lista.js"></script>
+<script src="propuesta/lista.js"></script>
+<script>
+var CLAVE = "trika.propuesta", voto = {}, html = "", grupo = "", musica = new Audio(), activo = null;
+try { voto = JSON.parse(localStorage.getItem(CLAVE)) || {}; } catch (e) { voto = {}; }
+var votos = function(c) { return '<button class="si" data-v="si" data-c="' + c + '">Sí</button><button class="no" data-v="no" data-c="' + c + '">No</button>'; };
+var titulo = function(g) { if (g !== grupo) { grupo = g; html += "<h2>" + g + "</h2>"; } };
+var min = function(s) { return Math.floor(s / 60) + ":" + ("0" + Math.round(s % 60)).slice(-2); };
+(window.PROPUESTA || []).forEach(function(s) {
+	titulo("Música · " + s.momento);
+	html += '<div class="fila"><span>' + s.titulo + ' <small>' + min(s.segundos) + ' · <a href="' + s.ficha + '" target="_blank" rel="noopener">' + s.autor + '</a></small></span><button data-m="propuesta_musica/' +
+		s.archivo + '" data-g="' + Math.min(1, Math.pow(10, (-21 - s.lufs) / 20)) + '">Escuchar</button>' + votos(s.nombre) + '</div>';
+});
+var G = {PLACE_1: "bookPlace1", PLACE_2: "bookPlace2", PLACE_3: "bookPlace3", PICK_1: "bookFlip1", PICK_2: "bookFlip2", PICK_3: "bookFlip3", PANEL_OPEN: "bookOpen", PANEL_CLOSE: "bookClose"};
+PERGAMINO.forEach(function(s) {
+	titulo(s.grupo);
+	html += '<div class="fila"><span>' + s.cuando + ' <small>' + s.clave + '</small></span>' + (s.vigente ? '<button class="viejo" data-r="../../sounds/' + s.vigente + '">Ahora</button>' : '') +
+		'<button data-r="propuesta/' + s.archivo + '">Por código</button>' + votos(s.clave) +
+		(G[s.clave] ? '<button data-r="propuesta_musica/efectos/' + G[s.clave] + '.ogg">Grabado</button>' + votos(G[s.clave]) : '') + '</div>';
+});
+document.getElementById("lista").innerHTML = html;
+var pinta = function() {
+	var si = 0, no = 0;
+	[].forEach.call(document.querySelectorAll("[data-v]"), function(b) { b.classList.toggle("on", voto[b.dataset.c] === b.dataset.v); });
+	for (var k in voto) { if (voto[k] === "si") si++; else no++; }
+	document.getElementById("cuenta").textContent = si + " sí · " + no + " no";
+};
+var fin = function() { if (activo) { activo.classList.remove("suena"); activo.textContent = "Escuchar"; activo = null; } };
+musica.onended = fin;
+document.addEventListener("click", function(e) {
+	var b = e.target, d = b.dataset || {};
+	if (d.r) new Audio(d.r).play();
+	else if (d.m) {
+		var mismo = b === activo;
+		musica.pause(); fin();
+		if (!mismo) { musica.src = d.m; musica.volume = Number(d.g); musica.play(); activo = b; b.classList.add("suena"); b.textContent = "Parar"; }
+	} else if (d.v) {
+		if (voto[d.c] === d.v) delete voto[d.c]; else voto[d.c] = d.v;
+		try { localStorage.setItem(CLAVE, JSON.stringify(voto)); } catch (x) { /* solo en esta visita */ }
+		pinta();
+	}
+});
+var turno = function(codigo) {
+	var ult = {}, uno = function(b, n) { var k; do { k = 1 + Math.floor(Math.random() * n); } while (k === ult[b]); ult[b] = k; return k; };
+	var toca = function(b, n, ms) { var k = uno(b, n), r = codigo ? "propuesta/sfx-" + b + "-" + k + ".wav" : "propuesta_musica/efectos/" + (b === "pick" ? "bookFlip" : "bookPlace") + k + ".ogg"; setTimeout(function() { new Audio(r).play(); }, ms); };
+	for (var i = 0; i < 4; i++) { toca("pick", 3, 1700 * i); toca("pick", 3, 1700 * i + 400); toca("place", codigo ? 4 : 3, 1700 * i + 950); }
+};
+document.getElementById("t1").onclick = function() { turno(true); };
+document.getElementById("t2").onclick = function() { turno(false); };
+document.getElementById("copiar").onclick = function() {
+	var de = function(v) { return Object.keys(voto).filter(function(k) { return voto[k] === v; }).join(", ") || "ninguno"; }, t = document.getElementById("texto"), b = this;
+	t.value = "Apruebo: " + de("si") + "\nNo quiero: " + de("no");
+	t.hidden = false; t.select();
+	try { document.execCommand("copy"); b.textContent = "Copiado: pégalo en el chat"; } catch (e) { b.textContent = "Copia el texto de arriba"; }
+};
+pinta();
+</script></body></html>

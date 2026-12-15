@@ -516,6 +516,9 @@ prueba('RED (color, 11-dic-2026): el anfitrión es el AZUL y el invitado el ROJO
 });prueba('RED (vista invertida): la geometría se gira 180 grados; sin invertir queda exactamente como antes', () => {
 	const e = require('./entorno.js')(), {global} = e;
 	const normal = {x: [], y: []}, girada = {x: [], y: []};
+	global('Game.vistaInvertida = true');
+	eq(global('Game.casillaVista(0)'), 0, 'en pantalla el tablero no se gira (14-dic-2026)'); eq(global('Game.tableroGirado()'), false);
+	global('Game.ORIENTACION_POR_DUENO = true');   // orientación del juego físico: el tablero del invitado sí se gira
 	global('Game.vistaInvertida = false');
 	for (let p = 0; p < 16; p++) { normal.x.push(global('Game.cellX(' + p + ')')); normal.y.push(global('Game.cellY(' + p + ')')); }
 	global('Game.vistaInvertida = true');
@@ -526,6 +529,20 @@ prueba('RED (color, 11-dic-2026): el anfitrión es el AZUL y el invitado el ROJO
 	global('Game.vistaInvertida = false');
 	eq(global('Game.ladoDerecho(true)'), true); eq(global('Game.ladoDerecho(false)'), false); eq(global('Game.casillaVista(6)'), 6);
 	eq(global('Game.duenoLocal()'), true);
+});
+
+prueba('RED (bonos): el anfitrión manda sus bonos y variantes en la config; el invitado los recibe y los marca como ajenos (no se guardan); estados idénticos con los bonos nuevos', () => {
+	const w = mundo(), G = w.t.Game;
+	for (const b of ['TRIADA', 'ESCALERA', 'ESPEJO', 'VENGANZA', 'VINCULO', 'ASEDIO', 'RACHA', 'UMBRAL', 'RESILIENCIA', 'ULTRA']) G['BONUS_' + b] = true;
+	G.RACHA_CONDICION = 'captura'; G.RESILIENCIA_MODO = 'relativo'; G.ASEDIO_BORDES = false;
+	G.bonosAjenos = false;
+	const {h, g} = w.par();
+	for (const c of [h, g]) {
+		eq(c.config.reglas.BONUS_RACHA, true, 'bono en la config'); eq(c.config.reglas.RACHA_CONDICION, 'captura'); eq(c.config.reglas.RESILIENCIA_MODO, 'relativo'); eq(c.config.reglas.ASEDIO_BORDES, false);
+	}
+	eq(G.bonosAjenos, true, 'el invitado marca las reglas como ajenas (Game.bonosAjenos)');
+	w.jugarHasta(h, g);
+	eq(w.resumen(h.state), w.resumen(g.state), 'estado final');
 });
 
 console.log(ok + ' pruebas correctas, ' + fallas + ' fallidas');

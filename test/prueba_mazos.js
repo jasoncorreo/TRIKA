@@ -118,7 +118,7 @@ prueba('el editor pinta una sola página del catálogo (nunca las 10.000 cartas)
 	M.accion('add', {getAttribute: k => (k === 'data-id' ? '2' : null)}); eq(M.ed.ids, [1], 'clic en una carta del mazo = quitarla');
 	cierto(M.htmlFila(M.logica().porId[1], 'add', true).indexOf('mz-fila en') > 0);
 	// 6 y 9 subrayados, 10 = A
-	const f = M.htmlFila(M.logica().porId[10000], 'add', false); cierto(/>A</.test(f) && f.indexOf('<u>') < 0); cierto(/<u>9<\/u>/.test(M.htmlFila(M.logica().porId[9999], 'add', false)));
+	const f = M.htmlFila(M.logica().porId[10000], 'add', false); cierto(/>X</.test(f) && f.indexOf('<u>') < 0); cierto(/<u>9<\/u>/.test(M.htmlFila(M.logica().porId[9999], 'add', false)));
 	// con el mazo lleno (maná 300) no cabe nada más
 	M.ed.ids = aleatorio(w, 4); const r = M.anadirCarta(M.logica().filtrar({manaMin: 10})[0].id); cierto(!r.ok && r.razon === 'excede'); cierto(/LEGAL/.test(M.htmlMazo()) && /300<\/b> \/ 300/.test(M.htmlMazo()));
 });

@@ -237,7 +237,7 @@
 	var $ = function(id) { return document.getElementById(id); };
 	var el = function(t, c, h) { var e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; return e; };
 	var esc = function(s) { return String(s).replace(/[&<>"]/g, function(c) { return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]; }); };
-	var val = function(v) { return v >= 10 ? "A" : String(v); };
+	var val = function(v) { return v >= 10 ? "X" : String(v); };
 
 	var estado = {mazos: {1: [], 2: []}, activo: 1, guardar: true};
 	var dir = 1, resultado = [], vistaId = null;

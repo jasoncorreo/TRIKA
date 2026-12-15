@@ -89,7 +89,8 @@ Game.FX = (function() {
 	var TOTAL_HIT_DELAY = 140;   // ms tras el último bono (o el remate) hasta que golpea el total
 	var TOTAL_FLY_DELAY = 420;   // ms del golpe a que salga volando
 	var TOTAL_FLY_TIME = 560;    // ms que tarda en llegar al orbe
-	var SUM_DELAY = 180;         // ms tras el último texto (o el remate) hasta que empieza la suma
+	var MULT_DOUBLE_DELAY = 380; // ms del golpe del «×N» a que el número se dobla
+	var SUM_DELAY = 180;        // ms tras el último texto (o el remate) hasta que empieza la suma
 	var SUM_GAP_START = 210, SUM_GAP_ACCEL = 14, SUM_GAP_MIN = 75;   // pausas entre pasos de la suma (se acelera)
 
 	/** Cada nivel de intensidad: partículas, tamaño del texto (en largos de carta) y temblor. */
@@ -218,7 +219,7 @@ Game.FX = (function() {
 	 * @param {Object} state  el estado del motor después de la acción
 	 */
 	FX.onEvents = function(events, state) {
-		var captures = 0, captureEvents = [], lineEvents = [], fullBoard = null, bonuses = [], breaks = [], turnSeen = false, gameOver = null;
+		var captures = 0, captureEvents = [], lineEvents = [], fullBoard = null, bonuses = [], breaks = [], turnSeen = false, gameOver = null, mults = [];
 		var cellOf = {};   // uid de carta -> casilla donde estaba (las cartas retiradas ya tienen position -1)
 		var cardAt = {};   // casilla -> carta que salió de ella (para el color del elemento de ELEMENTAL)
 		bonusPlan = null;
@@ -231,6 +232,7 @@ Game.FX = (function() {
 				for (var k = 0; k < e.cards.length; k++) { cellOf[e.cards[k].uid] = e.positions[k]; cardAt[e.positions[k]] = e.cards[k]; }
 			} else if (e.type === "turn") turnSeen = true;   // los bonos que vienen después son del turno siguiente: cadena nueva
 			else if (e.type === "bonus") { bonuses.push(e); breaks.push(turnSeen); turnSeen = false; }
+			else if (e.type === "multiplicador") mults.push(e);
 			// el evento heredado "combo" ya no dibuja nada: sus bonos llegan uno a uno como eventos "bonus"
 		}
 		var start = (captures > 0) ? FLIP_TIME : 0;
@@ -256,7 +258,7 @@ Game.FX = (function() {
 		// bonos de maná: cola de textos y partículas al orbe (después de las capturas y del golpe de la línea)
 		var busyEnd = 0;
 		if (bonuses.length)
-			busyEnd = scheduleBonuses(bonuses, breaks, cardAt, start + ((lineEvents.length || fullBoard) ? 800 : 0));   // los textos de bonos salen en el mismo sitio que ¡Línea!/¡Lleno!: esperan a que se desvanezca (empieza a los 800 ms)
+			busyEnd = scheduleBonuses(bonuses, breaks, cardAt, start + ((lineEvents.length || fullBoard) ? 800 : 0), mults);   // los textos de bonos salen en el mismo sitio que ¡Línea!/¡Lleno!: esperan a que se desvanezca (empieza a los 800 ms)
 		// temblor en las jugadas grandes (los bonos grandes tiemblan solos)
 		var big = totalDamage >= 4 || fullBoard;
 		if (big)
@@ -553,7 +555,7 @@ Game.FX = (function() {
 	 * @param {number} base    ms (desde ahora) en que puede empezar el primero
 	 * @return {number} reloj (ms) en que llega el último
 	 */
-	function scheduleBonuses(list, breaks, cardAt, base) {
+	function scheduleBonuses(list, breaks, cardAt, base, mults) {
 		var t = Math.max(clock + base, bonusQueueEnd), first = t, lastArrive = t, lastInfo = null, lastB = null;
 		// suma estilo Balatro: si la acción trae 2 o más bonos de quien juega (sin TEMPLANZA ni la FURIA del rival), primero
 		// salen solo sus textos (sin "+N"), luego el contador los suma paso a paso con un tono que sube (TALLY_1..8) y al
@@ -565,7 +567,23 @@ Game.FX = (function() {
 			inGroup[gi] = list[gi].tipo !== "TEMPLANZA" && list[gi].jugador === gOwner;
 			if (inGroup[gi]) { gCount++; gTotal += list[gi].cantidad; }
 		}
-		var multi = gCount >= 2 && gTotal > 0, gLevel = 1;
+		// MULTIPLICADOR (RESILIENCIA / ULTRA, evento "multiplicador" de quien juega): pasa también por la suma, aunque sea un solo bono; el maná de
+		// más (`extra`) se suma al pendiente del orbe ya (el motor lo tiene) y llega junto con el total
+		var mult = null, sobra = 0;
+		for (var mi = 0; mults && mi < mults.length; mi++) {
+			if (!(mults[mi].extra > 0)) continue;
+			if (mults[mi].jugador === gOwner && gTotal > 0) {
+				mult = mult || {extra: 0, factor: 1, tipos: []};
+				mult.extra += mults[mi].extra; mult.factor = mults[mi].multiplicador;
+				for (var ti = 0; ti < mults[mi].tipos.length; ti++) if (mult.tipos.indexOf(mults[mi].tipos[ti]) < 0) mult.tipos.push(mults[mi].tipos[ti]);
+			} else {   // sin bonos de ese jugador en la acción (no debería pasar): llega solo, sin suma
+				manaPending[mults[mi].jugador] = (manaPending[mults[mi].jugador] || 0) + mults[mi].extra;
+				sobra = mults[mi].extra;
+				(function(o, n) { at(Math.max(t + 600 - clock, 0), function() { manaPending[o] = Math.max((manaPending[o] || 0) - n, 0); }); })(mults[mi].jugador, mults[mi].extra);
+			}
+		}
+		var multi = (gCount >= 2 || (gCount >= 1 && mult !== null)) && gTotal > 0, gLevel = 1;
+		if (mult) manaPending[gOwner] = (manaPending[gOwner] || 0) + mult.extra;
 		function plan(b, when, idx) {
 			// cadena: bonos seguidos del mismo jugador sin cambio de turno (TEMPLANZA, que abre el turno, va aparte y no sube el nivel)
 			if (breaks[idx] || b.jugador !== chain.owner) { chain.count = 0; chain.total = 0; }
@@ -616,13 +634,26 @@ Game.FX = (function() {
 		}
 		// la suma: después de los textos (y del remate), el contador cuenta el total paso a paso, golpea y vuela al orbe
 		if (multi) {
-			var tok = ++flourishToken, grp = {owner: gOwner, total: gTotal, level: gLevel, released: false};
+			var extra = mult ? mult.extra : 0;
+			var tok = ++flourishToken, grp = {owner: gOwner, total: gTotal + extra, base: gTotal, level: gLevel, released: false};
 			var gaps = sumGaps(gTotal), sumDur = 0;
 			for (var sg = 0; sg < gaps.length; sg++) sumDur += gaps[sg];
 			var sumAt = Math.max(t, lastArrive) + SUM_DELAY;
 			var hitAt = sumAt + sumDur + TOTAL_HIT_DELAY, arriveAt = hitAt + TOTAL_FLY_DELAY + TOTAL_FLY_TIME;
 			at(sumAt - clock, function() { sumStart(tok, grp, gaps); });
-			at(hitAt - clock, function() { totalHit(tok, grp.owner); });
+			if (mult) {
+				// tras sumar los bonos: el texto de cada multiplicador (uno tras otro), el «×N» golpea el total y el número se dobla (sonido más grave)
+				var mt = hitAt;
+				for (var mx = 0; mx < mult.tipos.length; mx++) {
+					mt = multText(mult.tipos[mx], mt, gLevel);
+				}
+				var multAt = mt + 60, dobleAt = multAt + MULT_DOUBLE_DELAY;
+				at(multAt - clock, function() { multHit(tok, mult); });
+				at(dobleAt - clock, function() { multDouble(tok, grp); });
+				hitAt = dobleAt;
+				arriveAt = hitAt + TOTAL_FLY_DELAY + TOTAL_FLY_TIME;
+			} else
+				at(hitAt - clock, function() { totalHit(tok, grp.owner); });
 			at(hitAt + TOTAL_FLY_DELAY - clock, function() { totalLaunch(tok); });
 			at(arriveAt + 400 - clock, function() { releaseGroup(grp); });   // seguro: el maná nunca queda colgado
 			t = arriveAt;
@@ -655,7 +686,7 @@ Game.FX = (function() {
 	/** Empieza la suma: el contador aparece en 0 y sube paso a paso (FX.update lo avanza). */
 	function sumStart(tok, grp, gaps) {
 		if (tok !== flourishToken) return;
-		counter = {total: grp.total, shown: 0, acc: 0, owner: grp.owner, big: 0, level: grp.level, visible: true, phase: "sum",
+		counter = {total: grp.base, shown: 0, acc: 0, owner: grp.owner, big: 0, level: grp.level, visible: true, phase: "sum",
 			bump: 0, until: clock + 1e7, group: grp, gaps: gaps, step: 0, sumT: 0, nextAt: 0};
 	}
 
@@ -699,6 +730,46 @@ Game.FX = (function() {
 		rings.push({x: c.x, y: c.y, t: -110, dur: 650, color: "140,215,255", r0: 0.15, r1: 0.9, width: 0.03});
 		FX.hitStop(90);
 		FX.punch(0.012 + Math.min(counter.total, 10) * 0.0015, 380);
+	}
+
+	/** Texto de un multiplicador (RESILIENCIA / ULTRA) en el centro, con el sonido de su tipo; devuelve el reloj en que acaba (el siguiente texto empieza ahí). */
+	function multText(tipo, when, level) {
+		var b = {tipo: tipo}, tier = Game.bonusTier ? Game.bonusTier(b) : 3, dur = bonusSlot(tier, level) + 120;
+		at(when - clock, function() {
+			banners.push({key: tipo, text: Game.bonusText ? Game.bonusText(b) : "¡" + tipo + "!", num: -1, t: 0, dur: dur,
+				color: (Game.BONUS_COLOR && Game.BONUS_COLOR[tipo]) || "255,196,64", tier: tier, level: level, finale: false, rarity: 0});
+			bonusSound(Game.Sound && Game.Sound.bonusSoundKey ? Game.Sound.bonusSoundKey(b) : "MANA_GAIN", 0.95, level);
+		});
+		return when + dur;
+	}
+
+	/** El «×N» golpea el total de la suma (el número aún muestra la base). Con REDUCED_FX solo el sonido y el «×N» fijo. */
+	function multHit(tok, m) {
+		if (tok !== flourishToken || !counter) return;
+		counter.phase = "hit"; counter.hitAt = clock; counter.visible = true; counter.acc = 0;
+		counter.mult = {factor: m.factor, at: clock};
+		counter.until = clock + MULT_DOUBLE_DELAY + TOTAL_FLY_DELAY + TOTAL_FLY_TIME + 600;
+		sound("TALLY_TOTAL");
+		if (reduced()) return;
+		var c = counterPos(L());
+		screenFlash(0.2, 320, "255,200,90");
+		sparkBurst(c.x, c.y, "255,200,90", Math.round(22 * amount()), 1.5);
+		rings.push({x: c.x, y: c.y, t: 0, dur: 600, color: "255,200,90", r0: 0.2, r1: 1.1, width: 0.05});
+		FX.hitStop(90);
+		FX.punch(0.016, 380);
+	}
+
+	/** El número se dobla (base → total del motor) con un sonido más grave (TALLY_TOTAL transpuesto hacia abajo). */
+	function multDouble(tok, grp) {
+		if (tok !== flourishToken || !counter || counter.group !== grp) return;
+		counter.total = grp.total; counter.shown = grp.total;
+		counter.phase = "hit"; counter.hitAt = clock; counter.bump = 0;
+		sound("TALLY_TOTAL", 1.15, 0.6);
+		if (reduced()) return;
+		var c = counterPos(L());
+		sparkBurst(c.x, c.y, "255,150,60", Math.round(26 * amount()), 1.7);
+		rings.push({x: c.x, y: c.y, t: 0, dur: 650, color: "255,160,70", r0: 0.2, r1: 1.3, width: 0.06});
+		FX.shake(0.5);
 	}
 
 	/** El total sale volando hacia el orbe de maná de quien lo gana (MANA_FLY); al llegar, destello en el orbe. */
@@ -778,7 +849,8 @@ Game.FX = (function() {
 		if (!info.multi)
 			touchCounter(b, info, dur);
 		if (info.finale && Game.Sound && Game.Sound.finale) Game.Sound.finale(lv);
-		else bonusSound((Game.Sound && Game.Sound.bonusSoundKey ? Game.Sound.bonusSoundKey(b) : (Game.BONUS_SOUND && Game.BONUS_SOUND[b.tipo])), tier === 3 ? 1 : tier === 1 ? 0.8 : 0.95, lv);
+		else bonusSound((Game.Sound && Game.Sound.bonusSoundKey ? Game.Sound.bonusSoundKey(b) : (Game.BONUS_SOUND && Game.BONUS_SOUND[b.tipo])), tier === 3 ? 1 : tier === 1 ? 0.8 : 0.95,
+				b.tipo === "RACHA" && b.nivel ? Math.max(lv, b.nivel) : lv);   // RACHA sube de tono con el nivel de la racha
 		var shk = cfg.shake + (lv > 1 ? fxs("SHAKE_PER_LEVEL") * n1 : 0);
 		if (shk > 0)
 			FX.shake(Math.min(shk, 1.4));
@@ -1512,7 +1584,7 @@ Game.FX = (function() {
 	var MANA_VISIBLE = 470;  // ancho (px del cuadro) que ocupa de verdad la palabra MANÁ (con su contorno)
 	/** Ancho visible (px del cuadro de 1280x256) de cada texto de img/bonus-text.png, medido de la imagen (regenerar si se cambian textos o fuente). */
 	var TEXT_VISIBLE_W = {NEXO: 580, TEMPLANZA: 692, FURIA: 634, EXHUMAR: 956, OFRENDA: 902, SUPER: 682, PLUS: 551, DOMINIO: 864,
-		MATAGIGANTES: 1210, PRISMA: 740, AFINIDAD: 932, ELEMENTAL: 1092, ULTRA: 643, HUMILLACION: 1207, COMBO: 740, MANA: 483};
+		PRISMA: 740, AFINIDAD: 932, ELEMENTAL: 1092, ULTRA: 643, HUMILLACION: 1207, COMBO: 740, MANA: 483};
 	var TEXT_MAX_W = 3.9;    // ancho máximo en pantalla de un texto de bono (largos de carta; el tablero mide 4)
 	var TEXT_TIER_SIZE = {1: 0.85, 2: 1, 3: 1.1};   // tamaño según la intensidad del bono (1 = el de ¡Línea!)
 
@@ -1800,8 +1872,9 @@ Game.FX = (function() {
 		if (counter.phase === "hit") {
 			var sh = clock - counter.hitAt;
 			hitScale = (sh < 150) ? 2.2 - 1.3 * (sh / 150) : (sh < 300) ? 0.9 + 0.1 * ((sh - 150) / 150) : 1 + 0.015 * Math.sin(sh / 60);
+			if (reduced()) hitScale = 1;   // REDUCED_FX: sin golpe ni destello
 			bump = 0; alpha = 1;
-			if (sh < 320) {   // destello dorado del golpe
+			if (sh < 320 && !reduced()) {   // destello dorado del golpe
 				var fa = 0.85 * (1 - sh / 320);
 				ctx.save();
 				ctx.globalCompositeOperation = "lighter";
@@ -1826,6 +1899,11 @@ Game.FX = (function() {
 			y = Math.min(y, jaws.height - blockH * 0.62 - l * 0.04);
 		ctx.save();
 		ctx.globalAlpha = alpha;
+		if (counter.mult && counter.phase !== "fly") {   // «×2» / «×3» del multiplicador: cae sobre el número y se queda encima
+			var ms = clock - counter.mult.at, mk = reduced() ? 1 : (ms < 200 ? 2.6 - 1.6 * (ms / 200) : 1 + 0.03 * Math.sin(ms / 70));
+			var mh = blockH * 0.95 * mk, my = Math.max(y - blockH * 1.15, mh * 0.6);
+			drawForgeText(ctx, "×" + counter.mult.factor, x, my, mh, counter.mult.factor >= 3 ? "255,120,50" : "255,214,110");
+		}
 		if (!drawManaAmount(ctx, counter.shown, x, y, blockH, counter.level)) {
 			var size = blockH * 1.4;
 			ctx.font = "bold " + size + "px 'Open Sans Light', sans-serif";
@@ -1941,6 +2019,8 @@ Game.FX = (function() {
 				ctx.textBaseline = "middle";
 				ctx.lineJoin = "round";
 				ctx.font = "bold " + size + "px 'Open Sans Light', sans-serif";
+				var fw0 = ctx.measureText(b.text).width, fmax = l * TEXT_MAX_W;   // textos sin fila en la imagen (¡RESILIENCIA!...): que quepan en el ancho del tablero
+				if (fw0 > fmax) { size *= fmax / fw0; ctx.font = "bold " + size + "px 'Open Sans Light', sans-serif"; }
 				ctx.lineWidth = size * 0.2;
 				ctx.strokeStyle = "#0b0d18";
 				ctx.strokeText(b.text, x, y);
@@ -2198,7 +2278,7 @@ Game.FX = (function() {
 	/** Estado interno resumido (para pruebas y para la demostración): cadena en curso, partículas vivas, rayos, contador... */
 	FX.debug = function() {
 		return {chain: {count: chain.count, total: chain.total, owner: chain.owner}, fxParticles: fxCount, particles: particles.length,
-			bolts: bolts.length, banners: banners.length, counter: counter ? {total: counter.total, shown: counter.shown, level: counter.level, phase: counter.phase || ""} : null,
+			bolts: bolts.length, banners: banners.length, counter: counter ? {total: counter.total, shown: counter.shown, level: counter.level, phase: counter.phase || "", mult: counter.mult ? counter.mult.factor : 0} : null,
 			pending: manaPending, maxParticles: maxParticles()};
 	};
 

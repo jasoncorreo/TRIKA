@@ -43,19 +43,36 @@ TRIKA es un juego de cartas de estrategia de Yei. El código de reglas, la IA, l
 | `sounds/musica/victoria2.mp3` | Victory Theme for RPG | cynicmusic | CC0 | https://opengameart.org/content/victory-theme-for-rpg |
 | `sounds/musica/derrota1.mp3` | Medieval Defeat Theme | RandomMind | CC0 | https://opengameart.org/content/medieval-defeat-theme |
 | `sounds/musica/derrota2.mp3` | Gladiator's Lament | Sorth | CC0 | https://opengameart.org/content/gladiators-lament-epic-tragic-music |
+| `sounds/musica/menu2.mp3` | The Old Tower Inn | RandomMind | CC0 | https://opengameart.org/content/medieval-the-old-tower-inn |
+| `sounds/musica/menu3.mp3` | The Bard's Tale | RandomMind | CC0 | https://opengameart.org/content/medieval-the-bards-tale |
+| `sounds/musica/menu4.mp3` | Town Theme | cynicmusic | CC0 | https://opengameart.org/content/town-theme-rpg |
+| `sounds/musica/calma1.mp3` | The Field of Dreams | pauliuw | CC0 | https://opengameart.org/content/the-field-of-dreams |
+| `sounds/musica/calma2.mp3` | Celtic Loop | stereoscopic | CC0 | https://opengameart.org/content/celtic-loop |
+| `sounds/musica/calma3.mp3` | Mystery | polygondan | CC0 | https://opengameart.org/content/cc0-mystery |
+| `sounds/musica/bgm8.mp3` | Battle Theme | wolfgang | CC0 | https://opengameart.org/content/battle-theme-0 |
+| `sounds/musica/bgm9.mp3` | Fantasy Battlegrounds | doge | CC0 | https://opengameart.org/content/fantasy-battlegrounds |
+| `sounds/musica/bgm10.mp3` | Prepare to Fight | basil | CC0 | https://opengameart.org/content/prepare-to-fight |
+| `sounds/musica/bgm11.mp3` | Ancient Power of Serpents | josepharaoh99 | CC0 | https://opengameart.org/content/ancient-power-of-serpents |
+| `sounds/musica/intensa4.mp3` | A Legend Will Rise | codemanu | CC0 | https://opengameart.org/content/a-legend-will-rise-orchestral |
+| `sounds/musica/intensa5.mp3` | Battle Theme B | cynicmusic | CC0 | https://opengameart.org/content/battle-theme-b-for-rpg |
+| `sounds/musica/intensa6.mp3` | Unexplored (short) | tad | CC0 | https://opengameart.org/content/unexplored-short-ver-orchestra-music |
+| `sounds/musica/victoria3.mp3` | Victory Fanfare Short | cynicmusic | CC0 | https://opengameart.org/content/victory-fanfare-short |
+| `sounds/musica/derrota3.mp3` | Game Over | kistol | CC0 | https://opengameart.org/content/game-over |
+| `sounds/musica/derrota4.mp3` | Game Over II | kistol | CC0 | https://opengameart.org/content/game-over-ii |
 
-Las pistas de partida (`bgm1`... `bgm7`) se alternan: cada partida empieza con una distinta de la anterior y cambia cada ~3 minutos; con poca vida suenan las intensas (`intensa1`... `intensa3`) y al terminar, una de victoria o de derrota. Licencias CC0 comprobadas en cada ficha el 11-dic-2026. `menu1` suena en los menús.
+Música por momentos: `menuN` en los menús, `calmaN` al empezar la partida, `bgmN` a media partida, `intensaN` al final, y `victoriaN` o `derrotaN` al terminar. Licencias CC0 comprobadas en cada ficha (11 y 14-dic-2026). A las pistas añadidas el 15-dic-2026 se les igualó el volumen y se recodificaron en mp3.
 
 ## Efectos de sonido
 
-Todos los efectos `sounds/sfx-*.wav` son propios, generados con `tools/sonido/sounds.py`. Uno usa una grabación libre:
+Todos los efectos `sounds/sfx-*.wav` son propios, generados con `tools/sonido/sounds.py` y `tools/sonido/pergamino.py`, salvo los que usan estas grabaciones libres:
 
 | Archivo fuente | Autor | Licencia | Origen | Uso |
 |---|---|---|---|---|
 | `tools/sonido/fuentes_cc0/fire-1.wav` | AntumDeluge | CC0 | https://opengameart.org/content/fire-crackling | Elemento Fuego (`sfx-elem-fire.wav`) |
+| `tools/sonido/fuentes_cc0/bookPlace1-3.ogg`, `bookFlip2-3.ogg` | Kenney (www.kenney.nl) | CC0 | https://opengameart.org/content/50-rpg-sound-effects | Colocar una carta (`sfx-place-1` a `-3`) y elegirla (`sfx-pick-2`, `-3`) |
 
 ## Material propio
 
-El cursor, el dorso de carta, la cara por defecto, el tablero, las animaciones de elementos, cristal, orbe y portal, el favicon, los textos de bonos y todos los efectos de sonido se generan por código en `tools/`. El fondo, el marco por nivel, los valores, los iconos (SVG) y el texto de resultado se dibujan por código. La música de partida son las pistas de la tabla «Música» (CC0 y una propia).
+El logotipo (`img/logo.webp`) lo aportó el autor del juego. El cursor, el dorso de carta, la cara por defecto, el tablero, las animaciones de elementos, cristal, orbe y portal, el favicon, los textos de bonos y los efectos de sonido (salvo las grabaciones de la tabla anterior) se generan por código en `tools/`. El fondo, el marco por nivel, los valores, los iconos (SVG) y el texto de resultado se dibujan por código. La música de partida son las pistas de la tabla «Música» (CC0 y una propia).
 
 Final Fantasy y Triple Triad son marcas de Square Enix. TRIKA no está afiliado ni respaldado por Square Enix.

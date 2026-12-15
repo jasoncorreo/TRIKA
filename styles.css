@@ -7,7 +7,7 @@ body {
 	height: 100%;
 	margin: 0;
 	overflow: hidden;
-	background-color: #000000;
+	background-color: #0b0a12;
 	font-family: Open Sans Light;
 	font-size: 100%;
 	-moz-user-select: -moz-none;
@@ -21,11 +21,14 @@ body:after {
 	content: url("img/board-mat.jpg");
 	display: none;
 }
-canvas {
-	padding-left: 0;
-	padding-right: 0;
-	margin-left: auto;
-	margin-right: auto;
+html { height: 100%; overflow: hidden; }
+/* fijo: si el lienzo ocupara sitio en la página, su ancho inicial (800 px) haría que el celular tomara la página por más ancha que la pantalla */
+#gameCanvas {
+	position: fixed;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
 	display: block;
 }
 /* ---------- options menu (top-right corner) ---------- */
@@ -268,6 +271,17 @@ canvas {
 	border: 1px solid rgba(255, 255, 255, 0.3); color: #fff; }
 #viewer .rule-toggle.on { background: #2f7a4a; }
 #viewer .rule-toggle.off { background: #5a3340; }
+#viewer .rule-toggle:disabled, #viewer .bono-var button:disabled, #viewer .acts button:disabled { opacity: 0.45; cursor: not-allowed; }
+/* panel «Bonos y combos»: una fila por bono (interruptor + nombre, valor y explicación + selector de variante); sirve en pantallas estrechas */
+#viewer .bono-fila { display: grid; grid-template-columns: 3.6em 1fr; gap: 4px 10px; align-items: start; padding: 7px 2px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+#viewer .bono-fila.off .bono-cuerpo { opacity: 0.55; }
+#viewer .bono-nombre { font-weight: bold; color: #ffe68c; }
+#viewer .bono-valor { color: #7fe0ff; font-size: 0.85em; }
+#viewer .bono-desc { font-size: 0.88em; line-height: 1.35; opacity: 0.85; }
+#viewer .bono-var { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 4px; font-size: 0.8em; }
+#viewer .bono-var span { opacity: 0.7; }
+#viewer .bono-var button { font: inherit; padding: 2px 8px; border-radius: 5px; cursor: pointer; background: #222637; color: #fff; border: 1px solid rgba(255, 255, 255, 0.3); }
+#viewer .bono-var button.on { background: #2f5a8a; border-color: #7fe0ff; }
 
 /* Versión de la compilación ("ver DDMMAA.HHMM", js/ajustes/version.js): texto muy pequeño en la esquina inferior derecha */
 #version {
@@ -387,17 +401,13 @@ canvas {
 #titulo .titulo-caja { width: min(88vw, 430px); text-align: center; }
 #titulo h1 {
 	margin: 0;
-	font-size: max(44px, 11vh);
-	font-weight: normal;
-	letter-spacing: 0.28em;
-	padding-left: 0.28em;
-	background: linear-gradient(180deg, #f4e3ae 0%, #c9a24e 48%, #7d6226 100%);
-	-webkit-background-clip: text;
-	background-clip: text;
-	color: transparent;
-	filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.8));
+	font-size: 1em;
+	line-height: 0;
+	/* img/logo.webp tiene el fondo negro: con lighten solo se ven las letras doradas */
+	mix-blend-mode: lighten;
 }
-#titulo .titulo-lema { margin: 4px 0 4vh; font-size: max(12px, 1.8vh); letter-spacing: 0.18em; text-transform: uppercase; color: #8d93a6; }
+#titulo h1 img { width: min(92vw, 88vh, 640px); position: relative; left: 50%; transform: translateX(-50%); pointer-events: none; display: block; }
+#titulo .titulo-lema { margin: 0 0 4vh; font-size: max(15px, 2.3vh); font-style: italic; letter-spacing: 0.06em; color: #cdb98a; }
 #titulo .titulo-panel { display: flex; flex-direction: column; gap: 10px; }
 #titulo .titulo-panel[hidden] { display: none; }
 #titulo button {
@@ -543,3 +553,69 @@ body.sin-pruebas #rules_popup, body.sin-pruebas #sep-reglas { display: none; }
 #mazos .mz-gema.rz7 { background: radial-gradient(circle at 35% 30%, #fff1b8, #e6b955 55%, #8a5f14); box-shadow: 0 0 6px rgba(230, 185, 85, 0.9); }
 #mazos .mz-fila:focus { outline: none; border-color: #d4b05a; background: rgba(40, 36, 20, 0.5); }
 @media (max-width: 820px) { #mazos .mz-ed { flex-direction: column; } #mazos .mz-der, #mazos .mz-prev { position: static; width: 100%; } #mazos .mz-prev canvas { width: 230px; margin: 0 auto; } }
+
+/* ---------- celulares y tabletas (14-dic-2026) ---------- */
+html, body { overscroll-behavior: none; }
+canvas#gameCanvas { touch-action: none; }
+button, .item { touch-action: manipulation; }
+/* pantallas táctiles: iconos con tamaño para el dedo (en apaisado el alto de la pantalla es pequeño y los vh se quedan cortos) */
+@media (pointer: coarse) {
+	#menu-btn svg { height: max(4.2vh, 24px); width: max(4.2vh, 24px); }
+	#corner-btns { top: calc(1% + 2px); right: calc(1% + max(4.2vh, 24px) + 14px); gap: 8px; }
+	#corner-btns button { width: max(calc(3vh + 5px), 28px); height: max(calc(3vh + 5px), 28px); }
+	#menu .item { padding: 8px 6px; }
+	#menu-panel { max-height: 86vh; overflow-y: auto; font-size: 14px; }
+	#keys-text, .titulo-ayuda, #menu kbd { display: none; }
+	#titulo input, #auction input, #mazos input, #mazos select { font-size: 16px !important; }
+}
+#auction .auction-panel { max-height: 96vh; overflow-y: auto; box-sizing: border-box; }
+/* pantalla de pie */
+@media (max-aspect-ratio: 1/1) {
+	#menu-btn svg { height: max(3vh, 24px); width: max(3vh, 24px); }
+	#corner-btns { top: calc(1% + 2px); right: calc(1% + max(3vh, 24px) + 13px); gap: 8px; }
+	#corner-btns button { width: max(3vh, 27px); height: max(3vh, 27px); }
+	#menu-panel { max-height: 86vh; overflow-y: auto; max-width: 92vw; box-sizing: border-box; }
+	#titulo button svg { height: 24px; width: 24px; }
+	#titulo button { font-size: max(16px, 2vh); }
+	#titulo .titulo-lema { font-size: max(15px, 1.9vh); }
+	#red-color-aviso { white-space: normal; width: 80vw; box-sizing: border-box; }
+	#version { display: none; }
+	#viewer .panel { box-sizing: border-box; width: 96vw; max-width: none; padding: 12px; }
+	#viewer .panel { overflow-wrap: anywhere; }
+	#viewer .bonus-table { font-size: 0.8em; }
+	#viewer .bonus-table th, #viewer .bonus-table td { padding: 5px 4px; }
+	#viewer .bonus-table td.t, #viewer .bonus-table td.v { white-space: normal; }
+	#mazos .mz-panel { padding: 10px; }
+	#mazos .mz-izq, #mazos .mz-der { width: 100%; }
+	#mazos .mz-filtros label { flex-wrap: wrap; }
+	#mazos .mz-filtros input[type=number] { width: 3em; box-sizing: border-box; padding: 4px 2px; }
+	#tutorial-guia { left: 0; right: 0; top: 0; width: auto; min-width: 0; max-height: 25vh; padding: 8px 12px; border-radius: 0 0 8px 8px; display: flex; flex-direction: column; }
+	/* los iconos quedan encima del recuadro; primero el paso actual y debajo la introducción */
+	#menu, #corner-btns { z-index: 13; }
+	#tutorial-guia h3 { min-height: 34px; padding-right: 142px; }
+	#tutorial-guia > * { flex: none; order: 3; }
+	#tutorial-guia h3, #tutorial-guia .tg-pasos, #tutorial-guia .tg-fin { order: 1; }
+	#tutorial-guia .tg-botones { order: 2; margin-bottom: 8px; }
+	#tutorial-guia .tg-pasos li.hecho { display: none; }
+}
+/* apaisado y bajo (celular tumbado): el título cabe sin cortarse */
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) {
+	#titulo { overflow-y: auto; align-items: safe center; }
+	#titulo .titulo-caja { width: min(88vw, 560px); }
+	#titulo h1 img { width: min(60vw, 60vh); }
+	#titulo .titulo-lema { margin-bottom: 8px; font-size: 13px; }
+	#titulo .titulo-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+	#titulo #titulo-red { display: flex; }
+	#titulo .titulo-panel[hidden] { display: none !important; }
+	#titulo button { padding: 8px 12px; font-size: 15px; }
+	#tutorial-guia { max-height: 58vh; font-size: 0.72em; }
+	#auction .auction-panel { width: min(96vw, 680px); padding: 8px 14px; font-size: 13px; }
+	#auction h2 { font-size: 1.2em; margin-bottom: 2px; }
+	#auction .note { margin: 2px 0 4px; line-height: 1.25; }
+	#auction .auction-who { margin: 2px 0; }
+	#auction .auction-left { margin: 2px 0 0; }
+	#auction .auction-actions { margin-top: 4px; }
+	#auction .auction-reveal { min-height: 120px; margin: 4px 0 20px; }
+	#auction .sobre { height: 120px; }
+	#auction .auction-verdict { margin-top: 6px; }
+}

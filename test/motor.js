@@ -13,11 +13,12 @@ module.exports = function cargar(root) {
 	Game.BOARD_CELLS = Game.BOARD_SIZE * Game.BOARD_SIZE;
 	Game.START_AUCTION = false;
 	Game.ORIENTACION_POR_DUENO = false;   // ORIENTACIÓN FIJA POR DUEÑO (activa por defecto desde el 10-dic-2026): las pruebas y simulaciones antiguas la apagan; las nuevas la encienden
+	Game.ESQUINA_INICIO = false;   // ESQUINA DE INICIO (activa por defecto desde el 14-dic-2026): las pruebas antiguas usan el orden desde el jugador activo
 	Game.VOLATILE_MANA = false;   // MANÁ VOLÁTIL (activo por defecto desde el 23-nov-2026): las pruebas anteriores lo apagan; pruebaVolatil lo enciende   // SUBASTA DE INICIO (activa por defecto desde el 23-nov-2026): las pruebas y simulaciones anteriores empiezan por sorteo; la encienden las suyas (y la palanca AUC)
 	Game.CARDS_TO_WIN = Game.START_LIFE;   // escala de la IA = vida inicial (la IA solo usa diferencias: no depende del valor)
 	Game.Element = Object.assign({}, Engine.ELEMENTS);
 	Game.findLines = (board, owner) => Engine.findLines(board, owner, Game);
-	Game.comboMana = (lines, captured, elementAt, placed) => Engine.comboMana(lines, captured, elementAt, Game, placed);   // placed {position, level} es opcional (NEXO, MATAGIGANTES)
+	Game.comboMana = (lines, captured, elementAt, placed) => Engine.comboMana(lines, captured, elementAt, Game, placed);   // placed {position, level} es opcional (NEXO)
 	Game.sacrificeMana = card => Engine.sacrificeMana(card, Game);
 	const sb = {console, Math, Game, Engine, Card: {RANK_TOP: 0, RANK_RIGHT: 1, RANK_BOTTOM: 2, RANK_LEFT: 3}};
 	vm.createContext(sb);

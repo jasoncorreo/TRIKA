@@ -120,12 +120,13 @@ Game.RedUI = {
 		switch (s.estado) {
 		case "esperando": U.estado(s.rol === "anfitrion" ? "Esperando al otro jugador…" : "Conectando… " + U.colores(false).sala); break;
 		case "conectando": U.estado("Conectando…" + (s.rol === "anfitrion" ? "" : " " + U.colores(false).sala)); break;
-		case "pausada": U.segundosMostrados = -1; U.pintarPausa(); break;
+		case "pausada": if (!U.enPausa && Game.Sound) Game.Sound.play("NET_LOST"); U.segundosMostrados = -1; U.pintarPausa(); break;
 		case "jugando":
 		case "terminada": U.mostrar("red-pausa", false); break;
 		case "cerrada": U.mostrar("red-pausa", false); break;
 		default: break;
 		}
+		U.enPausa = s.estado === "pausada";
 		if (s.estado === "pausada") U.mostrar("red-pausa", true);
 	},
 
@@ -153,7 +154,7 @@ Game.RedUI = {
 		Game.RedUI.mostrar("red-sala", false);
 		Game.RedUI.estado("");
 		var s = Game.Red.sesion;
-		if (s && !s.iniciadaAviso) { s.iniciadaAviso = true; Game.RedUI.avisarColor(!!s.anfitrion); }   // el aviso de color, una vez por sesión
+		if (s && !s.iniciadaAviso) { s.iniciadaAviso = true; if (Game.Sound) Game.Sound.play("NET_JOIN"); Game.RedUI.avisarColor(!!s.anfitrion); }   // el aviso de color, una vez por sesión
 		Game.RedUI.mostrar("red-pausa", !!(s && s.estado === "pausada"));
 	},
 

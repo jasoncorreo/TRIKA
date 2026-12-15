@@ -45,3 +45,9 @@ tools/sonido/biblioteca/efectos/
 
 # Muestras de música de menú pendientes de elegir (CC0, descargadas el 11-dic-2026)
 tools/sonido/muestras_musica/
+
+# Historiales de partidas que envían los jugadores (npm run historial)
+historial/
+
+# Música y efectos CC0 descargados el 14-dic-2026, pendientes de elegir
+tools/sonido/propuesta_musica/

@@ -471,6 +471,7 @@ Game.Red = (function() {
 	Sesion.prototype.recibirConfig = function(m) {
 		this.config = m.config;
 		R.aplicarConfig(this.config);
+		Game.bonosAjenos = true;   // las reglas son las del anfitrión: no se guardan en trika.bonos y el panel «Bonos y combos» es de solo lectura
 		this.iniciada = true;
 		this.acciones = []; this.entrada = [];
 		this.ultimoLatido = this.ahora();
@@ -483,6 +484,7 @@ Game.Red = (function() {
 	Sesion.prototype.recibirSync = function(m) {
 		this.config = m.config;
 		R.aplicarConfig(this.config);
+		Game.bonosAjenos = true;   // las reglas son las del anfitrión: no se guardan en trika.bonos y el panel «Bonos y combos» es de solo lectura
 		this.acciones = (m.acciones || []).slice();
 		this.entrada = []; this.propuestaEnVuelo = null; this.ofertaLocal = undefined; this.ofertaEnviada = false;
 		this.iniciada = true;
@@ -703,6 +705,7 @@ Game.Red = (function() {
 		if (!transporte) return null;
 		if (!opciones.aparte) R.cerrar();
 		R.aplicarConfig(datos.config);
+		if (datos.rol === "invitado") Game.bonosAjenos = true;   // (ver recibirConfig)
 		var s = new Sesion({rol: datos.rol, transporte: transporte, juego: juego, codigo: datos.codigo, config: datos.config, acciones: datos.acciones,
 			version: (opciones.version !== undefined) ? opciones.version : datos.version, almacen: almacen});
 		if (!opciones.aparte) R.sesion = s;

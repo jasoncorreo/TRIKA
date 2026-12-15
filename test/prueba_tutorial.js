@@ -121,7 +121,7 @@ prueba('detalles de diseño: línea de 3 quita 3 de vida; sacrificar es necesari
 	for (const b of ['NEXO', 'PLUS', 'SUPER', 'EXHUMAR']) afirma(tipos.has(b), 'lección 4: falta el bono ' + b);
 	r = jugarLeccion(5);
 	const cap = r.eventos.find(e => e.type === 'capture' && e.owner === E.PLAYER);
-	afirma(cap && cap.card.id === 4306, 'lección 5: se domina la carta neutral en la casilla de Agua');
+	afirma(cap && cap.card.id === 544, 'lección 5: se domina la carta neutral en la casilla de Agua');
 	r = jugarLeccion(6);
 	afirma(r.eventos.some(e => e.type === 'ability' && e.owner === E.PLAYER && e.card.id === 3232), 'lección 6: la habilidad se activa');
 });
@@ -168,7 +168,7 @@ prueba('la lección 1 en el juego completo: el alumno coloca, el rival juega su 
 	afirma(e.global(g + '.isPlayerTurn()'), 'nunca llegó el turno del alumno');
 	e.ev('playCard(0, 13)');   // 3334 en la casilla 14
 	for (let i = 0; i < 6000 && !(e.global(g + '.isPlayerTurn()') && e.global(g + '.getState().turn') === true && e.global(g + '.getState().history.length') > 4); i++) e.global(g + '.update(); ' + g + '.draw();');
-	eq(e.global(g + '.getState().board[1] && ' + g + '.getState().board[1].id'), 2544, 'el rival jugó su carta del guion en la casilla 2');
+	eq(e.global(g + '.getState().board[1] && ' + g + '.getState().board[1].id'), 4326, 'el rival jugó su carta del guion en la casilla 2');
 	eq(e.global('Game.Tutorial.seg.paso'), 2, 'el rival colocó (paso 1) y empieza tu turno (paso 2)');
 });
 

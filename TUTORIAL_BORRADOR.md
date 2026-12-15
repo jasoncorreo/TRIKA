@@ -8,17 +8,17 @@ Convenciones: «tú» = jugador azul, abajo. Las cartas del rival se ven inverti
 
 ## Lección 1. Colocar y dominar
 
-**Introducción:** En TRIKA cada carta tiene cuatro valores, uno por lado. El de arriba apunta siempre hacia tu rival. Cuando colocas una carta junto a una rival, se comparan los lados que se tocan: si el tuyo es mayor, la dominas y pasa a ser tuya.
+**Introducción:** En TRIKA cada carta tiene cuatro valores, uno por lado. Cuando colocas una carta junto a una rival, se comparan los lados que se tocan: si el tuyo es mayor, la dominas y pasa a ser tuya.
 
 **Pasos:**
 1. Arrastra la carta marcada de tu mano a la casilla marcada. *(Al soltarla, el turno pasa al rival.)*
-2. El rival colocó una carta. Mira el lado que te toca: es su valor de arriba, que apunta hacia ti.
+2. El rival colocó una carta. Mira el lado que te toca: es su valor de abajo.
 3. Coloca tu carta marcada al lado de la carta rival, con un valor mayor en el lado que se toca. *(Se ilumina la casilla correcta.)*
 4. ¡La dominaste! Cambió a tu color. Un empate no domina.
 
 **Meta:** domina 2 cartas rivales.
 
-**Consejos:** La A vale 10. Pasa el cursor sobre cualquier carta para verla ampliada y al derecho. El 6 y el 9 van subrayados para no confundirlos.
+**Consejos:** La X vale 10 (como en números romanos). Pasa el cursor sobre cualquier carta para verla ampliada y al derecho. El 6 y el 9 van subrayados para no confundirlos.
 
 ---
 
@@ -64,7 +64,7 @@ Convenciones: «tú» = jugador azul, abajo. Las cartas del rival se ven inverti
 
 **Meta:** consigue 3 bonos distintos.
 
-**Consejos:** Una línea solo de cartas con elemento da ¡PRISMA! (todos distintos), ¡AFINIDAD! (se repite alguno) o ¡ELEMENTAL! (todos iguales). Varios bonos en la misma jugada suman ¡COMBO!: +1 por cada tipo más allá del primero. Hay bonos raros, como ¡DOMINIO! (dominar una carta por su lado A) y ¡HUMILLACIÓN! (dominar con un 1). La ayuda «Bonos de maná» del menú los explica todos.
+**Consejos:** Una línea solo de cartas con elemento da ¡PRISMA! (todos distintos), ¡AFINIDAD! (se repite alguno) o ¡ELEMENTAL! (todos iguales). Varios bonos en la misma jugada suman ¡COMBO!: +1 por cada tipo más allá del primero. Hay bonos raros, como ¡DOMINIO! (dominar una carta por su lado X) y ¡HUMILLACIÓN! (dominar con un 1). La ayuda «Bonos de maná» del menú los explica todos.
 
 ---
 
@@ -78,7 +78,7 @@ Convenciones: «tú» = jugador azul, abajo. Las cartas del rival se ven inverti
 
 **Meta:** domina una carta gracias al +1 o al −1 de un elemento.
 
-**Consejos:** Las cartas con un 1 o una A nunca tienen elemento.
+**Consejos:** Las cartas con un 1 o una X nunca tienen elemento.
 
 ---
 
@@ -89,7 +89,7 @@ Convenciones: «tú» = jugador azul, abajo. Las cartas del rival se ven inverti
 **Pasos:**
 1. Pasa el cursor sobre la carta marcada: el recuadro «Habilidad» muestra su texto y su activador.
 2. Colócala: su habilidad se activa y queda anotada en el historial (botón del rayo, arriba a la derecha).
-3. Las habilidades se resuelven en orden de lectura desde tus ojos: de izquierda a derecha y de arriba abajo, empezando por la esquina marcada con un punto ámbar. En el turno del rival, el orden empieza en su esquina.
+3. Los efectos se resuelven en orden de lectura, como en un libro, empezando por la esquina del tablero marcada con un triángulo rojo. Esa esquina se sortea en cada partida y vale para los dos jugadores.
 
 **Meta:** activa una habilidad (el historial se muestra en el paso 3).
 

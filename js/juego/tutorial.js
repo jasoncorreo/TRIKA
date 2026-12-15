@@ -219,6 +219,7 @@ Game.Tutorial = {
 		var estabaSuperada = T.seg.superada;
 		if (T.observar(T.seg, eventos, state)) {
 			if (T.seg.superada && !estabaSuperada) T.marcarSuperada(T.actual);
+			if (!T.seg.perdida && Game.Sound) Game.Sound.play("LESSON_STEP");
 			T.dibujarPanel();
 		}
 	},
@@ -285,7 +286,10 @@ Game.Tutorial = {
 	accion: function(que) {
 		var T = Game.Tutorial, n = T.actual, g = Game.instance;
 		if (que === "continuar") {
-			if (g && T.pulsarContinuar(T.seg, g.getState())) T.dibujarPanel();
+			if (g && T.pulsarContinuar(T.seg, g.getState())) {
+				if (Game.Sound) Game.Sound.play("LESSON_STEP");
+				T.dibujarPanel();
+			}
 		} else if (que === "siguiente") T.iniciar(n + 1);
 		else if (que === "reintentar") T.iniciar(n);
 		else if (que === "menu") Game.Titulo.mostrar();

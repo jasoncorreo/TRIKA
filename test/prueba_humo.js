@@ -25,7 +25,7 @@ const FX = global('Game.FX');
 (function pruebaBonos() {
 	for (let i = 0; i < 3000 && !evalJuego('init'); i++) game.update();
 	const st = game.getState();
-	const tipos = ['NEXO', 'SUPER', 'PLUS', 'DOMINIO', 'MATAGIGANTES', 'ELEMENTAL', 'ELEMENTAL', 'ULTRA', 'HUMILLACION', 'COMBO'];
+	const tipos = ['NEXO', 'SUPER', 'PLUS', 'DOMINIO', 'TRIADA', 'ELEMENTAL', 'ELEMENTAL', 'RACHA', 'HUMILLACION', 'COMBO'];   // TRIADA y RACHA: bonos nuevos sin texto/sonido propios (la capa gráfica usa el de reserva)
 	const ev = tipos.map((t, i) => ({type: 'bonus', tipo: t, jugador: true, cantidad: 1 + i % 3, origen: [0, 5, 10], cartas: [0, 5, 10],
 		nivel: t === 'ELEMENTAL' ? (i === 5 ? 1 : 3) : undefined, mana: 30}));
 	ev.push({type: 'bonus', tipo: 'FURIA', jugador: false, cantidad: 2, origen: 'vida', danio: 4, mana: 22},
@@ -73,7 +73,7 @@ const FX = global('Game.FX');
 // y el volumen de cada bono suben con el nivel de cadena (sin pasar del tope), que el maná pendiente se vacía, que las partículas vivas no pasan
 // de MAX_PARTICLES, que el contador acumulado suma, que un cambio de turno abre una cadena nueva y que REDUCED_FX no rompe nada.
 (function pruebaCadenas() {
-	const TIPOS = ['NEXO', 'SUPER', 'PLUS', 'ULTRA', 'ELEMENTAL', 'HUMILLACION', 'FURIA', 'COMBO'];
+	const TIPOS = ['NEXO', 'SUPER', 'PLUS', 'ESCALERA', 'ELEMENTAL', 'HUMILLACION', 'FURIA', 'COMBO'];
 	const hechos = [];
 	try {
 		for (const reducido of [false, true]) {
@@ -219,7 +219,7 @@ const FX = global('Game.FX');
 		const t = dim(A.textFile), n = dim(A.numFile);
 		if (t[0] !== A.textFrame[0] || t[1] !== A.textFrame[1] * A.textOrder.length) { anomalias++; console.log('ANOMALÍA: bonus-text.png no coincide con Game.BONUS_ATLAS', t); }
 		if (n[0] !== A.numCell[0] * A.numGlyphs.length || n[1] !== A.numCell[1] * A.levelColors.length) { anomalias++; console.log('ANOMALÍA: bonus-num.png no coincide con Game.BONUS_ATLAS', n); }
-		for (const tipo of ['PLUS', 'SUPER', 'ULTRA', 'DOMINIO', 'HUMILLACION', 'MATAGIGANTES', 'NEXO', 'COMBO', 'FURIA', 'EXHUMAR', 'TEMPLANZA'])
+		for (const tipo of ['PLUS', 'SUPER', 'ULTRA', 'DOMINIO', 'HUMILLACION', 'NEXO', 'COMBO', 'FURIA', 'EXHUMAR', 'TEMPLANZA'])
 			if (A.textOrder.indexOf(global('Game.bonusKey({tipo: "' + tipo + '"})')) < 0) { anomalias++; console.log('ANOMALÍA: sin imagen de texto para', tipo); }
 		for (const nivel of [1, 2, 3])
 			if (A.textOrder.indexOf(global('Game.bonusKey({tipo: "ELEMENTAL", nivel: ' + nivel + '})')) < 0) { anomalias++; console.log('ANOMALÍA: sin imagen de ELEMENTAL nivel', nivel); }
@@ -229,7 +229,7 @@ const FX = global('Game.FX');
 (function pruebaAyuda() {
 	try {
 		const ayuda = global('Game.Viewer.bonusHelp()');
-		for (const t of ['¡PLUS!', '¡SUPER!', '¡ULTRA!', '¡PRISMA!', '¡AFINIDAD!', '¡ELEMENTAL!', '¡DOMINIO!', '¡HUMILLACIÓN!', '¡MATAGIGANTES!', '¡NEXO!',
+		for (const t of ['¡PLUS!', '¡SUPER!', '¡PRISMA!', '¡AFINIDAD!', '¡ELEMENTAL!', '¡DOMINIO!', '¡HUMILLACIÓN!', '¡NEXO!',
 			'¡COMBO!', '¡FURIA!', '¡EXHUMAR!', '¡BONUS!'])
 			if (ayuda.indexOf(t) < 0) { anomalias++; console.log('ANOMALÍA: la ayuda de bonos no tiene', t); }
 		const tile = global('Game.Viewer.kind = "graveyard"; Game.Viewer.owner = true; Game.Viewer.tile(Game.playerCardData[0], 0, true)');
@@ -472,6 +472,42 @@ catch (e) { anomalias++; console.log('ERROR en «Maná X2»:', e.stack); }
 	} catch (e) { anomalias++; console.log('ERROR en la subasta:', e.stack); }
 	global('Game.START_AUCTION = false; Game.AUCTION_MODE = "cartas"; Game.settings.OPPONENT_AI = true'); handlers.f5();
 })();
+// PANTALLA VERTICAL (celular de pie): se elige sola; nada se solapa ni se sale, cada carta de la mano se encuentra bajo su punto y se dibuja sin errores.
+(function pruebaVertical() {
+	const W = global("window.innerWidth"), H = global("window.innerHeight"); let malos = 0;
+	const falla = m => { anomalias++; malos++; console.log("ANOMALÍA: pantalla vertical, " + m); };
+	try {
+		for (const [w, h] of [[390, 700], [360, 640], [375, 553], [412, 860], [768, 1024]]) {
+			global("window.innerWidth = " + w + "; window.innerHeight = " + h); evalJuego("resize()");
+			const t = w + "x" + h + ": ", L = global("Game.CARD_LENGTH"), m = L * global("Game.HAND_CARD_SCALE") / 2;
+			if (!global("Game.vertical")) { falla(t + "no se eligió"); continue; }
+			const pila = s => L * s.pileScale / 2;
+			for (const abajo of [true, false]) {
+				const s = JSON.parse(evalJuego("JSON.stringify(getSideArea(" + abajo + "))")), u = s.hud, d = global("Game.ladoDerecho(Game.PLAYER)") === abajo ? "Game.PLAYER" : "Game.OPPONENT";
+				if (u.x < 0 || u.y < 0 || u.y + u.h > h + 1) falla(t + "la placa se sale");
+				if (s.deckX - pila(s) < u.x + u.w || s.pileX - pila(s) < s.deckX + pila(s)) falla(t + "las pilas se solapan");
+				for (const n of [1, 7, 14]) for (const i of [0, n - 1]) {
+					const p = JSON.parse(global("JSON.stringify(Game.handPos(" + d + ", " + i + ", " + n + ", false))"));
+					if (p.x - m < 0 || p.x + m > w) falla(t + "la mano de " + n + " se sale");
+					if (abajo ? (p.y - m < h / 2 + 2 * L || p.y + m > u.y + 1) : (p.y + m > h / 2 - 2 * L || p.y - m < u.y + u.h - 1)) falla(t + "la mano pisa el tablero o la placa");
+				}
+			}
+			const z = JSON.parse(evalJuego("JSON.stringify(getSacrificeArea())")), sl = JSON.parse(evalJuego("JSON.stringify(getSideArea(true))"));
+			if (z.x < sl.pileX + pila(sl) || z.x + z.w > w || z.y + z.h > h + 1) falla(t + "el portal se solapa o se sale");
+			const n = game.getState().player.hand.length;
+			for (let i = 0; i < n; i++) {
+				const p = JSON.parse(global("JSON.stringify(Game.handPos(Game.PLAYER, " + i + ", " + n + ", false))"));
+				const j = evalJuego("cartaEnMano(Game.PLAYER, " + (p.x - m * 0.9) + ", " + (p.y + m * 0.5) + ")");
+				if (j !== i && j !== evalJuego("selectedCard")) falla(t + "bajo la carta " + i + " sale la " + j);
+			}
+			for (let i = 0; i < 5; i++) { game.update(); game.draw(); }
+		}
+	} catch (e) { anomalias++; malos++; console.log("ERROR en pantalla vertical:", e.stack); }
+	global("window.innerWidth = " + W + "; window.innerHeight = " + H); evalJuego("resize()");
+	if (global("Game.vertical")) falla("no vuelve a horizontal");
+	if (!malos) console.log("pantalla vertical OK: 5 tamaños (manos de 1 a 14, pilas, portal, toque sobre cada carta)");
+})();
+
 // HUD «Frente a frente» (11-dic-2026): el jugador local abajo a la derecha, el rival arriba a la izquierda, el portal de Sacrificios arriba a la
 // derecha sin tocar el HUD local, y el nombre de cada cinta según el modo (cpu, local, tutorial, red anfitrión e invitado, pruebas).
 (function pruebaHud() {
@@ -512,9 +548,10 @@ catch (e) { anomalias++; console.log('ERROR en «Maná X2»:', e.stack); }
 			// pilas: las del local JUSTO ENCIMA de su placa (y del hueco del alma), las del rival JUSTO DEBAJO; sin solaparse entre sí ni con la placa
 			const alto = (s) => L * s.pileScale / 2, bajo = (s) => L * s.pileScale * 0.46 + L * 0.075 + L * 0.04;
 			if (!(sl.pileY + bajo(sl) <= hl.placaY - 2 && sl.pileY + bajo(sl) >= hl.almaTop - 8 * k)) falla(c[0] + ": las pilas del local no están justo encima de la placa (" + (sl.pileY + bajo(sl)) + " vs " + hl.placaY + ")");
-			if (!(sr.pileY - alto(sr) >= hr.placaY + hr.placaH && sr.pileY - alto(sr) <= hr.placaY + hr.placaH + 16 * k)) falla(c[0] + ": las pilas del rival no están justo debajo de su placa");
-			[sl, sr].forEach(s => { if (!(Math.abs(s.deckX - s.pileX) >= L * s.pileScale && Math.min(s.deckX, s.pileX) - alto(s) >= s.hud.x && Math.max(s.deckX, s.pileX) + alto(s) <= s.hud.x + s.hud.w)) falla(c[0] + ": las dos pilas se solapan o salen de la placa"); });
-			if (!(sl.pileY - alto(sl) > zona.y + zona.h)) falla(c[0] + ": el portal se solapa con las pilas del local");
+			if (!(sr.deckY - alto(sr) >= hr.placaY + hr.placaH && sr.deckY - alto(sr) <= hr.placaY + hr.placaH + 16 * k)) falla(c[0] + ": las pilas del rival no están justo debajo de su placa");
+			[sl, sr].forEach(s => { if (!((Math.abs(s.deckX - s.pileX) >= L * s.pileScale || s.pileY - alto(s) >= s.deckY + bajo(s) - 1) && Math.min(s.deckX, s.pileX) - alto(s) >= s.hud.x && Math.max(s.deckX, s.pileX) + alto(s) <= s.hud.x + s.hud.w)) falla(c[0] + ": las dos pilas se solapan o salen de la placa"); });
+			if (c[0] !== "tutorial" && !(sl.pileScale >= 0.5 && sr.pileScale >= 0.5)) falla(c[0] + ": pilas pequeñas");
+			if (!(sl.deckY - alto(sl) > zona.y + zona.h)) falla(c[0] + ": el portal se solapa con las pilas del local");
 			if (!(Math.abs(zona.x + zona.w / 2 - hl.cx) < 1.5 && zona.portal >= 185 * k && zona.portal <= 192 * k)) falla(c[0] + ": portal descentrado o de tamaño " + zona.portal);
 			const caja = JSON.parse(evalJuego("JSON.stringify(getInfoBoxArea())"));
 			if (!(caja.top >= sr.pileBottom && sr.hud.almaTop >= 0)) falla(c[0] + ": el recuadro de información se solapa con las pilas o la placa del rival, o el alma se sale por arriba");
@@ -647,6 +684,235 @@ catch (e) { anomalias++; console.log('ERROR en «Maná X2»:', e.stack); }
 	global("Game.modo = " + JSON.stringify(g.m) + "; Game.settings.OPPONENT_AI = " + g.ia);
 	handlers.f5();
 	if (!malos) console.log("Aviso de maná OK: avisa antes de perder, repetir confirma, se quita solo");
+})();
+// FASE 2 DE «BONOS Y COMBOS» (15-dic-2026, solo gráfico): textos nuevos (forja e imagen, ancho en horizontal y vertical), multiplicador ×2 / ×3 en la suma
+// (con 1 y varios bonos, maná final exacto, sonido grave, REDUCED_FX fijo), aura y contador de RACHA, brillo de RESILIENCIA y una partida completa con todo encendido.
+(function pruebaFase2() {
+	let malos = 0;
+	const falla = m => { anomalias++; malos++; console.log('ANOMALÍA: fase 2 de bonos, ' + m); };
+	const J = global('jaws'), cxOriginal = J.context, G = global('Game');
+	const W0 = global('window.innerWidth'), H0 = global('window.innerHeight');
+	// contexto de grabación: anota cada texto dibujado (con su fuente y el desplazamiento acumulado de translate); measureText = 0,62 de la altura por letra
+	const grabar = () => {
+		const reg = {font: '', textos: []}; let tx = 0, ty = 0; const pila = [];
+		const tam = () => { const m = /(\d+(?:\.\d+)?)px/.exec(reg.font); return m ? +m[1] : 10; };
+		const cx = new Proxy(cxOriginal, {
+			get(t, k) {
+				if (k === 'measureText') return s => ({width: String(s).length * tam() * 0.62});
+				if (k === 'fillText' || k === 'strokeText') return (s, x, y) => { reg.textos.push({s: String(s), x: x + tx, y: y + ty, tam: tam()}); };
+				if (k === 'save') return () => { pila.push([tx, ty]); };
+				if (k === 'restore') return () => { const p = pila.pop(); if (p) { tx = p[0]; ty = p[1]; } };
+				if (k === 'translate') return (x, y) => { tx += x; ty += y; };
+				if (k === 'font') return reg.font;
+				return t[k];
+			},
+			set(t, k, v) { if (k === 'font') reg.font = v; return true; }
+		});
+		return {reg, cx};
+	};
+	const esperado = {TRIADA: '¡TRÍADA!', ESCALERA: '¡ESCALERA!', ESPEJO: '¡ESPEJO!', VENGANZA: '¡VENGANZA!', VINCULO: '¡VÍNCULO!', ASEDIO: '¡ASEDIO!',
+		RACHA: '¡RACHA!', UMBRAL: '¡UMBRAL!', RESILIENCIA: '¡RESILIENCIA!', ULTRA: '¡ULTRA!'};
+	const palabra = t => t.replace(/[¡!]/g, '').toUpperCase();
+	const sonidos = () => { global('var _reg2 = []; var _p2 = Game.Sound.play, _l2 = Game.Sound.later; Game.Sound.play = function(k, s, r) { _reg2.push([k, s, r]); }; Game.Sound.later = function(k, ms, s, r) { _reg2.push([k, s, r, ms]); };'); };
+	const sonidosFin = () => { const r = global('_reg2'); global('Game.Sound.play = _p2; Game.Sound.later = _l2;'); return r; };
+	const guardado = global('JSON.stringify({ia: Game.settings.OPPONENT_AI, st: Game.settings.FX.TEXT_STYLE})');
+	try {
+		handlers.f5();
+		for (let i = 0; i < 3000 && !evalJuego('init'); i++) game.update();
+		global('Game.settings.OPPONENT_AI = false; Game.settings.REDUCED_FX = false');
+		const st = game.getState();
+		// 1) textos, colores, intensidad y sonido propios (sin el de reserva MANA_GAIN); colores distintos entre sí y de los bonos anteriores
+		const nuevos = Object.keys(esperado), colores = [];
+		for (const t of nuevos) {
+			const b = {tipo: t}, c = G.BONUS_COLOR[t], clave = G.Sound.bonusSoundKey(b);
+			if (G.bonusText(b) !== esperado[t]) falla('texto de ' + t + ': ' + G.bonusText(b));
+			if (!/^\d+,\d+,\d+$/.test(c || '') || !(G.bonusTier(b) >= 1 && G.bonusTier(b) <= 3)) falla('color o intensidad de ' + t);
+			if (!clave || clave === 'MANA_GAIN') falla('sin sonido existente asignado a ' + t);
+			colores.push(c);
+		}
+		const viejos = ['PLUS', 'SUPER', 'COMBO', 'DOMINIO', 'HUMILLACION', 'NEXO', 'FURIA', 'EXHUMAR', 'OFRENDA', 'TEMPLANZA', 'ELEMENTAL'].map(t => G.BONUS_COLOR[t]);
+		if (new Set(colores).size !== colores.length || colores.some(c => viejos.includes(c))) falla('colores repetidos entre bonos');
+		if (G.bonusRarity({tipo: 'TRIADA', cantidad: 1}) !== 0 || G.bonusRarity({tipo: 'TRIADA', cantidad: 2}) !== 1 || G.bonusRarity({tipo: 'ASEDIO', cantidad: 2}) !== 1 || G.bonusRarity({tipo: 'RACHA', nivel: 2, cantidad: 1}) !== 0)
+			falla('rareza de los bonos nuevos');
+		// 2) cada texto se dibuja (forja e imagen) sin pasar del ancho del tablero (3,9 largos de carta) y la cola termina; también en pantalla vertical
+		const anchos = [];
+		for (const [w, h] of [[W0, H0], [390, 700]]) {
+			global('window.innerWidth = ' + w + '; window.innerHeight = ' + h); evalJuego('resize()');
+			const L = global('Game.CARD_LENGTH'), tope = Math.min(L * 3.9, global('Game.vertical') ? global('Game.anchoUtil()') : 1e9) + 0.5;
+			for (const estilo of ['forja', 'imagen']) {
+				global('Game.settings.FX.TEXT_STYLE = ' + JSON.stringify(estilo));
+				for (const t of nuevos) {
+					FX.clear();
+					const g = grabar(); J.context = g.cx;
+					FX.onEvents([{type: 'bonus', tipo: t, jugador: true, cantidad: 2, origen: [0, 5, 10], cartas: [0, 5, 10], nivel: 3, mana: 30}], st);
+					let visto = 0, ancho = 0;
+					for (let i = 0; i < 700 && (FX.pendingMana(true) || FX.debug().banners); i++) {
+						game.update(); g.reg.textos.length = 0; game.draw();
+						for (const x of g.reg.textos) if (x.s === (estilo === 'forja' ? palabra(esperado[t]) : esperado[t])) { visto++; ancho = Math.max(ancho, x.s.length * x.tam * 0.62); }
+					}
+					J.context = cxOriginal;
+					if (!visto && !(estilo === 'imagen' && t === 'ULTRA')) falla(t + ' no se dibujó (' + estilo + ')');
+					if (ancho > tope) falla(t + ' se sale del ancho (' + estilo + '): ' + ancho.toFixed(0) + ' > ' + tope.toFixed(0) + (global('Game.vertical') ? ' (vertical)' : ''));
+					if (FX.pendingMana(true)) falla('maná pendiente colgado con ' + t);
+					if (t === 'RESILIENCIA') anchos.push(estilo + (global('Game.vertical') ? '-vertical' : '') + ' ' + Math.round(ancho) + '/' + Math.round(tope));
+				}
+			}
+		}
+		global('window.innerWidth = ' + W0 + '; window.innerHeight = ' + H0); evalJuego('resize()');
+		global('Game.settings.FX.TEXT_STYLE = ' + JSON.stringify(JSON.parse(guardado).st));
+		// 3) multiplicador: ×2 con un solo bono y ×3 con varios; el maná del orbe sube EXACTAMENTE el total, de una vez y después del «×N»
+		const bon = (tipo, cantidad) => ({type: 'bonus', tipo, jugador: true, cantidad, origen: [0, 5, 10], cartas: [0, 5, 10], mana: 20});
+		const casos = [
+			{nombre: '1 bono ×2', evs: [bon('PLUS', 2), {type: 'multiplicador', jugador: true, tipos: ['RESILIENCIA'], base: 2, multiplicador: 2, total: 4, extra: 2, mana: 24}],
+				base: 2, total: 4, factor: 2, textos: ['RESILIENCIA']},
+			{nombre: '3 bonos ×3', evs: [bon('SUPER', 1), bon('NEXO', 1), bon('PLUS', 2), {type: 'multiplicador', jugador: true, tipos: ['RESILIENCIA', 'ULTRA'], base: 4, multiplicador: 3, total: 12, extra: 8, mana: 30}],
+				base: 4, total: 12, factor: 3, textos: ['RESILIENCIA', 'ULTRA']},
+			{nombre: '2 bonos ×2 ULTRA', evs: [bon('TRIADA', 1), bon('ESPEJO', 1), {type: 'multiplicador', jugador: true, tipos: ['ULTRA'], base: 2, multiplicador: 2, total: 4, extra: 2, mana: 24}],
+				base: 2, total: 4, factor: 2, textos: ['ULTRA']}];
+		const notas = [];
+		for (const reducido of [false, true]) for (const c of casos) {
+			global('Game.settings.REDUCED_FX = ' + reducido);
+			FX.clear(); sonidos();
+			const g = grabar(); J.context = g.cx;
+			FX.onEvents(c.evs.map(e => Object.assign({}, e)), st);
+			const t0 = FX.pendingMana(true), n = c.nombre + (reducido ? ' (reducido)' : '');
+			if (t0 !== c.total) falla(n + ': pendiente inicial ' + t0 + ' (esperado ' + c.total + ')');
+			let prev = t0; const bajadas = [], mostrados = [], tamX = new Set(), orden = []; let frameDoble = -1, factorVisto = 0, dosTextos = 0;
+			for (let i = 0; i < 9000; i++) {
+				game.update(); g.reg.textos.length = 0; game.draw();
+				const p = FX.pendingMana(true), d = FX.debug();
+				if (p > prev) falla(n + ': el maná pendiente sube (' + prev + ' → ' + p + ')');
+				if (p < prev) bajadas.push([prev - p, i]);
+				prev = p;
+				if (d.counter) {
+					if (mostrados[mostrados.length - 1] !== d.counter.shown) mostrados.push(d.counter.shown);
+					if (d.counter.mult) factorVisto = d.counter.mult;
+					if (frameDoble < 0 && d.counter.mult && d.counter.shown === c.total && d.counter.total === c.total) frameDoble = i;
+				}
+				const pals = new Set();
+				for (const x of g.reg.textos) {
+					if (x.s === '×' + c.factor) tamX.add(Math.round(x.tam));
+					for (const t of ['RESILIENCIA', 'ULTRA', 'TRIADA', 'ESPEJO', 'SUPER', 'NEXO', 'PLUS']) if (x.s === t) { pals.add(t); if (orden[orden.length - 1] !== t) orden.push(t); }
+				}
+				if (pals.size > 1) dosTextos++;
+				if (!p && !d.banners && !d.counter) break;
+			}
+			J.context = cxOriginal;
+			const reg = sonidosFin();
+			if (prev !== 0) falla(n + ': el maná pendiente no termina (' + prev + ')');
+			if (bajadas.length !== 1 || bajadas[0][0] !== c.total) falla(n + ': el orbe debía subir ' + c.total + ' de una vez: ' + JSON.stringify(bajadas));
+			if (frameDoble < 0 || (bajadas[0] && bajadas[0][1] < frameDoble)) falla(n + ': el orbe subió antes de que el número se doblara');
+			if (mostrados.indexOf(c.base) < 0 || mostrados[mostrados.length - 1] !== c.total || mostrados.some(v => v > c.base && v < c.total)) falla(n + ': el contador no pasa de la base al total: ' + mostrados.join('>'));
+			if (factorVisto !== c.factor || !tamX.size) falla(n + ': el «×' + c.factor + '» no se vio (factor ' + factorVisto + ')');
+			if (reducido && tamX.size !== 1) falla(n + ': el «×N» no está fijo con REDUCED_FX (' + [...tamX].join() + ')');
+			if (!reducido && tamX.size < 2) falla(n + ': el «×N» no golpea (tamaño fijo)');
+			if (dosTextos) falla(n + ': dos textos de bono a la vez en ' + dosTextos + ' cuadros');
+			const idx = c.textos.map(t => orden.indexOf(t));
+			if (idx.some((v, k) => v < 0 || (k && v <= idx[k - 1]))) falla(n + ': textos del multiplicador ' + orden.join('>'));
+			const claves = reg.map(r => r[0]), total = reg.filter(r => r[0] === 'TALLY_TOTAL');
+			if (!total.some(r => r[2] !== undefined && r[2] < 0.9) || claves.lastIndexOf('MANA_FLY') < claves.indexOf('TALLY_TOTAL')) falla(n + ': falta el sonido grave del número que se dobla antes de volar');
+			notas.push(c.factor + '/' + c.total);
+		}
+		global('Game.settings.REDUCED_FX = false');
+		// 4) HUD: aura y contador de RACHA, destello al romperse; brillo de RESILIENCIA en los orbes (horizontal y vertical)
+		const Hud = global('Game.Hud'), Ga = global('Game.Gauge');
+		for (const [w, h] of [[W0, H0], [390, 700]]) {
+			global('window.innerWidth = ' + w + '; window.innerHeight = ' + h); evalJuego('resize()');
+			const W = global('window.innerWidth'), H = global('window.innerHeight');
+			for (const local of [true, false]) {
+				const a = Hud.area(local), banda = [a.cintaY + 0.2 * a.cintaH, a.cintaY + 0.8 * a.cintaH];
+				for (const reducido of [false, true]) {
+					global('Game.settings.REDUCED_FX = ' + reducido);
+					for (const nivel of [2, 5]) {
+						const g = grabar(); J.context = g.cx;
+						Hud.rachaDibujos = 0; Hud.dibujarRacha(a, nivel, null); J.context = cxOriginal;
+						const u = Hud.rachaUltima, car = g.reg.textos.filter(x => x.s.length === 1 && x.y > a.y - 40 * a.k);
+						if (Hud.rachaDibujos !== 1 || u.nivel !== nivel || !u.contador || !(u.alfa > 0.3)) falla('aura de racha nivel ' + nivel + ' ' + JSON.stringify(u));
+						const xs = car.map(x => x.x), ys = car.map(x => x.y);
+						if (car.length < 8 || Math.min(...xs) < a.x || Math.max(...xs) > a.x + a.w || Math.min(...ys) < 0 || Math.max(...ys) > H || Math.max(...xs) > W) falla('contador de racha fuera del HUD o de la pantalla (' + (global('Game.vertical') ? 'vertical' : 'horizontal') + ', ' + (local ? 'local' : 'rival') + ')');
+						if (ys.length && ys[0] > banda[0] && ys[0] < banda[1]) falla('el contador de racha tapa el nombre');
+					}
+					if (reducido) {   // fijo: sin pulso ni destello aunque se acabe de romper
+						Hud.dibujarRacha(a, 4, {t: 0, nivel: 4}); const u1 = Hud.rachaUltima.alfa; Hud.dibujarRacha(a, 4, null);
+						if (Hud.rachaUltima.destello !== 0 || Hud.rachaUltima.alfa !== u1) falla('racha con REDUCED_FX no está fija');
+						Hud.rachaDibujos = 0; Hud.dibujarRacha(a, 0, {t: 100, nivel: 4}); if (Hud.rachaDibujos !== 0) falla('destello de racha rota con REDUCED_FX');
+					}
+				}
+				global('Game.settings.REDUCED_FX = false');
+				Hud.rachaDibujos = 0; Hud.dibujarRacha(a, 0, {t: 100, nivel: 4});
+				if (Hud.rachaDibujos !== 1 || !(Hud.rachaUltima.destello > 0.5) || Hud.rachaUltima.contador) falla('destello al romperse la racha');
+				Hud.rachaDibujos = 0; Hud.dibujarRacha(a, 0, {t: 700, nivel: 4}); Hud.dibujarRacha(a, 1, null); Hud.dibujarRacha(a, 0, null);
+				if (Hud.rachaDibujos !== 0) falla('el aura no se apaga');
+			}
+		}
+		global('window.innerWidth = ' + W0 + '; window.innerHeight = ' + H0); evalJuego('resize()');
+		// RESILIENCIA: brillo en los dos orbes del jugador que la tiene (y no en los del otro); por debajo del latido de vida baja; fijo con REDUCED_FX
+		handlers.f5();
+		for (let i = 0; i < 3000 && !evalJuego('init'); i++) game.update();
+		global('Game.BONUS_RESILIENCIA = true; Game.BONUS_RACHA = true; Game.settings.OPPONENT_AI = false');
+		evalJuego('state.opponent.damage = 16');   // vida del azul = 4 (<= 5)
+		evalJuego('state.player.racha = 3');
+		Ga.resilienciaDibujos = 0; Hud.rachaDibujos = 0;
+		game.update(); game.draw();
+		if (Ga.resilienciaDibujos !== 2 || !/^p-/.test(Ga.resilienciaUltima.key) && !/^o-/.test(Ga.resilienciaUltima.key)) falla('brillo de resiliencia: ' + Ga.resilienciaDibujos + ' orbes (esperados 2, los del azul)');
+		if (Hud.rachaDibujos !== 1 || Hud.rachaUltima.nivel !== 3) falla('aura de racha en el dibujo completo: ' + Hud.rachaDibujos);
+		evalJuego('handleEvents([{type: "rachaRota", jugador: true, nivel: 3}]); state.player.racha = 0');
+		Hud.rachaDibujos = 0; game.draw();
+		if (Hud.rachaDibujos !== 1 || Hud.rachaUltima.contador || !(Hud.rachaUltima.destello > 0)) falla('el destello de racha rota no sale en el dibujo completo');
+		global('Game.settings.REDUCED_FX = true');
+		Ga.draw('t-life', 100, 100, 50, 3, 0.15, 'life', 'Vida', {resiliencia: true}); const a1 = Ga.resilienciaUltima.alfa;
+		Ga.draw('t-life', 100, 100, 50, 3, 0.15, 'life', 'Vida', {resiliencia: true});
+		if (Ga.resilienciaUltima.alfa !== a1) falla('el brillo de resiliencia no es fijo con REDUCED_FX');
+		global('Game.settings.REDUCED_FX = false');
+		const n0 = Ga.resilienciaDibujos; Ga.draw('t-mana', 100, 100, 50, 10, 0.5, 'mana', 'Maná', {heartbeat: false}); if (Ga.resilienciaDibujos !== n0) falla('brillo de resiliencia sin pedirlo');
+		global('Game.BONUS_RESILIENCIA = undefined; Game.BONUS_RACHA = undefined'); global('delete Game.BONUS_RESILIENCIA; delete Game.BONUS_RACHA');
+		console.log('fase 2 bonos OK (textos ' + nuevos.length + ' en forja e imagen, RESILIENCIA ' + anchos.join(', ') + '; multiplicador ' + notas.join(' ') + ' de ×factor/total; aura de racha, brillo de resiliencia)');
+	} catch (e) { anomalias++; malos++; console.log('ERROR en la fase 2 de bonos:', e.stack); }
+	J.context = cxOriginal;
+	global('window.innerWidth = ' + W0 + '; window.innerHeight = ' + H0); evalJuego('resize()');
+	const gd = JSON.parse(guardado);
+	global('Game.settings.OPPONENT_AI = ' + gd.ia + '; Game.settings.REDUCED_FX = false; Game.settings.FX.TEXT_STYLE = ' + JSON.stringify(gd.st));
+	handlers.f5();
+})();
+// Partida completa con TODOS los bonos nuevos encendidos (el multiplicador y la racha salen a menudo con umbrales bajos): por cada acción, el maná que la capa gráfica
+// deja pendiente de llegar al orbe es EXACTAMENTE el de sus bonos (+ el extra del multiplicador); al final no queda nada pendiente y ninguna jugada lanza.
+(function pruebaTodosLosBonosNuevos() {
+	const falla = m => { anomalias++; console.log('ANOMALÍA: partida con los bonos nuevos, ' + m); };
+	const nuevos = ['TRIADA', 'ESCALERA', 'ESPEJO', 'VENGANZA', 'VINCULO', 'ASEDIO', 'RACHA', 'UMBRAL', 'RESILIENCIA', 'ULTRA'];
+	const extra = {ASEDIO_BORDES: true, RACHA_CONDICION: '"captura"', RESILIENCIA_MODO: '"relativo"', RESILIENCIA_DIFERENCIA: 1, ULTRA_TIPOS: 2, UMBRAL_MIN: 2};
+	const onOriginal = FX.onEvents, cuenta = {};
+	try {
+		global(nuevos.map(n => 'Game.BONUS_' + n + ' = true').join('; ') + '; ' + Object.keys(extra).map(k => 'Game.' + k + ' = ' + extra[k]).join('; ') + '; Game.settings.OPPONENT_AI = true');
+		FX.onEvents = function(ev) {
+			const antes = {true: FX.pendingMana(true), false: FX.pendingMana(false)}, esp = {true: 0, false: 0};
+			for (const e of ev) {
+				if (e.type === 'bonus') { esp[e.jugador] += e.cantidad; cuenta[e.tipo] = (cuenta[e.tipo] || 0) + 1; }
+				else if (e.type === 'multiplicador') {
+					esp[e.jugador] += e.extra; cuenta.multiplicador = (cuenta.multiplicador || 0) + 1;
+					if (e.total !== e.base * e.multiplicador || e.extra !== e.total - e.base) falla('multiplicador incoherente ' + JSON.stringify(e));
+				} else if (e.type === 'racha' || e.type === 'rachaRota') cuenta[e.type] = (cuenta[e.type] || 0) + 1;
+			}
+			const r = onOriginal.apply(this, arguments);
+			for (const o of [true, false]) if (FX.pendingMana(o) - antes[o] !== esp[o]) falla('pendiente +' + (FX.pendingMana(o) - antes[o]) + ' en vez de +' + esp[o] + ' (' + o + ')');
+			return r;
+		};
+		handlers.f5();
+		let ticks = 0;
+		for (; ticks < 600000; ticks++) {
+			game.update();
+			if (ticks % 5 === 0) game.draw();
+			const s = game.getState();
+			if (ticks % 3 === 0 && s.turn === true && handlers.f1) handlers.f1();
+			if (s.phase === 'over') break;
+		}
+		for (let q = 0; q < 3000 && (q < 400 || FX.pendingMana(true) || FX.pendingMana(false)); q++) game.update();
+		if (game.getState().phase !== 'over') falla('la partida no terminó');
+		if (FX.pendingMana(true) || FX.pendingMana(false)) falla('maná pendiente al terminar');
+		console.log('partida con todos los bonos nuevos OK (' + ticks + ' ticks): ' + Object.keys(cuenta).sort().map(k => k + ' ' + cuenta[k]).join(', '));
+	} catch (e) { anomalias++; console.log('ERROR en la partida con los bonos nuevos:', e.stack); }
+	FX.onEvents = onOriginal;
+	global(nuevos.map(n => 'delete Game.BONUS_' + n).join('; ') + '; ' + Object.keys(extra).map(k => 'delete Game.' + k).join('; '));
+	handlers.f5();
 })();
 let bonosVistos = 0, exhumaciones = 0;
 // Acciones de maná de la IA RIVAL (js/juego/main.js, camino real de su turno: el jugador usa F1 solo en su turno): eventos "bonus" EXHUMAR del rival.

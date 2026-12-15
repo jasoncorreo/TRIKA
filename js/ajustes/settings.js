@@ -31,7 +31,7 @@ Game.settings = {
 	"NEW_CHAIN_SOUNDS": true,
 
 	// true: cada bono de maná con su sonido propio (aprobados por el usuario, 12-nov-2026): NEXO, TEMPLANZA, FURIA, EXHUMAR, OFRENDA, PRISMA, AFINIDAD,
-	// DOMINIO, MATAGIGANTES, ULTRA y HUMILLACIÓN (PLUS, SUPER, ELEMENTAL nivel 3 y COMBO conservan los suyos); mapa en Game.BONUS_SOUND_OWN (js/sonido/sound.js).
+	// DOMINIO y HUMILLACIÓN (PLUS, SUPER, ELEMENTAL nivel 3 y COMBO conservan los suyos); mapa en Game.BONUS_SOUND_OWN (js/sonido/sound.js).
 	// false: el mapa anterior, donde varios bonos compartían sonido (Game.BONUS_SOUND_SHARED).
 	"NEW_BONUS_SOUNDS": true,
 
@@ -49,8 +49,7 @@ Game.settings = {
 		// CASILLAS NEXO: ahora se distinguen por la propia imagen del tapete (img/board-mat.jpg, baldosas de las esquinas aclaradas con
 		// tools/arte/tapete_nexo.py; el original está en img/board-mat-original.jpg). true = además el tinte violeta pintado en el canvas (FX.drawBoardCells).
 		"NEXUS_TINT": false,
-		// ORDEN DE LECTURA (Engine.ordenLectura): punto tenue en la esquina exterior de la casilla donde empieza la resolución del turno
-		// (casilla 1 con el turno azul, casilla 16 con el rojo), como el LED de la mesa física
+		// ESQUINA DE INICIO (Engine.ordenLectura, state.esquina): triángulo rojo pequeño en la esquina del tablero desde la que se leen los efectos
 		"INDICADOR_LECTURA": true,
 		// SONIDO (los bonos reutilizan sus sonidos con otro tono y volumen; la capa shimmer, rayos, contador y remate usan archivos propios si NEW_CHAIN_SOUNDS)
 		// (24-nov-2026, tono adulto) la cadena sube poco de tono (antes 1 semitono por nivel hasta 9: sonaba a dibujos animados); la intensidad
@@ -241,31 +240,29 @@ Game.toggleHelp = function(key) {
 	Game.needsRender = true;
 };
 
-// ---------------------------------------------------------------- submenú «Reglas de maná y bonos» (21-nov-2026)
+// ---------------------------------------------------------------- panel «Bonos y combos» (fase 2 de «bonos y combos», 15-dic-2026)
 
 /**
- * Reglas de maná que se encienden y apagan desde el menú de opciones (submenú «Reglas de maná y bonos», Game.Viewer kind "ruleOptions").
- * Cada entrada: id, texto (el de pantalla), desc() y valor() (leídos en vivo de las reglas), on = valores que se ponen al encenderla y
- * off = al apagarla (claves de Engine.DEFAULT_RULES, que el motor lee en vivo de Game). Las que están apagadas en Engine.DEFAULT_RULES
- * salen en el apartado EXPERIMENTAL (deshabilitadas por razones especiales). Cambian la partida en curso al momento y duran hasta
- * cerrar la página (no se guardan).
+ * Bonos y multiplicadores que se encienden y apagan desde el panel «Bonos y combos» (Game.Viewer kind "bonos"). Cada entrada: id, texto
+ * (el de pantalla), grupo ("existentes" | "nuevos" | "multiplicadores"), desc() y valor() (leídos en vivo de las reglas), on / off = valores
+ * de Engine.DEFAULT_RULES que se ponen al encenderla / apagarla y, si tiene variantes, `variante` {clave, etiqueta, opciones: [{valor, texto()}]}.
+ * El cambio vale al instante y SE GUARDA en este navegador (Game.guardarBonos, clave "trika.bonos"): no se restablece al reiniciar ni al
+ * volver a abrir el juego. Las reglas que no son bonos están en Game.RULE_OPTIONS.
  */
-Game.RULE_OPTIONS = (function() {
+Game.BONUS_OPTIONS = (function() {
 	var R = function(k) { return Engine.rule(Game, k); };
 	var bono = function(id, texto, desc, valor) {
 		var on = {}, off = {};
 		on["BONUS_" + id] = true; off["BONUS_" + id] = false;
 		return {id: id, texto: texto, desc: desc, valor: valor, on: on, off: off};
 	};
-	return [
+	var lista = [
 		bono("PLUS", "¡PLUS!", function() { return "Cartas retiradas del tablero más allá de " + Game.LINE_LENGTH + " (suma las líneas)"; }, function() { return "+1 por carta"; }),
 		bono("SUPER", "¡SUPER!", function() { return "Cartas capturadas más allá de la primera"; }, function() { return "+1 por carta"; }),
-		bono("ULTRA", "¡ULTRA!", function() { return "Línea de " + Game.BOARD_SIZE + " de borde a borde (se suma al Plus). Desactivado: se parece mucho a ¡PLUS!"; }, function() { return "+" + R("ULTRA_VALUE") + " por línea"; }),
 		bono("ELEMENTAL", "¡PRISMA! / ¡AFINIDAD! / ¡ELEMENTAL!", function() { return "Línea de cartas todas con elemento: todas distintas / 2 o más iguales / todas iguales (una neutral la anula)"; },
 			function() { return "+" + R("BONUS_ELEMENTAL_LEVELS").join(" / +") + " por línea"; }),
-		bono("DOMINIO", "¡DOMINIO!", function() { return R("DOMINIO_MODE") === "attack" ? "Captura con un lado de valor impreso A (10)" : "Captura una carta por su lado A (10): el A debilitado por un elemento cae ante un valor mayor"; }, function() { return "+" + R("DOMINIO_VALUE") + " por carta"; }),
+		bono("DOMINIO", "¡DOMINIO!", function() { return R("DOMINIO_MODE") === "attack" ? "Captura con un lado de valor impreso X (10)" : "Captura una carta por su lado X (10): la X debilitada por un elemento cae ante un valor mayor"; }, function() { return "+" + R("DOMINIO_VALUE") + " por carta"; }),
 		bono("HUMILLACION", "¡HUMILLACIÓN!", function() { return "Captura con un lado de valor impreso 1"; }, function() { return "+" + R("HUMILLACION_VALUE") + " por carta"; }),
-		bono("MATAGIGANTES", "¡MATAGIGANTES!", function() { return "Captura de una carta de nivel mayor que la colocada"; }, function() { return "+" + R("MATAGIGANTES_VALUE") + " por carta"; }),
 		bono("NEXO", "¡NEXO!", function() { return "Colocar en una esquina (casilla Nexo, sin elemento)"; }, function() { return "+" + R("NEXO_VALUE"); }),
 		bono("COMBO", "¡COMBO!", function() { return "Por cada tipo de bono de la jugada más allá del primero (los desactivados y el Nexo no cuentan)"; }, function() { return "+1 por tipo"; }),
 		bono("FURIA", "¡FURIA!", function() { return "Quien recibe daño gana maná en el golpe (no si queda sin vida)"; },
@@ -273,14 +270,61 @@ Game.RULE_OPTIONS = (function() {
 		bono("EXHUMAR", "¡EXHUMAR!", function() { var n = R("EXHUMAR_PER_TURN"); return "Antes de colocar, sacrificar una o más cartas de tu cementerio (van al Destierro" + (R("EXHUMAR_TRIGGERS") ? "; activan «Al sacrificar»" : "; sin su efecto de sacrificio") + "); " + (R("EXHUMAR_LIFE_COST") ? "cada una cuesta " + R("EXHUMAR_LIFE_COST") + " de vida; " : "") + (n === null || n === undefined ? "sin límite" : n + " por turno"); },
 			function() { var v = R("EXHUMAR_VALUE"); return (v === null || v === undefined) ? "su coste" : "+" + v + " por carta"; }),
 		bono("TEMPLANZA", "¡BONUS!", function() { return "Al empezar tu turno, si en el anterior no hiciste ninguna acción de maná (no en el primer turno)"; }, function() { return "+" + R("TEMPLANZA_VALUE"); }),
+		// ---- nuevos (fase 1 de «bonos y combos»; apagados por defecto)
+		bono("TRIADA", "¡TRÍADA!", function() { return "Línea cuyas cartas tienen todas el mismo coste de maná"; }, function() { return "+1 con 3 cartas, +2 con 4, por línea"; }),
+		bono("ESCALERA", "¡ESCALERA!", function() { return "Línea con costes consecutivos, en cualquier orden (por ejemplo 4-3-5 o 2-3-4-5)"; }, function() { return "+1 con 3 cartas, +2 con 4, por línea"; }),
+		bono("ESPEJO", "¡ESPEJO!", function() { return "Línea cuyas dos cartas de los extremos tienen el mismo coste"; }, function() { return "+" + R("ESPEJO_VALUE") + " por línea"; }),
+		bono("VENGANZA", "¡VENGANZA!", function() { return "Capturas la carta que el rival colocó en su turno anterior, si esa carta te capturó alguna carta en ese turno"; }, function() { return "+" + R("VENGANZA_VALUE"); }),
+		bono("VINCULO", "¡VÍNCULO!", function() { return "Colocas una carta elemental junto a cartas tuyas del mismo elemento (por los lados; las neutrales no cuentan)"; },
+			function() { var n = R("VINCULO_NIVELES") || []; return "1 vecina +" + n[0] + ", 2 vecinas +" + n[1] + ", 3 o más +" + n[2]; }),
+		bono("ASEDIO", "¡ASEDIO!", function() { return "Capturas una carta que queda rodeada por los 4 lados por cartas tuyas" + (R("ASEDIO_BORDES") ? " (el borde del tablero cuenta como lado cerrado)" : " (una carta de borde nunca cuenta)"); },
+			function() { return "+" + R("ASEDIO_VALUE") + " por carta"; }),
+		bono("RACHA", "¡RACHA!", function() {
+				var c = R("RACHA_CONDICION");
+				return (c === "captura" ? "Capturas alguna carta" : c === "ambas" ? "Formas una línea y capturas en la misma jugada" : "Formas una línea") + " en turnos tuyos seguidos; se rompe el primer turno que no lo cumples";
+			}, function() { return "+1 el 2.º turno seguido, +2 el 3.º... hasta +" + R("RACHA_MAX"); }),
+		bono("UMBRAL", "¡UMBRAL!", function() { return "Al exhumar con " + R("UMBRAL_MIN") + " o más cartas en tu cementerio (se cuenta antes de exhumar)"; }, function() { return "+" + R("UMBRAL_VALUE") + " sobre el maná de Exhumar"; }),
+		// ---- multiplicadores (valen sobre el maná de los bonos de la jugada; se suman entre sí)
+		bono("RESILIENCIA", "¡RESILIENCIA! ×2", function() {
+				return R("RESILIENCIA_MODO") === "relativo" ? "Si vas " + R("RESILIENCIA_DIFERENCIA") + " o más de vida por debajo del rival, los bonos de la jugada se multiplican" :
+					"Con " + R("RESILIENCIA_VIDA") + " de vida o menos, los bonos de la jugada se multiplican";
+			}, function() { return "maná de los bonos de la jugada"; }),
+		bono("ULTRA", "¡ULTRA! ×2", function() { return "Una jugada con " + R("ULTRA_TIPOS") + " o más tipos distintos de bono (no cuentan Nexo ni Combo): los bonos de la jugada se multiplican"; }, function() { return "maná de los bonos de la jugada"; })
+	];
+	var nuevos = {TRIADA: 1, ESCALERA: 1, ESPEJO: 1, VENGANZA: 1, VINCULO: 1, ASEDIO: 1, RACHA: 1, UMBRAL: 1}, mults = {RESILIENCIA: 1, ULTRA: 1}, porId = {};
+	for (var i = 0; i < lista.length; i++) {
+		lista[i].grupo = mults[lista[i].id] ? "multiplicadores" : (nuevos[lista[i].id] ? "nuevos" : "existentes");
+		porId[lista[i].id] = lista[i];
+	}
+	var v = function(valor, texto) { return {valor: valor, texto: texto}; };
+	porId.RACHA.variante = {clave: "RACHA_CONDICION", etiqueta: "Condición", opciones: [
+		v("linea", function() { return "Línea"; }), v("captura", function() { return "Captura"; }), v("ambas", function() { return "Línea y captura"; })]};
+	porId.RESILIENCIA.variante = {clave: "RESILIENCIA_MODO", etiqueta: "Modo", opciones: [
+		v("absoluto", function() { return "Con " + R("RESILIENCIA_VIDA") + " de vida o menos"; }),
+		v("relativo", function() { return R("RESILIENCIA_DIFERENCIA") + " o más de vida por debajo"; })]};
+	porId.ASEDIO.variante = {clave: "ASEDIO_BORDES", etiqueta: "El borde cuenta", opciones: [v(true, function() { return "Sí"; }), v(false, function() { return "No"; })]};
+	return lista;
+})();
+
+/**
+ * Reglas de maná y de partida que no son bonos, para el modo de pruebas (submenú «Reglas de prueba», Game.Viewer kind "ruleOptions").
+ * Cada entrada: id, texto (el de pantalla), desc() y valor() (leídos en vivo de las reglas), on = valores que se ponen al encenderla y
+ * off = al apagarla (claves de Engine.DEFAULT_RULES, que el motor lee en vivo de Game). Las que están apagadas en Engine.DEFAULT_RULES
+ * salen en el apartado EXPERIMENTAL (deshabilitadas por razones especiales). Cambian la partida en curso al momento; se guardan con las
+ * opciones del modo de pruebas (Game.saveOptions). Los bonos viven en Game.BONUS_OPTIONS.
+ */
+Game.RULE_OPTIONS = (function() {
+	return [
 		{id: "SUBASTA", texto: "Subasta de inicio", desc: function() { return Engine.auctionMode(Game) === "cartas" ?
 				"Tras ver la mano, cada jugador ofrece en secreto cartas de su mano por iniciar (solo se revela cuántas): empieza quien ofrece más y las destierra sin maná; el otro las recupera; empate = sorteo (se aplica al reiniciar, F5)" :
 				"Antes de empezar cada jugador ofrece en secreto maná por iniciar: empieza quien ofrece más y lo paga; empate = sorteo (se aplica al reiniciar, F5)"; },
 			valor: function() { return Engine.auctionMode(Game) === "cartas" ? "0 a " + Engine.auctionMaxCards(Game) + " cartas" : "0 a " + Engine.auctionMaxBid(Game) + " de maná"; }, on: {START_AUCTION: true}, off: {START_AUCTION: false}},
 		{id: "SUBASTA_MANA", texto: "Subasta con maná", desc: function() { return "La subasta de inicio se hace con maná en lugar de cartas: empieza quien ofrece más maná y lo paga (se aplica al reiniciar, F5)"; },
 			valor: function() { return "0 a " + Engine.auctionMaxBid(Game) + " de maná"; }, on: {AUCTION_MODE: "mana"}, off: {AUCTION_MODE: "cartas"}},
-		{id: "ORIENTACION", texto: "Orientación por dueño", desc: function() { return "Cada carta toma la orientación de quien la coloca: las del jugador 2 (rojo) quedan giradas 180° y su valor de arriba apunta siempre al rival; al capturarla conserva su orientación"; },
+		{id: "ORIENTACION", texto: "Orientación por dueño", desc: function() { return "Como en el juego físico: cada carta toma la orientación de quien la coloca: las del jugador 2 (rojo) quedan giradas 180° y su valor de arriba apunta siempre al rival; al capturarla conserva su orientación"; },
 			valor: function() { return "0° / 180°"; }, on: {ORIENTACION_POR_DUENO: true}, off: {ORIENTACION_POR_DUENO: false}},
+		{id: "ESQUINA", texto: "Esquina de inicio al azar", desc: function() { return "Cada partida sortea una esquina del tablero (triángulo rojo): los efectos se resuelven desde ella como se lee un libro. Apagada: desde los ojos de quien juega (se aplica al reiniciar, F5)"; },
+			valor: function() { return "1 de 4 esquinas"; }, on: {ESQUINA_INICIO: true}, off: {ESQUINA_INICIO: false}},
 		{id: "SOLO", texto: "Protección de la primera carta", desc: function() { return "La primera carta de la partida bloquea las casillas de sus lados (arriba, derecha, abajo, izquierda) para el rival durante su primer turno: no puede colocar ahí ni voltearla (escudo azul)"; },
 			valor: function() { return "hasta 4 casillas, 1 turno del rival"; }, on: {SOLO_PROTECTION: true}, off: {SOLO_PROTECTION: false}},
 		{id: "SOLO_TODAS", texto: "Protección en solitario (toda la partida)", desc: function() { return "Como la de la primera carta, pero para cualquier carta colocada sin cartas a sus lados durante toda la partida"; },
@@ -333,6 +377,150 @@ Game.resetRuleOptions = function() {
 };
 
 /**
+ * BONOS GUARDADOS (15-dic-2026, exigencia del usuario: lo que se enciende o apaga en «Bonos y combos» queda así, en TODOS los modos, entre
+ * partidas y al reabrir el navegador). localStorage "trika.bonos" = {v: 1, reglas: {solo lo que difiere de Engine.DEFAULT_RULES}}.
+ * Game.aplicarModo los aplica en todos los modos salvo el tutorial (siempre reglas por defecto). En red valen los del anfitrión: durante la
+ * partida el panel es de solo lectura (Game.bonosSoloLectura) y las reglas que recibe el invitado NUNCA se guardan (Game.bonosAjenos).
+ */
+Game.BONOS_KEY = "trika.bonos";
+Game.bonosAjenos = false;   // true = las reglas de bonos en uso son las del anfitrión (invitado en red): no son del jugador y no se guardan
+
+/** Claves de reglas que controla el panel (on, off y variantes). */
+Game.bonoClaves = function() {
+	var claves = [], vistas = {}, i, k, add = function(c) { if (!vistas[c]) { vistas[c] = true; claves.push(c); } };
+	for (i = 0; i < Game.BONUS_OPTIONS.length; i++) {
+		var o = Game.BONUS_OPTIONS[i];
+		for (k in o.on) add(k);
+		for (k in o.off) add(k);
+		if (o.variante) add(o.variante.clave);
+	}
+	return claves;
+};
+
+/** La clave de regla es de un bono del panel. */
+Game.esClaveBono = function(k) { return Game.bonoClaves().indexOf(k) >= 0; };
+
+Game.bonoPorId = function(id) {
+	for (var i = 0; i < Game.BONUS_OPTIONS.length; i++) if (Game.BONUS_OPTIONS[i].id === id) return Game.BONUS_OPTIONS[i];
+	return null;
+};
+
+/** Valor de la variante de un bono con las reglas en uso. */
+Game.bonoVariante = function(opt) { return opt.variante ? Engine.rule(Game, opt.variante.clave) : undefined; };
+
+/** Deja solo las reglas válidas de un guardado: clave conocida del panel y valor del tipo o de la lista permitidos; lo demás se ignora. */
+Game.validarBonos = function(reglas) {
+	var out = {}, permitidos = {}, i, k;
+	if (!reglas || typeof reglas !== "object" || reglas instanceof Array) return out;
+	for (i = 0; i < Game.BONUS_OPTIONS.length; i++) {
+		var o = Game.BONUS_OPTIONS[i];
+		for (k in o.on) permitidos[k] = [true, false];
+		for (k in o.off) permitidos[k] = [true, false];
+		if (o.variante) permitidos[o.variante.clave] = o.variante.opciones.map(function(x) { return x.valor; });
+	}
+	for (k in reglas)
+		if (Object.prototype.hasOwnProperty.call(reglas, k) && Object.prototype.hasOwnProperty.call(permitidos, k) && permitidos[k].indexOf(reglas[k]) >= 0)
+			out[k] = reglas[k];
+	return out;
+};
+
+/** Por qué el panel es de solo lectura ("tutorial" | "invitado" | "anfitrion") o "" si se puede cambiar. */
+Game.bonosSoloLectura = function() {
+	if (Game.modo === "tutorial") return "tutorial";
+	var s = Game.Red && Game.Red.sesion;
+	if (Game.modo === "red" && s) {
+		if (!s.anfitrion) {
+			if (Game.bonosAjenos || /^(inicial|esperando|conectando|jugando|pausada)$/.test(s.estado)) return "invitado";
+		} else if (/^(inicial|esperando|conectando|jugando|pausada)$/.test(s.estado))
+			return "anfitrion";
+	}
+	if (Game.bonosAjenos && !s) Game.recuperarBonosPropios();   // la sala se cerró: las reglas del anfitrión ya no valen
+	return "";
+};
+
+/** Lee lo guardado (validado). Sin "trika.bonos" toma los bonos de "trika.opciones" (migración, una sola vez) y los guarda en la clave nueva. */
+Game.leerBonosGuardados = function() {
+	try {
+		var raw = window.localStorage.getItem(Game.BONOS_KEY);
+		if (raw !== null && raw !== undefined) {
+			var d;
+			try { d = JSON.parse(raw); } catch (e0) { d = null; }
+			return (d && d.v === 1) ? Game.validarBonos(d.reglas) : {};
+		}
+		var g = JSON.parse(window.localStorage.getItem(Game.OPTIONS_KEY) || "null");
+		if (!g || typeof g !== "object") return {};
+		var viejas = {}, k;
+		for (k in (g.reglas || {})) if (!(k === "BONUS_ULTRA" && g.v !== 2)) viejas[k] = g.reglas[k];   // el ULTRA antiguo (línea de borde a borde) no vale
+		var reglas = Game.validarBonos(viejas), hay = false;
+		for (k in reglas) { hay = true; break; }
+		if (hay) window.localStorage.setItem(Game.BONOS_KEY, JSON.stringify({v: 1, reglas: reglas}));
+		return reglas;
+	} catch (e) { return {}; }   // sin almacenamiento o datos dañados: valores por defecto
+};
+
+/** Aplica los bonos guardados (los que no están guardados vuelven a su valor por defecto). */
+Game.cargarBonos = function() {
+	var claves = Game.bonoClaves(), guardado = Game.leerBonosGuardados();
+	for (var i = 0; i < claves.length; i++) {
+		var k = claves[i];
+		try { Game[k] = Object.prototype.hasOwnProperty.call(guardado, k) ? guardado[k] : Engine.DEFAULT_RULES[k]; } catch (e) { /* solo lectura */ }
+	}
+	Game.needsRender = true;
+	return guardado;
+};
+
+/** Vuelve a los bonos propios del jugador (tras una partida en red como invitado). */
+Game.recuperarBonosPropios = function() {
+	Game.bonosAjenos = false;
+	Game.cargarBonos();
+};
+
+/** Guarda en este navegador los bonos que difieren de los de por defecto. false si el panel es de solo lectura. */
+Game.guardarBonos = function() {
+	if (Game.bonosSoloLectura()) return false;
+	var reglas = {}, claves = Game.bonoClaves();
+	for (var i = 0; i < claves.length; i++) {
+		var k = claves[i];
+		if (JSON.stringify(Engine.rule(Game, k)) !== JSON.stringify(Engine.DEFAULT_RULES[k])) reglas[k] = Game[k];
+	}
+	try { window.localStorage.setItem(Game.BONOS_KEY, JSON.stringify({v: 1, reglas: reglas})); } catch (e) { /* sin almacenamiento: solo esta sesión */ }
+	return true;
+};
+
+/** Enciende o apaga un bono (al instante) y lo guarda. false si no existe o el panel es de solo lectura. */
+Game.alternarBono = function(id) {
+	var opt = Game.bonoPorId(id);
+	if (!opt || Game.bonosSoloLectura()) return false;
+	var vals = Game.ruleOptionOn(opt) ? opt.off : opt.on;
+	for (var k in vals) Game[k] = vals[k];
+	Game.guardarBonos();
+	Game.needsRender = true;
+	return true;
+};
+
+/** Elige la variante de un bono (p. ej. RACHA_CONDICION) y la guarda. false si no existe, el valor no vale o es de solo lectura. */
+Game.fijarVariante = function(id, valor) {
+	var opt = Game.bonoPorId(id);
+	if (!opt || !opt.variante || Game.bonosSoloLectura()) return false;
+	var ok = opt.variante.opciones.some(function(x) { return x.valor === valor; });
+	if (!ok) return false;
+	Game[opt.variante.clave] = valor;
+	Game.guardarBonos();
+	Game.needsRender = true;
+	return true;
+};
+
+/** «Restablecer valores por defecto»: todos los bonos y variantes vuelven a Engine.DEFAULT_RULES y se guarda. */
+Game.restablecerBonos = function() {
+	if (Game.bonosSoloLectura()) return false;
+	var claves = Game.bonoClaves();
+	for (var i = 0; i < claves.length; i++) Game[claves[i]] = Engine.DEFAULT_RULES[claves[i]];
+	Game.guardarBonos();
+	Game.needsRender = true;
+	return true;
+};
+
+/**
  * OPCIONES GUARDADAS (23-nov-2026, pedido del usuario): las reglas del submenú que difieren de las de por defecto, las reglas del menú
  * (Game.rules: OPEN, ELEMENTAL) y si el rival es la IA se guardan en este navegador (localStorage "trika.opciones") y se recuperan al
  * volver a abrir el juego. Solo se guarda lo cambiado: un valor por defecto nuevo del juego se aplica a lo que no se tocó.
@@ -350,14 +538,17 @@ Game.saveOptions = function() {
 			for (k in opt.on) if (Engine.rule(Game, k) !== Engine.DEFAULT_RULES[k]) reglas[k] = Game[k];
 			for (k in opt.off) if (Engine.rule(Game, k) !== Engine.DEFAULT_RULES[k]) reglas[k] = Game[k];
 		}
-		window.localStorage.setItem(Game.OPTIONS_KEY, JSON.stringify({reglas: reglas, rules: Game.rules, opponentAI: Game.settings.OPPONENT_AI, aiOpponent: Game.settings.AI_OPPONENT}));
+		window.localStorage.setItem(Game.OPTIONS_KEY, JSON.stringify({v: 2, reglas: reglas, rules: Game.rules, opponentAI: Game.settings.OPPONENT_AI, aiOpponent: Game.settings.AI_OPPONENT}));
 	} catch (e) { /* sin almacenamiento: solo esta sesión */ }
 };
 Game.loadOptions = function() {
 	try {
 		var g = JSON.parse(window.localStorage.getItem(Game.OPTIONS_KEY) || "null");
 		if (!g) return;
-		for (var k in (g.reglas || {})) if (Object.prototype.hasOwnProperty.call(Engine.DEFAULT_RULES, k)) Game[k] = g.reglas[k];
+		// v:2 (fase 1 de «bonos y combos»): BONUS_ULTRA cambió de significado, así que el de un guardado sin versión se ignora; las reglas
+		// eliminadas (BONUS_MATAGIGANTES, ULTRA_VALUE...) ya no están en DEFAULT_RULES y se saltan solas
+		// los bonos (Game.BONUS_OPTIONS) ya no se guardan aquí sino en "trika.bonos" (Game.cargarBonos, que migra los de este guardado)
+		for (var k in (g.reglas || {})) if (Object.prototype.hasOwnProperty.call(Engine.DEFAULT_RULES, k) && !Game.esClaveBono(k)) Game[k] = g.reglas[k];
 		for (var r in (g.rules || {})) if (typeof Game.rules[r] === "boolean" && typeof g.rules[r] === "boolean") Game.rules[r] = g.rules[r];
 		if (typeof g.opponentAI === "boolean") Game.settings.OPPONENT_AI = g.opponentAI;
 		if (typeof g.aiOpponent === "string" && Game.AI_STYLE_NAMES[g.aiOpponent]) Game.settings.AI_OPPONENT = g.aiOpponent;
@@ -399,6 +590,10 @@ Game.aplicarModo = function(modo) {
 			if (estilo && Game.AI_STYLE_NAMES[estilo]) Game.settings.AI_OPPONENT = estilo;
 		} catch (e3) { /* sin almacenamiento */ }
 	}
+	// BONOS GUARDADOS (trika.bonos): se aplican en todos los modos salvo el tutorial (siempre reglas por defecto). En red, el invitado recibirá
+	// los del anfitrión (Game.Red.aplicarConfig) encima de estos, sin guardarlos.
+	Game.bonosAjenos = false;
+	if (modo !== "tutorial") Game.cargarBonos();
 	var body = (typeof document !== "undefined") ? document.body : undefined;
 	if (body) {
 		var c = String(body.className || "").replace(/\bsin-pruebas\b/g, "").replace(/\s+/g, " ").replace(/^ | $/g, "");
@@ -431,16 +626,19 @@ Game.BONUS_TEXT = {
 	PLUS: "¡PLUS!",
 	SUPER: "¡SUPER!",
 	COMBO: "¡COMBO!",
-	ULTRA: "¡ULTRA!",
+	ULTRA: "¡ULTRA!",   // multiplicador (no es un bono de la lista): texto, color y sonido para la fase 2
 	ELEMENTAL: "¡ELEMENTAL!",   // por defecto; según el nivel se usa Game.BONUS_ELEMENTAL_TEXT
 	DOMINIO: "¡DOMINIO!",
 	HUMILLACION: "¡HUMILLACIÓN!",
-	MATAGIGANTES: "¡MATAGIGANTES!",
 	NEXO: "¡NEXO!",
 	FURIA: "¡FURIA!",
 	EXHUMAR: "¡EXHUMAR!",
 	OFRENDA: "¡OFRENDA!",
-	TEMPLANZA: "¡BONUS!"   // nombre en pantalla; el identificador interno sigue siendo TEMPLANZA
+	TEMPLANZA: "¡BONUS!",   // nombre en pantalla; el identificador interno sigue siendo TEMPLANZA
+	// fase 2 de «bonos y combos» (15-dic-2026): sin fila en img/bonus-text.png (no se pudo regenerar); el estilo «forja» los dibuja en canvas y
+	// con TEXT_STYLE "imagen" cae al texto con tipografía (js/grafica/fx.js)
+	TRIADA: "¡TRÍADA!", ESCALERA: "¡ESCALERA!", ESPEJO: "¡ESPEJO!", VENGANZA: "¡VENGANZA!", VINCULO: "¡VÍNCULO!",
+	ASEDIO: "¡ASEDIO!", RACHA: "¡RACHA!", UMBRAL: "¡UMBRAL!", RESILIENCIA: "¡RESILIENCIA!"   // RESILIENCIA y ULTRA son multiplicadores
 };
 
 /** Texto del bono ELEMENTAL según su nivel (campo `nivel` del evento): 1 todas distintas, 2 al menos dos iguales, 3 todas iguales. */
@@ -449,16 +647,20 @@ Game.BONUS_ELEMENTAL_TEXT = [undefined, "¡PRISMA!", "¡AFINIDAD!", "¡ELEMENTAL
 /** Intensidad visual: 1 pequeño (discreto), 2 medio, 3 grande (más partículas, texto mayor y temblor). ELEMENTAL: nivel 3 = 3, los demás 2. */
 Game.BONUS_TIER = {
 	NEXO: 1, TEMPLANZA: 1, FURIA: 1, EXHUMAR: 1, OFRENDA: 1,
-	SUPER: 2, PLUS: 2, DOMINIO: 2, MATAGIGANTES: 2, ELEMENTAL: 2,
-	ULTRA: 3, COMBO: 3, HUMILLACION: 3
+	SUPER: 2, PLUS: 2, DOMINIO: 2, ELEMENTAL: 2,
+	ULTRA: 3, COMBO: 3, HUMILLACION: 3,
+	TRIADA: 2, ESCALERA: 2, ESPEJO: 2, VENGANZA: 3, VINCULO: 2, ASEDIO: 2, RACHA: 2, UMBRAL: 1, RESILIENCIA: 3
 };
 
 /** Color (R,G,B) del texto y de las partículas de cada bono; ELEMENTAL usa el color del elemento dominante si lo encuentra. */
 Game.BONUS_COLOR = {
 	// 24-nov-2026 (tono adulto): acero, oro, brasa y carmesí en lugar de rosas, lilas y verdes pastel
 	PLUS: "242,140,52", SUPER: "226,186,104", COMBO: "255,112,46", ULTRA: "236,70,40", ELEMENTAL: "214,220,232",
-	DOMINIO: "232,184,72", HUMILLACION: "200,32,40", MATAGIGANTES: "216,96,40", NEXO: "150,168,190",
-	FURIA: "210,44,34", EXHUMAR: "150,168,120", OFRENDA: "196,150,90", TEMPLANZA: "140,176,180"
+	DOMINIO: "232,184,72", HUMILLACION: "200,32,40", NEXO: "150,168,190",
+	FURIA: "210,44,34", EXHUMAR: "150,168,120", OFRENDA: "196,150,90", TEMPLANZA: "140,176,180",
+	// bonos de la fase 2 (15-dic-2026): cobre, acero azulado, plata, carmesí oscuro, jade apagado, bronce, oro vivo, ceniza violácea, carmesí rosado
+	TRIADA: "206,120,60", ESCALERA: "120,170,200", ESPEJO: "226,232,240", VENGANZA: "150,20,50", VINCULO: "96,170,150",
+	ASEDIO: "170,120,84", RACHA: "255,196,64", UMBRAL: "150,120,170", RESILIENCIA: "214,96,96"
 };
 
 /**
@@ -473,7 +675,9 @@ Game.BONUS_COLOR = {
 Game.BONUS_ATLAS = {
 	textFile: "img/bonus-text.png",
 	textFrame: [1280, 256],
-	textOrder: ["NEXO", "TEMPLANZA", "FURIA", "EXHUMAR", "OFRENDA", "SUPER", "PLUS", "DOMINIO", "MATAGIGANTES",
+	// "LIBRE" = fila de relleno (era MATAGIGANTES, eliminado; no se pudo regenerar la imagen sin pillow): al regenerar img/bonus-text.png con
+	// tools/arte/textos_bonos.py hay que QUITAR "LIBRE" de esta lista (el script la leería como un texto) y la fila sobrante desaparece sola.
+	textOrder: ["NEXO", "TEMPLANZA", "FURIA", "EXHUMAR", "OFRENDA", "SUPER", "PLUS", "DOMINIO", "LIBRE",
 		"PRISMA", "AFINIDAD", "ELEMENTAL", "ULTRA", "HUMILLACION", "COMBO", "MANA"],
 	numFile: "img/bonus-num.png",
 	numCell: [176, 256],
@@ -504,12 +708,15 @@ Game.bonusKey = function(b) {
  * PLUS de 2 1/523, ELEMENTAL puro 1/916, PLUS de 3 1/1465, COMBO de 3 1/7326; SUPER 1/14 y NEXO 1/6 no son raros.
  * 0 = normal, 1 = raro, 2 = legendario. Game.settings.FX.RARE_BONUS_FX = false lo apaga.
  */
-Game.BONUS_RARITY = {DOMINIO: 1, HUMILLACION: 1, MATAGIGANTES: 1, ULTRA: 2};
+Game.BONUS_RARITY = {DOMINIO: 1, HUMILLACION: 1, ULTRA: 2};   // ULTRA (multiplicador, fase 2) se conserva
 Game.bonusRarity = function(b) {
 	if (!b || (Game.settings && Game.settings.FX && Game.settings.FX.RARE_BONUS_FX === false)) return 0;
 	if (b.tipo === "ELEMENTAL") return b.nivel >= 3 ? 2 : 0;
 	if (b.tipo === "PLUS") return b.cantidad >= 3 ? 2 : b.cantidad >= 2 ? 1 : 0;
 	if (b.tipo === "COMBO") return b.cantidad >= 2 ? 2 : 0;
+	if (b.tipo === "TRIADA" || b.tipo === "ESCALERA") return b.cantidad >= 2 ? 1 : 0;   // la línea de 4 es rara
+	if (b.tipo === "RACHA") return b.nivel >= 4 ? 1 : 0;
+	if (b.tipo === "ASEDIO" || b.tipo === "UMBRAL") return 1;   // casi no salen (medidas de la fase 1)
 	return Game.BONUS_RARITY[b.tipo] || 0;
 };
 /** Intensidad (1 a 3) de un evento "bonus". */

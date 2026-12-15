@@ -12,8 +12,8 @@ function nuevaIA(t, estilo, hand, board, elements) {
 }
 
 /** Bonos de la jugada (los recibe quien coloca) y de recursos, en el orden de la especificación. */
-const BONOS_JUGADA = ['PLUS', 'SUPER', 'ULTRA', 'ELEMENTAL', 'DOMINIO', 'HUMILLACION', 'MATAGIGANTES', 'NEXO', 'COMBO'];
-const BONOS_RECURSO = ['FURIA', 'EXHUMAR', 'TEMPLANZA'];
+const BONOS_JUGADA = ['PLUS', 'SUPER', 'ELEMENTAL', 'DOMINIO', 'HUMILLACION', 'NEXO', 'COMBO', 'TRIADA', 'ESCALERA', 'ESPEJO', 'VENGANZA', 'VINCULO', 'ASEDIO', 'RACHA'];
+const BONOS_RECURSO = ['FURIA', 'EXHUMAR', 'TEMPLANZA', 'UMBRAL'];
 const TODOS_BONOS = BONOS_JUGADA.concat(BONOS_RECURSO);
 
 /** Registro vacío de una partida. Los pares [azul, rojo] se indexan con 0 = azul (Engine.PLAYER), 1 = rojo. */
@@ -21,7 +21,7 @@ function nuevoRegistro() {
 	const par = () => [0, 0], bonos = {};
 	for (const b of TODOS_BONOS) bonos[b] = {veces: par(), mana: par()};
 	return {bonos, jugadas: par(), turnosIniciados: par(), sacrificios: par(), sacrificioMana: par(), exhumaciones: par(),
-		maxExhumacionesEnTurno: par(), invalidas: 0, turnosConAccionDeMana: par(), jugadasGrandes: [], maxJugada: 0, serie: [], mazoVacio: [null, null]};
+		multiplicadores: {}, maxExhumacionesEnTurno: par(), invalidas: 0, turnosConAccionDeMana: par(), jugadasGrandes: [], maxJugada: 0, serie: [], mazoVacio: [null, null]};
 }
 
 /**
@@ -52,6 +52,10 @@ function jugarPartida(t, s, azul, rojo, opts) {
 				b.veces[idx(e.jugador)]++; b.mana[idx(e.jugador)] += e.cantidad;
 			} else if (e.type === 'sacrifice' && e.from === 'hand') {
 				reg.sacrificios[idx(e.owner)]++; reg.sacrificioMana[idx(e.owner)] += e.mana;
+			} else if (e.type === 'multiplicador') {   // RESILIENCIA / ULTRA: el maná de más es de la jugada, no de cada tipo
+				const m = reg.multiplicadores, j = idx(e.jugador);
+				for (const k of e.tipos) { m[k] = m[k] || {veces: [0, 0]}; m[k].veces[j]++; }
+				m.extraTotal = m.extraTotal || [0, 0]; m.extraTotal[j] += e.extra;
 			} else if (e.type === 'turn') reg.turnosIniciados[idx(e.owner)]++;
 		}
 	};

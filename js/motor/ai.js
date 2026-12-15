@@ -50,7 +50,7 @@ function aiLadoImpreso(card, lado) {
  * <li>Cards in a line of LINE_LENGTH or more are removed from the board and each one takes 1 life from
  *     the rival (the game gives the AI the life as "points towards CARDS_TO_WIN", see aiScores).
  * <li>The bonuses of a play give mana: the AI uses the SAME calculation as the engine (Engine.captureDetails +
- *     Game.comboMana with the placed card: PLUS, SUPER, ULTRA, ELEMENTAL, DOMINIO, HUMILLACION, MATAGIGANTES, NEXO, COMBO).
+ *     Game.comboMana with the placed card: PLUS, SUPER, ELEMENTAL, DOMINIO, HUMILLACION, NEXO, COMBO and the new ones TRIADA, ESCALERA, ESPEJO, VENGANZA, VINCULO, ASEDIO, RACHA, plus the multipliers).
  * <li>FURIA: the mana the rival would get for the damage of the move (and the own one when the board is full) is
  *     computed with the same rule as Engine.preview (damage / FURIA_DAMAGE_PER_MANA, not if the life reaches 0).
  * <li>The AI does not use abilities yet.</ul>
@@ -152,6 +152,8 @@ AI.prototype = {
 		this.info.lineBonus = mods.lineBonus || 0;
 		this.info.noCombo = !!mods.noCombo;   // LEADER_NO_COMBO_LEAD
 		this.info.freeCard = !!mods.freeCard;
+		this.info.racha = mods.racha || 0;                 // RACHA (turnModifiers)
+		this.info.jugadaPrevia = mods.jugadaPrevia || null;   // VENGANZA (turnModifiers)
 		// SOLO_PROTECTION: a card placed alone now would be protected (with SOLO_PROTECTION_FIRST_ONLY only the first card of the game)
 		this.info.soloProtection = (mods.soloProtection !== undefined) ? !!mods.soloProtection :
 			(!!Engine.rule(Game, "SOLO_PROTECTION") && !Engine.rule(Game, "SOLO_PROTECTION_FIRST_ONLY"));
@@ -298,11 +300,17 @@ AI.prototype = {
 		var lines = Game.findLines(this.toBoard(own), owner);
 
 		// mana bonuses of the play: the same calculation as the engine (Engine.preview), with the capture details and
-		// the placed card (SUPER, ULTRA, ELEMENTAL, DOMINIO, HUMILLACION, MATAGIGANTES, NEXO, COMBO)
-		var board = this.board;
+		// the placed card (SUPER, ELEMENTAL, DOMINIO, HUMILLACION, NEXO, COMBO, TRIADA... and the multipliers)
+		var board = this.board, info = this.info;
 		var combo = Engine.comboMana(lines, details, function(p) {
 			return (p === position) ? card.element : board[p].element;
-		}, Game, {position: position, level: card.level}, {noCombo: this.info.noCombo});
+		}, Game, {position: position, level: card.level}, {noCombo: info.noCombo, jugadaPrevia: info.jugadaPrevia, racha: info.racha,
+			vidaPropia: info.thisLife, vidaRival: info.thatLife,
+			// card of a cell with the owner AFTER the captures (own) and before the lines leave the board
+			cartaEn: function(p) {
+				var c = (p === position) ? card : board[p];
+				return (c === undefined) ? undefined : {mana: c.mana, element: c.element, uid: c.uid, owner: own[p]};
+			}});
 		var points = 0;
 		for (var l = 0; l < lines.length; l++) {
 			for (var k = 0; k < lines[l].length; k++) {
@@ -590,7 +598,7 @@ AI.prototype = {
 		var tCost = this.templanceCost();
 		var gy = this.exhumable(), gyGain = [0];
 		for (var g = 0; g < gy.length; g++)
-			gyGain.push(gyGain[g] + this.exhumeMana(gy[g]));
+			gyGain.push(gyGain[g] + this.exhumeMana(gy[g]) + Engine.umbralMana(this.graveyard.length - g, Game));   // UMBRAL: the g-th exhume still sees graveyard.length - g cards
 
 		// 1) no sacrifices from the hand: exhume the first k cards of the graveyard (k = 0: nothing; k <= the exhumes left)
 		var best = null;

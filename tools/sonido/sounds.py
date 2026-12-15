@@ -988,25 +988,6 @@ def g_bonus_dominio(p, N, rng):
     return _presencia(y, 4000 * b, 1.6)
 
 
-def g_bonus_matagigantes(p, N, rng):
-    # MATAGIGANTES: cae algo enorme. Un tono grave que se desploma (de Re3 a casi 40 Hz con un sub), el impacto con
-    # tambor profundo y gong, escombros que ruedan y un segundo golpe más pequeño al asentarse
-    b = p["brillo"]
-    y = np.zeros(muestras(0.96))
-    d = 0.42
-    f = glis(N(0, 3), 40, d)
-    caida = svf(sierra(f, d, 16), glis(900 * b, 150, d), 0.8, "lp") * joroba(d, 0.3, 1.2)
-    poner(y, caida, 0.0, 0.65)
-    poner(y, seno(glis(90, 38, d)) * joroba(d, 0.4, 1.2), 0.0, 0.5)
-    t0 = 0.40
-    poner(y, tambor(46, 0.5, 0.16, 0.9, rng), t0, 1.0)
-    poner(y, campana(N(0, 2), 0.5, 0.30, 0.6 * b, "gong", 5), t0, 0.4)
-    poner(y, filtro(ruido(muestras(0.5), rng), "lp", 300) * joroba(0.5, 0.1, 1.5), t0, 0.5)
-    _escombros(y, rng, t0 + 0.04, 0.88, 14, 150, 1100 * b, 0.7)
-    poner(y, tambor(52, 0.3, 0.09, 0.5, rng), 0.62, 0.4)
-    return _presencia(y, 3400 * b, 1.1)
-
-
 def g_bonus_ultra(p, N, rng):
     # ULTRA (línea de borde a borde): un barrido que cruza todo el espectro, de Re2 a Re5 (tono con ruido, en 0,46 s); llega al otro
     # extremo con el gran golpe (tambor, gong y metales anchos, de Re2 a Re4) y, en la cola, el barrido vuelve de regreso hacia abajo
@@ -1749,20 +1730,6 @@ def b_bonus_dominio(p, N, rng):
     return y
 
 
-def b_bonus_matagigantes(p, N, rng):
-    # MATAGIGANTES: algo enorme cae: el coro se desploma, impacto con tambor profundo y tam-tam, escombros y un segundo golpe
-    y = np.zeros(muestras(1.05))
-    d = 0.42
-    poner(y, filtro(sierra(glis(N(0, 3), 45, d), d, 16), "lp", 700) * joroba(d, 0.3, 1.2), 0.0, 0.6)
-    poner(y, seno(glis(90, 36, d)) * joroba(d, 0.4, 1.2), 0.0, 0.5)
-    t0 = 0.4
-    poner(y, guerra(42, 0.6, rng), t0, 1.0)
-    poner(y, tamtam(0.6, 50, 0.8, rng), t0, 0.5)
-    _escombros(y, rng, t0 + 0.04, 0.95, 14, 150, 1000, 0.7)
-    poner(y, guerra(50, 0.35, rng, 0.6), 0.66, 0.6)
-    return y
-
-
 def b_bonus_ultra(p, N, rng):
     # ULTRA: barrido de borde a borde (trompas que suben de Re1 a Re3 con el aire), gran golpe y el coro
     y = np.zeros(muestras(1.2))
@@ -2280,18 +2247,6 @@ def d_bonus_dominio(p, N, rng):
     return y
 
 
-def d_bonus_matagigantes(p, N, rng):
-    # MATAGIGANTES: algo enorme cae: el aire que se desploma, el impacto, escombros y un segundo golpe
-    y = np.zeros(muestras(1.05))
-    d = 0.4
-    poner(y, svf(ruido(muestras(d), rng), glis(2000, 150, d), 2.0) * joroba(d, 0.5, 1.2), 0.0, 0.6)
-    poner(y, seno(glis(90, 36, d)) * joroba(d, 0.4, 1.2), 0.0, 0.5)
-    poner(y, estruendo(0.6, rng, 60, 22), d, 1.0)
-    _escombros(y, rng, d + 0.04, 0.95, 14, 150, 1000, 0.7)
-    poner(y, impacto(0.3, rng, 70, 32, 0.8), 0.66, 0.6)
-    return y
-
-
 def d_bonus_ultra(p, N, rng):
     # ULTRA: un barrido de borde a borde, un corte largo y el estruendo con trueno
     y = np.zeros(muestras(1.2))
@@ -2633,14 +2588,12 @@ SONIDOS.update({
                         "Dos voces que parten de notas distintas y se encuentran en el mismo La3; laten en unísono y florecen con gong grave", g_bonus_afinidad, ms=820, nivel=0, reverb=0.24, cola=0.45),
     "BONUS_DOMINIO": S("sfx-bonus-dominio.wav", _GB, "¡DOMINIO! (captura con un lado A; desactivado por defecto)", "PLUS",
                        "Acorde de autoridad en dos golpes: metales graves en quintas abiertas, tambor y gong", g_bonus_dominio, ms=860, nivel=0, reverb=0.24, cola=0.5),
-    "BONUS_MATAGIGANTES": S("sfx-bonus-matagigantes.wav", _GB, "¡MATAGIGANTES! (captura de nivel mayor; desactivado por defecto)", "SUPER",
-                            "Tono grave que se desploma, impacto con tambor profundo y gong, escombros y un segundo golpe al asentarse", g_bonus_matagigantes, ms=960, nivel=1, reverb=0.24, cola=0.5),
     "BONUS_ULTRA": S("sfx-bonus-ultra.wav", _GB, "¡ULTRA! (línea de borde a borde): grande", "COMBO",
                      "Barrido de Re2 a Re5 que cruza todo el espectro, gran golpe con gong y metales anchos y barrido de regreso en la cola", g_bonus_ultra, ms=1150, nivel=2, reverb=0.28, cola=0.6),
     "BONUS_HUMILLACION": S("sfx-bonus-humillacion.wav", _GB, "¡HUMILLACIÓN! (captura con un lado 1): grande", "COMBO",
                            "Cuatro «jas» graves y secos que bajan y se espacian, golpe seco y derrumbe", g_bonus_humillacion, ms=1000, nivel=1, reverb=0.22, cola=0.45),
     # Celebración de los bonos raros (24-nov-2026; aprobados e integrados en sounds/ y js/sonido/sound.js con el estilo «acero»)
-    "RARE_REVEAL": S("sfx-rare-reveal.wav", "Bonos raros", "Bono RARO (DOMINIO, HUMILLACIÓN, MATAGIGANTES, PLUS ×2): antes de su sonido", "LIGHTNING",
+    "RARE_REVEAL": S("sfx-rare-reveal.wav", "Bonos raros", "Bono RARO (DOMINIO, HUMILLACIÓN, PLUS ×2): antes de su sonido", "LIGHTNING",
                      "El aire se recoge con un coro oscuro, un vacío y el golpe: tambor profundo, gong, acorde de coro y metales y cuencos graves que laten",
                      g_rare_reveal, ms=1600, nivel=1, reverb=0.28, cola=0.6),
     "LEGENDARY_REVEAL": S("sfx-legendary-reveal.wav", "Bonos raros", "Bono LEGENDARIO (ELEMENTAL puro, ULTRA, PLUS ×3, COMBO grande): antes de su sonido", "CHAIN_FINALE",
@@ -2673,7 +2626,7 @@ _ACERO2 = {"INVALID": (b_invalid, 160, 0.06, 0.2), "PLACE": (b_place, 340, 0.12,
            "BONUS_FURIA": (b_bonus_furia, 700, 0.18, 0.5), "BONUS_EXHUMAR": (b_bonus_exhumar, 850, 0.22, 0.6),
            "BONUS_OFRENDA": (b_bonus_ofrenda, 800, 0.24, 0.6), "BONUS_PRISMA": (b_bonus_prisma, 750, 0.24, 0.6),
            "BONUS_AFINIDAD": (b_bonus_afinidad, 950, 0.26, 0.7), "BONUS_DOMINIO": (b_bonus_dominio, 1000, 0.28, 0.8),
-           "BONUS_MATAGIGANTES": (b_bonus_matagigantes, 1050, 0.26, 0.7), "BONUS_ULTRA": (b_bonus_ultra, 1200, 0.3, 0.9),
+           "BONUS_ULTRA": (b_bonus_ultra, 1200, 0.3, 0.9),
            "BONUS_HUMILLACION": (b_bonus_humillacion, 1000, 0.24, 0.7)}
 # Tercera tanda (24-nov-2026, aprobada e integrada): el relámpago (js/grafica/fx.js lo toca con cada rayo dibujado)
 _ACERO3 = {"LIGHTNING": (b_lightning, 650, 0.18, 0.6)}
@@ -2703,7 +2656,7 @@ _FILO2 = {"INVALID": (d_invalid, 160, 0.06, 0.2), "FULL": (d_full, 1000, 0.25, 0
           "BONUS_FURIA": (d_bonus_furia, 700, 0.18, 0.5), "BONUS_EXHUMAR": (d_bonus_exhumar, 800, 0.2, 0.6),
           "BONUS_OFRENDA": (d_bonus_ofrenda, 750, 0.22, 0.6), "BONUS_PRISMA": (d_bonus_prisma, 700, 0.22, 0.6),
           "BONUS_AFINIDAD": (d_bonus_afinidad, 900, 0.24, 0.7), "BONUS_DOMINIO": (d_bonus_dominio, 950, 0.26, 0.8),
-          "BONUS_MATAGIGANTES": (d_bonus_matagigantes, 1050, 0.25, 0.7), "BONUS_ULTRA": (d_bonus_ultra, 1200, 0.28, 0.9)}
+          "BONUS_ULTRA": (d_bonus_ultra, 1200, 0.28, 0.9)}
 # (26-nov-2026) HUMILLACIÓN se queda con su sonido «acero» (el usuario lo prefirió); d_bonus_humillacion queda sin usar
 
 
@@ -2758,9 +2711,9 @@ SECUENCIAS = [
                 ("CHAIN_SHIMMER_4", 2090), ("CHAIN_FINALE", 3000)]),
     dict(nombre="Bonos propios: pequeños y medianos", nota="NEXO → TEMPLANZA → FURIA → EXHUMAR → OFRENDA (cada uno con su sonido; en el juego suben un semitono por nivel de cadena)",
          pasos=[("BONUS_NEXO", 0), ("BONUS_TEMPLANZA", 850), ("BONUS_FURIA", 1900), ("BONUS_EXHUMAR", 2850), ("BONUS_OFRENDA", 3800)]),
-    dict(nombre="Bonos propios: de línea y captura", nota="PRISMA → AFINIDAD → ELEMENTAL (nivel 3, el de siempre) → DOMINIO → MATAGIGANTES → HUMILLACIÓN → ULTRA",
-         pasos=[("BONUS_PRISMA", 0), ("BONUS_AFINIDAD", 850), ("ELEMENTAL", 1850), ("BONUS_DOMINIO", 2850), ("BONUS_MATAGIGANTES", 3850),
-                ("BONUS_HUMILLACION", 4950), ("BONUS_ULTRA", 6050)]),
+    dict(nombre="Bonos propios: de línea y captura", nota="PRISMA → AFINIDAD → ELEMENTAL (nivel 3, el de siempre) → DOMINIO → HUMILLACIÓN → ULTRA",
+         pasos=[("BONUS_PRISMA", 0), ("BONUS_AFINIDAD", 850), ("ELEMENTAL", 1850), ("BONUS_DOMINIO", 2850),
+                ("BONUS_HUMILLACION", 3850), ("BONUS_ULTRA", 4950)]),
     dict(nombre="Inicio de partida", nota="13 cartas repartidas → el cristal gira → empieza",
          pasos=[("CARD", 200 * i) for i in range(13)] + [("CRYSTAL", 2600), ("START", 4100)]),
     dict(nombre="Un turno", nota="cambio de turno → robo → mover el cursor → colocar en casilla afín",
@@ -2873,16 +2826,249 @@ def manifiesto(medidas, base):
                 secuencias=[dict(nombre=s["nombre"], nota=s["nota"], pasos=[list(x) for x in s["pasos"]]) for s in SECUENCIAS])
 
 
+# ----------------------------------------------------------------------------------------------- propuesta: bonos fase 2
+# (15-dic-2026) SOLO MUESTRAS. No forma parte de SONIDOS ni de las listas que comprueban las pruebas; no se integra sin aprobación.
+# Uso: python3 tools/sonido/sounds.py --propuesta-bonos   (escribe tools/sonido/propuesta_bonos/*.wav y lista.js)
+# Mismo vocabulario que «filo»: tajo, impacto, estruendo, barrido, raspado, trueno, tension, latido_grave.
+
+def _golpe_f(dur, rng, f, fuerza=1.0):
+    """Impacto con subgrave a la altura f (para que los golpes suban o bajen de tono)."""
+    return impacto(dur, rng, f * 1.5, f, fuerza)
+
+
+def p_triada_a(p, N, rng):
+    # tres golpes iguales que se sellan en uno: tres impactos idénticos y un cierre con corte y estruendo
+    y = np.zeros(muestras(0.9))
+    for t0 in (0.0, 0.13, 0.26):
+        poner(y, _golpe_f(0.16, rng, 90, 0.8), t0, 0.75)
+        poner(y, raspado(0.1, rng, 2200, 0.03), t0, 0.35)
+    poner(y, estruendo(0.55, rng, 75, 28), 0.42, 1.0)
+    poner(y, tajo(0.4, rng, 1.0), 0.40, 0.7)
+    return y
+
+
+def p_triada_b(p, N, rng):
+    # tres cortes idénticos y un golpe único con filo que los une
+    y = np.zeros(muestras(0.9))
+    for t0 in (0.0, 0.12, 0.24):
+        poner(y, tajo(0.22, rng, 1.0), t0, 0.6)
+    poner(y, impacto(0.5, rng, 100, 34, 1.2), 0.40, 1.0)
+    poner(y, raspado(0.35, rng, 1900, 0.07), 0.40, 0.7)
+    return y
+
+
+def p_escalera_a(p, N, rng):
+    # pasos que suben: cuatro golpes cada vez más agudos y un corte al final
+    y = np.zeros(muestras(1.0))
+    for i, t0 in enumerate((0.0, 0.14, 0.28, 0.42)):
+        f = 62 * 2 ** (i * 3 / 12.0)
+        poner(y, _golpe_f(0.2, rng, f, 0.8 + 0.1 * i), t0, 0.7 + 0.1 * i)
+        poner(y, raspado(0.08, rng, 1500 * 2 ** (i / 3.0), 0.03), t0, 0.35)
+    poner(y, tajo(0.45, rng, 1.2), 0.56, 0.8)
+    poner(y, estruendo(0.4, rng, 90, 36), 0.58, 0.6)
+    return y
+
+
+def p_escalera_b(p, N, rng):
+    # un barrido de aire que sube por escalones sobre golpes sordos
+    y = np.zeros(muestras(0.95))
+    for i, t0 in enumerate((0.0, 0.13, 0.26, 0.39)):
+        poner(y, barrido(0.16, rng, 400 * 1.35 ** i, 2200 * 1.35 ** i, 900 * 1.35 ** i, 3.0), t0, 0.55)
+        poner(y, _golpe_f(0.14, rng, 70 * 1.19 ** i, 0.7), t0 + 0.04, 0.6)
+    poner(y, impacto(0.45, rng, 130, 42, 1.1), 0.55, 1.0)
+    poner(y, raspado(0.3, rng, 2600, 0.06), 0.55, 0.6)
+    return y
+
+
+def p_venganza_a(p, N, rng):
+    # el filo devuelve el golpe: un corte, un instante de silencio y el contragolpe, más alto y con peso
+    y = np.zeros(muestras(1.0))
+    poner(y, tajo(0.3, rng, 0.85), 0.0, 0.55)
+    poner(y, tajo(0.55, rng, 1.35), 0.32, 1.0)
+    poner(y, impacto(0.5, rng, 110, 36, 1.2), 0.40, 1.0)
+    poner(y, raspado(0.35, rng, 3000, 0.07), 0.40, 0.8)
+    return y
+
+
+def p_venganza_b(p, N, rng):
+    # choque de aceros: dos raspados que se cruzan y un golpe seco que devuelve
+    y = np.zeros(muestras(0.9))
+    poner(y, barrido(0.25, rng, 600, 3800, 900, 3.0), 0.0, 0.8)
+    poner(y, barrido(0.25, rng, 3800, 700, 300, 3.0), 0.05, 0.6)
+    poner(y, raspado(0.4, rng, 2500, 0.09), 0.26, 1.1)
+    poner(y, impacto(0.5, rng, 120, 38, 1.3), 0.27, 1.0)
+    return y
+
+
+def p_asedio_a(p, N, rng):
+    # cerco de tambores que se cierra: el redoble se acelera y estalla en un golpe grave
+    y = np.zeros(muestras(1.2))
+    t, paso, i = 0.0, 0.17, 0
+    while t < 0.62:
+        poner(y, tambor(70 + 6 * (i % 2), 0.18, 0.07, 0.4, rng), t, 0.5 + 0.05 * i)
+        t += paso
+        paso = max(paso * 0.82, 0.05)
+        i += 1
+    poner(y, estruendo(0.65, rng, 68, 24), 0.66, 1.0)
+    poner(y, impacto(0.4, rng, 100, 32, 1.2), 0.66, 0.8)
+    return y
+
+
+def p_asedio_b(p, N, rng):
+    # tambores desde dos lados que convergen: alternan alto y bajo, y al juntarse cierran con un golpe
+    y = np.zeros(muestras(1.15))
+    for i, t0 in enumerate((0.0, 0.1, 0.21, 0.31, 0.40, 0.48, 0.55)):
+        poner(y, tambor(95 if i % 2 == 0 else 60, 0.2, 0.08, 0.4, rng), t0, 0.45 + 0.08 * i)
+    poner(y, estruendo(0.55, rng, 75, 26), 0.62, 1.0)
+    poner(y, tajo(0.35, rng, 0.9), 0.6, 0.6)
+    return y
+
+
+def p_racha(p, N, rng, nivel):
+    # pulso que crece: nivel+1 golpes que se aceleran; cada nivel sube un tono y suma fuerza (nivel 1..5)
+    f = 58 * 2 ** ((nivel - 1) * 2 / 12.0)
+    golpes = nivel + 1
+    dur = 0.35 + 0.11 * nivel
+    y = np.zeros(muestras(dur + 0.4))
+    t, paso = 0.0, 0.14
+    for i in range(golpes):
+        poner(y, _golpe_f(0.2, rng, f * (1 + 0.04 * i), 0.7 + 0.08 * i), t, 0.55 + 0.1 * i)
+        t += paso
+        paso *= 0.88
+    poner(y, estruendo(0.4 + 0.03 * nivel, rng, f * 1.2, f * 0.45), t, 0.8 + 0.06 * nivel)
+    poner(y, raspado(0.25, rng, 1800 * 2 ** (nivel / 6.0), 0.05), t, 0.25 + 0.08 * nivel)
+    return y
+
+
+def p_resiliencia_a(p, N, rng):
+    # un latido que se rehace en acero: dos latidos graves y un golpe de forja con raspado metálico
+    y = np.zeros(muestras(1.1))
+    poner(y, latido_grave(46, 0.32), 0.0, 1.0)
+    poner(y, latido_grave(46, 0.32), 0.22, 1.2)
+    poner(y, impacto(0.5, rng, 120, 40, 1.2), 0.5, 1.0)
+    poner(y, raspado(0.5, rng, 2000, 0.12), 0.5, 0.9)
+    poner(y, tajo(0.4, rng, 0.9), 0.5, 0.4)
+    return y
+
+
+def p_resiliencia_b(p, N, rng):
+    # el latido se endurece: tres latidos cada vez más secos y el temple del acero que sube
+    y = np.zeros(muestras(1.1))
+    for i, t0 in enumerate((0.0, 0.25, 0.46)):
+        poner(y, latido_grave(46 + 6 * i, 0.3), t0, 1.0 + 0.2 * i)
+        poner(y, filtro(ruido(muestras(0.04), rng), "bp", (300, 1500)) * decae(0.04, 0.01, 0.0005), t0, 0.3 * i)
+    poner(y, barrido(0.45, rng, 700, 4200, 1800, 3.0), 0.5, 0.7)
+    poner(y, impacto(0.5, rng, 100, 34, 1.1), 0.6, 1.0)
+    return y
+
+
+def p_ultra_a(p, N, rng):
+    # impacto mayor: la tensión sube, un corte largo y estruendo con trueno
+    y = np.zeros(muestras(1.4))
+    poner(y, tension(0.5, rng, 150, 4000), 0.0, 0.6)
+    t0 = 0.5
+    poner(y, estruendo(0.9, rng, 62, 22), t0, 1.0)
+    poner(y, trueno(0.9, rng, 0.6), t0, 0.5)
+    poner(y, tajo(0.5, rng, 1.2), t0 - 0.04, 0.8)
+    poner(y, impacto(0.5, rng, 90, 30, 1.3), t0, 0.8)
+    return y
+
+
+def p_ultra_b(p, N, rng):
+    # tres golpes cada vez mayores y el cierre con raspado
+    y = np.zeros(muestras(1.4))
+    for i, t0 in enumerate((0.0, 0.2, 0.42)):
+        poner(y, impacto(0.35, rng, 120 - 20 * i, 44 - 6 * i, 1.0 + 0.15 * i), t0, 0.6 + 0.2 * i)
+        poner(y, tajo(0.25, rng, 0.9 + 0.15 * i), t0, 0.4 + 0.1 * i)
+    poner(y, estruendo(0.8, rng, 60, 22), 0.66, 1.0)
+    poner(y, raspado(0.5, rng, 2200, 0.1), 0.66, 0.7)
+    poner(y, trueno(0.8, rng, 0.5), 0.68, 0.45)
+    return y
+
+
+def p_mult_a(p, N, rng):
+    # «×2» grave: dos golpes de subgrave, el segundo más profundo
+    y = np.zeros(muestras(0.9))
+    poner(y, impacto(0.35, rng, 90, 34, 1.1), 0.0, 0.8)
+    poner(y, estruendo(0.6, rng, 64, 22), 0.22, 1.0)
+    poner(y, impacto(0.3, rng, 70, 28, 1.3), 0.22, 0.8)
+    return y
+
+
+def p_mult_b(p, N, rng):
+    # un golpe enorme que se duplica en eco grave
+    y = np.zeros(muestras(1.0))
+    poner(y, estruendo(0.7, rng, 75, 26), 0.0, 1.0)
+    poner(y, impacto(0.4, rng, 100, 34, 1.2), 0.0, 0.8)
+    poner(y, estruendo(0.6, rng, 60, 22), 0.25, 0.7)
+    poner(y, raspado(0.3, rng, 1500, 0.05), 0.0, 0.4)
+    return y
+
+
+# clave: (archivo, bono, variante, descripción, función, ms, nivel dB, reverb, cola)
+def _pb(c, bono, var, desc, fn, ms, nivel=0, rev=0.22, cola=0.6):
+    return (c, dict(archivo="p-" + c.lower().replace("_", "-") + ".wav", bono=bono, variante=var, desc=desc, funcion=fn, ms=ms, nivel=nivel, reverb=rev, cola=cola))
+
+
+PROPUESTA_BONOS = dict([
+    _pb("TRIADA_A", "Tríada", "A", "Tres impactos iguales y un cierre con estruendo y corte: se sellan en uno.", p_triada_a, 900),
+    _pb("TRIADA_B", "Tríada", "B", "Tres cortes de espada idénticos y un golpe único con filo que los une.", p_triada_b, 900),
+    _pb("ESCALERA_A", "Escalera", "A", "Cuatro golpes que suben de tono, paso a paso, y un corte al final.", p_escalera_a, 1000),
+    _pb("ESCALERA_B", "Escalera", "B", "Barridos de aire que suben por escalones sobre golpes sordos, y un impacto.", p_escalera_b, 950),
+    _pb("VENGANZA_A", "Venganza", "A", "Un corte, un instante de silencio y el contragolpe, más agudo y con peso.", p_venganza_a, 1000),
+    _pb("VENGANZA_B", "Venganza", "B", "Dos aceros que se cruzan y un golpe seco que devuelve.", p_venganza_b, 900),
+    _pb("ASEDIO_A", "Asedio", "A", "Redoble de tambores que se acelera, como un cerco que se cierra, y golpe grave.", p_asedio_a, 1200),
+    _pb("ASEDIO_B", "Asedio", "B", "Tambores alternos, alto y bajo, desde dos lados que convergen y cierran con un golpe.", p_asedio_b, 1150),
+] + [_pb("RACHA_%d" % n, "Racha", "nivel %d" % n, "Pulso de %d golpes (nivel %d de 5): cada nivel sube un tono, suma un golpe y gana fuerza." % (n + 1, n),
+         (lambda p, N, rng, n=n: p_racha(p, N, rng, n)), 600 + 120 * n - 120, nivel=-2 + 0.7 * n, rev=0.18, cola=0.5) for n in range(1, 6)] + [
+    _pb("RESILIENCIA_A", "Resiliencia", "A", "Dos latidos graves y un golpe de forja con raspado de acero: el latido se rehace en metal.", p_resiliencia_a, 1100),
+    _pb("RESILIENCIA_B", "Resiliencia", "B", "Tres latidos cada vez más secos y un barrido de temple que sube hasta el golpe.", p_resiliencia_b, 1100),
+    _pb("ULTRA_A", "Ultra", "A", "Tensión que sube, corte largo, estruendo y trueno: el impacto mayor.", p_ultra_a, 1400, nivel=2, rev=0.28, cola=0.9),
+    _pb("ULTRA_B", "Ultra", "B", "Tres golpes cada vez mayores y un cierre con estruendo, raspado y trueno.", p_ultra_b, 1400, nivel=2, rev=0.28, cola=0.9),
+    _pb("MULT_A", "Multiplicador ×2", "A", "Dos golpes de subgrave, el segundo más profundo: «por dos».", p_mult_a, 900, nivel=1, rev=0.2, cola=0.6),
+    _pb("MULT_B", "Multiplicador ×2", "B", "Un golpe enorme que se duplica en un eco grave.", p_mult_b, 1000, nivel=1, rev=0.2, cola=0.6),
+])
+
+
+def generar_propuesta(clave):
+    """Igual que generar() (mismo acabado, mismo nivel K, mismo pico), pero con los sonidos de PROPUESTA_BONOS."""
+    d = PROPUESTA_BONOS[clave]
+    SONIDOS["_P_" + clave] = dict(S(d["archivo"], "propuesta", "", None, "", d["funcion"], d["ms"], d["nivel"], reverb=d["reverb"], cola=d["cola"]))
+    try:
+        rng_clave = "_P_" + clave
+        return generar(rng_clave)
+    finally:
+        del SONIDOS["_P_" + clave]
+
+
+def escribir_propuesta_bonos():
+    aqui = os.path.dirname(os.path.abspath(__file__))
+    out = os.path.join(aqui, "propuesta_bonos")
+    os.makedirs(out, exist_ok=True)
+    lista = []
+    for clave, d in PROPUESTA_BONOS.items():
+        x, m = generar_propuesta(clave)
+        escribir_wav(os.path.join(out, d["archivo"]), a_wav(x, clave))
+        lista.append(dict(clave=clave, archivo=d["archivo"], bono=d["bono"], variante=d["variante"], desc=d["desc"], ms=m["ms"], nivel=m["nivel"], pico=m["pico"]))
+        print("%-14s %-24s %5d ms  nivel %6.1f dB  pico %6.1f dBFS%s" % (clave, d["archivo"], m["ms"], m["nivel"], m["pico"], "  (limitado)" if m["limitado"] else ""))
+    with open(os.path.join(out, "lista.js"), "w", encoding="utf-8") as f:
+        f.write("// Generado por sounds.py --propuesta-bonos: no editar a mano.\nwindow.PROPUESTA_BONOS = " + json.dumps(lista, ensure_ascii=False, indent=1) + ";\n")
+
+
 def main():
     aqui = os.path.dirname(os.path.abspath(__file__))
     ap = argparse.ArgumentParser(description="Genera los efectos de sonido de TRIKA.")
     ap.add_argument("claves", nargs="*", help="sonidos a generar (por defecto, todos)")
     ap.add_argument("--out", default=os.path.join(aqui, "muestras"), help="carpeta de salida (por defecto tools/sonido/muestras)")
     ap.add_argument("--lista", action="store_true", help="solo muestra la tabla")
+    ap.add_argument("--propuesta-bonos", action="store_true", help="genera SOLO las muestras de propuesta de bonos (fase 2) en tools/sonido/propuesta_bonos/")
     ap.add_argument("--autonoma", metavar="HTML", help="escribe la página de escucha en un solo archivo")
     ap.add_argument("--estilo", default=ESTILO, choices=["acero", "filo", "filo2", "filo3", "clasico"], help="acero (24-nov-2026), filo (25-nov-2026), filo2 (26-nov-2026, sin campanas), filo3 (26-nov-2026, propuesta: elementos, corriente, revelación mística, latido) o clasico")
     a = ap.parse_args()
     aplicar_estilo(a.estilo)
+    if a.propuesta_bonos:
+        escribir_propuesta_bonos()
+        return
 
     claves = [c.upper() for c in a.claves] or list(SONIDOS)
     desconocidas = [c for c in claves if c not in SONIDOS]

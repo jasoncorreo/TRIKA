@@ -116,6 +116,8 @@ function Game() {
 	var OSCURO_MANO = 0.55, OSCURO_MS = 250;
 	/** Alma de turno (Game.Hud.dibujarAlma): opacidad actual (0 a 1) sobre la placa de cada jugador; entra y sale en ALMA_MS. */
 	var almaAlfa = {p: 0, o: 0}, ALMA_MS = 300;
+	/** Racha rota de cada jugador (evento "rachaRota"): {en: Date.now() del aviso, nivel} para el destello del aura de la cinta (Game.Hud.dibujarRacha). */
+	var rachaRota = {p: null, o: null};
 
 	/**
 	 * Abilities activated, waiting to be shown in the "Habilidad" box: {card, code, owner, time}.
@@ -159,8 +161,8 @@ function Game() {
 	this.setup = function() {
 		Game.instance = this;  // used by the menu and the card lists (js/interfaz/viewer.js)
 		// scale to window dimensions
-		jaws.width = jaws.canvas.width = window.innerWidth;
-		jaws.height = jaws.canvas.height = window.innerHeight;
+		ajustarLienzo();
+		Game.CARD_LENGTH = Game.getCardLength();
 
 		// set the background
 		var style = document.body.style;
@@ -195,6 +197,7 @@ function Game() {
 		window.addEventListener("mousedown", mousePressed, false);
 		window.addEventListener("mousemove", mouseMoved, false);
 		window.addEventListener("mouseup", mouseReleased, false);
+		escucharToques();
 
 		// icons
 		document.getElementById("restart").addEventListener("click", keyRestart, false);
@@ -211,7 +214,7 @@ function Game() {
 			pile: function(owner) { var a = getSideArea(Game.ladoDerecho(owner)); return {x: a.pileX, y: a.pileY, scale: a.pileScale}; },
 			life: function(owner) { var a = getSideArea(Game.ladoDerecho(owner)); return {x: a.vpX, y: a.counterY}; },
 			mana: function(owner) { var a = getSideArea(Game.ladoDerecho(owner)); return {x: a.manaX, y: a.counterY}; },
-			deck: function(owner) { var a = getSideArea(Game.ladoDerecho(owner)); return {x: a.deckX, y: a.pileY, scale: a.pileScale}; },
+			deck: function(owner) { var a = getSideArea(Game.ladoDerecho(owner)); return {x: a.deckX, y: a.deckY, scale: a.pileScale}; },
 			exile: function() { var e = getExileArea(); return {x: e.x, y: e.y}; },
 			portal: function() { return getPortalArea(); }
 		});
@@ -313,7 +316,9 @@ function Game() {
 
 	/** Aplica la acción en el motor y anima sus eventos (lo que hace `act` fuera de la red, y la sesión de red con las acciones ya validadas). */
 	function actReal(action) {
+		var previo = Game.Historial ? Game.Historial.antes(state, action) : null;
 		var events = Engine.apply(state, action).events;
+		if (previo) Game.Historial.anotar(state, action, events, previo);   // historial de partidas (solo observa)
 		return handleEvents(events);
 	}
 
@@ -365,6 +370,10 @@ function Game() {
 				// (maná real − pendiente) caería por debajo de lo que había y luego subiría solo (p. ej. 20 → 0 → 4)
 				Game.FX.settleMana(e.owner);
 				break;
+			case "rachaRota":
+				// RACHA rota: el aura de la cinta se apaga con un destello breve (el contador vuelve a 0 en el estado)
+				rachaRota[e.jugador === Game.PLAYER ? "p" : "o"] = {en: Date.now(), nivel: e.nivel};
+				break;
 			case "lifeLoss":
 				// EXHUMAR (24-nov-2026): cada carta exhumada cuesta vida a quien la exhuma
 				Game.FX.lifeLoss(e.owner, e.amount);
@@ -375,8 +384,10 @@ function Game() {
 				Game.Sound.play("MANA_FLY");
 				break;
 			case "sacrifice":
-				if (e.exhume)
-					break;   // EXHUMAR: its text, mana and sound come from its "bonus" event, not from the normal sacrifice
+				if (e.exhume) {
+					Game.Sound.play("EXHUME");   // la carta sale del cementerio
+					break;   // EXHUMAR: its text, mana and bonus sound come from its "bonus" event, not from the normal sacrifice
+				}
 				if (e.from === "hand")
 					swallowFromHand(e.card, e.owner, e.index, side(e.owner).hand.length + 1, undefined);
 				showMessage(Game.Image.SPECIAL_SACRIFICE);
@@ -428,8 +439,8 @@ function Game() {
 				// a card from a graveyard to a hand ("A la mano", "A la mano del rival", abilities): it flies from the pile to its slot
 				if (e.from === "graveyard" && e.to === "hand") {
 					var toHand = side(e.toOwner).hand;
-					var hx = (jaws.width / 2) + (Game.ladoDerecho(e.toOwner) ? 1 : -1) * Game.CARD_LENGTH * Game.handOffset(false);
-					Game.FX.flyFromPile(e.card, e.fromOwner, hx, Game.handY(toHand.length - 1, toHand.length));
+					var hp = Game.handPos(e.toOwner, toHand.length - 1, toHand.length, false);
+					Game.FX.flyFromPile(e.card, e.fromOwner, hp.x, hp.y);
 				}
 				// the selected card of the hand in turn stays inside the hand
 				if (e.from === "hand" && e.fromOwner === state.turn && selectedCard >= side(e.fromOwner).hand.length)
@@ -462,11 +473,12 @@ function Game() {
 
 	/** Animation of a card of a hand flying into the "Sacrificios" portal (target undefined) or to a point. */
 	function swallowFromHand(card, owner, index, handLength, target) {
+		var hp = Game.handPos(owner, index, handLength, index == selectedCard);
 		swallows.push({
 			card: card,
 			owner: owner,
-			x: (jaws.width / 2) + (Game.ladoDerecho(owner) ? 1 : -1) * Game.CARD_LENGTH * Game.handOffset(index == selectedCard),
-			y: Game.handY(index, handLength),
+			x: hp.x,
+			y: hp.y,
 			t: 0,
 			target: target
 		});
@@ -504,8 +516,10 @@ function Game() {
 			if (v && v.valid && v.losesByMana) {
 				var clave = state.history.length + "|" + turnHand()[index].uid;
 				if (avisoMana === undefined || avisoMana.clave !== clave || avisoMana.t < AVISO_MANA_ESPERA) {
-					if (avisoMana === undefined || avisoMana.clave !== clave)
+					if (avisoMana === undefined || avisoMana.clave !== clave) {
 						avisoMana = {clave: clave, coste: v.cost, mana: side(state.turn).mana, position: position, t: 0};
+						Game.Sound.play("WARNING");
+					}
 					forceRender = true;
 					return false;
 				}
@@ -605,6 +619,7 @@ function Game() {
 			quien = (Game.Auction.stage === "rojo") ? Game.OPPONENT : Game.PLAYER;
 		else
 			quien = state.turn;
+		Game.Sound.play("SURRENDER");
 		var ok = act({type: "rendirse", player: quien});
 		if (ok === PENDIENTE)
 			return true;   // red (invitado): el anfitrión la aplica y la reenvía
@@ -698,6 +713,10 @@ function Game() {
 			return;  // game over: the screen stays as it is
 		jaws.clear();
 
+		// tira de luz del lado de quien juega: debajo de las cartas de la mano (14-dic-2026; antes se dibujaba encima)
+		if (turnoActivo())
+			Game.Hud.dibujarBorde(Game.ladoDerecho(state.turn), Game.Hud.colorDe(state.turn), Game.Hud.pulso());
+
 		// cards (hands)
 		Game.playerManaNow = state.player.mana;  // cards whose cost would leave the owner at 0 mana or less (= defeat) show their cost in red
 		Game.opponentManaNow = state.opponent.mana;
@@ -712,8 +731,6 @@ function Game() {
 		Game.FX.drawBoardCells(state.elements, board, nexusCells());   // Nexo cells: the tile itself gets a subtle violet tint (elemental cells keep their original look)
 		Game.FX.drawAmbient(state.elements, board);
 		Game.FX.drawRestricted(shownRestrictedCells());   // option D + SOLO_LOCK: blocked cells (veil + shield) on every turn, also the AI's
-		if (turnoActivo())   // el borde del tablero del lado de quien juega se enciende (tira de luz del color del jugador)
-			Game.Hud.dibujarBorde(Game.ladoDerecho(state.turn), Game.Hud.colorDe(state.turn), Game.Hud.pulso());
 
 		// preview of the play under the mouse (captures, line, damage): below the cards it describes
 		var preview = getPreview();
@@ -770,6 +787,9 @@ function Game() {
 					Game.Element.drawOnBoard(state.elements[i], i, board[i]);
 		}
 
+		if (Game.settings.FX.INDICADOR_LECTURA !== false)
+			Game.Hud.dibujarEsquina(state.esquina);   // esquina de inicio de los efectos (encima de las cartas: siempre visible)
+
 		// continuous abilities ("aura"): trigger 4 on the board and trigger 8 in the graveyards
 		for (var a = 0; a < Game.BOARD_CELLS; a++) {
 			if (board[a] !== undefined && !board[a].isPlaying()) {
@@ -801,7 +821,13 @@ function Game() {
 			jaws.canvas.style.cursor = ((notice !== undefined && isOverInfoBox(hoverX, hoverY))) ? "pointer" : "";
 		if (notice !== undefined)
 			drawInfoBox(notice.text, notice);
-		else {
+		else if (Game.vertical) {
+			// pantalla vertical: no hay columna libre; el recuadro sale sobre la franja del rival solo al tocar una carta del tablero o al elegir
+			// una de la mano que tenga habilidad
+			var vista = getInfoCard();
+			if (vista && (vista === pinnedCard || vista.hability) && !(drag !== undefined && drag.moved))
+				drawInfoBox(Game.abilityText(vista), undefined, {head: vista.name || "", dim: !vista.hability, card: vista});
+		} else {
 			var hoverCard = getHoverCard();   // la carta bajo el cursor tiene prioridad: se muestra ampliada junto a su texto
 			var infoCard = hoverCard || getInfoCard();
 			// the ability text, never the name: a card without ability says so (the name goes on top as a title)
@@ -842,18 +868,24 @@ function Game() {
 				cursor = curFrames[Math.floor(Date.now() * curFps / 1000) % curFrames.length];
 			cursor.alpha = 1;
 			if (selectedPosition != -1) {
-				cursor.drawCentered(
-					Game.cellX(selectedPosition) - cursor.width,
-					Game.cellY(selectedPosition)
-				);
+				if (Game.vertical) {   // sin sitio para el cursor en la primera columna: se marca la casilla
+					var sl = Game.CARD_LENGTH * 0.94;
+					jaws.context.save();
+					jaws.context.strokeStyle = "#ffe066";
+					jaws.context.lineWidth = Math.max(Game.CARD_LENGTH * 0.035, 3);
+					jaws.context.strokeRect(Game.cellX(selectedPosition) - sl / 2, Game.cellY(selectedPosition) - sl / 2, sl, sl);
+					jaws.context.restore();
+				} else
+					cursor.drawCentered(
+						Game.cellX(selectedPosition) - cursor.width,
+						Game.cellY(selectedPosition)
+					);
 				cursor.alpha = 0.5;
 			}
-			var sgn = Game.ladoDerecho(state.turn) ? 1 : -1;
-			cursor.drawAt(
-				(jaws.width / 2) + sgn * Game.CARD_LENGTH * Game.handOffset(true) -
-					(Game.CARD_LENGTH * Game.HAND_CARD_SCALE * 0.45) - (cursor.width / 1.25),
-				Game.handY(selectedCard, turnHand().length)
-			);
+			if (!Game.vertical) {   // en vertical la carta elegida ya sobresale hacia el tablero
+				var cp = Game.handPos(state.turn, selectedCard, turnHand().length, true);
+				cursor.drawAt(cp.x - (Game.CARD_LENGTH * Game.HAND_CARD_SCALE * 0.45) - (cursor.width / 1.25), cp.y);
+			}
 		}
 	}
 
@@ -870,7 +902,8 @@ function Game() {
 
 		// música dinámica (11-dic-2026): sube de intensidad al bajar la vida y rota la pista cada pocos minutos (no en Aprender ni al acabar)
 		if (Game.Sound && Game.Sound.pulsoMusica && Game.modo !== "tutorial" && !isGameOver())
-			Game.Sound.pulsoMusica(Math.min(playerLife(), opponentLife()));
+			Game.Sound.pulsoMusica(Math.min(playerLife(), opponentLife()), (state.player.mana + state.opponent.mana) / 2,
+				state.history.filter(function(a) { return a.type === "play"; }).length);
 		// "Sacrificios" portal, cards being swallowed and messages
 		Game.Portal.update(delta);
 		var fxDelta = Game.FX.step(delta);   // 0 during a hit-stop, a fraction in slow motion
@@ -1142,7 +1175,7 @@ function Game() {
 			return;
 		var hand = turnHand();
 		// vista invertida (red): las flechas mueven el cursor del tablero en pantalla, que está girado 180 grados
-		if (Game.vistaInvertida && selectedPosition != -1)
+		if (Game.tableroGirado() && selectedPosition != -1)
 			key = {up: "down", down: "up", left: "right", right: "left"}[key] || key;
 
 		switch (key) {
@@ -1150,7 +1183,7 @@ function Game() {
 			if (selectedPosition == -1) {
 				selectedCard = (selectedCard + 1) % hand.length;
 				clearPinnedCard();
-				Game.Sound.SELECT.play();
+				Game.Sound.play("PICK");
 			} else {
 				if (selectedPosition < Game.BOARD_CELLS - Game.BOARD_SIZE) {
 					selectedPosition += Game.BOARD_SIZE;
@@ -1163,7 +1196,7 @@ function Game() {
 				var len = hand.length;
 				selectedCard = (selectedCard + (len - 1)) % len;
 				clearPinnedCard();
-				Game.Sound.SELECT.play();
+				Game.Sound.play("PICK");
 			} else {
 				if (selectedPosition >= Game.BOARD_SIZE) {
 					selectedPosition -= Game.BOARD_SIZE;
@@ -1246,7 +1279,10 @@ function Game() {
 	function keyRight() { keyPress("right"); }
 	function keySacrifice() { keyPress("sacrifice"); }
 	function keyDraw() { keyPress("draw"); }
-	function keyAuto() { keyPress("auto"); }
+	function keyAuto() {
+		if (Game.Historial) Game.Historial.asistencia = true;   // el historial distingue las jugadas de F1
+		try { keyPress("auto"); } finally { if (Game.Historial) Game.Historial.asistencia = false; }
+	}
 	function keyRestart() { if (!Game.enMenu && state !== undefined && Game.modo !== "red") restart(true); }
 	/** Fin de la partida (clic / Z): se vuelve a empezar; en red no hay revancha (la sala se cierra y se vuelve al título). */
 	function reiniciarOSalir() {
@@ -1315,7 +1351,6 @@ function Game() {
 
 		var x = jaws.mouse_x;
 		var y = jaws.mouse_y;
-		var centerX = jaws.width / 2;
 
 		// click on a card of the board: show its hability for INFO_TIME ms
 		// (allowed at any moment, even while the opponent is playing)
@@ -1330,7 +1365,6 @@ function Game() {
 		if (!canAct())
 			return;
 		var hand = turnHand();
-		var sgn = Game.ladoDerecho(state.turn) ? 1 : -1;
 
 		// "Sacrificios" box: sacrifice the selected card
 		var zone = getSacrificeArea();
@@ -1340,31 +1374,17 @@ function Game() {
 		}
 
 		// hand of the player in turn (the selected card is drawn on top of the others, so it is tested first)
-		var handSize = hand.length;
-		var order = [];
-		if (selectedCard >= 0 && selectedCard < handSize)
-			order.push(selectedCard);
-		for (var i = 0; i < handSize; i++) {
-			if (handSize - i - 1 !== selectedCard)
-				order.push(handSize - i - 1);
-		}
-		for (var k = 0; k < order.length; k++) {
-			var index = order[k];
-			var hl = Game.CARD_LENGTH * Game.HAND_CARD_SCALE;  // size of a hand card
-			var posX = centerX + Math.floor(sgn * Game.CARD_LENGTH * Game.handOffset(selectedCard == index) - hl / 2);
-			var posY = Game.handY(index, handSize) - (hl / 2);
-			if (x >= posX && x < posX + hl &&
-				y >= posY && y < posY + hl) {
-				// the card can be dragged (see mouseReleased); a click without moving works as before
-				drag = {index: index, wasSelected: (selectedCard == index), x0: x, y0: y, moved: false};
-				if (selectedCard != index) {
-					selectedCard = index;
-					selectedPosition = -1;
-					clearPinnedCard();
-					Game.Sound.SELECT.play();
-				}
-				return;
+		var index = cartaEnMano(state.turn, x, y);
+		if (index !== -1) {
+			// the card can be dragged (see mouseReleased); a click without moving works as before
+			drag = {index: index, wasSelected: (selectedCard == index), x0: x, y0: y, moved: false};
+			if (selectedCard != index) {
+				selectedCard = index;
+				selectedPosition = -1;
+				clearPinnedCard();
+				Game.Sound.play("PICK");
 			}
+			return;
 		}
 
 		// board
@@ -1381,17 +1401,34 @@ function Game() {
 	}
 
 	/**
+	 * Índice de la carta de la mano de `owner` bajo un punto, o -1. De la de arriba (la seleccionada, dibujada encima) hacia abajo.
+	 */
+	function cartaEnMano(owner, x, y) {
+		var n = side(owner).hand.length, sel = (state.turn == owner && selectedCard >= 0 && selectedCard < n) ? selectedCard : -1;
+		var hl = Game.CARD_LENGTH * Game.HAND_CARD_SCALE;
+		for (var k = (sel === -1) ? n - 1 : n; k >= 0; k--) {
+			var i = (k === n) ? sel : k;
+			if (k === sel) continue;
+			var p = Game.handPos(owner, i, n, i === sel);
+			if (x >= p.x - hl / 2 && x < p.x + hl / 2 && y >= p.y - hl / 2 && y < p.y + hl / 2)
+				return i;
+		}
+		return -1;
+	}
+
+	/**
 	 * Mouse moved: a card pressed in the hand starts to be dragged when it moves a few pixels.
 	 */
 	function mouseMoved() {
 		hoverX = jaws.mouse_x;
 		hoverY = jaws.mouse_y;
-		if (jaws.canvas)
 		if (drag === undefined)
 			return;
 		var dx = jaws.mouse_x - drag.x0, dy = jaws.mouse_y - drag.y0;
-		if (!drag.moved && (dx * dx + dy * dy) > 64)
+		if (!drag.moved && (dx * dx + dy * dy) > 64) {
 			drag.moved = true;
+			if (drag.wasSelected) Game.Sound.play("PICK");   // si no, ya sonó al pulsarla
+		}
 	}
 
 	/**
@@ -1420,6 +1457,8 @@ function Game() {
 		if (target === undefined) {
 			if (restrictedCells().indexOf(getBoardPosition(jaws.mouse_x, jaws.mouse_y)) >= 0)
 				Game.Sound.INVALID.play();   // dropped on a cell forbidden by option D: the card goes back to the hand
+			else
+				Game.Sound.play("DRAG_BACK");
 			return;
 		}
 		if (target.kind === "sacrifice")
@@ -1479,12 +1518,60 @@ function Game() {
 	}
 
 	/**
+	 * Tamaño del lienzo. jaws.width / jaws.height son siempre px de CSS (los del ratón); en pantallas táctiles de alta densidad el lienzo tiene más
+	 * píxeles (hasta 2 por px) para que no se vea borroso.
+	 */
+	function ajustarLienzo() {
+		var tactil = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+		var d = tactil ? Math.max(1, Math.min(window.devicePixelRatio || 1, 2)) : 1, c = jaws.canvas;
+		Game.tactil = tactil;
+		Game.densidad = d;
+		jaws.width = window.innerWidth;
+		jaws.height = window.innerHeight;
+		c.width = Math.round(jaws.width * d);
+		c.height = Math.round(jaws.height * d);
+		if (c.style) {
+			c.style.width = jaws.width + "px";
+			c.style.height = jaws.height + "px";
+		}
+		if (document.documentElement && document.documentElement.style)   // la imagen del tablero es el fondo de la página: mismo alto que el lienzo para que coincidan los centros
+			document.documentElement.style.height = document.body.style.height = jaws.height + "px";
+		if (d > 1)
+			jaws.context.setTransform(d, 0, 0, d, 0, 0);
+		if (jaws.useSmoothScaling) jaws.useSmoothScaling();
+	}
+
+	/**
+	 * Pantallas táctiles: un dedo hace de ratón (tocar = clic; arrastrar una carta de la mano). Se anulan los eventos de ratón que el navegador
+	 * inventa después de cada toque.
+	 */
+	function escucharToques() {
+		var c = jaws.canvas;
+		if (!c || !c.addEventListener) return;
+		var mover = function(e) {
+			var t = e.changedTouches[0], r = c.getBoundingClientRect();
+			jaws.mouse_x = t.clientX - r.left;
+			jaws.mouse_y = t.clientY - r.top;
+		};
+		var opciones = {passive: false};
+		c.addEventListener("touchstart", function(e) {
+			e.preventDefault();
+			if (e.touches.length > 1) return;
+			if (Game.Menu) Game.Menu.close();
+			mover(e);
+			mousePressed({target: c, buttons: 1});
+		}, opciones);
+		c.addEventListener("touchmove", function(e) { e.preventDefault(); mover(e); mouseMoved(); }, opciones);
+		c.addEventListener("touchend", function(e) { e.preventDefault(); mover(e); mouseReleased(); hoverX = hoverY = -1; }, opciones);
+		c.addEventListener("touchcancel", function() { drag = undefined; hoverX = hoverY = -1; }, opciones);
+	}
+
+	/**
 	 * Handles window resize events.
 	 */
 	function resize() {
 		// set new window dimensions
-		jaws.width = jaws.canvas.width = window.innerWidth;
-		jaws.height = jaws.canvas.height = window.innerHeight;
+		ajustarLienzo();
 
 		// set new card length
 		Game.CARD_LENGTH = Game.getCardLength();
@@ -1549,6 +1636,7 @@ function Game() {
 			options.seed = op.seed; options.decks = op.decks; options.ordenFijo = op.ordenFijo; options.inicia = op.inicia; options.elementos = op.elementos;
 		}
 		state = Engine.createGame(options);
+		if (Game.Historial) Game.Historial.empezar(state, Game.modo);
 		if (leccion) {
 			Game.Tutorial.prepararPartida(state, leccion);   // jugadas previas (sin animar)
 			Game.Tutorial.empezar(state);
@@ -1601,6 +1689,7 @@ function Game() {
 		rotuloCongelado = false;
 		manoOscura = {p: 0, o: 0};
 		almaAlfa = {p: 0, o: 0};
+		rachaRota = {p: null, o: null};
 		forceRender = true;
 	}
 
@@ -1651,26 +1740,13 @@ function Game() {
 		var pos = getBoardPosition(hoverX, hoverY);
 		if (pos !== -1)
 			return state.board[pos];
-		var centerX = jaws.width / 2, hl = Game.CARD_LENGTH * Game.HAND_CARD_SCALE;
 		var owners = [Game.PLAYER, Game.OPPONENT];
 		for (var o = 0; o < owners.length; o++) {
 			if (!Game.isHandVisible(owners[o]))
 				continue;
-			var hand = side(owners[o]).hand, n = hand.length, sgn = Game.ladoDerecho(owners[o]) ? 1 : -1;
-			var mine = (state.turn == owners[o]);
-			var order = [];   // de la de arriba (la seleccionada, dibujada encima) hacia abajo
-			if (mine && selectedCard >= 0 && selectedCard < n)
-				order.push(selectedCard);
-			for (var q = n - 1; q >= 0; q--)
-				if (!(mine && q === selectedCard))
-					order.push(q);
-			for (var k = 0; k < order.length; k++) {
-				var index = order[k];
-				var posX = centerX + Math.floor(sgn * Game.CARD_LENGTH * Game.handOffset(mine && selectedCard == index) - hl / 2);
-				var posY = Game.handY(index, n) - hl / 2;
-				if (hoverX >= posX && hoverX < posX + hl && hoverY >= posY && hoverY < posY + hl)
-					return hand[index];
-			}
+			var index = cartaEnMano(owners[o], hoverX, hoverY);
+			if (index !== -1)
+				return side(owners[o]).hand[index];
 		}
 		return undefined;
 	}
@@ -1722,8 +1798,8 @@ function Game() {
 			for (var i = 0; i < hand.length; i++) {
 				if (hand[i].id !== h.carta)
 					continue;
-				var px = (jaws.width / 2) + Math.floor(L * Game.handOffset(state.turn == Game.PLAYER && selectedCard == i) - hl / 2);
-				ctx.strokeRect(px, Game.handY(i, hand.length) - hl / 2, hl, hl);
+				var hp = Game.handPos(Game.PLAYER, i, hand.length, state.turn == Game.PLAYER && selectedCard == i);
+				ctx.strokeRect(hp.x - hl / 2, hp.y - hl / 2, hl, hl);
 			}
 		}
 		ctx.restore();
@@ -1838,6 +1914,14 @@ function Game() {
 	 */
 	function getSideArea(right) {
 		var L = Game.CARD_LENGTH;
+		if (Game.vertical) {   // fila: placa de los orbes, Mazo y Cementerio (a su derecha quedan el portal, abajo, y los iconos, arriba)
+			var hv = Game.Hud.area(right), esc = 0.64, dx = hv.x + hv.w + L * 0.4, py = hv.y + hv.h / 2 - L * 0.06;
+			return {
+				x: hv.x, w: hv.w, cx: hv.cx, hud: hv,
+				counterSize: L * 0.3, counterY: hv.orbY, gaugeR: hv.r, vpX: hv.vpX, manaX: hv.manaX,
+				deckX: dx, deckY: py, pileX: dx + L * 0.69, pileY: py, pileScale: esc, labelWidth: L * 0.66, pileBottom: hv.y + hv.h
+			};
+		}
 		var handOuter = (Game.handOffset(false) + Game.HAND_CARD_SCALE / 2) * L;
 		var pad = L * 0.06;
 		var x0 = right ? (jaws.width / 2) + handOuter + pad : pad;
@@ -1856,17 +1940,20 @@ function Game() {
 			counterY = hud.orbY;
 			gaugeR = hud.r;
 		}
-		// two piles side by side, centered on the placa: "Mazo" (outer side) and "Cementerio" (next to the hand).
-		// The local ones go JUST ABOVE the placa (and the space of the alma de turno); the rival's JUST BELOW its placa.
-		var pileScale = Math.min(0.5, hud.w * 0.45 / L);
+		// two piles, one above the other and centered on the placa (14-dic-2026: bigger, they were hard to read side by side): "Mazo" and, below,
+		// "Cementerio". The local ones go JUST ABOVE the placa (and the space of the alma de turno); the rival's JUST BELOW its placa.
+		// En Aprender las del rival siguen pequeñas y una al lado de la otra: debajo va el recuadro de la lección.
+		var juntas = (Game.modo === "tutorial" && !right);
+		var pileScale = juntas ? hud.w * 0.45 / L : Math.min(0.58, hud.w * 0.8 / L);
 		var pileUp = L * pileScale / 2 + L * 0.02, pileDown = L * pileScale * 0.46 + L * 0.075 + L * 0.04;   // reach above/below the center (card; label)
-		var pileY = right ? hud.almaTop - 4 * hud.k - pileDown : hud.placaY + hud.placaH + 8 * hud.k + pileUp;
-		var outerX = hud.cx + (right ? 1 : -1) * hud.w * 0.25, innerX = hud.cx - (right ? 1 : -1) * hud.w * 0.25;
+		var paso = juntas ? 0 : pileUp + pileDown;
+		var pileY = right ? hud.almaTop - 4 * hud.k - pileDown : hud.placaY + hud.placaH + 8 * hud.k + pileUp + paso;
+		var outerX = juntas ? hud.cx - hud.w * 0.25 : hud.cx, innerX = juntas ? hud.cx + hud.w * 0.25 : hud.cx;
 		return {
 			x: x0, w: w, cx: hud.cx, hud: hud,
 			counterSize: counterSize, counterY: counterY, gaugeR: gaugeR,
 			vpX: orbs ? hud.vpX : x0 + w * 0.25, manaX: orbs ? hud.manaX : x0 + w * 0.77,
-			pileX: innerX, deckX: outerX, pileY: pileY, pileScale: pileScale, labelWidth: w * 0.48,
+			pileX: innerX, deckX: outerX, pileY: pileY, deckY: pileY - paso, pileScale: pileScale, labelWidth: w * (juntas ? 0.48 : 0.9),
 			pileBottom: pileY + (pileScale * L / 2) + (L * 0.16)
 		};
 	}
@@ -1877,6 +1964,10 @@ function Game() {
 	 */
 	function getInfoBoxArea() {
 		var L = Game.CARD_LENGTH;
+		if (Game.vertical) {   // sobre la franja del rival (solo mientras hace falta)
+			var hv = Game.Hud.area(false), arriba = L * 0.12, abajo = jaws.height / 2 - (Game.BOARD_SIZE / 2 + 0.04) * L;
+			return {x: hv.x, width: hv.ancho - L * 0.1, top: arriba, bottom: abajo, maxHeight: abajo - arriba};
+		}
 		var s = getSideArea(false);
 		var top = s.pileBottom + L * 0.16;
 		var bottom = jaws.height - L * 0.08;
@@ -1890,9 +1981,13 @@ function Game() {
 	function getSacrificeArea() {
 		var L = Game.CARD_LENGTH;
 		var hud = Game.Hud.area(true);   // sobre el ancho del HUD del jugador local
+		if (Game.vertical) {   // al final de la fila de abajo
+			var zx = hud.x + hud.w + L * 1.5, alto = L * 0.84;
+			return {x: zx, y: hud.y + hud.h / 2 - alto / 2, w: hud.x0 + hud.ancho - L * 0.05 - zx, h: alto, portal: L * 0.7};
+		}
 		var portal = 189 * hud.k;   // 140 antes de la fase 3 (x1,35)
 		var h = portal + (L * 0.15);   // the portal and a small label below it
-		return {x: hud.x, y: 74 * hud.k, w: hud.w, h: h, portal: portal};
+		return {x: hud.x, y: Math.max(74 * hud.k, Game.tactil ? 42 : 0), w: hud.w, h: h, portal: portal};
 	}
 
 	/**
@@ -1958,13 +2053,13 @@ function Game() {
 		var L = Game.CARD_LENGTH;
 		var hit = function(cx, cy, scale) {
 			var half = L * scale / 2;
-			return x >= cx - half && x <= cx + half && y >= cy - half && y <= cy + half + L * 0.2;
+			return x >= cx - half && x <= cx + half && y >= cy - half && y <= cy + half + L * 0.1;
 		};
 		var right = getSideArea(true), left = getSideArea(false);
 		var duenoDerecha = Game.ladoDerecho(Game.PLAYER) ? Game.PLAYER : Game.OPPONENT;   // vista invertida (red): el rojo está a la derecha
-		if (hit(right.deckX, right.pileY, right.pileScale))
+		if (hit(right.deckX, right.deckY, right.pileScale))
 			return {kind: "deck", owner: duenoDerecha};
-		if (hit(left.deckX, left.pileY, left.pileScale))
+		if (hit(left.deckX, left.deckY, left.pileScale))
 			return {kind: "deck", owner: !duenoDerecha};
 		if (hit(right.pileX, right.pileY, right.pileScale))
 			return {kind: "graveyard", owner: duenoDerecha};
@@ -1984,7 +2079,7 @@ function Game() {
 		var area = getInfoBoxArea();
 		var ctx = jaws.context;
 		var pad = L * 0.065;
-		var fontSize = L * 0.068;          // 11-dic-2026: más pequeña para que quepa más texto de habilidad (antes 0.084)
+		var fontSize = L * (Game.vertical ? 0.14 : 0.068);          // 11-dic-2026: más pequeña para que quepa más texto de habilidad (antes 0.084)
 		var lineHeight = fontSize * 1.32;
 		var titleSize = L * 0.1;
 		var innerWidth = area.width - pad * 2;
@@ -1994,8 +2089,8 @@ function Game() {
 		ctx.save();
 		// box
 		var gradient = ctx.createLinearGradient(x, 0, x + w, 0);
-		gradient.addColorStop(0, "rgba(40, 42, 50, 0.85)");
-		gradient.addColorStop(1, "rgba(70, 72, 82, 0.85)");
+		gradient.addColorStop(0, Game.vertical ? "rgba(34, 36, 44, 0.97)" : "rgba(40, 42, 50, 0.85)");
+		gradient.addColorStop(1, Game.vertical ? "rgba(52, 54, 64, 0.97)" : "rgba(70, 72, 82, 0.85)");
 		var r = L * 0.04;
 		var box = function() {
 			ctx.beginPath();
@@ -2161,8 +2256,8 @@ function Game() {
 		ctx.strokeStyle = "rgba(0, 0, 0, 0.8)";
 		ctx.fillStyle = "#ffe7a8";
 		var y = jaws.height / 2 + L * 0.85;
-		ctx.strokeText(texto, jaws.width / 2, y);
-		ctx.fillText(texto, jaws.width / 2, y);
+		ctx.strokeText(texto, jaws.width / 2, y, jaws.width * 0.96);
+		ctx.fillText(texto, jaws.width / 2, y, jaws.width * 0.96);
 		ctx.restore();
 	}
 
@@ -2204,12 +2299,12 @@ function Game() {
 		var a = manoOscura[owner === Game.PLAYER ? "p" : "o"];
 		if (a < 0.005 || len < 1) return;
 		var L = Game.CARD_LENGTH, s = Game.HAND_CARD_SCALE * L, ctx = jaws.context;
-		var x = jaws.width / 2 + (Game.ladoDerecho(owner) ? 1 : -1) * L * Game.handOffset(false) - s / 2;
-		var y0 = Game.handY(0, len) - s / 2, y1 = Game.handY(len - 1, len) + s / 2;
+		var p0 = Game.handPos(owner, 0, len, false), p1 = Game.handPos(owner, len - 1, len, false);
+		var x = p0.x - s / 2, y0 = p0.y - s / 2, w = p1.x - p0.x + s, h = p1.y - p0.y + s;
 		ctx.save();
 		ctx.fillStyle = "rgba(6, 6, 12, " + a + ")";
 		ctx.beginPath();
-		if (ctx.roundRect) ctx.roundRect(x, y0, s, y1 - y0, s * 0.05); else ctx.rect(x, y0, s, y1 - y0);
+		if (ctx.roundRect) ctx.roundRect(x, y0, w, h, s * 0.05); else ctx.rect(x, y0, w, h);
 		ctx.fill();
 		ctx.restore();
 	}
@@ -2222,15 +2317,22 @@ function Game() {
 		var enTurno = turnoActivo() && state.turn === owner;
 		Game.Hud.dibujarMarco(s.hud, Game.hudNombre(owner), enTurno ? {turno: true, color: Game.Hud.colorDe(owner), alfa: Game.Hud.pulso(), fondo: Game.Hud.fondoDe(owner)} : {turno: false});
 		Game.Hud.dibujarAlma(s.hud, Game.Hud.colorDe(owner), almaAlfa[owner === Game.PLAYER ? "p" : "o"]);   // alma de turno sobre la placa (con fundido de ~300 ms)
+		var rk = (owner === Game.PLAYER) ? "p" : "o", resiliente = false;
+		if (Engine.rule(state.rules, "BONUS_RACHA")) {   // aura dorada de RACHA en la cinta (nivel = state.<lado>.racha), con destello al romperse
+			var rr = rachaRota[rk];
+			Game.Hud.dibujarRacha(s.hud, side(owner).racha || 0, rr ? {t: Date.now() - rr.en, nivel: rr.nivel} : null);
+		}
+		if (!isGameOver())   // RESILIENCIA activa (misma condición del motor): brillo tenue en los orbes
+			resiliente = Engine.resilienciaActiva(state.rules, Engine.life(state, owner), Engine.life(state, !owner));
 		if (Game.settings.COUNTER_ORBS !== false) {
 			// orbs: the liquid goes down as life is lost and mana is spent (full = what the game started with)
 			// the life orb trembles when hit (FX.orbShake) and beats with a heartbeat when life is critical
 			var who = side(owner), key = (owner === Game.PLAYER) ? "p" : "o", shake = Game.FX.orbShake(owner);
 			Game.Gauge.draw(key + "-life", s.vpX + shake.x, s.counterY + shake.y, s.gaugeR, life, life / Math.max(who.startLife, 1), "life", "Vida",
-				{heartbeat: heartbeatOwner() === owner});
+				{heartbeat: heartbeatOwner() === owner, resiliencia: resiliente});
 			// full = the mana this player started with (START_MANA, plus the bonus of whoever starts), as life is full at its own startLife
 			var startMana = Game.START_MANA + ((state.first === owner) ? Game.FIRST_PLAYER_EXTRA_MANA + Engine.rule(Game, "FIRST_PLAYER_MANA_PER_TURN") : 0);
-			Game.Gauge.draw(key + "-mana", s.manaX, s.counterY, s.gaugeR, mana, mana / Math.max(startMana, 1), "mana", "Maná");
+			Game.Gauge.draw(key + "-mana", s.manaX, s.counterY, s.gaugeR, mana, mana / Math.max(startMana, 1), "mana", "Maná", {resiliencia: resiliente});
 			drawVolatile(owner, s.manaX + s.gaugeR * 0.78, s.counterY - s.gaugeR * 0.78, s.gaugeR * 0.36);
 			return;
 		}
@@ -2309,7 +2411,7 @@ function Game() {
 		ctx.font = fontSize + "px 'Open Sans Light', sans-serif";
 		ctx.fillStyle = active ? "rgba(255, 255, 255, 0.8)" : "rgba(255, 255, 255, 0.45)";
 		var below = portalArea.y + portalArea.size / 2;
-		ctx.fillText("Sacrificios (tecla D)", zone.x + zone.w / 2, below + fontSize * 0.9, zone.w * 0.96);
+		ctx.fillText((Game.vertical || Game.tactil) ? "Sacrificios" : "Sacrificios (tecla D)", zone.x + zone.w / 2, below + fontSize * 0.9, zone.w * 0.96);
 		ctx.restore();
 
 		// the portal (black hole); it glows while it swallows a card
@@ -2454,8 +2556,8 @@ function Game() {
 		var ctx = jaws.context;
 		var c = comboShown.combo;
 		var s = getSideArea(Game.ladoDerecho(comboShown.owner));
-		var x = s.cx;
-		var y = s.pileY - L * 0.12;
+		var x = s.cx, bw = s.w, bx = s.x;
+		var y = s.deckY - L * 0.12;
 		var alpha = Math.min(1, (comboShown.dur - comboShown.time) / 400, 0.2 + comboShown.time / 200);
 		var parts = [];
 		var list = c.bonuses || [];
@@ -2464,7 +2566,13 @@ function Game() {
 		ctx.save();
 		ctx.globalAlpha = Math.max(alpha, 0);
 		ctx.fillStyle = "rgba(8, 10, 24, 0.82)";
-		ctx.fillRect(s.x, y - L * 0.14, s.w, L * (0.3 + 0.13 * parts.length));
+		if (Game.vertical) {   // sobre las pilas, sin salirse de la pantalla por abajo
+			bw = L * 1.4;
+			x = (s.deckX + s.pileX) / 2;
+			bx = x - bw / 2;
+			y = Math.min(y, jaws.height - L * (0.18 + 0.13 * parts.length));
+		}
+		ctx.fillRect(bx, y - L * 0.14, bw, L * (0.3 + 0.13 * parts.length));
 		ctx.textAlign = "center";
 		ctx.textBaseline = "middle";
 		ctx.lineJoin = "round";
@@ -2481,7 +2589,7 @@ function Game() {
 		ctx.fillStyle = "#ffffff";
 		var lines = [];
 		for (var i = 0; i < parts.length; i++)
-			lines = lines.concat(wrapText(ctx, parts[i], s.w * 0.95));
+			lines = lines.concat(wrapText(ctx, parts[i], bw * 0.95));
 		for (var j = 0; j < lines.length; j++) {
 			var ly = y + L * 0.17 + j * size * 1.3;
 			ctx.strokeText(lines[j], x, ly);
@@ -2737,6 +2845,8 @@ function Game() {
 	};
 	/** EXHUMAR (the graveyard list): can a person exhume from this graveyard now (own graveyard, their turn, before placing)? */
 	this.canExhume = function(owner) { return canAct() && state.turn === owner && Engine.canExhume(state); };
+	/** EXHUMAR: maná que daría exhumar `card` ahora del cementerio de `owner` (su valor más el UMBRAL si ese cementerio tiene cartas de sobra). */
+	this.exhumeMana = function(owner, card) { return Engine.exhumeMana(card, Game) + Engine.umbralMana(side(owner).graveyard.length, Game); };
 	/** EXHUMAR: sacrifices a card of the own graveyard for its simple mana (it goes to the Destierro). */
 	this.exhume = function(owner, index) {
 		if (!this.canExhume(owner) || !confirmNoMoves({type: "exhume", index: index}))
@@ -2793,7 +2903,9 @@ function Game() {
 	this.aiAuctionBid = function(owner) { return (owner === Game.PLAYER ? playerAI : opponentAI).auctionBid(Engine.auctionMaxBid(Game)); };
 	/** Aplica la subasta en el motor; devuelve su evento ({bids, winner, tie, cost}) o null si no es válida. */
 	this.resolveAuction = function(bidPlayer, bidOpponent) {
-		var evs = Engine.apply(state, {type: "auction", player: bidPlayer, opponent: bidOpponent}).events;
+		var accion = {type: "auction", player: bidPlayer, opponent: bidOpponent}, previo = Game.Historial ? Game.Historial.antes(state, accion) : null;
+		var evs = Engine.apply(state, accion).events;
+		if (previo) Game.Historial.anotar(state, accion, evs, previo);
 		for (var i = 0; i < evs.length; i++)
 			if (evs[i].type === "auction") {
 				if (window.console && console.info)   // de la subasta de cartas solo las cantidades (las del perdedor no se revelan)

@@ -155,5 +155,5 @@ Game.loadDecks = function() {
 /** Rules functions shared with the AI: the engine's, with Game as the rules object. */
 Game.sacrificeMana = function(card) { return Engine.sacrificeMana(card, Game); };
 Game.exhumeMana = function(card) { return Engine.exhumeMana(card, Game); };
-Game.comboMana = function(lines, captured, elementAt, placed) { return Engine.comboMana(lines, captured, elementAt, Game, placed); };   // placed {position, level} es opcional (NEXO, MATAGIGANTES)
+Game.comboMana = function(lines, captured, elementAt, placed) { return Engine.comboMana(lines, captured, elementAt, Game, placed); };   // placed {position, level} es opcional (NEXO)
 Game.findLines = function(board, owner) { return Engine.findLines(board, owner, Game); };

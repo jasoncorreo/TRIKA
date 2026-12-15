@@ -25,10 +25,11 @@ window.onload = function() {
 	Game.Viewer.setup();
 	Game.Titulo.setup();
 	Game.Tutorial.setup();
+	Game.Historial.setup();
 
 	// MENÚ PRINCIPAL (fase C): jaws arranca igual (carga recursos y llama a Game.setup), pero la partida solo se crea cuando hay modo
 	// (Game.setup mira Game.modo). ?modo=cpu|local|pruebas entra directo, sin menú; sin él se ve el título y no suena la música.
-	// Las opciones guardadas (Game.loadOptions) solo se aplican en el modo de pruebas (Game.aplicarModo).
+	// Las opciones guardadas (Game.loadOptions) solo se aplican en el modo de pruebas; los bonos guardados (Game.cargarBonos) en todos los modos (Game.aplicarModo).
 	var mm = /[?&]modo=(cpu|local|pruebas)(?:&|$)/.exec(window.location.search || "");
 	if (mm && Game.aplicarModo(mm[1]))
 		Game.Titulo.ocultar();

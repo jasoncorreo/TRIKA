@@ -1,6 +1,6 @@
 // Pruebas de la IA (js/motor/ai.js) con los bonos de maná: usa el mismo cálculo que el motor (Engine.preview), prefiere EXHUMAR a
 // sacrificar de la mano (máx. 1 por turno) y respeta TEMPLANZA (la OFRENDA se eliminó el 27-nov-2026);
-// los perfiles siguen jugando. DOMINIO y MATAGIGANTES están desactivados por defecto: sus pruebas los activan.
+// los perfiles siguen jugando. Los bonos nuevos (TRIADA, UMBRAL...) están desactivados por defecto: sus pruebas los activan.
 // Uso: node test/prueba_ia.js   (también forma parte de npm test)
 const cargar = require('./motor.js');
 const {jugarPartida, crearPartida} = require('./partida_ia.js');
@@ -9,7 +9,7 @@ function prueba(nombre, fn) {
 	const t = cargar();
 	// estas pruebas cuentan con los valores anteriores al 20-nov-2026 (sacrificio x2 fijo, FURIA floor(daño/2)); la regla del rezagado se prueba aparte
 	t.Game.SACRIFICE_DOUBLE_ONLY_TRAILING = false; t.Game.SOLO_PROTECTION = false; t.Game.SOLO_LOCK = false; t.Game.SACRIFICE_MANA_MULTIPLIER = 2; t.Game.FURIA_DAMAGE_PER_MANA = 2; t.Game.EXHUMAR_LIFE_COST = 0; t.Game.DOMINIO_MODE = 'attack';
-		t.Game.BONUS_EXHUMAR = true; t.Game.BONUS_ULTRA = true; t.Game.BONUS_TEMPLANZA = true; t.Game.EXHUMAR_VALUE = null; t.Game.EXHUMAR_PER_TURN = 1; t.Game.EXHUMAR_TRIGGERS = true; t.Game.EMPTY_DECK_LOSS = false;   // EXHUMAR anterior al 23-nov-2026   // ¡BONUS! desactivado el 23-nov-2026   // desactivados el 21-nov-2026: estas pruebas cubren su código (siguen probándose encendidos)
+		t.Game.BONUS_EXHUMAR = true; t.Game.BONUS_TEMPLANZA = true; t.Game.EXHUMAR_VALUE = null; t.Game.EXHUMAR_PER_TURN = 1; t.Game.EXHUMAR_TRIGGERS = true; t.Game.EMPTY_DECK_LOSS = false;   // EXHUMAR anterior al 23-nov-2026   // ¡BONUS! desactivado el 23-nov-2026   // desactivados el 21-nov-2026: estas pruebas cubren su código (siguen probándose encendidos)
 	try { fn(t); ok++; } catch (e) { fallas++; console.log('FALLA: ' + nombre + '\n   ' + e.message); }
 }
 function eq(a, b, msg) { if (a !== b) throw new Error((msg || '') + ' esperado ' + JSON.stringify(b) + ', obtenido ' + JSON.stringify(a)); }
@@ -57,23 +57,39 @@ prueba('IA: el maná de los bonos y el daño de sus jugadas coinciden con Engine
 	eq(comparadas > 5000, true, 'se compararon muchas jugadas: ' + comparadas); eq(conBono > 300, true, 'y bastantes con bono: ' + conBono);
 });
 prueba('IA: elige la casilla Nexo (esquina) cuando el resto da lo mismo (NEXO +1 de maná)', t => {
-	sin(t.Game, 'PLUS', 'SUPER', 'ULTRA', 'ELEMENTAL', 'DOMINIO', 'HUMILLACION', 'MATAGIGANTES', 'COMBO', 'FURIA');
+	sin(t.Game, 'PLUS', 'SUPER', 'ELEMENTAL', 'DOMINIO', 'HUMILLACION', 'COMBO', 'FURIA');
 	const {s, ai} = preparar(t, [[5, 5, 5, 5]]);
 	ai.weights = Object.assign({}, ai.weights, {exposure: 0, power: 0, potMe: 0, threat: 0});
 	ai.update(0, 0, 20, 20, 50);
 	eq([0, 3, 12, 15].includes(ai.nextPosition), true, 'casilla ' + ai.nextPosition);
 	eq(ai.features(s.player.hand[0], ai.nextPosition).manaGain, 1);
 });
-prueba('IA: valora DOMINIO (captura con un A impreso) y MATAGIGANTES (captura de nivel mayor)', t => {
-	sin(t.Game, 'PLUS', 'SUPER', 'ULTRA', 'ELEMENTAL', 'HUMILLACION', 'NEXO', 'COMBO', 'FURIA');
-	t.Game.BONUS_DOMINIO = t.Game.BONUS_MATAGIGANTES = true;   // desactivados por defecto
+prueba('IA: valora DOMINIO (captura con un A impreso)', t => {
+	sin(t.Game, 'PLUS', 'SUPER', 'ELEMENTAL', 'HUMILLACION', 'NEXO', 'COMBO', 'FURIA');
+	t.Game.BONUS_DOMINIO = true;
 	const {s, ai} = preparar(t, [[10, 1, 1, 1]]);
 	t.poner(s, 5, false, [1, 1, 1, 1], 'NEUTRAL', {level: 3});   // el rival, debajo de casilla 1; la carta atacante con A arriba
 	ai.update(0, 0, 20, 20, 50);
 	const f = ai.features(s.player.hand[0], 1);   // casilla 1 (sobre la 5): su lado de abajo vale 1 y empata: no captura
 	// en la casilla 9 (debajo de la 5) captura con el lado de arriba (A)
 	const g = ai.features(s.player.hand[0], 9);
-	eq(g.captured, 1); eq(g.manaGain, 2, 'DOMINIO +1 y MATAGIGANTES +1'); eq(f.captured, 0);
+	eq(g.captured, 1); eq(g.manaGain, 1, 'DOMINIO +1'); eq(f.captured, 0);
+});
+
+prueba('IA: valora los bonos nuevos igual que el motor (simulate.manaGain = preview) y cuenta el Umbral al planear el maná', t => {
+	const {Engine} = t;
+	for (const k of ['PLUS', 'SUPER', 'TRIADA', 'ESCALERA', 'ESPEJO', 'VINCULO', 'ASEDIO', 'RACHA', 'VENGANZA', 'RESILIENCIA', 'ULTRA']) t.Game['BONUS_' + k] = true;
+	const {s, ai} = preparar(t, [[10, 9, 8, 7], [3, 3, 3, 3]]); s.player.hand.forEach((c, i) => { c.element = i ? 'FUEGO' : 'AGUA'; c.element = Engine.ELEMENTS[c.element]; c.uid = 900 + i; });
+	[[0, 2, 4], [1, 2, 4], [4, 3, 4], [5, 3, 6]].forEach((d, i) => { const c = t.poner(s, d[0], P, [4, 4, 4, 4], i % 2 ? 'FUEGO' : 'AGUA'); c.mana = d[1]; c.uid = 800 + i; });
+	s.player.racha = 2; s.opponent.damage = 16; s.jugadaPrevia = {uid: 801, capturas: 1};
+	ai.update(0, 0, 30, 20, 20, {thisLife: Engine.life(s, P), thatLife: Engine.life(s, Engine.OPPONENT), mods: Engine.turnModifiers(s, P)});
+	let n = 0;
+	for (const pos of [2, 3, 7, 8, 9, 10, 11]) for (let h = 0; h < 2; h++) { const pv = Engine.preview(s, h, pos); if (pv.valid) { eq(ai.simulate(s.player.hand[h], pos).manaGain, pv.combo.total, 'casilla ' + pos); n++; } }
+	eq(n >= 10, true);
+	// UMBRAL: 4 de maná, una carta de coste 5 y 7 cartas de coste 1 en el cementerio (1 exhumación por turno): solo con Umbral llega a 6
+	const plan = umbral => { t.Game.BONUS_UMBRAL = umbral; const r = preparar(t, [[5, 5, 5, 5]], [1, 2, 3, 4, 5, 6, 7].map(() => [1, 1, 1, 1])); r.ai.update(0, 0, 4, 20, 20, {graveyard: r.s.player.graveyard}); return r.ai; };
+	let a = plan(false); eq(a.nextCard === undefined || a.exhume.length === 0, true, 'sin Umbral no le alcanza');
+	a = plan(true); eq(a.exhume.length, 1, 'con Umbral exhuma una'); eq(a.nextCard !== undefined, true, 'y puede jugar'); eq(a.banish.length, 0);
 });
 
 // ---------- gestión de maná ----------
@@ -153,7 +169,7 @@ prueba('partida IA con las reglas por defecto: exhuma como máximo 1 por turno y
 // ---------- bonificador de quien inicia ----------
 prueba('IA: usa el bonus de quien inicia (cardBonus) para capturar, igual que el motor', t => {
 	t.Game.FIRST_PLAYER_CARD_BONUS = 1;   // retirado por defecto (13-nov-2026): se activa explícitamente
-	sin(t.Game, 'PLUS', 'SUPER', 'ULTRA', 'ELEMENTAL', 'DOMINIO', 'HUMILLACION', 'MATAGIGANTES', 'NEXO', 'COMBO', 'FURIA');
+	sin(t.Game, 'PLUS', 'SUPER', 'ELEMENTAL', 'DOMINIO', 'HUMILLACION', 'NEXO', 'COMBO', 'FURIA');
 	const {s, ai} = preparar(t, [[5, 1, 1, 1]]);
 	s.first = P; t.poner(s, 1, false, [1, 1, 5, 1]);   // el rival arriba de la casilla 5: su lado de abajo vale 5
 	ai.update(0, 0, 20, 20, 50);
@@ -168,7 +184,7 @@ prueba('IA: usa el bonus de quien inicia (cardBonus) para capturar, igual que el
 
 prueba('IA [first_card]: defiende y ataca con los valores efectivos del tablero (bonus de la carta) y coincide con el motor', t => {
 	t.Game.FIRST_PLAYER_CARD_BONUS = 1;   // retirado por defecto (13-nov-2026): se activa explícitamente
-	sin(t.Game, 'PLUS', 'SUPER', 'ULTRA', 'ELEMENTAL', 'DOMINIO', 'HUMILLACION', 'MATAGIGANTES', 'NEXO', 'COMBO', 'FURIA');
+	sin(t.Game, 'PLUS', 'SUPER', 'ELEMENTAL', 'DOMINIO', 'HUMILLACION', 'NEXO', 'COMBO', 'FURIA');
 	const {s, ai} = preparar(t, [[1, 1, 6, 1]]);
 	s.first = P; s.firstCardPlaced = true;   // el azul ya colocó su primera carta: la nueva no lleva bonus
 	const c = t.poner(s, 5, false, [5, 5, 5, 5]); c.firstBonus = 1;   // carta rival con el +1 de quien inicia en el tablero

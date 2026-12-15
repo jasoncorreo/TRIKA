@@ -171,7 +171,7 @@ Game.Draw = (function() {
 	function drawDeckPile(count, s, glow) {
 		var L = Game.CARD_LENGTH;
 		var ctx = jaws.context;
-		var cx = s.deckX, cy = s.pileY, scale = s.pileScale;
+		var cx = s.deckX, cy = s.deckY, scale = s.pileScale;
 		var size = L * scale * 0.92;
 		var x = cx - size / 2, y = cy - size / 2;
 		ctx.save();
