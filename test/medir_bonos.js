@@ -27,6 +27,12 @@ const CONFIGS = {
 	RACHA_CAPTURA: Object.assign(on('RACHA'), {RACHA_CONDICION: 'captura'}), RACHA_AMBAS: Object.assign(on('RACHA'), {RACHA_CONDICION: 'ambas'}),
 	TODOS: TODOS_REGLAS, TODOS_EXH3: Object.assign({}, TODOS_REGLAS, {EXHUMAR_VALUE: 3})
 };
+// TODOS menos uno (cuánto aporta cada bono al conjunto), Venganza a +1 y paquetes
+for (const b of NUEVOS.concat('UMBRAL', 'RESILIENCIA', 'ULTRA')) CONFIGS['SIN_' + b] = Object.assign({}, TODOS_REGLAS, {['BONUS_' + b]: false});
+CONFIGS.VENGANZA1 = Object.assign(on('VENGANZA'), {VENGANZA_VALUE: 1});
+CONFIGS.TODOS_VENG1 = Object.assign({}, TODOS_REGLAS, {VENGANZA_VALUE: 1});
+CONFIGS.SUAVE = Object.assign({}, TODOS_REGLAS, {BONUS_VENGANZA: false, BONUS_ESCALERA: false, BONUS_ESPEJO: false});   // solo los que casi no mueven el equilibrio
+CONFIGS.SUAVE_ESC = Object.assign({}, CONFIGS.SUAVE, {BONUS_ESCALERA: true});
 // RACHA_LINEA = RACHA (no se repite)
 const HITOS = [5, 10];
 const MULTS = ['RESILIENCIA', 'ULTRA'];
@@ -49,12 +55,13 @@ if (!isMainThread) {
 			const w = Engine.winner(s), reg = s.reg, serie = reg.serie;
 			const difEn = N => (serie.length > 2 * N - 1 && s.player.turns + s.opponent.turns > 2 * N) ? (serie[2 * N - 1][0] - s.player.startLife) - (serie[2 * N - 1][1] - s.opponent.startLife) : null;
 			const bonos = {};
-			for (const b of TODOS_BONOS) { const x = reg.bonos[b]; if (x.veces[0] + x.veces[1] > 0) bonos[b] = [x.veces[0] + x.veces[1], x.mana[0] + x.mana[1]]; }
+			for (const b of TODOS_BONOS) { const x = reg.bonos[b]; if (x.veces[0] + x.veces[1] > 0) bonos[b] = [x.veces[0] + x.veces[1], x.mana[0] + x.mana[1], x.mana[s.first === Engine.PLAYER ? 0 : 1]]; }   // [2] = maná de quien inicia
 			const mult = {};
 			for (const [k2, v] of Object.entries(reg.multiplicadores)) if (k2 !== 'extraTotal') mult[k2] = v.veces[0] + v.veces[1];
 			const ex = reg.multiplicadores.extraTotal || [0, 0];
 			const r = s.loseReason;
-			recs.push({ini: s.first === Engine.PLAYER ? 0 : 1, w: w > 0 ? 0 : w < 0 ? 1 : -1,
+			const vida = [Engine.life(s, Engine.PLAYER), Engine.life(s, Engine.OPPONENT)];
+			recs.push({margen: Math.abs(vida[0] - vida[1]), ini: s.first === Engine.PLAYER ? 0 : 1, w: w > 0 ? 0 : w < 0 ? 1 : -1,
 				mot: r === undefined ? 'v' : r === 'moves' || r === 'hand' ? 's' : r === 'mana' ? 'm' : r === 'deck' ? 'd' : 'o',
 				turnos: s.player.turns + s.opponent.turns, bonos, mult, extra: ex[0] + ex[1], sac: reg.sacrificioMana[0] + reg.sacrificioMana[1], dif: HITOS.map(difEn)});
 		}
@@ -85,6 +92,9 @@ function analiza(recs, startMana) {
 	const ganado = jugada + M.mana.extra + M.mana.EXHUMAR + M.mana.sacrificio + otros;
 	M.mana.jugada = jugada; M.mana.ganado = ganado;
 	M.pctExhumar = 100 * M.mana.EXHUMAR / Math.max(1e-9, ganado); M.pctJugada = 100 * (jugada + M.mana.extra) / Math.max(1e-9, ganado);
+	M.margen = sum(r => r.margen) / n;
+	M.manaInicia = {}; for (const b of TODOS_BONOS) M.manaInicia[b] = sum(r => r.bonos[b] ? r.bonos[b][2] : 0) / n;   // maná por partida de quien inicia (quien responde = 2 x mana - este)
+	M.ganaInicia = recs.map(r => r.w < 0 ? 0.5 : r.w === r.ini ? 1 : 0);   // por semilla: comparación pareada con BASE (no va al JSON)
 	M.remontada = {};
 	HITOS.forEach((N, i) => {
 		let con = 0, rem = 0;
@@ -158,6 +168,14 @@ async function main() {
 	for (const nm of medir) { const M = res[nm];
 		console.log(fila(nm, TODOS_BONOS.map(b => f(M.mana[b], 2)).concat([f(M.mana.extra, 2), f(M.mana.sacrificio, 2), f(M.mana.ganado, 2), f(M.pctExhumar), f(M.pctJugada)]))); }
 	console.log('(% bonos jugada incluye el extra de los multiplicadores)');
+	if (res.BASE) {
+		console.log('\n### 4. Diferencia con BASE en las MISMAS semillas (puntos de victorias de quien inicia) y reparto del maná de los bonos de jugada');
+		console.log(cab(['config', 'dif. pareada [IC95]', 'margen final de vida', 'maná bonos: inicia', 'maná bonos: responde', 'bono propio: inicia / responde']));
+		for (const nm of medir) { const M = res[nm], d = M.ganaInicia.map((x, i) => x - res.BASE.ganaInicia[i]), n = d.length, m = d.reduce((a, b) => a + b, 0) / n;
+			const ee = 1.96 * Math.sqrt(d.reduce((a, b) => a + (b - m) * (b - m), 0) / (n - 1) / n), ini = BONOS_JUGADA.reduce((a, b) => a + M.manaInicia[b], 0), b1 = Object.keys(CONFIGS[nm]).map(k => k.replace('BONUS_', '')).filter(b => TODOS_BONOS.includes(b))[0];
+			console.log(fila(nm, [`${f(100 * m)} [${f(100 * (m - ee))} a ${f(100 * (m + ee))}]`, f(M.margen), f(ini, 2), f(2 * M.mana.jugada - ini, 2), b1 ? `${f(M.manaInicia[b1], 2)} / ${f(2 * M.mana[b1] - M.manaInicia[b1], 2)}` : '-'])); }
+	}
+	for (const nm of medir) delete res[nm].ganaInicia;
 	if (P.json) {
 		fs.mkdirSync(P.salida, {recursive: true});
 		const arch = path.join(P.salida, `medir_bonos_${P.partidas}p_s${P.semilla}.json`);
