@@ -177,8 +177,18 @@ Game.EstadisticasUI = {
 		return {d: d, elegidas: Game.Estadisticas.unir(Game.Estadisticas.filtrar(d.partidas, f))};
 	},
 
+	/** Apodos conocidos de cada jugador (el último que usó): código → apodo. */
+	apodos: function(d) {
+		var o = {}, rec = {};
+		d.partidas.forEach(function(p) {
+			var k = "_" + (p.jugador || d.jugador);
+			if (p.apodo && (!rec[k] || p.fecha > rec[k])) { rec[k] = p.fecha; o[k] = p.apodo; }
+		});
+		return o;
+	},
+
 	cabecera: function(d) {
-		var U = Game.EstadisticasUI, e = Game.Viewer.esc;
+		var U = Game.EstadisticasUI, e = Game.Viewer.esc, apodos = U.apodos(d);
 		var op = function(campo, nombre, lista) {
 			return '<label>' + nombre + ' <select data-filtro="' + campo + '">' + lista.map(function(l) {
 				return '<option value="' + e(l[0]) + '"' + (U.filtro[campo] === l[0] ? ' selected' : '') + '>' + e(l[1]) + '</option>';
@@ -193,7 +203,7 @@ Game.EstadisticasUI = {
 			'<button data-es="borrar">Borrar datos</button><button data-es="cerrar" title="Cerrar (Esc)">Cerrar</button></div><input type="file" id="es-archivos" accept=".json,application/json" multiple hidden></header>' +
 			'<div class="es-filtros">' + op("modo", "Modo", [["personas", "Todos menos Pruebas"], ["", "Todos"], ["cpu", "Contra la CPU"], ["red", "En red"], ["local", "Dos jugadores"], ["pruebas", "Pruebas"]]) +
 			op("rival", "Rival", lista("Todos", function(p) { return p.rival; }, function(v) { return U.RIVALES[v] || v; })) +
-			op("jugador", "Jugador", lista("Todos", function(p) { return p.jugador || d.jugador; }, function(v) { return v + (v === d.jugador ? " (este equipo)" : ""); })) +
+			op("jugador", "Jugador", lista("Todos", function(p) { return p.jugador || d.jugador; }, function(v) { return v + (apodos["_" + v] ? " · " + apodos["_" + v] : "") + (v === d.jugador ? " (este equipo)" : ""); })) +
 			op("version", "Versión", lista("Todas", function(p) { return p.version; }, String)) +
 			op("reglas", "Reglas", [["", "Todas"], ["defecto", "Por defecto"], ["cambiadas", "Cambiadas"]]) + '</div>';
 	},
@@ -262,7 +272,7 @@ Game.EstadisticasUI = {
 		// partidas
 		h += U.caja("Partidas", "Las 50 más recientes. «Ver» enseña la partida jugada a jugada.",
 			U.tabla([["Fecha"], ["Modo"], ["Rival"], ["Jugador"], ["Empieza"], ["Gana"], ["Final"], ["Turnos", 1], [""]], r.partidas.slice().sort(function(a, b) { return a.fecha < b.fecha ? 1 : -1; }).slice(0, 50).map(function(p) {
-				return [e(U.fecha(p.fecha)), e(U.MODOS[p.modo] || p.modo), e(U.RIVALES[p.rival] || p.rival), e(p.jugador || d.jugador), e(U.mayus(p.inicia)), e(U.mayus(p.gana)), e(U.MOTIVOS[p.motivo] || p.motivo),
+				return [e(U.fecha(p.fecha)), e(U.MODOS[p.modo] || p.modo), e(U.RIVALES[p.rival] || p.rival), e((p.jugador || d.jugador) + (p.apodo ? " · " + p.apodo : "")), e(U.mayus(p.inicia)), e(U.mayus(p.gana)), e(U.MOTIVOS[p.motivo] || p.motivo),
 					Number(p.turnos), '<button data-ver="' + e(H.clave(p, d.jugador)) + '">Ver</button>'];
 			})), true);
 		return h + '</div>' + U.pie();
@@ -277,11 +287,12 @@ Game.EstadisticasUI = {
 	detalleHtml: function(p) {
 		var U = Game.EstadisticasUI, e = Game.Viewer.esc, quien = {humano: "Persona", ia: "CPU", f1: "F1"}, hecho = {coloca: "Coloca", sacrifica: "Sacrifica", exhuma: "Exhuma", "se rinde": "Se rinde"};
 		var s = p.subasta, cambios = Object.keys(p.reglas || {}), set = function(l) { return (l && l.set) ? "set " + l.set : (l && l.propio ? "mazo propio" : "aleatorio"); };
+		var nombre = function(c) { return (p.local === c ? p.apodo : p.apodoRival) || U.mayus(c); };
 		var par = function(a) { return !a || a[0] === undefined ? "—" : Number(a[0]) + " / " + Number(a[1]); };
 		return '<header class="es-cab"><h2>Partida del ' + e(U.fecha(p.fecha)) + '</h2><div class="es-acc"><button data-es="atras">Volver</button></div></header><div class="es-fichas">' +
 			U.ficha("Gana", U.mayus(p.gana), U.MOTIVOS[p.motivo] || p.motivo) +
 			U.ficha("Empieza", U.mayus(p.inicia), s ? "Subasta: azul " + s.azul + ", rojo " + s.rojo + (s.empate ? " (empate, sorteo)" : "") : "Sin subasta") +
-			U.ficha("Duración", U.num(p.segundos / 60) + " min", p.turnos + " turnos entre los dos") + U.ficha("Modo", U.MODOS[p.modo] || p.modo, "Rival: " + (U.RIVALES[p.rival] || p.rival)) + '</div>' +
+			U.ficha("Duración", U.num(p.segundos / 60) + " min", p.turnos + " turnos entre los dos") + U.ficha("Modo", U.MODOS[p.modo] || p.modo, p.modo === "red" && (p.apodo || p.apodoRival) ? nombre("azul") + " contra " + nombre("rojo") : "Rival: " + (U.RIVALES[p.rival] || p.rival)) + '</div>' +
 			'<p class="es-nota">Versión ' + e(p.version) + ' · semilla ' + Number(p.semilla) + ' · azul: ' + e(set(p.azul)) + ' · rojo: ' + e(set(p.rojo)) + ' · reglas ' +
 			(cambios.length ? "cambiadas: " + e(cambios.map(function(k) { return k + " = " + p.reglas[k]; }).join(", ")) : "por defecto") + '</p>' +
 			U.tabla([["N.º", 1], ["Jugador"], ["Quién"], ["Acción"], ["Carta"], ["Casilla", 1], ["Capturas", 1], ["Daño", 1], ["Bonos"], ["Vida azul / rojo", 1], ["Maná azul / rojo", 1], ["Tiempo", 1]], p.jugadas.map(function(x, i) {

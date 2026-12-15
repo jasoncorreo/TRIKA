@@ -10,7 +10,8 @@
  * Cada partida guarda lo necesario para repetirla con Engine.replay (Game.Historial.reproducir): versión, semilla, reglas completas (en
  * `reglas` del archivo, una vez por juego de reglas distinto; `rg` es su clave), mazos propios y todas las acciones del motor (`hist`).
  * En localStorage las jugadas van comprimidas en listas (`compacta`); `leer` las devuelve como objetos.
- * No se registran las lecciones de Aprender. «jugador» es un código al azar de este navegador (sin datos personales).
+ * No se registran las lecciones de Aprender. «jugador» es un código al azar de este navegador; en red se guardan además el apodo de quien
+ * anota la partida (`apodo`) y el de su rival (`apodoRival`), si los escribieron.
  */
 Game.Historial = {
 	CLAVE: "trika.historial",
@@ -187,6 +188,10 @@ Game.Historial = {
 			elementos: (state.elements || []).slice(), azul: lado(state.player, state.deckInfo && state.deckInfo.player),
 			rojo: lado(state.opponent, state.deckInfo && state.deckInfo.opponent), subasta: null, inicia: null, jugadas: [], turnos: 0};
 		H._accion = H._desde;
+		if (sesion && Game.Red.apodoDe) {
+			H.actual.apodo = Game.Red.apodoDe(Game.duenoLocal()) || undefined;
+			H.actual.apodoRival = Game.Red.apodoDe(!Game.duenoLocal()) || undefined;
+		}
 		if (sesion) {   // reconexión: se reconstruye desde el principio; los tiempos y la fecha salen de lo que ya se había guardado
 			try { H._previa = JSON.parse(window.sessionStorage.getItem(H.CURSO)); } catch (e) { /* sin almacenamiento */ }
 			if (!H._previa || H._previa.id !== H.actual.id || H._previa.local !== H.actual.local) H._previa = null;
@@ -320,7 +325,8 @@ Game.Historial = {
 		});
 		if (!jugadas.length || jugadas.some(function(y) { return !y.a || !y.por || (y.a === "coloca" && !(y.p >= 0 && y.p < 16 && y.p === Math.floor(y.p))); })) return null;
 		var reglas = H.limpiarReglas(reglasDe), k, s = x.subasta, color = function(v) { return v === "azul" || v === "rojo" ? v : undefined; };
-		var p = {id: x.id, jugador: jugador, fecha: txt(x.fecha), version: txt(x.version), modo: x.modo, rival: txt(x.rival), local: x.local, pantalla: txt(x.pantalla), tactil: !!x.tactil,
+		var apodo = function(v) { return (Game.Red && Game.Red.limpiarApodo ? Game.Red.limpiarApodo(v) : txt(v).substring(0, 16)) || undefined; };
+		var p = {id: x.id, jugador: jugador, apodo: apodo(x.apodo), apodoRival: apodo(x.apodoRival), fecha: txt(x.fecha), version: txt(x.version), modo: x.modo, rival: txt(x.rival), local: x.local, pantalla: txt(x.pantalla), tactil: !!x.tactil,
 			semilla: num(x.semilla), esquina: num(x.esquina), reglas: {}, rg: H.claveReglas(reglas), mazosIds: x.mazosIds ? {player: ids(x.mazosIds.player), opponent: ids(x.mazosIds.opponent)} : undefined,
 			mazosFijos: x.mazosFijos ? true : undefined, reglasCambiadas: x.reglasCambiadas ? true : undefined, elementos: lista(x.elementos, 16).map(num), azul: lado(x.azul), rojo: lado(x.rojo),
 			subasta: s ? {azul: num(s.azul), rojo: num(s.rojo), gana: color(s.gana), empate: !!s.empate} : null, inicia: x.inicia, jugadas: jugadas, turnos: num(x.turnos),

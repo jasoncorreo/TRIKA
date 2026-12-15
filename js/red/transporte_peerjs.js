@@ -9,6 +9,8 @@
 (function() {
 	var PREFIJO = "trika-";
 	var RUTA = "js/red/peerjs.min.js";
+	var ESPERA_CANDIDATO_MS = 10000;   // sala ocupada: lo que se espera el «hola» de otra conexión
+	var ESPERA_CIERRE_MS = 2000;       // tras rechazarla, tiempo para que le llegue el motivo
 	var ESPERA_UNIRSE_MS = 12000;   // sin enlace en este tiempo: la sala no existe o no responde
 
 	var carga = null;   // {listo: bool, error: string|null, esperando: [fn]}
@@ -40,7 +42,7 @@
 	function TransportePeerJS() {
 		this.peer = null;
 		this.conn = null;
-		this.alRecibir = null; this.alAbrir = null; this.alCerrar = null;
+		this.alRecibir = null; this.alAbrir = null; this.alCerrar = null; this.alCandidato = null;
 	}
 
 	TransportePeerJS.prototype.enLinea = function() {
@@ -80,6 +82,35 @@
 		conn.on("error", alCerrarse);
 	};
 
+	/**
+	 * Llega otra conexión con la sala ocupada: espera aparte, sin tocar la actual, y la sesión decide con su primer mensaje si es el
+	 * invitado que vuelve (aceptar: sustituye a la vieja) o un tercero (rechazar: se le dice por qué y se cierra).
+	 */
+	TransportePeerJS.prototype.atenderCandidato = function(conn) {
+		var self = this, resuelto = false;
+		var cerrar = function() { try { conn.close(); } catch (e) {} };
+		var limite = setTimeout(function() { if (!resuelto) { resuelto = true; cerrar(); } }, ESPERA_CANDIDATO_MS);
+		conn.on("data", function(d) {
+			if (resuelto) return;
+			var m = d;
+			if (typeof d === "string") { try { m = JSON.parse(d); } catch (e) { return; } }
+			if (!self.alCandidato) return;
+			self.alCandidato(m, {
+				aceptar: function() {
+					resuelto = true; clearTimeout(limite);
+					self.engancharConexion(conn, null);   // ya está abierta: no volverá a avisar
+					if (self.alAbrir) self.alAbrir();
+					if (self.alRecibir) self.alRecibir(m);
+				},
+				rechazar: function(respuesta) {
+					resuelto = true; clearTimeout(limite);
+					try { conn.send(respuesta); } catch (e) {}
+					setTimeout(cerrar, ESPERA_CIERRE_MS);
+				}
+			});
+		});
+	};
+
 	TransportePeerJS.prototype.crearSala = function(codigo, cb) {
 		var self = this, hecho = false;
 		var responder = function(err, cod) { if (!hecho) { hecho = true; cb(err, cod); } };
@@ -89,7 +120,11 @@
 			var peer = new window.Peer(PREFIJO + codigo);
 			self.peer = peer;
 			peer.on("open", function() { responder(null, codigo); });
-			peer.on("connection", function(conn) { if (self.peer === peer) self.engancharConexion(conn, null); });
+			peer.on("connection", function(conn) { 
+				if (self.peer !== peer) return;
+				if (self.conn && self.alCandidato) self.atenderCandidato(conn);
+				else self.engancharConexion(conn, null);
+			});
 			peer.on("error", function(e) {
 				var t = e && e.type;
 				if (!hecho) responder(t === "unavailable-id" ? "sala ocupada" : (t === "network" || t === "server-error" || t === "socket-error") ? "sin red" : ("error de red: " + (t || e)));

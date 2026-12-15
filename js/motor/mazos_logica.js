@@ -220,8 +220,16 @@
 			return out;
 		}
 
-		/** Texto de js/datos/deck1.js (n = 1) o js/datos/deck2.js (n = 2) con la cabecera del proyecto; 10 ids por línea, orden ascendente. */
+		/**
+		 * Mazo como texto. Con un objeto {nombre}, el JSON que comparte la pantalla «Mazos» ({"nombre", "ids"}); con 1 o 2,
+		 * el archivo del proyecto: js/datos/deck1.js (n = 1) o js/datos/deck2.js (n = 2) con su cabecera. 10 ids por línea, orden ascendente.
+		 */
 		function exportar(ids, n) {
+			if (n && typeof n === "object") {
+				var filas = [], o = ids.slice().sort(function(a, b) { return a - b; });
+				for (var j = 0; j < o.length; j += 10) filas.push("    " + o.slice(j, j + 10).join(", "));
+				return "{\n  \"nombre\": " + JSON.stringify(String(n.nombre || "Mazo")) + ",\n  \"ids\": [" + (filas.length ? "\n" + filas.join(",\n") + "\n  " : "") + "]\n}\n";
+			}
 			n = (n === 2) ? 2 : 1;
 			var orden = ids.slice().sort(function(a, b) { return a - b; });
 			var lineas = [];
@@ -244,13 +252,19 @@
 		}
 
 		/**
-		 * Lee un mazo de texto: un deck1.js/datos/deck2.js completo (con comentarios y `Game.deckN = [...]`), una lista JSON/JS de ids
+		 * Lee un mazo de texto: el JSON {"nombre", "ids"} de la pantalla «Mazos», un deck1.js/datos/deck2.js completo (con comentarios y `Game.deckN = [...]`), una lista JSON/JS de ids
 		 * o de objetos de carta (se usa su "id"), o simplemente números separados por comas, espacios o saltos de línea.
-		 * @return {{ids: number[], avisos: string[], numero: number|null}}  numero = 1/2 si el texto era Game.deck1/Game.deck2
+		 * @return {{ids: number[], avisos: string[], numero: number|null, nombre: string|null}}  numero = 1/2 si el texto era Game.deck1/Game.deck2
 		 */
 		function importar(texto) {
 			var avisos = [], ids = [];
 			var limpio = quitarComentarios(String(texto || ""));
+			var nombre = null, objeto = null;
+			try { objeto = JSON.parse(String(texto || "").replace(/^\ufeff/, "")); } catch (e) { /* no es JSON */ }
+			if (objeto && Array.isArray(objeto.ids)) {
+				if (typeof objeto.nombre === "string") nombre = objeto.nombre;
+				limpio = JSON.stringify(objeto.ids);
+			}
 			var numero = null, m = /Game\s*\.\s*deck([12])\b/.exec(limpio);
 			if (m) numero = parseInt(m[1], 10);
 			var a = limpio.indexOf("["), b = limpio.lastIndexOf("]"), entradas = null;
@@ -269,7 +283,7 @@
 				if (e && typeof e === "object") avisos.push("La entrada " + id + " era un objeto de carta: se usa la del catálogo (sin sus cambios).");
 				ids.push(id);
 			});
-			return {ids: ids, avisos: avisos, numero: numero};
+			return {ids: ids, avisos: avisos, numero: numero, nombre: nombre};
 		}
 
 		return {

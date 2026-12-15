@@ -164,6 +164,23 @@ prueba('cartas.js enriquecido: el filtro por set y rareza usa los campos del cat
 	eq(L.legalidad(aleatorio(w, 8), w.Game).valido, true); eq(L.legalidad([1, 99999], w.Game).errores.some(e => /99999/.test(e)), true);
 });
 
+prueba('exportar e importar: ida y vuelta legal, no legal como borrador con aviso, repetidas, texto sin cartas, nombre repetido o ausente y tope de mazos', () => {
+	const w = mundo(), M = w.M, ids = aleatorio(w, 5);
+	M.guardar('Fuego', ids); const t = M.textoExportar('Fuego');
+	eq(JSON.parse(t).nombre, 'Fuego'); eq(sinOrden(JSON.parse(t).ids), sinOrden(ids)); eq(M.textoExportar('nada'), null);
+	eq(M.nombreArchivo('Fuego / 2: ñ'), 'mazo_Fuego_2_ñ.json'); eq(M.nombreArchivo('///'), 'mazo_trika.json');
+	let r = M.importarTexto(t); eq([r.ok, r.legal, r.nombre], [true, true, 'Fuego 2']); eq(sinOrden(M.buscar('Fuego 2').ids), sinOrden(ids)); eq(M.activo(), null, 'importar no lo pone en uso');
+	r = M.importarTexto('{"nombre": "<b>Roto</b>", "ids": [5, 5, 99999]}'); eq([r.ok, r.legal, r.nombre], [true, false, '<b>Roto</b>']); cierto(/NO ES LEGAL/.test(r.mensaje) && /99999/.test(r.mensaje), r.mensaje);
+	eq(M.usar(r.nombre).ok, false, 'el no legal no se puede usar'); cierto(M.htmlLista().indexOf('<b>Roto') < 0, 'nombre escapado');
+	eq(M.importarTexto('1 2 3', 'de un archivo').nombre, 'de un archivo'); eq(M.importarTexto('[1, 2]').nombre, 'Mazo importado');
+	const n = M.listar().length; for (const malo of ['', '  ', 'hola', '99999', '{"ids": []}', new Array(501).fill(1).join() + ',1', 'x'.repeat(200001)]) eq(M.importarTexto(malo).ok, false, malo.slice(0, 20));
+	eq(M.listar().length, n, 'lo que falla no guarda nada');
+	M.importar('[1, 2]'); eq(M.vista, 'lista'); cierto(/NO ES LEGAL/.test(M.htmlLista()) && /data-acc="exportar"/.test(M.htmlLista()) && /data-acc="importar"/.test(M.htmlLista()), 'aviso y botones en la lista');
+	M.porExportar = '<b>Roto</b>'; cierto(M.htmlExportar().indexOf('<b>Roto') < 0 && /data-acc="descargar"/.test(M.htmlExportar()) && /data-acc="copiar"/.test(M.htmlExportar()));
+	M.vista = 'importar'; eq(M.tecla(27), true); eq(M.vista, 'lista', 'Esc vuelve a la lista');
+	for (let i = M.listar().length; i < 20; i++) M.importarTexto('[1, 2]'); r = M.importarTexto(t); eq(r.ok, false); cierto(/20/.test(r.mensaje));
+});
+
 prueba('integración con el juego completo (main.js): Contra la CPU y Dos jugadores usan el mazo activo; Pruebas no; el ilegal cae a aleatorio', () => {
 	const t = require('./entorno.js')(), G = t.sb.Game, M = G.Mazos, silencio = console.info;
 	const datos = {};

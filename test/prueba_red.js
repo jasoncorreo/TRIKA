@@ -34,6 +34,7 @@ function mundo(opts) {
 			if (c.state.phase === 'resolved') t.Engine.apply(c.state, {type: 'endTurn'});
 		};
 		c.juego = {
+			apodoLocal: () => extra.apodo || '',
 			mazoLocal: () => extra.mazo || null,   // el «mazo activo» de este cliente (ids)
 			crearPartida: config => { crear(config); },
 			aplicar: accion => {
@@ -69,7 +70,7 @@ function mundo(opts) {
 	w.par = (extra) => {
 		extra = extra || {};
 		const a = w.red.extremo(), b = w.red.extremo();
-		const h = w.cliente('anfitrion', a, {mazo: extra.mazoH}), g = w.cliente('invitado', b, {mazo: extra.mazoG});
+		const h = w.cliente('anfitrion', a, {mazo: extra.mazoH, apodo: extra.apodoH}), g = w.cliente('invitado', b, {mazo: extra.mazoG, apodo: extra.apodoG});
 		h.sesion = w.R.crearSala(h.juego, {transporte: a, semilla: extra.semilla || 77, codigo: 'ABCDE', aparte: true, almacen: extra.almacenH});
 		g.sesion = w.R.unirse(g.juego, 'abcde', {transporte: b, aparte: true, version: extra.versionInvitado, almacen: extra.almacenG});
 		w.clientes = [h, g];
@@ -351,6 +352,53 @@ prueba('RED (f): versiones distintas: el anfitrión rechaza y los dos ven las do
 });
 
 // ---------- (g) se desconectan los dos ----------
+/** Un tercero intenta entrar en la sala de `w`. */
+function tercero(w, version) {
+	const x = w.red.extremo(), c = w.cliente('invitado', x);
+	c.sesion = w.R.unirse(c.juego, 'ABCDE', {transporte: x, aparte: true, version});
+	w.red.vaciar();
+	return c;
+}
+prueba('RED (sala llena): el tercero se rechaza con «llena» y la partida en curso ni se pausa ni cambia; sigue hasta el final', () => {
+	const w = mundo(), {h, g} = w.par();
+	w.jugarHasta(h, g, 5);
+	const antes = w.resumen(h.state), eh = h.estados.length, eg = g.estados.length;
+	for (const v of [undefined, 'OTRA']) {
+		const c = tercero(w, v);
+		eq(c.sesion.estado, 'rechazada'); eq(c.rechazos.length, 1); eq(c.rechazos[0].motivo, 'llena'); eq(c.state, undefined, 'el tercero no recibe la partida');
+		c.sesion.enviar({tipo: 'propuesta', accion: {type: 'rendirse'}}); w.flush();
+	}
+	eq(w.resumen(h.state), antes); eq(w.resumen(g.state), antes); eq(h.estados.length, eh, 'el anfitrión no cambia de estado'); eq(g.estados.length, eg); eq(h.rechazos.length, 0, 'el anfitrión no ve ningún aviso');
+	w.avanzarTotal(12000); eq(h.sesion.estado, 'jugando'); eq(g.sesion.estado, 'jugando');
+	w.jugarHasta(h, g); w.flush();
+	eq(w.t.Engine.isOver(h.state), true); eq(w.resumen(h.state), w.resumen(g.state));
+	eq(tercero(w).rechazos[0].motivo, 'llena', 'también con la partida terminada');
+});
+prueba('RED (sala llena): con el invitado caído el asiento sigue siendo suyo: el tercero no entra y él vuelve', () => {
+	const w = mundo(), {h, g, b} = w.par();
+	w.jugarHasta(h, g, 5);
+	b.cortar(); w.red.vaciar(); eq(h.sesion.estado, 'pausada');
+	const antes = w.resumen(h.state), c = tercero(w);
+	eq(c.rechazos[0].motivo, 'llena'); eq(h.sesion.estado, 'pausada', 'la pausa sigue'); eq(w.resumen(h.state), antes);
+	b.reconectar(); w.avanzarTotal(5000); eq(h.sesion.estado, 'jugando'); eq(g.sesion.estado, 'jugando');
+	w.jugarHasta(h, g); w.flush(); eq(w.resumen(h.state), w.resumen(g.state));
+});
+prueba('RED (sala llena): el invitado que recarga antes de que el anfitrión note su caída sí vuelve a entrar (misma clave)', () => {
+	const w = mundo(), caja = {}, almacen = {getItem: k => k in caja ? caja[k] : null, setItem: (k, v) => { caja[k] = v; }, removeItem: k => { delete caja[k]; }};
+	const {h, g} = w.par({almacenG: almacen});
+	w.jugarHasta(h, g, 5);
+	const x = w.red.extremo(), g2 = w.cliente('invitado', x, {almacen});
+	g2.sesion = w.R.restaurar(g2.juego, {transporte: x, aparte: true, almacen, version: 'T1'});
+	w.clientes = [h, g2]; w.red.vaciar();
+	eq(g2.sesion.estado, 'jugando'); eq(h.sesion.estado, 'jugando'); eq(w.resumen(h.state), w.resumen(g2.state));
+	w.jugarHasta(h, g2); w.flush(); eq(w.resumen(h.state), w.resumen(g2.state));
+});
+prueba('RED (apodo): viajan en el «hola» y la config, limpios y de 16 caracteres como mucho; sin apodo, vacío', () => {
+	const w = mundo(), R = w.R, {h, g} = w.par({apodoH: '  Yei  ', apodoG: 'Un apodo demasiado largo\u202e'});
+	for (const c of [h, g]) eq(JSON.stringify(c.sesion.config.apodos), '{"player":"Yei","opponent":"Un apodo demasia"}');
+	eq(JSON.stringify(mundo().par().h.sesion.config.apodos), '{"player":"","opponent":""}');
+	eq(R.limpiarApodo('a\n\u0000b\u200b  c'), 'ab c'); eq(R.limpiarApodo(5), ''); eq(R.limpiarApodo(null), ''); eq(R.limpiarApodo('123456789012345😀'), '123456789012345', 'sin medio emoji'); eq(R.limpiarApodo('   '), '');
+});
 prueba('RED (g): si se desconectan los dos, la partida se anula (sin ganador)', () => {
 	const w = mundo(), {h, g, a, b} = w.par();
 	for (let i = 0; i < 4; i++) w.jugarTurno(h.state.turn === P ? h : g);
@@ -519,6 +567,20 @@ prueba('RED (historial): el anfitrión guarda la copia del invitado con el mismo
 	eq(mal(p => { p.turnos = '<img>'; p.motivo = '<img>'; }), true); eq(global('Game.EstadisticasUI.html()').indexOf('<img'), -1); for (const f of [p => { p.gana = undefined; }, p => { p.motivo = 'abandono'; }, p => { p.motivo = 'sin terminar'; }]) eq(mal(f), false, 'solo terminadas');
 	const H2 = require('../tools/historial.js'), suyo = {jugador: 'ZZ', partidas: [Object.assign({}, propio.partidas[0])], reglas: propio.reglas};
 	const u = H2.unir([d, JSON.parse(J(suyo))]); eq(u.partidas.length, 2); const E2 = H2.cargar().Estadisticas, una = E2.unir(d.partidas.map((p, i) => Object.assign({}, p, {local: i ? 'rojo' : 'azul'}))); eq(una.length, 1, 'una sola partida'); eq(una[0].medidos.length, 2); eq(E2.calcular(una, () => null).n, 1);
+});
+prueba('RED (apodo, pantalla): el rival se ve en la cinta por su apodo o por su color; se guarda en trika.apodo y en el historial de los dos', () => {
+	const {global, els, e} = pantallaEnRed('anfitrion'), J = JSON.stringify, cinta = d => global('Game.hudNombre(' + d + ').nombre + "·" + Game.hudNombre(' + d + ').letra');
+	eq(cinta(true), 'TÚ·AZUL'); eq(cinta(false), 'ROJO·', 'sin apodo, su color');
+	global('Game.Red.sesion.config.apodos = {player: "Yei", opponent: "Ana"}'); eq(cinta(false), 'Ana·ROJO'); eq(cinta(true), 'TÚ·AZUL');
+	global('Game.Red.sesion.config.apodos.opponent = "Un apodo largo"'); eq(cinta(false), 'Un apodo largo·', 'el largo, sin el color al lado');
+	global('Game.Historial.empezar(Game.instance.getState(), "red", {catalog: Game.CARTAS})'); eq(global('Game.Historial.actual.apodo + "/" + Game.Historial.actual.apodoRival'), 'Yei/Un apodo largo');
+	const p = JSON.parse(J(global('Game.Historial.leer().partidas[0]'))); eq(p.apodo, undefined, 'sin apodo no se anota nada');
+	Object.assign(p, {jugador: 'ZZ', apodo: '<img src=x> muy largo', apodoRival: 7}); e.sb.__p = p; e.sb.__r = global('Game.Historial.leer().reglas')[p.rg];
+	const q = global('Game.Historial.limpiar(__p, __r)'); eq(q.apodo, '<img src=x> muy'); eq(q.apodoRival, undefined);
+	e.sb.__q = q; global('Game.Historial.agregar(__q, __r)'); const h = global('Game.EstadisticasUI.html()'); eq(h.indexOf('<img src=x'), -1, 'escapado'); eq(h.indexOf('ZZ · &lt;img') > 0, true, 'junto al código');
+	eq(global('Game.Red.fijarApodo("  Yei ")'), 'Yei'); eq(e.sb.window.localStorage.getItem('trika.apodo'), 'Yei'); eq(global('Game.Red.apodoLocal()'), 'Yei'); global('Game.Red.fijarApodo("")'); eq(e.sb.window.localStorage.getItem('trika.apodo'), null);
+	global('Game.RedUI.rechazo({motivo: "llena"})'); eq([els['red-estado'].textContent, els['red-pausa'].innerHTML].join().indexOf('La sala ya está completa') >= 0, true);
+	let salio = 0; const tec = (id, k) => global('Game.RedUI').tecla({keyCode: k, target: {id, blur: () => { salio++; }}}); eq(tec('red-apodo', 13), true); eq(salio, 1, 'Intro en el apodo no une a la sala'); eq(tec('red-apodo', 65), false);
 });
 prueba('RED (color, 11-dic-2026): el anfitrión es el AZUL y el invitado el ROJO; textos del aviso, de la sala y de las etiquetas; el aviso desaparece solo', () => {
 	const e = require('./entorno.js')(), {global, sb} = e;

@@ -60,7 +60,8 @@ Game.RedUI = {
 
 	/** Se abre el panel «En red» del título: sin transporte avisa de que la conexión no está disponible. */
 	alMostrar: function() {
-		var U = Game.RedUI;
+		var U = Game.RedUI, campo = U.el("red-apodo");
+		if (campo) campo.value = Game.Red.apodoLocal();
 		U.mostrar("red-aviso", !Game.Red.disponible());
 		if (!Game.Red.sesion) { U.mostrar("red-sala", false); U.estado(""); }
 	},
@@ -107,10 +108,23 @@ Game.RedUI = {
 		U.estado("Conectando… " + U.colores(false).sala);
 	},
 
-	/** Intro dentro del campo del código: Enter = unirse. */
+	/** Intro en el campo del código = unirse; en el del apodo, solo se sale del campo. */
 	tecla: function(e) {
+		if (e.target && e.target.id === "red-apodo") {
+			if (e.keyCode !== 13) return false;
+			e.target.blur();
+			return true;
+		}
 		if (e.keyCode === 13) { Game.RedUI.accion("unirse"); return true; }
 		return false;
+	},
+
+	/** El apodo se guarda mientras se escribe; al salir del campo se ve tal como quedó. */
+	setup: function() {
+		var campo = Game.RedUI.el("red-apodo");
+		if (!campo || !campo.addEventListener) return;
+		campo.addEventListener("input", function() { Game.Red.fijarApodo(campo.value); }, false);
+		campo.addEventListener("blur", function() { campo.value = Game.Red.fijarApodo(campo.value); }, false);
 	},
 
 	/** Cambió el estado de la sesión: panel del título y recuadro de pausa. */
@@ -158,14 +172,14 @@ Game.RedUI = {
 		Game.RedUI.mostrar("red-pausa", !!(s && s.estado === "pausada"));
 	},
 
-	/** Versiones distintas: los dos ven las dos versiones. */
+	/** El anfitrión no deja entrar: versiones distintas (lo ven los dos) o sala llena (solo quien llega). */
 	rechazo: function(info) {
-		var txt = "Versiones distintas: el anfitrión usa la ver " + info.versionAnfitrion + " y el invitado la ver " + info.versionInvitado +
+		var llena = info.motivo === "llena", txt = llena ? "La sala ya está completa" : "Versiones distintas: el anfitrión usa la ver " + info.versionAnfitrion + " y el invitado la ver " + info.versionInvitado +
 			". Los dos deben abrir la misma versión del juego.";
 		var s = Game.Red.sesion;
 		if (s && s.iniciada) {   // reconexión con otra versión: se enseña en el recuadro de pausa
 			var e = Game.RedUI.el("red-pausa");
-			if (e) { e.innerHTML = '<h2>Versiones distintas</h2><p class="note">' + txt + '</p>'; e.hidden = false; }
+			if (e) { e.innerHTML = '<h2>' + (llena ? "No se pudo volver" : "Versiones distintas") + '</h2><p class="note">' + txt + '</p>'; e.hidden = false; }
 		} else
 			Game.RedUI.estado(txt, true);
 	},

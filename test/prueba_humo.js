@@ -521,8 +521,8 @@ catch (e) { anomalias++; console.log('ERROR en «Maná X2»:', e.stack); }
 			["cpu", false, true, "TÚ·AZUL", "CPU·ROJO"],
 			["local", false, false, "AZUL·", "ROJO·"],
 			["tutorial", false, true, "TÚ·AZUL", "RIVAL·ROJO"],
-			["red", false, false, "TÚ·AZUL", "RIVAL·ROJO"],
-			["red", true, false, "RIVAL·AZUL", "TÚ·ROJO"],
+			["red", false, false, "TÚ·AZUL", "ROJO·"],
+			["red", true, false, "AZUL·", "TÚ·ROJO"],
 			["pruebas", false, true, "TÚ·AZUL", "CPU·ROJO"],
 			["pruebas", false, false, "AZUL·", "ROJO·"]
 		];

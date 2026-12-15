@@ -21,7 +21,11 @@ Game.Mazos = {
 	VISTA_LADO: 440,    // lado de la carta de la vista previa (px del canvas; se muestra a la mitad: nítida en pantallas densas)
 	VISTA_MARGEN: 36,
 
-	vista: null,        // null (cerrada) | "lista" | "editor" | "rival"
+	vista: null,        // null (cerrada) | "lista" | "editor" | "rival" | "exportar" | "importar"
+	porExportar: null,  // nombre del mazo de la vista «exportar»
+	msgLista: "",       // resultado de la última importación (se ve en la lista)
+	msgMal: false,
+	MAX_IMPORTAR: 200000,   // caracteres del texto que se importa
 	ed: null,           // editor: {nombre, original, ids, f, pagina, msg, sucio}
 	rojoLocal: null,    // nombre del mazo del rojo en «Dos jugadores» (null = aleatorio)
 	_almacen: null,     // almacenamiento inyectable (pruebas); por defecto localStorage
@@ -113,6 +117,106 @@ Game.Mazos = {
 		var M = Game.Mazos, m = M.buscar(nombre);
 		if (!m) return {ok: false, razon: "nombre", mensaje: "No existe ese mazo."};
 		return M.guardar(M.nombreLibre(nombre + " copia"), m.ids, null);
+	},
+
+	// ---------------------------------------------------------------- exportar e importar (15-dic-2026)
+
+	/** Texto JSON de un mazo guardado ({"nombre", "ids"}), o null. */
+	textoExportar: function(nombre) {
+		var M = Game.Mazos, m = M.buscar(nombre), L = M.logica();
+		return (m && L) ? L.exportar(m.ids, {nombre: m.nombre}) : null;
+	},
+
+	nombreArchivo: function(nombre) {
+		return "mazo_" + (String(nombre).replace(/[^0-9A-Za-zÀ-ÖØ-öø-ÿ_-]+/g, "_").replace(/^_+|_+$/g, "") || "trika") + ".json";
+	},
+
+	/**
+	 * Guarda como mazo nuevo el texto de un archivo o pegado (CreadorMazos.importar). Un mazo no legal se guarda como borrador y se avisa.
+	 * @param {string} texto
+	 * @param {string=} base  nombre si el texto no trae ninguno (el del archivo)
+	 * @return {{ok: boolean, mensaje: string, legal?: boolean, nombre?: string}}
+	 */
+	importarTexto: function(texto, base) {
+		var M = Game.Mazos, L = M.logica(), r, g, e, nombre;
+		texto = String(texto || "");
+		if (!L) return {ok: false, mensaje: "El catálogo no está disponible."};
+		if (!texto.replace(/\s/g, "")) return {ok: false, mensaje: "Pega el texto de un mazo o elige un archivo."};
+		if (texto.length > M.MAX_IMPORTAR) return {ok: false, mensaje: "El texto es demasiado largo para ser un mazo."};
+		r = L.importar(texto);
+		if (!r.ids.length) return {ok: false, mensaje: "No se encontró ninguna carta del catálogo en el texto."};
+		if (r.ids.length > 500) return {ok: false, mensaje: "Son demasiadas cartas para un mazo (" + r.ids.length + ")."};
+		nombre = String(r.nombre || base || "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").replace(/^ | $/g, "");
+		g = M.guardar(M.nombreLibre(nombre || "Mazo importado"), r.ids, null);
+		if (!g.ok) return {ok: false, mensaje: g.mensaje};
+		e = M.estado(r.ids);
+		return {ok: true, legal: e.valido, nombre: g.nombre, mensaje: "Importado «" + g.nombre + "» (" + r.ids.length + " cartas)." +
+			(e.valido ? " Es legal." : " NO ES LEGAL: " + e.errores.join("; ") + ". Queda como borrador; ábrelo con «Editar» y usa «Hacer legal».") +
+			(r.avisos.length ? " Avisos: " + r.avisos.slice(0, 3).join(" ") + (r.avisos.length > 3 ? " Y " + (r.avisos.length - 3) + " más." : "") : "")};
+	},
+
+	/** Importa y vuelve a la lista con el resultado; si falla, el aviso sale en la misma pantalla y el texto pegado se conserva. */
+	importar: function(texto, base) {
+		var M = Game.Mazos, r = M.importarTexto(texto, base), p;
+		if (r.ok) { M.msgLista = r.mensaje; M.msgMal = !r.legal; M.vista = "lista"; M.pintar(); }
+		else { p = M.el("mz-io-msg"); if (p) { p.textContent = r.mensaje; p.className = "mz-msg ilegal"; } }
+		if (Game.Sound) Game.Sound.play(r.ok ? "DECK_SAVE" : "INVALID");
+		return r;
+	},
+
+	leerArchivo: function(archivo) {
+		var M = Game.Mazos, l;
+		if (!archivo) return;
+		if (archivo.size > M.MAX_IMPORTAR * 2) { M.importar(new Array(M.MAX_IMPORTAR + 2).join("x")); return; }
+		l = new FileReader();
+		l.onloadend = function() { if (M.vista === "importar") M.importar(typeof l.result === "string" ? l.result : "", archivo.name.replace(/\.[^.]*$/, "").replace(/^mazo_/, "").replace(/_/g, " ")); };
+		l.readAsText(archivo);
+	},
+
+	descargar: function(nombre) {
+		var M = Game.Mazos, t = M.textoExportar(nombre), url, a;
+		if (t === null) return false;
+		url = URL.createObjectURL(new Blob([t], {type: "application/json"}));
+		a = document.createElement("a");
+		a.href = url;
+		a.download = M.nombreArchivo(nombre);
+		document.body.appendChild(a);
+		a.click();
+		document.body.removeChild(a);
+		setTimeout(function() { URL.revokeObjectURL(url); }, 2000);
+		return true;
+	},
+
+	/** Copia el texto del mazo; si el navegador no lo permite, queda seleccionado para copiarlo a mano. */
+	copiar: function(nombre) {
+		var M = Game.Mazos, t = M.textoExportar(nombre), campo = M.el("mz-io-texto");
+		var decir = function(x) { var p = M.el("mz-io-msg"); if (p) p.textContent = x; };
+		var aMano = function() {
+			var ok = false;
+			if (campo) { campo.focus(); campo.select(); }
+			try { ok = document.execCommand("copy"); } catch (e) { /* no permitido */ }
+			decir(ok ? "Copiado." : "Selecciona el texto y cópialo con Ctrl+C.");
+		};
+		if (t === null) return;
+		if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function() { decir("Copiado."); }, aMano);
+		else aMano();
+	},
+
+	htmlExportar: function() {
+		var M = Game.Mazos, n = M.porExportar, m = M.buscar(n), e = m ? M.estado(m.ids) : null;
+		if (!m) return "";
+		return '<div class="mz-cab"><h2>Exportar «' + M.esc(n) + '»</h2><button class="mz-x" data-acc="volver" title="Volver (Esc)">✕</button></div>' +
+			'<div class="mz-nota">Guarda el archivo o copia el texto para pasárselo a otra persona, que lo añade con «Importar».' + (e.valido ? '' : ' <span class="ilegal">Este mazo aún no es legal.</span>') + '</div>' +
+			'<textarea id="mz-io-texto" class="mz-texto" readonly spellcheck="false" aria-label="Texto del mazo">' + M.esc(M.textoExportar(n)) + '</textarea><div class="mz-msg" id="mz-io-msg"></div>' +
+			'<div class="mz-botones"><button data-acc="descargar" data-n="' + M.esc(n) + '">Descargar archivo</button><button data-acc="copiar" data-n="' + M.esc(n) + '">Copiar texto</button><button data-acc="volver">Volver</button></div>';
+	},
+
+	htmlImportar: function() {
+		return '<div class="mz-cab"><h2>Importar un mazo</h2><button class="mz-x" data-acc="volver" title="Volver (Esc)">✕</button></div>' +
+			'<div class="mz-nota">Elige un archivo de mazo o pega aquí su texto. También vale una lista de números de carta. Se guarda como un mazo nuevo.</div>' +
+			'<textarea id="mz-io-texto" class="mz-texto" spellcheck="false" placeholder="Pega aquí el texto del mazo" aria-label="Texto del mazo"></textarea><div class="mz-msg" id="mz-io-msg"></div>' +
+			'<input type="file" id="mz-archivo" accept=".json,.js,.txt,application/json,text/plain" hidden>' +
+			'<div class="mz-botones"><button data-acc="importarTexto">Importar texto</button><button data-acc="elegirArchivo">Elegir archivo…</button><button data-acc="volver">Volver</button></div>';
 	},
 
 	// ---------------------------------------------------------------- mazo activo y legalidad
@@ -387,14 +491,16 @@ Game.Mazos = {
 				'<small class="' + (e.valido ? 'legal' : 'ilegal') + '">' + (e.valido ? 'LEGAL' : 'BORRADOR (no legal): ' + M.esc(e.errores.join("; "))) + '</small></div>' +
 				'<div class="mz-acc"><button data-acc="usar" data-n="' + n + '"' + (e.valido ? '' : ' disabled title="Solo un mazo legal se puede usar"') + '>Usar</button>' +
 				'<button data-acc="editar" data-n="' + n + '">Editar</button><button data-acc="duplicar" data-n="' + n + '">Duplicar</button>' +
-				'<button data-acc="borrar" data-n="' + n + '">Borrar</button></div></div>';
+				'<button data-acc="exportar" data-n="' + n + '">Exportar</button><button data-acc="borrar" data-n="' + n + '">Borrar</button></div></div>';
 		}
 		if (!l.length) h = '<div class="mz-vacio">Aún no tienes mazos. Crea uno con «Nuevo mazo»: sin mazo en uso juegas con uno aleatorio.</div>';
 		return '<div class="mz-cab"><h2>Mis mazos</h2><button class="mz-x" data-acc="cerrar" title="Volver (Esc)">✕</button></div>' +
 			'<div class="mz-nota">Un mazo legal: sin cartas repetidas, hasta ' + (Game.MAX_DECK_MANA || 300) + ' de maná y cartas para la mano inicial. ' +
 			(act ? 'En uso: <b>' + M.esc(act) + '</b>.' : 'Ningún mazo en uso (se juega con uno aleatorio).') + '</div>' +
+			(M.msgLista ? '<div class="mz-msg' + (M.msgMal ? ' ilegal' : '') + '">' + M.esc(M.msgLista) + '</div>' : '') +
 			'<div class="mz-lista-mazos">' + h + '</div>' +
 			'<div class="mz-botones"><button data-acc="nuevo"' + (l.length >= M.MAX_MAZOS ? ' disabled' : '') + '>Nuevo mazo</button>' +
+			'<button data-acc="importar"' + (l.length >= M.MAX_MAZOS ? ' disabled title="Máximo ' + M.MAX_MAZOS + ' mazos guardados"' : '') + '>Importar</button>' +
 			(act ? '<button data-acc="quitarActivo">Dejar de usar el mazo en uso</button>' : '') + '<button data-acc="cerrar">Volver</button></div>';
 	},
 
@@ -419,7 +525,7 @@ Game.Mazos = {
 	pintar: function() {
 		var M = Game.Mazos, el = M.el("mazos");
 		if (!el || !M.vista) return;
-		var h = (M.vista === "editor") ? M.htmlEditor() : (M.vista === "rival" ? M.htmlRival() : M.htmlLista());
+		var h = ({editor: M.htmlEditor, rival: M.htmlRival, exportar: M.htmlExportar, importar: M.htmlImportar}[M.vista] || M.htmlLista)();
 		el.innerHTML = '<div class="mz-panel mz-' + M.vista + '">' + h + '</div>';
 		el.hidden = false;
 		if (M.vista === "editor") M.animarVista(); else M.detenerVista();
@@ -442,7 +548,7 @@ Game.Mazos = {
 
 	cerrar: function() {
 		var M = Game.Mazos, el = M.el("mazos");
-		M.vista = null; M.ed = null;
+		M.vista = null; M.ed = null; M.msgLista = "";
 		M.detenerVista();
 		if (el) { el.innerHTML = ""; el.hidden = true; }
 		if (Game.Titulo && Game.Titulo.marcar) Game.Titulo.marcar();
@@ -540,6 +646,7 @@ Game.Mazos = {
 			M.vista = "lista"; M.ed = null; M.pintar();
 			return true;
 		}
+		if (M.vista === "exportar" || M.vista === "importar") { M.vista = "lista"; M.pintar(); return true; }
 		M.cerrar();
 		return true;
 	},
@@ -567,7 +674,14 @@ Game.Mazos = {
 	/** Ejecuta una acción de un botón o fila (data-acc / data-arg / data-n / data-id). */
 	accion: function(acc, nodo) {
 		var M = Game.Mazos, arg = nodo ? nodo.getAttribute("data-arg") : null, n = nodo ? nodo.getAttribute("data-n") : null, id = nodo ? parseInt(nodo.getAttribute("data-id"), 10) : NaN;
+		if (acc !== "importarTexto" && acc !== "elegirArchivo") M.msgLista = "";   // el resultado de importar se ve hasta la siguiente acción
 		switch (acc) {
+		case "exportar": M.porExportar = n; M.vista = "exportar"; M.pintar(); break;
+		case "descargar": M.descargar(n); break;
+		case "copiar": M.copiar(n); break;
+		case "importar": M.vista = "importar"; M.pintar(); break;
+		case "importarTexto": var campo = M.el("mz-io-texto"); M.importar(campo ? campo.value : ""); break;
+		case "elegirArchivo": var fa = M.el("mz-archivo"); if (fa) { fa.value = ""; fa.click(); } break;
 		case "nuevo": M.nuevo(); break;
 		case "editar": M.editar(n); break;
 		case "duplicar": M.duplicar(n); M.pintar(); break;
@@ -601,7 +715,7 @@ Game.Mazos = {
 		else if (acc === "guardar" || acc === "guardarUsar") s = (M.ed && M.ed.sucio) ? "INVALID" : "DECK_SAVE";
 		else if (acc === "usar") s = "DECK_SAVE";
 		else if (acc === "cerrar") s = "PANEL_CLOSE";
-		if (Game.Sound) Game.Sound.play(s);
+		if (Game.Sound && acc !== "importarTexto") Game.Sound.play(s);   // (importar pone el suyo)
 		return r;
 	},
 
@@ -641,6 +755,7 @@ Game.Mazos = {
 		var alCambiar = function(e) {
 			var t = e.target, f = t && t.getAttribute ? t.getAttribute("data-f") : null;
 			if (f) M.cambiarFiltro(f, t.value);
+			else if (e.type === "change" && t && t.id === "mz-archivo" && t.files && t.files[0]) M.leerArchivo(t.files[0]);
 		};
 		el.addEventListener("input", alCambiar, false);
 		el.addEventListener("change", alCambiar, false);

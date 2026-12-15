@@ -113,6 +113,24 @@ function nuevo() { return sb.Game.Red.crearTransporte(); }
 		if (recibidos.indexOf(1) >= 0) throw new Error('llegó un mensaje de la conexión vieja');
 		h.cerrar(); g1.cerrar(); g2.cerrar();
 	});
+	await prueba('sala llena: el tercero espera aparte, recibe el rechazo y la conexión actual sigue; el mismo jugador puede volver', async function() {
+		const h = nuevo(); let listo = false, cerr = 0, recibidos = [];
+		h.alRecibir = function(m) { recibidos.push(m); }; h.alCerrar = function() { cerr++; };
+		h.alCandidato = function(m, c) { if (m.clave === 'A') c.aceptar(); else c.rechazar({tipo: 'rechazo', motivo: 'llena'}); };
+		h.crearSala('SSSSS', function(err) { listo = !err; });
+		await esperar(function() { return listo; });
+		const entra = async function(clave) { const t = nuevo(); t.msgs = []; t.alRecibir = function(m) { t.msgs.push(m); }; let ok1 = false; t.unirse('SSSSS', function(err) { ok1 = !err; }); await esperar(function() { return ok1; }); t.enviar({tipo: 'hola', clave: clave}); return t; };
+		const a = await entra('A'); await esperar(function() { return recibidos.length === 1; });
+		const c = await entra('C'); await esperar(function() { return c.msgs.length === 1; });
+		if (c.msgs[0].motivo !== 'llena') throw new Error('sin motivo');
+		c.enviar({tipo: 'propuesta'}); h.enviar({tipo: 'x'}); a.enviar({tipo: 'y'});
+		await esperar(function() { return a.msgs.length === 1 && recibidos.length === 2; });
+		if (cerr || c.msgs.length !== 1 || recibidos[1].tipo !== 'y') throw new Error('el tercero afectó a la conexión actual');
+		const a2 = await entra('A'); await esperar(function() { return recibidos.length === 3; });
+		h.enviar({tipo: 'z'}); await esperar(function() { return a2.msgs.length === 1; });
+		if (cerr) throw new Error('sustituir la conexión no debe verse como una desconexión');
+		h.cerrar(); a.cerrar(); a2.cerrar(); c.cerrar();
+	});
 	console.log('transporte PeerJS: ' + ok + ' pruebas correctas, ' + fallos + ' fallidas');
 	process.exit(fallos ? 1 : 0);
 })();

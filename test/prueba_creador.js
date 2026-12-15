@@ -118,6 +118,13 @@ prueba('exportar: genera un JS con la cabecera del proyecto que el juego carga c
 	cierto(/^Game\.deck1 = \[$/.test(mio[13]) && /^\t500, 604,$/.test(mio[14]) && mio[15] === '];');
 });
 
+prueba('exportar/importar como JSON {nombre, ids}: ida y vuelta, nombre con corchetes y números, sin cartas', () => {
+	const t = C.exportar([604, 7, 500], {nombre: 'Mazo [2] "x" // 99'}), r = C.importar(t);
+	eq(JSON.parse(t), {nombre: 'Mazo [2] "x" // 99', ids: [7, 500, 604]});
+	eq([r.ids, r.nombre, r.avisos.length], [[7, 500, 604], 'Mazo [2] "x" // 99', 0]);
+	eq(C.importar('\ufeff' + t).ids, [7, 500, 604]); eq(JSON.parse(C.exportar([], {})).ids, []); eq(C.importar('[1, 2]').nombre, null);
+});
+
 prueba('importar: deck1.js y deck2.js reales, lista de ids, objetos, texto libre y ids inexistentes', () => {
 	for (const n of [1, 2]) {
 		const texto = fs.readFileSync(path.join(root, 'js/datos/deck' + n + '.js'), 'utf8');

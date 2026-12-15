@@ -17,12 +17,15 @@
  *   transporte.enviar(obj)            envía un objeto JSON al otro extremo; devuelve false si no hay enlace.
  *   transporte.cerrar()               cierra el enlace (y, el anfitrión, la sala).
  *   transporte.enLinea()              opcional: false si ESTE extremo no tiene red (distingue «me desconecté yo» de «se fue el otro»).
- *   Callbacks que asigna la sesión: transporte.alRecibir(obj), transporte.alAbrir(), transporte.alCerrar().
+ *   Callbacks que asigna la sesión: transporte.alRecibir(obj), transporte.alAbrir(), transporte.alCerrar() y, en el
+ *     anfitrión, transporte.alCandidato(obj, {aceptar(), rechazar(obj)}): primer mensaje de otra conexión con la sala ya ocupada.
  *
  * PROTOCOLO (mensajes JSON con campo `tipo`):
- *   hola {version, protocolo, reconexion}          invitado → anfitrión, al abrirse el enlace (y al reconectar)
- *   rechazo {motivo, versionAnfitrion, versionInvitado}  anfitrión → invitado (versiones distintas); los dos muestran las versiones
- *   config {config}                                anfitrión → invitado: {semilla, reglas, opciones}; empieza la partida
+ *   hola {version, protocolo, reconexion, mazo, clave, apodo}  invitado → anfitrión, al abrirse el enlace (y al reconectar). `clave` = al azar,
+ *     de su pestaña: reserva el asiento, así que un tercero no puede entrar ni siquiera con la partida en pausa
+ *   rechazo {motivo, versionAnfitrion, versionInvitado}  anfitrión → invitado: motivo "version" (los dos muestran las versiones) o
+ *     "llena" (la sala ya tiene dos jugadores; solo lo ve quien llega)
+ *   config {config}                                anfitrión → invitado: {semilla, reglas, opciones, mazos, apodos}; empieza la partida
  *   accion {n, accion}                             anfitrión → invitado: acción n (1, 2, ...) ya validada y aplicada
  *   propuesta {accion}                             invitado → anfitrión: su acción (play, sacrifice, exhume, rendirse)
  *   oferta {oferta}                                invitado → anfitrión: su oferta secreta de la subasta (se aplica al tener las dos)
@@ -111,6 +114,39 @@ Game.Red = (function() {
 		return out;
 	};
 
+	// ---------------------------------------------------------------- apodo (15-dic-2026)
+
+	R.CLAVE_APODO = "trika.apodo";
+	R.MAX_APODO = 16;
+	var apodoSesion = "";   // sin almacenamiento, el de esta pestaña
+
+	/** Apodo limpio: sin caracteres de control ni invisibles, espacios simples y MAX_APODO caracteres como mucho ("" = sin apodo). */
+	R.limpiarApodo = function(t) {
+		t = (typeof t === "string") ? t.substring(0, 200) : "";
+		if (t.normalize) t = t.normalize("NFC");
+		t = t.replace(/[\u0000-\u001f\u007f-\u009f\u00ad\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufe0f\ufeff]/g, "").replace(/\s+/g, " ").replace(/^ /, "").substring(0, R.MAX_APODO);
+		return t.replace(/[\ud800-\udbff]$/, "").replace(/ $/, "");   // sin medio emoji al cortar
+	};
+
+	R.apodoLocal = function() {
+		try { return R.limpiarApodo(window.localStorage.getItem(R.CLAVE_APODO) || apodoSesion); } catch (e) { return apodoSesion; }
+	};
+
+	R.fijarApodo = function(t) {
+		apodoSesion = R.limpiarApodo(t);
+		try {
+			if (apodoSesion) window.localStorage.setItem(R.CLAVE_APODO, apodoSesion);
+			else window.localStorage.removeItem(R.CLAVE_APODO);
+		} catch (e) { /* sin almacenamiento */ }
+		return apodoSesion;
+	};
+
+	/** Apodo de un color en la partida en red actual ("" si no tiene). */
+	R.apodoDe = function(dueno) {
+		var a = R.sesion && R.sesion.config && R.sesion.config.apodos;
+		return a ? R.limpiarApodo(dueno === Engine.PLAYER ? a.player : a.opponent) : "";
+	};
+
 	/** Configuración de la partida que el anfitrión envía: semilla, reglas efectivas y opciones de partida. */
 	R.crearConfig = function(semilla, mazoAnfitrion) {
 		var rules = (Game.rules) ? {OPEN: !!Game.rules.OPEN, ELEMENTAL: !!Game.rules.ELEMENTAL} : {};
@@ -197,7 +233,7 @@ Game.Red = (function() {
 		this.caido = false;
 		this.codigo = null;
 		this.enlace = null;     // {a, b, vivo}
-		this.alRecibir = null; this.alAbrir = null; this.alCerrar = null;
+		this.alRecibir = null; this.alAbrir = null; this.alCerrar = null; this.alCandidato = null;
 	}
 	Extremo.prototype.enLinea = function() { return !this.caido; };
 	Extremo.prototype.conectado = function() { return !!(this.enlace && this.enlace.vivo); };
@@ -215,15 +251,19 @@ Game.Red = (function() {
 		if (this.caido) { cb("sin red"); return; }
 		if (!host || host.caido) { cb("sala inexistente"); return; }
 		if (this.enlace && this.enlace.vivo) this.romper(this.enlace);
-		if (host.enlace && host.enlace.vivo) host.romper(host.enlace);   // un enlace viejo del anfitrión (no se había enterado): se sustituye
-		var enlace = {a: host, b: this, vivo: true};
-		host.enlace = enlace; this.enlace = enlace;
+		// el anfitrión ya tiene un enlace: el nuevo espera como candidato y la sesión decide con su «hola» (¿es el mismo jugador que vuelve?)
+		var enlace = {a: host, b: this, vivo: true, candidato: !!(host.enlace && host.enlace.vivo && host.alCandidato)};
+		if (!enlace.candidato) {
+			if (host.enlace && host.enlace.vivo) host.romper(host.enlace);
+			host.enlace = enlace;
+		}
+		this.enlace = enlace;
 		cb(null);
 		var invitado = this;
 		this.red.entregar(function() {
 			if (!enlace.vivo) return;
+			if (!enlace.candidato && host.alAbrir) host.alAbrir();
 			if (invitado.alAbrir) invitado.alAbrir();
-			if (host.alAbrir) host.alAbrir();
 		});
 	};
 	Extremo.prototype.enviar = function(obj) {
@@ -232,9 +272,30 @@ Game.Red = (function() {
 		var destino = (enlace.a === this) ? enlace.b : enlace.a, texto = JSON.stringify(obj);
 		this.red.enviados++;
 		this.red.entregar(function() {
-			if (enlace.vivo && !destino.caido && destino.alRecibir) destino.alRecibir(JSON.parse(texto));
+			if (!enlace.vivo || destino.caido) return;
+			if (enlace.candidato && destino === enlace.a) destino.atenderCandidato(enlace, JSON.parse(texto));
+			else if (destino.alRecibir) destino.alRecibir(JSON.parse(texto));
 		});
 		return true;
+	};
+	/** Anfitrión: mensaje de un enlace que espera con la sala ocupada. */
+	Extremo.prototype.atenderCandidato = function(enlace, m) {
+		var self = this;
+		self.alCandidato(m, {
+			aceptar: function() {
+				var vieja = self.enlace;
+				enlace.candidato = false;
+				self.enlace = enlace;
+				if (vieja) self.romper(vieja);
+				if (self.alAbrir) self.alAbrir();
+				if (self.alRecibir) self.alRecibir(m);
+			},
+			rechazar: function(respuesta) {
+				var texto = JSON.stringify(respuesta);
+				self.red.entregar(function() { if (enlace.vivo && enlace.b.alRecibir) enlace.b.alRecibir(JSON.parse(texto)); });
+				self.red.entregar(function() { self.romper(enlace); });
+			}
+		});
 	};
 	/** Rompe un enlace: los dos extremos reciben alCerrar. */
 	Extremo.prototype.romper = function(enlace) {
@@ -270,7 +331,7 @@ Game.Red = (function() {
 	 *   turno()                    de quién es el turno (true azul / false rojo) o undefined (subasta, terminada)
 	 *   terminada()                true si la partida acabó
 	 *   alEstado(sesion)           (opcional) cambió el estado de la sesión (esperando, jugando, pausada...)
-	 *   alRechazo(info)            (opcional) versiones distintas: {motivo, versionAnfitrion, versionInvitado}
+	 *   alRechazo(info)            (opcional) versiones distintas o sala llena: {motivo: "version"|"llena", versionAnfitrion, versionInvitado}
 	 *   alInvalida(accion, reason) (opcional) el anfitrión rechazó nuestra propuesta
 	 *   registro()                 (opcional) invitado: copia de la partida para el historial del anfitrión (objeto o null)
 	 *   alRegistro(registro, id)   (opcional) anfitrión: llegó la del invitado
@@ -290,6 +351,10 @@ Game.Red = (function() {
 		this.config = o.config || null;
 		this.acciones = o.acciones ? o.acciones.slice() : [];
 		this.iniciada = (o.iniciada !== undefined) ? o.iniciada : !!this.config;   // la partida ya existe en este cliente
+		// CLAVE DEL INVITADO (15-dic-2026): al azar, propia de su pestaña; el anfitrión reserva el asiento al primero que entra y solo él puede volver
+		this.clave = this.anfitrion ? null : (o.clave || (R.generarCodigo() + R.generarCodigo() + R.generarCodigo()));
+		this.claveInvitado = o.claveInvitado || null;   // anfitrión: la del invitado de esta partida
+		this.identificado = false;                      // anfitrión: quien está al otro lado ya mandó un «hola» válido
 		this.estado = "inicial";             // inicial | esperando | conectando | jugando | pausada | terminada | rechazada | cerrada
 		this.entrada = [];                   // invitado: acciones numeradas recibidas aún sin aplicar
 		this.propuestas = [];                // anfitrión: propuestas del invitado aún sin aplicar
@@ -306,6 +371,7 @@ Game.Red = (function() {
 		this.transporte.alRecibir = function(m) { self.recibir(m); };
 		this.transporte.alAbrir = function() { self.abierto(); };
 		this.transporte.alCerrar = function() { self.cerrado(); };
+		this.transporte.alCandidato = this.anfitrion ? function(m, c) { self.candidato(m, c); } : null;
 	}
 	R.Sesion = Sesion;
 
@@ -368,8 +434,9 @@ Game.Red = (function() {
 	Sesion.prototype.abierto = function() {
 		this.ultimoRecibido = this.ahora();
 		this.conectado = true;
+		this.identificado = false;
 		if (!this.anfitrion)   // el invitado se presenta (también al reconectar)
-			this.enviar({tipo: "hola", version: this.version, protocolo: R.PROTOCOLO, reconexion: this.iniciada, mazo: this.mazoPropio()});
+			this.enviar({tipo: "hola", version: this.version, protocolo: R.PROTOCOLO, reconexion: this.iniciada, mazo: this.mazoPropio(), clave: this.clave, apodo: this.apodoPropio()});
 	};
 
 	Sesion.prototype.cerrado = function() {
@@ -447,6 +514,7 @@ Game.Red = (function() {
 		if (!m || typeof m !== "object") return;
 		this.ultimoRecibido = this.ahora();
 		if (this.estado === "cerrada") return;
+		if (this.anfitrion && !this.identificado && m.tipo !== "hola" && m.tipo !== "latido") return;   // aún no se sabe quién es
 		switch (m.tipo) {
 		case "historial": if (this.anfitrion) this.recibirRegistro(m); break;
 		case "hola": if (this.anfitrion) this.recibirHola(m); break;
@@ -468,7 +536,30 @@ Game.Red = (function() {
 		return Array.isArray(ids) ? ids : null;
 	};
 
+	/** Apodo de este jugador (el gancho `apodoLocal` del juego, o R.apodoLocal). */
+	Sesion.prototype.apodoPropio = function() {
+		return R.limpiarApodo(this.juego.apodoLocal ? this.juego.apodoLocal() : R.apodoLocal());
+	};
+
+	/** Anfitrión: ¿puede ocupar el asiento quien manda este «hola»? Sí antes de empezar o si es el mismo invitado que vuelve. */
+	Sesion.prototype.admite = function(m) {
+		return !this.iniciada || !this.claveInvitado || m.clave === this.claveInvitado;
+	};
+
+	/** Anfitrión: alguien se conecta con la sala ocupada. No toca la partida salvo que sea el propio invitado, que vuelve por otro enlace. */
+	Sesion.prototype.candidato = function(m, c) {
+		if (!m || m.tipo !== "hola") return;
+		if (this.estado === "cerrada" || !this.admite(m)) c.rechazar({tipo: "rechazo", motivo: "llena"});
+		else if (m.version !== this.version) c.rechazar({tipo: "rechazo", motivo: "version", versionAnfitrion: this.version, versionInvitado: m.version});
+		else c.aceptar();
+	};
+
 	Sesion.prototype.recibirHola = function(m) {
+		if (!this.admite(m)) {   // sala llena: el asiento es del invitado que se cayó, aunque ahora no esté
+			this.enviar({tipo: "rechazo", motivo: "llena"});
+			this.conectado = false; this.identificado = false;
+			return;
+		}
 		if (m.version !== this.version) {
 			var info = {motivo: "version", versionAnfitrion: this.version, versionInvitado: m.version};
 			this.enviar({tipo: "rechazo", motivo: "version", versionAnfitrion: this.version, versionInvitado: m.version});
@@ -477,9 +568,12 @@ Game.Red = (function() {
 			return;   // la sala sigue abierta para otro invitado (o el mismo, ya con la misma versión)
 		}
 		this.conectado = true;
+		this.identificado = true;
+		if (typeof m.clave === "string" && m.clave) this.claveInvitado = m.clave.substring(0, 40);
 		this.ultimoLatido = this.ahora();
 		if (!this.iniciada) {
 			this.iniciada = true;
+			this.config.apodos = {player: this.apodoPropio(), opponent: R.limpiarApodo(m.apodo)};
 			R.validarMazos(this.config, (m.mazo === undefined) ? null : m.mazo);   // los mazos de los dos, validados por el anfitrión, viajan en la config
 			this.juego.crearPartida(this.config);
 			this.enviar({tipo: "config", config: this.config});
@@ -537,7 +631,7 @@ Game.Red = (function() {
 	Sesion.prototype.pedirSync = function() {
 		if (this.ahora() - this.ultimoSync < R.REINTENTO_MS) return;
 		this.ultimoSync = this.ahora();
-		this.enviar({tipo: "hola", version: this.version, protocolo: R.PROTOCOLO, reconexion: true});
+		this.enviar({tipo: "hola", version: this.version, protocolo: R.PROTOCOLO, reconexion: true, clave: this.clave});
 	};
 
 	// ---- aplicación de acciones
@@ -674,7 +768,8 @@ Game.Red = (function() {
 	Sesion.prototype.guardar = function() {
 		if (!this.almacen || !this.iniciada || !this.config) return;
 		try {
-			this.almacen.setItem(R.CLAVE_ALMACEN, JSON.stringify({codigo: this.codigo, rol: this.rol, config: this.config, acciones: this.acciones, version: this.version}));
+			this.almacen.setItem(R.CLAVE_ALMACEN, JSON.stringify({codigo: this.codigo, rol: this.rol, config: this.config, acciones: this.acciones, version: this.version,
+				clave: this.clave, claveInvitado: this.claveInvitado}));
 		} catch (e) { /* sin almacenamiento */ }
 	};
 	Sesion.prototype.olvidar = function() {
@@ -741,7 +836,7 @@ Game.Red = (function() {
 		if (!opciones.aparte) R.cerrar();
 		R.aplicarConfig(datos.config);
 		if (datos.rol === "invitado") Game.bonosAjenos = true;   // (ver recibirConfig)
-		var s = new Sesion({rol: datos.rol, transporte: transporte, juego: juego, codigo: datos.codigo, config: datos.config, acciones: datos.acciones,
+		var s = new Sesion({rol: datos.rol, transporte: transporte, juego: juego, codigo: datos.codigo, config: datos.config, acciones: datos.acciones, clave: datos.clave, claveInvitado: datos.claveInvitado,
 			version: (opciones.version !== undefined) ? opciones.version : datos.version, almacen: almacen});
 		if (!opciones.aparte) R.sesion = s;
 		s.reanudar();

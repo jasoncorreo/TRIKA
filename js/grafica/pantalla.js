@@ -189,7 +189,11 @@ Game.hudNombre = function(owner) {
 	var azul = (owner === Game.PLAYER), c = azul ? "AZUL" : "ROJO", col = Game.Hud ? Game.Hud.COLOR[c] : {punto: "#fff", letra: "#fff"};
 	var local = (owner === Game.duenoLocal()), modo = Game.modo;
 	var mismaPC = Game.mismaPC();
-	var nombre = mismaPC ? c : (local ? "TÚ" : ((modo === "red" || modo === "tutorial") ? "RIVAL" : "CPU"));
+	if (modo === "red" && !local) {   // el rival, por su apodo (15-dic-2026); sin él, por su color
+		var apodo = Game.Red ? Game.Red.apodoDe(owner) : "";
+		return {nombre: apodo || c, letra: apodo && apodo.length <= 8 ? c : "", colorPunto: col.punto, colorLetra: col.letra};
+	}
+	var nombre = mismaPC ? c : (local ? "TÚ" : (modo === "tutorial" ? "RIVAL" : "CPU"));
 	return {nombre: nombre, letra: mismaPC ? "" : c, colorPunto: col.punto, colorLetra: col.letra};
 };
 

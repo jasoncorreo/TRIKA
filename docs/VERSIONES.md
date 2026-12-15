@@ -4,6 +4,7 @@ Cada compilación queda aquí (la más nueva arriba). Se hace con `npm run compi
 
 | Versión | Fecha y hora (Costa Rica) | Qué cambió | Pruebas |
 |---|---|---|---|
+| 151226.1352 | 2026-12-15 13:52 | Mazos: exportar e importar (archivo o texto). En red: apodo opcional visible para el rival y guardado en el historial, y sala llena: un tercero ve «La sala ya está completa» sin afectar a la partida | reglas 304 · IA 34 · sonidos 18 · creador 10 · humo 3 partidas, 0 anomalías |
 | 151226.1320 | 2026-12-15 13:20 | Estadísticas de las pruebas con personas (cartas, jugadas, bonos, quién empieza, partidas una a una), solo con partidas terminadas o rendidas; apartado Pruebas con contraseña; «Bonos y combos» solo se cambia en Pruebas | reglas 304 · IA 34 · sonidos 18 · creador 9 · humo 3 partidas, 0 anomalías |
 | 151226.1257 | 2026-12-15 12:57 | Historial oculto para pruebas con personas (1000 partidas, repetibles, copia del invitado en red); resultado de la subasta sin barras de desplazamiento; esquina de inicio dorada y más pequeña | reglas 304 · IA 34 · sonidos 18 · creador 9 · humo 3 partidas, 0 anomalías |
 | 151226.1247 | 2026-12-15 12:47 | Reglas del 15-dic: fuera VENGANZA, ESCALERA, ESPEJO y RACHA por captura; paquete Suave y ¡PRIMER GOLPE! activos por defecto; la Estratega ofrece una carta más | reglas 304 · IA 34 · sonidos 18 · creador 9 · humo 3 partidas, 0 anomalías |

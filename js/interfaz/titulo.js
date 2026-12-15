@@ -119,6 +119,7 @@ Game.Titulo = {
 
 	setup: function() {
 		if (Game.Mazos && Game.Mazos.setup) Game.Mazos.setup();
+		if (Game.RedUI && Game.RedUI.setup) Game.RedUI.setup();
 		var mp = Game.Titulo.el("menu-principal");
 		if (mp && mp.addEventListener)
 			mp.addEventListener("click", function() { Game.irAlMenuPrincipal(); }, false);

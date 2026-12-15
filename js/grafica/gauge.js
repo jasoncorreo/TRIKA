@@ -405,16 +405,20 @@ Game.Hud = (function() {
 		ctx.closePath();
 	}
 
+	/** Letras de un texto (un emoji cuenta como una). */
+	function letras(t) { return t.match(/[\ud800-\udbff][\udc00-\udfff]|[\s\S]/g) || []; }
+
 	function anchoEsp(ctx, t, sp) {
-		var n = 0;
-		for (var i = 0; i < t.length; i++) n += ctx.measureText(t.charAt(i)).width + sp;
+		var n = 0, l = letras(t);
+		for (var i = 0; i < l.length; i++) n += ctx.measureText(l[i]).width + sp;
 		return n - sp;
 	}
 
 	function textoEsp(ctx, t, x, y, sp) {
-		for (var i = 0; i < t.length; i++) {
-			ctx.fillText(t.charAt(i), x, y);
-			x += ctx.measureText(t.charAt(i)).width + sp;
+		var l = letras(t);
+		for (var i = 0; i < l.length; i++) {
+			ctx.fillText(l[i], x, y);
+			x += ctx.measureText(l[i]).width + sp;
 		}
 	}
 
