@@ -494,16 +494,17 @@ for (const rol of ['anfitrion', 'invitado']) {
 		eq(global('Game.RedUI.etiquetaLado(!Game.duenoLocal()).texto'), 'Rival · ' + (rol === 'anfitrion' ? 'ROJO' : 'AZUL'));
 	});
 }
-prueba('RED (historial): al terminar, al rendirse o al salir a mitad (cualquiera de los dos) el registro del invitado llega al anfitrión, una vez y antes de cortar', () => {
+prueba('RED (historial): al terminar o al rendirse el registro del invitado llega al anfitrión, una vez; si alguien sale a mitad no se manda nada', () => {
 	const par = () => {
-		const w = mundo(), p = w.par(); w.pend = []; w.R.programar = fn => w.pend.push(fn);
+		const w = mundo(), p = w.par();
 		p.h.regs = []; p.h.juego.alRegistro = (r, id) => p.h.regs.push({r, id}); p.g.juego.registro = () => ({partida: {n: p.g.state.history.length, relleno: 'ñ"'.repeat(9000)}});   // varios trozos
 		return {w, ...p};
 	};
 	let x = par(); x.w.jugarHasta(x.h, x.g); x.w.flush(); eq(x.h.regs.length, 1, 'al terminar'); eq(x.h.regs[0].id, 'red-ABCDE-' + (77).toString(36)); eq(x.h.regs[0].r.partida.n, x.g.state.history.length); eq(x.h.regs[0].r.partida.relleno.length, 18000);
 	x = par(); x.w.jugarHasta(x.h, x.g, 4); x.g.sesion.accionLocal({type: 'rendirse', player: O}); x.w.flush(); eq(x.h.regs.length, 1, 'al rendirse');
-	x = par(); x.w.jugarHasta(x.h, x.g, 4); x.g.sesion.cerrar(); x.w.red.vaciar(); eq(x.h.regs.length, 1, 'sale el invitado'); x.w.pend.forEach(f => f()); x.w.red.vaciar(); eq(x.h.sesion.estado, 'pausada');
-	x = par(); x.w.jugarHasta(x.h, x.g, 4); x.h.sesion.cerrar(); x.w.red.vaciar(); eq(x.h.regs.length, 1, 'sale el anfitrión'); eq(x.g.sesion.estado, 'pausada', 'el enlace se corta en cuanto llega'); x.w.pend.forEach(f => f());
+	for (const [sale, queda] of [['g', 'h'], ['h', 'g']]) {
+		x = par(); x.w.jugarHasta(x.h, x.g, 4); x[sale].sesion.cerrar(); x.w.red.vaciar(); eq(x.h.regs.length, 0, 'a mitad no hay registro'); eq(x[queda].sesion.estado, 'pausada');
+	}
 	x = par(); x.w.jugarHasta(x.h, x.g, 4); for (const m of [{i: 1, total: 2, trozo: 'a'}, {i: 0, total: 1, trozo: '{mal'}, {i: 0, total: 9999, trozo: 'a'}, {i: 0, total: 1, trozo: 5}]) x.h.sesion.recibir(Object.assign({tipo: 'historial'}, m)); eq(x.h.regs.length, 0, 'lo dañado se descarta');
 });
 prueba('RED (historial): el anfitrión guarda la copia del invitado con el mismo id, se puede repetir, lo que no cuadra se descarta y npm run historial no la duplica', () => {
@@ -515,9 +516,9 @@ prueba('RED (historial): el anfitrión guarda la copia del invitado con el mismo
 	e.sb.__p = d.partidas[1]; e.sb.__r = d.reglas; eq(global('Game.Historial.ganador(Game.Historial.reproducir(__p, __r, {catalog: Game.CARTAS}))'), d.partidas[1].gana, 'la copia se repite con el mismo ganador');
 	const mal = f => { const y = JSON.parse(J(r)); f(y.partida); return rec(y); };
 	eq(rec(r, 'otra'), false); eq(mal(p => { p.jugador = '<b>'; }), false); eq(mal(p => { p.local = 'azul'; }), false); eq(mal(p => { p.jugadas[0][1] = 77; }), false); eq(rec(null), false); eq(rec({partida: 5}), false);
-	eq(mal(p => { p.turnos = '<img>'; p.motivo = '<img>'; }), true); eq(global('Game.Historial.html()').indexOf('<img'), -1);
+	eq(mal(p => { p.turnos = '<img>'; p.motivo = '<img>'; }), true); eq(global('Game.EstadisticasUI.html()').indexOf('<img'), -1); for (const f of [p => { p.gana = undefined; }, p => { p.motivo = 'abandono'; }, p => { p.motivo = 'sin terminar'; }]) eq(mal(f), false, 'solo terminadas');
 	const H2 = require('../tools/historial.js'), suyo = {jugador: 'ZZ', partidas: [Object.assign({}, propio.partidas[0])], reglas: propio.reglas};
-	const u = H2.unir([d, JSON.parse(J(suyo))]); eq(u.partidas.length, 2); eq(H2.cargar().resumen(u.partidas.map((p, i) => Object.assign({}, p, {local: i ? 'rojo' : 'azul'}))).partidas, 1, 'una sola partida');
+	const u = H2.unir([d, JSON.parse(J(suyo))]); eq(u.partidas.length, 2); const E2 = H2.cargar().Estadisticas, una = E2.unir(d.partidas.map((p, i) => Object.assign({}, p, {local: i ? 'rojo' : 'azul'}))); eq(una.length, 1, 'una sola partida'); eq(una[0].medidos.length, 2); eq(E2.calcular(una, () => null).n, 1);
 });
 prueba('RED (color, 11-dic-2026): el anfitrión es el AZUL y el invitado el ROJO; textos del aviso, de la sala y de las etiquetas; el aviso desaparece solo', () => {
 	const e = require('./entorno.js')(), {global, sb} = e;

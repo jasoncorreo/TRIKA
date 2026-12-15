@@ -66,13 +66,14 @@ prueba('index.html: pantalla de título con Jugar / Aprender / Pruebas / Crédit
 	const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 	if (!/id="titulo"/.test(html)) throw new Error('sin #titulo');
 	const principal = html.split('id="titulo-principal"')[1].split('id="titulo-jugar"')[0];
-	for (const a of ['data-ir="jugar"', 'data-ir="aprender"', 'data-mazos', 'data-bonos', 'data-modo="pruebas"', 'data-creditos']) if (principal.indexOf(a) < 0) throw new Error('falta ' + a);
-	eq((principal.match(/<button/g) || []).length, 6, 'entradas del título (Jugar, Aprender, Mazos, Bonos y combos, Pruebas, Créditos)');
-	if (/historial/i.test(html.split('id="titulo"')[1])) throw new Error('los jugadores no deben ver el Historial en el título');
-	if (!/id="historial-btn"/.test(html) || !/sin-pruebas #historial-btn/.test(fs.readFileSync(path.join(__dirname, '..', 'styles.css'), 'utf8'))) throw new Error('el Historial solo se abre desde el menú del modo Pruebas');
+	for (const a of ['data-ir="jugar"', 'data-ir="aprender"', 'data-mazos', 'data-ir="pruebas"', 'data-creditos']) if (principal.indexOf(a) < 0) throw new Error('falta ' + a);
+	const delante = principal.split('id="titulo-pruebas"')[0], pruebas = principal.split('id="titulo-pruebas"')[1], css = fs.readFileSync(path.join(__dirname, '..', 'styles.css'), 'utf8');
+	eq((delante.match(/<button/g) || []).length, 5, 'entradas del título (Jugar, Aprender, Mazos, Pruebas, Créditos)');
+	for (const a of ['data-modo="pruebas"', 'data-estadisticas', 'data-bonos']) if (pruebas.indexOf(a) < 0 || delante.indexOf(a) >= 0) throw new Error(a + ' va solo en el menú de Pruebas');
+	if (!/id="historial-btn"/.test(html) || !/sin-pruebas #historial-btn/.test(css)) throw new Error('Estadísticas solo se abre desde el menú del modo Pruebas');
 	if (!/id="bonos-btn"/.test(html)) throw new Error('el menú de opciones debe tener «Bonos y combos» (#bonos-btn), también fuera del modo de pruebas');
 	if (/sin-pruebas[^{]*#bonos-btn/.test(fs.readFileSync(path.join(__dirname, '..', 'styles.css'), 'utf8'))) throw new Error('#bonos-btn no se oculta fuera del modo de pruebas');
-	if (principal.indexOf('data-ir="aprender"') > principal.indexOf('data-mazos') || principal.indexOf('data-mazos') > principal.indexOf('data-modo="pruebas"')) throw new Error('«Mazos» va entre Aprender y Pruebas');
+	if (principal.indexOf('data-ir="aprender"') > principal.indexOf('data-mazos') || principal.indexOf('data-mazos') > principal.indexOf('data-ir="pruebas"')) throw new Error('«Mazos» va entre Aprender y Pruebas');
 	for (const f of ['js/motor/mazos_logica.js', 'js/interfaz/mazos.js']) if (html.indexOf(f) < 0) throw new Error('index.html sin ' + f);
 	if (html.indexOf('id="mazos"') < 0 || html.indexOf('id="mazos-aviso"') < 0) throw new Error('sin #mazos / #mazos-aviso');
 	const jugar = html.split('id="titulo-jugar"')[1].split('id="titulo-aprender"')[0];
@@ -180,7 +181,7 @@ prueba('bonos: lista completa por grupos (sin Ofrenda), variantes, valores por d
 
 prueba('bonos: se guardan al cambiar (solo lo que difiere) y se recuperan tras recargar en cpu, local, pruebas y red; en cada modo igual', () => {
 	const t1 = cargar(), G1 = t1.global('Game'), E1 = t1.global('Engine'), almacen = conAlmacen(t1);
-	G1.aplicarModo('cpu');
+	G1.aplicarModo('pruebas');
 	eq(G1.alternarBono('TRIADA'), true); eq(G1.alternarBono('FURIA'), true); eq(G1.alternarBono('PLUS'), true); eq(G1.fijarVariante('RESILIENCIA', 'relativo'), true); eq(G1.fijarVariante('ASEDIO', false), true); eq(G1.alternarBono('PRIMER_GOLPE'), true);
 	const esperado = {BONUS_PLUS: false, BONUS_FURIA: true, FIRST_PLAYER_LINE_BONUS_DAMAGE: 0, BONUS_TRIADA: false, ASEDIO_BORDES: false, RESILIENCIA_MODO: 'relativo'};
 	eq(JSON.parse(almacen['trika.bonos']), {v: 1, reglas: esperado}, 'solo lo que difiere');
@@ -198,7 +199,9 @@ prueba('bonos: se guardan al cambiar (solo lo que difiere) y se recuperan tras r
 	const t3 = cargar(), almacen3 = conAlmacen(t3, almacen);
 	t3.global('Game.modo = undefined; Game.enMenu = false; var g3 = new Game(); g3.setup(); Game.START_AUCTION = false;');
 	t3.global("Game.elegirModo('cpu')");
-	eq(t3.global('Game.BONUS_TRIADA'), false, 'al elegir modo'); t3.global('Game.alternarBono("VINCULO")');
+	eq(t3.global('Game.BONUS_TRIADA'), false, 'al elegir modo'); eq(t3.global('Game.alternarBono("VINCULO")'), false, 'fuera de Pruebas no se cambian');
+	if (!/disabled/.test(t3.global('Game.Viewer.bonosHtml()')) || !/Solo se cambian desde Pruebas/.test(t3.global('Game.Viewer.bonosHtml()'))) throw new Error('panel de solo lectura para los testeadores');
+	t3.global('Game.enMenu = true; Game.Clave.abierta = true'); eq(t3.global('Game.alternarBono("VINCULO")'), true, 'menú Pruebas abierto'); t3.global('Game.enMenu = false; Game.Clave.abierta = false');
 	t3.global('Game.START_AUCTION = false;'); t3.handlers.f5();
 	eq(t3.global('[Game.BONUS_TRIADA, Game.BONUS_VINCULO, Game.BONUS_PLUS]'), [false, false, false], 'F5');
 	t3.global("window.confirm = function() { return true; }; Game.irAlMenuPrincipal();"); eq(t3.global('Game.enMenu'), true);
@@ -219,12 +222,12 @@ prueba('bonos: el tutorial usa siempre las reglas por defecto y no deja cambiar 
 
 prueba('bonos: variantes (valores permitidos), restablecer y alternar', () => {
 	const t1 = cargar(), G1 = t1.global('Game'), E1 = t1.global('Engine'), almacen = conAlmacen(t1);
-	G1.aplicarModo('cpu');
+	G1.aplicarModo('pruebas');
 	eq(G1.fijarVariante('RESILIENCIA', 'nada'), false); eq(G1.fijarVariante('PLUS', 'x'), false, 'sin variante'); eq(G1.fijarVariante('NOEXISTE', 'x'), false); eq(G1.alternarBono('NOEXISTE'), false);
 	eq(G1.fijarVariante('RESILIENCIA', 'relativo'), true); eq(E1.rule(G1, 'RESILIENCIA_MODO'), 'relativo'); eq(G1.fijarVariante('ASEDIO', false), true);
 	G1.alternarBono('RESILIENCIA'); G1.alternarBono('ULTRA'); eq([E1.rule(G1, 'BONUS_RESILIENCIA'), E1.rule(G1, 'BONUS_ULTRA')], [false, false]);
 	G1.alternarBono('PLUS'); G1.alternarBono('PLUS'); eq(E1.rule(G1, 'BONUS_PLUS'), true, 'alternar dos veces = como antes');
-	if (/data-bono="RACHA"[^>]*disabled/.test(G1.Viewer.bonosHtml())) throw new Error('editable en cpu');
+	if (/data-bono="RACHA"[^>]*disabled/.test(G1.Viewer.bonosHtml())) throw new Error('editable en pruebas');
 	eq(G1.restablecerBonos(), true);
 	eq(reglasBonos(G1, E1), (() => { const o = {}; for (const k of G1.bonoClaves()) o[k] = E1.DEFAULT_RULES[k]; return o; })(), 'todo en su valor por defecto');
 	eq(JSON.parse(almacen['trika.bonos']), {v: 1, reglas: {}}, 'restablecer deja el guardado vacío');
@@ -245,7 +248,7 @@ prueba('bonos: datos dañados, claves o valores desconocidos y versiones ajenas 
 		for (const k of G1.bonoClaves()) if (JSON.stringify(E1.rule(G1, k)) !== JSON.stringify(E1.DEFAULT_RULES[k])) aplicado[k] = E1.rule(G1, k);
 		eq(aplicado, esperado, nombre); eq(E1.rule(G1, 'START_LIFE'), E1.DEFAULT_RULES.START_LIFE, 'solo reglas de bonos');
 	}
-	const t2 = cargar(), G2 = t2.global('Game'); t2.global('delete window.localStorage'); G2.aplicarModo('cpu'); eq(G2.alternarBono('TRIADA'), true, 'sin almacenamiento: solo esta sesión');
+	const t2 = cargar(), G2 = t2.global('Game'); t2.global('delete window.localStorage'); G2.aplicarModo('pruebas'); eq(G2.alternarBono('TRIADA'), true, 'sin almacenamiento: solo esta sesión');
 });
 
 prueba('bonos: migración desde trika.opciones (una vez, respetando v:2 para ULTRA); los bonos ya no se guardan en trika.opciones', () => {
@@ -254,7 +257,7 @@ prueba('bonos: migración desde trika.opciones (una vez, respetando v:2 para ULT
 	G1.aplicarModo('local');
 	eq([E1.rule(G1, 'BONUS_FURIA'), E1.rule(G1, 'BONUS_ULTRA'), E1.rule(G1, 'SOLO_PROTECTION')], [true, true, true], 'los bonos migran a todos los modos; SOLO_PROTECTION sigue siendo del modo pruebas');
 	eq(JSON.parse(almacen['trika.bonos']), {v: 1, reglas: {BONUS_FURIA: true, BONUS_ULTRA: true}});
-	G1.alternarBono('FURIA'); almacen['trika.opciones'] = JSON.stringify({v: 2, reglas: {BONUS_FURIA: true}});
+	G1.aplicarModo('pruebas'); G1.alternarBono('FURIA'); almacen['trika.opciones'] = JSON.stringify({v: 2, reglas: {BONUS_FURIA: true}});
 	G1.aplicarModo('pruebas'); eq(E1.rule(G1, 'BONUS_FURIA'), false, 'trika.bonos manda sobre lo viejo de trika.opciones (que ya no se lee)');
 	G1.toggleRuleOption('SOLO'); eq(Object.keys(JSON.parse(almacen['trika.opciones']).reglas), ['SOLO_PROTECTION'], 'trika.opciones ya no guarda bonos');
 	const t2 = cargar(), G2 = t2.global('Game'), E2 = t2.global('Engine');   // guardado antiguo sin versión: ULTRA (línea de borde a borde) no vale
@@ -268,7 +271,7 @@ prueba('bonos en red: solo lectura para el invitado y para el anfitrión durante
 	const t1 = cargar(), G1 = t1.global('Game'), E1 = t1.global('Engine');
 	const almacen = conAlmacen(t1, {'trika.bonos': JSON.stringify({v: 1, reglas: {BONUS_VINCULO: false}})});
 	const propio = almacen['trika.bonos'];
-	G1.aplicarModo('red'); eq(E1.rule(G1, 'BONUS_VINCULO'), false); eq(G1.bonosSoloLectura(), '', 'antes de crear o unirse se puede editar');
+	G1.aplicarModo('red'); eq(E1.rule(G1, 'BONUS_VINCULO'), false); eq(G1.bonosSoloLectura(), 'testeador', 'fuera de Pruebas, solo lectura');
 	// invitado: llegan las reglas del anfitrión (Game.Red.aplicarConfig + marca de ajenas, como hace recibirConfig)
 	G1.Red.sesion = {anfitrion: false, estado: 'jugando', cerrar() {}};
 	G1.Red.aplicarConfig({reglas: {BONUS_TRIADA: false, BONUS_VINCULO: true, RESILIENCIA_MODO: 'relativo'}}); G1.bonosAjenos = true;
@@ -281,17 +284,33 @@ prueba('bonos en red: solo lectura para el invitado y para el anfitrión durante
 	G1.saveOptions(); eq(almacen['trika.bonos'], propio);
 	G1.Red.sesion.estado = 'terminada'; eq(G1.bonosSoloLectura(), 'invitado', 'el invitado sigue en solo lectura mientras la sala existe');
 	G1.Red.sesion = null;   // sale de la sala: el panel (o cualquier cambio) recupera los bonos propios
-	eq(G1.bonosSoloLectura(), ''); eq([E1.rule(G1, 'BONUS_TRIADA'), E1.rule(G1, 'BONUS_VINCULO'), E1.rule(G1, 'RESILIENCIA_MODO'), G1.bonosAjenos], [true, false, 'absoluto', false]);
+	eq(G1.bonosSoloLectura(), 'testeador'); eq([E1.rule(G1, 'BONUS_TRIADA'), E1.rule(G1, 'BONUS_VINCULO'), E1.rule(G1, 'RESILIENCIA_MODO'), G1.bonosAjenos], [true, false, 'absoluto', false]);
 	// invitado que sale con aplicarModo
 	G1.Red.sesion = {anfitrion: false, estado: 'jugando', cerrar() {}}; G1.Red.aplicarConfig({reglas: {BONUS_TRIADA: false}}); G1.bonosAjenos = true;
 	G1.aplicarModo('cpu'); eq([E1.rule(G1, 'BONUS_TRIADA'), E1.rule(G1, 'BONUS_VINCULO'), G1.bonosAjenos], [true, false, false], 'al salir recupera los suyos');
-	// anfitrión: solo lectura mientras dura la sala/partida, editable al terminar
+	// anfitrión: solo lectura mientras dura la sala/partida; después, desde el menú Pruebas
 	G1.aplicarModo('red'); G1.Red.sesion = {anfitrion: true, estado: 'jugando', cerrar() {}};
 	eq(G1.bonosSoloLectura(), 'anfitrion'); eq(G1.alternarBono('PLUS'), false); eq(E1.rule(G1, 'BONUS_PLUS'), true);
 	if (G1.Viewer.bonosHtml().indexOf('mientras dura la partida en red') < 0) throw new Error('aviso del anfitrión');
 	for (const e of ['esperando', 'pausada']) { G1.Red.sesion.estado = e; eq(G1.bonosSoloLectura(), 'anfitrion', e); }
-	G1.Red.sesion.estado = 'terminada'; eq(G1.bonosSoloLectura(), ''); eq(G1.alternarBono('PLUS'), true); eq(JSON.parse(almacen['trika.bonos']).reglas.BONUS_PLUS, false);
+	G1.Red.sesion.estado = 'terminada'; eq(G1.bonosSoloLectura(), 'testeador'); G1.enMenu = true; G1.Clave.abierta = true; eq(G1.bonosSoloLectura(), ''); eq(G1.alternarBono('PLUS'), true); eq(JSON.parse(almacen['trika.bonos']).reglas.BONUS_PLUS, false);
 	G1.Red.sesion = null;
+});
+
+prueba('contraseña de Pruebas: el botón del título, ?modo=pruebas y Ctrl+Mayús+H la piden; al salir del menú se vuelve a cerrar', () => {
+	const t1 = cargar(), G1 = t1.global('Game'); conAlmacen(t1);
+	const els = {}, base = t1.sb.document.getElementById;
+	t1.sb.document.getElementById = id => els[id] || (els[id] = Object.assign(base(id) || {}, {hidden: true, focus() {}, select() {}, value: '', textContent: ''}));
+	const boton = datos => ({getAttribute: a => a in datos ? datos[a] : null});
+	let entro = 0; G1.Titulo.irA('principal');
+	G1.Titulo.accion(boton({'data-ir': 'pruebas'}));
+	eq([G1.Clave.visible(), G1.Clave.abierta, G1.Titulo.panel], [true, false, 'principal'], 'pide la clave');
+	eq(G1.Clave.probar('0000'), false); eq([els['clave-error'].textContent, G1.Clave.visible()], ['Contraseña incorrecta', true]);
+	eq(G1.Clave.probar('1234'), true); eq([G1.Clave.visible(), G1.Clave.abierta, G1.Titulo.panel], [false, true, 'pruebas']);
+	G1.Titulo.accion(boton({'data-volver': ''})); eq([G1.Clave.abierta, G1.Titulo.panel], [false, 'principal'], 'al volver se cierra');
+	G1.Clave.pedir(() => entro++); G1.Clave.cancelar(); eq([G1.Clave.visible(), entro], [false, 0]);
+	const inicio = fs.readFileSync(path.join(__dirname, '..', 'js/juego/inicio.js'), 'utf8');
+	if (!/mm\[1\] !== "pruebas" && Game\.aplicarModo/.test(inicio)) throw new Error('?modo=pruebas no puede saltarse la contraseña');
 });
 
 console.log('menú de reglas: ' + ok + ' pruebas correctas, ' + fallas + ' fallidas');

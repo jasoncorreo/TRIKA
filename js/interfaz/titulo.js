@@ -32,7 +32,8 @@ Game.Titulo = {
 
 	/** Muestra un panel y selecciona su primer botón (o el que tenga data-modo = pref). */
 	irA: function(nombre, pref) {
-		var T = Game.Titulo, paneles = ["principal", "jugar", "aprender", "red"], i;
+		var T = Game.Titulo, paneles = ["principal", "jugar", "aprender", "red", "pruebas"], i;
+		if (nombre !== "pruebas" && Game.Clave) Game.Clave.abierta = false;   // al salir del menú de Pruebas hay que volver a poner la contraseña
 		T.panel = nombre;
 		for (i = 0; i < paneles.length; i++) {
 			var p = T.el("titulo-" + paneles[i]);
@@ -75,10 +76,11 @@ Game.Titulo = {
 	accion: function(btn) {
 		var T = Game.Titulo, v;
 		if (!btn || btn.disabled) return;
-		if (btn.getAttribute("data-mazos") === null && btn.getAttribute("data-creditos") === null && btn.getAttribute("data-bonos") === null)
-			Game.Sound.play("BUTTON");   // esos tres abren un panel, que ya suena
+		if (btn.getAttribute("data-mazos") === null && btn.getAttribute("data-creditos") === null && btn.getAttribute("data-bonos") === null && btn.getAttribute("data-estadisticas") === null)
+			Game.Sound.play("BUTTON");   // esos abren un panel, que ya suena
 		if ((v = btn.getAttribute("data-ir"))) {
 			var modo;
+			if (v === "pruebas") { Game.Clave.entrar(); return; }   // pide la contraseña
 			try { modo = window.localStorage.getItem(Game.MODO_KEY); } catch (e) { modo = null; }
 			T.irA(v, v === "jugar" ? modo : null);
 		} else if (btn.getAttribute("data-mazos") !== null)
@@ -96,7 +98,9 @@ Game.Titulo = {
 		else if (btn.getAttribute("data-creditos") !== null)
 			Game.Viewer.open("credits");
 		else if (btn.getAttribute("data-bonos") !== null)
-			Game.Viewer.open("bonos");   // panel «Bonos y combos» (viewer.js; se guarda en trika.bonos)
+			Game.Viewer.open("bonos");   // solo en el menú Pruebas: panel «Bonos y combos» (viewer.js; se guarda en trika.bonos)
+		else if (btn.getAttribute("data-estadisticas") !== null)
+			Game.EstadisticasUI.abrir();
 	},
 
 	/** Teclado del título: true si la tecla se usó. */
@@ -153,6 +157,7 @@ Game.Titulo = {
  */
 Game.elegirModo = function(modo) {
 	if (!Game.aplicarModo(modo)) return false;
+	if (Game.Clave) Game.Clave.abierta = false;
 	Game.Titulo.ocultar();
 	Game.Sound.startBgm();
 	if (Game.instance && Game.instance.nuevaPartida)

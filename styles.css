@@ -558,6 +558,61 @@ html, body { overscroll-behavior: none; }
 canvas#gameCanvas { touch-action: none; }
 button, .item { touch-action: manipulation; }
 /* pantallas táctiles: iconos con tamaño para el dedo (en apaisado el alto de la pantalla es pequeño y los vh se quedan cortos) */
+/* apartado Pruebas: contraseña (#clave) y estadísticas (#estadisticas); js/interfaz/estadisticas_ui.js */
+#clave { position: fixed; inset: 0; z-index: 30; background: rgba(5, 6, 10, 0.8); display: flex; align-items: center; justify-content: center; color: #d8d4c8; font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif; }
+#clave[hidden], #estadisticas[hidden] { display: none; }
+#clave .clave-caja { width: min(88vw, 320px); box-sizing: border-box; padding: 20px; background: linear-gradient(180deg, #1a1d2b, #11131c); border: 1px solid #4b5266; border-radius: 6px; display: flex; flex-direction: column; gap: 10px; }
+#clave input { font: inherit; font-size: 20px; letter-spacing: 0.3em; text-align: center; color: #f6e7b8; background: #0b0c18; border: 1px solid #4b5266; border-radius: 4px; padding: 8px; outline: none; min-width: 0; }
+#clave input:focus { border-color: #d4b05a; }
+#clave #clave-error { min-height: 1.3em; font-size: 14px; color: #ff8a80; }
+#clave .clave-acc { display: flex; gap: 10px; }
+#clave .clave-acc button { flex: 1; padding: 9px; }
+#clave button, #estadisticas button, #estadisticas select { font: inherit; color: #d8d4c8; background: #262b3a; border: 1px solid #4b5266; border-radius: 4px; padding: 5px 10px; cursor: pointer; }
+#clave button:hover, #estadisticas button:hover, #clave button:focus-visible, #estadisticas button:focus-visible, #estadisticas select:focus-visible { border-color: #d4b05a; color: #f6e7b8; outline: none; }
+#estadisticas { color-scheme: dark; position: fixed; inset: 0; z-index: 28; overflow: auto; background: #0c0e15; color: #d8d4c8; font: 15px/1.4 "Segoe UI", system-ui, sans-serif; user-select: text; -webkit-user-select: text; }
+#estadisticas .es-hoja { max-width: 1240px; margin: 0 auto; padding: 18px 20px 40px; box-sizing: border-box; }
+#estadisticas .es-cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+#estadisticas h2 { margin: 0; font: 24px Georgia, serif; color: #e9d596; }
+#estadisticas h3 { margin: 0 0 4px; font-size: 16px; font-weight: 600; color: #f1ede2; }
+#estadisticas .es-acc, #estadisticas .es-filtros { display: flex; flex-wrap: wrap; gap: 8px; }
+#estadisticas .es-filtros { margin: 14px 0; gap: 8px 16px; }
+#estadisticas .es-filtros label { color: #a4a9ba; font-size: 14px; }
+#estadisticas .es-aviso { margin: 8px 0; padding: 8px 12px; background: #2a2416; border-radius: 4px; color: #f0dca6; }
+#estadisticas .es-fichas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); gap: 12px; margin: 14px 0; }
+#estadisticas .es-ficha, #estadisticas .es-caja { background: #14161f; border-radius: 6px; padding: 12px 14px; min-width: 0; }
+#estadisticas .es-nom { color: #a4a9ba; font-size: 14px; }
+#estadisticas .es-val { font-size: 28px; line-height: 1.25; color: #f6f2e6; }
+#estadisticas .es-nota, #estadisticas .es-pie { margin: 0 0 8px; color: #a4a9ba; font-size: 13px; }
+#estadisticas .es-pie { margin-top: 18px; max-width: 75ch; }
+#estadisticas .es-rejilla { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+#estadisticas .es-caja.ancha { grid-column: 1 / -1; }
+#estadisticas .es-vacio { color: #a4a9ba; }
+#estadisticas .es-vacio.grande { font-size: 20px; text-align: center; padding: 12vh 0; }
+#estadisticas .es-desliza { overflow-x: auto; }
+#estadisticas table { border-collapse: collapse; width: 100%; font-size: 14px; }
+#estadisticas th { text-align: left; font-weight: 600; color: #a4a9ba; }
+#estadisticas th, #estadisticas td { padding: 4px 12px 4px 0; white-space: nowrap; border-bottom: 1px solid #232735; }
+#estadisticas tr:hover td { background: #1b1e2a; }
+#estadisticas .n { text-align: right; font-variant-numeric: tabular-nums; }
+#estadisticas th:last-child, #estadisticas td:last-child { padding-right: 4px; }
+#estadisticas th button { padding: 2px 0; border: 0; background: none; color: inherit; }
+#estadisticas th button.sel, #estadisticas th button:hover { color: #f6e7b8; text-decoration: underline; }
+#estadisticas td button { padding: 1px 8px; }
+#estadisticas .es-caja > button { margin-top: 10px; }
+#estadisticas .es-valores { font-variant-numeric: tabular-nums; letter-spacing: 0.05em; color: #c6c2b4; }
+#estadisticas .es-fila { display: grid; grid-template-columns: minmax(0, 7.5em) 1fr auto; gap: 8px; align-items: center; padding: 3px 0; font-size: 14px; }
+#estadisticas .es-fila:hover { background: #1b1e2a; }
+#estadisticas .es-pista i { display: block; height: 12px; min-width: 2px; border-radius: 0 4px 4px 0; background: #3987e5; }
+#estadisticas .es-num { font-variant-numeric: tabular-nums; min-width: 2.4em; text-align: right; }
+#estadisticas .es-tablero { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; max-width: 240px; }
+#estadisticas .es-tablero div { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 3px; color: #fff; font-variant-numeric: tabular-nums; }
+@media (max-width: 1000px) { #estadisticas .es-rejilla { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+	#estadisticas .es-hoja { padding: 12px 12px 30px; }
+	#estadisticas .es-rejilla { grid-template-columns: minmax(0, 1fr); }
+	#estadisticas select { font-size: 16px; }
+}
+
 @media (pointer: coarse) {
 	#menu-btn svg { height: max(4.2vh, 24px); width: max(4.2vh, 24px); }
 	#corner-btns { top: calc(1% + 2px); right: calc(1% + max(4.2vh, 24px) + 14px); gap: 8px; }

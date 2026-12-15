@@ -100,6 +100,7 @@ Game.settings = {
 	// MAZOS ALEATORIOS (13-nov-2026): true = al empezar cada partida (también al reiniciar con F5) cada jugador recibe un mazo aleatorio
 	// distinto del catálogo js/datos/cartas.js (sin repetidas, MAX_DECK_MANA = 300 de maná en total; Engine.randomDeck con la semilla de la
 	// partida, repetible con ?seed=N); false = los mazos fijos de js/datos/deck1.js y js/datos/deck2.js. El tamaño y el maná de cada mazo salen en la consola.
+	"CLAVE_PRUEBAS": "1234",   // contraseña del apartado Pruebas (Game.Clave, js/interfaz/estadisticas_ui.js): evita entradas sin querer, no es seguridad
 	"RANDOM_DECKS": true,
 
 	// semilla del azar (barajar, elementos, quién inicia): un número repite exactamente la misma partida
@@ -419,9 +420,13 @@ Game.validarBonos = function(reglas) {
 	return out;
 };
 
-/** Por qué el panel es de solo lectura ("tutorial" | "invitado" | "anfitrion") o "" si se puede cambiar. */
+/**
+ * Por qué el panel es de solo lectura ("tutorial" | "invitado" | "anfitrion" | "testeador") o "" si se puede cambiar. Solo se cambia en el
+ * apartado Pruebas, que pide contraseña (decisión del usuario, 15-dic-2026): su menú (Game.Clave.abierta) o una partida de pruebas.
+ */
 Game.bonosSoloLectura = function() {
-	if (Game.modo === "tutorial") return "tutorial";
+	var enPruebas = !!(Game.enMenu && Game.Clave && Game.Clave.abierta);
+	if (Game.modo === "tutorial" && !enPruebas) return "tutorial";
 	var s = Game.Red && Game.Red.sesion;
 	if (Game.modo === "red" && s) {
 		if (!s.anfitrion) {
@@ -430,7 +435,7 @@ Game.bonosSoloLectura = function() {
 			return "anfitrion";
 	}
 	if (Game.bonosAjenos && !s) Game.recuperarBonosPropios();   // la sala se cerró: las reglas del anfitrión ya no valen
-	return "";
+	return enPruebas || Game.modo === "pruebas" ? "" : "testeador";
 };
 
 /** Lee lo guardado (validado). Sin "trika.bonos" toma los bonos de "trika.opciones" (migración, una sola vez) y los guarda en la clave nueva. */

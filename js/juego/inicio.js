@@ -26,16 +26,19 @@ window.onload = function() {
 	Game.Titulo.setup();
 	Game.Tutorial.setup();
 	Game.Historial.setup();
+	Game.Clave.setup();
+	Game.EstadisticasUI.setup();
 
 	// MENÚ PRINCIPAL (fase C): jaws arranca igual (carga recursos y llama a Game.setup), pero la partida solo se crea cuando hay modo
 	// (Game.setup mira Game.modo). ?modo=cpu|local|pruebas entra directo, sin menú; sin él se ve el título y no suena la música.
 	// Las opciones guardadas (Game.loadOptions) solo se aplican en el modo de pruebas; los bonos guardados (Game.cargarBonos) en todos los modos (Game.aplicarModo).
 	var mm = /[?&]modo=(cpu|local|pruebas)(?:&|$)/.exec(window.location.search || "");
-	if (mm && Game.aplicarModo(mm[1]))
+	if (mm && mm[1] !== "pruebas" && Game.aplicarModo(mm[1]))
 		Game.Titulo.ocultar();
 	else {
 		Game.enMenu = true;
 		Game.Titulo.mostrar();   // pide la música de menú (suena en cuanto el navegador lo permita: primera interacción)
+		if (mm) Game.Clave.pedir(function() { Game.elegirModo("pruebas"); });   // ?modo=pruebas pide la contraseña
 	}
 
 	// keep the plain card data of each deck: every card dealt/drawn is a new Card built from it

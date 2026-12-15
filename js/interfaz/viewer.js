@@ -341,9 +341,6 @@ Game.Viewer = {
 		} else if (V.kind === "ruleOptions") {
 			title = "Reglas de prueba";
 			body = V.ruleOptionsHtml();
-		} else if (V.kind === "historial") {
-			title = "Historial de partidas";
-			body = Game.Historial.html();
 		} else if (V.kind === "credits") {
 			title = "Créditos";
 			body = V.creditsHtml();
@@ -364,7 +361,6 @@ Game.Viewer = {
 		box.innerHTML = '<div class="panel"><div class="head"><h2>' + V.esc(title) + '</h2>' +
 			'<button class="close" title="Cerrar (Esc)">&times;</button></div>' + body + '</div>';
 		box.querySelector(".close").addEventListener("click", V.close, false);
-		if (V.kind === "historial") Game.Historial.conectar(box);
 		var moves = box.querySelectorAll("button[data-move]");
 		for (var mb = 0; mb < moves.length; mb++)
 			moves[mb].addEventListener("click", V.onMove, false);
@@ -462,6 +458,7 @@ Game.Viewer = {
 		var avisos = {
 			invitado: "Los elige el anfitrión. Aquí ves los de esta partida; los tuyos no cambian.",
 			anfitrion: "No se pueden cambiar mientras dura la partida en red (los dos jugadores usan los tuyos).",
+			testeador: "Estos son los bonos de la partida. Solo se cambian desde Pruebas, en el menú principal.",
 			tutorial: "En Aprender se usan siempre las reglas básicas, sin los bonos nuevos."
 		};
 		var grupos = [
@@ -588,7 +585,7 @@ Game.Viewer = {
 			ruleOpts.addEventListener("click", function() { Game.Viewer.open("ruleOptions"); }, false);
 		var histBtn = document.getElementById("historial-btn");   // solo se ve en el modo de pruebas (styles.css, body.sin-pruebas)
 		if (histBtn)
-			histBtn.addEventListener("click", function() { Game.Viewer.open("historial"); }, false);
+			histBtn.addEventListener("click", function() { Game.EstadisticasUI.abrir(); }, false);
 		var bonosBtn = document.getElementById("bonos-btn");
 		if (bonosBtn)
 			bonosBtn.addEventListener("click", function() { Game.Viewer.open("bonos"); }, false);
