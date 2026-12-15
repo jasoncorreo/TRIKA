@@ -152,7 +152,7 @@ const BONOS = {  // bono (clave de Game.bonusKey) -> [clave de sonido, mín ms, 
 	EXHUMAR: ['BONUS_EXHUMAR', 500, 1000], OFRENDA: ['BONUS_OFRENDA', 500, 1000],
 	PLUS: ['PLUS', 400, 800], SUPER: ['SUPER', 500, 1000], PRISMA: ['BONUS_PRISMA', 450, 900], AFINIDAD: ['BONUS_AFINIDAD', 600, 1100],
 	ELEMENTAL: ['ELEMENTAL', 600, 1200], DOMINIO: ['BONUS_DOMINIO', 600, 1100],
-	ULTRA: ['ULTRA', 900, 1500], TRIADA: ['TRIADA', 400, 1600], ESCALERA: ['ESCALERA', 400, 1600], VENGANZA: ['VENGANZA', 400, 1600], ASEDIO: ['ASEDIO', 400, 1600],
+	ULTRA: ['ULTRA', 900, 1500], TRIADA: ['TRIADA', 400, 1600], PRIMER_GOLPE: ['PRIMER_GOLPE', 400, 1600], ASEDIO: ['ASEDIO', 400, 1600],
 	RACHA: ['RACHA_1', 400, 1600], RESILIENCIA: ['RESILIENCIA', 400, 1600], HUMILLACION: ['BONUS_HUMILLACION', 700, 1300], COMBO: ['COMBO', 900, 1500]
 };
 /** Claves reales de un sonido: sus variantes (CLAVE_1, CLAVE_2...) o él mismo. */
@@ -208,12 +208,12 @@ prueba('no hay dos bonos con el mismo archivo (ni el mismo contenido), todos los
 		huellas[h] = tipo;
 		}
 	}
-	eq(Object.keys(archivos).length, 26, 'archivos distintos (14 tipos con uno, 6 con dos variantes)');
+	eq(Object.keys(archivos).length, 24, 'archivos distintos (14 tipos con uno, 5 con dos variantes)');
 	// todos los tipos que el motor emite (y los niveles de ELEMENTAL) están en el mapa
 	const motor = fs.readFileSync(path.join(root, 'js/motor/engine.js'), 'utf8');
 	const emitidos = new Set([...motor.matchAll(/(?:add\(|grantBonus\(state, events, )"([A-Z]+)"/g)].map(m => m[1]));
-	// ESPEJO, VÍNCULO y UMBRAL comparten un sonido existente
-	const SIN_SONIDO_PROPIO = ['ESPEJO', 'VINCULO', 'UMBRAL'];
+	// VÍNCULO y UMBRAL comparten un sonido existente
+	const SIN_SONIDO_PROPIO = ['VINCULO', 'UMBRAL'];
 	for (const t of SIN_SONIDO_PROPIO) {
 		if (!emitidos.has(t)) throw new Error('el motor ya no emite ' + t + ': actualiza SIN_SONIDO_PROPIO');
 		const k = S.bonusSoundKey({tipo: t}); if (!claves.includes(k)) throw new Error(t + ': el sonido de reserva ' + k + ' no existe');

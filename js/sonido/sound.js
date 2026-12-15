@@ -9,7 +9,7 @@ var _soundTimers = [];
 /** Whether the counter ticks are asked directly (Game.Sound.counterTick): then chainParams stops adding its stand-in tick layer. */
 var _tickDriven = false;
 /** Sonidos con variantes que se alternan (clave pedida a play -> cuántas: CLAVE_1, CLAVE_2...) y la última que sonó de cada uno. */
-var SONIDO_VARIANTES = {PICK: 3, PLACE: 3, TRIADA: 2, ESCALERA: 2, VENGANZA: 2, ASEDIO: 2, RESILIENCIA: 2, ULTRA: 2, MULTIPLICA: 2}, _variante = {};
+var SONIDO_VARIANTES = {PICK: 3, PLACE: 3, TRIADA: 2, PRIMER_GOLPE: 2, ASEDIO: 2, RESILIENCIA: 2, ULTRA: 2, MULTIPLICA: 2}, _variante = {};
 /** Rotation of the three COUNTER_TICK variants, and the last tick time (ms) to avoid a rattle. */
 var _tickIndex = 0, _tickLast = -1e9;
 
@@ -145,10 +145,9 @@ Game.Sound = {
 	// RACHA_1..5 = racha de 2, 3, 4, 5 y 6 o más turnos; MULTIPLICA = el total se dobla (×2 / ×3)
 	TRIADA_1: ["sounds/sfx-bonus-triada-1.wav"],
 	TRIADA_2: ["sounds/sfx-bonus-triada-2.wav"],
-	ESCALERA_1: ["sounds/sfx-bonus-escalera-1.wav"],
-	ESCALERA_2: ["sounds/sfx-bonus-escalera-2.wav"],
-	VENGANZA_1: ["sounds/sfx-bonus-venganza-1.wav"],
-	VENGANZA_2: ["sounds/sfx-bonus-venganza-2.wav"],
+	// ¡PRIMER GOLPE! reutiliza los dos sonidos (corte y contragolpe) que eran de ¡VENGANZA!, bono eliminado
+	PRIMER_GOLPE_1: ["sounds/sfx-bonus-venganza-1.wav"],
+	PRIMER_GOLPE_2: ["sounds/sfx-bonus-venganza-2.wav"],
 	ASEDIO_1: ["sounds/sfx-bonus-asedio-1.wav"],
 	ASEDIO_2: ["sounds/sfx-bonus-asedio-2.wav"],
 	RACHA_1: ["sounds/sfx-bonus-racha-1.wav"],
@@ -565,8 +564,8 @@ Game.BONUS_SOUND_OWN = {
 	PLUS: "PLUS", DOMINIO: "BONUS_DOMINIO", SUPER: "SUPER",
 	PRISMA: "BONUS_PRISMA", AFINIDAD: "BONUS_AFINIDAD", ELEMENTAL: "ELEMENTAL",
 	ULTRA: "ULTRA", HUMILLACION: "BONUS_HUMILLACION", COMBO: "COMBO",
-	// «bonos y combos» (15-dic-2026): propios salvo ESPEJO, VINCULO y UMBRAL, que comparten uno existente; RACHA va por nivel (bonusSoundKey)
-	TRIADA: "TRIADA", ESCALERA: "ESCALERA", ESPEJO: "BONUS_PRISMA", VENGANZA: "VENGANZA", VINCULO: "BONUS_AFINIDAD",
+	// «bonos y combos» (15-dic-2026): propios salvo VINCULO y UMBRAL, que comparten uno existente; RACHA va por nivel (bonusSoundKey)
+	TRIADA: "TRIADA", PRIMER_GOLPE: "PRIMER_GOLPE", VINCULO: "BONUS_AFINIDAD",
 	ASEDIO: "ASEDIO", RACHA: "RACHA_1", UMBRAL: "BONUS_EXHUMAR", RESILIENCIA: "RESILIENCIA"
 };
 /** The map of shared sounds used before the own ones (NEW_BONUS_SOUNDS: false). PRISMA and AFINIDAD were ELEMENTAL. */

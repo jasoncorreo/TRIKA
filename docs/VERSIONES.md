@@ -4,6 +4,8 @@ Cada compilación queda aquí (la más nueva arriba). Se hace con `npm run compi
 
 | Versión | Fecha y hora (Costa Rica) | Qué cambió | Pruebas |
 |---|---|---|---|
+| 151226.1257 | 2026-12-15 12:57 | Historial oculto para pruebas con personas (1000 partidas, repetibles, copia del invitado en red); resultado de la subasta sin barras de desplazamiento; esquina de inicio dorada y más pequeña | reglas 304 · IA 34 · sonidos 18 · creador 9 · humo 3 partidas, 0 anomalías |
+| 151226.1247 | 2026-12-15 12:47 | Reglas del 15-dic: fuera VENGANZA, ESCALERA, ESPEJO y RACHA por captura; paquete Suave y ¡PRIMER GOLPE! activos por defecto; la Estratega ofrece una carta más | reglas 304 · IA 34 · sonidos 18 · creador 9 · humo 3 partidas, 0 anomalías |
 | 151226.1143 | 2026-12-15 11:43 | Sonidos propios de los bonos nuevos (Tríada, Escalera, Venganza, Asedio, Racha por nivel, Resiliencia, Ultra y golpe del multiplicador), aprobados por el usuario | reglas 308 · IA 33 · sonidos 18 · creador 9 · humo 3 partidas, 0 anomalías |
 | 151226.1105 | 2026-12-15 11:05 | Lema del título «Prueba del sistema de juego»; medición ampliada de los bonos (paquetes, todos menos uno, diferencia pareada) | reglas 308 · IA 33 · sonidos 17 · creador 9 · humo 3 partidas, 0 anomalías |
 | 151226.0839 | 2026-12-15 08:39 | Panel «Bonos y combos» con guardado permanente en todos los modos; textos de los bonos nuevos, golpe ×2/×3, aura de Racha y brillo de Resiliencia; Asedio cuenta el borde; muestras de sonido en propuesta | reglas 308 · IA 33 · sonidos 17 · creador 9 · humo 3 partidas, 0 anomalías |

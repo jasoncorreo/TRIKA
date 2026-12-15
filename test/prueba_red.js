@@ -420,7 +420,8 @@ function pantallaEnRed(rolEntorno) {
 	R.almacen = null;
 	const red = R.crearRedMemoria({asincrono: true}), a = red.extremo(), b = red.extremo();
 	// cliente de motor puro
-	const puro = {state: undefined};
+	const puro = {state: undefined, registros: []};
+	const caja = {}; sb.window.localStorage = {getItem: k => k in caja ? caja[k] : null, setItem: (k, v) => { caja[k] = String(v); }, removeItem: k => { delete caja[k]; }};
 	const derivar = x => { if (x.type === 'play') { if (puro.state.phase === 'placed') E.apply(puro.state, {type: 'resolve'}); if (puro.state.phase === 'resolved') E.apply(puro.state, {type: 'endTurn'}); } };
 	const crear = config => { puro.state = E.createGame({rules: sb.Game, seed: config.semilla, catalog: sb.Game.CARTAS}); };
 	puro.juego = {
@@ -429,7 +430,8 @@ function pantallaEnRed(rolEntorno) {
 		puedeAplicar: () => true,
 		reiniciar: (config, acciones) => { crear(config); for (const x of acciones) { E.apply(puro.state, x); derivar(x); } },
 		turno: () => puro.state && puro.state.phase === 'turn' ? puro.state.turn : undefined,
-		terminada: () => !!puro.state && E.isOver(puro.state)
+		terminada: () => !!puro.state && E.isOver(puro.state),
+		alRegistro: (r, id) => puro.registros.push({r, id})
 	};
 	const pura = rolEntorno === 'invitado' ? 'anfitrion' : 'invitado';
 	if (rolEntorno === 'anfitrion') {
@@ -471,8 +473,13 @@ function pantallaEnRed(rolEntorno) {
 }
 for (const rol of ['anfitrion', 'invitado']) {
 	prueba('RED (pantalla, ' + rol + '): main.js juega una partida en red completa (animaciones incluidas) y queda igual que el cliente de motor puro', () => {
-		const {puro, game, global, E, dibujadas, els} = pantallaEnRed(rol), w = mundo();
+		const {e, puro, game, global, E, dibujadas, els} = pantallaEnRed(rol), w = mundo();
 		const s = game.getState();
+		{   // HISTORIAL: cada lado guarda la suya con el mismo id; el del invitado llega al anfitrión
+			const ps = global('Game.Historial.leer().partidas'), id = 'red-HHHHH-' + (31).toString(36);
+			if (rol === 'invitado') { eq(puro.registros.length, 1, 'un registro enviado'); eq(puro.registros[0].id, id); eq(puro.registros[0].r.partida.id, id); eq(puro.registros[0].r.partida.local, 'rojo'); eq(!!puro.registros[0].r.partida.gana, true); }
+			eq(ps.length, 1); eq(ps[0].id, id); eq(ps[0].jugadas.length > 5, true);
+		}
 		eq(E.isOver(s), true, 'la partida terminó en pantalla'); eq(E.isOver(puro.state), true);
 		eq(w.resumen(s), w.resumen(puro.state), 'estado final');
 		eq(global('Game.vistaInvertida'), rol === 'invitado', 'solo el invitado ve el tablero girado');
@@ -487,6 +494,31 @@ for (const rol of ['anfitrion', 'invitado']) {
 		eq(global('Game.RedUI.etiquetaLado(!Game.duenoLocal()).texto'), 'Rival · ' + (rol === 'anfitrion' ? 'ROJO' : 'AZUL'));
 	});
 }
+prueba('RED (historial): al terminar, al rendirse o al salir a mitad (cualquiera de los dos) el registro del invitado llega al anfitrión, una vez y antes de cortar', () => {
+	const par = () => {
+		const w = mundo(), p = w.par(); w.pend = []; w.R.programar = fn => w.pend.push(fn);
+		p.h.regs = []; p.h.juego.alRegistro = (r, id) => p.h.regs.push({r, id}); p.g.juego.registro = () => ({partida: {n: p.g.state.history.length, relleno: 'ñ"'.repeat(9000)}});   // varios trozos
+		return {w, ...p};
+	};
+	let x = par(); x.w.jugarHasta(x.h, x.g); x.w.flush(); eq(x.h.regs.length, 1, 'al terminar'); eq(x.h.regs[0].id, 'red-ABCDE-' + (77).toString(36)); eq(x.h.regs[0].r.partida.n, x.g.state.history.length); eq(x.h.regs[0].r.partida.relleno.length, 18000);
+	x = par(); x.w.jugarHasta(x.h, x.g, 4); x.g.sesion.accionLocal({type: 'rendirse', player: O}); x.w.flush(); eq(x.h.regs.length, 1, 'al rendirse');
+	x = par(); x.w.jugarHasta(x.h, x.g, 4); x.g.sesion.cerrar(); x.w.red.vaciar(); eq(x.h.regs.length, 1, 'sale el invitado'); x.w.pend.forEach(f => f()); x.w.red.vaciar(); eq(x.h.sesion.estado, 'pausada');
+	x = par(); x.w.jugarHasta(x.h, x.g, 4); x.h.sesion.cerrar(); x.w.red.vaciar(); eq(x.h.regs.length, 1, 'sale el anfitrión'); eq(x.g.sesion.estado, 'pausada', 'el enlace se corta en cuanto llega'); x.w.pend.forEach(f => f());
+	x = par(); x.w.jugarHasta(x.h, x.g, 4); for (const m of [{i: 1, total: 2, trozo: 'a'}, {i: 0, total: 1, trozo: '{mal'}, {i: 0, total: 9999, trozo: 'a'}, {i: 0, total: 1, trozo: 5}]) x.h.sesion.recibir(Object.assign({tipo: 'historial'}, m)); eq(x.h.regs.length, 0, 'lo dañado se descarta');
+});
+prueba('RED (historial): el anfitrión guarda la copia del invitado con el mismo id, se puede repetir, lo que no cuadra se descarta y npm run historial no la duplica', () => {
+	const {global, puro, e} = pantallaEnRed('invitado'), J = JSON.stringify, r = JSON.parse(J(puro.registros[0].r)), id = puro.registros[0].id;
+	const rec = (v, i) => { e.sb.__x = JSON.parse(J(v)); return global('Game.Historial.recibirRegistro(__x, ' + J(i || id) + ')'); };
+	const propio = global('Game.Historial.leer()'); r.partida.jugador = 'ZZ';
+	eq(rec(r), true); eq(rec(r), true, 'repetida: se sustituye');
+	const d = JSON.parse(J(global('Game.Historial.leer()'))); eq(d.partidas.length, 2); eq(d.partidas[0].id, d.partidas[1].id, 'mismo id'); eq(d.partidas[1].jugador, 'ZZ');
+	e.sb.__p = d.partidas[1]; e.sb.__r = d.reglas; eq(global('Game.Historial.ganador(Game.Historial.reproducir(__p, __r, {catalog: Game.CARTAS}))'), d.partidas[1].gana, 'la copia se repite con el mismo ganador');
+	const mal = f => { const y = JSON.parse(J(r)); f(y.partida); return rec(y); };
+	eq(rec(r, 'otra'), false); eq(mal(p => { p.jugador = '<b>'; }), false); eq(mal(p => { p.local = 'azul'; }), false); eq(mal(p => { p.jugadas[0][1] = 77; }), false); eq(rec(null), false); eq(rec({partida: 5}), false);
+	eq(mal(p => { p.turnos = '<img>'; p.motivo = '<img>'; }), true); eq(global('Game.Historial.html()').indexOf('<img'), -1);
+	const H2 = require('../tools/historial.js'), suyo = {jugador: 'ZZ', partidas: [Object.assign({}, propio.partidas[0])], reglas: propio.reglas};
+	const u = H2.unir([d, JSON.parse(J(suyo))]); eq(u.partidas.length, 2); eq(H2.cargar().resumen(u.partidas.map((p, i) => Object.assign({}, p, {local: i ? 'rojo' : 'azul'}))).partidas, 1, 'una sola partida');
+});
 prueba('RED (color, 11-dic-2026): el anfitrión es el AZUL y el invitado el ROJO; textos del aviso, de la sala y de las etiquetas; el aviso desaparece solo', () => {
 	const e = require('./entorno.js')(), {global, sb} = e;
 	global('Game.aplicarModo("red")');
@@ -533,12 +565,12 @@ prueba('RED (color, 11-dic-2026): el anfitrión es el AZUL y el invitado el ROJO
 
 prueba('RED (bonos): el anfitrión manda sus bonos y variantes en la config; el invitado los recibe y los marca como ajenos (no se guardan); estados idénticos con los bonos nuevos', () => {
 	const w = mundo(), G = w.t.Game;
-	for (const b of ['TRIADA', 'ESCALERA', 'ESPEJO', 'VENGANZA', 'VINCULO', 'ASEDIO', 'RACHA', 'UMBRAL', 'RESILIENCIA', 'ULTRA']) G['BONUS_' + b] = true;
-	G.RACHA_CONDICION = 'captura'; G.RESILIENCIA_MODO = 'relativo'; G.ASEDIO_BORDES = false;
+	for (const b of ['TRIADA', 'VINCULO', 'ASEDIO', 'RACHA', 'UMBRAL', 'RESILIENCIA', 'ULTRA']) G['BONUS_' + b] = true;
+	G.RESILIENCIA_MODO = 'relativo'; G.ASEDIO_BORDES = false;
 	G.bonosAjenos = false;
 	const {h, g} = w.par();
 	for (const c of [h, g]) {
-		eq(c.config.reglas.BONUS_RACHA, true, 'bono en la config'); eq(c.config.reglas.RACHA_CONDICION, 'captura'); eq(c.config.reglas.RESILIENCIA_MODO, 'relativo'); eq(c.config.reglas.ASEDIO_BORDES, false);
+		eq(c.config.reglas.BONUS_RACHA, true, 'bono en la config'); eq(c.config.reglas.FIRST_PLAYER_LINE_BONUS_DAMAGE, 1); eq(c.config.reglas.RESILIENCIA_MODO, 'relativo'); eq(c.config.reglas.ASEDIO_BORDES, false);
 	}
 	eq(G.bonosAjenos, true, 'el invitado marca las reglas como ajenas (Game.bonosAjenos)');
 	w.jugarHasta(h, g);

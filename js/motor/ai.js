@@ -50,7 +50,7 @@ function aiLadoImpreso(card, lado) {
  * <li>Cards in a line of LINE_LENGTH or more are removed from the board and each one takes 1 life from
  *     the rival (the game gives the AI the life as "points towards CARDS_TO_WIN", see aiScores).
  * <li>The bonuses of a play give mana: the AI uses the SAME calculation as the engine (Engine.captureDetails +
- *     Game.comboMana with the placed card: PLUS, SUPER, ELEMENTAL, DOMINIO, HUMILLACION, NEXO, COMBO and the new ones TRIADA, ESCALERA, ESPEJO, VENGANZA, VINCULO, ASEDIO, RACHA, plus the multipliers).
+ *     Game.comboMana with the placed card: PLUS, SUPER, ELEMENTAL, DOMINIO, HUMILLACION, NEXO, COMBO and the new ones TRIADA, VINCULO, ASEDIO, RACHA, plus the multipliers).
  * <li>FURIA: the mana the rival would get for the damage of the move (and the own one when the board is full) is
  *     computed with the same rule as Engine.preview (damage / FURIA_DAMAGE_PER_MANA, not if the life reaches 0).
  * <li>The AI does not use abilities yet.</ul>
@@ -153,7 +153,6 @@ AI.prototype = {
 		this.info.noCombo = !!mods.noCombo;   // LEADER_NO_COMBO_LEAD
 		this.info.freeCard = !!mods.freeCard;
 		this.info.racha = mods.racha || 0;                 // RACHA (turnModifiers)
-		this.info.jugadaPrevia = mods.jugadaPrevia || null;   // VENGANZA (turnModifiers)
 		// SOLO_PROTECTION: a card placed alone now would be protected (with SOLO_PROTECTION_FIRST_ONLY only the first card of the game)
 		this.info.soloProtection = (mods.soloProtection !== undefined) ? !!mods.soloProtection :
 			(!!Engine.rule(Game, "SOLO_PROTECTION") && !Engine.rule(Game, "SOLO_PROTECTION_FIRST_ONLY"));
@@ -304,7 +303,7 @@ AI.prototype = {
 		var board = this.board, info = this.info;
 		var combo = Engine.comboMana(lines, details, function(p) {
 			return (p === position) ? card.element : board[p].element;
-		}, Game, {position: position, level: card.level}, {noCombo: info.noCombo, jugadaPrevia: info.jugadaPrevia, racha: info.racha,
+		}, Game, {position: position, level: card.level}, {noCombo: info.noCombo, racha: info.racha,
 			vidaPropia: info.thisLife, vidaRival: info.thatLife,
 			// card of a cell with the owner AFTER the captures (own) and before the lines leave the board
 			cartaEn: function(p) {
@@ -747,6 +746,9 @@ AI.prototype = {
 	/** SUBASTA DE CARTAS: rango [mín, máx] de cartas que ofrece este estilo (BALANCED: 0-2). */
 	AUCTION_CARDS: [0, 2],
 
+	/** SUBASTA DE CARTAS: cartas de más que ofrece, y que sube su tope, por reglas que favorecen a quien inicia (solo la Estratega). */
+	auctionExtra: function() { return 0; },
+
 	/** SUBASTA DE CARTAS: suma máxima de valores de una carta de descarte (floja: le cuesta poco desterrarla). */
 	JUNK_SUM: 16,
 
@@ -777,11 +779,11 @@ AI.prototype = {
 	 * @return {int[]} índices de la mano, de menor a mayor
 	 */
 	auctionOffer: function(maxCards) {
-		var hand = this.hand, keep = this.auctionKeep(), r = this.AUCTION_CARDS;
+		var hand = this.hand, keep = this.auctionKeep(), r = this.AUCTION_CARDS, extra = this.auctionExtra();
 		var libres = [];
 		for (var i = 0; i < hand.length; i++) if (keep.indexOf(hand[i]) < 0) libres.push(i);
-		var hi = Math.max(0, Math.min(r[1], maxCards, libres.length, hand.length - 1)), lo = Math.min(r[0], hi);   // siempre le queda 1
-		var n = this.auctionCardsWanted(), x = this.random();
+		var hi = Math.max(0, Math.min(r[1] + extra, maxCards, libres.length, hand.length - 1)), lo = Math.min(r[0], hi);   // siempre le queda 1
+		var n = this.auctionCardsWanted() + extra, x = this.random();
 		if (x < 0.2) n--; else if (x >= 0.8) n++;
 		n = Math.max(lo, Math.min(hi, n));
 		var suma = function(c) { return c.ranks[0] + c.ranks[1] + c.ranks[2] + c.ranks[3]; };
@@ -993,6 +995,8 @@ StrategistAI.prototype.anchorPair = function() {
 	}
 	return cover ? [best.card, cover] : null;
 };
+/** Con ¡PRIMER GOLPE! activo empezar vale más: ofrece una carta más (y su tope sube de 3 a 4). Decisión del usuario, 15-dic-2026. */
+StrategistAI.prototype.auctionExtra = function() { return Engine.rule(Game, "FIRST_PLAYER_LINE_BONUS_DAMAGE") > 0 ? 1 : 0; };
 StrategistAI.prototype.auctionKeep = function() { return this.anchorPair() || []; };
 /**
  * Con mano de Ancla: 2; sin ella: 1 si su mano sirve para abrir, si no 0 (±1 al azar, tope 3). No ofrece sus cartas de descarte de más:

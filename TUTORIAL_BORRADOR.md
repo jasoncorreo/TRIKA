@@ -89,7 +89,7 @@ Convenciones: «tú» = jugador azul, abajo. Las cartas del rival se ven inverti
 **Pasos:**
 1. Pasa el cursor sobre la carta marcada: el recuadro «Habilidad» muestra su texto y su activador.
 2. Colócala: su habilidad se activa y queda anotada en el historial (botón del rayo, arriba a la derecha).
-3. Los efectos se resuelven en orden de lectura, como en un libro, empezando por la esquina del tablero marcada con un triángulo rojo. Esa esquina se sortea en cada partida y vale para los dos jugadores.
+3. Los efectos se resuelven en orden de lectura, como en un libro, empezando por la esquina del tablero marcada con un triángulo dorado. Esa esquina se sortea en cada partida y vale para los dos jugadores.
 
 **Meta:** activa una habilidad (el historial se muestra en el paso 3).
 

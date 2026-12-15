@@ -219,7 +219,7 @@ Game.FX = (function() {
 	 * @param {Object} state  el estado del motor después de la acción
 	 */
 	FX.onEvents = function(events, state) {
-		var captures = 0, captureEvents = [], lineEvents = [], fullBoard = null, bonuses = [], breaks = [], turnSeen = false, gameOver = null, mults = [];
+		var captures = 0, captureEvents = [], lineEvents = [], fullBoard = null, bonuses = [], breaks = [], turnSeen = false, gameOver = null, mults = [], golpe = null;
 		var cellOf = {};   // uid de carta -> casilla donde estaba (las cartas retiradas ya tienen position -1)
 		var cardAt = {};   // casilla -> carta que salió de ella (para el color del elemento de ELEMENTAL)
 		bonusPlan = null;
@@ -233,6 +233,7 @@ Game.FX = (function() {
 			} else if (e.type === "turn") turnSeen = true;   // los bonos que vienen después son del turno siguiente: cadena nueva
 			else if (e.type === "bonus") { bonuses.push(e); breaks.push(turnSeen); turnSeen = false; }
 			else if (e.type === "multiplicador") mults.push(e);
+			else if (e.type === "primerGolpe") golpe = e;
 			// el evento heredado "combo" ya no dibuja nada: sus bonos llegan uno a uno como eventos "bonus"
 		}
 		var start = (captures > 0) ? FLIP_TIME : 0;
@@ -257,6 +258,7 @@ Game.FX = (function() {
 		}
 		// bonos de maná: cola de textos y partículas al orbe (después de las capturas y del golpe de la línea)
 		var busyEnd = 0;
+		if (golpe) busyEnd = primerGolpe(golpe, start + 800);   // antes que los bonos de maná, que esperan en la cola
 		if (bonuses.length)
 			busyEnd = scheduleBonuses(bonuses, breaks, cardAt, start + ((lineEvents.length || fullBoard) ? 800 : 0), mults);   // los textos de bonos salen en el mismo sitio que ¡Línea!/¡Lleno!: esperan a que se desvanezca (empieza a los 800 ms)
 		// temblor en las jugadas grandes (los bonos grandes tiemblan solos)
@@ -730,6 +732,21 @@ Game.FX = (function() {
 		rings.push({x: c.x, y: c.y, t: -110, dur: 650, color: "140,215,255", r0: 0.15, r1: 0.9, width: 0.03});
 		FX.hitStop(90);
 		FX.punch(0.012 + Math.min(counter.total, 10) * 0.0015, 380);
+	}
+
+	/** ¡PRIMER GOLPE! (la línea de quien inicia hizo daño de más): texto con su sonido, chispas en la línea y temblor. Entra en la cola de los bonos; devuelve el reloj en que acaba. */
+	function primerGolpe(e, base) {
+		var b = {tipo: "PRIMER_GOLPE"}, when = Math.max(clock + base, bonusQueueEnd), dur = bonusSlot(2, 1) + 120, color = Game.BONUS_COLOR.PRIMER_GOLPE;
+		at(when - clock, function() {
+			banners.push({key: "PRIMER_GOLPE", text: Game.bonusText(b), num: -1, t: 0, dur: dur, color: color, tier: 2, level: 1, finale: false, rarity: 0});
+			bonusSound(Game.Sound && Game.Sound.bonusSoundKey ? Game.Sound.bonusSoundKey(b) : "DAMAGE", 1, 1);
+			if (reduced()) return;
+			for (var i = 0; i < e.posiciones.length; i++)
+				sparkBurst(Game.cellX(e.posiciones[i]), Game.cellY(e.posiciones[i]), color, Math.round(8 * amount()), 1.2);
+			FX.shake(0.5);
+		});
+		bonusQueueEnd = when + dur;
+		return when + dur;
 	}
 
 	/** Texto de un multiplicador (RESILIENCIA / ULTRA) en el centro, con el sonido de su tipo; devuelve el reloj en que acaba (el siguiente texto empieza ahí). */

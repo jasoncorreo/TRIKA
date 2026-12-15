@@ -19,8 +19,14 @@ Game.Tutorial = {
 
 	leccion: function(n) { return (Game.LECCIONES || [])[n - 1]; },
 
+	/** Reglas que Aprender apaga en todas las lecciones: sus guiones y textos son anteriores a ellas (p. ej. «perdió 3 de vida» sin ¡PRIMER GOLPE!). */
+	REGLAS_BASE: {FIRST_PLAYER_LINE_BONUS_DAMAGE: 0, BONUS_TRIADA: false, BONUS_VINCULO: false, BONUS_ASEDIO: false, BONUS_RACHA: false,
+		BONUS_UMBRAL: false, BONUS_RESILIENCIA: false, BONUS_ULTRA: false},
+
 	/** Reglas de la lección sobre las del juego (Game): se aplican al crear la partida (el modo tutorial ya puso las de por defecto). */
 	aplicarReglas: function(lec) {
+		for (var b in Game.Tutorial.REGLAS_BASE)
+			Game[b] = Game.Tutorial.REGLAS_BASE[b];
 		for (var k in (lec.reglas || {}))
 			Game[k] = lec.reglas[k];
 	},

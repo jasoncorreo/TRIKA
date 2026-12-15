@@ -49,7 +49,7 @@ const {jugarPartida, crearPartida, BONOS_JUGADA, BONOS_RECURSO, TODOS_BONOS} = r
 const CONMUTABLES = TODOS_BONOS.concat(['PLUS', 'SUPER']).filter((x, i, a) => a.indexOf(x) === i);   // 13 bonos con regla BONUS_<NOMBRE>
 const ABLACION = ['ULTRA', 'ELEMENTAL', 'DOMINIO', 'HUMILLACION', 'NEXO', 'COMBO', 'FURIA', 'EXHUMAR', 'TEMPLANZA'];
 const BASE_ACTIVOS = ['PLUS', 'SUPER', 'COMBO'];
-const NUEVOS = ['TRIADA', 'ESCALERA', 'ESPEJO', 'VENGANZA', 'VINCULO', 'ASEDIO', 'RACHA', 'UMBRAL'];
+const NUEVOS = ['TRIADA', 'VINCULO', 'ASEDIO', 'RACHA', 'UMBRAL'];
 const DEFECTO_ACTIVOS = CONMUTABLES.filter(b => b !== 'DOMINIO' && b !== 'ULTRA' && !NUEVOS.includes(b));   // = Engine.DEFAULT_RULES (BONUS_DOMINIO y BONUS_MATAGIGANTES en false)
 
 /** Reglas (solo los BONUS_* y COMBO_MAX) de una configuración: `activos` = bonos encendidos. */

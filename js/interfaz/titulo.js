@@ -75,8 +75,8 @@ Game.Titulo = {
 	accion: function(btn) {
 		var T = Game.Titulo, v;
 		if (!btn || btn.disabled) return;
-		if (btn.getAttribute("data-mazos") === null && btn.getAttribute("data-creditos") === null && btn.getAttribute("data-historial") === null && btn.getAttribute("data-bonos") === null)
-			Game.Sound.play("BUTTON");   // esos cuatro abren un panel, que ya suena
+		if (btn.getAttribute("data-mazos") === null && btn.getAttribute("data-creditos") === null && btn.getAttribute("data-bonos") === null)
+			Game.Sound.play("BUTTON");   // esos tres abren un panel, que ya suena
 		if ((v = btn.getAttribute("data-ir"))) {
 			var modo;
 			try { modo = window.localStorage.getItem(Game.MODO_KEY); } catch (e) { modo = null; }
@@ -95,8 +95,6 @@ Game.Titulo = {
 			T.irA("principal");
 		else if (btn.getAttribute("data-creditos") !== null)
 			Game.Viewer.open("credits");
-		else if (btn.getAttribute("data-historial") !== null)
-			Game.Viewer.open("historial");   // js/juego/historial.js
 		else if (btn.getAttribute("data-bonos") !== null)
 			Game.Viewer.open("bonos");   // panel «Bonos y combos» (viewer.js; se guarda en trika.bonos)
 	},

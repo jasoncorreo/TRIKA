@@ -6,7 +6,7 @@ const prueba = (n, f) => { try { f(); ok++; } catch (e) { mal++; console.log('FA
 const {sb, game, ev, global} = require('./entorno.js')(path.join(__dirname, '..'));
 const caja = {};
 sb.window.localStorage = {getItem: k => k in caja ? caja[k] : null, setItem: (k, v) => { if (caja.__lleno && v.length > caja.__lleno) throw new Error('quota'); caja[k] = String(v); }, removeItem: k => { delete caja[k]; }};
-const leer = () => JSON.parse(caja['trika.historial'] || '{"partidas":[]}');
+const leer = () => global('Game.Historial.leer()');
 const iaRival = v => global('Game.settings.OPPONENT_AI = ' + v);
 
 /** Juega con F1 (o con la persona, jugando lo que diría la IA) hasta el final o `max` fotogramas. */
@@ -46,10 +46,10 @@ prueba('F1 queda marcada y no cuenta en las victorias; una partida a medias se g
 });
 prueba('Aprender no se guarda; sin espacio se borran las más antiguas; el tope son MAX partidas', () => {
 	global('Game.Historial.empezar(Game.instance.getState(), "tutorial")'); assert.strictEqual(global('Game.Historial.actual'), null);
-	const d = leer(); caja.__lleno = JSON.stringify(d).length - 10; sb.__d = d; global('Game.Historial.escribir(__d)'); delete caja.__lleno;
+	const d = leer(); sb.__d = d; caja.__lleno = global('Game.Historial.texto(__d)').length - 10; global('Game.Historial.escribir(__d)'); delete caja.__lleno;
 	assert.strictEqual(leer().partidas.length, 2);
-	sb.__d = {formato: 1, jugador: 'X', partidas: Array.from({length: 250}, (_, i) => ({id: i, jugadas: []}))}; global('Game.Historial.escribir(__d)');
-	assert.strictEqual(leer().partidas.length, 200); assert.strictEqual(leer().partidas[199].id, 249);
+	sb.__d = {formato: 1, jugador: 'X', partidas: Array.from({length: 1100}, (_, i) => ({id: i, jugadas: []}))}; global('Game.Historial.escribir(__d)');
+	assert.strictEqual(leer().partidas.length, 1000); assert.strictEqual(leer().partidas[999].id, 1099);
 	caja['trika.historial'] = '{dañado'; assert.strictEqual(global('Game.Historial.leer().partidas.length'), 0);
 });
 prueba('la herramienta une archivos sin repetir partidas y escribe el informe; la pantalla muestra datos y botones', () => {
@@ -60,6 +60,41 @@ prueba('la herramienta une archivos sin repetir partidas y escribe el informe; l
 	const t = H2.informe(u.partidas, u.jugadores); assert.ok(/100\.0 % \[\d+-100\] \(3\/3\)/.test(t), t); assert.ok(!/NaN|undefined/.test(t), t);
 	sb.__d = {formato: 1, jugador: 'AA', partidas: u.partidas}; global('Game.Historial.escribir(__d)');
 	const h = global('Game.Historial.html()'); assert.ok(/hist-guardar/.test(h) && /100 % \(3 de 3\)/.test(h) && !/NaN|undefined/.test(h), h);
+});
+prueba('una partida guardada trae versión, semilla, reglas completas (bonos y ¡PRIMER GOLPE!) y todas las acciones: Engine.replay da el mismo estado y ganador', () => {
+	delete caja['trika.historial']; iaRival(true);
+	for (const semilla of [21, 22, 23]) {
+		const sinGolpe = semilla === 22;   // con otras reglas que las de por defecto también se repite
+		global('Game.settings.SEED = ' + semilla + '; Game.FIRST_PLAYER_LINE_BONUS_DAMAGE = ' + (sinGolpe ? 0 : 1) + '; Game.BONUS_FURIA = ' + sinGolpe); ev('restart(true)'); jugar(true, 60000);
+		const d = JSON.parse(JSON.stringify(leer())), p = d.partidas[d.partidas.length - 1], r = d.reglas[p.rg], fin = game.getState();
+		assert.strictEqual(p.version, global('Game.VERSION')); assert.strictEqual(p.semilla, semilla);
+		assert.strictEqual(r.FIRST_PLAYER_LINE_BONUS_DAMAGE, sinGolpe ? 0 : 1); assert.strictEqual(r.BONUS_FURIA, sinGolpe);
+		for (const k of Object.keys(global('Engine.DEFAULT_RULES'))) assert.ok(k in r, 'falta la regla ' + k);
+		global('Game.FIRST_PLAYER_LINE_BONUS_DAMAGE = 3; Game.BONUS_TRIADA = false');   // las reglas vivas no influyen: valen las guardadas
+		sb.__p = p; sb.__r = d.reglas;
+		const s = global('Game.Historial.reproducir(__p, __r, {catalog: Game.CARTAS})');
+		global('Game.BONUS_TRIADA = true');
+		assert.ok(p.gana, 'terminada'); sb.__s = s; assert.strictEqual(global('Game.Historial.ganador(__s)'), p.gana);
+		assert.strictEqual(s.loseReason, fin.loseReason); assert.strictEqual(s.rngState, fin.rngState);
+		const u = p.jugadas[p.jugadas.length - 1]; assert.strictEqual([s.player.mana, s.opponent.mana].join(), u.m.join()); assert.strictEqual(s.history.length, fin.history.length);
+	}
+	global('Game.FIRST_PLAYER_LINE_BONUS_DAMAGE = 1; Game.BONUS_FURIA = false');
+	assert.strictEqual(Object.keys(leer().reglas).length, 2, 'cada juego de reglas se guarda una sola vez');
+	// cambiar una regla a mitad queda marcado
+	global('Game.settings.SEED = 24'); ev('restart(true)'); jugar(true, 900); global('Game.BONUS_TRIADA = false'); jugar(true, 900); ev('restart(true)'); global('Game.BONUS_TRIADA = true');
+	assert.strictEqual(leer().partidas[3].reglasCambiadas, true); assert.ok(!leer().partidas[0].reglasCambiadas);
+});
+prueba('caben 1000 partidas reales en el límite; con poco espacio la pantalla avisa y cuenta las borradas', () => {
+	const d = leer(), base = d.partidas.slice(0, 3), n = global('Game.Historial.MAX');
+	d.partidas = Array.from({length: n}, (_, i) => Object.assign({}, base[i % 3], {id: 'x' + i}));
+	sb.__d = d; const largo = global('Game.Historial.texto(__d)').length, limite = global('Game.Historial.LIMITE');
+	if (process.argv[2] === 'medir') console.log('1000 partidas: ' + largo + ' caracteres; archivo exportado ' + JSON.stringify(d).length);
+	assert.ok(largo < limite, largo + ' de ' + limite);
+	global('Game.Historial.escribir(__d)'); assert.strictEqual(leer().partidas.length, n); assert.ok(/Queda poco espacio/.test(global('Game.Historial.html()')));
+	global('Game.Historial.LIMITE = ' + Math.round(largo / 2)); global('Game.Historial.escribir(__d)'); global('Game.Historial.LIMITE = ' + limite);
+	const q = leer(); assert.ok(q.partidas.length < n && q.partidas.length > n / 3); assert.strictEqual(q.perdidas, n - q.partidas.length); assert.ok(/se borraron \d+ partidas/.test(global('Game.Historial.html()')));
+	q.partidas = base; delete q.perdidas; sb.__d = q; global('Game.Historial.escribir(__d)'); assert.ok(!/hist-aviso/.test(global('Game.Historial.html()')));
+	assert.ok(/^historial_[A-Z0-9]+_\d{4}-\d\d-\d\d\.json$/.test(global('Game.Historial.nombreArchivo(Game.Historial.leer())')));
 });
 console.log('historial: ' + ok + ' pruebas correctas, ' + mal + ' fallidas');
 process.exit(mal ? 1 : 0);

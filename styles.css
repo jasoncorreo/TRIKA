@@ -330,7 +330,7 @@ html { height: 100%; overflow: hidden; }
 #auction .auction-err { min-height: 1.2em; margin: 2px 0; color: #ff8a80; font-size: .9em; }
 #auction .auction-actions { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
 /* revelado: dos sobres que tiemblan, se abren (giro 3D) y cuentan; el ganador crece y brilla; empate: una moneda gira */
-#auction .auction-reveal { position: relative; display: flex; align-items: center; justify-content: center; gap: 26px; margin: 14px 0 6px; perspective: 700px; min-height: 170px; }
+#auction .auction-reveal { position: relative; display: flex; align-items: center; justify-content: center; gap: 26px; margin: 14px 0 38px; perspective: 700px; min-height: 170px; }
 #auction .sobre { position: relative; width: 120px; height: 150px; transition: transform .5s cubic-bezier(.2, .8, .3, 1.2), filter .4s, opacity .4s; animation: subasta-tiembla .18s ease-in-out infinite alternate; }
 #auction .sobre .cara { position: absolute; inset: 0; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2px solid rgba(255, 255, 255, .35); }
 #auction .sobre .tapa { font-size: 3.2em; font-weight: 700; color: rgba(255, 255, 255, .85); }
@@ -355,10 +355,10 @@ html { height: 100%; overflow: hidden; }
 #auction .empate .moneda { opacity: 1; animation: subasta-moneda-azul 1.45s cubic-bezier(.25, .7, .3, 1) forwards; }
 #auction .empate .moneda.cae-rojo { animation-name: subasta-moneda-rojo; }
 #auction .fin .moneda { animation-play-state: paused; opacity: 0; transition: opacity .4s; }
-#auction .auction-verdict { min-height: 1.6em; margin-top: 18px; font-size: 1.7em; font-weight: 800; letter-spacing: .05em; color: #ffe7a8; text-shadow: 0 0 14px rgba(255, 200, 90, .8); }
+#auction .auction-verdict { min-height: 1.6em; margin-top: 0; font-size: 1.7em; font-weight: 800; letter-spacing: .05em; color: #ffe7a8; text-shadow: 0 0 14px rgba(255, 200, 90, .8); }
 #auction .auction-reveal.fin ~ .auction-verdict { animation: subasta-golpe .5s cubic-bezier(.2, .9, .3, 1.4); }
 #auction .auction-cost { min-height: 1.3em; font-size: 1.1em; font-weight: 700; color: #ffb35c; }
-#auction .auction-reveal.fin ~ .auction-cost { animation: subasta-vuela 1.6s ease-in forwards; }
+#auction .auction-reveal.fin ~ .auction-cost { animation: subasta-entra .4s ease-out; }
 /* SUBASTA DE CARTAS (27-nov-2026): cartas marcadas boca abajo; en la revelación, dorsos; las del ganador vuelan al Destierro boca arriba */
 #auction .mini.elegible { cursor: pointer; transition: transform .12s; }
 #auction .mini.elegible:hover { transform: translateY(-3px); }
@@ -377,7 +377,6 @@ html { height: 100%; overflow: hidden; }
 @keyframes subasta-entra { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes subasta-tiembla { from { transform: rotate(-2deg) translateY(1px); } to { transform: rotate(2deg) translateY(-1px); } }
 @keyframes subasta-golpe { 0% { transform: scale(2.2); opacity: 0; } 60% { transform: scale(.92); opacity: 1; } 100% { transform: scale(1); } }
-@keyframes subasta-vuela { 0% { transform: translateY(0) scale(1); opacity: 1; } 35% { transform: translateY(-6px) scale(1.25); opacity: 1; } 100% { transform: translateY(120px) scale(.6); opacity: 0; } }
 @keyframes subasta-moneda-azul { from { transform: translateY(-40px) rotateY(0deg); } to { transform: translateY(0) rotateY(1800deg); } }
 @keyframes subasta-moneda-rojo { from { transform: translateY(-40px) rotateY(0deg); } to { transform: translateY(0) rotateY(1980deg); } }
 @media (prefers-reduced-motion: reduce) { #auction .sobre, #auction .moneda, #auction .auction-panel { animation: none !important; transition: none !important; } }
@@ -457,7 +456,7 @@ html { height: 100%; overflow: hidden; }
 #red-pausa .note { opacity: .85; font-size: .92em; margin: 4px 0; }
 
 /* fuera del modo de pruebas se ocultan las herramientas de pruebas (Game.aplicarModo pone body.sin-pruebas) */
-body.sin-pruebas #auto, body.sin-pruebas #moves, body.sin-pruebas #rule-options,
+body.sin-pruebas #auto, body.sin-pruebas #moves, body.sin-pruebas #rule-options, body.sin-pruebas #historial-btn,
 body.sin-pruebas #rules_popup, body.sin-pruebas #sep-reglas { display: none; }
 /* APRENDER: recuadro de guía de las lecciones (js/juego/tutorial.js), lateral: no tapa el tablero ni la mano */
 #tutorial-guia { position: fixed; left: 8px; top: 37vh; z-index: 12; width: min(300px, 22vw); min-width: 210px; max-height: 60vh; overflow-y: auto; box-sizing: border-box; padding: 10px 12px; font-size: 0.82em; line-height: 1.35;
@@ -569,6 +568,7 @@ button, .item { touch-action: manipulation; }
 	#titulo input, #auction input, #mazos input, #mazos select { font-size: 16px !important; }
 }
 #auction .auction-panel { max-height: 96vh; overflow-y: auto; box-sizing: border-box; }
+#auction .auction-panel.revela { overflow: visible; }   /* resultado: las animaciones se salen del recuadro y no deben sacar barras de desplazamiento */
 /* pantalla de pie */
 @media (max-aspect-ratio: 1/1) {
 	#menu-btn svg { height: max(3vh, 24px); width: max(3vh, 24px); }
@@ -615,7 +615,7 @@ button, .item { touch-action: manipulation; }
 	#auction .auction-who { margin: 2px 0; }
 	#auction .auction-left { margin: 2px 0 0; }
 	#auction .auction-actions { margin-top: 4px; }
-	#auction .auction-reveal { min-height: 120px; margin: 4px 0 20px; }
+	#auction .auction-reveal { min-height: 120px; margin: 14px 0 34px; }
 	#auction .sobre { height: 120px; }
-	#auction .auction-verdict { margin-top: 6px; }
+	#auction .auction-verdict { margin-top: 0; }
 }

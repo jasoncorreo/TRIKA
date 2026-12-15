@@ -145,6 +145,18 @@ Game.Viewer = {
 		return html + '</div>';
 	},
 
+	/** Tabla de la ayuda con los bonos nuevos y los multiplicadores (textos y valores de Game.BONUS_OPTIONS, en vivo). */
+	bonosNuevosTabla: function() {
+		var V = Game.Viewer, html = '<table class="bonus-table"><tr><th>Texto</th><th>Cuándo</th><th>Da</th></tr>';
+		for (var i = 0; i < Game.BONUS_OPTIONS.length; i++) {
+			var o = Game.BONUS_OPTIONS[i], on = Game.ruleOptionOn(o);
+			if (o.grupo === "existentes") continue;
+			html += '<tr' + (on ? '' : ' class="off"') + '><td class="t">' + V.esc(o.texto) + '</td><td>' + V.esc(o.desc()) + (on ? '' : ' <i>(desactivado)</i>') +
+				'</td><td class="v">' + V.esc(o.valor()) + '</td></tr>';
+		}
+		return html + '</table>';
+	},
+
 	/**
 	 * HTML of the help "Bonos de maná": each bonus with its text on the screen and its value (read live from the rules,
 	 * so it follows the constants BONUS_* / *_VALUE; a bonus that is turned off is marked).
@@ -186,6 +198,7 @@ Game.Viewer = {
 			'<p class="note' + (R("VOLATILE_MANA") ? '' : ' off') + '"><b>Maná volátil:</b> el maná de estos bonos (salvo HUMILLACIÓN y NEXO) caduca al final de tu siguiente turno si no lo gastas; ' +
 			'al pagar se gasta primero. Se ve como «⚡N» junto a tu orbe de maná (late cuando está a punto de caducar).' + (R("VOLATILE_MANA") ? '' : ' <i>(desactivado)</i>') + '</p>' +
 			'<h3>Bonos de recursos</h3>' + table(res) +
+			'<h3>Más bonos y multiplicadores</h3>' + V.bonosNuevosTabla() +
 			'<h3>Regla de apertura</h3><p class="note' + (R("SECOND_PLAYER_FIRST_CARD_MIN_DISTANCE") > 0 ? '' : ' off') + '">' +
 			'<b>Regla de colocación:</b> la primera carta del segundo jugador no puede colocarse en las casillas de los lados ' +
 			'(arriba, abajo, izquierda, derecha) de la primera carta de quien empieza. Esas casillas se ven atenuadas y con un escudo en ese turno;' +
@@ -449,11 +462,11 @@ Game.Viewer = {
 		var avisos = {
 			invitado: "Los elige el anfitrión. Aquí ves los de esta partida; los tuyos no cambian.",
 			anfitrion: "No se pueden cambiar mientras dura la partida en red (los dos jugadores usan los tuyos).",
-			tutorial: "En Aprender se usan siempre las reglas por defecto."
+			tutorial: "En Aprender se usan siempre las reglas básicas, sin los bonos nuevos."
 		};
 		var grupos = [
 			["existentes", "Bonos existentes", ""],
-			["nuevos", "Bonos nuevos", "Apagados por defecto: se encienden aquí."],
+			["nuevos", "Bonos nuevos", "¡PRIMER GOLPE! da daño; los demás dan maná."],
 			["multiplicadores", "Multiplicadores", "Solo multiplican el maná de los bonos de la jugada (nunca el daño ni el maná de Sacrificio o Exhumar). Se suman entre sí: ×2 + ×2 = ×3, tope ×" + Engine.rule(Game, "MULTIPLICADOR_MAX") + "."]
 		];
 		var html = ro ? '<p class="note warn">' + V.esc(avisos[ro] || "") + '</p>' :
@@ -573,6 +586,9 @@ Game.Viewer = {
 		var ruleOpts = document.getElementById("rule-options");
 		if (ruleOpts)
 			ruleOpts.addEventListener("click", function() { Game.Viewer.open("ruleOptions"); }, false);
+		var histBtn = document.getElementById("historial-btn");   // solo se ve en el modo de pruebas (styles.css, body.sin-pruebas)
+		if (histBtn)
+			histBtn.addEventListener("click", function() { Game.Viewer.open("historial"); }, false);
 		var bonosBtn = document.getElementById("bonos-btn");
 		if (bonosBtn)
 			bonosBtn.addEventListener("click", function() { Game.Viewer.open("bonos"); }, false);
@@ -858,7 +874,7 @@ Game.Auction = {
 				'</div><div class="auction-verdict" id="auction-verdict"></div><div class="auction-cost" id="auction-cost"></div>' +
 				'<div class="auction-actions"><button id="auction-go">Comenzar</button></div>';
 		} else return;
-		box.innerHTML = '<div class="panel auction-panel">' + html + '</div>';
+		box.innerHTML = '<div class="panel auction-panel' + (A.stage === "revela" ? ' revela' : '') + '">' + html + '</div>';
 		A.bind();
 	},
 

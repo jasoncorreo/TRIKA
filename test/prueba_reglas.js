@@ -9,15 +9,17 @@ let ok = 0, fallas = 0;
  * prueba enciende lo suyo con solo()) o pruebaDefecto (las reglas por defecto).
  */
 const BONOS_NUEVOS = ['BONUS_ULTRA', 'BONUS_DOMINIO', 'BONUS_HUMILLACION', 'BONUS_NEXO', 'BONUS_FURIA', 'BONUS_EXHUMAR', 'BONUS_TEMPLANZA',
-	'BONUS_TRIADA', 'BONUS_ESCALERA', 'BONUS_ESPEJO', 'BONUS_VENGANZA', 'BONUS_VINCULO', 'BONUS_ASEDIO', 'BONUS_RACHA', 'BONUS_UMBRAL', 'BONUS_RESILIENCIA'];
+	'BONUS_TRIADA', 'BONUS_VINCULO', 'BONUS_ASEDIO', 'BONUS_RACHA', 'BONUS_UMBRAL', 'BONUS_RESILIENCIA'];
 function reglasAntiguas(G) {
 	for (const k of BONOS_NUEVOS) G[k] = false;
+	G.FIRST_PLAYER_LINE_BONUS_DAMAGE = 0;   // ¡PRIMER GOLPE! (activa por defecto desde el 15-dic-2026): solo la usan pruebaDefecto y sus pruebas
 	G.BONUS_PLUS = G.BONUS_SUPER = G.BONUS_ELEMENTAL = G.BONUS_COMBO = true;
 	G.BONUS_ELEMENTAL_LEVELS = [0, 0, 1]; G.COMBO_COUNTS = ['PLUS', 'SUPER', 'ELEMENTAL']; G.COMBO_MAX = null;
 	return G;
 }
 function todoApagado(G) {
 	for (const k of BONOS_NUEVOS.concat(['BONUS_PLUS', 'BONUS_SUPER', 'BONUS_ELEMENTAL', 'BONUS_COMBO'])) G[k] = false;
+	G.FIRST_PLAYER_LINE_BONUS_DAMAGE = 0;
 	return G;
 }
 /** Enciende solo los bonos dados (nombres sin el prefijo BONUS_). */
@@ -626,7 +628,8 @@ pruebaDefecto('por defecto (20-nov-2026): sacrificio x1 sin límite por turno, s
 });
 pruebaDefecto('FURIA desactivada por defecto (20-nov-2026): recibir daño no da maná', t => {
 	let s = t.nuevo(); t.poner(s, 0, P); t.poner(s, 1, P); t.mano(s, P, [1,1,1,1]); s.opponent.mana = 10;
-	let r = t.jugar(s, P, 2, 20); eq(t.Engine.life(s, O), 17); eq(s.opponent.mana, 10); eq(r.events.some(e => e.type === 'bonus' && e.tipo === 'FURIA'), false);
+	let r = t.jugar(s, P, 2, 20); eq(t.Engine.life(s, O), s.first === P ? 16 : 17, '¡PRIMER GOLPE! si inició el azul'); eq(s.opponent.mana, 10); eq(r.events.some(e => e.type === 'bonus' && e.tipo === 'FURIA'), false);
+	t.Game.FIRST_PLAYER_LINE_BONUS_DAMAGE = 0;
 	// encendida (palanca conservada): +1 por punto de daño (FURIA_DAMAGE_PER_MANA 1); un golpe letal no da maná
 	t.Game.BONUS_FURIA = true;
 	s = t.nuevo(); t.poner(s, 0, P); t.poner(s, 1, P); t.mano(s, P, [1,1,1,1]); s.opponent.mana = 10;
@@ -844,17 +847,17 @@ const rival = (t, s, ...pos) => pos.forEach(p => t.poner(s, p, O, [1,1,1,1]));
 pruebaDefecto('reglas por defecto de los bonos: activos salvo FURIA, ¡BONUS! y los bonos nuevos (desactivados), valores de la especificación', t => {
 	const R = t.Engine.DEFAULT_RULES;
 	eq('BONUS_OFRENDA' in R || 'OFRENDA_PER_TURN' in R, false, 'OFRENDA eliminada (27-nov-2026)'); eq(t.Engine.canOffer, undefined); eq(R.EXHUMAR_LIFE_COST, 1, 'Exhumar cuesta 1 de vida');
-	for (const k of ['PLUS', 'SUPER', 'ELEMENTAL', 'HUMILLACION', 'NEXO', 'COMBO', 'EXHUMAR', 'DOMINIO'])
+	for (const k of ['PLUS', 'SUPER', 'ELEMENTAL', 'HUMILLACION', 'NEXO', 'COMBO', 'EXHUMAR', 'DOMINIO', 'TRIADA', 'VINCULO', 'ASEDIO', 'RACHA', 'UMBRAL', 'RESILIENCIA', 'ULTRA'])
 		eq(R['BONUS_' + k], true, 'BONUS_' + k);
-	for (const k of ['FURIA', 'TEMPLANZA', 'TRIADA', 'ESCALERA', 'ESPEJO', 'VENGANZA', 'VINCULO', 'ASEDIO', 'RACHA', 'UMBRAL', 'RESILIENCIA', 'ULTRA']) eq(R['BONUS_' + k], false, 'BONUS_' + k + ' desactivado por defecto (FURIA desde el 20-nov-2026; ¡BONUS! desde el 23-nov-2026; los nuevos, fase 1 de bonos y combos)');
-	for (const k of ['MATAGIGANTES_VALUE', 'ULTRA_VALUE', 'BONUS_MATAGIGANTES']) eq(k in R, false, k + ' eliminado');
-	eq([R.ESPEJO_VALUE, R.VENGANZA_VALUE, R.ASEDIO_VALUE, R.UMBRAL_VALUE, R.UMBRAL_MIN, R.ULTRA_TIPOS, R.MULTIPLICADOR_MAX, R.RACHA_MAX, R.RESILIENCIA_VIDA, R.RESILIENCIA_DIFERENCIA].join(), '1,2,2,1,7,3,3,5,5,5');
-	eq(J(R.VINCULO_NIVELES), '[1,2,3]'); eq([R.RACHA_CONDICION, R.RESILIENCIA_MODO, R.ASEDIO_BORDES].join(), 'linea,absoluto,true');
+	for (const k of ['FURIA', 'TEMPLANZA']) eq(R['BONUS_' + k], false, 'BONUS_' + k + ' desactivado por defecto (FURIA desde el 20-nov-2026; ¡BONUS! desde el 23-nov-2026)');
+	for (const k of ['MATAGIGANTES_VALUE', 'ULTRA_VALUE', 'BONUS_MATAGIGANTES', 'BONUS_VENGANZA', 'VENGANZA_VALUE', 'BONUS_ESCALERA', 'BONUS_ESPEJO', 'ESPEJO_VALUE', 'RACHA_CONDICION']) eq(k in R, false, k + ' eliminado');
+	eq([R.ASEDIO_VALUE, R.UMBRAL_VALUE, R.UMBRAL_MIN, R.ULTRA_TIPOS, R.MULTIPLICADOR_MAX, R.RACHA_MAX, R.RESILIENCIA_VIDA, R.RESILIENCIA_DIFERENCIA].join(), '2,1,7,3,3,5,5,5');
+	eq(J(R.VINCULO_NIVELES), '[1,2,3]'); eq([R.RESILIENCIA_MODO, R.ASEDIO_BORDES, R.FIRST_PLAYER_LINE_BONUS_DAMAGE, R.FIRST_PLAYER_LINE_BONUS_MODE].join(), 'absoluto,true,1,first');
 	for (const k of ['TRAILING_MANA_LEAD', 'LOW_LIFE_SACRIFICE_LIFE', 'LOW_LIFE_EXHUME_LIFE', 'LEADER_NO_TEMPLANZA_LEAD', 'LEADER_NO_COMBO_LEAD']) eq(R[k], 0, k + ' desactivada');
 	const s = t.nuevo(); s.player.graveyard.push(t.carta([5, 5, 5, 5])); eq(t.Engine.canExhume(s), true, 'EXHUMAR activo (23-nov-2026)');
 	eq(R.DOMINIO_VALUE, 1, 'su valor se conserva para una regla futura');
 	eq(J(R.BONUS_ELEMENTAL_LEVELS), '[1,2,3]'); eq(J(R.NEXUS_CELLS), '[0,3,12,15]'); eq(R.EXHUMAR_PER_TURN, null, 'exhumar sin límite'); eq(R.EXHUMAR_VALUE, null, 'su coste (25-nov-2026)'); eq(R.EXHUMAR_TRIGGERS, false, 'sin «Al sacrificar»'); eq(R.COMBO_MAX, null);
-	eq(J(R.COMBO_COUNTS), '["PLUS","SUPER","ELEMENTAL","DOMINIO","HUMILLACION","TRIADA","ESCALERA","ESPEJO","VENGANZA","VINCULO","ASEDIO","RACHA"]', 'NEXO no cuenta para Combo');
+	eq(J(R.COMBO_COUNTS), '["PLUS","SUPER","ELEMENTAL","DOMINIO","HUMILLACION","TRIADA","VINCULO","ASEDIO","RACHA"]', 'NEXO no cuenta para Combo');
 	eq([R.START_LIFE, R.START_MANA, R.FIRST_PLAYER_EXTRA_MANA, R.FIRST_PLAYER_EXTRA_LIFE].join(), '20,20,0,0');
 	eq([R.DOMINIO_VALUE, R.HUMILLACION_VALUE, R.NEXO_VALUE, R.FURIA_DAMAGE_PER_MANA, R.EXHUMAR_MULTIPLIER, R.TEMPLANZA_VALUE].join(), '1,2,1,1,1,1', 'FURIA 1:1 desde el 20-nov-2026');
 });
@@ -899,7 +902,7 @@ pruebaBonos('NEXO no se da si el tablero se llena sin líneas (sin bonos de juga
 	const s2 = t.nuevo(); t.mano(s2, P, [4,4,4,4]); const r2 = t.jugar(s2, P, 0, 4); eq(s2.loser, P); eq(has(r2.events, 'bonus'), false, 'perdió al pagar: sin bonus');
 });
 
-// ---------- BONOS NUEVOS (fase 1 de «bonos y combos»: TRIADA, ESCALERA, ESPEJO, VENGANZA, VINCULO, ASEDIO, RACHA, UMBRAL) y MULTIPLICADORES ----------
+// ---------- BONOS NUEVOS (fase 1 de «bonos y combos»: TRIADA, VINCULO, ASEDIO, RACHA, UMBRAL) y MULTIPLICADORES ----------
 /** Juega la carta 0 de la mano del azul en `pos` comprobando que la vista previa da el mismo total que la resolución. */
 function jug2(t, s, pos, mana) {
 	s.turn = P; s.player.mana = mana; const pv = t.Engine.preview(s, 0, pos); const r = t.jugar(s, P, pos, mana);
@@ -919,37 +922,6 @@ pruebaBonos('TRIADA: línea con el mismo coste da +(n-2); costes distintos no', 
 	eq(jugFila(t, [2, 2, 2, 2]).gain, 2, 'línea de 4 = +2 (una sola línea)');
 	eq(jugFila(t, [3, 3, 4]).gain, 0); eq(jugFila(t, [2, 2, 2, 3]).gain, 0);
 	todoApagado(t.Game); eq(jugFila(t, [3, 3, 3]).gain, 0, 'apagado');
-});
-pruebaBonos('ESCALERA: costes consecutivos distintos en cualquier orden dan +(n-2); repetidos o con hueco no', t => {
-	solo(t, 'ESCALERA');
-	eq(jugFila(t, [4, 2, 3]).gain, 1, 'cualquier orden'); eq(jugFila(t, [2, 3, 4]).gain, 1); eq(jugFila(t, [1, 2, 3, 4]).gain, 2); eq(jugFila(t, [3, 1, 4, 2]).gain, 2);
-	eq(jugFila(t, [2, 2, 3]).gain, 0, 'repetido'); eq(jugFila(t, [1, 3, 5]).gain, 0, 'con hueco'); eq(jugFila(t, [1, 2, 3, 5]).gain, 0); eq(jugFila(t, [3, 3, 3]).gain, 0);
-	todoApagado(t.Game); eq(jugFila(t, [4, 2, 3]).gain, 0, 'apagado');
-});
-pruebaBonos('ESPEJO: los extremos de la línea con el mismo coste dan +1 (varias líneas suman) y se suma a TRIADA', t => {
-	solo(t, 'ESPEJO');
-	eq(jugFila(t, [5, 1, 5]).gain, 1); eq(jugFila(t, [2, 9, 9, 2]).gain, 1, 'línea de 4: una sola'); eq(jugFila(t, [5, 1, 6]).gain, 0); eq(jugFila(t, [1, 5, 5, 6]).gain, 0);
-	// cruz: fila 4-5-6 y columna 1-5-9 por la casilla 5, extremos iguales en las dos = +2
-	let s = t.nuevo(); t.poner(s, 4, P).mana = 2; t.poner(s, 6, P).mana = 2; t.poner(s, 1, P).mana = 3; t.poner(s, 9, P).mana = 3; t.mano(s, P, [1,1,1,1]).mana = 7;
-	let r = jug2(t, s, 5, 30); eq(bono(r.events, 'ESPEJO').cantidad, 2, 'dos líneas suman'); eq(s.player.damage, 5);
-	s = t.nuevo(); t.poner(s, 4, P).mana = 2; t.poner(s, 6, P).mana = 2; t.poner(s, 1, P).mana = 3; t.poner(s, 9, P).mana = 4; t.mano(s, P, [1,1,1,1]).mana = 7; eq(jug2(t, s, 5, 30).gain, 1, 'solo una línea espejo');
-	solo(t, 'ESPEJO', 'TRIADA'); r = jugFila(t, [3, 3, 3]); eq(J(bonos(r.events)), '{"ESPEJO":1,"TRIADA":1}', 'las dos suman'); eq(r.gain, 2);
-	t.Game.ESPEJO_VALUE = 3; eq(jugFila(t, [5, 1, 5]).gain, 3, 'ESPEJO_VALUE 3');
-});
-pruebaBonos('VENGANZA: capturas la carta que el rival colocó en su turno anterior si esa carta capturó algo: +2', t => {
-	solo(t, 'VENGANZA');
-	// el rojo coloca X en la 0 (captura la carta azul de la 1 si `capturaX`); el azul responde con Y
-	const montar = capturaX => {
-		const s = t.nuevo(); if (capturaX) t.poner(s, 1, P, [1,1,1,1]);
-		const x = t.mano(s, O, [5,5,5,5]); x.uid = 50; t.jugar(s, O, 0, 20); pasar(t, s);
-		const y = t.mano(s, P, [10,10,10,10]); y.uid = 77; return s;
-	};
-	let s = montar(true); eq(s.jugadaPrevia.uid, 50); eq(s.jugadaPrevia.capturas, 1);
-	let r = jug2(t, s, 4, 20); eq(r.events.filter(e => e.type === 'capture').length, 1); eq(bono(r.events, 'VENGANZA').cantidad, 2); eq(J(bono(r.events, 'VENGANZA').cartas), '[0]'); eq(r.gain, 2);
-	s = montar(false); eq(s.jugadaPrevia.capturas, 0); r = jug2(t, s, 4, 20); eq(s.board[0].owner, P, 'sí la capturó'); eq(r.gain, 0, 'X no capturó nada: sin venganza');
-	s = montar(true); t.poner(s, 8, O, [1,1,1,1]); r = jug2(t, s, 9, 20); eq(r.events.filter(e => e.type === 'capture').length, 1, 'captura la 8, no la X'); eq(r.gain, 0, 'otra carta: sin venganza');
-	t.Game.VENGANZA_VALUE = 5; s = montar(true); eq(jug2(t, s, 4, 20).gain, 5);
-	todoApagado(t.Game); eq(jug2(t, montar(true), 4, 20).gain, 0, 'apagado');
 });
 pruebaBonos('VINCULO: carta elemental con 1 / 2 / 3 o más vecinas tuyas del mismo elemento da +1 / +2 / +3; neutral o elementos distintos no', t => {
 	solo(t, 'VINCULO');
@@ -979,11 +951,9 @@ pruebaBonos('ASEDIO: +2 por carta capturada con sus 4 vecinas tuyas; el borde no
 });
 /** Turnos del azul para RACHA. Cada uno devuelve los eventos de la jugada y deja el turno pasado. */
 const rachaLinea = (t, s, f) => { const b = f * 4; t.poner(s, b, P); t.poner(s, b + 1, P); t.mano(s, P, [1,1,1,1]); const r = t.jugar(s, P, b + 2, 20); pasar(t, s); return r.events; };
-const rachaCaptura = (t, s, orig, dest) => { t.poner(s, orig, O); t.mano(s, P, [10,10,10,10]); const r = t.jugar(s, P, dest, 20); pasar(t, s); return r.events; };
-const rachaAmbas = (t, s, f) => { const b = f * 4; t.poner(s, b, P); t.poner(s, b + 1, P); t.poner(s, b + 3, O); t.mano(s, P, [10,10,10,10]); const r = t.jugar(s, P, b + 2, 20); pasar(t, s); return r.events; };
 const rachaNada = (t, s, pos) => { t.mano(s, P, [1,1,1,1]); const r = t.jugar(s, P, pos, 20); pasar(t, s); return r.events; };
 const rachaEv = (ev, tipo) => ev.filter(e => e.type === tipo);
-pruebaBonos('RACHA (condición "linea"): crece turno a turno (+1, +2...), con sus eventos, y se rompe con rachaRota', t => {
+pruebaBonos('RACHA (línea): crece turno a turno (+1, +2...), con sus eventos, y se rompe con rachaRota', t => {
 	solo(t, 'RACHA'); const s = t.nuevo();
 	let ev = rachaLinea(t, s, 0); eq(bono(ev, 'RACHA'), undefined, '1.er turno: sin bono'); eq(J(rachaEv(ev, 'racha').map(e => [e.jugador, e.nivel])), '[[true,1]]'); eq(s.player.racha, 1);
 	ev = rachaLinea(t, s, 1); eq(bono(ev, 'RACHA').cantidad, 1); eq(bono(ev, 'RACHA').nivel, 2); eq(rachaEv(ev, 'racha')[0].nivel, 2);
@@ -997,19 +967,6 @@ pruebaBonos('RACHA: tope RACHA_MAX; romper una racha de 1 no emite rachaRota; co
 	rachaLinea(t, s, 0); rachaLinea(t, s, 1); eq(bono(rachaLinea(t, s, 2), 'RACHA').cantidad, 1, 'tope 1'); eq(bono(rachaLinea(t, s, 0), 'RACHA').cantidad, 1);
 	s = t.nuevo(); rachaLinea(t, s, 0); const ev = rachaNada(t, s, 15); eq(rachaEv(ev, 'rachaRota').length, 0, 'la racha anterior era 1'); eq(s.player.racha, 0);
 	todoApagado(t.Game); s = t.nuevo(); const e2 = rachaLinea(t, s, 0); eq(s.player.racha, 0); eq(rachaEv(e2, 'racha').length, 0);
-});
-pruebaBonos('RACHA: las tres condiciones (linea / captura / ambas)', t => {
-	solo(t, 'RACHA');
-	// "captura": capturar >= 1 en turnos seguidos (sin línea); una línea sin captura la rompe
-	t.Game.RACHA_CONDICION = 'captura'; let s = t.nuevo();
-	rachaCaptura(t, s, 0, 1); eq(bono(rachaCaptura(t, s, 3, 7), 'RACHA').cantidad, 1); eq(bono(rachaCaptura(t, s, 12, 13), 'RACHA').cantidad, 2);
-	t.poner(s, 8, P); t.poner(s, 9, P); let ev = rachaNada(t, s, 10); eq(rachaEv(ev, 'rachaRota')[0].nivel, 3, 'una línea sin captura rompe la racha de capturas'); eq(s.player.racha, 0);
-	// "linea": una captura sin línea la rompe
-	t.Game.RACHA_CONDICION = 'linea'; s = t.nuevo(); rachaLinea(t, s, 0); eq(bono(rachaLinea(t, s, 1), 'RACHA').cantidad, 1); ev = rachaCaptura(t, s, 0, 1); eq(rachaEv(ev, 'rachaRota')[0].nivel, 2);
-	// "ambas": línea y captura en la misma jugada
-	t.Game.RACHA_CONDICION = 'ambas'; s = t.nuevo(); ev = rachaAmbas(t, s, 0); eq(s.player.racha, 1); eq(ev.filter(e => e.type === 'capture').length, 1);
-	ev = rachaAmbas(t, s, 1); eq(bono(ev, 'RACHA').cantidad, 1); ev = rachaLinea(t, s, 2); eq(rachaEv(ev, 'rachaRota')[0].nivel, 2, 'solo línea: no basta'); eq(s.player.racha, 0);
-	s = t.nuevo(); rachaAmbas(t, s, 0); ev = rachaCaptura(t, s, 4, 5); eq(s.player.racha, 0, 'solo captura: no basta'); eq(rachaEv(ev, 'rachaRota').length, 0, 'era 1');
 });
 pruebaBonos('RACHA: con tablero lleno sin líneas no hay bonos de jugada pero el contador se actualiza', t => {
 	solo(t, 'RACHA'); const s = t.nuevo(); s.player.racha = 2;
@@ -1054,19 +1011,19 @@ pruebaBonos('RESILIENCIA (relativa): vida rival - propia >= RESILIENCIA_DIFERENC
 	const s = nexo1(t, 15, 20); t.poner(s, 1, P); t.poner(s, 2, P); const r = jug2(t, s, 0, 30); eq(s.player.damage, 3); eq(r.gain, 2, 'diferencia medida antes del daño');
 	t.Game.RESILIENCIA_DIFERENCIA = 3; eq(jug2(t, nexo1(t, 17, 20), 0, 30).gain, 2); t.Game.RESILIENCIA_MODO = 'absoluto'; eq(jug2(t, nexo1(t, 17, 20), 0, 30).gain, 1, 'modo absoluto: vida 17 no');
 });
-/** Fila 0 de coste 2 (línea de 4 colocada en la esquina 3): PLUS +1, TRIADA +2, ESPEJO +1. */
-const linea4 = (t, vidaAzul) => { const s = fila(t, [2, 2, 2, 2]); s.opponent.damage = 20 - vidaAzul; return s; };
+/** Fila 0 de coste 2 (línea de 4 colocada en la esquina 3): PLUS +1, TRIADA +2, VINCULO +1 (la colocada y su vecina son de fuego). */
+const linea4 = (t, vidaAzul) => { const s = fila(t, [2, 2, 2, 2]); s.board[2].element = s.player.hand[0].element = t.Engine.ELEMENTS.FUEGO; s.opponent.damage = 20 - vidaAzul; return s; };
 pruebaBonos('ULTRA (nuevo): >= ULTRA_TIPOS tipos distintos de bono de jugada multiplican por 2; NEXO y COMBO no cuentan', t => {
-	solo(t, 'PLUS', 'TRIADA', 'ESPEJO', 'ULTRA'); let s = linea4(t, 20); let r = jug2(t, s, 3, 30);
-	eq(J(bonos(r.events)), '{"ESPEJO":1,"PLUS":1,"TRIADA":2}'); eq(r.gain, 8, '(1 + 2 + 1) x 2'); eq(s.player.damage, 4, 'el daño no se multiplica');
+	solo(t, 'PLUS', 'TRIADA', 'VINCULO', 'ULTRA'); let s = linea4(t, 20); let r = jug2(t, s, 3, 30);
+	eq(J(bonos(r.events)), '{"PLUS":1,"TRIADA":2,"VINCULO":1}'); eq(r.gain, 8, '(1 + 2 + 1) x 2'); eq(s.player.damage, 4, 'el daño no se multiplica');
 	const m = r.events.find(e => e.type === 'multiplicador'); eq(J(m.tipos), '["ULTRA"]'); eq(m.base, 4); eq(m.multiplicador, 2); eq(m.total, 8); eq(m.extra, 4);
 	solo(t, 'PLUS', 'TRIADA', 'ULTRA'); r = jug2(t, linea4(t, 20), 3, 30); eq(r.gain, 3, 'solo 2 tipos: sin multiplicador'); eq(has(r.events, 'multiplicador'), false);
 	solo(t, 'PLUS', 'TRIADA', 'NEXO', 'COMBO', 'ULTRA'); r = jug2(t, linea4(t, 20), 3, 30); eq(J(bonos(r.events)), '{"COMBO":1,"NEXO":1,"PLUS":1,"TRIADA":2}'); eq(r.gain, 5, 'NEXO y COMBO no cuentan como tipos: 2 tipos'); eq(has(r.events, 'multiplicador'), false);
-	solo(t, 'PLUS', 'TRIADA', 'ESPEJO', 'ULTRA'); t.Game.ULTRA_TIPOS = 4; eq(jug2(t, linea4(t, 20), 3, 30).gain, 4, 'ULTRA_TIPOS 4'); t.Game.ULTRA_TIPOS = 3;
-	todoApagado(t.Game); t.Game.BONUS_PLUS = true; t.Game.BONUS_TRIADA = true; t.Game.BONUS_ESPEJO = true; eq(jug2(t, linea4(t, 20), 3, 30).gain, 4, 'ULTRA apagado');
+	solo(t, 'PLUS', 'TRIADA', 'VINCULO', 'ULTRA'); t.Game.ULTRA_TIPOS = 4; eq(jug2(t, linea4(t, 20), 3, 30).gain, 4, 'ULTRA_TIPOS 4'); t.Game.ULTRA_TIPOS = 3;
+	todoApagado(t.Game); t.Game.BONUS_PLUS = true; t.Game.BONUS_TRIADA = true; t.Game.BONUS_VINCULO = true; eq(jug2(t, linea4(t, 20), 3, 30).gain, 4, 'ULTRA apagado');
 });
 pruebaBonos('multiplicadores: x2 + x2 = x3 (suma de factores), tope MULTIPLICADOR_MAX, y no tocan el daño ni Exhumar/Umbral', t => {
-	solo(t, 'PLUS', 'TRIADA', 'ESPEJO', 'ULTRA', 'RESILIENCIA'); let s = linea4(t, 5); let r = jug2(t, s, 3, 30);
+	solo(t, 'PLUS', 'TRIADA', 'VINCULO', 'ULTRA', 'RESILIENCIA'); let s = linea4(t, 5); let r = jug2(t, s, 3, 30);
 	eq(r.gain, 12, '4 x 3'); let m = r.events.find(e => e.type === 'multiplicador'); eq(J(m.tipos), '["RESILIENCIA","ULTRA"]'); eq(m.multiplicador, 3); eq(m.extra, 8); eq(s.player.damage, 4);
 	t.Game.MULTIPLICADOR_MAX = 2; r = jug2(t, linea4(t, 5), 3, 30); eq(r.gain, 8, 'tope 2'); m = r.events.find(e => e.type === 'multiplicador'); eq(J(m.tipos), '["RESILIENCIA","ULTRA"]'); eq(m.multiplicador, 2);
 	t.Game.MULTIPLICADOR_MAX = 1; eq(has(jug2(t, linea4(t, 5), 3, 30).events, 'multiplicador'), false, 'tope 1: sin multiplicador'); t.Game.MULTIPLICADOR_MAX = 3;
@@ -1077,12 +1034,12 @@ pruebaBonos('multiplicadores: x2 + x2 = x3 (suma de factores), tope MULTIPLICADO
 	solo(t, 'RESILIENCIA'); s = nexo1(t, 5, 20); const m1 = s.player.mana; const ev2 = t.Engine.apply(s, {type: 'sacrifice', index: 0}).events; eq(has(ev2, 'multiplicador'), false); eq(s.player.mana, m1 + ev2.find(e => e.type === 'sacrifice').mana);
 });
 pruebaBonos('bonos nuevos: la IA (ai.simulate) da el mismo maná que la vista previa (el Umbral de la IA se prueba en prueba_ia.js)', t => {
-	solo(t, 'PLUS', 'SUPER', 'COMBO', 'TRIADA', 'ESCALERA', 'ESPEJO', 'VENGANZA', 'VINCULO', 'ASEDIO', 'RACHA', 'ULTRA', 'RESILIENCIA', 'NEXO', 'EXHUMAR', 'UMBRAL');
+	solo(t, 'PLUS', 'SUPER', 'COMBO', 'TRIADA', 'VINCULO', 'ASEDIO', 'RACHA', 'ULTRA', 'RESILIENCIA', 'NEXO', 'EXHUMAR', 'UMBRAL');
 	const E = t.Engine; let n = 0;
 	for (let semilla = 1; semilla <= 6; semilla++) {
 		const s = t.nuevo({seed: semilla}); const costos = [2, 2, 2, 3, 3, 4, 5, 2];
 		for (let i = 0; i < 8; i++) { const c = t.poner(s, [0, 1, 4, 5, 6, 9, 10, 15][i], i % 3 ? P : O, [1 + (i % 4), 5, 1 + (i % 3), 5], i % 2 ? 'FUEGO' : 'NEUTRAL'); c.mana = costos[i]; c.uid = 100 + i; }
-		s.player.racha = semilla % 4; s.jugadaPrevia = {uid: 100 + (semilla % 8), capturas: 1}; s.opponent.damage = (semilla * 3) % 17;
+		s.player.racha = semilla % 4; s.opponent.damage = (semilla * 3) % 17;
 		t.mano(s, P, [10, 9, 8, 7], semilla % 2 ? 'FUEGO' : 'AGUA').mana = 2 + (semilla % 3); t.mano(s, P, [3, 3, 3, 3], 'FUEGO').mana = 3; s.player.mana = 30;
 		const ia = new t.BalancedAI(s.player.hand, s.board, s.elements);
 		ia.update(0, 0, 30, 20, 20, {graveyard: s.player.graveyard, thisLife: E.life(s, P), thatLife: E.life(s, O), mods: E.turnModifiers(s, P)});
@@ -1095,11 +1052,11 @@ pruebaBonos('bonos nuevos: la IA (ai.simulate) da el mismo maná que la vista pr
 });
 pruebaBonos('REPETICIÓN: una partida IA contra IA con TODOS los bonos nuevos encendidos se repite idéntica con Engine.replay', t => {
 	const {jugarPartida, crearPartida} = require('./partida_ia.js');
-	for (const k of ['TRIADA', 'ESCALERA', 'ESPEJO', 'VENGANZA', 'VINCULO', 'ASEDIO', 'RACHA', 'UMBRAL', 'RESILIENCIA', 'ULTRA', 'PLUS', 'SUPER', 'ELEMENTAL', 'COMBO', 'NEXO', 'EXHUMAR']) t.Game['BONUS_' + k] = true;
+	for (const k of ['TRIADA', 'VINCULO', 'ASEDIO', 'RACHA', 'UMBRAL', 'RESILIENCIA', 'ULTRA', 'PLUS', 'SUPER', 'ELEMENTAL', 'COMBO', 'NEXO', 'EXHUMAR']) t.Game['BONUS_' + k] = true;
 	let nuevos = 0;
 	for (const semilla of [11, 12, 13]) {
 		const s = crearPartida(t, semilla); jugarPartida(t, s, 'BALANCED', 'OFFENSIVE', {registro: true});
-		for (const k of ['TRIADA', 'ESCALERA', 'ESPEJO', 'VENGANZA', 'VINCULO', 'ASEDIO', 'RACHA', 'UMBRAL']) nuevos += s.reg.bonos[k].veces[0] + s.reg.bonos[k].veces[1];
+		for (const k of ['TRIADA', 'VINCULO', 'ASEDIO', 'RACHA', 'UMBRAL']) nuevos += s.reg.bonos[k].veces[0] + s.reg.bonos[k].veces[1];
 		const r = t.Engine.replay({rules: t.Game, seed: semilla, catalog: t.Game.CARTAS}, s.history).state;
 		const firma = x => J([x.loser, x.loseReason, x.history.length, t.Engine.life(x, P), t.Engine.life(x, O), x.player.mana, x.opponent.mana, x.player.racha, x.opponent.racha, x.player.graveyard.length, x.opponent.graveyard.length, x.board.map(c => c ? c.uid : 0)]);
 		eq(firma(r), firma(s), 'semilla ' + semilla);
@@ -1217,21 +1174,21 @@ pruebaBonos('PLUS y SUPER: se pueden desactivar por separado', t => {
 // ---------- COMBO con los tipos nuevos, tope y sin tope ----------
 /** Fila 0 con P en 0 y rivales de nivel 3 en 1 y 3; se coloca un [10,10,10,10] de nivel 1 en 2: capturas (2), línea de 4. */
 function jugadaCombo(t) {
-	const s = t.nuevo(); t.poner(s, 0, P); t.poner(s, 1, O, [1,1,1,1], null, {level: 3}); t.poner(s, 3, O, [1,1,1,1], null, {level: 3}); t.mano(s, P, [10,10,10,10]);
+	const s = t.nuevo(); t.poner(s, 0, P); t.poner(s, 1, O, [1,1,1,1], 'FUEGO', {level: 3}); t.poner(s, 3, O, [1,1,1,1], null, {level: 3}); t.mano(s, P, [10,10,10,10], 'FUEGO');
 	return t.jugar(s, P, 2, 30);
 }
-pruebaBonos('COMBO sin tope: cuenta los tipos nuevos (PLUS, SUPER, ESPEJO, DOMINIO = 4 tipos -> +3)', t => {
-	solo(t, 'PLUS', 'SUPER', 'ESPEJO', 'DOMINIO', 'COMBO'); const r = jugadaCombo(t);
-	eq(J(bonos(r.events)), '{"COMBO":3,"DOMINIO":2,"ESPEJO":1,"PLUS":1,"SUPER":1}'); eq(r.gain, 8);
-	eq(r.events.filter(e => e.type === 'bonus').map(e => e.tipo + e.cantidad).join(), 'SUPER1,PLUS1,ESPEJO1,DOMINIO2,COMBO3', 'del menor al mayor y COMBO al final');
-	const c = r.events.find(e => e.type === 'combo').combo; eq(c.total, 8); eq(c.multiple, 3); eq(c.espejo, 1); eq(c.dominio, 2); eq(c.base, 8); eq(c.multiplicador, 1); eq(c.bonuses.length, 5);
+pruebaBonos('COMBO sin tope: cuenta los tipos nuevos (PLUS, SUPER, VINCULO, DOMINIO = 4 tipos -> +3)', t => {
+	solo(t, 'PLUS', 'SUPER', 'VINCULO', 'DOMINIO', 'COMBO'); const r = jugadaCombo(t);
+	eq(J(bonos(r.events)), '{"COMBO":3,"DOMINIO":2,"PLUS":1,"SUPER":1,"VINCULO":1}'); eq(r.gain, 8);
+	eq(r.events.filter(e => e.type === 'bonus').map(e => e.tipo + e.cantidad).join(), 'SUPER1,PLUS1,VINCULO1,DOMINIO2,COMBO3', 'del menor al mayor y COMBO al final');
+	const c = r.events.find(e => e.type === 'combo').combo; eq(c.total, 8); eq(c.multiple, 3); eq(c.vinculo, 1); eq(c.dominio, 2); eq(c.base, 8); eq(c.multiplicador, 1); eq(c.bonuses.length, 5);
 });
 pruebaBonos('COMBO con tope: COMBO_MAX = 2 recorta el bono (no los demás)', t => {
-	solo(t, 'PLUS', 'SUPER', 'ESPEJO', 'DOMINIO', 'COMBO'); t.Game.COMBO_MAX = 2; const r = jugadaCombo(t);
+	solo(t, 'PLUS', 'SUPER', 'VINCULO', 'DOMINIO', 'COMBO'); t.Game.COMBO_MAX = 2; const r = jugadaCombo(t);
 	eq(bono(r.events, 'COMBO').cantidad, 2); eq(r.gain, 7); t.Game.COMBO_MAX = 0; eq(jugadaCombo(t).gain, 5, 'tope 0: Combo nunca da'); eq(bono(jugadaCombo(t).events, 'COMBO'), undefined);
 });
 pruebaBonos('COMBO: COMBO_COUNTS elige los tipos que cuentan; BONUS_COMBO lo apaga', t => {
-	solo(t, 'PLUS', 'SUPER', 'ESPEJO', 'DOMINIO', 'COMBO'); t.Game.COMBO_COUNTS = ['PLUS', 'SUPER']; eq(bono(jugadaCombo(t).events, 'COMBO').cantidad, 1);
+	solo(t, 'PLUS', 'SUPER', 'VINCULO', 'DOMINIO', 'COMBO'); t.Game.COMBO_COUNTS = ['PLUS', 'SUPER']; eq(bono(jugadaCombo(t).events, 'COMBO').cantidad, 1);
 	t.Game.COMBO_COUNTS = []; eq(bono(jugadaCombo(t).events, 'COMBO'), undefined); t.Game.COMBO_COUNTS = ['PLUS', 'SUPER']; t.Game.BONUS_COMBO = false; eq(bono(jugadaCombo(t).events, 'COMBO'), undefined);
 });
 pruebaBonos('COMBO: un solo tipo de bono no da Combo (aunque sea de varias unidades)', t => {
@@ -1764,14 +1721,14 @@ pruebaDefecto('createGame con DECK_MODE "set" (por defecto): un set distinto por
 });
 
 // ---------- palancas de equilibrio (13-nov-2026): todas desactivadas por defecto ----------
-pruebaDefecto('palancas de equilibrio: valores por defecto (todas desactivadas) y blindaje retirado', t => {
+pruebaDefecto('palancas de equilibrio: valores por defecto (solo ¡PRIMER GOLPE! activa, +1) y blindaje retirado', t => {
 	const D = t.Engine.DEFAULT_RULES;
-	eq([D.FIRST_PLAYER_CARD_BONUS, D.FIRST_PLAYER_EXTRA_MANA, D.FIRST_PLAYER_EXTRA_LIFE, D.FIRST_PLAYER_EXTRA_CARDS, D.SECOND_PLAYER_EXTRA_CARDS, D.FIRST_PLAYER_MANA_PER_TURN, D.FIRST_PLAYER_LINE_BONUS_DAMAGE].join(), '0,0,0,0,0,0,0');
+	eq([D.FIRST_PLAYER_CARD_BONUS, D.FIRST_PLAYER_EXTRA_MANA, D.FIRST_PLAYER_EXTRA_LIFE, D.FIRST_PLAYER_EXTRA_CARDS, D.SECOND_PLAYER_EXTRA_CARDS, D.FIRST_PLAYER_MANA_PER_TURN, D.FIRST_PLAYER_LINE_BONUS_DAMAGE].join(), '0,0,0,0,0,0,1');
 	eq([D.FIRST_PLAYER_DRAWS_FIRST_TURN, D.SECOND_PLAYER_SKIPS_FIRST_DRAW, D.SECOND_PLAYER_NO_CAPTURE_FIRST_TURN, D.FIRST_PLAYER_FIRST_CARD_FREE].join(), 'false,false,false,false');
 	const s = t.Engine.createGame({rules: t.Game, seed: 3, decks: t.decks});
 	eq(s.player.hand.length, 7); eq(s.opponent.hand.length, 7); eq(t.Engine.life(s, true), 20); eq(t.Engine.life(s, false), 20);
 	eq(Math.max(s.player.mana, s.opponent.mana), 20); eq(Math.min(s.player.mana, s.opponent.mana), 20);
-	eq(t.Engine.firstCardBonus(s, s.first), 0, 'sin blindaje'); const m = t.Engine.turnModifiers(s, s.first); eq(JSON.stringify(m), '{"cardBonus":0,"noCapture":false,"lineBonus":0,"noCombo":false,"freeCard":false,"forbidden":[],"racha":0,"jugadaPrevia":null,"soloProtection":true}', 'la primera carta de quien inicia recibe la protección');
+	eq(t.Engine.firstCardBonus(s, s.first), 0, 'sin blindaje'); const m = t.Engine.turnModifiers(s, s.first); eq(JSON.stringify(m), '{"cardBonus":0,"noCapture":false,"lineBonus":1,"noCombo":false,"freeCard":false,"forbidden":[],"racha":0,"soloProtection":true}', 'la primera carta de quien inicia recibe la protección');
 });
 pruebaBonos('palanca: mano inicial (FIRST_PLAYER_EXTRA_CARDS, FIRST_PLAYER_DRAWS_FIRST_TURN, SECOND_PLAYER_EXTRA_CARDS negativo)', t => {
 	const E = t.Engine, cuenta = () => { const s = E.createGame({rules: t.Game, seed: 5, decks: t.decks}); const o = E.side(s, !s.first); return [E.side(s, s.first).hand.length, o.hand.length, o.deck.length, o.hand.length + o.deck.length]; };
@@ -1806,13 +1763,14 @@ pruebaBonos('palanca: SECOND_PLAYER_NO_CAPTURE_FIRST_TURN (la primera carta del 
 pruebaBonos('palanca: FIRST_PLAYER_LINE_BONUS_DAMAGE (daño extra de las líneas de quien inicia: "first" = solo la primera, "all" = todas)', t => {
 	const E = t.Engine;
 	const linea = (s, quien, fila) => { for (let c = 0; c < 2; c++) t.poner(s, fila * 4 + c, quien, [1, 1, 1, 1]); t.mano(s, quien, [1, 1, 1, 1]); pasar(t, s); return t.jugar(s, quien, fila * 4 + 2, 20); };
-	for (const [modo, esperado] of [['first', [4, 3]], ['all', [4, 4]], [1, [4, 3]], [2, [4, 4]]]) {
+	for (const [modo, esperado] of [['first', [4, 3]], ['all', [4, 4]], [1, [4, 3]], [2, [4, 4]], ['2', [4, 4]]]) {
 		t.Game.FIRST_PLAYER_LINE_BONUS_DAMAGE = 1; t.Game.FIRST_PLAYER_LINE_BONUS_MODE = modo;
 		const s = t.nuevo(); s.first = P; eq(E.turnModifiers(s, P).lineBonus, 1);
 		t.poner(s, 0, P, [1, 1, 1, 1]); t.poner(s, 1, P, [1, 1, 1, 1]); t.mano(s, P, [1, 1, 1, 1]); eq(E.preview(s, 0, 2).damage, 4, 'vista previa con el extra');
 		const ia = new t.BalancedAI(s.player.hand, s.board, s.elements); ia.update(0, 0, 20, 20, 50, {mods: E.turnModifiers(s, P)}); eq(ia.features(s.player.hand[0], 2).points, 4, 'la IA cuenta el extra');
-		t.jugar(s, P, 2, 20); eq(E.life(s, O), 20 - esperado[0], modo + ': 1.ª línea'); eq(s.firstLines, 1);
-		const r = linea(s, P, 3); eq(E.life(s, O), 20 - esperado[0] - esperado[1], modo + ': 2.ª línea');
+		const ev1 = t.jugar(s, P, 2, 20).events; eq(E.life(s, O), 20 - esperado[0], modo + ': 1.ª línea'); eq(s.firstLines, 1);
+		const g = ev1.filter(e => e.type === 'primerGolpe'); eq(g.length, 1); eq(J([g[0].jugador, g[0].danio, g[0].posiciones]), '[true,1,[0,1,2]]', 'evento primerGolpe');
+		const r = linea(s, P, 3); eq(E.life(s, O), 20 - esperado[0] - esperado[1], modo + ': 2.ª línea'); eq(has(r.events, 'primerGolpe'), esperado[1] === 4, 'evento solo si hay daño de más');
 		const o = t.nuevo(); o.first = O; t.poner(o, 0, P, [1, 1, 1, 1]); t.poner(o, 1, P, [1, 1, 1, 1]); t.mano(o, P, [1, 1, 1, 1]); t.jugar(o, P, 2, 20); eq(E.life(o, O), 17, 'el 2.º jugador no recibe el extra');
 	}
 	// FURIA cuenta el daño real
@@ -2512,7 +2470,7 @@ function conVida(t, s, owner, v) { t.Engine.side(s, !owner).damage = t.Engine.si
 pruebaDefecto('reglas de vida baja: TODAS desactivadas por defecto', t => {
 	const R = t.Engine.DEFAULT_RULES;
 	for (const k of ['LOW_LIFE_SACRIFICE_LIFE', 'LOW_LIFE_NO_TEMPLANZA_LIFE', 'LOW_LIFE_NO_FURIA_LIFE', 'LOW_LIFE_NO_EXHUME_LIFE', 'FURIA_TRAILING_DAMAGE_PER_MANA', 'LOW_LIFE_LINE_BONUS_LIFE', 'LOW_LIFE_EXHUME_LIFE', 'LEADER_NO_TEMPLANZA_LEAD', 'LEADER_NO_COMBO_LEAD', 'TRAILING_MANA_LEAD']) eq(R[k], 0, k);
-	const s = t.nuevo(); conVida(t, s, P, 3); const m = t.Engine.turnModifiers(s, P); eq(m.lineBonus, 0); eq(m.noCombo, false);
+	const s = t.nuevo(); conVida(t, s, P, 3); const m = t.Engine.turnModifiers(s, P); eq(m.lineBonus, s.first === P ? 1 : 0, 'solo ¡PRIMER GOLPE!'); eq(m.noCombo, false);
 	eq(t.Engine.sacrificeMana(t.carta([4,4,4,4]), t.Game, 3), 4, 'x1 por defecto'); eq(t.Engine.exhumeLimit(t.Game, 3), Infinity, 'exhumar sin límite'); eq(t.Engine.furiaPer(t.Game, 3, 20), 1, 'FURIA 1:1 por defecto');
 });
 pruebaBonos('LOW_LIFE_SACRIFICE: con vida < N el sacrificio da ×1 (estricto: con vida = N sigue ×2); apagada: siempre ×2', t => {
@@ -2567,11 +2525,11 @@ pruebaBonos('LEADER_NO_TEMPLANZA: con >= N de ventaja de vida no se recibe TEMPL
 	t.Game.LEADER_NO_TEMPLANZA_LEAD = 6; const s = t.nuevo({crudo: true, seed: semillaPara(t, P)}); turnoSimple(t, s, 5); s.opponent.damage = 8; eq(bono(turnoSimple(t, s, 6), 'TEMPLANZA') !== undefined, true, 'va perdiendo');
 });
 pruebaBonos('LEADER_NO_COMBO: con >= N de ventaja de vida tu COMBO no da maná (preview coincide); sin ventaja, sí', t => {
-	solo(t, 'PLUS', 'ESPEJO', 'COMBO');
-	const jug = (lead, ventaja) => { t.Game.LEADER_NO_COMBO_LEAD = lead; const s = t.nuevo(); s.player.damage = ventaja; t.poner(s, 0, P); t.poner(s, 1, P); t.poner(s, 3, P); t.mano(s, P, [1,1,1,1]); const pv = t.Engine.preview(s, 0, 2).combo.multiple; const r = t.jugar(s, P, 2, 20); return [pv, bono(r.events, 'COMBO') ? bono(r.events, 'COMBO').cantidad : 0, r.gain]; };
-	eq(jug(0, 10).join(), '1,1,3', 'apagada'); eq(jug(6, 6).join(), '0,0,2', 'ventaja 6: sin COMBO (PLUS y ESPEJO siguen)'); eq(jug(6, 5).join(), '1,1,3', 'ventaja 5: COMBO');
+	solo(t, 'PLUS', 'VINCULO', 'COMBO');
+	const jug = (lead, ventaja) => { t.Game.LEADER_NO_COMBO_LEAD = lead; const s = t.nuevo(); s.player.damage = ventaja; t.poner(s, 0, P); t.poner(s, 1, P, null, 'FUEGO'); t.poner(s, 3, P); t.mano(s, P, [1,1,1,1], 'FUEGO'); const pv = t.Engine.preview(s, 0, 2).combo.multiple; const r = t.jugar(s, P, 2, 20); return [pv, bono(r.events, 'COMBO') ? bono(r.events, 'COMBO').cantidad : 0, r.gain]; };
+	eq(jug(0, 10).join(), '1,1,3', 'apagada'); eq(jug(6, 6).join(), '0,0,2', 'ventaja 6: sin COMBO (PLUS y VINCULO siguen)'); eq(jug(6, 5).join(), '1,1,3', 'ventaja 5: COMBO');
 	// el que va perdiendo conserva su COMBO
-	t.Game.LEADER_NO_COMBO_LEAD = 6; const s = t.nuevo(); s.opponent.damage = 9; t.poner(s, 0, P); t.poner(s, 1, P); t.poner(s, 3, P); t.mano(s, P, [1,1,1,1]); eq(t.jugar(s, P, 2, 20).gain, 3);
+	t.Game.LEADER_NO_COMBO_LEAD = 6; const s = t.nuevo(); s.opponent.damage = 9; t.poner(s, 0, P); t.poner(s, 1, P, null, 'FUEGO'); t.poner(s, 3, P); t.mano(s, P, [1,1,1,1], 'FUEGO'); eq(t.jugar(s, P, 2, 20).gain, 3);
 });
 pruebaBonos('TRAILING_MANA: quien empieza su turno con >= N de vida menos que el rival gana maná (sin evento)', t => {
 	const mana = (lead, desventaja) => { t.Game.TRAILING_MANA_LEAD = lead; const s = t.nuevo({crudo: true, seed: semillaPara(t, P)}); turnoSimple(t, s, 5); s.opponent.damage = desventaja; const m0 = s.player.mana; const ev = turnoSimple(t, s, 6); eq(has(ev, 'bonus'), false, 'sin evento de bono'); return s.player.mana - m0; };

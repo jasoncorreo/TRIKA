@@ -62,6 +62,7 @@ const CONFIGS = {
 	SINORI: ['control: sin orientación fija por dueño (todas las cartas a 0°; la BASE la usa activa, 10-dic-2026)', {ORIENTACION_POR_DUENO: false}],
 	SINAUC: ['control: sin subasta de inicio (quien empieza se sortea)', {START_AUCTION: false}],
 	NC: ['la primera carta del 2.º jugador no captura', {SECOND_PLAYER_NO_CAPTURE_FIRST_TURN: true}],
+	SINLB: ['control: sin ¡PRIMER GOLPE! (la BASE lo lleva desde el 15-dic-2026)', {FIRST_PLAYER_LINE_BONUS_DAMAGE: 0}],
 	LD1F: ['su primera línea hace +1 de daño', {FIRST_PLAYER_LINE_BONUS_DAMAGE: 1, FIRST_PLAYER_LINE_BONUS_MODE: 'first'}],
 	LD1A: ['todas sus líneas hacen +1 de daño', {FIRST_PLAYER_LINE_BONUS_DAMAGE: 1, FIRST_PLAYER_LINE_BONUS_MODE: 'all'}],
 	LD1N2: ['sus 2 primeras líneas hacen +1 de daño', {FIRST_PLAYER_LINE_BONUS_DAMAGE: 1, FIRST_PLAYER_LINE_BONUS_MODE: 2}],

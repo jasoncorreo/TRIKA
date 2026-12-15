@@ -49,7 +49,7 @@ Game.settings = {
 		// CASILLAS NEXO: ahora se distinguen por la propia imagen del tapete (img/board-mat.jpg, baldosas de las esquinas aclaradas con
 		// tools/arte/tapete_nexo.py; el original está en img/board-mat-original.jpg). true = además el tinte violeta pintado en el canvas (FX.drawBoardCells).
 		"NEXUS_TINT": false,
-		// ESQUINA DE INICIO (Engine.ordenLectura, state.esquina): triángulo rojo pequeño en la esquina del tablero desde la que se leen los efectos
+		// ESQUINA DE INICIO (Engine.ordenLectura, state.esquina): triángulo dorado pequeño en la esquina del tablero desde la que se leen los efectos
 		"INDICADOR_LECTURA": true,
 		// SONIDO (los bonos reutilizan sus sonidos con otro tono y volumen; la capa shimmer, rayos, contador y remate usan archivos propios si NEW_CHAIN_SOUNDS)
 		// (24-nov-2026, tono adulto) la cadena sube poco de tono (antes 1 semitono por nivel hasta 9: sonaba a dibujos animados); la intensidad
@@ -270,19 +270,16 @@ Game.BONUS_OPTIONS = (function() {
 		bono("EXHUMAR", "¡EXHUMAR!", function() { var n = R("EXHUMAR_PER_TURN"); return "Antes de colocar, sacrificar una o más cartas de tu cementerio (van al Destierro" + (R("EXHUMAR_TRIGGERS") ? "; activan «Al sacrificar»" : "; sin su efecto de sacrificio") + "); " + (R("EXHUMAR_LIFE_COST") ? "cada una cuesta " + R("EXHUMAR_LIFE_COST") + " de vida; " : "") + (n === null || n === undefined ? "sin límite" : n + " por turno"); },
 			function() { var v = R("EXHUMAR_VALUE"); return (v === null || v === undefined) ? "su coste" : "+" + v + " por carta"; }),
 		bono("TEMPLANZA", "¡BONUS!", function() { return "Al empezar tu turno, si en el anterior no hiciste ninguna acción de maná (no en el primer turno)"; }, function() { return "+" + R("TEMPLANZA_VALUE"); }),
-		// ---- nuevos (fase 1 de «bonos y combos»; apagados por defecto)
+		// ---- nuevos («bonos y combos»; encendidos por defecto desde el 15-dic-2026)
+		{id: "PRIMER_GOLPE", texto: "¡PRIMER GOLPE!", desc: function() { return "La primera línea de quien inicia la partida hace daño de más (es daño, no maná)"; },
+			valor: function() { return "+" + (R("FIRST_PLAYER_LINE_BONUS_DAMAGE") || Engine.DEFAULT_RULES.FIRST_PLAYER_LINE_BONUS_DAMAGE) + " de daño"; },
+			on: {FIRST_PLAYER_LINE_BONUS_DAMAGE: 1}, off: {FIRST_PLAYER_LINE_BONUS_DAMAGE: 0}},
 		bono("TRIADA", "¡TRÍADA!", function() { return "Línea cuyas cartas tienen todas el mismo coste de maná"; }, function() { return "+1 con 3 cartas, +2 con 4, por línea"; }),
-		bono("ESCALERA", "¡ESCALERA!", function() { return "Línea con costes consecutivos, en cualquier orden (por ejemplo 4-3-5 o 2-3-4-5)"; }, function() { return "+1 con 3 cartas, +2 con 4, por línea"; }),
-		bono("ESPEJO", "¡ESPEJO!", function() { return "Línea cuyas dos cartas de los extremos tienen el mismo coste"; }, function() { return "+" + R("ESPEJO_VALUE") + " por línea"; }),
-		bono("VENGANZA", "¡VENGANZA!", function() { return "Capturas la carta que el rival colocó en su turno anterior, si esa carta te capturó alguna carta en ese turno"; }, function() { return "+" + R("VENGANZA_VALUE"); }),
 		bono("VINCULO", "¡VÍNCULO!", function() { return "Colocas una carta elemental junto a cartas tuyas del mismo elemento (por los lados; las neutrales no cuentan)"; },
 			function() { var n = R("VINCULO_NIVELES") || []; return "1 vecina +" + n[0] + ", 2 vecinas +" + n[1] + ", 3 o más +" + n[2]; }),
 		bono("ASEDIO", "¡ASEDIO!", function() { return "Capturas una carta que queda rodeada por los 4 lados por cartas tuyas" + (R("ASEDIO_BORDES") ? " (el borde del tablero cuenta como lado cerrado)" : " (una carta de borde nunca cuenta)"); },
 			function() { return "+" + R("ASEDIO_VALUE") + " por carta"; }),
-		bono("RACHA", "¡RACHA!", function() {
-				var c = R("RACHA_CONDICION");
-				return (c === "captura" ? "Capturas alguna carta" : c === "ambas" ? "Formas una línea y capturas en la misma jugada" : "Formas una línea") + " en turnos tuyos seguidos; se rompe el primer turno que no lo cumples";
-			}, function() { return "+1 el 2.º turno seguido, +2 el 3.º... hasta +" + R("RACHA_MAX"); }),
+		bono("RACHA", "¡RACHA!", function() { return "Formas una línea en turnos tuyos seguidos; se rompe el primer turno que no formas ninguna"; }, function() { return "+1 el 2.º turno seguido, +2 el 3.º... hasta +" + R("RACHA_MAX"); }),
 		bono("UMBRAL", "¡UMBRAL!", function() { return "Al exhumar con " + R("UMBRAL_MIN") + " o más cartas en tu cementerio (se cuenta antes de exhumar)"; }, function() { return "+" + R("UMBRAL_VALUE") + " sobre el maná de Exhumar"; }),
 		// ---- multiplicadores (valen sobre el maná de los bonos de la jugada; se suman entre sí)
 		bono("RESILIENCIA", "¡RESILIENCIA! ×2", function() {
@@ -291,14 +288,12 @@ Game.BONUS_OPTIONS = (function() {
 			}, function() { return "maná de los bonos de la jugada"; }),
 		bono("ULTRA", "¡ULTRA! ×2", function() { return "Una jugada con " + R("ULTRA_TIPOS") + " o más tipos distintos de bono (no cuentan Nexo ni Combo): los bonos de la jugada se multiplican"; }, function() { return "maná de los bonos de la jugada"; })
 	];
-	var nuevos = {TRIADA: 1, ESCALERA: 1, ESPEJO: 1, VENGANZA: 1, VINCULO: 1, ASEDIO: 1, RACHA: 1, UMBRAL: 1}, mults = {RESILIENCIA: 1, ULTRA: 1}, porId = {};
+	var nuevos = {PRIMER_GOLPE: 1, TRIADA: 1, VINCULO: 1, ASEDIO: 1, RACHA: 1, UMBRAL: 1}, mults = {RESILIENCIA: 1, ULTRA: 1}, porId = {};
 	for (var i = 0; i < lista.length; i++) {
 		lista[i].grupo = mults[lista[i].id] ? "multiplicadores" : (nuevos[lista[i].id] ? "nuevos" : "existentes");
 		porId[lista[i].id] = lista[i];
 	}
 	var v = function(valor, texto) { return {valor: valor, texto: texto}; };
-	porId.RACHA.variante = {clave: "RACHA_CONDICION", etiqueta: "Condición", opciones: [
-		v("linea", function() { return "Línea"; }), v("captura", function() { return "Captura"; }), v("ambas", function() { return "Línea y captura"; })]};
 	porId.RESILIENCIA.variante = {clave: "RESILIENCIA_MODO", etiqueta: "Modo", opciones: [
 		v("absoluto", function() { return "Con " + R("RESILIENCIA_VIDA") + " de vida o menos"; }),
 		v("relativo", function() { return R("RESILIENCIA_DIFERENCIA") + " o más de vida por debajo"; })]};
@@ -323,7 +318,7 @@ Game.RULE_OPTIONS = (function() {
 			valor: function() { return "0 a " + Engine.auctionMaxBid(Game) + " de maná"; }, on: {AUCTION_MODE: "mana"}, off: {AUCTION_MODE: "cartas"}},
 		{id: "ORIENTACION", texto: "Orientación por dueño", desc: function() { return "Como en el juego físico: cada carta toma la orientación de quien la coloca: las del jugador 2 (rojo) quedan giradas 180° y su valor de arriba apunta siempre al rival; al capturarla conserva su orientación"; },
 			valor: function() { return "0° / 180°"; }, on: {ORIENTACION_POR_DUENO: true}, off: {ORIENTACION_POR_DUENO: false}},
-		{id: "ESQUINA", texto: "Esquina de inicio al azar", desc: function() { return "Cada partida sortea una esquina del tablero (triángulo rojo): los efectos se resuelven desde ella como se lee un libro. Apagada: desde los ojos de quien juega (se aplica al reiniciar, F5)"; },
+		{id: "ESQUINA", texto: "Esquina de inicio al azar", desc: function() { return "Cada partida sortea una esquina del tablero (triángulo dorado): los efectos se resuelven desde ella como se lee un libro. Apagada: desde los ojos de quien juega (se aplica al reiniciar, F5)"; },
 			valor: function() { return "1 de 4 esquinas"; }, on: {ESQUINA_INICIO: true}, off: {ESQUINA_INICIO: false}},
 		{id: "SOLO", texto: "Protección de la primera carta", desc: function() { return "La primera carta de la partida bloquea las casillas de sus lados (arriba, derecha, abajo, izquierda) para el rival durante su primer turno: no puede colocar ahí ni voltearla (escudo azul)"; },
 			valor: function() { return "hasta 4 casillas, 1 turno del rival"; }, on: {SOLO_PROTECTION: true}, off: {SOLO_PROTECTION: false}},
@@ -414,8 +409,8 @@ Game.validarBonos = function(reglas) {
 	if (!reglas || typeof reglas !== "object" || reglas instanceof Array) return out;
 	for (i = 0; i < Game.BONUS_OPTIONS.length; i++) {
 		var o = Game.BONUS_OPTIONS[i];
-		for (k in o.on) permitidos[k] = [true, false];
-		for (k in o.off) permitidos[k] = [true, false];
+		for (k in o.on) permitidos[k] = [o.on[k]];
+		for (k in o.off) permitidos[k] = (permitidos[k] || []).concat([o.off[k]]);
 		if (o.variante) permitidos[o.variante.clave] = o.variante.opciones.map(function(x) { return x.valor; });
 	}
 	for (k in reglas)
@@ -498,7 +493,7 @@ Game.alternarBono = function(id) {
 	return true;
 };
 
-/** Elige la variante de un bono (p. ej. RACHA_CONDICION) y la guarda. false si no existe, el valor no vale o es de solo lectura. */
+/** Elige la variante de un bono (p. ej. RESILIENCIA_MODO) y la guarda. false si no existe, el valor no vale o es de solo lectura. */
 Game.fijarVariante = function(id, valor) {
 	var opt = Game.bonoPorId(id);
 	if (!opt || !opt.variante || Game.bonosSoloLectura()) return false;
@@ -637,7 +632,7 @@ Game.BONUS_TEXT = {
 	TEMPLANZA: "¡BONUS!",   // nombre en pantalla; el identificador interno sigue siendo TEMPLANZA
 	// fase 2 de «bonos y combos» (15-dic-2026): sin fila en img/bonus-text.png (no se pudo regenerar); el estilo «forja» los dibuja en canvas y
 	// con TEXT_STYLE "imagen" cae al texto con tipografía (js/grafica/fx.js)
-	TRIADA: "¡TRÍADA!", ESCALERA: "¡ESCALERA!", ESPEJO: "¡ESPEJO!", VENGANZA: "¡VENGANZA!", VINCULO: "¡VÍNCULO!",
+	TRIADA: "¡TRÍADA!", PRIMER_GOLPE: "¡PRIMER GOLPE!", VINCULO: "¡VÍNCULO!",
 	ASEDIO: "¡ASEDIO!", RACHA: "¡RACHA!", UMBRAL: "¡UMBRAL!", RESILIENCIA: "¡RESILIENCIA!"   // RESILIENCIA y ULTRA son multiplicadores
 };
 
@@ -649,7 +644,7 @@ Game.BONUS_TIER = {
 	NEXO: 1, TEMPLANZA: 1, FURIA: 1, EXHUMAR: 1, OFRENDA: 1,
 	SUPER: 2, PLUS: 2, DOMINIO: 2, ELEMENTAL: 2,
 	ULTRA: 3, COMBO: 3, HUMILLACION: 3,
-	TRIADA: 2, ESCALERA: 2, ESPEJO: 2, VENGANZA: 3, VINCULO: 2, ASEDIO: 2, RACHA: 2, UMBRAL: 1, RESILIENCIA: 3
+	TRIADA: 2, PRIMER_GOLPE: 2, VINCULO: 2, ASEDIO: 2, RACHA: 2, UMBRAL: 1, RESILIENCIA: 3
 };
 
 /** Color (R,G,B) del texto y de las partículas de cada bono; ELEMENTAL usa el color del elemento dominante si lo encuentra. */
@@ -658,8 +653,8 @@ Game.BONUS_COLOR = {
 	PLUS: "242,140,52", SUPER: "226,186,104", COMBO: "255,112,46", ULTRA: "236,70,40", ELEMENTAL: "214,220,232",
 	DOMINIO: "232,184,72", HUMILLACION: "200,32,40", NEXO: "150,168,190",
 	FURIA: "210,44,34", EXHUMAR: "150,168,120", OFRENDA: "196,150,90", TEMPLANZA: "140,176,180",
-	// bonos de la fase 2 (15-dic-2026): cobre, acero azulado, plata, carmesí oscuro, jade apagado, bronce, oro vivo, ceniza violácea, carmesí rosado
-	TRIADA: "206,120,60", ESCALERA: "120,170,200", ESPEJO: "226,232,240", VENGANZA: "150,20,50", VINCULO: "96,170,150",
+	// bonos de la fase 2 (15-dic-2026): cobre, rojo de brasa, jade apagado, bronce, oro vivo, ceniza violácea, carmesí rosado
+	TRIADA: "206,120,60", PRIMER_GOLPE: "222,72,48", VINCULO: "96,170,150",
 	ASEDIO: "170,120,84", RACHA: "255,196,64", UMBRAL: "150,120,170", RESILIENCIA: "214,96,96"
 };
 
@@ -714,7 +709,7 @@ Game.bonusRarity = function(b) {
 	if (b.tipo === "ELEMENTAL") return b.nivel >= 3 ? 2 : 0;
 	if (b.tipo === "PLUS") return b.cantidad >= 3 ? 2 : b.cantidad >= 2 ? 1 : 0;
 	if (b.tipo === "COMBO") return b.cantidad >= 2 ? 2 : 0;
-	if (b.tipo === "TRIADA" || b.tipo === "ESCALERA") return b.cantidad >= 2 ? 1 : 0;   // la línea de 4 es rara
+	if (b.tipo === "TRIADA") return b.cantidad >= 2 ? 1 : 0;   // la línea de 4 es rara
 	if (b.tipo === "RACHA") return b.nivel >= 4 ? 1 : 0;
 	if (b.tipo === "ASEDIO" || b.tipo === "UMBRAL") return 1;   // casi no salen (medidas de la fase 1)
 	return Game.BONUS_RARITY[b.tipo] || 0;

@@ -12,7 +12,7 @@ function nuevaIA(t, estilo, hand, board, elements) {
 }
 
 /** Bonos de la jugada (los recibe quien coloca) y de recursos, en el orden de la especificación. */
-const BONOS_JUGADA = ['PLUS', 'SUPER', 'ELEMENTAL', 'DOMINIO', 'HUMILLACION', 'NEXO', 'COMBO', 'TRIADA', 'ESCALERA', 'ESPEJO', 'VENGANZA', 'VINCULO', 'ASEDIO', 'RACHA'];
+const BONOS_JUGADA = ['PLUS', 'SUPER', 'ELEMENTAL', 'DOMINIO', 'HUMILLACION', 'NEXO', 'COMBO', 'TRIADA', 'VINCULO', 'ASEDIO', 'RACHA'];
 const BONOS_RECURSO = ['FURIA', 'EXHUMAR', 'TEMPLANZA', 'UMBRAL'];
 const TODOS_BONOS = BONOS_JUGADA.concat(BONOS_RECURSO);
 

@@ -9,31 +9,25 @@
 //   --ia AZUL,ROJO   por defecto BALANCED,BALANCED
 //   --trabajos K     hilos (por defecto, los núcleos)
 //   --salida DIR     carpeta del JSON resumido (por defecto test/resultados): medir_bonos_<N>p_s<semilla>.json
+//   --sin-subasta    quien inicia sale por sorteo (por defecto, la subasta de cartas de las reglas)
+//   --puja-antigua   la Estratega no ofrece la carta de más de ¡PRIMER GOLPE! (para comparar)
 //   --sin-json       no escribir JSON
 //   --lista          imprime las configuraciones y sale
 const path = require('path'), fs = require('fs'), os = require('os');
 const {Worker, isMainThread, parentPort} = require('worker_threads');
 const {jugarPartida, crearPartida, BONOS_JUGADA, TODOS_BONOS} = require('./partida_ia.js');
 
-const NUEVOS = ['TRIADA', 'ESCALERA', 'ESPEJO', 'VENGANZA', 'VINCULO', 'ASEDIO', 'RACHA'];
-const on = (...bs) => { const r = {}; for (const b of bs) r['BONUS_' + b] = true; return r; };
-const TODOS_REGLAS = Object.assign(on(...NUEVOS, 'UMBRAL', 'RESILIENCIA', 'ULTRA'), {RACHA_CONDICION: 'linea', RESILIENCIA_MODO: 'absoluto', ASEDIO_BORDES: true});
+const NUEVOS = ['TRIADA', 'VINCULO', 'ASEDIO', 'RACHA', 'UMBRAL', 'RESILIENCIA', 'ULTRA'];   // paquete «Suave», encendido por defecto desde el 15-dic-2026
+const bonos = (bs, v) => { const r = {}; for (const b of bs) r['BONUS_' + b] = v; return r; };
+const golpe = (n, modo) => ({FIRST_PLAYER_LINE_BONUS_DAMAGE: n, FIRST_PLAYER_LINE_BONUS_MODE: modo || 'first'});
 const CONFIGS = {
-	BASE: {}, BASE_EXH3: {EXHUMAR_VALUE: 3},
-	TRIADA: on('TRIADA'), ESCALERA: on('ESCALERA'), ESPEJO: on('ESPEJO'), VENGANZA: on('VENGANZA'), VINCULO: on('VINCULO'),
-	ASEDIO: Object.assign(on('ASEDIO'), {ASEDIO_BORDES: false}), ASEDIO_BORDES: Object.assign(on('ASEDIO'), {ASEDIO_BORDES: true}),
-	RACHA: Object.assign(on('RACHA'), {RACHA_CONDICION: 'linea'}), UMBRAL: on('UMBRAL'), ULTRA: on('ULTRA'),
-	RESIL_ABS: Object.assign(on('RESILIENCIA'), {RESILIENCIA_MODO: 'absoluto'}), RESIL_REL: Object.assign(on('RESILIENCIA'), {RESILIENCIA_MODO: 'relativo'}),
-	RACHA_CAPTURA: Object.assign(on('RACHA'), {RACHA_CONDICION: 'captura'}), RACHA_AMBAS: Object.assign(on('RACHA'), {RACHA_CONDICION: 'ambas'}),
-	TODOS: TODOS_REGLAS, TODOS_EXH3: Object.assign({}, TODOS_REGLAS, {EXHUMAR_VALUE: 3})
+	BASE: {},   // reglas por defecto: paquete Suave + ¡PRIMER GOLPE!
+	ANTES: Object.assign(bonos(NUEVOS, false), golpe(0)),   // las de antes del 15-dic-2026: sin los bonos nuevos ni ¡PRIMER GOLPE!
+	SIN_GOLPE: golpe(0), SOLO_GOLPE: bonos(NUEVOS, false),
+	GOLPE_2: golpe(2), GOLPE_N2: golpe(1, 2), GOLPE_TODAS: golpe(1, 'all'),
+	RESIL_REL: {RESILIENCIA_MODO: 'relativo'}, ASEDIO_SIN_BORDES: {ASEDIO_BORDES: false}
 };
-// TODOS menos uno (cuánto aporta cada bono al conjunto), Venganza a +1 y paquetes
-for (const b of NUEVOS.concat('UMBRAL', 'RESILIENCIA', 'ULTRA')) CONFIGS['SIN_' + b] = Object.assign({}, TODOS_REGLAS, {['BONUS_' + b]: false});
-CONFIGS.VENGANZA1 = Object.assign(on('VENGANZA'), {VENGANZA_VALUE: 1});
-CONFIGS.TODOS_VENG1 = Object.assign({}, TODOS_REGLAS, {VENGANZA_VALUE: 1});
-CONFIGS.SUAVE = Object.assign({}, TODOS_REGLAS, {BONUS_VENGANZA: false, BONUS_ESCALERA: false, BONUS_ESPEJO: false});   // solo los que casi no mueven el equilibrio
-CONFIGS.SUAVE_ESC = Object.assign({}, CONFIGS.SUAVE, {BONUS_ESCALERA: true});
-// RACHA_LINEA = RACHA (no se repite)
+for (const b of NUEVOS) CONFIGS['SIN_' + b] = {['BONUS_' + b]: false};   // cuánto aporta cada uno
 const HITOS = [5, 10];
 const MULTS = ['RESILIENCIA', 'ULTRA'];
 const BONOS_NUEVOS_COLS = TODOS_BONOS;   // columnas de las tablas 2 y 3
@@ -47,6 +41,8 @@ if (!isMainThread) {
 		if (tarea.fin) process.exit(0);
 		for (const k of Object.keys(defecto)) Game[k] = JSON.parse(JSON.stringify(defecto[k]));
 		Object.assign(Game, tarea.reglas);
+		if (tarea.sinSubasta) Game.START_AUCTION = false;
+		if (tarea.pujaAntigua) t.StrategistAI.prototype.auctionExtra = () => 0;
 		Game.CARDS_TO_WIN = Game.START_LIFE;
 		const recs = [];
 		for (let k = tarea.desde; k < tarea.hasta; k++) {
@@ -80,6 +76,7 @@ function analiza(recs, startMana) {
 	const n = recs.length, dec = recs.filter(r => r.w >= 0), M = {partidas: n, decididas: dec.length};
 	const [p, lo, hi] = wilson(dec.filter(r => r.w === r.ini).length, dec.length);
 	M.pInicia = p; M.ic95 = [lo, hi];
+	M.ganaAzul = 100 * dec.filter(r => r.w === 0).length / dec.length; M.azulInicia = 100 * recs.filter(r => r.ini === 0).length / n;   // para parejas de IA distintas
 	M.turnosPorJugador = recs.reduce((a, r) => a + r.turnos, 0) / n / 2;
 	M.fin = {}; for (const m of ['v', 's', 'm', 'd', 'o']) M.fin[m] = 100 * recs.filter(r => r.mot === m).length / n;
 	M.veces = {}; M.mana = {};
@@ -112,7 +109,7 @@ function parseArgs() {
 		const sig = () => a[++i];
 		if (a[i] === '--partidas') o.partidas = +sig(); else if (a[i] === '--semilla') o.semilla = +sig();
 		else if (a[i] === '--ia') o.ia = sig().split(','); else if (a[i] === '--trabajos') o.trabajos = +sig();
-		else if (a[i] === '--salida') o.salida = sig(); else if (a[i] === '--sin-json') o.json = false;
+		else if (a[i] === '--salida') o.salida = sig(); else if (a[i] === '--sin-subasta') o.sinSubasta = true; else if (a[i] === '--puja-antigua') o.pujaAntigua = true; else if (a[i] === '--sin-json') o.json = false;
 		else if (a[i] === '--config') o.config = sig().split(','); else if (a[i] === '--lista') o.lista = true;
 		else { console.error('opción desconocida: ' + a[i]); process.exit(2); }
 	}
@@ -135,8 +132,8 @@ async function main() {
 	}
 	if (!medir.length) { console.error('nada que medir'); return; }
 	const TROZO = Math.max(1, Math.min(100, Math.ceil(P.partidas / P.trabajos))), tareas = [], recs = {}, restantes = {};
-	for (const nm of medir) { recs[nm] = new Array(P.partidas); restantes[nm] = Math.ceil(P.partidas / TROZO); for (let d = 0; d < P.partidas; d += TROZO) tareas.push({id: tareas.length, nombre: nm, reglas: CONFIGS[nm], desde: d, hasta: Math.min(P.partidas, d + TROZO), semilla: P.semilla, ia: P.ia}); }
-	console.log(`Medición de bonos: ${P.ia.join(' vs ')}, ${P.partidas} partidas por configuración (semillas ${P.semilla}..${P.semilla + P.partidas - 1}), ${medir.length} configuraciones, ${P.trabajos} hilo(s).`);
+	for (const nm of medir) { recs[nm] = new Array(P.partidas); restantes[nm] = Math.ceil(P.partidas / TROZO); for (let d = 0; d < P.partidas; d += TROZO) tareas.push({id: tareas.length, nombre: nm, reglas: CONFIGS[nm], desde: d, hasta: Math.min(P.partidas, d + TROZO), semilla: P.semilla, ia: P.ia, sinSubasta: P.sinSubasta, pujaAntigua: P.pujaAntigua}); }
+	console.log(`Medición de bonos: ${P.ia.join(' vs ')}, ${P.partidas} partidas por configuración (semillas ${P.semilla}..${P.semilla + P.partidas - 1}), ${medir.length} configuraciones, ${P.sinSubasta ? 'SIN subasta' : 'con subasta'}${P.pujaAntigua ? ', puja antigua' : ''}, ${P.trabajos} hilo(s).`);
 	const t0 = Date.now(), pendientes = tareas.slice(), res = {};
 	await new Promise(resolve => {
 		let vivos = 0;
@@ -156,9 +153,9 @@ async function main() {
 	const fila = (nm, cols) => '| ' + [nm].concat(cols).join(' | ') + ' |';
 	const cab = (cols) => '| ' + cols.join(' | ') + ' |\n|' + cols.map(() => '---').join('|') + '|';
 	console.log('\n### 1. General');
-	console.log(cab(['config', 'inicia % [IC95]', 'turnos/jug', 'vida %', 'sin jug. %', 'maná %', 'mazo %', 'otros %', 'remont. t5 % (n)', 'remont. t10 % (n)']));
+	console.log(cab(['config', 'inicia % [IC95]', 'gana azul %', 'azul inicia %', 'turnos/jug', 'vida %', 'sin jug. %', 'maná %', 'mazo %', 'otros %', 'remont. t5 % (n)', 'remont. t10 % (n)']));
 	for (const nm of medir) { const M = res[nm], r5 = M.remontada[5], r10 = M.remontada[10];
-		console.log(fila(nm, [`${f(M.pInicia)} [${f(M.ic95[0])}-${f(M.ic95[1])}]`, f(M.turnosPorJugador), f(M.fin.v), f(M.fin.s), f(M.fin.m), f(M.fin.d), f(M.fin.o), `${f(r5.pct)} (${r5.conVentaja})`, `${f(r10.pct)} (${r10.conVentaja})`])); }
+		console.log(fila(nm, [`${f(M.pInicia)} [${f(M.ic95[0])}-${f(M.ic95[1])}]`, f(M.ganaAzul), f(M.azulInicia), f(M.turnosPorJugador), f(M.fin.v), f(M.fin.s), f(M.fin.m), f(M.fin.d), f(M.fin.o), `${f(r5.pct)} (${r5.conVentaja})`, `${f(r10.pct)} (${r10.conVentaja})`])); }
 	const colsV = TODOS_BONOS.concat(MULTS);
 	console.log('\n### 2. Veces por partida (suma de los dos jugadores)');
 	console.log(cab(['config'].concat(colsV)));
@@ -178,7 +175,7 @@ async function main() {
 	for (const nm of medir) delete res[nm].ganaInicia;
 	if (P.json) {
 		fs.mkdirSync(P.salida, {recursive: true});
-		const arch = path.join(P.salida, `medir_bonos_${P.partidas}p_s${P.semilla}.json`);
+		const arch = path.join(P.salida, `medir_bonos_${P.partidas}p_s${P.semilla}${P.sinSubasta ? '_sinsub' : ''}${P.pujaAntigua ? '_pujaant' : ''}_${P.ia.join('-')}.json`);
 		fs.writeFileSync(arch, JSON.stringify({ia: P.ia, partidas: P.partidas, semillaBase: P.semilla, configuraciones: medir.map(nm => ({nombre: nm, reglas: CONFIGS[nm], metricas: res[nm]}))}));
 	}
 	console.log(`\ntiempo total ${((Date.now() - t0) / 1000).toFixed(0)} s`);

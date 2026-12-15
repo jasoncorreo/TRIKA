@@ -73,7 +73,7 @@ const FX = global('Game.FX');
 // y el volumen de cada bono suben con el nivel de cadena (sin pasar del tope), que el maná pendiente se vacía, que las partículas vivas no pasan
 // de MAX_PARTICLES, que el contador acumulado suma, que un cambio de turno abre una cadena nueva y que REDUCED_FX no rompe nada.
 (function pruebaCadenas() {
-	const TIPOS = ['NEXO', 'SUPER', 'PLUS', 'ESCALERA', 'ELEMENTAL', 'HUMILLACION', 'FURIA', 'COMBO'];
+	const TIPOS = ['NEXO', 'SUPER', 'PLUS', 'TRIADA', 'ELEMENTAL', 'HUMILLACION', 'FURIA', 'COMBO'];
 	const hechos = [];
 	try {
 		for (const reducido of [false, true]) {
@@ -710,7 +710,7 @@ catch (e) { anomalias++; console.log('ERROR en «Maná X2»:', e.stack); }
 		});
 		return {reg, cx};
 	};
-	const esperado = {TRIADA: '¡TRÍADA!', ESCALERA: '¡ESCALERA!', ESPEJO: '¡ESPEJO!', VENGANZA: '¡VENGANZA!', VINCULO: '¡VÍNCULO!', ASEDIO: '¡ASEDIO!',
+	const esperado = {PRIMER_GOLPE: '¡PRIMER GOLPE!', TRIADA: '¡TRÍADA!', VINCULO: '¡VÍNCULO!', ASEDIO: '¡ASEDIO!',
 		RACHA: '¡RACHA!', UMBRAL: '¡UMBRAL!', RESILIENCIA: '¡RESILIENCIA!', ULTRA: '¡ULTRA!'};
 	const palabra = t => t.replace(/[¡!]/g, '').toUpperCase();
 	const sonidos = () => { global('var _reg2 = []; var _p2 = Game.Sound.play, _l2 = Game.Sound.later; Game.Sound.play = function(k, s, r) { _reg2.push([k, s, r]); }; Game.Sound.later = function(k, ms, s, r) { _reg2.push([k, s, r, ms]); };'); };
@@ -760,6 +760,21 @@ catch (e) { anomalias++; console.log('ERROR en «Maná X2»:', e.stack); }
 		}
 		global('window.innerWidth = ' + W0 + '; window.innerHeight = ' + H0); evalJuego('resize()');
 		global('Game.settings.FX.TEXT_STYLE = ' + JSON.stringify(JSON.parse(guardado).st));
+		// 2b) ¡PRIMER GOLPE! (daño, no maná): su texto sale una vez, con su sonido y antes que los bonos de maná, nunca dos textos a la vez
+		FX.clear(); sonidos();
+		{
+			const g = grabar(), vistos = []; J.context = g.cx;
+			FX.onEvents([{type: 'primerGolpe', jugador: true, danio: 1, posiciones: [0, 5, 10]}, {type: 'bonus', tipo: 'PLUS', jugador: true, cantidad: 1, origen: [0, 5, 10], cartas: [0, 5, 10], mana: 30}], st);
+			for (let i = 0; i < 900 && (i < 120 || FX.pendingMana(true) || FX.debug().banners); i++) {
+				game.update(); g.reg.textos.length = 0; game.draw();
+				const hay = ['PRIMER GOLPE', 'PLUS'].filter(p => g.reg.textos.some(x => x.s === p));
+				if (hay.length > 1) falla('¡PRIMER GOLPE! y ¡PLUS! a la vez');
+				if (hay.length && vistos[vistos.length - 1] !== hay[0]) vistos.push(hay[0]);
+			}
+			J.context = cxOriginal;
+			if (vistos.join() !== 'PRIMER GOLPE,PLUS') falla('¡PRIMER GOLPE!: textos ' + vistos.join('>'));
+			if (sonidosFin().filter(r => r[0] === 'PRIMER_GOLPE').length !== 1) falla('¡PRIMER GOLPE! sin su sonido');
+		}
 		// 3) multiplicador: ×2 con un solo bono y ×3 con varios; el maná del orbe sube EXACTAMENTE el total, de una vez y después del «×N»
 		const bon = (tipo, cantidad) => ({type: 'bonus', tipo, jugador: true, cantidad, origen: [0, 5, 10], cartas: [0, 5, 10], mana: 20});
 		const casos = [
@@ -767,7 +782,7 @@ catch (e) { anomalias++; console.log('ERROR en «Maná X2»:', e.stack); }
 				base: 2, total: 4, factor: 2, textos: ['RESILIENCIA']},
 			{nombre: '3 bonos ×3', evs: [bon('SUPER', 1), bon('NEXO', 1), bon('PLUS', 2), {type: 'multiplicador', jugador: true, tipos: ['RESILIENCIA', 'ULTRA'], base: 4, multiplicador: 3, total: 12, extra: 8, mana: 30}],
 				base: 4, total: 12, factor: 3, textos: ['RESILIENCIA', 'ULTRA']},
-			{nombre: '2 bonos ×2 ULTRA', evs: [bon('TRIADA', 1), bon('ESPEJO', 1), {type: 'multiplicador', jugador: true, tipos: ['ULTRA'], base: 2, multiplicador: 2, total: 4, extra: 2, mana: 24}],
+			{nombre: '2 bonos ×2 ULTRA', evs: [bon('TRIADA', 1), bon('VINCULO', 1), {type: 'multiplicador', jugador: true, tipos: ['ULTRA'], base: 2, multiplicador: 2, total: 4, extra: 2, mana: 24}],
 				base: 2, total: 4, factor: 2, textos: ['ULTRA']}];
 		const notas = [];
 		for (const reducido of [false, true]) for (const c of casos) {
@@ -792,7 +807,7 @@ catch (e) { anomalias++; console.log('ERROR en «Maná X2»:', e.stack); }
 				const pals = new Set();
 				for (const x of g.reg.textos) {
 					if (x.s === '×' + c.factor) tamX.add(Math.round(x.tam));
-					for (const t of ['RESILIENCIA', 'ULTRA', 'TRIADA', 'ESPEJO', 'SUPER', 'NEXO', 'PLUS']) if (x.s === t) { pals.add(t); if (orden[orden.length - 1] !== t) orden.push(t); }
+					for (const t of ['RESILIENCIA', 'ULTRA', 'TRIADA', 'VINCULO', 'SUPER', 'NEXO', 'PLUS']) if (x.s === t) { pals.add(t); if (orden[orden.length - 1] !== t) orden.push(t); }
 				}
 				if (pals.size > 1) dosTextos++;
 				if (!p && !d.banners && !d.counter) break;
@@ -878,8 +893,8 @@ catch (e) { anomalias++; console.log('ERROR en «Maná X2»:', e.stack); }
 // deja pendiente de llegar al orbe es EXACTAMENTE el de sus bonos (+ el extra del multiplicador); al final no queda nada pendiente y ninguna jugada lanza.
 (function pruebaTodosLosBonosNuevos() {
 	const falla = m => { anomalias++; console.log('ANOMALÍA: partida con los bonos nuevos, ' + m); };
-	const nuevos = ['TRIADA', 'ESCALERA', 'ESPEJO', 'VENGANZA', 'VINCULO', 'ASEDIO', 'RACHA', 'UMBRAL', 'RESILIENCIA', 'ULTRA'];
-	const extra = {ASEDIO_BORDES: true, RACHA_CONDICION: '"captura"', RESILIENCIA_MODO: '"relativo"', RESILIENCIA_DIFERENCIA: 1, ULTRA_TIPOS: 2, UMBRAL_MIN: 2};
+	const nuevos = ['TRIADA', 'VINCULO', 'ASEDIO', 'RACHA', 'UMBRAL', 'RESILIENCIA', 'ULTRA'];
+	const extra = {ASEDIO_BORDES: true, RESILIENCIA_MODO: '"relativo"', RESILIENCIA_DIFERENCIA: 1, ULTRA_TIPOS: 2, UMBRAL_MIN: 2};
 	const onOriginal = FX.onEvents, cuenta = {};
 	try {
 		global(nuevos.map(n => 'Game.BONUS_' + n + ' = true').join('; ') + '; ' + Object.keys(extra).map(k => 'Game.' + k + ' = ' + extra[k]).join('; ') + '; Game.settings.OPPONENT_AI = true');

@@ -1636,7 +1636,7 @@ function Game() {
 			options.seed = op.seed; options.decks = op.decks; options.ordenFijo = op.ordenFijo; options.inicia = op.inicia; options.elementos = op.elementos;
 		}
 		state = Engine.createGame(options);
-		if (Game.Historial) Game.Historial.empezar(state, Game.modo);
+		if (Game.Historial) Game.Historial.empezar(state, Game.modo, options);
 		if (leccion) {
 			Game.Tutorial.prepararPartida(state, leccion);   // jugadas previas (sin animar)
 			Game.Tutorial.empezar(state);
@@ -2742,7 +2742,9 @@ function Game() {
 				if (accion && accion.type === "auction" && Game.Auction.isBusy() && Game.Auction.stage === "espera")
 					Game.Auction.reabrir();   // oferta no válida: se vuelve a pedir
 			},
-			alError: function(mensaje) { if (Game.RedUI) Game.RedUI.error(mensaje); }
+			alError: function(mensaje) { if (Game.RedUI) Game.RedUI.error(mensaje); },
+			registro: function() { return Game.Historial ? Game.Historial.registroRed() : null; },   // invitado: su copia de la partida para el anfitrión
+			alRegistro: function(registro, id) { if (Game.Historial) Game.Historial.recibirRegistro(registro, id); }
 		};
 	};
 
@@ -2769,11 +2771,15 @@ function Game() {
 		Game.enMenu = false;
 		restart(true);
 		init = true; timer = 0; loadCardCount = Game.HAND_SIZE * 2;   // sin reparto animado
+		var aplicar = function(accion) {   // sin animar, pero anotada en el historial
+			var previo = Game.Historial ? Game.Historial.antes(state, accion) : null, evs = Engine.apply(state, accion).events;
+			if (previo) Game.Historial.anotar(state, accion, evs, previo);
+		};
 		for (var i = 0; i < acciones.length; i++) {
-			Engine.apply(state, acciones[i]);
+			aplicar(acciones[i]);
 			if (acciones[i].type === "play") {   // el resto del turno lo deriva cada cliente de la jugada
-				if (state.phase === "placed") Engine.apply(state, {type: "resolve"});
-				if (state.phase === "resolved") Engine.apply(state, {type: "endTurn"});
+				if (state.phase === "placed") aplicar({type: "resolve"});
+				if (state.phase === "resolved") aplicar({type: "endTurn"});
 			}
 		}
 		Game.FX.clear();

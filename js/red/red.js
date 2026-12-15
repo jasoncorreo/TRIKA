@@ -29,6 +29,8 @@
  *   invalida {accion, reason}                      anfitrión → invitado: la propuesta no vale
  *   latido {t} / latidoOk {t}                      cada ~2 s; sin nada recibido en ~6 s = desconectado
  *   sync {config, acciones}                        anfitrión → invitado al reconectar: semilla + lista completa de acciones
+ *   historial {i, total, trozo}                    invitado → anfitrión: su registro de la partida (Game.Historial) en trozos, al terminar o al salir
+ *   pideHistorial                                  anfitrión → invitado: el anfitrión sale; el invitado le manda lo que lleve
  * DESCONEXIÓN: la partida se PAUSA (nadie actúa) y el que sigue conectado ve una cuenta atrás de 60 s. Si el otro vuelve (el invitado
  * reintenta unirse al mismo código; el anfitrión recrea la sala con el mismo código) se resincroniza y sigue. Si no vuelve: pierde por
  * "abandono"; si quien llega al límite tampoco tiene red (se cayeron los dos): "anular" (sin ganador).
@@ -43,6 +45,11 @@ Game.Red = (function() {
 	R.SILENCIO_MS = 6000;    // sin recibir nada durante este tiempo: desconectado
 	R.GRACIA_MS = 60000;     // cuenta atrás de la pausa: si el otro no vuelve, abandono
 	R.REINTENTO_MS = 2000;   // cada cuánto se reintenta la conexión durante la pausa
+
+	R.TROZO = 6000;          // caracteres por mensaje del registro (un mensaje JSON de PeerJS no puede pasar de ~16 KB)
+	R.MAX_TROZOS = 30;
+	R.DESPEDIDA_MS = 1500;   // al salir se espera esto como mucho para que llegue el registro del invitado antes de cortar el enlace
+	R.programar = function(fn, ms) { setTimeout(fn, ms); };
 
 	/** Reloj inyectable (ms). Las pruebas lo sustituyen por uno falso. */
 	R.ahora = function() { return Date.now(); };
@@ -268,6 +275,8 @@ Game.Red = (function() {
 	 *   alEstado(sesion)           (opcional) cambió el estado de la sesión (esperando, jugando, pausada...)
 	 *   alRechazo(info)            (opcional) versiones distintas: {motivo, versionAnfitrion, versionInvitado}
 	 *   alInvalida(accion, reason) (opcional) el anfitrión rechazó nuestra propuesta
+	 *   registro()                 (opcional) invitado: copia de la partida para el historial del anfitrión (objeto o null)
+	 *   alRegistro(registro, id)   (opcional) anfitrión: llegó la del invitado
 	 *   alError(mensaje)           (opcional) no se pudo crear la sala / unirse
 	 * @param {Object} o  {rol: "anfitrion"|"invitado", transporte, juego, codigo, config?, acciones?, version?}
 	 */
@@ -405,7 +414,32 @@ Game.Red = (function() {
 		this.terminar();
 	};
 
+	/** Invitado: manda su registro de la partida al anfitrión, en trozos y sin avisar en pantalla. false si no hay nada o no hay enlace. */
+	Sesion.prototype.enviarRegistro = function() {
+		if (this.anfitrion || !this.conectado || !this.juego.registro) return false;
+		var r = this.juego.registro(), txt = r ? JSON.stringify(r) : "", total = Math.ceil(txt.length / R.TROZO);
+		if (!total || total > R.MAX_TROZOS) return false;
+		for (var i = 0; i < total; i++)
+			if (this.enviar({tipo: "historial", i: i, total: total, trozo: txt.substr(i * R.TROZO, R.TROZO)}) === false) return false;
+		return true;
+	};
+
+	/** Anfitrión: junta los trozos (llegan en orden) y entrega el registro completo. Lo que no cuadre se descarta. */
+	Sesion.prototype.recibirRegistro = function(m) {
+		if (!(m.total >= 1 && m.total <= R.MAX_TROZOS) || typeof m.trozo !== "string" || m.trozo.length > R.TROZO) { this.trozos = null; return; }
+		if (m.i === 0) this.trozos = [];
+		if (!this.trozos || m.i !== this.trozos.length) { this.trozos = null; return; }
+		this.trozos.push(m.trozo);
+		if (this.trozos.length < m.total) return;
+		var r = null;
+		try { r = JSON.parse(this.trozos.join("")); } catch (e) { /* dañado: se descarta */ }
+		this.trozos = null;
+		if (r && this.juego.alRegistro) this.juego.alRegistro(r, R.idPartida(this));
+		if (this.estado === "cerrada") this.cortar();   // solo se esperaba esto para salir
+	};
+
 	Sesion.prototype.terminar = function() {
+		if (this.estado !== "terminada") this.enviarRegistro();
 		this.propuestaEnVuelo = null;
 		this.cambiar("terminada");
 		this.olvidar();
@@ -416,7 +450,10 @@ Game.Red = (function() {
 	Sesion.prototype.recibir = function(m) {
 		if (!m || typeof m !== "object") return;
 		this.ultimoRecibido = this.ahora();
+		if (this.estado === "cerrada" && m.tipo !== "historial") return;   // despidiéndose: ya solo interesa el registro
 		switch (m.tipo) {
+		case "historial": if (this.anfitrion) this.recibirRegistro(m); break;
+		case "pideHistorial": this.enviarRegistro(); break;
 		case "hola": if (this.anfitrion) this.recibirHola(m); break;
 		case "rechazo": if (!this.anfitrion) this.recibirRechazo(m); break;
 		case "config": if (!this.anfitrion) this.recibirConfig(m); break;
@@ -652,10 +689,25 @@ Game.Red = (function() {
 	/** Cierra la sesión (sale de la partida): cierra el transporte; el otro lo verá como una desconexión. */
 	Sesion.prototype.cerrar = function() {
 		if (this.estado === "cerrada") return;
+		var antes = this.estado, self = this, esperar = false;
+		if (this.iniciada && this.conectado && antes !== "terminada") {   // abandona a mitad: el registro del invitado sale antes de cortar
+			if (!this.anfitrion) esperar = this.enviarRegistro();
+			else if (this.juego.alRegistro) esperar = this.enviar({tipo: "pideHistorial"}) !== false;
+		}
 		this.olvidar();
 		this.estado = "cerrada";
+		if (esperar) R.programar(function() { self.cortar(); }, R.DESPEDIDA_MS);
+		else this.cortar();
+	};
+
+	Sesion.prototype.cortar = function() {
+		if (this.cortada) return;
+		this.cortada = true;
 		try { this.transporte.cerrar(); } catch (e) { /* ya cerrado */ }
 	};
+
+	/** Id común de la partida en los dos historiales: sala y semilla. */
+	R.idPartida = function(s) { return "red-" + s.codigo + "-" + (s.config.semilla >>> 0).toString(36); };
 
 	// ---------------------------------------------------------------- API del juego
 

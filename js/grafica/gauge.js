@@ -637,13 +637,13 @@ Game.Hud = (function() {
 	};
 
 	/**
-	 * Triángulo rojo pequeño en la esquina del tablero donde empiezan los efectos de la partida (state.esquina: 0-3, en sentido horario desde arriba a
+	 * Triángulo dorado pequeño en la esquina del tablero donde empiezan los efectos de la partida (state.esquina: 0-3, en sentido horario desde arriba a
 	 * la izquierda; ver Engine.ordenLectura).
 	 */
 	H.dibujarEsquina = function(esquina) {
 		if (esquina === undefined) return;
 		if (Game.tableroGirado()) esquina = (esquina + 2) % 4;
-		var ctx = jaws.context, L = Game.CARD_LENGTH, medio = (Game.BOARD_SIZE / 2 + 0.025) * L, t = L * 0.13;   // pegado al borde: no tapa el coste de la carta
+		var ctx = jaws.context, L = Game.CARD_LENGTH, medio = (Game.BOARD_SIZE / 2 + 0.025) * L, t = L * 0.11;   // pegado al borde: no tapa el coste de la carta
 		var sx = (esquina === 0 || esquina === 3) ? 1 : -1, sy = (esquina < 2) ? 1 : -1;   // hacia dentro del tablero
 		var x = jaws.width / 2 - sx * medio, y = jaws.height / 2 - sy * medio;
 		ctx.save();
@@ -652,10 +652,10 @@ Game.Hud = (function() {
 		ctx.lineTo(x + sx * t, y);
 		ctx.lineTo(x, y + sy * t);
 		ctx.closePath();
-		ctx.fillStyle = "#d8261c";
+		ctx.fillStyle = "#d9ab4a";
 		ctx.fill();
 		ctx.lineWidth = Math.max(L * 0.01, 1);
-		ctx.strokeStyle = "rgba(255, 214, 190, 0.85)";
+		ctx.strokeStyle = "rgba(255, 240, 200, 0.8)";
 		ctx.stroke();
 		ctx.restore();
 	};

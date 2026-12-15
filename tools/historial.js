@@ -7,16 +7,17 @@ const raiz = path.join(__dirname, '..');
 
 /** Une archivos exportados sin repetir partidas (mismo id: la copia con más jugadas). */
 function unir(archivos) {
-	const m = new Map(), jugadores = new Set();
+	const m = new Map(), jugadores = new Set(), reglas = {};
 	for (const d of archivos) {
 		if (!d || !Array.isArray(d.partidas)) continue;
+		Object.assign(reglas, d.reglas);
 		for (const p of d.partidas) {
-			const k = d.jugador + '/' + p.id, v = m.get(k);
-			jugadores.add(d.jugador);
+			const j = p.jugador || d.jugador, k = j + '/' + p.id + '/' + p.local, v = m.get(k);   // en red el archivo del anfitrión trae también la del invitado
+			jugadores.add(j);
 			if (!v || p.jugadas.length >= v.jugadas.length) m.set(k, p);
 		}
 	}
-	return {partidas: [...m.values()].sort((a, b) => a.fecha < b.fecha ? -1 : 1), jugadores: jugadores.size};
+	return {partidas: [...m.values()].sort((a, b) => a.fecha < b.fecha ? -1 : 1), jugadores: jugadores.size, reglas};
 }
 
 /** Game.Historial del juego, para usar el mismo resumen. */

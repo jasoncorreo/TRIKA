@@ -129,7 +129,7 @@ Game.LECCIONES = [
 		pasos: [
 			{texto: "Pasa el cursor sobre la carta marcada: el recuadro «Habilidad» muestra su texto y su activador.", condicion: {continuar: true}, resaltar: {carta: 3232}},
 			{texto: "Colócala: su habilidad se activa y queda anotada en el historial (botón del rayo, arriba a la derecha).", condicion: {evento: "ability", dueno: "jugador"}, resaltar: {casilla: 6, carta: 3232}},
-			{texto: "Los efectos se resuelven en orden de lectura, como en un libro, empezando por la esquina del tablero marcada con un triángulo rojo. Esa esquina se sortea en cada partida y vale para los dos jugadores.", condicion: {continuar: true}}
+			{texto: "Los efectos se resuelven en orden de lectura, como en un libro, empezando por la esquina del tablero marcada con un triángulo dorado. Esa esquina se sortea en cada partida y vale para los dos jugadores.", condicion: {continuar: true}}
 		],
 		meta: {texto: "Activa una habilidad y encuéntrala en el historial.", condicion: {evento: "ability", dueno: "jugador"}},
 		consejos: "",

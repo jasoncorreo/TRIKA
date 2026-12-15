@@ -35,12 +35,12 @@ prueba('IA: el maná de los bonos y el daño de sus jugadas coinciden con Engine
 		for (let paso = 0; paso < 60 && !Engine.isOver(s); paso++) {
 			const me = s.turn, side = Engine.side(s, me), a = ai[me];
 			a.update(Game.CARDS_TO_WIN - Engine.life(s, !me), Game.CARDS_TO_WIN - Engine.life(s, me), side.mana, Engine.side(s, !me).mana, side.deck.length,
-				{thisLife: Engine.life(s, me), thatLife: Engine.life(s, !me), cardBonus: Engine.firstCardBonus(s, me)});
+				{thisLife: Engine.life(s, me), thatLife: Engine.life(s, !me), mods: Engine.turnModifiers(s, me)});
 			for (const c of a.banish) Engine.apply(s, {type: 'sacrifice', index: side.hand.indexOf(c)});
 			if (Engine.isOver(s) || a.nextCard === undefined) break;
 			// cada carta de la mano en cada casilla vacía (el estado de la IA es el de después de sacrificar)
 			a.update(Game.CARDS_TO_WIN - Engine.life(s, !me), Game.CARDS_TO_WIN - Engine.life(s, me), side.mana, Engine.side(s, !me).mana, side.deck.length,
-				{thisLife: Engine.life(s, me), thatLife: Engine.life(s, !me), cardBonus: Engine.firstCardBonus(s, me)});
+				{thisLife: Engine.life(s, me), thatLife: Engine.life(s, !me), mods: Engine.turnModifiers(s, me)});
 			for (let i = 0; i < side.hand.length; i++) for (let pos = 0; pos < Game.BOARD_CELLS; pos++) {
 				if (s.board[pos] !== undefined) continue;
 				const pv = Engine.preview(s, i, pos), f = a.features(side.hand[i], pos);
@@ -78,10 +78,10 @@ prueba('IA: valora DOMINIO (captura con un A impreso)', t => {
 
 prueba('IA: valora los bonos nuevos igual que el motor (simulate.manaGain = preview) y cuenta el Umbral al planear el maná', t => {
 	const {Engine} = t;
-	for (const k of ['PLUS', 'SUPER', 'TRIADA', 'ESCALERA', 'ESPEJO', 'VINCULO', 'ASEDIO', 'RACHA', 'VENGANZA', 'RESILIENCIA', 'ULTRA']) t.Game['BONUS_' + k] = true;
+	for (const k of ['PLUS', 'SUPER', 'TRIADA', 'VINCULO', 'ASEDIO', 'RACHA', 'RESILIENCIA', 'ULTRA']) t.Game['BONUS_' + k] = true;
 	const {s, ai} = preparar(t, [[10, 9, 8, 7], [3, 3, 3, 3]]); s.player.hand.forEach((c, i) => { c.element = i ? 'FUEGO' : 'AGUA'; c.element = Engine.ELEMENTS[c.element]; c.uid = 900 + i; });
 	[[0, 2, 4], [1, 2, 4], [4, 3, 4], [5, 3, 6]].forEach((d, i) => { const c = t.poner(s, d[0], P, [4, 4, 4, 4], i % 2 ? 'FUEGO' : 'AGUA'); c.mana = d[1]; c.uid = 800 + i; });
-	s.player.racha = 2; s.opponent.damage = 16; s.jugadaPrevia = {uid: 801, capturas: 1};
+	s.player.racha = 2; s.opponent.damage = 16;
 	ai.update(0, 0, 30, 20, 20, {thisLife: Engine.life(s, P), thatLife: Engine.life(s, Engine.OPPONENT), mods: Engine.turnModifiers(s, P)});
 	let n = 0;
 	for (const pos of [2, 3, 7, 8, 9, 10, 11]) for (let h = 0; h < 2; h++) { const pv = Engine.preview(s, h, pos); if (pv.valid) { eq(ai.simulate(s.player.hand[h], pos).manaGain, pv.combo.total, 'casilla ' + pos); n++; } }
@@ -352,6 +352,7 @@ pruebaDef('SUBASTA DE CARTAS: ninguna oferta inválida de ningún estilo en 64 p
 });
 
 pruebaDef('SUBASTA DE CARTAS: la Estratega ofrece 2 con mano de Ancla (sin ofrecer el ancla ni la que cubre), 0-1 sin ella; la Balanceada 0-1 (2 con el azar); ofrecen las de menor valor', t => {
+	t.Game.FIRST_PLAYER_LINE_BONUS_DAMAGE = 0;   // con ¡PRIMER GOLPE! la Estratega ofrece una más (prueba aparte)
 	const s = t.nuevo(), carta = r => ({ranks: r, mana: Math.floor(r.reduce((a, b) => a + b, 0) / 4), owner: P});
 	const ofrece = (IA, manos, x) => { const ai = new IA(manos, s.board, new Array(16).fill(0)); ai.random = () => x; return ai.auctionOffer(3); };
 	const ancla = [carta([10, 9, 2, 2]), carta([4, 4, 4, 5]), carta([6, 6, 6, 6]), carta([5, 4, 4, 4]), carta([5, 5, 5, 4])];   // sin cartas de descarte
@@ -367,6 +368,7 @@ pruebaDef('SUBASTA DE CARTAS: la Estratega ofrece 2 con mano de Ancla (sin ofrec
 });
 
 pruebaDef('SUBASTA DE CARTAS: con cartas de descarte (suma <= 16) la Ofensiva ofrece hasta 4 y la Balanceada 2; la Estratega se queda en 2; nunca todas', t => {
+	t.Game.FIRST_PLAYER_LINE_BONUS_DAMAGE = 0;
 	const s = t.nuevo(), carta = r => ({ranks: r, mana: Math.floor(r.reduce((a, b) => a + b, 0) / 4), owner: P});
 	const ofrece = (IA, manos, x, max) => { const ai = new IA(manos, s.board, new Array(16).fill(0)); ai.random = () => x; return ai.auctionOffer(max); };
 	const mano = [carta([10, 9, 2, 2]), carta([1, 2, 1, 2]), carta([6, 6, 6, 6]), carta([2, 1, 1, 1]), carta([1, 1, 2, 1]), carta([3, 3, 3, 3]), carta([5, 5, 5, 4])];
@@ -377,6 +379,14 @@ pruebaDef('SUBASTA DE CARTAS: con cartas de descarte (suma <= 16) la Ofensiva of
 	eq(ofrece(t.OffensiveAI, mano, 0.9, 6).length, 4, 'Ofensiva: como mucho 4');
 	eq(ofrece(t.DefensiveAI, mano, 0.5, 6).length, 0, 'Defensiva: prefiere responder');
 	for (let i = 0; i < 20; i++) eq(ofrece(t.RandomAI, mano, i / 20, 6).length <= 6, true, 'Aleatoria: deja al menos 1');
+});
+
+pruebaDef('SUBASTA DE CARTAS: con ¡PRIMER GOLPE! activo la Estratega ofrece una carta más (tope 4) sin tocar el ancla; las demás IA no cambian', t => {
+	const s = t.nuevo(), carta = r => ({ranks: r, mana: Math.floor(r.reduce((a, b) => a + b, 0) / 4), owner: P});
+	const n = (IA, mano, x, golpe) => { t.Game.FIRST_PLAYER_LINE_BONUS_DAMAGE = golpe; const ai = new IA(mano, s.board, new Array(16).fill(0)); ai.random = () => x; const o = ai.auctionOffer(6); eq(IA === t.StrategistAI && mano === ancla && (o.includes(0) || o.includes(2)), false, 'guarda el ancla y la que cubre'); return o.length; };
+	const ancla = [carta([10, 9, 2, 2]), carta([1, 2, 1, 2]), carta([6, 6, 6, 6]), carta([2, 1, 1, 1]), carta([1, 1, 2, 1]), carta([3, 3, 3, 3]), carta([5, 5, 5, 4])], floja = [carta([4, 4, 4, 4]), carta([3, 4, 3, 4]), carta([4, 4, 3, 4])];
+	for (const x of [0.1, 0.5, 0.9]) { eq(n(t.StrategistAI, ancla, x, 1), n(t.StrategistAI, ancla, x, 0) + 1, 'con Ancla, azar ' + x); eq(n(t.BalancedAI, ancla, x, 1), n(t.BalancedAI, ancla, x, 0)); eq(n(t.OffensiveAI, ancla, x, 1), n(t.OffensiveAI, ancla, x, 0)); }
+	eq([n(t.StrategistAI, ancla, 0.9, 1), n(t.StrategistAI, floja, 0.5, 0), n(t.StrategistAI, floja, 0.5, 1)].join(), '4,0,1', 'tope 4; sin mano para abrir, de 0 a 1');
 });
 
 // ---------- ORIENTACIÓN FIJA POR DUEÑO (10-dic-2026) ----------
