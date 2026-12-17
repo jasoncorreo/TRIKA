@@ -615,12 +615,18 @@ Game.Viewer = {
 		var bonosBtn = document.getElementById("bonos-btn");
 		if (bonosBtn)
 			bonosBtn.addEventListener("click", function() { Game.Viewer.open("bonos"); }, false);
+		var borrar = document.getElementById("borrar-progreso");
+		if (borrar)
+			borrar.addEventListener("click", function() { if (Game.Progreso) Game.Progreso.pedirBorrar(); }, false);
 		var credits = document.getElementById("credits-btn");
 		if (credits)
 			credits.addEventListener("click", function() { Game.Viewer.open("credits"); }, false);
 		var log = document.getElementById("ability-log-btn");
 		if (log)
-			log.addEventListener("click", function() { Game.Viewer.open("abilityLog"); }, false);
+			log.addEventListener("click", function() {
+				Game.Viewer.open("abilityLog");
+				if (Game.modo === "tutorial" && Game.Tutorial) Game.Tutorial.abrir("historial");   // Aprende TRIKA: paso «abre el historial»
+			}, false);
 		var active = document.getElementById("ability-active-btn");
 		if (active)
 			active.addEventListener("click", function() { Game.Viewer.open("abilityActive"); }, false);

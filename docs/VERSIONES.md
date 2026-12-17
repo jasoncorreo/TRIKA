@@ -4,6 +4,8 @@ Cada compilación queda aquí (la más nueva arriba). Se hace con `npm run compi
 
 | Versión | Fecha y hora (Costa Rica) | Qué cambió | Pruebas |
 |---|---|---|---|
+| 171226.1753 | 2026-12-17 17:53 | Progresión contra la CPU: tarjetas de nivel, desbloqueo, logros, pantalla final con Revancha y Borrar progreso | reglas 331 · IA 45 · sonidos 18 · creador 10 · humo 3 partidas, 0 anomalías |
+| 171226.1743 | 2026-12-17 17:43 | Aprende TRIKA: 23 lecciones con Trika, escenas guiadas, consejos en partida y progreso guardado | reglas 331 · IA 45 · sonidos 18 · creador 10 · humo 3 partidas, 0 anomalías |
 | 171226.0638 | 2026-12-17 06:38 | Sonidos propios de las dos victorias alternativas (dos variantes de cada una, que se alternan) | reglas 331 · IA 45 · sonidos 18 · creador 10 · humo 3 partidas, 0 anomalías |
 | 171226.0240 | 2026-12-17 02:40 | Niveles de la CPU (Aprendiz, Guardián, Hechicero y Leyenda), guardado central de partidas y medidas nuevas en Estadísticas | reglas 331 · IA 45 · sonidos 18 · creador 10 · humo 3 partidas, 0 anomalías |
 | 161226.2334 | 2026-12-16 23:34 | Tres canciones nuevas para las partidas, trueno grabado en los rayos y sonidos de los marcadores de la Tríada | reglas 331 · IA 45 · sonidos 18 · creador 10 · humo 3 partidas, 0 anomalías |

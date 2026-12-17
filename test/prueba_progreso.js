@@ -1,0 +1,150 @@
+// PROGRESIÓN contra la CPU (Fase 3): js/juego/progreso.js (récord, desbloqueo, logros, borrar), las tarjetas de nivel del título,
+// el recuadro de fin de partida (js/interfaz/fin_partida.js) y su enganche en main.js, el interruptor de Pruebas y el logro del tutorial.
+// Uso: node test/prueba_progreso.js   (solo imprime el resumen y los fallos)
+'use strict';
+const cargar = require('./entorno.js');
+let ok = 0, fallas = 0;
+function prueba(nombre, fn) { try { fn(); ok++; } catch (e) { fallas++; console.log('FALLA: ' + nombre + '\n   ' + (e.stack || e.message).split('\n').slice(0, 4).join('\n   ')); } }
+function eq(a, b, msg) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error((msg || '') + ' esperado ' + JSON.stringify(b) + ', obtenido ' + JSON.stringify(a)); }
+function cierto(c, msg) { if (!c) throw new Error(msg); }
+
+const t = cargar(), G = t.global('Game'), E = t.global('Engine'), game = t.game, P = G.Progreso;
+
+// DOM falso con elementos persistentes; el panel «Contra la CPU» con sus 4 botones de nivel
+const els = {};
+function nodo(id) {
+	const e = {id: id, style: {}, hidden: true, innerHTML: '', className: '', textContent: '', disabled: false, atr: {},
+		classList: {add() {}, remove() {}, toggle() {}, contains: () => false}, addEventListener() {}, querySelector: () => null, querySelectorAll: () => [],
+		getBoundingClientRect: () => ({left: 0, top: 0, width: 0, height: 0}), setAttribute(a, v) { e.atr[a] = v; }, getAttribute: a => (a in e.atr ? e.atr[a] : null),
+		contains: () => false, scrollIntoView() {}};
+	return e;
+}
+function el(id) { return els[id] || (els[id] = nodo(id)); }
+const botonesNivel = Object.keys(G.NIVELES_IA).map(n => { const b = nodo(); b.atr['data-nivel'] = n; return b; });
+el('titulo-cpu').querySelectorAll = sel => (sel === 'button[data-nivel]' ? botonesNivel : botonesNivel.filter(b => !b.disabled));
+const emPruebas = nodo();
+el('titulo-pruebas').querySelector = sel => (sel === 'button[data-desbloquear] em' ? emPruebas : null);
+t.sb.document.getElementById = el;
+
+const almacen = {};
+G.__ls = {getItem: k => (k in almacen ? almacen[k] : null), setItem: (k, v) => { almacen[k] = String(v); }, removeItem: k => { delete almacen[k]; }};
+t.global('window.localStorage = Game.__ls');
+function frames(n, cond) { for (let i = 0; i < n; i++) { game.update(); if (i % 5 === 0) game.draw(); if (cond()) return; } }
+function limpio() { for (const k in almacen) delete almacen[k]; P.partida = null; }
+const gana = (nivel, extra) => Object.assign({nivel: nivel, ganador: 1, sacrificios: 1, vidaMin: 12}, extra || {});
+
+prueba('desbloqueo: Aprendiz y Guardián abiertos; cada nivel se abre al ganar al anterior; el interruptor de Pruebas abre todos', () => {
+	const v = P.vacio();
+	eq(['APRENDIZ', 'GUARDIAN', 'HECHICERO', 'LEYENDA'].map(n => P.desbloqueado(n, v, false)), [true, true, false, false]);
+	eq(P.requisito('HECHICERO'), 'Gana a Guardián para desbloquearlo');
+	eq(P.registrar(v, gana('APRENDIZ')).desbloquea, null, 'ganar a Aprendiz no abre nada nuevo');
+	eq(P.registrar(v, Object.assign(gana('GUARDIAN'), {ganador: -1})).desbloquea, null, 'perder no abre');
+	eq(P.registrar(v, gana('GUARDIAN')).desbloquea, 'HECHICERO');
+	eq(P.registrar(v, gana('GUARDIAN')).desbloquea, null, 'solo la primera vez');
+	cierto(P.desbloqueado('HECHICERO', v, false) && !P.desbloqueado('LEYENDA', v, false), 'Hechicero sí, Leyenda no');
+	cierto(P.desbloqueado('LEYENDA', P.vacio(), true), 'con el interruptor, todo');
+	eq(P.registrar(v, gana('HECHICERO')).desbloquea, 'LEYENDA');
+	eq(P.record('GUARDIAN', v), '2 V · 1 D'); eq(P.record('LEYENDA', v), '');
+	P.registrar(v, Object.assign(gana('LEYENDA'), {ganador: 0})); eq(P.record('LEYENDA', v), '0 V · 0 D · 1 E');
+	eq(P.estrellas('APRENDIZ'), '★☆☆☆'); eq(P.estrellas('LEYENDA'), '★★★★');
+});
+
+prueba('logros: primera victoria, cada nivel, sin sacrificar, remontada (vida <= 5); cada uno una sola vez', () => {
+	const v = P.vacio();
+	eq(P.registrar(v, Object.assign(gana('APRENDIZ'), {ganador: -1, sacrificios: 0, vidaMin: 1})).nuevos, [], 'perdiendo no hay logros');
+	eq(P.registrar(v, gana('APRENDIZ', {sacrificios: 0, vidaMin: 5}), 7).nuevos, ['primera', 'sinSacrificar', 'remontada']);
+	eq(v.logros.primera, 7, 'guarda la fecha');
+	eq(P.registrar(v, gana('APRENDIZ', {sacrificios: 0, vidaMin: 3})).nuevos, [], 'no se repiten');
+	P.registrar(v, gana('GUARDIAN')); P.registrar(v, gana('HECHICERO'));
+	eq(P.registrar(v, gana('LEYENDA', {vidaMin: 6})).nuevos, ['cadaNivel'], 'al ganar al último de los 4');
+	eq(P.registrar(v, gana('NADIE')).nuevos, [], 'nivel desconocido: no cuenta');
+});
+
+prueba('guardado: trika.progreso validado (lo dañado se ignora); conseguir; borrar quita récord, logros y Aprende TRIKA', () => {
+	limpio();
+	almacen['trika.progreso'] = JSON.stringify({victorias: {GUARDIAN: 2, NADIE: 3, LEYENDA: -1, APRENDIZ: 1.5}, derrotas: 'x', logros: {primera: 5, falso: 1, tutorial: 'hoy'}});
+	eq(P.leer(), {victorias: {GUARDIAN: 2}, derrotas: {}, empates: {}, logros: {primera: 5}});
+	almacen['trika.progreso'] = '{roto'; eq(P.leer(), P.vacio());
+	cierto(P.conseguir('tutorial') && !P.conseguir('tutorial') && !P.conseguir('inventado'), 'conseguir: nuevo una vez, desconocido no');
+	almacen['trika.aprende'] = '{"hechas":[1]}'; almacen['trika.desbloquearTodo'] = '1'; almacen['trika.nivelIA'] = 'GUARDIAN';
+	t.global('window.confirm = () => false'); cierto(!P.pedirBorrar() && 'trika.progreso' in almacen, 'cancelar no borra');
+	t.global('window.confirm = () => true'); cierto(P.pedirBorrar(), 'aceptar borra');
+	cierto(!('trika.progreso' in almacen) && !('trika.aprende' in almacen), 'récord, logros y lecciones fuera');
+	cierto(almacen['trika.desbloquearTodo'] === '1' && almacen['trika.nivelIA'] === 'GUARDIAN', 'el interruptor de Pruebas y el nivel elegido se quedan');
+	limpio();
+});
+
+prueba('tarjetas de nivel: nombre, estrellas, frase y récord; los cerrados deshabilitados con candado; el interruptor de Pruebas', () => {
+	limpio();
+	for (const n of Object.keys(G.NIVELES_IA)) { const x = G.NIVELES_IA[n]; cierto(x.frase && x.alGanar && x.alPerder, n + ': faltan frases'); }
+	almacen['trika.progreso'] = JSON.stringify({victorias: {APRENDIZ: 3}, derrotas: {APRENDIZ: 1}});
+	G.Titulo.irA('cpu');
+	const [ap, gu, he, le] = botonesNivel;
+	cierto(/Aprendiz/.test(ap.innerHTML) && /★<i class="nv-vacia">☆☆☆/.test(ap.innerHTML) && ap.innerHTML.indexOf(G.Tutorial.esc(G.NIVELES_IA.APRENDIZ.frase)) > 0, 'Aprendiz: nombre, estrellas y frase');
+	cierto(/Récord: 3 V · 1 D/.test(ap.innerHTML) && !/Récord/.test(gu.innerHTML), 'récord solo si hay partidas');
+	cierto(!ap.disabled && !gu.disabled && he.disabled && le.disabled, 'Hechicero y Leyenda cerrados');
+	cierto(/🔒 Gana a Guardián/.test(he.innerHTML) && /cerrado/.test(he.className) && !/Récord/.test(he.innerHTML), 'candado con el requisito');
+	eq(G.Titulo.botones().length, 2, 'el teclado solo recorre los abiertos');
+	G.Titulo.irA('pruebas'); eq(emPruebas.textContent, 'No');
+	const boton = datos => ({disabled: false, getAttribute: a => (a in datos ? datos[a] : null)});
+	G.Titulo.accion(boton({'data-desbloquear': ''}));
+	eq([emPruebas.textContent, almacen['trika.desbloquearTodo']], ['Sí', '1']);
+	G.Titulo.irA('cpu'); cierto(!he.disabled && !le.disabled, 'con el interruptor, todos abiertos');
+	G.Titulo.accion(boton({'data-desbloquear': ''})); eq(emPruebas.textContent, 'No');
+	G.Titulo.irA('cpu'); cierto(le.disabled, 'apagado, vuelve el candado');
+	limpio();
+});
+
+prueba('partida contra la CPU: cuenta sacrificios y vida más baja; al ganar, recuadro final con frase, logros, rival nuevo y Revancha', () => {
+	limpio();
+	almacen['trika.progreso'] = JSON.stringify({victorias: {APRENDIZ: 1}});
+	G.guardarNivel('GUARDIAN');
+	G.elegirModo('cpu');
+	eq([G.modo, G.settings.AI_OPPONENT, P.partida.nivel], ['cpu', 'GUARDIAN', 'GUARDIAN']);
+	if (game.getState().phase === 'auction') {   // la subasta de inicio primero (ofrece 1 carta; el rival, ninguna)
+		frames(200, () => G.Auction.isBusy()); G.Auction.sel = [0]; G.Auction.submit(); frames(3000, () => !G.Auction.isBusy());
+	}
+	cierto(game.getState().phase !== 'auction', 'subasta resuelta');
+	const s = game.getState();
+	P.alEventos([{type: 'sacrifice', owner: E.OPPONENT}], s); eq(P.partida.sacrificios, 0, 'los del rival no cuentan');
+	P.alEventos([{type: 'sacrifice', owner: E.PLAYER}], s); eq(P.partida.sacrificios, 1);
+	s.opponent.damage = 16;   // el azul baja a 4 de vida...
+	P.alEventos([], s); eq(P.partida.vidaMin, 4);
+	s.opponent.damage = 0; s.player.damage = 30;   // ...y remonta: el rojo cae
+	let i = 0;
+	for (; i < 3000 && el('fin-partida').hidden; i++) { game.update(); if (i % 10 === 0) game.draw(); }
+	cierto(!el('fin-partida').hidden, 'sale el recuadro final');
+	const h = el('fin-partida').innerHTML;
+	cierto(h.indexOf(G.Tutorial.esc(G.NIVELES_IA.GUARDIAN.alPerder)) > 0 && /Guardián/.test(h) && /★★<i class="nv-vacia">☆☆/.test(h), 'rival, nivel y su frase al perder');
+	cierto(/Logro: Remontada desde 5 de vida/.test(h) && !/Ganaste sin sacrificar/.test(h), 'logros de esta partida (sacrificó: sin ese logro)');
+	cierto(/Nuevo rival desbloqueado: <b>Hechicero/.test(h) && /Récord contra Guardián: 1 V · 0 D/.test(h), 'rival desbloqueado y récord');
+	cierto(/data-fin="revancha"/.test(h) && /data-fin="rival"/.test(h) && /data-fin="menu"/.test(h), 'Revancha, Cambiar rival y Menú');
+	eq(P.leer().victorias.GUARDIAN, 1, 'apuntada');
+	for (let k = 0; k < 30; k++) game.update();
+	eq(P.leer().victorias.GUARDIAN, 1, 'una sola vez');
+	G.FinPartida.accion('revancha');
+	cierto(el('fin-partida').hidden && !game.getState().opponent.damage && P.partida && P.partida.resultado === null, 'Revancha: partida nueva contra el mismo nivel, recuadro fuera');
+	G.FinPartida.mostrar({ganador: -1, nuevos: []}, 'LEYENDA');
+	cierto(el('fin-partida').innerHTML.indexOf(G.Tutorial.esc(G.NIVELES_IA.LEYENDA.alGanar)) > 0, 'al perder, la frase del rival que gana');
+	G.FinPartida.accion('menu'); cierto(el('fin-partida').hidden && G.enMenu, 'Menú: al título');
+	limpio();
+});
+
+prueba('fuera del modo cpu no se apunta nada; el logro del tutorial al completar las 23 lecciones', () => {
+	limpio();
+	G.elegirModo('local');
+	eq(P.partida, null);
+	const s = game.getState(); s.player.damage = 30;
+	for (let i = 0; i < 400; i++) game.update();
+	cierto(el('fin-partida').hidden && !('trika.progreso' in almacen), 'dos jugadores: sin récord ni recuadro');
+	const N = G.Tutorial.total();
+	almacen['trika.aprende'] = JSON.stringify({hechas: Array.from({length: N - 1}, (_, k) => k + 1)});
+	G.Tutorial.iniciar(N);
+	G.Tutorial.seg.superada = true; G.Tutorial.completar();
+	cierto(P.leer().logros.tutorial !== undefined, 'logro «Terminaste el tutorial»');
+	G.Tutorial.cerrar();
+	limpio();
+});
+
+console.log('progresión: ' + ok + ' pruebas correctas, ' + fallas + ' fallidas');
+if (fallas) process.exit(1);

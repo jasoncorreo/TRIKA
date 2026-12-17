@@ -2,7 +2,7 @@
 
 /**
  * Pantalla de título (fase C): superposición HTML (#titulo en index.html) con Jugar / Aprender / Pruebas / Créditos.
- * Paneles: "principal", "jugar" (Contra la CPU, En red [próximamente], Dos jugadores) y "aprender" (las 8 lecciones).
+ * Paneles: "principal", "jugar" (Contra la CPU, En red [próximamente], Dos jugadores) y "aprender" (las lecciones de Aprende TRIKA, generadas por Game.Tutorial.actualizarMarcas).
  * Teclado: flechas arriba/abajo, Enter, Esc (vuelve al panel principal). La partida se crea al elegir modo (Game.elegirModo).
  */
 Game.Titulo = {
@@ -28,6 +28,8 @@ Game.Titulo = {
 		if (Game.Titulo.indice >= b.length) Game.Titulo.indice = 0;
 		for (i = 0; i < b.length; i++)
 			b[i].className = b[i].className.replace(/\s*\bsel\b/g, "") + (i === Game.Titulo.indice ? " sel" : "");
+		if (Game.Titulo.panel === "aprender" && b[Game.Titulo.indice] && b[Game.Titulo.indice].scrollIntoView)   // la lista de lecciones se desplaza sola
+			b[Game.Titulo.indice].scrollIntoView({block: "nearest"});
 	},
 
 	/** Muestra un panel y selecciona su primer botón (o el que tenga data-modo = pref). */
@@ -40,7 +42,12 @@ Game.Titulo = {
 			if (p) p.hidden = (paneles[i] !== nombre);
 		}
 		T.indice = 0;
-		if (nombre === "aprender" && Game.Tutorial && Game.Tutorial.actualizarMarcas) Game.Tutorial.actualizarMarcas();   // ✓ en las lecciones superadas
+		if (nombre === "cpu") T.rellenarNiveles();   // récord y candados al día
+		if (nombre === "pruebas") T.rellenarPruebas();
+		if (nombre === "aprender" && Game.Tutorial && Game.Tutorial.actualizarMarcas) {   // lista de lecciones con ✓, progreso «n de N» y la primera sin hacer seleccionada
+			var primera = Game.Tutorial.actualizarMarcas();
+			if (typeof primera === "number" && primera >= 0) T.indice = primera;
+		}
 		if (pref) {
 			var b = T.botones();
 			for (i = 0; i < b.length; i++)
@@ -50,15 +57,29 @@ Game.Titulo = {
 		if (nombre === "red" && Game.RedUI) Game.RedUI.alMostrar();   // JUEGO EN RED: avisa si aún no hay conexión disponible
 	},
 
-	/** Textos de los botones de nivel del panel «Contra la CPU» (salen de Game.NIVELES_IA: nombre y dificultad). */
+	/**
+	 * Tarjetas de nivel del panel «Contra la CPU» (Fase 3): nombre, estrellas de dificultad, frase de personalidad y récord; los niveles cerrados
+	 * salen deshabilitados con su candado («Gana a … para desbloquearlo»). Datos: Game.NIVELES_IA y Game.Progreso.
+	 */
 	rellenarNiveles: function() {
-		var p = Game.Titulo.el("titulo-cpu");
+		var p = Game.Titulo.el("titulo-cpu"), P = Game.Progreso, v = P ? P.leer() : null, todo = P ? P.todo() : true, esc = Game.Tutorial ? Game.Tutorial.esc : String;
 		if (!p || !p.querySelectorAll) return;
 		Array.prototype.slice.call(p.querySelectorAll("button[data-nivel]")).forEach(function(b) {
-			var n = Game.NIVELES_IA[b.getAttribute("data-nivel")], sp = b.querySelector("span"), em = b.querySelector("em");
-			if (n && sp) sp.textContent = n.nombre;
-			if (n && em) em.textContent = n.etiqueta;
+			var id = b.getAttribute("data-nivel"), n = Game.NIVELES_IA[id];
+			if (!n) return;
+			var abierto = !P || P.desbloqueado(id, v, todo), rec = P && abierto ? P.record(id, v) : "";
+			b.className = "nivel-tarjeta" + (abierto ? "" : " cerrado");
+			b.disabled = !abierto;
+			b.innerHTML = "<span class=\"nv-nombre\">" + esc(n.nombre) + "</span><em class=\"nv-estrellas\" title=\"" + esc(n.etiqueta) + "\">" +
+				(P ? P.estrellasHtml(id) : "") + " " + esc(n.etiqueta) + "</em>" +
+				"<small class=\"nv-frase\">" + (abierto ? "«" + esc(n.frase || "") + "»" : "🔒 " + esc(P.requisito(id))) + "</small>" +
+				(rec ? "<small class=\"nv-record\">Récord: " + esc(rec) + "</small>" : "");
 		});
+	},
+	/** Botón «Desbloquear todos los niveles» del menú Pruebas: su estado. */
+	rellenarPruebas: function() {
+		var b = Game.Titulo.el("titulo-pruebas"), em = b && b.querySelector ? b.querySelector("button[data-desbloquear] em") : null;
+		if (em) em.textContent = Game.Progreso && Game.Progreso.todo() ? "Sí" : "No";
 	},
 
 	/** Vuelve a la pantalla de título (desde el menú de opciones o al arrancar sin ?modo). */
@@ -72,6 +93,8 @@ Game.Titulo = {
 		if (Game.Viewer) Game.Viewer.close();
 		if (Game.Menu) Game.Menu.close();
 		if (Game.Tutorial && Game.Tutorial.cerrar) Game.Tutorial.cerrar();   // sale del modo Aprender (oculta el recuadro de guía)
+		if (Game.Consejos) Game.Consejos.reiniciar();   // sin globo de consejo en el título
+		if (Game.FinPartida) Game.FinPartida.ocultar();
 		if (t) t.hidden = false;
 		// preselecciona el último modo usado (solo preselecciona: no salta el menú)
 		var modo;
@@ -117,6 +140,10 @@ Game.Titulo = {
 			Game.Viewer.open("bonos");   // solo en el menú Pruebas: panel «Bonos y combos» (viewer.js; se guarda en trika.bonos)
 		else if (btn.getAttribute("data-estadisticas") !== null)
 			Game.EstadisticasUI.abrir();
+		else if (btn.getAttribute("data-desbloquear") !== null) {   // Pruebas: abre (o vuelve a cerrar) todos los niveles de la CPU
+			Game.Progreso.alternarTodo();
+			T.rellenarPruebas();
+		}
 	},
 
 	/** Teclado del título: true si la tecla se usó. */

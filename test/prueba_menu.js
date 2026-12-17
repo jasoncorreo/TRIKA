@@ -81,11 +81,11 @@ prueba('index.html: pantalla de título con Jugar / Aprender / Pruebas / Crédit
 	if (jugar.indexOf('data-modo="local"') < 0) throw new Error('falta modo local');
 	if (!/data-ir="red"/.test(jugar) || jugar.indexOf('Próximamente') >= 0 || html.indexOf('id="titulo-red"') < 0 || html.indexOf('js/red/red.js') < 0) throw new Error('«En red» debe abrir su panel (data-ir=red, titulo-red) y cargar js/red/red.js');
 	const aprender = html.split('id="titulo-aprender"')[1];
-	eq((aprender.match(/data-leccion="\d"><span>/g) || []).length, 8, 'ocho lecciones activas'); if (/disabled|En preparaci/.test(aprender.split('</div>')[0])) throw new Error('las lecciones ya no deben estar deshabilitadas');
+	if (aprender.split('</div>')[0].indexOf('id="aprender-progreso"') < 0 || html.indexOf('id="aprender-lista"') < 0) throw new Error('el panel Aprender se genera desde Game.LECCIONES (#aprender-progreso, #aprender-lista)');   // la lista de lecciones la escribe js/juego/tutorial.js
 	if (!/id="menu-principal"/.test(html)) throw new Error('sin «Menú principal» en el menú de opciones');
-	for (const f of ['js/interfaz/titulo.js', 'js/datos/tutorial.js', 'js/juego/tutorial.js']) if (html.indexOf(f) < 0) throw new Error('index.html sin ' + f);
+	for (const f of ['js/interfaz/titulo.js', 'js/datos/tutorial.js', 'js/interfaz/trika.js', 'js/interfaz/consejos.js', 'js/juego/tutorial_logica.js', 'js/juego/tutorial.js']) if (html.indexOf(f) < 0) throw new Error('index.html sin ' + f);
 	if (!/sin-pruebas #moves/.test(fs.readFileSync(path.join(__dirname, '..', 'styles.css'), 'utf8'))) throw new Error('styles.css sin las reglas que ocultan las pruebas');
-	eq(G.LECCIONES.length, 8); eq(G.Tutorial.iniciar(9), false);
+	if (!(G.LECCIONES.length >= 1)) throw new Error('sin lecciones'); eq(G.Tutorial.iniciar(G.LECCIONES.length + 1), false);
 });
 
 prueba('modos: cpu y local usan las reglas por defecto aunque haya opciones guardadas; pruebas las aplica; las herramientas de pruebas solo en pruebas', () => {
@@ -348,10 +348,14 @@ prueba('niveles de IA: panel «Contra la CPU», nivel guardado, ciclo del menú 
 	G1.Titulo.accion(boton({'data-nivel': 'GUARDIAN'}));
 	eq(almacen['trika.nivelIA'], 'GUARDIAN'); eq([G1.modo, G1.settings.AI_OPPONENT], ['cpu', 'GUARDIAN'], 'elegir nivel guarda y empieza');
 	eq(G1.nombreIA('GUARDIAN'), 'Guardián'); eq(G1.nombreIA('BALANCED'), 'Balanceada');
-	G1.cycleAIStyle(); eq(G1.settings.AI_OPPONENT, 'HECHICERO', 'en cpu el ciclo recorre solo los niveles'); eq(almacen['trika.nivelIA'], 'HECHICERO');
+	G1.cycleAIStyle(); eq(G1.settings.AI_OPPONENT, 'APRENDIZ', 'en cpu el ciclo salta los niveles cerrados');
+	almacen['trika.desbloquearTodo'] = '1'; G1.settings.AI_OPPONENT = 'GUARDIAN';
+	G1.cycleAIStyle(); eq(G1.settings.AI_OPPONENT, 'HECHICERO', 'con todo desbloqueado el ciclo recorre los 4 niveles'); eq(almacen['trika.nivelIA'], 'HECHICERO');
 	G1.aplicarModo('pruebas'); G1.settings.AI_OPPONENT = 'RANDOM'; G1.cycleAIStyle(); eq(G1.settings.AI_OPPONENT, 'APRENDIZ', 'en pruebas, tras los 5 perfiles vienen los niveles');
 	G1.saveOptions(); G1.settings.AI_OPPONENT = 'BALANCED'; G1.loadOptions(); eq(G1.settings.AI_OPPONENT, 'APRENDIZ', 'pruebas guarda y carga niveles');
 	G1.aplicarModo('cpu'); eq(G1.settings.AI_OPPONENT, 'HECHICERO', 'cpu usa el nivel guardado, no trika.estiloIA');
+	delete almacen['trika.desbloquearTodo'];
+	G1.aplicarModo('cpu'); eq(G1.settings.AI_OPPONENT, 'APRENDIZ', 'un nivel guardado pero cerrado no se juega');
 });
 
 console.log('menú de reglas: ' + ok + ' pruebas correctas, ' + fallas + ' fallidas');

@@ -4,6 +4,7 @@
  * NIVELES DE IA (fase 1). Todo lo ajustable de los cuatro niveles está aquí; la lógica (js/motor/ia_niveles.js) no tiene números propios.
  *
  *  nombre / etiqueta   texto en pantalla (Game.nombreIA)
+ *  frase / alGanar / alPerder   personalidad en su tarjeta, y lo que dice al final si gana o si pierde (Fase 3; borrador, sin revisar)
  *  perfil              BALANCED o STRATEGIST: de cuál hereda (apertura, subasta, pesos)
  *  error               probabilidad de equivocarse (jugar al azar entre las `errorEntre` mejores jugadas razonables)
  *  errorEntre          cuántas de las mejores jugadas entran en el sorteo del error
@@ -26,15 +27,19 @@
  *  valoracion          (opcional) pesos propios de la posición final; si falta, Game.VALORACION_IA
  */
 Game.NIVELES_IA = {
-	APRENDIZ: {nombre: "Aprendiz", etiqueta: "Fácil", perfil: "BALANCED", error: 0.35, errorEntre: 5, umbralError: 25,
+	APRENDIZ: {nombre: "Aprendiz", etiqueta: "Fácil", frase: "Aún me tiemblan las cartas, pero aprendo rápido.",
+		alGanar: "¿Gané? ¡Gané! Que no se entere mi maestro de que fue suerte.", alPerder: "Bien jugado. Mañana practico el doble.", perfil: "BALANCED", error: 0.35, errorEntre: 5, umbralError: 25,
 		bonos: ["PLUS"], exhumar: "apuro", ofensivo: 0, pesos: {threat: 0.2, exposure: 0.3, stress: 0.7}, busqueda: null, subasta: {cartas: [0, 1], extra: 0}, limiteMs: 500, margenMs: 250},
-	GUARDIAN: {nombre: "Guardián", etiqueta: "Medio", perfil: "BALANCED", error: 0.10, errorEntre: 4, umbralError: 25,
+	GUARDIAN: {nombre: "Guardián", etiqueta: "Medio", frase: "Defiendo cada casilla como si fuera mi casa.",
+		alGanar: "Las murallas resisten. Vuelve cuando quieras.", alPerder: "Abriste una brecha en mis murallas. Respeto.", perfil: "BALANCED", error: 0.10, errorEntre: 4, umbralError: 25,
 		bonos: ["PLUS", "SUPER", "NEXO"], exhumar: "normal", ofensivo: 0, pesos: {exhumeLife: 10, stress: 0.5}, busqueda: null, subasta: {cartas: [0, 1], extra: 0}, limiteMs: 500, margenMs: 250},
-	HECHICERO: {nombre: "Hechicero", etiqueta: "Difícil", perfil: "STRATEGIST", error: 0, errorEntre: 1, umbralError: 25,
+	HECHICERO: {nombre: "Hechicero", etiqueta: "Difícil", frase: "Cada carta es un conjuro. Yo pienso varias jugadas por delante.",
+		alGanar: "Lo vi venir hace tres turnos.", alPerder: "Ese hechizo no estaba en mis libros.", perfil: "STRATEGIST", error: 0, errorEntre: 1, umbralError: 25,
 		bonos: null, exhumar: "normal", ofensivo: 0, pesos: {exhumeLife: 10, stress: 0.4},
 		busqueda: {candidatas: 8, muestras: 3, profundidad: 1, minMuestras: 2, pesoValor: 0.05, escalaValor: 20},
 		subasta: {cartas: [0, 1], extra: 0}, limiteMs: 1500, margenMs: 250},
-	LEYENDA: {nombre: "Leyenda", etiqueta: "Legendario", perfil: "STRATEGIST", error: 0, errorEntre: 1, umbralError: 25,
+	LEYENDA: {nombre: "Leyenda", etiqueta: "Legendario", frase: "Mil partidas, ninguna igual. Enséñame algo nuevo.",
+		alGanar: "Las leyendas no caen tan fácil.", alPerder: "Hoy la historia la escribes tú.", perfil: "STRATEGIST", error: 0, errorEntre: 1, umbralError: 25,
 		bonos: null, exhumar: "normal", ofensivo: 0.3, pesos: {exhumeLife: 10, stress: 0.4},
 		busqueda: {candidatas: 10, muestras: 32, profundidad: 7, minMuestras: 3, pesoValor: 0.05, escalaValor: 20},
 		subasta: {cartas: [0, 1], extra: 0}, limiteMs: 3000, margenMs: 250}

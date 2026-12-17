@@ -1,0 +1,161 @@
+"use strict";
+
+/**
+ * PROGRESIÓN CONTRA LA CPU (Fase 3, 17-dic-2026): récord por nivel, desbloqueo de rivales y logros. Todo en localStorage:
+ *   trika.progreso       {victorias: {NIVEL: n}, derrotas: {...}, empates: {...}, logros: {id: fecha en ms}}
+ *   trika.desbloquearTodo "1" = interruptor del menú Pruebas: todos los niveles abiertos (no toca el récord)
+ * Desbloqueo: los dos primeros niveles (Aprendiz y Guardián) desde el principio; cada uno de los siguientes al ganar al anterior.
+ * Las funciones con el progreso como argumento son puras (las usan las pruebas); las demás leen y guardan.
+ */
+Game.Progreso = {
+	CLAVE: "trika.progreso",
+	CLAVE_TODO: "trika.desbloquearTodo",
+	ABIERTOS: 2,   // niveles abiertos desde el principio
+
+	LOGROS: [
+		{id: "primera", nombre: "Primera victoria", desc: "Gana una partida contra la CPU."},
+		{id: "cadaNivel", nombre: "Venciste a cada nivel", desc: "Gana al menos una vez a cada nivel de la CPU."},
+		{id: "sinSacrificar", nombre: "Ganaste sin sacrificar", desc: "Gana sin sacrificar ni exhumar ninguna carta."},
+		{id: "remontada", nombre: "Remontada desde 5 de vida", desc: "Gana después de haber bajado a 5 de vida o menos."},
+		{id: "tutorial", nombre: "Terminaste el tutorial", desc: "Completa todas las lecciones de Aprende TRIKA."}
+	],
+
+	partida: null,   // la partida contra la CPU en curso: {nivel, sacrificios, vidaMin, resultado}
+
+	vacio: function() { return {victorias: {}, derrotas: {}, empates: {}, logros: {}}; },
+
+	/** Progreso guardado, validado campo a campo (lo dañado o desconocido se ignora). */
+	leer: function() {
+		var P = Game.Progreso, v = P.vacio(), r = null;
+		try { r = JSON.parse(window.localStorage.getItem(P.CLAVE) || "null"); } catch (e) { r = null; }
+		return P.limpiar(r, v);
+	},
+	limpiar: function(r, v) {
+		v = v || Game.Progreso.vacio();
+		if (!r || typeof r !== "object") return v;
+		["victorias", "derrotas", "empates"].forEach(function(k) {
+			var o = r[k], n;
+			if (!o || typeof o !== "object") return;
+			for (n in o) if (Game.NIVELES_IA[n] && typeof o[n] === "number" && o[n] >= 0 && o[n] === Math.floor(o[n])) v[k][n] = o[n];
+		});
+		if (r.logros && typeof r.logros === "object")
+			Game.Progreso.LOGROS.forEach(function(l) { if (typeof r.logros[l.id] === "number") v.logros[l.id] = r.logros[l.id]; });
+		return v;
+	},
+	guardar: function(v) {
+		try { window.localStorage.setItem(Game.Progreso.CLAVE, JSON.stringify(v)); } catch (e) { /* sin almacenamiento: solo esta sesión */ }
+	},
+
+	/** Interruptor de Pruebas: todos los niveles abiertos. */
+	todo: function() {
+		try { return window.localStorage.getItem(Game.Progreso.CLAVE_TODO) === "1"; } catch (e) { return false; }
+	},
+	alternarTodo: function() {
+		var on = !Game.Progreso.todo();
+		try { if (on) window.localStorage.setItem(Game.Progreso.CLAVE_TODO, "1"); else window.localStorage.removeItem(Game.Progreso.CLAVE_TODO); } catch (e) { /* nada */ }
+		return on;
+	},
+
+	/** ¿Se puede jugar contra este nivel? (v: progreso; todo: interruptor de Pruebas) */
+	desbloqueado: function(nivel, v, todo) {
+		var ids = Game.idsNivelesIA(), i = ids.indexOf(nivel);
+		if (i < 0) return false;
+		if (i < Game.Progreso.ABIERTOS || todo) return true;
+		return (v.victorias[ids[i - 1]] || 0) > 0;
+	},
+	/** Texto del candado: «Gana a Guardián para desbloquearlo». */
+	requisito: function(nivel) {
+		var ids = Game.idsNivelesIA(), i = ids.indexOf(nivel);
+		return i > 0 ? "Gana a " + Game.NIVELES_IA[ids[i - 1]].nombre + " para desbloquearlo" : "";
+	},
+	/** Récord contra un nivel: «2 V · 1 D» (con empates, «· 1 E»); "" sin partidas. */
+	record: function(nivel, v) {
+		var g = v.victorias[nivel] || 0, p = v.derrotas[nivel] || 0, e = v.empates[nivel] || 0;
+		if (!g && !p && !e) return "";
+		return g + " V · " + p + " D" + (e ? " · " + e + " E" : "");
+	},
+	/** Estrellas de dificultad: tantas llenas como su puesto en la escalera (★★☆☆). */
+	estrellas: function(nivel) {
+		var ids = Game.idsNivelesIA(), i = ids.indexOf(nivel), s = "", k;
+		for (k = 0; k < ids.length; k++) s += k <= i ? "★" : "☆";
+		return s;
+	},
+	/** Las mismas estrellas en HTML: las vacías, apagadas (clase «nv-vacia»). */
+	estrellasHtml: function(nivel) {
+		var s = Game.Progreso.estrellas(nivel), k = s.indexOf("☆");
+		return k < 0 ? s : s.slice(0, k) + "<i class=\"nv-vacia\">" + s.slice(k) + "</i>";
+	},
+	nombreLogro: function(id) {
+		var l = Game.Progreso.LOGROS.filter(function(x) { return x.id === id; })[0];
+		return l ? l.nombre : id;
+	},
+
+	/**
+	 * Apunta una partida terminada (pura sobre `v`). r = {nivel, ganador: 1 | -1 | 0, sacrificios, vidaMin}; `ahora` = fecha de los logros.
+	 * @return {{nuevos: string[], desbloquea: string|null}} logros conseguidos ahora y el nivel que se abre con esta victoria
+	 */
+	registrar: function(v, r, ahora) {
+		var P = Game.Progreso, ids = Game.idsNivelesIA(), nuevos = [], desbloquea = null, i;
+		if (!Game.NIVELES_IA[r.nivel]) return {nuevos: nuevos, desbloquea: null};
+		var antes = {};
+		for (i = 0; i < ids.length; i++) antes[ids[i]] = P.desbloqueado(ids[i], v, false);
+		var k = r.ganador > 0 ? "victorias" : (r.ganador < 0 ? "derrotas" : "empates");
+		v[k][r.nivel] = (v[k][r.nivel] || 0) + 1;
+		function logro(id) { if (v.logros[id] === undefined) { v.logros[id] = ahora || 0; nuevos.push(id); } }
+		if (r.ganador > 0) {
+			logro("primera");
+			if (ids.every(function(n) { return (v.victorias[n] || 0) > 0; })) logro("cadaNivel");
+			if (!r.sacrificios) logro("sinSacrificar");
+			if (typeof r.vidaMin === "number" && r.vidaMin <= 5) logro("remontada");
+			for (i = 0; i < ids.length; i++) if (!antes[ids[i]] && P.desbloqueado(ids[i], v, false)) desbloquea = ids[i];
+		}
+		return {nuevos: nuevos, desbloquea: desbloquea};
+	},
+
+	/** Logro suelto (p. ej. «Terminaste el tutorial»). @return {boolean} true si es nuevo */
+	conseguir: function(id) {
+		var P = Game.Progreso, v = P.leer();
+		if (v.logros[id] !== undefined || !P.LOGROS.some(function(l) { return l.id === id; })) return false;
+		v.logros[id] = Date.now();
+		P.guardar(v);
+		return true;
+	},
+
+	/** Borra el récord, los logros y el progreso de Aprende TRIKA (no el interruptor de Pruebas ni las opciones). */
+	borrar: function() {
+		try {
+			window.localStorage.removeItem(Game.Progreso.CLAVE);
+			if (Game.Tutorial && Game.Tutorial.CLAVE) window.localStorage.removeItem(Game.Tutorial.CLAVE);
+		} catch (e) { /* nada */ }
+		Game.Progreso.partida = null;
+	},
+	/** «Borrar progreso» del menú de opciones: pide confirmación. */
+	pedirBorrar: function() {
+		if (typeof window === "undefined" || typeof window.confirm !== "function") return false;
+		if (!window.confirm("Se borrarán tu récord contra la CPU, los rivales desbloqueados, los logros y las lecciones de Aprende TRIKA.\n¿Borrar el progreso?")) return false;
+		Game.Progreso.borrar();
+		if (Game.Titulo && Game.Titulo.rellenarNiveles) Game.Titulo.rellenarNiveles();
+		return true;
+	},
+
+	// ---------------------------------------------------------------- partida en curso (main.js)
+
+	/** main.js, al crear una partida contra la CPU. */
+	empezar: function(nivel, state) {
+		Game.Progreso.partida = {nivel: nivel, sacrificios: 0, vidaMin: state ? Engine.life(state, Engine.PLAYER) : 20, resultado: null};
+	},
+	/** main.js, tras cada acción: cuenta sacrificios y la vida más baja del jugador; al terminar, apunta la partida una vez. */
+	alEventos: function(eventos, state) {
+		var P = Game.Progreso, p = P.partida, i;
+		if (!p || p.resultado || Game.modo !== "cpu") return null;
+		for (i = 0; i < eventos.length; i++)
+			if (eventos[i].type === "sacrifice" && eventos[i].owner === Engine.PLAYER) p.sacrificios++;
+		p.vidaMin = Math.min(p.vidaMin, Engine.life(state, Engine.PLAYER));
+		if (!Engine.isOver(state)) return null;
+		var v = P.leer(), ganador = Engine.winner(state);
+		p.resultado = P.registrar(v, {nivel: p.nivel, ganador: ganador, sacrificios: p.sacrificios, vidaMin: p.vidaMin}, Date.now());
+		p.resultado.ganador = ganador;
+		P.guardar(v);
+		return p.resultado;
+	}
+};

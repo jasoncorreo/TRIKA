@@ -223,6 +223,11 @@ Game.updateHelpDisplay = function() {
 		str += "<div class=\"item rule\" onclick=\"Game.toggleHelp('" + k + "')\" title=\"" + Game.helpNames[k][1] + "\"><span>" +
 			Game.helpNames[k][0] + "</span><b class=\"" + (on ? "on" : "off") + "\">" + (on ? "Sí" : "No") + "</b></div>";
 	}
+	if (Game.Consejos) {   // CONSEJOS DE TRIKA (17-dic-2026): se guardan aparte (trika.consejos) y valen en todos los modos
+		var cons = Game.Consejos.activos();
+		str += "<div class=\"item rule\" onclick=\"Game.Consejos.alternar()\" title=\"Trika te explica las cosas la primera vez que pasan (Contra la CPU y examen final de Aprender)\"><span>Consejos de Trika</span><b class=\"" +
+			(cons ? "on" : "off") + "\">" + (cons ? "Sí" : "No") + "</b></div>";
+	}
 	var box = document.getElementById("help_popup");
 	if (box)
 		box.innerHTML = str;
@@ -594,6 +599,8 @@ Game.aplicarModo = function(modo) {
 		Game.loadOptions();
 	} else if (modo === "cpu") {
 		Game.settings.AI_OPPONENT = Game.nivelGuardado();   // contra la CPU: el nivel guardado (trika.nivelIA; por defecto Aprendiz)
+		if (Game.Progreso && !Game.Progreso.desbloqueado(Game.settings.AI_OPPONENT, Game.Progreso.leer(), Game.Progreso.todo()))
+			Game.settings.AI_OPPONENT = "APRENDIZ";   // PROGRESIÓN: un nivel aún cerrado (p. ej. tras borrar el progreso) no se juega
 	} else {
 		try {
 			var estilo = window.localStorage.getItem(Game.STYLE_KEY);
@@ -742,7 +749,12 @@ Game.AI_STYLE_NAMES = {BALANCED: "Balanceada", STRATEGIST: "Estratega", OFFENSIV
 /** Pasa al siguiente estilo de la IA rival (se aplica en la próxima partida) y lo guarda. */
 Game.cycleAIStyle = function() {
 	// contra la CPU solo los niveles; en pruebas los 5 perfiles y a continuación los 4 niveles
-	var ids = (Game.modo === "cpu") ? Game.idsNivelesIA() : Object.keys(Game.AI_STYLE_NAMES).concat(Game.idsNivelesIA()), i = ids.indexOf(Game.settings.AI_OPPONENT);
+	var ids = (Game.modo === "cpu") ? Game.idsNivelesIA() : Object.keys(Game.AI_STYLE_NAMES).concat(Game.idsNivelesIA()), i;
+	if (Game.modo === "cpu" && Game.Progreso) {   // PROGRESIÓN: contra la CPU, solo los niveles ya desbloqueados
+		var v = Game.Progreso.leer(), todo = Game.Progreso.todo();
+		ids = ids.filter(function(n) { return Game.Progreso.desbloqueado(n, v, todo); });
+	}
+	i = ids.indexOf(Game.settings.AI_OPPONENT);
 	Game.settings.AI_OPPONENT = ids[(i + 1) % ids.length];
 	Game.saveOptions();
 	Game.updateAIStyleDisplay();

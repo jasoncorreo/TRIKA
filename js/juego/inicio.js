@@ -29,6 +29,8 @@ window.onload = function() {
 	Game.Viewer.setup();
 	Game.Titulo.setup();
 	Game.Tutorial.setup();
+	Game.Consejos.setup();
+	if (Game.FinPartida) Game.FinPartida.setup();
 	Game.Historial.setup();
 	Game.Central.setup();
 	Game.Clave.setup();

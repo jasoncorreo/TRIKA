@@ -149,6 +149,9 @@ function Game() {
 	/** Card of the hand being dragged: {index, wasSelected, x0, y0, moved}. */
 	var drag;
 
+	/** APRENDE TRIKA, paso «demo»: ms de calma antes de que Trika juegue la carta indicada, y el tiempo acumulado. */
+	var DEMO_MS = 1200, demoTimer = 0;
+
 	/** The last card that went to the "Destierro" zone. */
 	var lastExiled;
 
@@ -244,6 +247,9 @@ function Game() {
 	/** Nueva partida en el modo ya aplicado (Game.aplicarModo): la llama el menú principal. */
 	this.nuevaPartida = function() { Game.enMenu = false; restart(true); };
 
+	/** APRENDE TRIKA: monta la escena actual de la lección (otra escena o un reintento) sin repetir el reparto animado. */
+	this.cambiarEscena = function() { Game.enMenu = false; restart(false); };
+
 	/** Hay una partida empezada y sin terminar (el menú principal pide confirmación para salir de ella). */
 	this.partidaEnCurso = function() { return !Game.enMenu && state !== undefined && !isGameOver(); };
 
@@ -266,7 +272,13 @@ function Game() {
 	/** Whether or not a person can act now: their turn, no animation in progress, game not over. */
 	function canAct() {
 		return init && !auctionBusy() && isHumanTurn() && anim === undefined && !isGameOver() && abilityQueue.length === 0 &&
-			(Game.modo !== "red" || (Game.Red.sesion !== null && Game.Red.sesion.puedeActuar()));   // red: pausa o propuesta sin confirmar = nadie actúa
+			(Game.modo !== "red" || (Game.Red.sesion !== null && Game.Red.sesion.puedeActuar())) &&   // red: pausa o propuesta sin confirmar = nadie actúa
+			(Game.modo !== "tutorial" || Game.Tutorial.puedeActuar());   // Aprende TRIKA: solo en los pasos de jugar (no en los globos informativos ni tras un fallo)
+	}
+	/** Hay algo animándose o por leer (jugada, subasta, mensaje, habilidad): el globo de Trika y los consejos esperan a que acabe. */
+	function animacionEnCurso() {
+		return !init || auctionBusy() || anim !== undefined || abilityQueue.length > 0 || swallows.length > 0 || Game.FX.blocking() || Card.isColorChange ||
+			(message !== undefined && !isGameOver());
 	}
 	/** Hay un jugador en turno que mostrar (HUD fase 2): ya repartido, sin subasta (ni su animación) y sin fin de partida. */
 	function turnoActivo() { return init && state !== undefined && !isGameOver() && !auctionBusy(); }
@@ -475,6 +487,10 @@ function Game() {
 		if (Game.Victorias) Game.Victorias.alEventos(events, state);   // VICTORIA_NEXOS / VICTORIA_TRIADA: auras, marcadores y su sonido, a su tiempo
 		if (Game.modo === "tutorial")
 			Game.Tutorial.alEventos(events, state);   // APRENDER: avanza los pasos y la meta
+		if (Game.Consejos)
+			Game.Consejos.alEventos(events, state);   // CONSEJOS DE TRIKA: los nuevos esperan a que acabe la animación
+		if (Game.Progreso)
+			Game.Progreso.alEventos(events, state);   // PROGRESIÓN (contra la CPU): sacrificios, vida más baja y, al terminar, récord y logros
 		if (newCombo !== undefined) {
 			// the summary appears when the first bonus of the queue does, and stays until the last one arrives
 			var plan = Game.FX.bonusPlan();
@@ -967,6 +983,12 @@ function Game() {
 			}
 		}
 
+		// APRENDE TRIKA y CONSEJOS: el globo de Trika actúa cuando no hay animación en marcha
+		if (Game.modo === "tutorial")
+			Game.Tutorial.tick(delta, animacionEnCurso());
+		if (Game.Consejos)
+			Game.Consejos.tick(delta, animacionEnCurso());
+
 		// hability of a clicked board card: stop showing it after INFO_TIME ms
 		if (pinnedTimer > 0) {
 			pinnedTimer -= delta;
@@ -1045,8 +1067,11 @@ function Game() {
 
 		// SUBASTA DE INICIO (regla START_AUCTION): tras repartir, el recuadro de ofertas secretas y la animación del resultado; la partida espera
 		if (auctionBusy()) {
-			if (!Game.Auction.isBusy())
+			if (!Game.Auction.isBusy()) {
+				if (Game.modo === "tutorial" && !Game.Tutorial.subastaLista())
+					return;   // Aprende TRIKA: primero se lee el globo de Trika, luego se abre la subasta
 				Game.Auction.open();
+			}
 			Game.Auction.update(delta);
 			return;
 		}
@@ -1089,6 +1114,9 @@ function Game() {
 			if (textAlpha < 1) {
 				textAlpha += (delta / 750);
 				if (textAlpha >= 1) forceRender = true;   // con un fotograma lento pasa de 0 a 1 de golpe: draw() ya no pinta y el resultado no se vería nunca
+			} else if (Game.modo === "cpu" && Game.FinPartida && Game.Progreso && Game.Progreso.partida && !Game.FinPartida.visible() && !Game.enMenu) {
+				Game.Progreso.alEventos([], state);   // por si el final no pasó por handleEvents: se apunta una sola vez
+				Game.FinPartida.mostrar(Game.Progreso.partida.resultado || {ganador: getWinner()}, Game.Progreso.partida.nivel);   // rival, frase, logros y Revancha
 			}
 			return;
 		}
@@ -1098,6 +1126,28 @@ function Game() {
 		// loses at once; the engine decides it, see handEmptyLoss in engine.js)
 		if (abilityQueue.length > 0)
 			return;
+
+		// APRENDE TRIKA: paso «demo» (Trika juega la carta del alumno) y rival quieto mientras hay un globo por leer, un fallo o la escena ya terminó
+		if (Game.modo === "tutorial") {
+			var demo = Game.Tutorial.demo();
+			if (demo && state.turn == Game.PLAYER && anim === undefined) {
+				demoTimer += delta;
+				if (demoTimer >= DEMO_MS) {
+					demoTimer = 0;
+					var di = -1;
+					for (var dh = 0; dh < state.player.hand.length; dh++)
+						if (state.player.hand[dh].id === demo.jugar) { di = dh; break; }
+					if (di >= 0) {
+						selectedCard = di;
+						playCard(di, demo.casilla - 1);
+					}
+				}
+				return;
+			}
+			demoTimer = 0;
+			if (state.turn == Game.OPPONENT && Game.Tutorial.congelado())
+				return;
+		}
 
 		// the opponent's AI was turned off in the middle of its move: a person plays now
 		if (state.turn == Game.OPPONENT && !Game.settings.OPPONENT_AI && (timer > 0 || aiBanishQueue.length > 0 || aiExhumeQueue.length > 0)) {
@@ -1204,13 +1254,17 @@ function Game() {
 			return;
 		if ((isGameOver() &&
 			textAlpha >= 1 && anim === undefined && key == "select")) {
-			reiniciarOSalir();
+			reiniciarOSalir(true);
 			return;
 		}
 
 		// an activated ability is being shown: Z / Enter closes it (the next one follows)
 		if (key == "select" && dismissAbility())
 			return;
+
+		// APRENDE TRIKA: Z / Enter pasa el globo informativo
+		if (key == "select" && Game.modo === "tutorial" && !(document.activeElement && document.activeElement.tagName === "BUTTON") && Game.Tutorial.siguiente())
+			return;   // (con un botón enfocado, Enter ya lo pulsa el navegador)
 
 		// SUBASTA DE INICIO: F1 elige con la IA la oferta del jugador que está escribiendo
 		if (key === "auto" && init && Game.Auction.isBusy()) {
@@ -1331,11 +1385,18 @@ function Game() {
 		if (Game.Historial) Game.Historial.asistencia = true;   // el historial distingue las jugadas de F1
 		try { keyPress("auto"); } finally { if (Game.Historial) Game.Historial.asistencia = false; }
 	}
-	function keyRestart() { if (!Game.enMenu && state !== undefined && Game.modo !== "red") restart(true); }
+	function keyRestart() {
+		if (Game.enMenu || state === undefined || Game.modo === "red") return;
+		if (Game.modo === "tutorial") Game.Tutorial.reintentar();   // Aprende TRIKA: reinicia la escena, no la lección
+		else restart(true);
+	}
 	/** Fin de la partida (clic / Z): se vuelve a empezar; en red no hay revancha (la sala se cierra y se vuelve al título). */
-	function reiniciarOSalir() {
-		if (Game.modo === "tutorial" && Game.Tutorial.faltaLeer())
-			return;   // APRENDER: la jugada final ya se hizo pero queda un paso por leer (lección 8): se sigue desde el recuadro
+	function reiniciarOSalir(porTecla) {
+		if (Game.modo === "tutorial")
+			return;
+		if (Game.modo === "cpu" && Game.FinPartida && Game.FinPartida.visible() && !porTecla)
+			return;   // PROGRESIÓN: contra la CPU se sigue con los botones del recuadro final (Z / Enter = Revancha)
+		if (Game.FinPartida) Game.FinPartida.ocultar();   // APRENDE TRIKA: sin «clic para reiniciar»; se sigue desde el globo de Trika (Reintentar, Siguiente, Salir)
 		if (Game.modo === "red") {
 			Game.Red.cerrar();
 			Game.Titulo.mostrar();
@@ -1401,6 +1462,12 @@ function Game() {
 
 		var x = jaws.mouse_x;
 		var y = jaws.mouse_y;
+
+		// APRENDE TRIKA, paso «tocar»: la casilla tocada cuenta como acierto o fallo (el clic sigue su curso normal si acierta)
+		if (Game.modo === "tutorial" && Game.Tutorial.seg && Game.Tutorial.clase() === "tocar" && getBoardPosition(x, y) !== -1) {
+			if (Game.Tutorial.tocar(getBoardPosition(x, y)) === "mal")
+				return;
+		}
 
 		// click on a card of the board: show its hability for INFO_TIME ms
 		// (allowed at any moment, even while the opponent is playing)
@@ -1677,20 +1744,27 @@ function Game() {
 			avisosMazo = sel.avisos;
 		}
 		if (options.mazosIds && !options.catalog && Game.CARTAS) options.catalog = Game.CARTAS;
-		var leccion = (Game.modo === "tutorial") ? Game.Tutorial.leccion(Game.Tutorial.actual) : undefined;   // APRENDER: mazos, semilla y elementos fijos
+		// APRENDE TRIKA: la escena de la lección (posición montada, mazos y semilla fijos) o, en la lección real, una partida normal contra Aprendiz
+		var leccion = (Game.modo === "tutorial") ? Game.Tutorial.preparar() : undefined, escena = leccion ? Game.Tutorial.escenaActual() : null;
 		if (leccion) {
-			Game.Tutorial.aplicarReglas(leccion);
-			Game.settings.AI_OPPONENT = "BALANCED";   // sin guion (o si una jugada no es legal) juega la IA normal
-			delete options.catalog;
-			var op = Game.Tutorial.opcionesPartida(leccion, Game.CARTAS);
-			options.seed = op.seed; options.decks = op.decks; options.ordenFijo = op.ordenFijo; options.inicia = op.inicia; options.elementos = op.elementos;
+			Game.Tutorial.aplicarReglas();
+			Game.settings.AI_OPPONENT = "APRENDIZ";   // sin guion (o agotado) juega Aprendiz
+			if (!leccion.real) {
+				if (!(Game.HAND_SIZE >= 1)) Game.HAND_SIZE = 1;
+				delete options.catalog;
+				var op = Game.Tutorial.opcionesPartida(leccion, escena, Game.CARTAS);
+				options.seed = op.seed; options.decks = op.decks; options.ordenFijo = op.ordenFijo; options.inicia = op.inicia; options.elementos = op.elementos;
+				newHand = false; init = true;   // las escenas se montan directamente: sin reparto animado
+			}
 		}
 		state = Engine.createGame(options);
 		if (Game.Historial) Game.Historial.empezar(state, Game.modo, options);
-		if (leccion) {
-			Game.Tutorial.prepararPartida(state, leccion);   // jugadas previas (sin animar)
-			Game.Tutorial.empezar(state);
-		}
+		if (leccion && !leccion.real && !Game.Tutorial.montar(state, escena) && window.console && console.warn)
+			console.warn("TRIKA (Aprende): la escena no se pudo montar del todo: falta alguna carta en los mazos");
+		if (leccion) Game.Tutorial.empezar(state);
+		if (Game.Consejos) Game.Consejos.reiniciar();
+		if (Game.FinPartida) Game.FinPartida.ocultar();
+		if (Game.Progreso) { if (Game.modo === "cpu") Game.Progreso.empezar(Game.settings.AI_OPPONENT, state); else Game.Progreso.partida = null; }
 		if (window.console && console.info) {
 			console.info("TRIKA: partida con semilla " + state.seed + " (añade ?seed=" + state.seed + " a la dirección para repetirla)");
 			var setTxt = function(info) { return info.fuente === "propio" ? " (mazo propio)" : (info.set ? " (set " + info.set + ")" : ""); };
@@ -1837,27 +1911,94 @@ function Game() {
 	}
 
 
-	/** APRENDER: resalta (pulso dorado, sutil) la casilla y/o la carta de la mano que indica el paso actual de la lección. */
+	/**
+	 * APRENDE TRIKA: huecos (rectángulos {x, y, w, h} o círculos {cx, cy, r}) de lo que resalta el paso: casillas (también ocupadas), cartas de la mano y
+	 * zonas de la pantalla (mano, tablero, vida, mana, sacrificios, cementerio, triada, esquina; «historial» es un botón HTML y brilla por CSS).
+	 */
+	function tutorialHuecos(h) {
+		var L = Game.CARD_LENGTH, huecos = [], i, p, hl = L * Game.HAND_CARD_SCALE, mano = state.player.hand, lado = getSideArea(Game.ladoDerecho(Game.PLAYER));
+		var cartas = [];
+		h.casillas.forEach(function(c) { if (c >= 0 && c < Game.BOARD_CELLS) huecos.push({x: Game.cellX(c) - L / 2, y: Game.cellY(c) - L / 2, w: L, h: L, celda: true}); });
+		for (i = 0; i < mano.length; i++) {
+			if (h.cartas.indexOf(mano[i].id) < 0) continue;
+			p = Game.handPos(Game.PLAYER, i, mano.length, false);
+			cartas.push({x: p.x - hl / 2, y: p.y - hl / 2, w: hl, h: hl, carta: true});
+		}
+		h.zonas.forEach(function(z) {
+			var a, o;
+			if (z === "mano" && mano.length) {
+				var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+				for (i = 0; i < mano.length; i++) {
+					p = Game.handPos(Game.PLAYER, i, mano.length, false);
+					x0 = Math.min(x0, p.x - hl / 2); y0 = Math.min(y0, p.y - hl / 2); x1 = Math.max(x1, p.x + hl / 2); y1 = Math.max(y1, p.y + hl / 2);
+				}
+				huecos.push({x: x0 - L * 0.03, y: y0 - L * 0.03, w: x1 - x0 + L * 0.06, h: y1 - y0 + L * 0.06});
+			} else if (z === "tablero") {
+				huecos.push({x: jaws.width / 2 - L * Game.BOARD_SIZE / 2, y: jaws.height / 2 - L * Game.BOARD_SIZE / 2, w: L * Game.BOARD_SIZE, h: L * Game.BOARD_SIZE});
+			} else if (z === "vida") {
+				[Game.PLAYER, Game.OPPONENT].forEach(function(d) { a = getSideArea(Game.ladoDerecho(d)); huecos.push({cx: a.vpX, cy: a.counterY, r: a.gaugeR * 1.15}); });
+			} else if (z === "mana") {
+				huecos.push({cx: lado.manaX, cy: lado.counterY, r: lado.gaugeR * 1.15});
+			} else if (z === "sacrificios") {
+				a = getSacrificeArea();
+				huecos.push({x: a.x, y: a.y, w: a.w, h: a.h});
+			} else if (z === "cementerio") {
+				o = L * lado.pileScale;
+				huecos.push({x: lado.pileX - o / 2 - L * 0.04, y: lado.pileY - o / 2 - L * 0.04, w: o + L * 0.08, h: o + L * 0.24});
+			} else if (z === "triada") {
+				a = lado.hud;
+				if (a.triadaY !== null && a.triadaY !== undefined) huecos.push({x: a.x, y: a.triadaY, w: a.w, h: a.triadaH});
+				else huecos.push({x: a.x, y: a.placaY, w: a.w, h: a.placaH});
+			} else if (z === "esquina" && state.esquina !== undefined) {
+				var e = Game.tableroGirado() ? (state.esquina + 2) % 4 : state.esquina, medio = (Game.BOARD_SIZE / 2 + 0.025) * L, t = L * 0.4;
+				var sx = (e === 0 || e === 3) ? 1 : -1, sy = (e < 2) ? 1 : -1, ex = jaws.width / 2 - sx * medio, ey = jaws.height / 2 - sy * medio;
+				huecos.push({x: Math.min(ex, ex + sx * t), y: Math.min(ey, ey + sy * t), w: t, h: t});
+			}
+		});
+		return {huecos: huecos.concat(cartas), celdas: huecos.filter(function(x) { return x.celda; }), cartas: cartas};
+	}
+
+	/**
+	 * APRENDE TRIKA: resalta con un pulso dorado lo que indica el paso actual (en los pasos informativos oscurece el resto del lienzo con un hueco sobre
+	 * lo resaltado) y, en los pasos de jugar, dibuja una flecha de la carta a la casilla (estos, solo en el turno del alumno).
+	 */
 	function drawTutorialHighlight() {
 		var h = Game.Tutorial.resaltado();
-		if (!h || !init || !isHumanTurn() || anim !== undefined || drag !== undefined)
+		if (!h || !init || anim !== undefined || (drag !== undefined && drag.moved) || auctionBusy() || (!h.atenuar && state.turn !== Game.PLAYER))
 			return;
-		var ctx = jaws.context, L = Game.CARD_LENGTH, pulse = 0.5 + 0.5 * Math.sin(Date.now() / 280);
+		var ctx = jaws.context, L = Game.CARD_LENGTH, pulse = Game.settings.REDUCED_FX ? 0.5 : 0.5 + 0.5 * Math.sin(Date.now() / 280), z = tutorialHuecos(h), i, k;
+		if (!z.huecos.length)
+			return;
+		function trazo(c) {
+			if (c.r !== undefined) { ctx.moveTo(c.cx + c.r, c.cy); ctx.arc(c.cx, c.cy, c.r, 0, Math.PI * 2); }
+			else ctx.rect(c.x, c.y, c.w, c.h);
+		}
 		ctx.save();
-		ctx.strokeStyle = "rgba(233,201,138," + (0.4 + 0.45 * pulse) + ")";
+		if (h.atenuar) {   // el resto del lienzo, un poco más oscuro (hueco sobre lo resaltado)
+			ctx.beginPath();
+			ctx.rect(0, 0, jaws.width, jaws.height);
+			for (i = 0; i < z.huecos.length; i++) trazo(z.huecos[i]);
+			ctx.fillStyle = "rgba(4, 6, 14, 0.5)";
+			ctx.fill("evenodd");
+		}
+		ctx.strokeStyle = "rgba(233,201,138," + (0.45 + 0.45 * pulse) + ")";
 		ctx.lineWidth = Math.max(2, L * 0.035);
-		if (h.casilla >= 0 && state.board[h.casilla] === undefined)
-			ctx.strokeRect(Game.cellX(h.casilla) - L / 2, Game.cellY(h.casilla) - L / 2, L, L);
-		if (h.carta) {
-			var hand = state.player.hand, hl = L * Game.HAND_CARD_SCALE;
-			for (var i = 0; i < hand.length; i++) {
-				if (hand[i].id !== h.carta)
-					continue;
-				var hp = Game.handPos(Game.PLAYER, i, hand.length, state.turn == Game.PLAYER && selectedCard == i);
-				ctx.strokeRect(hp.x - hl / 2, hp.y - hl / 2, hl, hl);
-			}
+		ctx.shadowColor = "rgba(233,201,138,0.7)";
+		ctx.shadowBlur = L * 0.12 * pulse;
+		for (i = 0; i < z.huecos.length; i++) {
+			ctx.beginPath();
+			trazo(z.huecos[i]);
+			ctx.stroke();
 		}
 		ctx.restore();
+		if (h.flecha && z.cartas.length && z.celdas.length) {   // de la carta (de la mano) a la casilla
+			var a = z.cartas[0], b = z.celdas[0], ax = a.x + a.w / 2, ay = a.y + a.h / 2, bx = b.x + b.w / 2, by = b.y + b.h / 2, d = Math.sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay));
+			if (d > L) {
+				k = (a.h / 2 + L * 0.1) / d;
+				var k2 = 1 - (L * 0.5 + L * 0.05) / d;
+				drawArrow(ctx, ax + (bx - ax) * k, ay + (by - ay) * k, ax + (bx - ax) * k2, ay + (by - ay) * k2, L, "rgba(246,231,184,0.95)", "rgba(233,201,138,1)");
+			}
+		}
 	}
 
 	/** Preview over the cards: arrows to the captures, the line and a small box with the numbers. */
@@ -2973,7 +3114,15 @@ function Game() {
 			mode: Engine.auctionMode(Game), maxCards: Engine.auctionMaxCards(Game)};
 	};
 	/** SUBASTA DE CARTAS: índices de la mano que ofrece la IA de un jugador (la del rival, o la de F1 para quien elige). */
-	this.aiAuctionOffer = function(owner) { return (owner === Game.PLAYER ? playerAI : opponentAI).auctionOffer(Engine.auctionMaxCards(Game, side(owner).hand.length)); };
+	this.aiAuctionOffer = function(owner) {
+		var guion = (Game.modo === "tutorial" && owner === Game.OPPONENT) ? Game.Tutorial.ofertaRival() : null;   // Aprende TRIKA: la escena fija cuántas cartas ofrece el rival (las primeras de su mano)
+		if (guion !== null) {
+			var tope = Math.min(guion, Engine.auctionMaxCards(Game, side(owner).hand.length)), idx = [];
+			for (var k = 0; k < tope; k++) idx.push(k);
+			return idx;
+		}
+		return (owner === Game.PLAYER ? playerAI : opponentAI).auctionOffer(Engine.auctionMaxCards(Game, side(owner).hand.length));
+	};
 	/** Oferta de la IA de un jugador (la del rival, o la de F1 para quien escribe). */
 	/** Mano inicial de un jugador para el recuadro de la subasta (se puja después de verla): valores, coste y elemento de cada carta. */
 	this.auctionHand = function(owner) {
@@ -2985,6 +3134,7 @@ function Game() {
 		var accion = {type: "auction", player: bidPlayer, opponent: bidOpponent}, previo = Game.Historial ? Game.Historial.antes(state, accion) : null;
 		var evs = Engine.apply(state, accion).events;
 		if (previo) Game.Historial.anotar(state, accion, evs, previo);
+		if (Game.modo === "tutorial") Game.Tutorial.alEventos(evs, state);   // Aprende TRIKA: «ganar la subasta» es un paso más
 		for (var i = 0; i < evs.length; i++)
 			if (evs[i].type === "auction") {
 				if (window.console && console.info)   // de la subasta de cartas solo las cantidades (las del perdedor no se revelan)
