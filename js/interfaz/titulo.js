@@ -32,7 +32,7 @@ Game.Titulo = {
 
 	/** Muestra un panel y selecciona su primer botón (o el que tenga data-modo = pref). */
 	irA: function(nombre, pref) {
-		var T = Game.Titulo, paneles = ["principal", "jugar", "aprender", "red", "pruebas"], i;
+		var T = Game.Titulo, paneles = ["principal", "jugar", "cpu", "aprender", "red", "pruebas"], i;
 		if (nombre !== "pruebas" && Game.Clave) Game.Clave.abierta = false;   // al salir del menú de Pruebas hay que volver a poner la contraseña
 		T.panel = nombre;
 		for (i = 0; i < paneles.length; i++) {
@@ -44,10 +44,21 @@ Game.Titulo = {
 		if (pref) {
 			var b = T.botones();
 			for (i = 0; i < b.length; i++)
-				if (b[i].getAttribute("data-modo") === pref || b[i].getAttribute("data-ir") === pref) T.indice = i;
+				if (b[i].getAttribute("data-modo") === pref || b[i].getAttribute("data-ir") === pref || b[i].getAttribute("data-nivel") === pref) T.indice = i;
 		}
 		T.marcar();
 		if (nombre === "red" && Game.RedUI) Game.RedUI.alMostrar();   // JUEGO EN RED: avisa si aún no hay conexión disponible
+	},
+
+	/** Textos de los botones de nivel del panel «Contra la CPU» (salen de Game.NIVELES_IA: nombre y dificultad). */
+	rellenarNiveles: function() {
+		var p = Game.Titulo.el("titulo-cpu");
+		if (!p || !p.querySelectorAll) return;
+		Array.prototype.slice.call(p.querySelectorAll("button[data-nivel]")).forEach(function(b) {
+			var n = Game.NIVELES_IA[b.getAttribute("data-nivel")], sp = b.querySelector("span"), em = b.querySelector("em");
+			if (n && sp) sp.textContent = n.nombre;
+			if (n && em) em.textContent = n.etiqueta;
+		});
 	},
 
 	/** Vuelve a la pantalla de título (desde el menú de opciones o al arrancar sin ?modo). */
@@ -55,6 +66,7 @@ Game.Titulo = {
 		var T = Game.Titulo, t = T.el("titulo");
 		Game.enMenu = true;
 		if (Game.FX && Game.FX.clear) Game.FX.clear();   // sin efectos a medias ni auras de la partida que se deja
+		if (Game.instance && Game.instance.cancelarIA) Game.instance.cancelarIA();   // la IA deja de pensar
 		if (Game.Sound && Game.Sound.musica) Game.Sound.musica("menu");   // música tranquila de menú (si ya suena una, sigue)
 		if (Game.Auction && Game.Auction.close) Game.Auction.close();
 		if (Game.Viewer) Game.Viewer.close();
@@ -83,7 +95,10 @@ Game.Titulo = {
 			var modo;
 			if (v === "pruebas") { Game.Clave.entrar(); return; }   // pide la contraseña
 			try { modo = window.localStorage.getItem(Game.MODO_KEY); } catch (e) { modo = null; }
-			T.irA(v, v === "jugar" ? modo : null);
+			T.irA(v, v === "jugar" ? modo : (v === "cpu" ? Game.nivelGuardado() : null));
+		} else if ((v = btn.getAttribute("data-nivel"))) {
+			Game.guardarNivel(v);   // contra la CPU: guarda el nivel y empieza
+			Game.elegirModo("cpu");
 		} else if (btn.getAttribute("data-mazos") !== null)
 			{ Game.Sound.play("PANEL_OPEN"); Game.Mazos.abrir(); }   // pantalla «Mazos» (js/interfaz/mazos.js)
 		else if ((v = btn.getAttribute("data-modo"))) {
@@ -114,11 +129,12 @@ Game.Titulo = {
 			return true;
 		}
 		if (codigo === 13 || codigo === 32) { T.accion(b[T.indice]); return true; }
-		if (codigo === 27) { if (T.panel !== "principal") T.irA("principal"); return true; }
+		if (codigo === 27) { if (T.panel === "cpu") T.irA("jugar", "cpu"); else if (T.panel !== "principal") T.irA("principal"); return true; }
 		return false;
 	},
 
 	setup: function() {
+		Game.Titulo.rellenarNiveles();
 		if (Game.Mazos && Game.Mazos.setup) Game.Mazos.setup();
 		if (Game.RedUI && Game.RedUI.setup) Game.RedUI.setup();
 		var mp = Game.Titulo.el("menu-principal");

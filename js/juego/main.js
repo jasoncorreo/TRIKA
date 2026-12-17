@@ -57,6 +57,12 @@ function Game() {
 	/** AIs. */
 	var playerAI, opponentAI;
 
+	/** NIVELES DE IA: la búsqueda de la IA rival está en curso (ia.paso(ms) cada fotograma); el estado y la longitud del historial en que empezó
+	 * (si cambian, la jugada calculada ya no vale y se descarta), cuándo empezó y lo ya pensado, que se descuenta de la pausa visual. */
+	var aiPensando = false, aiPensandoEstado, aiPensandoLen = 0, aiPensandoT0 = 0, aiDescuento = 0;
+	/** Tiempo (ms) de búsqueda por fotograma: al menos AI_PASO_MS; en equipos lentos el 60 % del fotograma, hasta AI_PASO_MAX. */
+	var AI_PASO_MS = 10, AI_PASO_MAX = 40;
+
 	/** Selected card index (hand of the player in turn). */
 	var selectedCard;
 
@@ -285,14 +291,23 @@ function Game() {
 	 * Makes the AI of `who` (the player in turn) decide with the state of now, giving it the mana actions (6th argument:
 	 * own graveyard, real lives). Same call as test/partida_ia.js.
 	 */
-	function aiUpdate(ai, who) {
+	function aiUpdate(ai, who, incremental) {
 		var sc = aiScores(who), mine = side(who);
 		ai.update(sc[0], sc[1], mine.mana, side(!who).mana, mine.deck.length,
-			{graveyard: mine.graveyard, exhumes: state.exhumes, thisLife: Engine.life(state, who), thatLife: Engine.life(state, !who), cardBonus: Engine.firstCardBonus(state, who), mods: Engine.turnModifiers(state, who), state: state});
+			{graveyard: mine.graveyard, exhumes: state.exhumes, thisLife: Engine.life(state, who), thatLife: Engine.life(state, !who), cardBonus: Engine.firstCardBonus(state, who), mods: Engine.turnModifiers(state, who), state: state, incremental: !!incremental});
 	}
+
+	/** Cancela la búsqueda de la IA rival (reinicio, rendición, fin, menú principal, el humano toma el turno...): nunca se aplica una jugada de otro estado. */
+	function cancelarIA() {
+		if (aiPensando && opponentAI && opponentAI.cancelar) opponentAI.cancelar();
+		aiPensando = false;
+		aiDescuento = 0;
+	}
+	this.cancelarIA = cancelarIA;
 
 	/** Forgets what the opponent's AI had planned for its turn (new game, its AI turned off, or F1 played in its place). */
 	function aiReset() {
+		cancelarIA();
 		aiBanishQueue = [];
 		aiExhumeQueue = [];
 		aiBanishTimer = 0;
@@ -905,6 +920,8 @@ function Game() {
 		if (Game.enMenu || state === undefined)
 			return;   // pantalla de título: la partida no avanza
 		var delta = jaws.game_loop.tick_duration;
+		if (aiPensando && (isGameOver() || state !== aiPensandoEstado || state.turn !== Game.OPPONENT || !Game.settings.OPPONENT_AI))
+			cancelarIA();   // la partida acabó o cambió mientras la IA pensaba
 
 		// música dinámica (11-dic-2026): sube de intensidad al bajar la vida y rota la pista cada pocos minutos (no en Aprender ni al acabar)
 		if (Game.Sound && Game.Sound.pulsoMusica && Game.modo !== "tutorial" && !isGameOver())
@@ -1091,19 +1108,42 @@ function Game() {
 		// opponent turn (its AI)
 		if (state.turn == Game.OPPONENT && Game.settings.OPPONENT_AI) {
 			var opponentHand = state.opponent.hand;
-			if (timer == 0) {  // calculate next move (the AI may sacrifice cards first)
-				aiUpdate(opponentAI, Game.OPPONENT);
+			if (timer == 0 && !aiPensando) {  // calculate next move (the AI may sacrifice cards first)
+				aiUpdate(opponentAI, Game.OPPONENT, true);
 				var guion = (Game.modo === "tutorial") ? Game.Tutorial.jugadaRival(state) : null;   // APRENDER: la jugada del guion sustituye a la de la IA
 				if (guion) {
+					if (opponentAI.pensando) opponentAI.cancelar();
 					opponentAI.nextCard = opponentHand[guion.index];
 					opponentAI.nextPosition = guion.position;
 					opponentAI.exhume = [];
 					opponentAI.banish = [];
 				}
+				if (opponentAI.pensando) {   // NIVELES: la búsqueda sigue en los próximos fotogramas
+					aiPensando = true;
+					aiPensandoEstado = state;
+					aiPensandoLen = state.history.length;
+					aiPensandoT0 = Date.now();
+					return;
+				}
+				aiDescuento = 0;
 				aiExhumeQueue = opponentAI.exhume.slice();
 				aiBanishQueue = opponentAI.banish.slice();
 				aiBanishTimer = 0;
 				timer += delta;
+			} else if (aiPensando) {
+				if (state.history.length !== aiPensandoLen) {   // el estado cambió (p. ej. F1): lo calculado ya no vale, se vuelve a pensar
+					cancelarIA();
+					return;
+				}
+				if (!opponentAI.paso(Math.max(AI_PASO_MS, Math.min(AI_PASO_MAX, 0.6 * delta))))
+					return;
+				aiPensando = false;
+				// lo pensado se descuenta de la pausa visual, sin bajar de ~400 ms
+				aiDescuento = Math.min(Date.now() - aiPensandoT0, WAIT_TIME - 400);
+				aiExhumeQueue = opponentAI.exhume.slice();
+				aiBanishQueue = opponentAI.banish.slice();
+				aiBanishTimer = 0;
+				timer = Math.max(delta, aiDescuento);
 			} else if (aiExhumeQueue.length > 0) {  // EXHUMAR the cards it chose (the same actions and effects as a person)
 				aiBanishTimer += delta;
 				if (aiBanishTimer >= AI_BANISH_WAIT) {
@@ -1132,7 +1172,7 @@ function Game() {
 				}
 				if (aiBanishQueue.length < 1) {  // done: now select the card to play
 					selectedCard = 0;
-					timer = 1;
+					timer = Math.max(1, aiDescuento);
 				}
 			} else if (opponentAI.nextCard === undefined) {  // no card can be played: it ran out of options
 				timer = 0;
@@ -1663,8 +1703,12 @@ function Game() {
 		Game.Image.preloadCardArt(state.player.hand.concat(state.player.deck, state.opponent.hand, state.opponent.deck));
 		var board = state.board, elements = state.elements;
 		// estilos de IA: createAI / AI_STYLES (js/motor/ai.js); el rival se elige en el menú (Game.settings.AI_OPPONENT)
+		cancelarIA();
 		opponentAI = createAI(Game.settings.AI_OPPONENT, state.opponent.hand, board, elements);
 		playerAI = createAI(Game.settings.AI_PLAYER, state.player.hand, board, elements);
+		// azar PROPIO de las IA (derivado de la semilla, como test/partida_ia.js): no consume el del motor
+		var azarIA = {rngState: (state.seed ^ 0x5bd1e995) | 0};
+		opponentAI.random = playerAI.random = function() { return Engine.random(azarIA); };
 		if (newHand)
 			init = false;
 		Game.Auction.close();

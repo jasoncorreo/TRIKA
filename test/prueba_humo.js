@@ -352,6 +352,29 @@ const FX = global('Game.FX');
 	global('delete window.confirm; delete window._aviso; delete window._acepta');
 	handlers.f5();
 })();
+// NIVELES DE IA: una partida contra el nivel HECHICERO (búsqueda por partes en los fotogramas, ia.paso); termina sin anomalías
+(function pruebaNiveles() {
+	try {
+		global("Game.settings.AI_OPPONENT = 'HECHICERO'");   // en pruebas el menú recorre perfiles y niveles; F1 juega por el azul
+		handlers.f5();
+		const ia = evalJuego('opponentAI');
+		if (!ia || ia.idNivel !== 'HECHICERO') { anomalias++; console.log('ANOMALÍA: el rival no es el nivel HECHICERO', ia && ia.idNivel); }
+		let fin = false, buscas = 0;
+		for (let i = 0; i < 60000 && !fin; i++) {
+			const s = game.getState();
+			if (!evalJuego('init')) { game.update(); continue; }
+			if (s.turn === true && !Engine.isOver(s) && i % 3 === 0 && handlers.f1) { try { handlers.f1(); } catch (e) { /* F1 no existe fuera de pruebas */ } }
+			if (evalJuego('aiPensando')) buscas++;
+			game.update(); if (i % 7 === 0) game.draw();
+			fin = Engine.isOver(s);
+		}
+		const s = game.getState();
+		if (!Engine.isOver(s) && s.turn === false) { anomalias++; console.log('ANOMALÍA: la IA de nivel no terminó la partida'); }
+		else console.log('niveles OK: partida contra el nivel HECHICERO (' + s.history.length + ' acciones, búsqueda por partes en ' + buscas + ' fotogramas)');
+	} catch (e) { anomalias++; console.log('ERROR en niveles:', e.stack); }
+	global("Game.settings.AI_OPPONENT = 'BALANCED'");
+	handlers.f5();
+})();
 // RENDIRSE (B3): el botón del menú pide confirmación (window.confirm); con false no pasa nada; con true el jugador azul pierde con motivo "rendicion"
 // (contra la IA) y el motivo se dibuja sin errores. También: la carta bajo el cursor se amplía en el panel de detalle (LECTURA AMPLIADA) sin errores.
 (function pruebaRendirse() {

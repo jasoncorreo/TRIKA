@@ -5,8 +5,8 @@
  * MAX partidas para analizar cómo juega una persona. Solo observa: no cambia la partida ni su azar, y graba sin ningún indicador.
  * SOLO PARTIDAS TERMINADAS (15-dic-2026, decisión del usuario): con ganador, empate o rendición (`valida`). Una partida reiniciada, abandonada
  * o con la conexión caída no se guarda. Los datos se ven en «Estadísticas» (js/interfaz/estadisticas_ui.js), detrás de la contraseña de
- * Pruebas. Solo salen del navegador en las partidas en red: al terminar, el invitado manda su registro al anfitrión, que lo guarda junto al
- * suyo con el mismo id.
+ * Pruebas. Al terminar, cada partida se envía a la hoja central (js/juego/central.js; `sub` marca las enviadas). En red, además, el invitado
+ * manda su registro al anfitrión, que lo guarda junto al suyo con el mismo id.
  * Cada partida guarda lo necesario para repetirla con Engine.replay (Game.Historial.reproducir): versión, semilla, reglas completas (en
  * `reglas` del archivo, una vez por juego de reglas distinto; `rg` es su clave), mazos propios y todas las acciones del motor (`hist`).
  * En localStorage las jugadas van comprimidas en listas (`compacta`); `leer` las devuelve como objetos.
@@ -231,7 +231,7 @@ Game.Historial = {
 			if (e.type === "capture") u.cap = (u.cap || 0) + 1;
 			else if (e.type === "lines") { u.lin = (u.lin || 0) + e.lines.length; u.dan = (u.dan || 0) + (e.damage || 0); }
 			else if (e.type === "bonus" && e.tipo !== "EXHUMAR" && H.color(e.jugador) === u.j) suma(e.tipo, e.cantidad);
-			else if (e.type === "multiplicador") e.tipos.forEach(function(t) { suma(t, Math.round(e.extra / e.tipos.length)); });   // RESILIENCIA, ULTRA: el maná de más
+			else if (e.type === "multiplicador") e.tipos.forEach(function(t, n) { suma(t, Math.floor((e.extra + n) / e.tipos.length)); });   // RESILIENCIA, ULTRA: el maná de más, repartido sin perder ni inventar
 			else if (e.type === "primerGolpe") suma("PRIMER_GOLPE", e.danio);   // este es daño, no maná
 		}
 		if (p.jugadas.length) {
@@ -258,7 +258,9 @@ Game.Historial = {
 		p.segundos = Math.round((Date.now() - H._desde) / 1000);
 		p.hist = H.codificar(H._state.history);
 		H.ultimo = {partida: p, reglas: H._reglas};
-		return H.agregar(p, H._reglas);
+		var bien = H.agregar(p, H._reglas);
+		if (bien && Game.Central) Game.Central.programar(1500);   // se envía sola (js/juego/central.js)
+		return bien;
 	},
 
 	// ---- partidas en red
@@ -338,9 +340,9 @@ Game.Historial = {
 	/** Nombre del archivo que se descarga. */
 	nombreArchivo: function(d) { return "historial_" + d.jugador + "_" + new Date().toISOString().substring(0, 10) + ".json"; },
 
-	/** Descarga el historial como archivo JSON. */
-	guardarArchivo: function() {
-		var d = Game.Historial.leer(), url = URL.createObjectURL(new Blob([JSON.stringify(d)], {type: "application/json"})), a = document.createElement("a");
+	/** Descarga el historial (o `datos`, los de la hoja central) como archivo JSON. */
+	guardarArchivo: function(datos) {
+		var d = datos || Game.Historial.leer(), url = URL.createObjectURL(new Blob([JSON.stringify(d)], {type: "application/json"})), a = document.createElement("a");
 		a.href = url;
 		a.download = Game.Historial.nombreArchivo(d);
 		document.body.appendChild(a);

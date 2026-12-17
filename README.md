@@ -146,6 +146,8 @@ endicion; terminada la partida es inválida con over); botón «Rendirse» en el
 ## Historial y estadísticas de partidas
  * **Estadísticas de las pruebas con personas** (decisión del usuario, 15-dic-2026): `Game.Historial` (`js/juego/historial.js`; `trika.historial`) graba siempre y en silencio las últimas 1000 partidas, salvo las de Aprender. **Solo se guardan y cuentan las que terminan** con ganador, empate o rendición (`Game.Historial.valida`); las reiniciadas, abandonadas o con la conexión caída se descartan. Se ven en **Pruebas → Estadísticas** (o Ctrl+Mayús+H, o el menú de opciones del modo Pruebas): pantalla `js/interfaz/estadisticas_ui.js` (`Game.EstadisticasUI`) con los cálculos puros en `js/juego/estadisticas.js` (`Game.Estadisticas.filtrar/unir/calcular`): quién empieza y quién gana, finales, cartas usadas, bonos y sus combinaciones, mapa de casillas, coste/elemento/nivel, y cada partida jugada a jugada; filtros por modo, rival, jugador, versión y reglas. Solo cuenta lo que hace una persona; las partidas con F1 no entran. **Reunir datos:** «Guardar archivo» descarga `historial_<jugador>_<fecha>.json` y «Añadir archivos…» suma los de otras personas sin repetir (`importar`, validados campo a campo en `limpiar`). **En red**, al terminar, el invitado manda su registro al anfitrión (mensajes `historial`, trozos de 6000 caracteres), que lo guarda con el mismo id (`red-<sala>-<semilla>`) y el código `jugador` del invitado; `unir` deja una sola partida con los tiempos de cada uno. `npm run historial` da un resumen en texto de los archivos de `historial/` (fuera de git). **Repetible:** guarda versión, semilla, reglas completas, mazos propios y todas las acciones (`hist`); `Game.Historial.reproducir` la repite con `Engine.replay` (misma versión del motor; `reglasCambiadas` marca las de Pruebas con interruptores tocados a mitad). **Espacio:** ~1,8 millones de caracteres por 1000 partidas (límite propio 4,5 millones); la pantalla avisa desde el 80 % y, si se llena, se borran las más antiguas.
  * **Contraseña de Pruebas** (decisión del usuario, 15-dic-2026): `Game.settings.CLAVE_PRUEBAS` ("1234"; `Game.Clave`, en `js/interfaz/estadisticas_ui.js`). La piden el botón Pruebas del título, `?modo=pruebas` y Ctrl+Mayús+H; al volver al título o empezar otro modo se cierra. Menú Pruebas: Partida de pruebas, Estadísticas y «Bonos y combos» (que ya no está en el menú principal). Es solo disuasoria: el código es público. Fuera de Pruebas el panel de bonos del menú de opciones es **de solo lectura** (`Game.bonosSoloLectura()` = "testeador"); lo guardado en `trika.bonos` sigue valiendo en todos los modos de ese navegador.
+ * **Guardado central** (decisión del usuario, 16-dic-2026): cada partida terminada se envía sola a una hoja de cálculo de Google. `Game.Central` (`js/juego/central.js`) la manda al terminar, al volver la conexión y al abrir el juego; la cola es el propio historial (partida propia sin `sub` = pendiente; 1 = enviada, 2 = no sirve), así que las antiguas se suben una vez. Servidor: `tools/servidor/Codigo.gs` (Apps Script) e `INSTRUCCIONES.md`. Apagado mientras `Game.Central.URL` esté vacía y siempre desde `localhost` (salvo `Game.Central.forzar`). **Nunca se envían los apodos**, solo el código al azar del jugador. La clave de lectura vive en el script y la escribe quien consulta (`trika.central.clave`): jamás en el código. En Estadísticas: «Ver los de todos los jugadores» y «Descargar todo». Prueba: `test/prueba_central.js`, con el código real del servidor sobre hojas simuladas (`test/servidor_central.js`; `node test/servidor_central.js 8124` lo sirve para probar en el navegador).
+ * **Medidas de equilibrio** (lista del usuario, 16-dic-2026) en Estadísticas y `npm run historial`: maná al terminar el turno (y por número de turno), turnos con sacrificio y con Exhumar, mayor bonificación en una jugada, victorias tras activar Resiliencia y tras ir 5 o más de vida por detrás, líneas en turnos seguidos, ventaja de quien empieza y duración por modo. Solo cuentan personas. Salen de las jugadas anotadas, así que valen para las partidas antiguas; `prueba_central.js` las compara con la partida repetida por el motor.
  * **Análisis:** `npm run historial` (`-- --modo cpu` filtra). Pruebas: `test/prueba_historial.js` (incluye repetir partidas guardadas) y `test/prueba_red.js`.
 
 ## Pantalla
@@ -295,7 +297,7 @@ Decisión del usuario. Las dos reglas están **activas por defecto**, cada una c
 - **Pantalla** (`js/grafica/victorias.js`, `Game.Victorias`): aura en las esquinas (late más fuerte y rápido con 2 y 3), destello al perderla, aviso «¡3 Nexos! Protege la cuarta esquina» al rival (solo a personas, 4 s), tres símbolos en la placa de cada jugador (`Game.Hud.EXTRA_TRIADA` = alto extra de la placa) y título de la victoria. Con `REDUCED_FX` todo queda fijo.
 - **IA** (Balanceada y Estratega): `victoria()` en `js/motor/ai.js`; pesos `nexo`, `nexo3` (llegar a la penúltima esquina), `triada`, `nexoBlock`, `nexoDef` y `triadaDef`. Los pesos de ataque son bajos a propósito: con valores altos la IA regalaba la partida por vida (nexo 25 perdía el 92-94 % contra nexo 3-6). Montecarlo las juega sola, porque simula con el motor.
 - **Red:** viajan en las reglas del anfitrión; protocolo **2** (`Game.Red.PROTOCOLO`; motivo de rechazo `"protocolo"`).
-- **Sonidos:** los marcadores de la Tríada tienen sonido propio (`TRIADA_ENCIENDE`, `TRIADA_APAGA`; `sounds.py --integrar-victorias`). Las dos victorias usan de momento sonidos existentes; su segunda propuesta está en `tools/sonido/propuesta_victorias/` (`escuchar.html`), pendiente de aprobación.
+- **Sonidos:** los marcadores de la Tríada tienen sonido propio (`TRIADA_ENCIENDE`, `TRIADA_APAGA`; `sounds.py --integrar-victorias`). Cada victoria alterna dos sonidos propios, aprobados por el usuario el 17-dic-2026: `VICTORIA_NEXOS_1/2` (cuerdas graves; cuatro portales) y `VICTORIA_TRIADA_1/2` (arcos eléctricos con el trueno grabado; tres golpes de arco). Las muestras siguen en `tools/sonido/propuesta_victorias/`.
 - **Pruebas antiguas y simulaciones** (`test/motor.js`): las dos reglas apagadas; las suyas las encienden.
 
 ### Medida (16-dic-2026; `npm run medir-victorias -- --partidas 3000 --semilla 170001`)
@@ -609,6 +611,39 @@ Todas acaban por vida (~12,5 turnos/jugador). La Estratega puja más en la subas
 * Tiempo: **~2,1 s por jugada** (K 8 × R 20 = 160 simulaciones), ~25-45 s por partida en un hilo.
 * `npm run palancas -- --config BASE --ia MONTECARLO,BALANCED --partidas 400` (400 partidas, 8759 s con 8 hilos; bastan porque el IC ya es de ±1,5): **MONTECARLO gana el 98,0 % [96,1-99,0]**; 96,7 % [93,4-98,4] si inicia (n 213) y 99,5 % [97,0-99,9] si responde (n 187); 100 % por vida, 11,9 turnos/jugador. BalancedAI está muy lejos del techo: mirar unas pocas jugadas adelante lo cambia todo.
 
+## Niveles de IA (fase 1, 16-dic-2026)
+
+En **Jugar → Contra la CPU** se elige un nivel; los perfiles (Balanceada, Estratega, Ofensiva, Defensiva, Aleatoria) quedan solo para Pruebas. El nivel se recuerda en `trika.nivelIA` (por defecto Aprendiz); `?modo=cpu&nivel=LEYENDA` entra directo.
+
+| Nivel | Perfil | Errores | Qué sabe | Límite |
+|---|---|---|---|---|
+| Aprendiz (Fácil) | Balanceada | 35 % entre las 5 mejores | un turno, solo valora ¡PLUS!, exhuma solo en apuros, ve poco las amenazas | 0,5 s |
+| Guardián (Medio) | Balanceada | 10 % entre las 4 mejores | un turno; ¡PLUS!, ¡SUPER! y ¡NEXO!; cuida la vida al exhumar | 0,5 s |
+| Hechicero (Difícil) | Estratega | ninguno | todos los bonos; simula su jugada y la respuesta del rival | 1,5 s |
+| Leyenda (Legendario) | Estratega con 30 % de Ofensiva | ninguno | igual, hasta 7 jugadas por delante, con 32 muestras de manos del rival | 3 s |
+
+- **Todo lo ajustable** está en `js/ajustes/niveles_ia.js` (`Game.NIVELES_IA`, `Game.VALORACION_IA`, documentados en la cabecera); la lógica, en `js/motor/ia_niveles.js` (`Game.IANiveles`). El motor no cambia.
+- **Sin trampas:** la mano y el mazo del rival se inventan en cada muestra a partir de lo público (cuántas cartas tiene y las ya vistas), y el orden del mazo propio se baraja. `test/prueba_niveles.js` lo comprueba.
+- **Tiempo:** la búsqueda avanza por partes en cada fotograma (`update(..., {incremental: true})` + `paso(ms)`) y se corta en `limiteMs - margenMs` con la mejor jugada hallada. Misma semilla = misma partida, salvo que el reloj corte la búsqueda.
+- **Subasta:** los niveles ofrecen como mucho 1 carta (`subasta`). Con la puja de la Estratega (hasta 4) pagaban de más y Hechicero solo ganaba a Guardián el 52 %.
+
+**Medición** (16-dic-2026, reglas por defecto con Nexos y Tríada; 500 partidas por cruce, cada semilla dos veces con los papeles cambiados; `npm run medir-niveles`, semillas 110001+ con subasta y 120001+ sin ella, con quien inicia alternado). Objetivo: cada nivel gana al anterior el 65-80 %.
+
+| Cruce | Gana el nivel alto, con subasta [IC95] | Sin subasta, inicio alternado [IC95] | Turnos/jugador | Fin: vida / sin jugadas / Nexos / Tríada | ms por jugada del nivel alto, medio / máx. |
+|---|---|---|---|---|---|
+| Guardián contra Aprendiz | **74,6 %** [70,6-78,2] | 76,8 % [72,9-80,3] | 14,9 | 63 / 29 / 2 / 6 % | 3 / 55 |
+| Hechicero contra Guardián | **71,6 %** [67,5-75,4] | 72,0 % [67,9-75,8] | 14,5 | 91 / 3 / 2 / 4 % | 63 / 214 |
+| Leyenda contra Hechicero | **72,4 %** [68,3-76,1] | 70,4 % [66,3-74,2] | 14,6 | 89 / 3 / 4 / 4 % | 1113 / 2535 |
+
+| Nivel (con subasta) | Contra Balanceada | Contra Aleatoria |
+|---|---|---|
+| Aprendiz | 46,4 % | 100 % |
+| Guardián | 74,8 % | 100 % |
+| Hechicero | 87,8 % | 100 % |
+| Leyenda | 98,6 % | 100 % |
+
+Ninguna jugada superó su límite de tiempo ni fue cortada por él. Con 48 muestras Leyenda sube al 77 %, pero el reloj corta parte de sus jugadas; dar más peso a Nexos y Tríada en `VALORACION_IA` la empeora (55,7 %).
+
 ## Simulación de los bonos de maná (`test/bonos.js`, `npm run bonos`)
 Mide el efecto de cada bono con **mazos aleatorios** (los mismos de `equilibrio.js`) e IA contra IA sobre el motor puro, con las reglas por defecto actuales (vida 20, maná 20, sin bonus de maná ni de vida para quien inicia, con su +1 de carta). Las mismas semillas dan los mismos mazos y el mismo azar inicial en todas las configuraciones (comparación pareada) y el resultado no depende del número de hilos. Configuraciones por defecto: **A** = solo Plus, Super y Combo (los bonos de antes), **B** = los 13 bonos (incluidos DOMINIO y MATAGIGANTES), **C** = ablación (todos menos uno, para cada bono) y **D** = todos con `COMBO_MAX` 2; además las del bonus de carta de quien inicia (`--config SIN_PRIMERO,PRIMERO_T0,PRIMERO_T3,PRIMERO_T0_SINTOPE,PRIMERO_V2_T0`: control sin bonus, +1 toda la partida, solo los N primeros turnos, sin tope de 10, +2) y **E** (`--config DEFECTO`) = las reglas por defecto actuales (B sin DOMINIO ni MATAGIGANTES; Exhumar y Ofrenda 1 por turno). Informa de equilibrio de quien inicia, maná que aporta cada bono, «bola de nieve» (¿quien va por delante gana más?), remontadas y conflictos entre bonos.
 ```
@@ -624,7 +659,7 @@ Opciones principales: `--config`, `--sin B1,B2`, `--solo B1,B2`, `--combo-max N`
 Al abrir el juego sale la pantalla de título (`#titulo` en `index.html`, `js/interfaz/titulo.js`): **Jugar** (Contra la CPU, En red [crear sala / unirse; ver «Juego en red»], Dos jugadores en la misma PC), **Aprender** (las 6 lecciones, ver «Aprender (tutorial)» abajo; punto de entrada `Game.Tutorial.iniciar(n)` en `js/juego/tutorial.js`), **Pruebas** y **Créditos**. Flechas, Enter y Esc (vuelve atrás). La partida (y la música) empieza al elegir modo: jaws arranca igual, pero `Game.setup` solo crea la partida si ya hay `Game.modo`; si no, `Game.enMenu` bloquea `update`/`draw`/teclas.
 
 - `Game.modo`: `"cpu"`, `"local"`, `"pruebas"`, `"tutorial"`, `"red"`; se recuerda en `localStorage` `trika.modo` solo para preseleccionar. `Game.aplicarModo(modo)` (settings.js) restablece las reglas a `Engine.DEFAULT_RULES`, fija el rival (IA en cpu, no en local) y las herramientas; `Game.elegirModo` además oculta el título y crea la partida.
-- **cpu / local**: reglas por defecto, sin las opciones guardadas (`trika.opciones` no se lee ni se pisa; el estilo de IA se recuerda aparte en `trika.estiloIA`); se ocultan con `body.sin-pruebas` (CSS) «Habilidades: mover cartas», «Reglas de maná y bonos…», el bloque Reglas y la asistencia F1; `GRAVEYARD_ACTIONS` false (sin botones de pruebas del cementerio ni arrastrar al Destierro); sin carta extra (C / clic en el Mazo), F1 ni tecla I. Exhumar sí.
+- **cpu / local**: reglas por defecto, sin las opciones guardadas (`trika.opciones` no se lee ni se pisa; el nivel de la CPU se recuerda aparte en `trika.nivelIA`, ver «Niveles de IA»); se ocultan con `body.sin-pruebas` (CSS) «Habilidades: mover cartas», «Reglas de maná y bonos…», el bloque Reglas y la asistencia F1; `GRAVEYARD_ACTIONS` false (sin botones de pruebas del cementerio ni arrastrar al Destierro); sin carta extra (C / clic en el Mazo), F1 ni tecla I. Exhumar sí.
 - **pruebas**: como siempre (opciones guardadas, reglas EXPERIMENTAL, mover cartas, carta extra, IA sí/no).
 - URL: `?modo=cpu|local` entra directo sin menú (`?modo=pruebas` pide antes la contraseña); `?seed=N` sigue repitiendo la partida. El menú de opciones tiene «Menú principal» (confirma si hay partida en curso); F5 reinicia en el mismo modo.
 - Pruebas: `test/entorno.js` aplica el modo `pruebas`; `test/prueba_menu.js` cubre el menú, los modos y las herramientas ocultas.
@@ -677,6 +712,7 @@ js/             (reorganizado el 26-nov-2026: una carpeta por responsabilidad; e
   motor/        LÓGICA, sin pantalla ni sonido
     engine.js     MOTOR DE REGLAS (puro): estado + acción -> estado + eventos; azar con semilla
     ai.js         IA (Balanceada, Estratega, Ofensiva, Defensiva, Aleatoria; fábrica createAI) sobre las funciones puras del motor; conoce los bonos
+    ia_niveles.js niveles de IA contra la CPU (Aprendiz, Guardián, Hechicero, Leyenda); parámetros en js/ajustes/niveles_ia.js
   juego/        la partida en pantalla
     main.js       clase Game: estado de la partida en pantalla, eventos del motor, entrada (teclado, ratón, arrastre), turno de la IA, bucle y dibujo
     reglas.js     constantes Game.* que lee el motor (copia de Engine.DEFAULT_RULES), ilustraciones de cartas, mazos y funciones de reglas para la IA

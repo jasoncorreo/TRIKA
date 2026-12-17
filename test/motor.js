@@ -23,7 +23,7 @@ module.exports = function cargar(root) {
 	Game.sacrificeMana = card => Engine.sacrificeMana(card, Game);
 	const sb = {console, Math, Game, Engine, Card: {RANK_TOP: 0, RANK_RIGHT: 1, RANK_BOTTOM: 2, RANK_LEFT: 3}};
 	vm.createContext(sb);
-	for (const f of ['js/datos/cartas.js', 'js/datos/deck1.js', 'js/datos/deck2.js', 'js/motor/ai.js'])
+	for (const f of ['js/datos/cartas.js', 'js/datos/deck1.js', 'js/datos/deck2.js', 'js/motor/ai.js', 'js/ajustes/niveles_ia.js', 'js/motor/ia_niveles.js'])
 		vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), sb, {filename: f});
 	// mazos = listas de ids del catálogo (Game.CARTAS) o de objetos; el motor las resuelve a datos de carta
 	const decks = {player: Engine.resolveDeck(Game.deck1, Game.CARTAS, undefined, 'deck1'), opponent: Engine.resolveDeck(Game.deck2, Game.CARTAS, undefined, 'deck2')};

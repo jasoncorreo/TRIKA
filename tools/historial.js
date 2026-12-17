@@ -39,6 +39,13 @@ function informe(partidas, jugadores) {
 	const nombreFin = {nexos: 'Conquista de Nexos', triada: 'Tríada perfecta'};
 	l.push('Finales: ' + (Object.keys(r.motivos).map(k => (nombreFin[k] || k) + ' ' + r.motivos[k]).join(' · ') || '—'));
 	l.push('Por partida (medianas): ' + E.mediana(r.turnos) + ' turnos (los dos) · ' + E.mediana(r.minutos).toFixed(1) + ' min');
+	const prc = (a, n) => n ? (100 * a / n).toFixed(1) + ' %' : '—', m = r.mejor;
+	for (const k in r.modos) l.push('  ' + k + ' (' + r.modos[k].minutos.length + '): ' + E.mediana(r.modos[k].minutos).toFixed(1) + ' min de mediana, ' + E.media(r.modos[k].minutos).toFixed(1) + ' de media · gana quien empieza ' + pct(r.modos[k].inicia));
+	l.push('Maná al terminar el turno: ' + E.media(r.manaFin).toFixed(1) + ' de media · por turno: ' + r.manaTurno.slice(0, 15).map(a => E.media(a || []).toFixed(1)).join(' '));
+	l.push('Turnos con sacrificio: ' + prc(r.conSacrificio, r.turnosPersona) + ' · con Exhumar: ' + prc(r.conExhumar, r.turnosPersona) + ' (lo usa en algún momento el ' + prc(r.ladosExhuman, r.lados) + ' de las personas)');
+	l.push('Mayor bonificación en una jugada: ' + (m ? m.valor + ' de maná' : '—') + ' · mediana de las que dan algo: ' + E.mediana(r.sumas));
+	l.push('Gana tras activar Resiliencia: ' + pct(r.resiliencia) + ' · tras ir ' + E.DETRAS + ' o más de vida por detrás: ' + pct(r.detras));
+	l.push('Líneas en turnos seguidos: ' + prc(r.seguidas, r.turnosPersona) + ' de los turnos · gana quien encadena 2 o más: ' + pct(r.rachaGana));
 	l.push('Por persona y partida: ' + f(r.sacrificios, r.lados) + ' sacrificios · ' + f(r.exhumados, r.lados) + ' exhumaciones · ' + f(r.manaBonos, r.lados) + ' de maná de bonos');
 	l.push('Por jugada (' + r.jugadas + '): ' + (E.mediana(r.ms) / 1000).toFixed(1) + ' s (mediana) · ' + f(r.capturas, r.jugadas) + ' capturas · ' + f(r.lineas, r.jugadas) + ' líneas · ' + f(r.danio, r.jugadas) + ' de daño');
 	l.push('Oferta media en la subasta: ' + f(r.ofertas.reduce((a, b) => a + b, 0), r.ofertas.length));

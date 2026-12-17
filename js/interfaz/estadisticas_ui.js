@@ -72,6 +72,7 @@ Game.Clave = {
 				if (e.keyCode !== 116) e.stopPropagation();
 			} else if (U.visible()) {
 				if (e.keyCode === 27) { e.preventDefault(); U.atras(); }
+				else if (e.keyCode === 13 && e.target && e.target.id === "es-clave") { e.preventDefault(); U.cargarCentral(e.target.value); }
 				if (e.keyCode !== 116) e.stopPropagation();
 			}
 		}, true);
@@ -85,8 +86,11 @@ Game.EstadisticasUI = {
 	todas: false,       // tabla de cartas entera
 	detalle: null,      // partida abierta
 	aviso: "",
+	central: null,      // partidas de todos los jugadores, ya descargadas (js/juego/central.js); solo en memoria
+	fuente: "equipo",   // "equipo" = las de este navegador | "central"
+	cargando: false,
 	MODOS: {cpu: "Contra la CPU", local: "Dos jugadores", red: "En red", pruebas: "Pruebas"},
-	RIVALES: {BALANCED: "Balanceada", OFFENSIVE: "Ofensiva", DEFENSIVE: "Defensiva", RANDOM: "Aleatoria", STRATEGIST: "Estratega", MONTECARLO: "Montecarlo",
+	RIVALES: {BALANCED: "Balanceada", OFFENSIVE: "Ofensiva", DEFENSIVE: "Defensiva", RANDOM: "Aleatoria", STRATEGIST: "Estratega", MONTECARLO: "Montecarlo", APRENDIZ: "Aprendiz", GUARDIAN: "Guardián", HECHICERO: "Hechicero", LEYENDA: "Leyenda",
 		red: "Persona (en red)", persona: "Persona (mismo equipo)"},
 	MOTIVOS: {vida: "Vida a 0", life: "Vida a 0", mana: "Sin maná", deck: "Mazo vacío", moves: "Sin jugadas", hand: "Mano vacía", cards: "Sin cartas", rendicion: "Rendición", nexos: "Conquista de Nexos", triada: "Tríada perfecta"},
 
@@ -101,6 +105,7 @@ Game.EstadisticasUI = {
 		d.hidden = false;
 		Game.Sound.play("PANEL_OPEN");
 		U.pintar(true);
+		if (Game.Central.activo() && Game.Central.clave()) U.cargarCentral(Game.Central.clave());
 	},
 	cerrar: function() {
 		var d = document.getElementById("estadisticas");
@@ -172,7 +177,7 @@ Game.EstadisticasUI = {
 
 	/** Los datos guardados y los que pasan el filtro (cada partida en red, una vez). */
 	datos: function() {
-		var U = Game.EstadisticasUI, d = Game.Historial.leer(), f = {propio: d.jugador}, k;
+		var U = Game.EstadisticasUI, d = U.fuente === "central" && U.central ? U.central : Game.Historial.leer(), f = {propio: d.jugador}, k;
 		for (k in U.filtro) f[k] = U.filtro[k];
 		return {d: d, elegidas: Game.Estadisticas.unir(Game.Estadisticas.filtrar(d.partidas, f))};
 	},
@@ -187,8 +192,64 @@ Game.EstadisticasUI = {
 		return o;
 	},
 
+	/** De quién son los datos que se ven, y cómo pedir los de todos. */
+	origen: function(todos) {
+		var U = Game.EstadisticasUI, C = Game.Central, faltan = C.activo() ? C.pendientes(C.crudo()).length : 0, h = '<div class="es-origen"><span>';
+		if (!C.activo()) return "";
+		h += (todos ? "Datos de todos los jugadores" : "Datos de este equipo" + (faltan ? " (" + faltan + (faltan === 1 ? " partida" : " partidas") + " sin enviar todavía)" : "")) + '</span>';
+		if (U.cargando) return h + '</div>';
+		if (todos) return h + '<button data-es="recargar">Actualizar</button><button data-es="equipo">Ver los de este equipo</button><button data-es="olvidar">Olvidar la clave</button></div>';
+		if (U.central) return h + '<button data-es="todos">Ver los de todos los jugadores</button></div>';
+		if (C.clave()) return h + '<button data-es="recargar">Ver los de todos los jugadores</button><button data-es="olvidar">Olvidar la clave</button></div>';
+		return h + '<label>Clave de lectura <input type="password" id="es-clave" autocomplete="off" maxlength="40"></label><button data-es="cargar">Ver los de todos los jugadores</button></div>';
+	},
+	ERRORES: {clave: "La clave de lectura no es correcta.", ocupado: "La hoja está ocupada. Prueba de nuevo en un momento.", tiempo: "La hoja tardó demasiado en responder. Prueba de nuevo."},
+	cargarCentral: function(clave) {
+		var U = Game.EstadisticasUI, C = Game.Central;
+		clave = String(clave || "").replace(/\s/g, "");
+		if (U.cargando) return;
+		if (!clave) { U.aviso = "Escribe la clave de lectura."; U.pintar(); return; }
+		U.cargando = true;
+		U.aviso = "Descargando las partidas…";
+		U.pintar();
+		C.leer(clave, function(n, total) {
+			U.aviso = "Descargando las partidas: " + n + " de " + total + "…";
+			if (U.visible() && !U.detalle) U.pintar();
+		}).then(function(d) {
+			C.fijarClave(clave);
+			U.central = d;
+			U.fuente = "central";
+			U.filtro.jugador = U.filtro.rival = U.filtro.version = "";   // las listas son otras
+			U.aviso = "";
+		}, function(e) {
+			if (e && e.message === "clave") C.fijarClave("");
+			U.aviso = U.ERRORES[e && e.message] || "No se pudieron descargar las partidas. Revisa la conexión y prueba de nuevo.";
+		}).then(function() {
+			U.cargando = false;
+			if (U.visible()) U.pintar();
+		});
+	},
+
+	/** Las medidas de equilibrio que pidió el usuario, con lo que vigila cada una. */
+	medidas: function(r) {
+		var U = Game.EstadisticasUI, S = Game.Estadisticas, e = Game.Viewer.esc, b = r.mejor, t = r.turnosPersona;
+		var rango = function(a) { var i = S.intervalo(a[0], a[1]); return U.deN(a) + (a[1] ? "; entre " + Math.round(i[0]) + " y " + Math.round(i[1]) + " %" : ""); };
+		var filas = [
+			["Maná al terminar el turno", r.manaFin.length ? U.num(S.media(r.manaFin)) : "—", "media de " + r.manaFin.length + " turnos", "Que sobren recursos"],
+			["Turnos con sacrificio", U.pct([r.conSacrificio, t]), U.deN([r.conSacrificio, t]), "Que sacrificar deje de hacer falta"],
+			["Turnos con Exhumar", U.pct([r.conExhumar, t]), "lo usa alguna vez el " + U.pct([r.ladosExhuman, r.lados]) + " de las personas", "Que Exhumar sobre o domine"],
+			["Mayor bonificación en una jugada", b ? b.valor + " de maná" : "—", b ? Object.keys(b.bonos).filter(function(k) { return k !== "PRIMER_GOLPE"; }).map(U.bono).join(" + ") + "; lo normal son " + U.num(S.mediana(r.sumas), 0) : "ninguna", "Combinaciones desproporcionadas"],
+			["Gana tras activar Resiliencia", U.pct(r.resiliencia), rango(r.resiliencia), "Remontadas excesivas o escasas"],
+			["Gana tras ir " + S.DETRAS + " o más de vida por detrás", U.pct(r.detras), rango(r.detras), "Lo mismo, con o sin Resiliencia"],
+			["Turnos que encadenan otra línea", U.pct([r.seguidas, t]), U.deN([r.seguidas, t]), "Bola de nieve por Racha"],
+			["Gana quien encadena 2 líneas o más", U.pct(r.rachaGana), rango(r.rachaGana), "Lo mismo: cuánto decide"],
+			["Gana quien empieza", U.pct(r.inicia), rango(r.inicia), "Ventaja de apertura"]];
+		return '<div class="es-medidas">' + U.tabla([["Medida"], ["Resultado", 1], ["Detalle"], ["Qué detecta"]], filas.map(function(f) { return f.map(function(x) { return e(x); }); })) + '</div>' +
+			(b ? '<button data-ver="' + e(Game.Historial.clave(b.partida, U.datos().d.jugador)) + '">Ver la partida de la mayor bonificación</button>' : '');
+	},
+
 	cabecera: function(d) {
-		var U = Game.EstadisticasUI, e = Game.Viewer.esc, apodos = U.apodos(d);
+		var U = Game.EstadisticasUI, e = Game.Viewer.esc, apodos = U.apodos(d), todos = d === U.central;
 		var op = function(campo, nombre, lista) {
 			return '<label>' + nombre + ' <select data-filtro="' + campo + '">' + lista.map(function(l) {
 				return '<option value="' + e(l[0]) + '"' + (U.filtro[campo] === l[0] ? ' selected' : '') + '>' + e(l[1]) + '</option>';
@@ -199,8 +260,8 @@ Game.EstadisticasUI = {
 			d.partidas.forEach(function(p) { v["_" + valor(p)] = 1; });
 			return [["", todos]].concat(Object.keys(v).sort().map(function(k) { k = k.substring(1); return [k, texto(k)]; }));
 		};
-		return '<header class="es-cab"><h2>Estadísticas de las pruebas</h2><div class="es-acc"><button data-es="importar">Añadir archivos…</button><button data-es="guardar">Guardar archivo</button>' +
-			'<button data-es="borrar">Borrar datos</button><button data-es="cerrar" title="Cerrar (Esc)">Cerrar</button></div><input type="file" id="es-archivos" accept=".json,application/json" multiple hidden></header>' +
+		return '<header class="es-cab"><h2>Estadísticas de las pruebas</h2><div class="es-acc">' + (todos ? '<button data-es="guardar">Descargar todo</button>' :
+			'<button data-es="importar">Añadir archivos…</button><button data-es="guardar">Guardar archivo</button><button data-es="borrar">Borrar datos</button>') + '<button data-es="cerrar" title="Cerrar (Esc)">Cerrar</button></div><input type="file" id="es-archivos" accept=".json,application/json" multiple hidden></header>' + U.origen(todos) +
 			'<div class="es-filtros">' + op("modo", "Modo", [["personas", "Todos menos Pruebas"], ["", "Todos"], ["cpu", "Contra la CPU"], ["red", "En red"], ["local", "Dos jugadores"], ["pruebas", "Pruebas"]]) +
 			op("rival", "Rival", lista("Todos", function(p) { return p.rival; }, function(v) { return U.RIVALES[v] || v; })) +
 			op("jugador", "Jugador", lista("Todos", function(p) { return p.jugador || d.jugador; }, function(v) { return v + (apodos["_" + v] ? " · " + apodos["_" + v] : "") + (v === d.jugador ? " (este equipo)" : ""); })) +
@@ -210,7 +271,7 @@ Game.EstadisticasUI = {
 	},
 
 	html: function() {
-		var U = Game.EstadisticasUI, S = Game.Estadisticas, H = Game.Historial, e = Game.Viewer.esc, x = U.datos(), d = x.d, r = S.calcular(x.elegidas, U.carta, !!U.filtro.jugador), uso = H.uso(d);
+		var U = Game.EstadisticasUI, S = Game.Estadisticas, H = Game.Historial, e = Game.Viewer.esc, x = U.datos(), d = x.d, r = S.calcular(x.elegidas, U.carta, !!U.filtro.jugador), uso = d === U.central ? 0 : H.uso(d);
 		var aviso = function(t) { return '<p class="es-aviso">' + e(t) + '</p>'; };
 		var h = U.cabecera(d) + (U.aviso ? aviso(U.aviso) : "");
 		if (uso >= H.AVISO) h += aviso("Queda poco espacio (" + Math.round(100 * uso) + " % usado): guarda el archivo y borra los datos. Si se llena, se borran solas las partidas más antiguas.");
@@ -223,8 +284,21 @@ Game.EstadisticasUI = {
 			U.ficha("Partidas terminadas", r.n, (r.empates ? r.empates + " empates" : "") + (r.empates && r.ayuda ? " · " : "") + (r.ayuda ? r.ayuda + " con F1, no cuentan" : "")) +
 			U.ficha("Gana quien empieza", U.pct(r.inicia), "entre " + Math.round(iv[0]) + " y " + Math.round(iv[1]) + " % (95 % de confianza)") +
 			U.ficha("La persona gana a la CPU", U.pct(r.cpu.total), U.deN(r.cpu.total)) +
-			U.ficha("Duración", U.num(S.mediana(r.minutos)) + " min", U.num(S.mediana(r.turnos), 0) + " turnos entre los dos (medianas)") +
+			U.ficha("Duración", U.num(S.mediana(r.minutos)) + " min", "mediana; media " + U.num(S.media(r.minutos)) + " min. " + U.num(S.mediana(r.turnos), 0) + " turnos entre los dos") +
 			U.ficha("Tiempo por jugada", r.ms.length ? U.num(S.mediana(r.ms) / 1000) + " s" : "—", "mediana") + '</div><div class="es-rejilla">';
+
+		h += U.caja("Medidas de equilibrio", "Solo cuentan las personas, no la CPU.", U.medidas(r), true);
+		h += U.caja("Duración y apertura por modo", "Minutos por partida: mediana y media. La media sube si alguien deja la partida abierta.", U.tabla([["Modo"], ["Partidas", 1], ["Mediana", 1], ["Media", 1], ["Turnos", 1], ["Gana quien empieza", 1]], Object.keys(r.modos).map(function(k) {
+			var m = r.modos[k];
+			return [e(U.MODOS[k] || k), m.minutos.length, U.num(S.mediana(m.minutos)), U.num(S.media(m.minutos)), U.num(S.mediana(m.turnos), 0), '<span title="' + U.deN(m.inicia) + '">' + U.pct(m.inicia) + '</span>'];
+		})), true);
+		h += U.caja("Maná según el turno", "Media con la que cada persona acaba su turno 1, 2, 3…", U.barras(r.manaTurno.slice(0, 20).map(function(a, i) {
+			var v = S.media(a || []);
+			return ["Turno " + (i + 1), Math.max(0, v), U.num(v), "Turno " + (i + 1) + ": " + U.num(v) + " de maná (" + (a || []).length + " turnos)"];
+		})));
+		h += U.caja("Líneas en turnos seguidos", "La cadena más larga de cada persona en la partida", U.barras(Object.keys(r.rachas).sort(function(a, b) { return a - b; }).map(function(k) {
+			return [k === "0" ? "Sin líneas" : (k === "1" ? "Sin cadena" : k + " seguidos"), r.rachas[k], U.pct([r.rachas[k], r.lados]), r.rachas[k] + " de " + r.lados];
+		})));
 
 		// resultados
 		h += U.caja("Victorias contra la CPU", "", U.tabla([["Caso"], ["Gana", 1], ["Partidas", 1]], [["Empezando", r.cpu.iniciando], ["Respondiendo", r.cpu.respondiendo]].concat(
@@ -281,7 +355,7 @@ Game.EstadisticasUI = {
 
 	pie: function() {
 		return '<p class="es-pie">Solo cuentan las partidas que terminan con un ganador, en empate o por rendición. Las abandonadas, reiniciadas o con la conexión caída no se guardan. ' +
-			'«Añadir archivos» suma los que guardaron otras personas, sin repetir partidas.</p>';
+			(Game.Central.activo() ? 'Cada partida se envía sola a la hoja central, sin el apodo.' : '«Añadir archivos» suma los que guardaron otras personas, sin repetir partidas.') + '</p>';
 	},
 
 	/** Una partida, jugada a jugada. */
@@ -349,7 +423,16 @@ Game.EstadisticasUI = {
 		else if (a === "cerrar") U.cerrar();
 		else if (a === "atras") U.atras();
 		else if (a === "todas") { U.todas = !U.todas; U.pintar(); }
-		else if (a === "guardar") Game.Historial.guardarArchivo();
+		else if (a === "guardar") Game.Historial.guardarArchivo(U.fuente === "central" ? U.central : null);
+		else if (a === "cargar") U.cargarCentral(document.getElementById("es-clave").value);
+		else if (a === "recargar") U.cargarCentral(Game.Central.clave());
+		else if (a === "equipo" || a === "todos" || a === "olvidar") {
+			if (a === "olvidar") { Game.Central.fijarClave(""); U.central = null; }
+			U.fuente = a === "todos" ? "central" : "equipo";
+			U.filtro.jugador = U.filtro.rival = U.filtro.version = "";
+			U.aviso = "";
+			U.pintar(true);
+		}
 		else if (a === "importar") document.getElementById("es-archivos").click();
 		else if (a === "borrar" && window.confirm("¿Borrar todas las partidas guardadas en este navegador? No se puede deshacer: guarda antes el archivo si lo necesitas.")) {
 			Game.Historial.borrar();

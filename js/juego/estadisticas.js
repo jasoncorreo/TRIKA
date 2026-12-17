@@ -10,6 +10,7 @@
  * no entran: ahí juega la IA.
  */
 Game.Estadisticas = {
+	DETRAS: 5,    // vida de desventaja a partir de la cual ganar es una remontada (la misma que ¡RESILIENCIA! relativa)
 	MINIMO: 30,   // con menos partidas los porcentajes son solo orientativos
 
 	/** Partidas en red guardadas por los dos jugadores: una sola, con las jugadas de cada uno tal como las midió su navegador. */
@@ -63,7 +64,12 @@ Game.Estadisticas = {
 		return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2;
 	},
 
+	media: function(a) { return a.length ? a.reduce(function(x, y) { return x + y; }, 0) / a.length : 0; },
+
 	/**
+	 * Las MEDIDAS DE EQUILIBRIO (16-dic-2026, lista del usuario) van en `turnosPersona` y siguientes. Un «turno» es todo lo que hace una persona
+	 * hasta colocar su carta. Salen de las jugadas anotadas (carta, vida, maná, líneas y bonos), así que valen también para las partidas antiguas
+	 * sin tener que repetirlas.
 	 * @param {Object[]} partidas  ya filtradas y unidas
 	 * @param {function(number): ?Object} carta  {coste, elemento, nivel} de una carta por su id
 	 * @param {boolean=} unJugador  el filtro es de un solo jugador: en red cuenta su lado y no el del rival
@@ -74,6 +80,8 @@ Game.Estadisticas = {
 		var r = {n: 0, ayuda: 0, empates: 0, inicia: [0, 0], lados: 0, turnos: [], minutos: [], ms: [], motivos: {},
 			cpu: {total: [0, 0], iniciando: [0, 0], respondiendo: [0, 0], rival: {}},
 			jugadas: 0, capturas: 0, lineas: 0, danio: 0, sacrificios: 0, exhumados: 0, conBono: 0, manaBonos: 0, ofertas: [], bonos: {}, combos: {}, cartas: {},
+			modos: {}, turnosPersona: 0, manaFin: [], manaTurno: [], conSacrificio: 0, conExhumar: 0, ladosExhuman: 0, sumas: [], mejor: null,
+			resiliencia: [0, 0], detras: [0, 0], seguidas: 0, rachas: {}, rachaGana: [0, 0],
 			casillas: ceros(), primera: ceros(), coste: {}, elemento: {}, nivel: {}, partidas: []};
 		var mas = function(o, k) { o[k] = (o[k] || 0) + 1; };
 		partidas.forEach(function(p) {
@@ -85,16 +93,23 @@ Game.Estadisticas = {
 			if (p.gana === "empate") r.empates++;
 			r.inicia[1]++;
 			if (p.gana === p.inicia) r.inicia[0]++;
+			var md = r.modos[p.modo] = r.modos[p.modo] || {minutos: [], turnos: [], inicia: [0, 0]};
+			md.minutos.push(p.segundos / 60); md.turnos.push(p.turnos); md.inicia[1]++;
+			if (p.gana === p.inicia) md.inicia[0]++;
 			if (p.modo !== "red" && lados.length === 1) {
 				var g = p.gana === lados[0] ? 1 : 0, c = r.cpu, v = c.rival[p.rival] = c.rival[p.rival] || [0, 0];
 				[c.total, p.inicia === lados[0] ? c.iniciando : c.respondiendo, v].forEach(function(x) { x[0] += g; x[1]++; });
 			}
 			lados.forEach(function(l) {
-				cuenta[l] = {cartas: {}, bonos: {}, primera: true};
+				cuenta[l] = {cartas: {}, bonos: {}, primera: true, turno: 0, sac: false, exh: false, exhumo: false, racha: 0, maxima: 0, detras: false, i: l === "azul" ? 0 : 1};
 				r.lados++;
 				if (p.subasta) r.ofertas.push(p.subasta[l]);
 			});
 			p.jugadas.forEach(function(x) {
+				lados.forEach(function(c) {   // ¿llegó a ir 5 o más de vida por detrás?
+					var i = cuenta[c].i;
+					if (x.v && x.v[1 - i] - x.v[i] >= E.DETRAS) cuenta[c].detras = true;
+				});
 				var l = cuenta[x.j];
 				if (!l) return;   // la CPU
 				var tipos = Object.keys(x.bon || {}).sort(), suma = 0, k;
@@ -107,10 +122,23 @@ Game.Estadisticas = {
 				r.manaBonos += suma;
 				if (x.c === undefined) return;   // rendirse
 				k = r.cartas["c" + x.c] = r.cartas["c" + x.c] || {id: x.c, usos: 0, lados: 0, gana: 0, cap: 0, dan: 0, mana: 0, sac: 0, exh: 0};
-				if (x.a === "sacrifica") { r.sacrificios++; k.sac++; }
-				else if (x.a === "exhuma") { r.exhumados++; k.exh++; }
+				if (x.a === "sacrifica") { r.sacrificios++; k.sac++; l.sac = true; }
+				else if (x.a === "exhuma") { r.exhumados++; k.exh++; l.exh = true; }
 				if (x.a !== "coloca") return;
 				r.jugadas++;
+				r.turnosPersona++; l.turno++;
+				if (l.sac) r.conSacrificio++;
+				if (l.exh) { r.conExhumar++; l.exhumo = true; }
+				l.sac = l.exh = false;
+				if (x.m && x.m[l.i] !== undefined) {
+					r.manaFin.push(x.m[l.i]);
+					(r.manaTurno[l.turno - 1] = r.manaTurno[l.turno - 1] || []).push(x.m[l.i]);
+				}
+				if (suma) r.sumas.push(suma);
+				if (suma && (!r.mejor || suma > r.mejor.valor)) r.mejor = {valor: suma, partida: p, bonos: x.bon};
+				l.racha = x.lin ? l.racha + 1 : 0;
+				if (l.racha > 1) r.seguidas++;   // línea justo después de otra en su turno anterior
+				l.maxima = Math.max(l.maxima, l.racha);
 				if (!p.medidos || p.medidos.indexOf(x.j) >= 0) r.ms.push(x.ms);
 				r.casillas[x.p]++;
 				if (l.primera) { l.primera = false; r.primera[x.p]++; }
@@ -122,6 +150,14 @@ Game.Estadisticas = {
 				if (tipos.length) r.conBono++;
 				var juntos = tipos.filter(function(t) { return t !== "COMBO" && t !== "RESILIENCIA" && t !== "ULTRA"; });   // COMBO y los multiplicadores son consecuencia de los demás
 				if (juntos.length > 1) mas(r.combos, juntos.join("+"));
+			});
+			lados.forEach(function(q) {   // una vez por persona y partida
+				var l = cuenta[q], g = p.gana === q ? 1 : 0, par = function(a) { a[0] += g; a[1]++; };
+				if (l.exhumo) r.ladosExhuman++;
+				if (l.bonos.RESILIENCIA) par(r.resiliencia);
+				if (l.detras) par(r.detras);
+				if (l.maxima > 1) par(r.rachaGana);
+				mas(r.rachas, l.maxima);
 			});
 		});
 		return r;

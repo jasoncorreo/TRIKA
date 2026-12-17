@@ -584,6 +584,11 @@ button, .item { touch-action: manipulation; }
 #estadisticas .es-acc, #estadisticas .es-filtros { display: flex; flex-wrap: wrap; gap: 8px; }
 #estadisticas .es-filtros { margin: 14px 0; gap: 8px 16px; }
 #estadisticas .es-filtros label { color: #a4a9ba; font-size: 14px; }
+#estadisticas .es-origen { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 12px 0 0; }
+#estadisticas .es-origen label { color: #a4a9ba; }
+#estadisticas .es-origen input { font: inherit; font-size: 16px; width: 10em; color: #d8d4c8; background: #14161f; border: 1px solid #4b5266; border-radius: 4px; padding: 4px 8px; }
+#estadisticas .es-medidas td:first-child, #estadisticas .es-medidas td:nth-child(3), #estadisticas .es-medidas td:nth-child(4) { white-space: normal; }
+#estadisticas .es-medidas td:nth-child(2) { color: #f6f2e6; }
 #estadisticas .es-aviso { margin: 8px 0; padding: 8px 12px; background: #2a2416; border-radius: 4px; color: #f0dca6; }
 #estadisticas .es-fichas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); gap: 12px; margin: 14px 0; }
 #estadisticas .es-ficha, #estadisticas .es-caja { background: #14161f; border-radius: 6px; padding: 12px 14px; min-width: 0; }
@@ -618,6 +623,10 @@ button, .item { touch-action: manipulation; }
 	#estadisticas .es-hoja { padding: 12px 12px 30px; }
 	#estadisticas .es-rejilla { grid-template-columns: minmax(0, 1fr); }
 	#estadisticas select { font-size: 16px; }
+	#estadisticas .es-medidas tr:first-child { display: none; }   /* en el teléfono cada medida va en su bloque: nombre y resultado arriba, detalle debajo */
+	#estadisticas .es-medidas tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding: 7px 0; border-bottom: 1px solid #232735; }
+	#estadisticas .es-medidas td { border: 0; padding: 0 4px 0 0; }
+	#estadisticas .es-medidas td:nth-child(3), #estadisticas .es-medidas td:nth-child(4) { grid-column: 1 / -1; color: #a4a9ba; font-size: 13px; }
 }
 
 @media (pointer: coarse) {

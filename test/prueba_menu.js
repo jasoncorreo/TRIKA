@@ -77,7 +77,8 @@ prueba('index.html: pantalla de título con Jugar / Aprender / Pruebas / Crédit
 	for (const f of ['js/motor/mazos_logica.js', 'js/interfaz/mazos.js']) if (html.indexOf(f) < 0) throw new Error('index.html sin ' + f);
 	if (html.indexOf('id="mazos"') < 0 || html.indexOf('id="mazos-aviso"') < 0) throw new Error('sin #mazos / #mazos-aviso');
 	const jugar = html.split('id="titulo-jugar"')[1].split('id="titulo-aprender"')[0];
-	for (const m of ['cpu', 'local']) if (jugar.indexOf('data-modo="' + m + '"') < 0) throw new Error('falta modo ' + m);
+	if (jugar.indexOf('data-ir="cpu"') < 0) throw new Error('falta el panel de Contra la CPU');   // abre el panel de niveles (titulo-cpu)
+	if (jugar.indexOf('data-modo="local"') < 0) throw new Error('falta modo local');
 	if (!/data-ir="red"/.test(jugar) || jugar.indexOf('Próximamente') >= 0 || html.indexOf('id="titulo-red"') < 0 || html.indexOf('js/red/red.js') < 0) throw new Error('«En red» debe abrir su panel (data-ir=red, titulo-red) y cargar js/red/red.js');
 	const aprender = html.split('id="titulo-aprender"')[1];
 	eq((aprender.match(/data-leccion="\d"><span>/g) || []).length, 8, 'ocho lecciones activas'); if (/disabled|En preparaci/.test(aprender.split('</div>')[0])) throw new Error('las lecciones ya no deben estar deshabilitadas');
@@ -100,7 +101,7 @@ prueba('modos: cpu y local usan las reglas por defecto aunque haya opciones guar
 	eq(G.settings.OPPONENT_AI, true, 'cpu: IA activada'); eq(G.settings.GRAVEYARD_ACTIONS, false); eq(G.esPruebas(), false);
 	if (!/sin-pruebas/.test(body())) throw new Error('cpu debe ocultar las herramientas (body.sin-pruebas)');
 	G.toggleOpponentAI(); eq(G.settings.OPPONENT_AI, true, 'en cpu la tecla I no cambia el rival');
-	G.cycleAIStyle(); eq(almacen['trika.opciones'], guardadoAntes, 'cpu no pisa las opciones de pruebas'); if (!almacen['trika.estiloIA']) throw new Error('el estilo de IA se recuerda aparte');
+	G.cycleAIStyle(); eq(almacen['trika.opciones'], guardadoAntes, 'cpu no pisa las opciones de pruebas'); if (!almacen['trika.nivelIA']) throw new Error('el nivel de IA se recuerda aparte');
 	eq(G.aplicarModo('local'), true);
 	eq([G.settings.OPPONENT_AI, G.settings.GRAVEYARD_ACTIONS, E.rule(G, 'SOLO_PROTECTION')], [false, false, true], 'local: sin IA, mismas reglas y sin herramientas');
 	if (!/sin-pruebas/.test(body())) throw new Error('local debe ocultar las herramientas');
@@ -334,6 +335,23 @@ prueba('contraseña de Pruebas: el botón del título, ?modo=pruebas y Ctrl+May�
 	G1.Clave.pedir(() => entro++); G1.Clave.cancelar(); eq([G1.Clave.visible(), entro], [false, 0]);
 	const inicio = fs.readFileSync(path.join(__dirname, '..', 'js/juego/inicio.js'), 'utf8');
 	if (!/mm\[1\] !== "pruebas" && Game\.aplicarModo/.test(inicio)) throw new Error('?modo=pruebas no puede saltarse la contraseña');
+});
+
+prueba('niveles de IA: panel «Contra la CPU», nivel guardado, ciclo del menú y nombres', () => {
+	const t1 = cargar(), G1 = t1.global('Game'), almacen = conAlmacen(t1);
+	eq(Object.keys(G1.NIVELES_IA), ['APRENDIZ', 'GUARDIAN', 'HECHICERO', 'LEYENDA']);
+	eq(G1.nivelGuardado(), 'APRENDIZ', 'por defecto Aprendiz');
+	const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+	if (!/id="titulo-cpu"/.test(html) || !/data-ir="cpu"/.test(html)) throw new Error('falta el panel titulo-cpu');
+	for (const n of Object.keys(G1.NIVELES_IA)) if (!html.includes('data-nivel="' + n + '"')) throw new Error('falta el botón ' + n);
+	const boton = datos => ({getAttribute: a => a in datos ? datos[a] : null});
+	G1.Titulo.accion(boton({'data-nivel': 'GUARDIAN'}));
+	eq(almacen['trika.nivelIA'], 'GUARDIAN'); eq([G1.modo, G1.settings.AI_OPPONENT], ['cpu', 'GUARDIAN'], 'elegir nivel guarda y empieza');
+	eq(G1.nombreIA('GUARDIAN'), 'Guardián'); eq(G1.nombreIA('BALANCED'), 'Balanceada');
+	G1.cycleAIStyle(); eq(G1.settings.AI_OPPONENT, 'HECHICERO', 'en cpu el ciclo recorre solo los niveles'); eq(almacen['trika.nivelIA'], 'HECHICERO');
+	G1.aplicarModo('pruebas'); G1.settings.AI_OPPONENT = 'RANDOM'; G1.cycleAIStyle(); eq(G1.settings.AI_OPPONENT, 'APRENDIZ', 'en pruebas, tras los 5 perfiles vienen los niveles');
+	G1.saveOptions(); G1.settings.AI_OPPONENT = 'BALANCED'; G1.loadOptions(); eq(G1.settings.AI_OPPONENT, 'APRENDIZ', 'pruebas guarda y carga niveles');
+	G1.aplicarModo('cpu'); eq(G1.settings.AI_OPPONENT, 'HECHICERO', 'cpu usa el nivel guardado, no trika.estiloIA');
 });
 
 console.log('menú de reglas: ' + ok + ' pruebas correctas, ' + fallas + ' fallidas');

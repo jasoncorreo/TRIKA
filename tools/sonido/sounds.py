@@ -3050,7 +3050,8 @@ PROPUESTA_BONOS = dict([
 
 
 # ----------------------------------------------------------------------------------------------- victorias alternativas
-# Marcadores de la Tríada: APROBADOS el 16-dic-2026 e integrados (--integrar-victorias). Victorias: 2.ª PROPUESTA, solo muestras; el usuario
+# Marcadores de la Tríada: APROBADOS el 16-dic-2026 e integrados (--integrar-victorias). Victorias, 2.ª propuesta: aprobadas e integradas (17-dic-2026)
+# NEXOS_F, NEXOS_C, TRIADA_E y TRIADA_F (se alternan); rechazadas NEXOS_D, NEXOS_E, TRIADA_C y TRIADA_D. El usuario
 # rechazó la primera (golpes o cortes en serie con remate de trueno, coro, trompas o yunque), así que estas no usan nada de eso.
 # Uso: python3 tools/sonido/sounds.py --propuesta-victorias   (escribe tools/sonido/propuesta_victorias/*.wav y lista.js)
 
@@ -3223,7 +3224,9 @@ VICTORIAS_APROBADAS = dict([
     _pb("TRIADA_ENCIENDE_B", "Marcador de Tríada: se enciende", "B", "Latido grave y golpe corto de yunque.", p_tenc_b, 600, nivel=-2, rev=0.15, cola=0.4),
     _pb("TRIADA_APAGA_A", "Marcador de Tríada: se apaga", "A", "Un barrido que baja y un golpe que se hunde.", p_tapaga_a, 600, nivel=-3, rev=0.15, cola=0.4),
 ])
-ARCHIVOS_VICTORIAS = {"TRIADA_ENCIENDE_B": "sfx-triada-enciende.wav", "TRIADA_APAGA_A": "sfx-triada-apaga.wav"}
+ARCHIVOS_VICTORIAS = {"TRIADA_ENCIENDE_B": "sfx-triada-enciende.wav", "TRIADA_APAGA_A": "sfx-triada-apaga.wav",
+    "VICTORIA_NEXOS_F": "sfx-victoria-nexos-1.wav", "VICTORIA_NEXOS_C": "sfx-victoria-nexos-2.wav",   # aprobados el 17-dic-2026; se alternan
+    "VICTORIA_TRIADA_E": "sfx-victoria-triada-1.wav", "VICTORIA_TRIADA_F": "sfx-victoria-triada-2.wav"}
 
 
 def generar_propuesta(clave):

@@ -9,7 +9,7 @@ var _soundTimers = [];
 /** Whether the counter ticks are asked directly (Game.Sound.counterTick): then chainParams stops adding its stand-in tick layer. */
 var _tickDriven = false;
 /** Sonidos con variantes que se alternan (clave pedida a play -> cuántas: CLAVE_1, CLAVE_2...) y la última que sonó de cada uno. */
-var SONIDO_VARIANTES = {PICK: 3, PLACE: 3, TRIADA: 2, PRIMER_GOLPE: 2, ASEDIO: 2, RESILIENCIA: 2, ULTRA: 2, MULTIPLICA: 2}, _variante = {};
+var SONIDO_VARIANTES = {PICK: 3, PLACE: 3, TRIADA: 2, PRIMER_GOLPE: 2, ASEDIO: 2, RESILIENCIA: 2, ULTRA: 2, MULTIPLICA: 2, VICTORIA_NEXOS: 2, VICTORIA_TRIADA: 2}, _variante = {};
 /** Rotation of the three COUNTER_TICK variants, and the last tick time (ms) to avoid a rattle. */
 var _tickIndex = 0, _tickLast = -1e9;
 
@@ -164,10 +164,12 @@ Game.Sound = {
 	// RARE BONUSES (24-nov-2026, «acero» style approved by the user): announcement before the text of a rare / legendary bonus (js/grafica/fx.js)
 	RARE_REVEAL: ["sounds/sfx-rare-reveal.wav"],             // the air gathers over a low choir, a void and the hit (war drum, tam-tam, horns, steel)
 	LEGENDARY_REVEAL: ["sounds/sfx-legendary-reveal.wav"],   // two heartbeats, a timpani roll under a rising choir and the great impact
-	// VICTORIAS ALTERNATIVAS (16-dic-2026): los dos marcadores tienen sonido propio aprobado; las dos victorias usan sonidos que ya existen hasta que el
-	// usuario apruebe uno de tools/sonido/propuesta_victorias/ (entonces basta cambiar el archivo de la clave).
-	VICTORIA_NEXOS: ["sounds/sfx-legendary-reveal.wav"],   // ¡CONQUISTA DE NEXOS!
-	VICTORIA_TRIADA: ["sounds/sfx-chain-finale.wav"],      // ¡TRÍADA PERFECTA!
+	// VICTORIAS ALTERNATIVAS (16-dic-2026): sonidos propios aprobados por el usuario. Cada victoria alterna dos variantes (SONIDO_VARIANTES) y se
+	// pide sin el número: play("VICTORIA_NEXOS") / play("VICTORIA_TRIADA"). Se generan con sounds.py --integrar-victorias.
+	VICTORIA_NEXOS_1: ["sounds/sfx-victoria-nexos-1.wav"],     // ¡CONQUISTA DE NEXOS!: cuerdas graves, una voz por esquina
+	VICTORIA_NEXOS_2: ["sounds/sfx-victoria-nexos-2.wav"],     // cuatro portales que se funden en uno
+	VICTORIA_TRIADA_1: ["sounds/sfx-victoria-triada-1.wav"],   // ¡TRÍADA PERFECTA!: tres arcos eléctricos y el trueno grabado
+	VICTORIA_TRIADA_2: ["sounds/sfx-victoria-triada-2.wav"],   // tres golpes de arco que quedan en un acorde
 	TRIADA_ENCIENDE: ["sounds/sfx-triada-enciende.wav"],   // se enciende un marcador de Tríada
 	TRIADA_APAGA: ["sounds/sfx-triada-apaga.wav"],         // se apaga un marcador de Tríada
 

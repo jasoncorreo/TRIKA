@@ -4,6 +4,7 @@
 // Acciones de maná de la IA (bono EXHUMAR, ver js/motor/ai.js): antes de colocar, la IA puede pedir exhumar cartas de su cementerio
 // (`ai.exhume`) y sacrificar de la mano (`ai.banish`). La OFRENDA se eliminó el 27-nov-2026.
 //
+// Tiempos opcionales (`opts.tiempos = []`): una entrada {azul, ms, cortada} por decisión de la IA; solo mide.
 // Registro opcional (`opts.registro = true`): `s.reg` con el maná y las veces de cada bono por jugador, las acciones de maná,
 // las jugadas grandes y la serie por turno (vida y maná de ambos). Sirve a test/bonos.js; solo observa (no cambia el azar).
 /** Crea la IA de un estilo: BALANCED, OFFENSIVE, DEFENSIVE, RANDOM o STRATEGIST (por defecto BALANCED; la fábrica es createAI de js/motor/ai.js). */
@@ -85,7 +86,9 @@ function jugarPartida(t, s, azul, rojo, opts) {
 		const a = ai[me];
 		const actualiza = () => a.update(Game.CARDS_TO_WIN - Engine.life(s, !me), Game.CARDS_TO_WIN - Engine.life(s, me), side.mana, other.mana, side.deck.length,
 			{graveyard: side.graveyard, exhumes: s.exhumes, cardBonus: Engine.firstCardBonus(s, me), mods: Engine.turnModifiers(s, me), thisLife: Engine.life(s, me), thatLife: Engine.life(s, !me), state: s});
+		const tIni = opts.tiempos ? Date.now() : 0;
 		actualiza();
+		if (opts.tiempos) opts.tiempos.push({azul: me === Engine.PLAYER, ms: Date.now() - tIni, cortada: !!a.cortada});   // tiempo de cada decisión (no cambia el resultado)
 		let accionesTurno = 0, exhumadasTurno = 0;
 		const k = exhuma(a, side); exhumadasTurno += k; accionesTurno += k;
 		for (const c of a.banish) {

@@ -21,6 +21,7 @@
 		<script src="js/grafica/pantalla.js" type="text/javascript"></script>
 		<script src="js/grafica/dibujo.js" type="text/javascript"></script>
 		<script src="js/ajustes/settings.js" type="text/javascript"></script>
+		<script src="js/ajustes/niveles_ia.js" type="text/javascript"></script>
 		<script src="js/datos/musica.js" type="text/javascript"></script>
 		<script src="js/sonido/sound.js" type="text/javascript"></script>
 		<script src="js/grafica/images.js" type="text/javascript"></script>
@@ -34,6 +35,7 @@
 		<script src="js/datos/deck2.js" type="text/javascript"></script>
 		<script src="js/grafica/card.js" type="text/javascript"></script>
 		<script src="js/motor/ai.js" type="text/javascript"></script>
+		<script src="js/motor/ia_niveles.js" type="text/javascript"></script>
 		<script src="js/interfaz/viewer.js" type="text/javascript"></script>
 		<script src="js/ajustes/version.js" type="text/javascript"></script>
 		<script src="js/interfaz/titulo.js" type="text/javascript"></script>
@@ -44,6 +46,7 @@
 		<script src="js/datos/tutorial.js" type="text/javascript"></script>
 		<script src="js/juego/tutorial.js" type="text/javascript"></script>
 		<script src="js/juego/historial.js" type="text/javascript"></script>
+		<script src="js/juego/central.js" type="text/javascript"></script>
 		<script src="js/juego/estadisticas.js" type="text/javascript"></script>
 		<script src="js/interfaz/estadisticas_ui.js" type="text/javascript"></script>
 		<script src="js/juego/inicio.js" type="text/javascript"></script>
@@ -116,10 +119,17 @@
 					<button data-volver><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M10 6 L4 12 L10 18 M4 12 H20"/></svg><span>Volver</span></button>
 				</div>
 				<div class="titulo-panel" id="titulo-jugar" hidden>
-					<button data-modo="cpu"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><rect x="6" y="6" width="12" height="12" rx="1.5"/><path d="M9 2 V6 M15 2 V6 M9 18 V22 M15 18 V22 M2 9 H6 M2 15 H6 M18 9 H22 M18 15 H22"/></svg><span>Contra la CPU</span></button>
+					<button data-ir="cpu"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><rect x="6" y="6" width="12" height="12" rx="1.5"/><path d="M9 2 V6 M15 2 V6 M9 18 V22 M15 18 V22 M2 9 H6 M2 15 H6 M18 9 H22 M18 15 H22"/></svg><span>Contra la CPU</span></button>
 					<button data-ir="red"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12 H21 M12 3 C8 7 8 17 12 21 C16 17 16 7 12 3"/></svg><span>En red</span></button>
 					<button data-modo="local"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M2.5 20 C2.5 15 5 13.5 8 13.5 C11 13.5 13.5 15 13.5 20 M14.5 14 C19 13.5 21.5 15 21.5 20"/></svg><span>Dos jugadores en la misma pantalla</span></button>
 					<button data-volver><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M10 6 L4 12 L10 18 M4 12 H20"/></svg><span>Volver</span></button>
+				</div>
+				<div class="titulo-panel" id="titulo-cpu" hidden>
+					<button data-nivel="APRENDIZ"><span>Aprendiz</span><em>Fácil</em></button>
+					<button data-nivel="GUARDIAN"><span>Guardián</span><em>Medio</em></button>
+					<button data-nivel="HECHICERO"><span>Hechicero</span><em>Difícil</em></button>
+					<button data-nivel="LEYENDA"><span>Leyenda</span><em>Legendario</em></button>
+					<button data-ir="jugar"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M10 6 L4 12 L10 18 M4 12 H20"/></svg><span>Volver</span></button>
 				</div>
 				<div class="titulo-panel" id="titulo-red" hidden>
 						<div class="red-aviso" id="red-aviso" hidden>La conexión en red aún no está disponible.</div>

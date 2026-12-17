@@ -16,6 +16,10 @@ window.onload = function() {
 	if (m)
 		Game.settings.SEED = Number(m[1]);
 
+	// ?nivel=leyenda (aprendiz, guardian, hechicero, leyenda): nivel de la IA contra la CPU (se guarda como el elegido en el título)
+	var mn = /[?&]nivel=([a-zA-Z]+)/.exec(window.location.search || "");
+	if (mn) Game.guardarNivel(mn[1].toUpperCase().replace("Á", "A").replace("Ú", "U"));
+
 	// options menu (with the rules) and the card lists of the piles
 	Game.loadHelp();
 	Game.updateHelpDisplay();
@@ -26,6 +30,7 @@ window.onload = function() {
 	Game.Titulo.setup();
 	Game.Tutorial.setup();
 	Game.Historial.setup();
+	Game.Central.setup();
 	Game.Clave.setup();
 	Game.EstadisticasUI.setup();
 

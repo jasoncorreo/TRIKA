@@ -4,6 +4,8 @@ Cada compilación queda aquí (la más nueva arriba). Se hace con `npm run compi
 
 | Versión | Fecha y hora (Costa Rica) | Qué cambió | Pruebas |
 |---|---|---|---|
+| 171226.0638 | 2026-12-17 06:38 | Sonidos propios de las dos victorias alternativas (dos variantes de cada una, que se alternan) | reglas 331 · IA 45 · sonidos 18 · creador 10 · humo 3 partidas, 0 anomalías |
+| 171226.0240 | 2026-12-17 02:40 | Niveles de la CPU (Aprendiz, Guardián, Hechicero y Leyenda), guardado central de partidas y medidas nuevas en Estadísticas | reglas 331 · IA 45 · sonidos 18 · creador 10 · humo 3 partidas, 0 anomalías |
 | 161226.2334 | 2026-12-16 23:34 | Tres canciones nuevas para las partidas, trueno grabado en los rayos y sonidos de los marcadores de la Tríada | reglas 331 · IA 45 · sonidos 18 · creador 10 · humo 3 partidas, 0 anomalías |
 | 161226.2307 | 2026-12-16 23:07 | Victorias por Conquista de Nexos y Tríada Perfecta, derrota por no poder robar y lecciones 7 y 8 | reglas 331 · IA 45 · sonidos 18 · creador 10 · humo 3 partidas, 0 anomalías |
 | 151226.1352 | 2026-12-15 13:52 | Mazos: exportar e importar (archivo o texto). En red: apodo opcional visible para el rival y guardado en el historial, y sala llena: un tercero ve «La sala ya está completa» sin afectar a la partida | reglas 304 · IA 34 · sonidos 18 · creador 10 · humo 3 partidas, 0 anomalías |

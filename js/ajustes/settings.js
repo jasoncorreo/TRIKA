@@ -533,7 +533,10 @@ Game.restablecerBonos = function() {
 Game.OPTIONS_KEY = "trika.opciones";
 Game.saveOptions = function() {
 	if (Game.modo && Game.modo !== "pruebas") {   // fuera del modo de pruebas no se tocan las opciones de pruebas: solo se recuerda el estilo de la IA
-		try { window.localStorage.setItem(Game.STYLE_KEY, Game.settings.AI_OPPONENT); } catch (e) { /* sin almacenamiento */ }
+		try {
+			if (Game.modo === "cpu") Game.guardarNivel(Game.settings.AI_OPPONENT);   // contra la CPU se recuerda el NIVEL
+			else window.localStorage.setItem(Game.STYLE_KEY, Game.settings.AI_OPPONENT);
+		} catch (e) { /* sin almacenamiento */ }
 		return;
 	}
 	try {
@@ -556,7 +559,7 @@ Game.loadOptions = function() {
 		for (var k in (g.reglas || {})) if (Object.prototype.hasOwnProperty.call(Engine.DEFAULT_RULES, k) && !Game.esClaveBono(k)) Game[k] = g.reglas[k];
 		for (var r in (g.rules || {})) if (typeof Game.rules[r] === "boolean" && typeof g.rules[r] === "boolean") Game.rules[r] = g.rules[r];
 		if (typeof g.opponentAI === "boolean") Game.settings.OPPONENT_AI = g.opponentAI;
-		if (typeof g.aiOpponent === "string" && Game.AI_STYLE_NAMES[g.aiOpponent]) Game.settings.AI_OPPONENT = g.aiOpponent;
+		if (typeof g.aiOpponent === "string" && Game.esIAValida(g.aiOpponent)) Game.settings.AI_OPPONENT = g.aiOpponent;
 	} catch (e) { /* sin almacenamiento o datos dañados: valores por defecto */ }
 };
 
@@ -589,6 +592,8 @@ Game.aplicarModo = function(modo) {
 	Game.settings.GRAVEYARD_ACTIONS = (modo === "pruebas");
 	if (modo === "pruebas") {
 		Game.loadOptions();
+	} else if (modo === "cpu") {
+		Game.settings.AI_OPPONENT = Game.nivelGuardado();   // contra la CPU: el nivel guardado (trika.nivelIA; por defecto Aprendiz)
 	} else {
 		try {
 			var estilo = window.localStorage.getItem(Game.STYLE_KEY);
@@ -736,7 +741,8 @@ Game.AI_STYLE_NAMES = {BALANCED: "Balanceada", STRATEGIST: "Estratega", OFFENSIV
 
 /** Pasa al siguiente estilo de la IA rival (se aplica en la próxima partida) y lo guarda. */
 Game.cycleAIStyle = function() {
-	var ids = Object.keys(Game.AI_STYLE_NAMES), i = ids.indexOf(Game.settings.AI_OPPONENT);
+	// contra la CPU solo los niveles; en pruebas los 5 perfiles y a continuación los 4 niveles
+	var ids = (Game.modo === "cpu") ? Game.idsNivelesIA() : Object.keys(Game.AI_STYLE_NAMES).concat(Game.idsNivelesIA()), i = ids.indexOf(Game.settings.AI_OPPONENT);
 	Game.settings.AI_OPPONENT = ids[(i + 1) % ids.length];
 	Game.saveOptions();
 	Game.updateAIStyleDisplay();
@@ -745,5 +751,5 @@ Game.cycleAIStyle = function() {
 /** Texto del menú «IA rival: …». */
 Game.updateAIStyleDisplay = function() {
 	var el = typeof document !== "undefined" && document.getElementById("ai-style-label");
-	if (el) el.textContent = "IA rival: " + (Game.AI_STYLE_NAMES[Game.settings.AI_OPPONENT] || Game.settings.AI_OPPONENT);
+	if (el) el.textContent = ((Game.modo === "cpu") ? "Nivel: " : "IA rival: ") + Game.nombreIA(Game.settings.AI_OPPONENT);
 };

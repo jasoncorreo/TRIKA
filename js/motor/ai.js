@@ -1,6 +1,9 @@
 
 "use strict";
 
+/** Caché de AI.potential compartida entre todas las IA (solo depende de dueños y reglas de línea). */
+var AI_CACHE_POTENCIAL = {d: {}, n: 0};
+
 /**
  * Valor IMPRESO efectivo del lado de tablero `lado` (0 arriba, 1 derecha, 2 abajo, 3 izquierda) de una carta, con la orientación fija por dueño
  * (ORIENTACION_POR_DUENO; como Engine.valorLado). Una carta del tablero lleva su orientación guardada; una de la mano (orientacion null)
@@ -300,7 +303,10 @@ AI.prototype = {
 		}
 
 		// lines of the player: their cards leave the board (the game does the same)
-		var lines = Game.findLines(this.toBoard(own), owner);
+		// (sin al menos LINE_LENGTH cartas propias no puede haber línea: se evita buscarla)
+		var propias = 0;
+		for (var pp = 0; pp < own.length; pp++) if (own[pp] === owner) propias++;
+		var lines = (propias < Game.LINE_LENGTH) ? [] : Game.findLines(this.toBoard(own), owner);
 
 		// mana bonuses of the play: the same calculation as the engine (Engine.preview), with the capture details and
 		// the placed card (SUPER, ELEMENTAL, DOMINIO, HUMILLACION, NEXO, COMBO, TRIADA... and the multipliers)
@@ -474,20 +480,20 @@ AI.prototype = {
 	 * @return {object} best and second: points of the two best cells
 	 */
 	potential: function(own, who) {
-		// the result depends only on the owners and the player: cache it (many cards at the same cell give the same board)
-		var key = who ? "1" : "0";
+		// the result depends only on the owners, the player and the line rules: cache it (cache SHARED by every AI, also the ones of the simulations)
+		var key = Game.BOARD_SIZE + ":" + Game.LINE_LENGTH + (who ? "1" : "0");
 		for (var q = 0; q < own.length; q++)
 			key += (own[q] === undefined) ? "-" : (own[q] ? "P" : "O");
-		if (this.potentialCache === undefined || this.potentialCacheSize > 40000) {
-			this.potentialCache = {};
-			this.potentialCacheSize = 0;
+		if (AI_CACHE_POTENCIAL.n > 60000) {
+			AI_CACHE_POTENCIAL.d = {};
+			AI_CACHE_POTENCIAL.n = 0;
 		}
-		var hit = this.potentialCache[key];
+		var hit = AI_CACHE_POTENCIAL.d[key];
 		if (hit !== undefined)
 			return hit;
 		var res = this.computePotential(own, who);
-		this.potentialCache[key] = res;
-		this.potentialCacheSize++;
+		AI_CACHE_POTENCIAL.d[key] = res;
+		AI_CACHE_POTENCIAL.n++;
 		return res;
 	},
 
@@ -777,14 +783,14 @@ AI.prototype = {
 	},
 
 	/**
-	 * Chooses the move with the highest value, taking mana into account: it
-	 * gets mana (exhuming, and sacrificing only when that is not enough) only when it needs it (to be able to play
-	 * the best move or to keep a reserve to pay the next cards).
+	 * Todas las jugadas posibles (carta x casilla) con su valor, su plan de maná y las características. Mismo orden y mismo azar de
+	 * desempate que usaba chooseByValue (que ahora la usa).
+	 * @return {array} {value, card, position, plan, winNow, loseNow, f}
 	 */
-	chooseByValue: function() {
+	candidatas: function() {
 		var spaces = this.emptySpaces();
 		var W = this.currentWeights();
-		var best = null;
+		var list = [];
 		for (var i = 0; i < this.hand.length; i++) {
 			var card = this.hand[i];
 			var plans = {};  // sacrifice plans by the mana the move gives back (combos)
@@ -802,10 +808,22 @@ AI.prototype = {
 				if (plan.remaining === 0 && this.info.pile === 0 && !f.winNow)
 					v -= 800;
 				v += this.random() * 0.01;  // break ties randomly
-				if (best === null || v > best.value) {
-					best = {value: v, card: card, position: spaces[s], plan: plan, winNow: f.winNow};
-				}
+				list.push({value: v, card: card, position: spaces[s], plan: plan, winNow: f.winNow, loseNow: f.loseNow, f: f});
 			}
+		}
+		return list;
+	},
+
+	/**
+	 * Chooses the move with the highest value, taking mana into account: it
+	 * gets mana (exhuming, and sacrificing only when that is not enough) only when it needs it (to be able to play
+	 * the best move or to keep a reserve to pay the next cards).
+	 */
+	chooseByValue: function() {
+		var list = this.candidatas(), best = null;
+		for (var i = 0; i < list.length; i++) {
+			if (best === null || list[i].value > best.value)
+				best = list[i];
 		}
 
 		if (best === null) {
