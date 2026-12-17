@@ -295,7 +295,7 @@ Decisión del usuario. Las dos reglas están **activas por defecto**, cada una c
 - **Pantalla** (`js/grafica/victorias.js`, `Game.Victorias`): aura en las esquinas (late más fuerte y rápido con 2 y 3), destello al perderla, aviso «¡3 Nexos! Protege la cuarta esquina» al rival (solo a personas, 4 s), tres símbolos en la placa de cada jugador (`Game.Hud.EXTRA_TRIADA` = alto extra de la placa) y título de la victoria. Con `REDUCED_FX` todo queda fijo.
 - **IA** (Balanceada y Estratega): `victoria()` en `js/motor/ai.js`; pesos `nexo`, `nexo3` (llegar a la penúltima esquina), `triada`, `nexoBlock`, `nexoDef` y `triadaDef`. Los pesos de ataque son bajos a propósito: con valores altos la IA regalaba la partida por vida (nexo 25 perdía el 92-94 % contra nexo 3-6). Montecarlo las juega sola, porque simula con el motor.
 - **Red:** viajan en las reglas del anfitrión; protocolo **2** (`Game.Red.PROTOCOLO`; motivo de rechazo `"protocolo"`).
-- **Sonidos:** de momento usan sonidos existentes; las propuestas propias están en `tools/sonido/propuesta_victorias/` (`escuchar.html`), pendientes de aprobación.
+- **Sonidos:** los marcadores de la Tríada tienen sonido propio (`TRIADA_ENCIENDE`, `TRIADA_APAGA`; `sounds.py --integrar-victorias`). Las dos victorias usan de momento sonidos existentes; su segunda propuesta está en `tools/sonido/propuesta_victorias/` (`escuchar.html`), pendiente de aprobación.
 - **Pruebas antiguas y simulaciones** (`test/motor.js`): las dos reglas apagadas; las suyas las encienden.
 
 ### Medida (16-dic-2026; `npm run medir-victorias -- --partidas 3000 --semilla 170001`)

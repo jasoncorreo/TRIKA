@@ -59,20 +59,24 @@ TRIKA es un juego de cartas de estrategia de Yei. El código de reglas, la IA, l
 | `sounds/musica/victoria3.mp3` | Victory Fanfare Short | cynicmusic | CC0 | https://opengameart.org/content/victory-fanfare-short |
 | `sounds/musica/derrota3.mp3` | Game Over | kistol | CC0 | https://opengameart.org/content/game-over |
 | `sounds/musica/derrota4.mp3` | Game Over II | kistol | CC0 | https://opengameart.org/content/game-over-ii |
+| `sounds/musica/calma4.mp3` | The Ancient Realm | Yei, autor del juego | Propia | Del autor del juego |
+| `sounds/musica/bgm12.mp3` | Clash of Banners | Yei, autor del juego | Propia | Del autor del juego |
+| `sounds/musica/intensa7.mp3` | The Final Oath | Yei, autor del juego | Propia | Del autor del juego |
 
 Música por momentos: `menuN` en los menús, `calmaN` al empezar la partida, `bgmN` a media partida, `intensaN` al final, y `victoriaN` o `derrotaN` al terminar. Licencias CC0 comprobadas en cada ficha (11 y 14-dic-2026). A las pistas añadidas el 15-dic-2026 se les igualó el volumen y se recodificaron en mp3.
 
 ## Efectos de sonido
 
-Todos los efectos `sounds/sfx-*.wav` son propios, generados con `tools/sonido/sounds.py` y `tools/sonido/pergamino.py`, salvo los que usan estas grabaciones libres:
+Todos los efectos `sounds/sfx-*.wav` son propios, generados con `tools/sonido/sounds.py` y `tools/sonido/pergamino.py`, salvo los que usan estas grabaciones:
 
 | Archivo fuente | Autor | Licencia | Origen | Uso |
 |---|---|---|---|---|
 | `tools/sonido/fuentes_cc0/fire-1.wav` | AntumDeluge | CC0 | https://opengameart.org/content/fire-crackling | Elemento Fuego (`sfx-elem-fire.wav`) |
 | `tools/sonido/fuentes_cc0/bookPlace1-3.ogg`, `bookFlip2-3.ogg` | Kenney (www.kenney.nl) | CC0 | https://opengameart.org/content/50-rpg-sound-effects | Colocar una carta (`sfx-place-1` a `-3`) y elegirla (`sfx-pick-2`, `-3`) |
+| `tools/sonido/fuentes_usuario/trueno_cercano.wav` | Yei, autor del juego | Propia | Del autor del juego | Rayos de los bonos (`sfx-lightning.wav`) y elemento Rayo (`sfx-elem-thunder.wav`) |
 
 ## Material propio
 
-El logotipo (`img/logo.webp`) lo aportó el autor del juego. El cursor, el dorso de carta, la cara por defecto, el tablero, las animaciones de elementos, cristal, orbe y portal, el favicon, los textos de bonos y los efectos de sonido (salvo las grabaciones de la tabla anterior) se generan por código en `tools/`. El fondo, el marco por nivel, los valores, los iconos (SVG) y el texto de resultado se dibujan por código. La música de partida son las pistas de la tabla «Música» (CC0 y una propia).
+El logotipo (`img/logo.webp`) lo aportó el autor del juego. El cursor, el dorso de carta, la cara por defecto, el tablero, las animaciones de elementos, cristal, orbe y portal, el favicon, los textos de bonos y los efectos de sonido (salvo las grabaciones de la tabla anterior) se generan por código en `tools/`. El fondo, el marco por nivel, los valores, los iconos (SVG) y el texto de resultado se dibujan por código. La música de partida son las pistas de la tabla «Música» (CC0 y cuatro propias).
 
 Final Fantasy y Triple Triad son marcas de Square Enix. TRIKA no está afiliado ni respaldado por Square Enix.

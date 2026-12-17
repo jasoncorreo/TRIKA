@@ -1,9 +1,9 @@
 // Generado por tools/sonido/sounds.py: no editar a mano.
 window.TRIKA_SONIDOS = {
- "base": "muestras/",
+ "base": "../../sounds/",
  "originales": "../../sounds/_original_ff8/",
  "musica": "../../sounds/bgm.mp3",
- "anterior": "muestras_v2/",
+ "anterior": null,
  "grupos": [
   "Interfaz",
   "Jugadas",
@@ -55,7 +55,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": false,
    "hoyTono": 0,
    "timbre": "[filo] [acero] Golpe sordo y grave con dos notas pegadas",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 160,
    "nivel": -3
   },
@@ -83,7 +83,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": false,
    "hoyTono": 0,
    "timbre": "[filo] [acero] La carta cae con peso sobre la losa; resuena un cuenco grave (Re3)",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 300,
    "nivel": 0
   },
@@ -97,7 +97,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": false,
    "hoyTono": 0,
    "timbre": "[filo] [acero] Soplo del giro, golpe de tambor y choque de metal oscuro",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 420,
    "nivel": 0
   },
@@ -111,7 +111,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": false,
    "hoyTono": 0,
    "timbre": "[filo] [acero] Tensión que sube, doble golpe de tambor y acorde de metales que estalla, con filo de acero",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 650,
    "nivel": 1
   },
@@ -125,7 +125,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": false,
    "hoyTono": 0,
    "timbre": "[filo] [acero] Gran gong con tambor profundo, metales graves con séptima y platillo",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 1000,
    "nivel": 2
   },
@@ -139,7 +139,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": false,
    "hoyTono": 0,
    "timbre": "[filo] [acero] Tono y soplo que caen en espiral y un golpe grave al cerrarse",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 620,
    "nivel": 0
   },
@@ -153,7 +153,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": false,
    "hoyTono": 0,
    "timbre": "[filo] [acero] Nota fría que se entrecorta y se deshace en polvo",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 480,
    "nivel": -3
   },
@@ -167,7 +167,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": false,
    "hoyTono": 0,
    "timbre": "[filo] [acero] Tambor seco, chasquido y acorde grave disonante",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 450,
    "nivel": 0
   },
@@ -181,7 +181,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": false,
    "hoyTono": 0,
    "timbre": "[filo] [acero] Cuerdas que se abren y dos cuencos graves que suben una quinta",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 450,
    "nivel": -3
   },
@@ -195,7 +195,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": false,
    "hoyTono": 0,
    "timbre": "[acero] Golpe blando y grave con polvo; muy discreto",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 300,
    "nivel": -4
   },
@@ -209,7 +209,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": false,
    "hoyTono": 0,
    "timbre": "[filo] [acero] Crece «al revés» y se resuelve en una campana oscura con gong",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 600,
    "nivel": 0
   },
@@ -223,7 +223,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": false,
    "hoyTono": 0,
    "timbre": "[filo] [acero] Segundo acorde de metales una quinta arriba, con golpe y filo: «¡más!»",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 600,
    "nivel": 1
   },
@@ -237,7 +237,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": false,
    "hoyTono": 0,
    "timbre": "[filo] [acero] El viento sube en remolino, el coro crece y todo estalla en un golpe",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 900,
    "nivel": 1
   },
@@ -251,7 +251,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": false,
    "hoyTono": 0,
    "timbre": "[filo] [acero] Tres tambores rápidos, metales que trepan y estallan en un acorde alto con filo",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 850,
    "nivel": 1
   },
@@ -265,7 +265,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": false,
    "hoyTono": 0,
    "timbre": "[filo] [acero] Redoble que se acelera y sube, gran golpe con gong, metales a pleno y platillo; un segundo golpe lo remata",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 1500,
    "nivel": 3
   },
@@ -279,7 +279,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": false,
    "hoyTono": 0,
    "timbre": "[filo] [acero] Cuerdas huecas (Re, La, Re) que florecen y se apagan",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 450,
    "nivel": -3
   },
@@ -321,7 +321,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": false,
    "hoyTono": 0,
    "timbre": "[filo] [acero] Zumbido de cuenco que se frena 1 s, y golpe de cuenco y gong al señalar",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 1400,
    "nivel": 0
   },
@@ -335,7 +335,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": false,
    "hoyTono": 0,
    "timbre": "[filo] [acero] Tambor de guerra, gong y cuerdas graves en quintas",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 1000,
    "nivel": 1
   },
@@ -349,7 +349,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": false,
    "hoyTono": 0,
    "timbre": "[filo] [acero] Timbales, cuerdas en suspenso que resuelven en Re mayor con gong, metales y platillo",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 2000,
    "nivel": 2
   },
@@ -363,7 +363,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": false,
    "hoyTono": 0,
    "timbre": "[filo] [acero] Cuerdas en Re menor que se cierran, campana que dobla y bajo que se hunde",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 1800,
    "nivel": 1
   },
@@ -377,7 +377,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": false,
    "hoyTono": 0,
    "timbre": "[filo] [acero] Quintas abiertas y dos cuencos: queda en suspenso",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 1200,
    "nivel": -1
   },
@@ -391,7 +391,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": false,
    "hoyTono": 0,
    "timbre": "[filo3] [acero] Llamarada corta que crepita",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 1000,
    "nivel": -4
   },
@@ -405,7 +405,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": false,
    "hoyTono": 0,
    "timbre": "[filo3] [acero] Gota grave, salpicadura y la onda que se aleja",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 420,
    "nivel": -4
   },
@@ -419,7 +419,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": false,
    "hoyTono": 0,
    "timbre": "[filo3] Retumbo grave con piedrecitas",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 700,
    "nivel": -4
   },
@@ -433,8 +433,8 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": false,
    "hoyTono": 0,
    "timbre": "[filo3] [acero] Chasquido eléctrico y trueno corto",
-   "tieneAnterior": true,
-   "ms": 600,
+   "tieneAnterior": false,
+   "ms": 900,
    "nivel": -4
   },
   {
@@ -447,7 +447,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": false,
    "hoyTono": 0,
    "timbre": "[filo3] [filo] [acero] El hielo cruje y quedan dos notas frías",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 450,
    "nivel": -4
   },
@@ -461,7 +461,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": false,
    "hoyTono": 0,
    "timbre": "[filo3] Ráfaga de aire que pasa",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 750,
    "nivel": -4
   },
@@ -475,7 +475,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": false,
    "hoyTono": 0,
    "timbre": "[filo3] Siseo y borboteo grave y espeso",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 550,
    "nivel": -4
   },
@@ -489,7 +489,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": false,
    "hoyTono": 0,
    "timbre": "[filo3] [filo] [acero] Dos golpes de madera y hojas",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 600,
    "nivel": -4
   },
@@ -517,7 +517,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": true,
    "hoyTono": 0,
    "timbre": "[filo] [acero] Redoble que sube, impacto con gong grave y trémolo, metales con mordida y coro oscuro que se alza en la cola larga",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 2400,
    "nivel": 3
   },
@@ -531,8 +531,8 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": false,
    "hoyTono": 0,
    "timbre": "[filo3] [filo] [acero] Crujido eléctrico: chasquidos de ruido filtrado que se espacian, zumbido que cae y retumbo leve",
-   "tieneAnterior": true,
-   "ms": 750,
+   "tieneAnterior": false,
+   "ms": 1400,
    "nivel": 0
   },
   {
@@ -545,7 +545,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": false,
    "hoyTono": 0,
    "timbre": "[filo] [acero] Ficha de piedra y cuenco con filo; nota Re4 de la escala ascendente",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 250,
    "nivel": -4.0
   },
@@ -559,7 +559,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": false,
    "hoyTono": 0,
    "timbre": "[filo] [acero] Ficha de piedra y cuenco con filo; nota Mi4 de la escala ascendente",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 250,
    "nivel": -3.5
   },
@@ -573,7 +573,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": false,
    "hoyTono": 0,
    "timbre": "[filo] [acero] Ficha de piedra y cuenco con filo; nota Sol4 de la escala ascendente",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 250,
    "nivel": -3.0
   },
@@ -587,7 +587,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": false,
    "hoyTono": 0,
    "timbre": "[filo] [acero] Ficha de piedra y cuenco con filo; nota La4 de la escala ascendente",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 250,
    "nivel": -2.5
   },
@@ -601,7 +601,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": false,
    "hoyTono": 0,
    "timbre": "[filo] [acero] Ficha de piedra y cuenco con filo; nota Do5 de la escala ascendente",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 250,
    "nivel": -2.0
   },
@@ -615,7 +615,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": false,
    "hoyTono": 0,
    "timbre": "[filo] [acero] Ficha de piedra y cuenco con filo; nota Re5 de la escala ascendente",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 250,
    "nivel": -1.5
   },
@@ -629,7 +629,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": false,
    "hoyTono": 0,
    "timbre": "[filo] [acero] Ficha de piedra y cuenco con filo; nota Mi5 de la escala ascendente",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 250,
    "nivel": -1.0
   },
@@ -643,7 +643,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": false,
    "hoyTono": 0,
    "timbre": "[filo] [acero] Ficha de piedra y cuenco con filo; nota Sol5 de la escala ascendente",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 250,
    "nivel": -0.5
   },
@@ -657,7 +657,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": false,
    "hoyTono": 0,
    "timbre": "[filo] [acero] Subida corta, tambor grave, metales en Re y La, filo, platillo y cling de cuenco agudo",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 900,
    "nivel": 2
   },
@@ -671,7 +671,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": false,
    "hoyTono": 0,
    "timbre": "[filo] [acero] Soplo que sube con un tono cristalino que sube una quinta; termina abierto",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 350,
    "nivel": -5
   },
@@ -685,7 +685,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": false,
    "hoyTono": 0,
    "timbre": "[filo3] Latido doble grave «lub-dub», muy suave",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 450,
    "nivel": -3
   },
@@ -699,7 +699,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": false,
    "hoyTono": 0,
    "timbre": "[filo] [acero] Toque de madera grave y corto con cuerpo de cuenco; suave",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 70,
    "nivel": -11
   },
@@ -713,7 +713,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": false,
    "hoyTono": 0,
    "timbre": "[filo] [acero] Toque de madera grave y corto con cuerpo de cuenco; suave",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 70,
    "nivel": -11
   },
@@ -727,7 +727,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": false,
    "hoyTono": 0,
    "timbre": "[filo] [acero] Toque de madera grave y corto con cuerpo de cuenco; suave",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 70,
    "nivel": -11
   },
@@ -741,7 +741,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": true,
    "hoyTono": 7,
    "timbre": "[filo] [acero] Brillo grave que sube despacio: coro oscuro, sub y cuencos que laten; nota 1 de la escala",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 650,
    "nivel": -2.75
   },
@@ -755,7 +755,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": true,
    "hoyTono": 8,
    "timbre": "[filo] [acero] Brillo grave que sube despacio: coro oscuro, sub y cuencos que laten; nota 2 de la escala",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 700,
    "nivel": -2.5
   },
@@ -769,7 +769,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": true,
    "hoyTono": 9,
    "timbre": "[filo] [acero] Brillo grave que sube despacio: coro oscuro, sub y cuencos que laten; nota 3 de la escala",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 750,
    "nivel": -2.25
   },
@@ -783,7 +783,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": true,
    "hoyTono": 10,
    "timbre": "[filo] [acero] Brillo grave que sube despacio: coro oscuro, sub y cuencos que laten; nota 4 de la escala",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 800,
    "nivel": -2.0
   },
@@ -797,7 +797,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": true,
    "hoyTono": 11,
    "timbre": "[filo] [acero] Brillo grave que sube despacio: coro oscuro, sub y cuencos que laten; nota 5 de la escala",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 850,
    "nivel": -1.75
   },
@@ -811,7 +811,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": true,
    "hoyTono": 12,
    "timbre": "[filo] [acero] Brillo grave que sube despacio: coro oscuro, sub y cuencos que laten; nota 6 de la escala",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 900,
    "nivel": -1.5
   },
@@ -825,7 +825,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": true,
    "hoyTono": 13,
    "timbre": "[filo] [acero] Brillo grave que sube despacio: coro oscuro, sub y cuencos que laten; nota 7 de la escala",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 950,
    "nivel": -1.25
   },
@@ -839,7 +839,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": true,
    "hoyTono": 14,
    "timbre": "[filo] [acero] Brillo grave que sube despacio: coro oscuro, sub y cuencos que laten; nota 8 de la escala",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 1000,
    "nivel": -1.0
   },
@@ -853,7 +853,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": true,
    "hoyTono": 0,
    "timbre": "[filo] [acero] Dos golpes de piedra (Re2 y La2) que encajan y un cuenco grave que sostiene: anclaje",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 950,
    "nivel": 0
   },
@@ -867,7 +867,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": true,
    "hoyTono": 0,
    "timbre": "[filo] [acero] Inhalación suave y cuenco grave (La3 con su quinta) que se apaga despacio: sereno",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 800,
    "nivel": -4
   },
@@ -881,7 +881,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": true,
    "hoyTono": 0,
    "timbre": "[filo] [acero] Golpe sordo de tambor y un gruñido grave que sube y se abre",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 700,
    "nivel": 0
   },
@@ -895,7 +895,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": true,
    "hoyTono": 0,
    "timbre": "[filo] [acero] Tierra removida con piedrecitas, retumbo que sube desde el fondo y golpe hueco con dos ecos graves",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 800,
    "nivel": -2
   },
@@ -909,7 +909,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": true,
    "hoyTono": 0,
    "timbre": "[filo] [acero] Aliento que se desvanece con una nota fina y, al final, un sello: golpe blando, madera grave y cuenco",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 750,
    "nivel": -3
   },
@@ -923,7 +923,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": true,
    "hoyTono": 0,
    "timbre": "[filo] [acero] Arpegio de tres notas oscuras de timbre distinto (cuenco, copa y campana) que se funden en un colchón",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 700,
    "nivel": -1
   },
@@ -937,7 +937,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": true,
    "hoyTono": 0,
    "timbre": "[filo] [acero] Dos voces que parten de notas distintas y se encuentran en el mismo La3; laten en unísono y florecen con gong grave",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 900,
    "nivel": 0
   },
@@ -951,7 +951,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": true,
    "hoyTono": 0,
    "timbre": "[filo] [acero] Acorde de autoridad en dos golpes: metales graves en quintas abiertas, tambor y gong",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 950,
    "nivel": 0
   },
@@ -965,7 +965,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": true,
    "hoyTono": 0,
    "timbre": "[filo] [acero] Barrido de Re2 a Re5 que cruza todo el espectro, gran golpe con gong y metales anchos y barrido de regreso en la cola",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 1200,
    "nivel": 2
   },
@@ -979,7 +979,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": true,
    "hoyTono": 0,
    "timbre": "[acero] Cuatro «jas» graves y secos que bajan y se espacian, golpe seco y derrumbe",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 1000,
    "nivel": 1
   },
@@ -993,7 +993,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": true,
    "hoyTono": 0,
    "timbre": "[filo3] [filo] [acero] El aire se recoge con un coro oscuro, un vacío y el golpe: tambor profundo, gong, acorde de coro y metales y cuencos graves que laten",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 1800,
    "nivel": 1
   },
@@ -1007,7 +1007,7 @@ window.TRIKA_SONIDOS = {
    "hoyPropio": true,
    "hoyTono": 0,
    "timbre": "[filo] [acero] Dos latidos, subida larga con redoble, gran impacto con gong y trémolo, metales con mordida y coro que se abre en la cola",
-   "tieneAnterior": true,
+   "tieneAnterior": false,
    "ms": 2900,
    "nivel": 3
   }
@@ -1209,11 +1209,11 @@ window.TRIKA_SONIDOS = {
     ],
     [
      "BONUS_HUMILLACION",
-     4950
+     3850
     ],
     [
      "BONUS_ULTRA",
-     6050
+     4950
     ]
    ]
   },
