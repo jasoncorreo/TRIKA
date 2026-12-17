@@ -62,7 +62,7 @@ prueba('Créditos: js/datos/creditos.js coincide con CREDITOS.md; el visor lo mu
 });
 
 // ---- Menú principal y modos (fase C, parte 1)
-prueba('index.html: pantalla de título con Jugar / Aprender / Pruebas / Créditos, submenú de Jugar, 6 lecciones y «Menú principal»', () => {
+prueba('index.html: pantalla de título con Jugar / Aprender / Pruebas / Créditos, submenú de Jugar, 8 lecciones y «Menú principal»', () => {
 	const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 	if (!/id="titulo"/.test(html)) throw new Error('sin #titulo');
 	const principal = html.split('id="titulo-principal"')[1].split('id="titulo-jugar"')[0];
@@ -80,11 +80,11 @@ prueba('index.html: pantalla de título con Jugar / Aprender / Pruebas / Crédit
 	for (const m of ['cpu', 'local']) if (jugar.indexOf('data-modo="' + m + '"') < 0) throw new Error('falta modo ' + m);
 	if (!/data-ir="red"/.test(jugar) || jugar.indexOf('Próximamente') >= 0 || html.indexOf('id="titulo-red"') < 0 || html.indexOf('js/red/red.js') < 0) throw new Error('«En red» debe abrir su panel (data-ir=red, titulo-red) y cargar js/red/red.js');
 	const aprender = html.split('id="titulo-aprender"')[1];
-	eq((aprender.match(/data-leccion="\d"><span>/g) || []).length, 6, 'seis lecciones activas'); if (/disabled|En preparaci/.test(aprender.split('</div>')[0])) throw new Error('las lecciones ya no deben estar deshabilitadas');
+	eq((aprender.match(/data-leccion="\d"><span>/g) || []).length, 8, 'ocho lecciones activas'); if (/disabled|En preparaci/.test(aprender.split('</div>')[0])) throw new Error('las lecciones ya no deben estar deshabilitadas');
 	if (!/id="menu-principal"/.test(html)) throw new Error('sin «Menú principal» en el menú de opciones');
 	for (const f of ['js/interfaz/titulo.js', 'js/datos/tutorial.js', 'js/juego/tutorial.js']) if (html.indexOf(f) < 0) throw new Error('index.html sin ' + f);
 	if (!/sin-pruebas #moves/.test(fs.readFileSync(path.join(__dirname, '..', 'styles.css'), 'utf8'))) throw new Error('styles.css sin las reglas que ocultan las pruebas');
-	eq(G.LECCIONES.length, 6); eq(G.Tutorial.iniciar(9), false);
+	eq(G.LECCIONES.length, 8); eq(G.Tutorial.iniciar(9), false);
 });
 
 prueba('modos: cpu y local usan las reglas por defecto aunque haya opciones guardadas; pruebas las aplica; las herramientas de pruebas solo en pruebas', () => {
@@ -147,6 +147,7 @@ prueba('elegir modo crea la partida (cpu con IA, local sin IA); sin modo no hay 
 const BONOS_EXISTENTES = ['PLUS', 'SUPER', 'ELEMENTAL', 'DOMINIO', 'HUMILLACION', 'NEXO', 'COMBO', 'FURIA', 'EXHUMAR', 'TEMPLANZA'];
 const BONOS_NUEVOS = ['PRIMER_GOLPE', 'TRIADA', 'VINCULO', 'ASEDIO', 'RACHA', 'UMBRAL'];
 const BONOS_MULT = ['RESILIENCIA', 'ULTRA'];
+const VICTORIAS = ['VICTORIA_NEXOS', 'VICTORIA_TRIADA'];
 /** Almacén falso de localStorage para un entorno (G) y su contexto (ent). */
 function conAlmacen(ent, inicial) {
 	const almacen = Object.assign({}, inicial || {}), g = ent.global('Game');
@@ -159,8 +160,8 @@ const reglasBonos = (G2, E2) => { const o = {}; for (const k of G2.bonoClaves())
 
 prueba('bonos: lista completa por grupos (sin Ofrenda), variantes, valores por defecto, explicación en vivo; los bonos ya no están en las reglas de prueba', () => {
 	const ids = g => G.BONUS_OPTIONS.filter(o => o.grupo === g).map(o => o.id);
-	eq(ids('existentes'), BONOS_EXISTENTES); eq(ids('nuevos'), BONOS_NUEVOS); eq(ids('multiplicadores'), BONOS_MULT);
-	eq(G.BONUS_OPTIONS.length, 18); eq(G.BONUS_OPTIONS.some(o => o.id === 'OFRENDA'), false);
+	eq(ids('existentes'), BONOS_EXISTENTES); eq(ids('nuevos'), BONOS_NUEVOS); eq(ids('multiplicadores'), BONOS_MULT); eq(ids('victorias'), VICTORIAS);
+	eq(G.BONUS_OPTIONS.length, 20); eq(G.BONUS_OPTIONS.some(o => o.id === 'OFRENDA'), false);
 	for (const o of G.BONUS_OPTIONS) {
 		if (!o.texto || !o.desc() || !o.valor()) throw new Error('sin texto, explicación o valor: ' + o.id);
 		eq(G.ruleOptionOn(o, E.DEFAULT_RULES), ['FURIA', 'TEMPLANZA'].indexOf(o.id) < 0, 'por defecto ' + o.id);
@@ -173,10 +174,32 @@ prueba('bonos: lista completa por grupos (sin Ofrenda), variantes, valores por d
 	G.RESILIENCIA_MODO = E.DEFAULT_RULES.RESILIENCIA_MODO; G.RESILIENCIA_DIFERENCIA = E.DEFAULT_RULES.RESILIENCIA_DIFERENCIA;
 	G.modo = 'pruebas';
 	const html = G.Viewer.bonosHtml();
-	eq((html.match(/data-bono="/g) || []).length, 18); eq((html.match(/data-variante="/g) || []).length, 2 + 2);
-	for (const a of ['Bonos existentes', 'Bonos nuevos', 'Multiplicadores', 'bonos-reset', 'Restablecer valores por defecto', 'queda guardado']) if (html.indexOf(a) < 0) throw new Error('falta en el panel: ' + a);
+	eq((html.match(/data-bono="/g) || []).length, 20); eq((html.match(/data-variante="/g) || []).length, 2 + 2);
+	for (const a of ['Bonos existentes', 'Bonos nuevos', 'Multiplicadores', 'Victorias alternativas', '¡CONQUISTA DE NEXOS!', '¡TRÍADA PERFECTA!', 'bonos-reset', 'Restablecer valores por defecto', 'queda guardado']) if (html.indexOf(a) < 0) throw new Error('falta en el panel: ' + a);
 	if (/disabled/.test(html)) throw new Error('en pruebas el panel es editable');
 	G.modo = undefined;
+});
+
+prueba('victorias alternativas: interruptor de cada una junto a los bonos, guardado entre partidas y al reabrir, solo lectura fuera de Pruebas, restablecer y explicación en la ayuda', () => {
+	const t1 = cargar(), G1 = t1.global('Game'), E1 = t1.global('Engine'), almacen = conAlmacen(t1);
+	G1.aplicarModo('pruebas');
+	eq([E1.rule(G1, 'VICTORIA_NEXOS'), E1.rule(G1, 'VICTORIA_TRIADA')], [true, true], 'activas por defecto');
+	if (/Nexos[\s\S]*desactivada/.test(G1.Viewer.bonusHelp().split('Victorias alternativas')[1].split('Regla de apertura')[0])) throw new Error('la ayuda marca desactivada una regla activa');
+	for (const a of ['¡CONQUISTA DE NEXOS!', '¡TRÍADA PERFECTA!', '4 esquinas', 'Protege la cuarta esquina', 'tres marcadores']) if (G1.Viewer.bonusHelp().indexOf(a) < 0) throw new Error('falta en la ayuda de reglas: ' + a);
+	eq(G1.alternarBono('VICTORIA_NEXOS'), true); eq(E1.rule(G1, 'VICTORIA_NEXOS'), false); eq(E1.rule(G1, 'VICTORIA_TRIADA'), true, 'independientes');
+	eq(JSON.parse(almacen['trika.bonos']).reglas, {VICTORIA_NEXOS: false});
+	eq(G1.alternarBono('VICTORIA_TRIADA'), true); eq(JSON.parse(almacen['trika.bonos']).reglas, {VICTORIA_NEXOS: false, VICTORIA_TRIADA: false});
+	const ayuda = G1.Viewer.bonusHelp().split('Victorias alternativas')[1].split('Regla de apertura')[0];
+	eq((ayuda.match(/desactivada/g) || []).length, 2, 'la ayuda marca las dos apagadas');
+	for (const modo of ['cpu', 'local', 'pruebas', 'red']) {   // «reabrir el navegador»: entorno nuevo con el mismo almacenamiento
+		const t2 = cargar(), G2 = t2.global('Game'), E2 = t2.global('Engine'); conAlmacen(t2, almacen);
+		eq(G2.aplicarModo(modo), true); eq([E2.rule(G2, 'VICTORIA_NEXOS'), E2.rule(G2, 'VICTORIA_TRIADA')], [false, false], 'tras recargar en ' + modo);
+	}
+	const t3 = cargar(), G3 = t3.global('Game'); conAlmacen(t3, almacen); G3.aplicarModo('cpu');
+	eq(G3.bonosSoloLectura(), 'testeador'); eq(G3.alternarBono('VICTORIA_NEXOS'), false, 'fuera de Pruebas son de solo lectura'); if (!/data-bono="VICTORIA_NEXOS"[^>]*disabled/.test(G3.Viewer.bonosHtml())) throw new Error('interruptor no deshabilitado');
+	eq(G1.validarBonos({VICTORIA_NEXOS: 'si', VICTORIA_TRIADA: false}), {VICTORIA_TRIADA: false}, 'valores no booleanos se ignoran');
+	eq(G1.restablecerBonos(), true); eq([E1.rule(G1, 'VICTORIA_NEXOS'), E1.rule(G1, 'VICTORIA_TRIADA')], [true, true]); eq(JSON.parse(almacen['trika.bonos']), {v: 1, reglas: {}});
+	const html = G1.Viewer.bonosHtml(); eq((html.match(/data-bono="VICTORIA_/g) || []).length, 2);
 });
 
 prueba('bonos: se guardan al cambiar (solo lo que difiere) y se recuperan tras recargar en cpu, local, pruebas y red; en cada modo igual', () => {

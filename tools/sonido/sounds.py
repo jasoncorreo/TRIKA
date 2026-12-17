@@ -3030,9 +3030,122 @@ PROPUESTA_BONOS = dict([
 ])
 
 
+# ----------------------------------------------------------------------------------------------- propuesta: victorias alternativas
+# (16-dic-2026) SOLO MUESTRAS: VICTORIA_NEXOS, VICTORIA_TRIADA, TRIADA_ENCIENDE y TRIADA_APAGA (2 variantes cada una). Sin campanas.
+# Uso: python3 tools/sonido/sounds.py --propuesta-victorias   (escribe tools/sonido/propuesta_victorias/*.wav y lista.js)
+
+def p_vnexos_a(p, N, rng):
+    # conquista: cuatro golpes de tambor, uno por esquina, y el coro con trompas resuelve en Re mayor
+    y = np.zeros(muestras(2.2))
+    for i, t0 in enumerate((0.0, 0.2, 0.4, 0.6)):
+        poner(y, guerra(70 - 4 * i, 0.35, rng, 0.8 + 0.08 * i), t0, 0.6 + 0.1 * i)
+        poner(y, raspado(0.1, rng, 1800 + 300 * i, 0.03), t0, 0.3)
+    t0 = 0.85
+    fas = nota(0, 3) * 2 ** (4 / 12.0)
+    poner(y, guerra(48, 1.0, rng), t0, 1.0)
+    poner(y, estruendo(0.9, rng, 70, 24), t0, 0.7)
+    poner(y, trompas([nota(0, 2), fas / 2, nota(3, 2), nota(0, 3), fas], 1.3, 0.05), t0, 1.0)
+    poner(y, coro([nota(0, 3), fas, nota(3, 3), nota(0, 4)], 1.3, "a", 0.15, 4, rng), t0, 0.7)
+    poner(y, yunque(900, 0.6, rng, 0.5), t0, 0.22)
+    return y
+
+
+def p_vnexos_b(p, N, rng):
+    # las cuatro esquinas se cierran: cuatro tajos que convergen en un estruendo y un coro grave que se abre
+    y = np.zeros(muestras(2.2))
+    for t0 in (0.0, 0.16, 0.32, 0.48):
+        poner(y, tajo(0.25, rng, 1.0), t0, 0.6)
+        poner(y, impacto(0.25, rng, 100, 40, 0.9), t0, 0.5)
+    poner(y, tension(0.5, rng, 120, 2600), 0.3, 0.4)
+    t0 = 0.7
+    poner(y, estruendo(1.1, rng, 62, 22), t0, 1.0)
+    poner(y, trueno(1.0, rng, 0.6), t0, 0.45)
+    poner(y, coro([nota(0, 2), nota(3, 2), nota(0, 3), nota(2, 3)], 1.4, "o", 0.2, 4, rng), t0, 0.8)
+    poner(y, trompas([nota(0, 2), nota(3, 2), nota(0, 3)], 1.3, 0.06), t0, 0.8)
+    return y
+
+
+def p_vtriada_a(p, N, rng):
+    # tres cortes en tres direcciones (─ │ ╱) y el golpe que los sella, con coro y trompas
+    y = np.zeros(muestras(2.0))
+    for i, t0 in enumerate((0.0, 0.22, 0.44)):
+        poner(y, tajo(0.3, rng, 1.0 + 0.1 * i), t0, 0.7)
+        poner(y, impacto(0.3, rng, 110 - 12 * i, 40, 1.0), t0, 0.6)
+    t0 = 0.72
+    poner(y, estruendo(1.0, rng, 66, 24), t0, 1.0)
+    poner(y, raspado(0.5, rng, 2000, 0.1), t0, 0.6)
+    poner(y, trompas([nota(0, 2), nota(3, 2), nota(0, 3)], 1.2, 0.05), t0, 0.9)
+    poner(y, coro([nota(0, 3), nota(3, 3), nota(0, 4)], 1.2, "a", 0.2, 4, rng), t0, 0.7)
+    return y
+
+
+def p_vtriada_b(p, N, rng):
+    # redoble que sube, el sello y un coro que se abre sobre el yunque
+    y = np.zeros(muestras(2.0))
+    t, paso, i = 0.0, 0.2, 0
+    while t < 0.6:
+        poner(y, guerra(74 + 5 * i, 0.25, rng, 0.7), t, 0.5 + 0.1 * i)
+        t += paso
+        paso *= 0.85
+        i += 1
+    t0 = 0.72
+    poner(y, guerra(48, 0.9, rng), t0, 1.0)
+    poner(y, yunque(700, 0.8, rng, 0.6), t0, 0.3)
+    poner(y, trueno(0.9, rng, 0.5), t0, 0.4)
+    poner(y, coro([nota(0, 2), nota(2, 3), nota(3, 3), nota(5, 3)], 1.3, "u", 0.2, 4, rng), t0, 0.8)
+    return y
+
+
+def p_tenc_a(p, N, rng):
+    # se enciende un marcador: un golpe seco y un raspado de acero que sube
+    y = np.zeros(muestras(0.55))
+    poner(y, impacto(0.25, rng, 120, 50, 0.8), 0.0, 0.8)
+    poner(y, tajo(0.2, rng, 0.8), 0.0, 0.5)
+    poner(y, barrido(0.3, rng, 600, 3200, 1600, 3.0), 0.04, 0.35)
+    return y
+
+
+def p_tenc_b(p, N, rng):
+    # forja: golpe de yunque corto sobre un latido grave
+    y = np.zeros(muestras(0.6))
+    poner(y, latido_grave(54, 0.25), 0.0, 0.9)
+    poner(y, yunque(560, 0.4, rng, 0.25), 0.02, 0.35)
+    poner(y, raspado(0.2, rng, 2200, 0.05), 0.02, 0.3)
+    return y
+
+
+def p_tapaga_a(p, N, rng):
+    # se apaga: el barrido baja y el golpe se hunde, sin brillo
+    y = np.zeros(muestras(0.6))
+    poner(y, barrido(0.35, rng, 2600, 400, 900, 2.5), 0.0, 0.4)
+    poner(y, impacto(0.3, rng, 80, 30, 0.7), 0.06, 0.7)
+    return y
+
+
+def p_tapaga_b(p, N, rng):
+    # un latido que se apaga y un roce seco
+    y = np.zeros(muestras(0.6))
+    poner(y, latido_grave(40, 0.3), 0.0, 0.8)
+    poner(y, raspado(0.25, rng, 1100, 0.07), 0.0, 0.35)
+    poner(y, estruendo(0.4, rng, 55, 24), 0.1, 0.4)
+    return y
+
+
+PROPUESTA_VICTORIAS = dict([
+    _pb("VICTORIA_NEXOS_A", "Victoria por Nexos", "A", "Cuatro tambores, uno por esquina, y el coro con trompas resuelve en Re mayor.", p_vnexos_a, 2200, nivel=1, rev=0.28, cola=0.9),
+    _pb("VICTORIA_NEXOS_B", "Victoria por Nexos", "B", "Cuatro tajos que convergen, estruendo con trueno y coro grave que se abre.", p_vnexos_b, 2200, nivel=1, rev=0.28, cola=0.9),
+    _pb("VICTORIA_TRIADA_A", "Victoria por Tríada", "A", "Tres cortes en tres direcciones y el golpe que los sella, con trompas y coro.", p_vtriada_a, 2000, nivel=1, rev=0.28, cola=0.9),
+    _pb("VICTORIA_TRIADA_B", "Victoria por Tríada", "B", "Redoble que sube, golpe de yunque con trueno y coro que se abre.", p_vtriada_b, 2000, nivel=1, rev=0.28, cola=0.9),
+    _pb("TRIADA_ENCIENDE_A", "Marcador de Tríada: se enciende", "A", "Golpe seco y un barrido de acero que sube.", p_tenc_a, 550, nivel=-2, rev=0.15, cola=0.4),
+    _pb("TRIADA_ENCIENDE_B", "Marcador de Tríada: se enciende", "B", "Latido grave y golpe corto de yunque.", p_tenc_b, 600, nivel=-2, rev=0.15, cola=0.4),
+    _pb("TRIADA_APAGA_A", "Marcador de Tríada: se apaga", "A", "Un barrido que baja y un golpe que se hunde.", p_tapaga_a, 600, nivel=-3, rev=0.15, cola=0.4),
+    _pb("TRIADA_APAGA_B", "Marcador de Tríada: se apaga", "B", "Un latido que se apaga y un roce seco.", p_tapaga_b, 600, nivel=-3, rev=0.15, cola=0.4),
+])
+
+
 def generar_propuesta(clave):
     """Igual que generar() (mismo acabado, mismo nivel K, mismo pico), pero con los sonidos de PROPUESTA_BONOS."""
-    d = PROPUESTA_BONOS[clave]
+    d = PROPUESTA_BONOS[clave] if clave in PROPUESTA_BONOS else PROPUESTA_VICTORIAS[clave]
     SONIDOS["_P_" + clave] = dict(S(d["archivo"], "propuesta", "", None, "", d["funcion"], d["ms"], d["nivel"], reverb=d["reverb"], cola=d["cola"]))
     try:
         rng_clave = "_P_" + clave
@@ -3057,18 +3170,18 @@ def integrar_bonos():
         print("%-14s %-30s %5d ms" % (clave, archivo, m["ms"]))
 
 
-def escribir_propuesta_bonos():
+def escribir_propuesta_bonos(carpeta="propuesta_bonos", conjunto=None, cabecera="--propuesta-bonos", variable="PROPUESTA_BONOS"):
     aqui = os.path.dirname(os.path.abspath(__file__))
-    out = os.path.join(aqui, "propuesta_bonos")
+    out = os.path.join(aqui, carpeta)
     os.makedirs(out, exist_ok=True)
     lista = []
-    for clave, d in PROPUESTA_BONOS.items():
+    for clave, d in (conjunto or PROPUESTA_BONOS).items():
         x, m = generar_propuesta(clave)
         escribir_wav(os.path.join(out, d["archivo"]), a_wav(x, clave))
         lista.append(dict(clave=clave, archivo=d["archivo"], bono=d["bono"], variante=d["variante"], desc=d["desc"], ms=m["ms"], nivel=m["nivel"], pico=m["pico"]))
         print("%-14s %-24s %5d ms  nivel %6.1f dB  pico %6.1f dBFS%s" % (clave, d["archivo"], m["ms"], m["nivel"], m["pico"], "  (limitado)" if m["limitado"] else ""))
     with open(os.path.join(out, "lista.js"), "w", encoding="utf-8") as f:
-        f.write("// Generado por sounds.py --propuesta-bonos: no editar a mano.\nwindow.PROPUESTA_BONOS = " + json.dumps(lista, ensure_ascii=False, indent=1) + ";\n")
+        f.write("// Generado por sounds.py " + cabecera + ": no editar a mano.\nwindow." + variable + " = " + json.dumps(lista, ensure_ascii=False, indent=1) + ";\n")
 
 
 def main():
@@ -3079,6 +3192,7 @@ def main():
     ap.add_argument("--lista", action="store_true", help="solo muestra la tabla")
     ap.add_argument("--integrar-bonos", action="store_true", help="escribe los sonidos de bonos aprobados en sounds/ y tools/sonido/muestras/")
     ap.add_argument("--propuesta-bonos", action="store_true", help="genera SOLO las muestras de propuesta de bonos (fase 2) en tools/sonido/propuesta_bonos/")
+    ap.add_argument("--propuesta-victorias", action="store_true", help="genera SOLO las muestras de las victorias alternativas en tools/sonido/propuesta_victorias/")
     ap.add_argument("--autonoma", metavar="HTML", help="escribe la página de escucha en un solo archivo")
     ap.add_argument("--estilo", default=ESTILO, choices=["acero", "filo", "filo2", "filo3", "clasico"], help="acero (24-nov-2026), filo (25-nov-2026), filo2 (26-nov-2026, sin campanas), filo3 (26-nov-2026, propuesta: elementos, corriente, revelación mística, latido) o clasico")
     a = ap.parse_args()
@@ -3088,6 +3202,9 @@ def main():
         return
     if a.propuesta_bonos:
         escribir_propuesta_bonos()
+        return
+    if a.propuesta_victorias:
+        escribir_propuesta_bonos("propuesta_victorias", PROPUESTA_VICTORIAS, "--propuesta-victorias", "PROPUESTA_VICTORIAS")
         return
 
     claves = [c.upper() for c in a.claves] or list(SONIDOS)

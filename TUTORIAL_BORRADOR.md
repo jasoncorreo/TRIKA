@@ -94,3 +94,40 @@ Convenciones: «tú» = jugador azul, abajo. Las cartas del rival se ven inverti
 **Meta:** activa una habilidad (el historial se muestra en el paso 3).
 
 **Nota para revisión:** los efectos de las habilidades aún no están programados (el prototipo solo muestra y cuenta los activadores). Esta lección se completará cuando definas las habilidades.
+
+
+---
+
+## Lección 7. Formas de ganar
+
+(Reglas encendidas en esta lección: conquista de Nexos. La partida acaba con la jugada ganadora y la lección se da por superada.)
+
+**Introducción:** Hasta ahora ganabas dejando a tu rival sin vida. En TRIKA hay más caminos hacia la victoria, y conocerlos te ayuda a atacar y también a defenderte.
+
+**Pasos:**
+1. Tu rival pierde si se queda sin vida, si su maná llega a 0 al pagar una carta, si al empezar su turno no puede robar porque su mazo está vacío, si no tiene ninguna jugada posible o si se rinde. Cualquier plan que lo empuje ahí es un plan para ganar. (Entendido)
+2. Conquista de Nexos: si al terminar tu jugada las 4 esquinas tienen cartas de tu color, ganas al instante. No importa quién puso la carta: una carta que capturaste también cuenta. Fíjate en el aura de las esquinas: cuantos más Nexos tienes, más rápido late. (Entendido)
+3. Coloca la carta marcada en la casilla marcada: dominará la carta roja de la esquina. (texto de práctica, redacción mía)
+
+**Práctica:** tres esquinas azules (1, 4 y 13) y una roja (16) capturable.
+
+**Meta:** captura la última esquina y conquista los 4 Nexos.
+
+**Consejos:** Si tu rival tiene 3 Nexos, protege la cuarta esquina: ocúpala con una carta fuerte o recupera una de las suyas.
+
+---
+
+## Lección 8. La Tríada Perfecta
+
+(Reglas encendidas en esta lección: Tríada Perfecta; empiezas con los marcadores horizontal y vertical ya encendidos.)
+
+**Introducción:** Junto a tu marcador hay tres símbolos: horizontal, vertical y diagonal. Se encienden cuando formas líneas en esa dirección, y una sola jugada puede encender varios. Si los enciendes los tres, ganas.
+
+**Pasos:**
+1. Cuidado: si tu rival forma una línea, tus tres marcadores se apagan y empiezas de nuevo. Para defenderte, a veces basta con formar tu propia línea. (Entendido)
+2. Coloca la carta marcada en la casilla marcada: completa la diagonal 1-6-11. (texto de práctica, redacción mía)
+3. Más adelante conocerás cartas con habilidades especiales: algunas te harán ganar si reúnes ciertas piezas, como unas llaves. Cuando juegues con ellas, piénsalo dos veces antes de sacrificar una pieza: guardarla te acerca a la victoria. (Entendido, se lee después de la victoria)
+
+**Práctica:** diagonal con dos cartas azules (1 y 6); falta la casilla 11.
+
+**Meta:** forma una línea diagonal y completa la Tríada Perfecta.

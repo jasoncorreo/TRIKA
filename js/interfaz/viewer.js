@@ -150,11 +150,36 @@ Game.Viewer = {
 		var V = Game.Viewer, html = '<table class="bonus-table"><tr><th>Texto</th><th>Cuándo</th><th>Da</th></tr>';
 		for (var i = 0; i < Game.BONUS_OPTIONS.length; i++) {
 			var o = Game.BONUS_OPTIONS[i], on = Game.ruleOptionOn(o);
-			if (o.grupo === "existentes") continue;
+			if (o.grupo === "existentes" || o.grupo === "victorias") continue;
 			html += '<tr' + (on ? '' : ' class="off"') + '><td class="t">' + V.esc(o.texto) + '</td><td>' + V.esc(o.desc()) + (on ? '' : ' <i>(desactivado)</i>') +
 				'</td><td class="v">' + V.esc(o.valor()) + '</td></tr>';
 		}
 		return html + '</table>';
+	},
+
+	/** Ayuda de las victorias alternativas (Nexos y Tríada): qué son y cómo se ven; una apagada se marca. */
+	finAyuda: function() {
+		var R = function(k) { return Engine.rule(Game, k); };
+		return '<p class="note">Pierdes si:</p><ul class="note">' +
+			'<li><b>Vida:</b> llegas a 0 o menos. Si os pasa a los dos en la misma jugada, es empate.</li>' +
+			'<li><b>Maná:</b> al pagar una carta tu maná queda en 0 o menos, aunque esa jugada fuera a ganar.</li>' +
+			(R("EMPTY_DECK_LOSS") ? '<li><b>Mazo:</b> al empezar tu turno te toca robar y tu mazo está vacío. Vaciar el mazo no te hace perder: aún juegas ese turno. ' +
+				'No hay robo en tu primer turno ni con la mano llena (' + R("MAX_HAND") + ' cartas).</li>' : '') +
+			'<li><b>Sin jugadas:</b> en tu turno no puedes colocar ninguna carta, ni sacrificando ni exhumando.</li>' +
+			'<li><b>Rendición</b> o abandono de una partida en red.</li></ul>' +
+			'<p class="note">También puedes ganar con una victoria alternativa. Al terminar una jugada se mira primero la vida, luego la Tríada Perfecta y después la Conquista de Nexos.</p>';
+	},
+
+	/** Ayuda de las victorias alternativas (Nexos y Tríada). */
+	victoriasAyuda: function() {
+		var V = Game.Viewer, R = function(k) { return Engine.rule(Game, k); };
+		var nota = function(on, html) { return '<p class="note' + (on ? '' : ' off') + '">' + html + (on ? '' : ' <i>(desactivada)</i>') + '</p>'; };
+		return nota(R("VICTORIA_NEXOS"), '<b>¡CONQUISTA DE NEXOS!</b> Ganas al terminar tu jugada si tienes cartas de tu color en las ' + Engine.nexusCells(Game).length +
+				' esquinas del tablero (las casillas Nexo), aunque el rival conserve toda su vida. Cada esquina tuya brilla con tu color y late más fuerte con 2 y con 3; ' +
+				'cuando tienes 3, tu rival ve el aviso «¡3 Nexos! Protege la cuarta esquina». Una esquina se pierde si te la capturan o sale en una línea.') +
+			nota(R("VICTORIA_TRIADA"), '<b>¡TRÍADA PERFECTA!</b> Junto a la placa de cada jugador hay tres marcadores: ─ horizontal, │ vertical y ╱ diagonal (las dos diagonales cuentan igual). ' +
+				'Cada línea que formas enciende el marcador de su dirección. Si el rival forma una línea, se te apagan los tres. ' +
+				'Ganas al terminar tu jugada con los tres encendidos.');
 	},
 
 	/**
@@ -199,7 +224,7 @@ Game.Viewer = {
 			'al pagar se gasta primero. Se ve como «⚡N» junto a tu orbe de maná (late cuando está a punto de caducar).' + (R("VOLATILE_MANA") ? '' : ' <i>(desactivado)</i>') + '</p>' +
 			'<h3>Bonos de recursos</h3>' + table(res) +
 			'<h3>Más bonos y multiplicadores</h3>' + V.bonosNuevosTabla() +
-			'<h3>Regla de apertura</h3><p class="note' + (R("SECOND_PLAYER_FIRST_CARD_MIN_DISTANCE") > 0 ? '' : ' off') + '">' +
+			'<h3>Cómo termina la partida</h3>' + V.finAyuda() + '<h3>Victorias alternativas</h3>' + V.victoriasAyuda() + '<h3>Regla de apertura</h3><p class="note' + (R("SECOND_PLAYER_FIRST_CARD_MIN_DISTANCE") > 0 ? '' : ' off') + '">' +
 			'<b>Regla de colocación:</b> la primera carta del segundo jugador no puede colocarse en las casillas de los lados ' +
 			'(arriba, abajo, izquierda, derecha) de la primera carta de quien empieza. Esas casillas se ven atenuadas y con un escudo en ese turno;' +
 			'las diagonales sí se permiten.' + (R("SECOND_PLAYER_FIRST_CARD_MIN_DISTANCE") > 0 ? '' : ' <i>(desactivada)</i>') + '</p>' +
@@ -464,6 +489,7 @@ Game.Viewer = {
 		var grupos = [
 			["existentes", "Bonos existentes", ""],
 			["nuevos", "Bonos nuevos", "¡PRIMER GOLPE! da daño; los demás dan maná."],
+			["victorias", "Victorias alternativas", "Terminan la partida sin quitar vida (el rival pierde). Se anuncian con su propio texto y sonido."],
 			["multiplicadores", "Multiplicadores", "Solo multiplican el maná de los bonos de la jugada (nunca el daño ni el maná de Sacrificio o Exhumar). Se suman entre sí: ×2 + ×2 = ×3, tope ×" + Engine.rule(Game, "MULTIPLICADOR_MAX") + "."]
 		];
 		var html = ro ? '<p class="note warn">' + V.esc(avisos[ro] || "") + '</p>' :

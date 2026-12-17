@@ -49,7 +49,7 @@ prueba('setup() crea todas las claves con buffer (HTML5 audio: funciona abriendo
 });
 prueba('cada sonido que pide el juego existe', () => {
 	const pedidos = new Set();
-	for (const f of ['js/juego/main.js', 'js/juego/tutorial.js', 'js/grafica/fx.js', 'js/interfaz/viewer.js', 'js/interfaz/titulo.js', 'js/interfaz/mazos.js', 'js/red/red_ui.js']) {
+	for (const f of ['js/juego/main.js', 'js/juego/tutorial.js', 'js/grafica/fx.js', 'js/grafica/victorias.js', 'js/interfaz/viewer.js', 'js/interfaz/titulo.js', 'js/interfaz/mazos.js', 'js/red/red_ui.js']) {
 		const src = fs.readFileSync(path.join(root, f), 'utf8');
 		for (const m of src.matchAll(/Game\.Sound\.(?:play|later)\("([A-Z_]+)"/g)) pedidos.add(m[1]);
 		for (const m of src.matchAll(/Game\.Sound\.([A-Z_]+)\.play\(/g)) pedidos.add(m[1]);

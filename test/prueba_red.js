@@ -27,7 +27,7 @@ function mundo(opts) {
 	w.cliente = (rol, extremo, extra) => {
 		extra = extra || {};
 		const c = {rol, extremo, state: undefined, rechazos: [], invalidas: [], estados: [], ocupado: false, almacen: extra.almacen};
-		const crear = config => { c.state = t.Engine.createGame({rules: t.Game, seed: config.semilla, catalog: t.Game.CARTAS, mazosIds: config.mazos}); c.config = config; };
+		const crear = config => { c.state = t.Engine.createGame(opts.partida ? opts.partida(t, config) : {rules: t.Game, seed: config.semilla, catalog: t.Game.CARTAS, mazosIds: config.mazos}); c.config = config; };   // opts.partida: partida de guion (cartas fijas)
 		const derivar = a => {   // el resto del turno lo deriva cada cliente de la jugada (como Engine.playTurn)
 			if (a.type !== 'play') return;
 			if (c.state.phase === 'placed') t.Engine.apply(c.state, {type: 'resolve'});
@@ -638,6 +638,82 @@ prueba('RED (bonos): el anfitrión manda sus bonos y variantes en la config; el 
 	eq(G.bonosAjenos, true, 'el invitado marca las reglas como ajenas (Game.bonosAjenos)');
 	w.jugarHasta(h, g);
 	eq(w.resumen(h.state), w.resumen(g.state), 'estado final');
+});
+
+// ---------- victorias alternativas (16-dic-2026): Nexos y Tríada en red, protocolo 2 ----------
+/** Partida de guion: mazos de 14 cartas [1,1,1,1] (nada se captura), orden fijo y el azul empieza; `triada` = marcadores ya encendidos. */
+const guion = (triada) => (t, config) => {
+	const U1 = [1, 1, 1, 1], mk = () => Array.from({length: 14}, (_, i) => ({id: 100 + i, name: 'g' + i, ranks: U1, element: 'NEUTRAL', level: 1}));
+	return {rules: t.Game, seed: config.semilla, decks: {player: mk(), opponent: mk()}, ordenFijo: true, inicia: P, triada};
+};
+/** Cada posición la juega, desde su cliente, quien tiene el turno (el anfitrión el azul, el invitado el rojo). */
+function jugarGuion(w, h, g, posiciones) {
+	for (const pos of posiciones) {
+		const c = h.state.turn === P ? h : g, r = c.sesion.accionLocal({type: 'play', index: 0, position: pos});
+		if (!r.ok) throw new Error('jugada ' + pos + ' rechazada: ' + JSON.stringify(r));
+		w.flush();
+		if (w.Engine.isOver(h.state)) break;
+	}
+}
+function iguales(w, h, g, motivo) {
+	eq(w.Engine.isOver(h.state) && w.Engine.isOver(g.state), true, 'terminó en los dos');
+	for (const c of [h, g]) { eq(c.state.loseReason, motivo, 'motivo'); eq(c.state.loser, O, 'pierde el rojo: gana el azul'); eq(w.Engine.winner(c.state) > 0, true); }
+	eq(JSON.stringify(h.state.nexos), JSON.stringify(g.state.nexos), 'state.nexos');
+	eq(JSON.stringify([h.state.player.triada, h.state.opponent.triada]), JSON.stringify([g.state.player.triada, g.state.opponent.triada]), 'marcadores');
+	eq(w.resumen(h.state), w.resumen(g.state), 'estado final idéntico');
+}
+prueba('RED (victorias): una partida que acaba por NEXOS: los dos clientes ven el mismo ganador, motivo, state.nexos y marcadores; las reglas viajan en la config', () => {
+	const w = mundo({partida: guion()}), G = w.t.Game; G.VICTORIA_NEXOS = true; G.VICTORIA_TRIADA = true;
+	const {h, g} = w.par();
+	for (const c of [h, g]) { eq(c.config.reglas.VICTORIA_NEXOS, true); eq(c.config.reglas.VICTORIA_TRIADA, true); }
+	jugarGuion(w, h, g, [0, 5, 3, 6, 12, 9, 15]);
+	iguales(w, h, g, 'nexos');
+	eq(JSON.stringify(h.state.nexos), JSON.stringify([P, P, P, P]), 'las cuatro esquinas del azul');
+	eq(JSON.stringify(g.state.history.map(a => a.type).slice(-3)), JSON.stringify(h.state.history.map(a => a.type).slice(-3)));
+});
+prueba('RED (victorias): una partida que acaba por TRÍADA: mismo ganador, motivo, marcadores y state.nexos en los dos clientes', () => {
+	const w = mundo({partida: guion({player: {horizontal: true, vertical: true}})}), G = w.t.Game; G.VICTORIA_NEXOS = true; G.VICTORIA_TRIADA = true;
+	const {h, g} = w.par();
+	jugarGuion(w, h, g, [0, 3, 5, 12, 10]);
+	iguales(w, h, g, 'triada');
+	eq(h.state.player.triada.horizontal && h.state.player.triada.vertical && h.state.player.triada.diagonal, true, 'los tres encendidos');
+});
+prueba('RED (victorias): un invitado con las reglas apagadas en su navegador juega con las del anfitrión (las recibe en la config y las aplica); los dos acaban igual', () => {
+	const w = mundo({partida: guion()}), G = w.t.Game; G.VICTORIA_NEXOS = true; G.VICTORIA_TRIADA = true;
+	const a = w.red.extremo(), b = w.red.extremo();
+	const h = w.cliente('anfitrion', a), g = w.cliente('invitado', b);
+	h.sesion = w.R.crearSala(h.juego, {transporte: a, semilla: 77, codigo: 'ABCDE', aparte: true});   // la config del anfitrión lleva sus reglas
+	G.VICTORIA_NEXOS = false; G.VICTORIA_TRIADA = false;   // lo que tendría el invitado guardado (el mundo de prueba comparte un solo Game: se apagan al unirse)
+	g.sesion = w.R.unirse(g.juego, 'abcde', {transporte: b, aparte: true}); w.clientes = [h, g]; w.red.vaciar();
+	eq(G.VICTORIA_NEXOS, true, 'el invitado adopta VICTORIA_NEXOS del anfitrión'); eq(G.VICTORIA_TRIADA, true, 'y VICTORIA_TRIADA');
+	eq(g.config.reglas.VICTORIA_NEXOS, true); eq(g.state.rules.VICTORIA_NEXOS === undefined || w.Engine.rule(g.state.rules, 'VICTORIA_NEXOS'), true);
+	jugarGuion(w, h, g, [0, 5, 3, 6, 12, 9, 15]);
+	iguales(w, h, g, 'nexos');
+	// al revés: el anfitrión las apaga y el invitado (con ellas encendidas) juega sin ellas: la misma jugada ya no termina la partida
+	const w2 = mundo({partida: guion()}), G2 = w2.t.Game; G2.VICTORIA_NEXOS = false; G2.VICTORIA_TRIADA = false;
+	const a2 = w2.red.extremo(), b2 = w2.red.extremo(), h2 = w2.cliente('anfitrion', a2), g2 = w2.cliente('invitado', b2);
+	h2.sesion = w2.R.crearSala(h2.juego, {transporte: a2, semilla: 77, codigo: 'ABCDE', aparte: true}); G2.VICTORIA_NEXOS = true; G2.VICTORIA_TRIADA = true;
+	g2.sesion = w2.R.unirse(g2.juego, 'abcde', {transporte: b2, aparte: true}); w2.clientes = [h2, g2]; w2.red.vaciar();
+	eq(G2.VICTORIA_NEXOS || G2.VICTORIA_TRIADA, false, 'el invitado adopta las reglas apagadas');
+	jugarGuion(w2, h2, g2, [0, 5, 3, 6, 12, 9, 15]);
+	eq(w2.Engine.isOver(h2.state) || w2.Engine.isOver(g2.state), false, 'sin la regla, las cuatro esquinas no terminan la partida'); eq(w2.resumen(h2.state), w2.resumen(g2.state));
+});
+prueba('RED (protocolo): el protocolo es 2; con otro protocolo el anfitrión rechaza (aunque la versión coincida) y con el mismo entra', () => {
+	const w = mundo({version: 'V1'}), a = w.red.extremo(), b = w.red.extremo(), c = w.red.extremo();
+	eq(w.R.PROTOCOLO, 2);
+	const h = w.cliente('anfitrion', a), g = w.cliente('invitado', b), g2 = w.cliente('invitado', c);
+	h.sesion = w.R.crearSala(h.juego, {transporte: a, semilla: 5, codigo: 'QWERT', aparte: true});
+	g.sesion = w.R.unirse(g.juego, 'QWERT', {transporte: b, aparte: true, version: 'V1', protocolo: 1});
+	w.clientes = [h, g, g2]; w.red.vaciar();
+	eq(g.sesion.estado, 'rechazada'); eq(h.state, undefined, 'el anfitrión no empezó la partida'); eq(g.state, undefined);
+	for (const x of [h, g]) { eq(x.rechazos.length, 1); eq(x.rechazos[0].motivo, 'protocolo'); eq(x.rechazos[0].protocoloAnfitrion, 2); eq(x.rechazos[0].protocoloInvitado, 1); }
+	eq(h.sesion.estado, 'esperando', 'la sala sigue abierta');
+	g2.sesion = w.R.unirse(g2.juego, 'QWERT', {transporte: c, aparte: true, version: 'V1'}); w.red.vaciar();
+	eq(g2.sesion.estado, 'jugando'); eq(h.sesion.estado, 'jugando'); eq(w.resumen(h.state), w.resumen(g2.state));
+	// un tercero con otro protocolo con la sala ocupada: se le dice «protocolo» o «llena» pero la partida no se toca
+	const antes = w.resumen(h.state), d = w.red.extremo(), g3 = w.cliente('invitado', d);
+	g3.sesion = w.R.unirse(g3.juego, 'QWERT', {transporte: d, aparte: true, version: 'V1', protocolo: 9}); w.clientes.push(g3); w.red.vaciar();
+	eq(g3.sesion.estado, 'rechazada'); eq(w.resumen(h.state), antes, 'la partida no se toca'); eq(h.sesion.estado, 'jugando');
 });
 
 console.log(ok + ' pruebas correctas, ' + fallas + ' fallidas');

@@ -132,6 +132,26 @@ prueba('importar: suma partidas de otros archivos sin repetirlas, descarta lo qu
 	const h = global('Game.EstadisticasUI.detalleHtml(__p)') + global('Game.EstadisticasUI.html()'); assert.ok(/Partida del/.test(h) && /OTRA/.test(h)); assert.strictEqual((h.match(/.{60}(NaN|undefined)/) || [''])[0], '');
 	assert.strictEqual((global('Game.EstadisticasUI.detalleHtml(__p)').match(/<tr>/g) || []).length, p.jugadas.length + 1);
 });
+prueba('victorias alternativas: el motivo «nexos» / «triada» se guarda, pasa la validación al importar, se cuenta, se filtra y se muestra con su nombre', () => {
+	const E = H2.cargar().Estadisticas, j = (q, c, p) => ({j: q, a: 'coloca', c, p, por: 'humano', ms: 1000});
+	const base = (id, mas) => Object.assign({id, modo: 'cpu', rival: 'BALANCED', local: 'azul', version: '1', reglas: {}, inicia: 'azul', gana: 'azul', motivo: 'vida', turnos: 4, segundos: 120, subasta: null, jugadas: [j('azul', 7, 5)]}, mas);
+	const todas = [base('v', {}), base('n', {motivo: 'nexos'}), base('t', {motivo: 'triada', gana: 'rojo'}), base('m', {motivo: 'mana'})], f = x => E.filtrar(todas, Object.assign({propio: 'YO'}, x));
+	assert.deepStrictEqual([f({motivo: 'nexos'}).length, f({motivo: 'triada'}).length, f({motivo: 'alternativa'}).length, f({motivo: 'vida'}).length, f({motivo: ''}).length], [1, 1, 2, 1, 4]);
+	const r = E.calcular(E.unir(todas), () => null); assert.deepStrictEqual([r.motivos.nexos, r.motivos.triada, r.motivos.vida, r.motivos.mana], [1, 1, 1, 1], 'se cuentan');
+	assert.ok(/Conquista de Nexos 1/.test(H2.informe(todas, 1)) && /Tríada perfecta 1/.test(H2.informe(todas, 1)), 'el resumen de texto usa los nombres');
+	assert.strictEqual(global('Game.Historial.valida({gana: "azul", motivo: "nexos", jugadas: [1]})'), true); assert.strictEqual(global('Game.Historial.valida({gana: "rojo", motivo: "triada", jugadas: [1]})'), true);
+	assert.strictEqual(global('Game.Historial.valida({gana: "rojo", motivo: "abandono", jugadas: [1]})'), false);
+	// importar: una partida real marcada como Nexos / Tríada entra con su motivo
+	delete caja['trika.historial']; iaRival(true); global('Game.settings.SEED = 41'); ev('restart(true)'); jugar(true, 60000);
+	const d = JSON.parse(JSON.stringify(leer())), p = d.partidas[0];
+	const archivo = {jugador: 'OTRA', reglas: d.reglas, partidas: [Object.assign({}, p, {id: 'n1', motivo: 'nexos'}), Object.assign({}, p, {id: 't1', motivo: 'triada'}), Object.assign({}, p, {id: 'x1', motivo: 'inventado<b>'})]};
+	sb.__t = [JSON.stringify(archivo)]; global('Game.EstadisticasUI.sumar(__t)');
+	const q = leer().partidas; assert.deepStrictEqual([q.some(x => x.id === 'n1' && x.motivo === 'nexos'), q.some(x => x.id === 't1' && x.motivo === 'triada')], [true, true]);
+	global('Game.EstadisticasUI.filtro.modo = ""'); const h = global('Game.EstadisticasUI.html()');
+	assert.ok(/Conquista de Nexos/.test(h) && /Tríada perfecta/.test(h), 'la pantalla los nombra'); assert.ok(/data-filtro="motivo"/.test(h) && /Nexos o Tríada/.test(h), 'filtro de final');
+	global('Game.EstadisticasUI.filtro.motivo = "nexos"'); const hn = global('Game.EstadisticasUI.html()'); assert.ok(/Conquista de Nexos/.test(hn) && !/Tríada perfecta<\/td>/.test(hn), 'el filtro deja solo Nexos');
+	global('Game.EstadisticasUI.filtro.motivo = ""; Game.EstadisticasUI.filtro.modo = "personas"');
+});
 prueba('se anotan los multiplicadores, ¡PRIMER GOLPE! y ¡UMBRAL! (en la exhumación, no en la colocación anterior)', () => {
 	global('Game.Historial.empezar(Game.instance.getState(), "cpu")');
 	global('__s = {phase: "turn", first: true, turn: true, player: {life: 20, mana: 9}, opponent: {life: 20, mana: 9}, history: []}');

@@ -65,6 +65,7 @@
  * @property {number} turns            turnos jugados (−1: salta el robo de su 2.º turno, experimento)
  * @property {number} manaActions      acciones de maná hechas en el turno en curso (sacrificio de mano, Exhumar): para TEMPLANZA
  * @property {number|undefined} prevManaActions  acciones de maná de su turno anterior (undefined: todavía no terminó su primer turno)
+ * @property {{horizontal: boolean, vertical: boolean, diagonal: boolean}} triada  marcadores de VICTORIA_TRIADA (se sustituye por un objeto nuevo al cambiar, nunca se muta)
  *
  * @typedef {Object} GameState
  * @property {Object} rules           constantes (ver Engine.DEFAULT_RULES); se leen en vivo
@@ -81,8 +82,9 @@
  * @property {number} extraDraws     cartas extra tomadas en este turno
  * @property {number} exhumes        Exhumaciones hechas en este turno (límite EXHUMAR_PER_TURN)
  * @property {Owner|undefined} loser
+ * @property {Array<Owner|undefined>} nexos  dueño actual de cada casilla de NEXUS_CELLS (mismo orden; undefined = libre); se sustituye por un array nuevo al cambiar (VICTORIA_NEXOS)
  * @property {boolean|undefined} anulada  partida anulada (acción "anular", juego en red): termina sin ganador
- * @property {string|undefined} loseReason  "rendicion" (acción rendirse) | "abandono" (acción abandono: desconexión en red) | "mana" | "deck" (se quedó sin cartas en el mazo: EMPTY_DECK_LOSS) | "cards" (empieza su turno sin cartas) | "hand" (se quedó sin cartas en
+ * @property {string|undefined} loseReason  "nexos" | "triada" (condiciones de victoria alternativas: loser = el rival de quien las logra) | "rendicion" (acción rendirse) | "abandono" (acción abandono: desconexión en red) | "mana" | "moves" (sin jugadas: NO_MOVES_LOSS) | "deck" (no pudo hacer el robo obligatorio de su turno: EMPTY_DECK_LOSS) | "cards" (empieza su turno sin cartas) | "hand" (se quedó sin cartas en
  *   la mano en su propio turno, antes de colocar: el turno solo termina al poner una carta)
  * @property {{owner: Owner, cost: number}|undefined} pendingCost
  * @property {{card: EngineCard, position: number, captured: EngineCard[]}|undefined} lastPlay
@@ -108,6 +110,12 @@
  *
  * @typedef {Object} GameEvent
  * @property {string} type
+ *
+ * EVENTOS DE LAS CONDICIONES DE VICTORIA ALTERNATIVAS (16-dic-2026; salen tras los bonos y la racha de la jugada y antes de "victoria"; con la regla apagada no sale ninguno):
+ *   {type: "nexo", casilla, jugador, gana, nexos}   una casilla Nexo cambió de dueño: casilla (0-15), jugador = el dueño que la pierde (gana false) o la gana (gana true),
+ *                                                   nexos = cuántas tiene ese dueño al terminar la jugada. Si cambia de color: primero el que la pierde, luego el que la gana
+ *   {type: "triadaMarcador", jugador, direccion: "horizontal"|"vertical"|"diagonal", enciende}   solo en cambios reales
+ *   {type: "victoria", jugador, motivo: "triada"|"nexos"}   justo antes de "gameOver" (cuyo reason es ese motivo)
  *
  * EVENTOS DE BONOS DE MANÁ (formato para la capa gráfica y la IA).
  * Cada concesión de maná de un bono emite UN evento (un bono por tipo y jugada; ELEMENTAL suma sus líneas en uno solo):
@@ -260,7 +268,9 @@ var Engine = (function() {
 		// MANÁ VOLÁTIL (decisión del usuario, 23-nov-2026; ACTIVO por defecto): el maná de los bonos de jugada de VOLATILE_BONUSES caduca al
 		// final del siguiente turno de quien lo ganó si no lo gasta (al pagar se gasta primero el volátil, el más antiguo antes). HUMILLACIÓN
 		// y NEXO (y sacrificios, Exhumar, ¡BONUS!, FURIA) son permanentes. Evento "volatile" {owner, amount, mana} al caducar.
-		// MAZO VACÍO (decisión del usuario, 23-nov-2026; ACTIVO por defecto): quien se queda sin cartas en el mazo pierde en el acto ("deck")
+		// MAZO VACÍO (decisión del usuario, 16-dic-2026; antes, desde el 23-nov-2026, era inmediata): pierde ("deck") quien al empezar su turno debe
+		// robar y no tiene cartas en el mazo. Vaciar el mazo no hace perder: esa jugada y el turno del rival se juegan. No hay robo obligatorio
+		// en el primer turno de cada jugador ni con la mano llena (MAX_HAND).
 		EMPTY_DECK_LOSS: true,
 		// SIN JUGADAS (decisión del usuario, 27-nov-2026; ACTIVA): la mano vacía ya no es derrota por sí misma ("hand"); pierde ("moves") el
 		// jugador en turno que no tiene ninguna colocación legal ni sacrificando de la mano ni exhumando (E.hasLegalPlay); se comprueba al
@@ -336,6 +346,10 @@ var Engine = (function() {
 		BONUS_NEXO: true,                // colocar en una casilla Nexo
 		NEXO_VALUE: 1,
 		NEXUS_CELLS: [0, 3, 12, 15],      // casillas Nexo (esquinas del 4x4; posiciones del motor: fila * BOARD_SIZE + columna); null = esquinas de BOARD_SIZE
+		// CONDICIONES DE VICTORIA ALTERNATIVAS (decisión del usuario, 16-dic-2026): se miran al terminar de resolverse la jugada de quien las logra,
+		// solo si nadie quedó a 0 de vida ni perdió ya (la vida manda; los dos a 0 = empate)
+		VICTORIA_NEXOS: true,             // gana quien, al terminar su jugada, tiene cartas de su color en las 4 casillas de NEXUS_CELLS (cuenta el dueño actual; aunque BONUS_NEXO esté apagado)
+		VICTORIA_TRIADA: true,            // gana quien, al terminar su jugada, tiene encendidos los 3 marcadores side.triada (horizontal, vertical, diagonal); la línea del rival los apaga todos
 		BONUS_COMBO: true,                // +1 por cada tipo de bono de jugada más allá del primero
 		COMBO_MAX: null,                  // tope del bono COMBO (null = sin tope)
 		COMBO_COUNTS: ["PLUS", "SUPER", "ELEMENTAL", "DOMINIO", "HUMILLACION", "TRIADA", "VINCULO", "ASEDIO", "RACHA"],  // tipos que cuentan para COMBO (NEXO no por defecto)
@@ -437,6 +451,40 @@ var Engine = (function() {
 	E.nexusCells = function(rules) {
 		var cells = R(rules, "NEXUS_CELLS"), n = rules.BOARD_SIZE;
 		return cells || [0, n - 1, n * (n - 1), n * n - 1];
+	};
+
+	// ---------------------------------------------------------------- condiciones de victoria alternativas (16-dic-2026)
+
+	/** Motivos de victoria alternativos (state.loseReason de quien pierde, evento "victoria"). */
+	E.MOTIVOS_VICTORIA = ["nexos", "triada"];
+
+	/** Dirección de una línea (array de posiciones de findLines): "horizontal" | "vertical" | "diagonal" (los dos sentidos). */
+	E.direccionLinea = function(linea, rules) {
+		var n = rules.BOARD_SIZE, a = linea[0], b = linea[1];
+		if (Math.floor(a / n) === Math.floor(b / n)) return "horizontal";
+		if (a % n === b % n) return "vertical";
+		return "diagonal";
+	};
+
+	/** Cuántas casillas Nexo (NEXUS_CELLS) tienen una carta de `owner` ahora mismo. */
+	E.nexosDe = function(board, owner, rules) {
+		var cells = E.nexusCells(rules), k = 0;
+		for (var i = 0; i < cells.length; i++)
+			if (board[cells[i]] !== undefined && board[cells[i]].owner === owner) k++;
+		return k;
+	};
+
+	/**
+	 * Marcadores de VICTORIA_TRIADA de un jugador después de una jugada: primero se encienden los de la dirección de cada una de sus
+	 * líneas (lineasPropias) y después, si el rival formó alguna (lineasRival), se apagan todos. Devuelve un objeto NUEVO.
+	 */
+	E.triadaTras = function(marcadores, lineasPropias, lineasRival, rules) {
+		var m = {horizontal: !!marcadores.horizontal, vertical: !!marcadores.vertical, diagonal: !!marcadores.diagonal};
+		for (var i = 0; i < lineasPropias.length; i++)
+			m[E.direccionLinea(lineasPropias[i], rules)] = true;
+		if (lineasRival.length > 0)
+			m.horizontal = m.vertical = m.diagonal = false;
+		return m;
 	};
 
 	// ---------------------------------------------------------------- azar con semilla
@@ -627,7 +675,7 @@ var Engine = (function() {
 			if (seen[id] === 1) repeated.push(id);
 			seen[id] = (seen[id] || 0) + 1;
 		}
-		var mana = E.deckMana(deck), hand = (R(rules, "HAND_SIZE") || 7) + (R(rules, "EMPTY_DECK_LOSS") ? 1 : 0);   // con mazo vacío = derrota, la mano inicial no puede vaciarlo
+		var mana = E.deckMana(deck), hand = (R(rules, "HAND_SIZE") || 7) + (R(rules, "EMPTY_DECK_LOSS") ? 1 : 0);   // la mano inicial y la carta del primer robo obligatorio
 		if (mana > max) errors.push("maná total " + mana + " > " + max);
 		if (repeated.length) errors.push("cartas repetidas: " + repeated.join(", "));
 		if (deck.length < hand) errors.push("solo " + deck.length + " cartas (mínimo " + hand + ")");
@@ -953,15 +1001,19 @@ var Engine = (function() {
 		return state.firstLines < max ? lb : 0;
 	}
 
+	function copiaTriada(t) { return {horizontal: !!t.horizontal, vertical: !!t.vertical, diagonal: !!t.diagonal}; }
+
 	/**
 	 * Palancas de equilibrio que cambian lo que puede hacer la próxima jugada de `owner` (todas desactivadas por defecto):
 	 * `noCapture` (SECOND_PLAYER_NO_CAPTURE_FIRST_TURN: es la primera carta del 2.º jugador y no captura), `lineBonus` (daño extra de sus
 	 * líneas, FIRST_PLAYER_LINE_BONUS_DAMAGE: solo quien inicia; con modo "first" solo hasta que haga su primera línea), `freeCard`
 	 * (FIRST_PLAYER_FIRST_CARD_FREE: su primera carta no cuesta maná) y `cardBonus` (E.firstCardBonus). La IA recibe este objeto en
 	 * `ai.update(..., {mods})` para conocer las mismas reglas que el motor.
+	 * Además da los marcadores de VICTORIA_TRIADA (`triadaPropia`, `triadaRival`: copias {horizontal, vertical, diagonal}; ausentes con la regla
+	 * apagada) para que la IA (y Montecarlo) valoren la victoria alternativa por la misma vía que el resto de palancas.
 	 * @param {GameState} state
 	 * @param {boolean} [owner]  por defecto el jugador en turno
-	 * @return {{cardBonus: number, noCapture: boolean, lineBonus: number, noCombo: boolean, freeCard: boolean, forbidden: number[], racha: number}}
+	 * @return {{cardBonus: number, noCapture: boolean, lineBonus: number, noCombo: boolean, freeCard: boolean, forbidden: number[], racha: number, triadaPropia: (Object|undefined), triadaRival: (Object|undefined)}}
 	 */
 	E.turnModifiers = function(state, owner) {
 		if (owner === undefined) owner = state.turn;
@@ -970,7 +1022,7 @@ var Engine = (function() {
 		if (lowLife(rules, "LOW_LIFE_LINE_BONUS_LIFE", E.life(state, owner)))
 			lb += R(rules, "LOW_LIFE_LINE_BONUS_DAMAGE");
 		var restr = (owner === state.turn) ? E.placementRestriction(state) : null;   // opción D + bloqueo en solitario
-		return {
+		var mods = {
 			cardBonus: E.firstCardBonus(state, owner),
 			noCapture: !isFirst && !state.secondCardPlaced && !!R(rules, "SECOND_PLAYER_NO_CAPTURE_FIRST_TURN"),
 			lineBonus: lb,
@@ -982,6 +1034,11 @@ var Engine = (function() {
 			soloProtection: (!!R(rules, "SOLO_PROTECTION") || !!R(rules, "SOLO_LOCK")) &&
 				(!R(rules, "SOLO_PROTECTION_FIRST_ONLY") || (isFirst && !state.firstCardPlaced))
 		};
+		if (R(rules, "VICTORIA_TRIADA")) {   // marcadores de VICTORIA_TRIADA (solo con la regla encendida: apagada, el objeto no cambia)
+			mods.triadaPropia = copiaTriada(E.side(state, owner).triada);
+			mods.triadaRival = copiaTriada(E.side(state, !owner).triada);
+		}
+		return mods;
 	};
 
 	/** Distancia entre dos casillas del tablero: "manhattan" (|dfila| + |dcolumna|) o "chebyshev" (el mayor de los dos; la diagonal vale 1). */
@@ -1512,19 +1569,12 @@ var Engine = (function() {
 	};
 
 	/**
-	 * Tras cada acción: MAZO VACÍO ("deck") y SIN JUGADAS ("moves": el jugador en turno no tiene ninguna colocación legal ni sacrificando
+	 * Tras cada acción: SIN JUGADAS ("moves": el jugador en turno no tiene ninguna colocación legal ni sacrificando
 	 * ni exhumando; con la mano vacía tampoco puede colocar). Con NO_MOVES_LOSS false, la regla anterior: pierde quien se queda con la
 	 * mano vacía en su turno ("hand").
 	 */
 	function handEmptyLoss(state, events) {
-		// MAZO VACÍO = DERROTA INMEDIATA (EMPTY_DECK_LOSS, decisión del usuario, 23-nov-2026): quien se queda sin cartas en el mazo pierde
-		// en ese momento ("deck"); si les pasa a los dos a la vez, pierde el jugador en turno
-		if (R(state.rules, "EMPTY_DECK_LOSS") && state.phase !== "auction" && state.loser === undefined) {
-			var order = [state.turn, !state.turn];
-			for (var d = 0; d < 2; d++)
-				if (E.side(state, order[d]).deck.length < 1) { state.loser = order[d]; state.loseReason = "deck"; break; }
-		}
-		if (state.phase === "turn" && state.loser === undefined) {
+		if (state.phase === "turn" && !E.isOver(state)) {   // (exhumar hasta 0 de vida es derrota por vida, no por falta de jugadas)
 			if (R(state.rules, "NO_MOVES_LOSS")) {
 				if (!E.hasLegalPlay(state)) { state.loser = state.turn; state.loseReason = "moves"; }
 			} else if (E.turnHand(state).length < 1) {
@@ -1565,6 +1615,13 @@ var Engine = (function() {
 		};
 		for (var i = 0, n = E.cells(rules); i < n; i++)
 			state.board[i] = undefined;
+		state.nexos = E.nexusCells(rules).map(function() { return undefined; });   // VICTORIA_NEXOS: dueño de cada casilla Nexo (libres al empezar)
+		if (options.triada) {   // marcadores iniciales de VICTORIA_TRIADA (Aprender): {player: {...}, opponent: {...}}, parcial; lo ausente = false
+			["player", "opponent"].forEach(function(k) {
+				var o = options.triada[k] || {};
+				state[k].triada = {horizontal: !!o.horizontal, vertical: !!o.vertical, diagonal: !!o.diagonal};
+			});
+		}
 		// esquina de inicio: sale de la semilla con un azar aparte, para no cambiar el reparto de las partidas con semilla
 		if (R(rules, "ESQUINA_INICIO"))
 			state.esquina = Math.floor(E.random({rngState: seed ^ 0x5BD1E995}) * 4);
@@ -1760,7 +1817,7 @@ var Engine = (function() {
 	}
 
 	function newSide() {
-		return {deck: [], hand: [], graveyard: [], exile: [], mana: 0, damage: 0, lifeLost: 0, startLife: 0, turns: 0, manaActions: 0, prevManaActions: undefined, volatile: [], racha: 0};
+		return {deck: [], hand: [], graveyard: [], exile: [], mana: 0, damage: 0, lifeLost: 0, startLife: 0, turns: 0, manaActions: 0, prevManaActions: undefined, volatile: [], racha: 0, triada: {horizontal: false, vertical: false, diagonal: false}};
 	}
 
 	/** Roba una carta del mazo de un jugador a su mano (false si el mazo está vacío). */
@@ -2077,8 +2134,10 @@ var Engine = (function() {
 
 		case "resolve": {
 			if (state.phase !== "placed") return "phase";
-			if (state.loser === undefined && state.lastPlay !== undefined)
+			if (state.loser === undefined && state.lastPlay !== undefined) {
 				resolvePlay(state, events);
+				comprobarVictoria(state, events);   // Tríada / Nexos (solo si nadie perdió ni quedó a 0 de vida)
+			}
 			state.phase = "resolved";
 			gameOverEvent(state, events);
 			return undefined;
@@ -2109,8 +2168,13 @@ var Engine = (function() {
 			state.phase = "turn";
 			var s = E.side(state, state.turn);
 			// desde su 2.º turno (o con la mano vacía) roba una carta; nunca por encima de MAX_HAND
-			if ((s.turns > 0 || s.hand.length < 1) && s.hand.length < rules.MAX_HAND)
-				drawOne(state, state.turn, true, events, "turn");
+			if ((s.turns > 0 || s.hand.length < 1) && s.hand.length < rules.MAX_HAND) {
+				if (s.deck.length < 1 && R(rules, "EMPTY_DECK_LOSS")) {   // MAZO VACÍO: no puede hacer el robo obligatorio
+					state.loser = state.turn;
+					state.loseReason = "deck";
+				} else
+					drawOne(state, state.turn, true, events, "turn");
+			}
 			s.turns++;
 			s.mana += rules.MANA_PER_TURN;
 			// palanca: maná por turno solo para quien inicia (sus primeros N turnos; N = 0: toda la partida)
@@ -2123,7 +2187,7 @@ var Engine = (function() {
 				s.mana += R(rules, "TRAILING_MANA");
 			events.push({type: "turn", owner: state.turn});
 			// sin cartas en la mano ni en el mazo: no puede jugar, pierde ("moves" con NO_MOVES_LOSS; "cards" con la regla anterior)
-			if (s.hand.length < 1) {   // (sin mano no hay jugada posible: pierde ya, antes de ¡BONUS!; el resto de casos, tras la acción)
+			if (s.hand.length < 1 && state.loser === undefined) {   // (sin mano no hay jugada posible: pierde ya, antes de ¡BONUS!; el resto de casos, tras la acción)
 				state.loser = state.turn;
 				state.loseReason = R(rules, "NO_MOVES_LOSS") ? "moves" : "cards";
 			}
@@ -2273,6 +2337,7 @@ var Engine = (function() {
 	function resolvePlay(state, events) {
 		var rules = state.rules;
 		var card = state.lastPlay.card, position = state.lastPlay.position;
+		var nexosAntes = R(rules, "VICTORIA_NEXOS") ? nexosDuenos(state, position) : undefined;   // dueños de las casillas Nexo antes de la jugada (sin la carta recién colocada)
 
 		// capturas: todas a la vez, solo ataca la carta colocada
 		var details = state.lastNoCapture ? [] : E.captureDetails(state.board, state.elements, card, position, rules);   // cada carta lleva su firstBonus
@@ -2344,6 +2409,69 @@ var Engine = (function() {
 		if (rules.MANA_CHARGE !== "start")
 			chargePlay(state, events);
 		state.pendingCost = undefined;
+		// CONDICIONES DE VICTORIA ALTERNATIVAS: marcadores y casillas Nexo (solo eventos y estado; quién gana lo decide "resolve")
+		if (R(rules, "VICTORIA_TRIADA"))
+			actualizarTriada(state, events, mover, lines);
+		if (R(rules, "VICTORIA_NEXOS"))
+			actualizarNexos(state, events, nexosAntes);
+	}
+
+	/** Dueño de cada casilla de NEXUS_CELLS en el tablero (undefined = libre); `ignorar` = una posición que se cuenta como libre. */
+	function nexosDuenos(state, ignorar) {
+		return E.nexusCells(state.rules).map(function(c) { return (c !== ignorar && state.board[c] !== undefined) ? state.board[c].owner : undefined; });
+	}
+
+	/** VICTORIA_TRIADA: enciende los marcadores de las líneas de cada jugador y apaga los de quien vio una línea rival (eventos solo en cambios reales). */
+	function actualizarTriada(state, events, mover, lines) {
+		var dirs = ["horizontal", "vertical", "diagonal"], orden = [mover, !mover];
+		for (var o = 0; o < 2; o++) {
+			var who = orden[o], side = E.side(state, who), antes = side.triada;
+			var despues = E.triadaTras(antes, lines[who], lines[!who], state.rules);
+			for (var d = 0; d < 3; d++)
+				if (antes[dirs[d]] !== despues[dirs[d]])
+					events.push({type: "triadaMarcador", jugador: who, direccion: dirs[d], enciende: despues[dirs[d]]});
+			if (dirs.some(function(k) { return antes[k] !== despues[k]; }))
+				side.triada = despues;   // objeto nuevo: nunca se muta (clones superficiales de la IA)
+		}
+	}
+
+	/** VICTORIA_NEXOS: compara los dueños de las casillas Nexo antes y después de la jugada y guarda state.nexos (array nuevo si cambió). */
+	function actualizarNexos(state, events, antes) {
+		var cells = E.nexusCells(state.rules), despues = nexosDuenos(state, -1), cuenta = {}, cambio = false;
+		cuenta[E.PLAYER] = E.nexosDe(state.board, E.PLAYER, state.rules);
+		cuenta[E.OPPONENT] = E.nexosDe(state.board, E.OPPONENT, state.rules);
+		for (var i = 0; i < cells.length; i++) {
+			if (antes[i] === despues[i])
+				continue;
+			cambio = true;
+			if (antes[i] !== undefined)
+				events.push({type: "nexo", casilla: cells[i], jugador: antes[i], gana: false, nexos: cuenta[antes[i]]});
+			if (despues[i] !== undefined)
+				events.push({type: "nexo", casilla: cells[i], jugador: despues[i], gana: true, nexos: cuenta[despues[i]]});
+		}
+		var previo = state.nexos;
+		if (cambio || !previo || previo.length !== despues.length || previo.some(function(v, k) { return v !== despues[k]; }))
+			state.nexos = despues;
+	}
+
+	/**
+	 * Tras resolverse una jugada: si nadie perdió ya ni quedó a 0 de vida, gana quien jugó con los 3 marcadores de Tríada o con las 4
+	 * casillas Nexo (Tríada primero). Pone loser/loseReason y emite "victoria" (justo antes de "gameOver").
+	 */
+	function comprobarVictoria(state, events) {
+		var rules = state.rules, who = state.turn, motivo;
+		if (state.loser !== undefined || E.life(state, E.PLAYER) <= 0 || E.life(state, E.OPPONENT) <= 0)
+			return;
+		var t = E.side(state, who).triada;
+		if (R(rules, "VICTORIA_TRIADA") && t.horizontal && t.vertical && t.diagonal)
+			motivo = "triada";
+		else if (R(rules, "VICTORIA_NEXOS") && E.nexosDe(state.board, who, rules) === E.nexusCells(rules).length)
+			motivo = "nexos";
+		if (motivo === undefined)
+			return;
+		state.loser = !who;
+		state.loseReason = motivo;
+		events.push({type: "victoria", jugador: who, motivo: motivo});
 	}
 
 	/** Retira las líneas de un jugador: 1 de daño al rival por carta distinta. Devuelve las cartas retiradas. */

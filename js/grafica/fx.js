@@ -117,7 +117,20 @@ Game.FX = (function() {
 		if (canvas && canvas.style)
 			canvas.style.transform = "";
 		cameraOn = false;
+		if (Game.Victorias) Game.Victorias.limpiar();   // auras de Nexos, marcadores de Tríada y avisos (js/grafica/victorias.js)
 	};
+
+	/**
+	 * Programa `fn` dentro de `delay` ms del reloj de FX (el mismo que mueve las animaciones: se detiene con el hit-stop y FX.clear lo borra).
+	 * Lo usa Game.Victorias para que cada marcador espere a que se vea su línea.
+	 */
+	FX.despues = function(delay, fn) { at(Math.max(delay, 0), fn); };
+
+	/** Mantiene ocupada la jugada (el turno no cambia ni sale la pantalla final) hasta dentro de `ms` ms. */
+	FX.ocupar = function(ms) { busyUntil = Math.max(busyUntil, clock + ms); };
+
+	/** Duraciones (ms) de las fases de una jugada que usan los marcadores: giro de las capturas y brillo de las líneas. */
+	FX.TIEMPOS = {giro: FLIP_TIME, brillo: GLOW_TIME};
 
 	/** Si hay una secuencia de la jugada en curso (el turno no debe cambiar hasta que termine). */
 	FX.blocking = function() { return clock < busyUntil; };

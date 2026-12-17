@@ -153,6 +153,10 @@ AI.prototype = {
 		this.info.noCombo = !!mods.noCombo;   // LEADER_NO_COMBO_LEAD
 		this.info.freeCard = !!mods.freeCard;
 		this.info.racha = mods.racha || 0;                 // RACHA (turnModifiers)
+		// VICTORIAS ALTERNATIVAS (16-dic-2026): las 4 esquinas (VICTORIA_NEXOS) y los 3 marcadores (VICTORIA_TRIADA, vía turnModifiers); apagadas = null/false
+		this.info.vicNexos = !!Engine.rule(Game, "VICTORIA_NEXOS");
+		this.info.triadaPropia = mods.triadaPropia || null;
+		this.info.triadaRival = mods.triadaRival || null;
 		// SOLO_PROTECTION: a card placed alone now would be protected (with SOLO_PROTECTION_FIRST_ONLY only the first card of the game)
 		this.info.soloProtection = (mods.soloProtection !== undefined) ? !!mods.soloProtection :
 			(!!Engine.rule(Game, "SOLO_PROTECTION") && !Engine.rule(Game, "SOLO_PROTECTION_FIRST_ONLY"));
@@ -345,7 +349,121 @@ AI.prototype = {
 			if (oppPoints > 0 && selfAfter > 0 && !(noF > 0 && selfAfter < noF))
 				manaGain += Math.floor(oppPoints / Engine.furiaPer(Game, selfAfter, foeAfter));
 		}
-		return {own: own, points: points, captured: captured, oppPoints: oppPoints, manaGain: manaGain, furiaFoe: furiaFoe, combo: combo};
+		return {own: own, points: points, captured: captured, oppPoints: oppPoints, manaGain: manaGain, furiaFoe: furiaFoe, combo: combo, lines: lines};
+	},
+
+	// ------------------------------------------------------------ victorias alternativas (VICTORIA_NEXOS / VICTORIA_TRIADA)
+
+	/** Valor creciente de tener c esquinas (o c marcadores): 0, 1, 3, 7... (el 3.º vale más que los dos primeros juntos). */
+	vicNivel: function(c) {
+		return (1 << c) - 1;
+	},
+
+	/** Cuántas casillas de `cells` tienen una carta de `who` en `own` (dueños por casilla). */
+	contarNexos: function(own, cells, who) {
+		var k = 0;
+		for (var i = 0; i < cells.length; i++)
+			if (own[cells[i]] === who) k++;
+		return k;
+	},
+
+	/** Cuántos marcadores de Tríada hay encendidos en {horizontal, vertical, diagonal}. */
+	contarMarcadores: function(m) {
+		return (m.horizontal ? 1 : 0) + (m.vertical ? 1 : 0) + (m.diagonal ? 1 : 0);
+	},
+
+	/**
+	 * Riesgo [0, 1] de que el rival capture la carta de la casilla `c` en su próximo turno: solo por los lados que dan a casillas vacías
+	 * (tras la jugada: `own`), con el valor efectivo del lado (elemento de la casilla) y suponiendo unas 4 cartas útiles en su mano
+	 * (probabilidad de que alguna supere el lado = 1 - (v/10)^4). Solo usa información pública (nunca la mano rival).
+	 */
+	riesgoCaptura: function(card, c, own) {
+		var N = Game.BOARD_SIZE, r = Math.floor(c / N), col = c % N;
+		var vecinas = [r > 0 ? c - N : -1, col < N - 1 ? c + 1 : -1, r < N - 1 ? c + N : -1, col > 0 ? c - 1 : -1];   // arriba, derecha, abajo, izquierda
+		var el = (this.elements !== undefined && this.elements[c] != Game.Element.NEUTRAL) ? ((card.element == this.elements[c]) ? 1 : -1) : 0;
+		var peor = 0;
+		for (var d = 0; d < 4; d++) {
+			if (vecinas[d] < 0 || own[vecinas[d]] !== undefined)
+				continue;
+			var v = Math.max(0, Math.min(10, aiLadoImpreso(card, d) + el));
+			peor = Math.max(peor, 1 - Math.pow(v / 10, 4));
+		}
+		return peor;
+	},
+
+	/** ¿Puede `who` formar en su próximo turno (en alguna casilla vacía) una línea de la dirección `dir`? Con caché por tablero. */
+	puedeLineaEn: function(own, who, dir) {
+		var key = dir + (who ? "1" : "0");
+		for (var q = 0; q < own.length; q++)
+			key += (own[q] === undefined) ? "-" : (own[q] ? "P" : "O");
+		if (this.triadaCache === undefined || this.triadaCacheSize > 20000) {
+			this.triadaCache = {};
+			this.triadaCacheSize = 0;
+		}
+		var hit = this.triadaCache[key];
+		if (hit !== undefined)
+			return hit;
+		var tb = this.toBoard(own), res = false;
+		for (var e = 0; e < Game.BOARD_CELLS && !res; e++) {
+			if (own[e] !== undefined)
+				continue;
+			tb[e] = {owner: who};
+			var lines = Game.findLines(tb, who);
+			tb[e] = undefined;
+			for (var l = 0; l < lines.length; l++)
+				if (Engine.direccionLinea(lines[l], Game) === dir)
+					res = true;
+		}
+		this.triadaCache[key] = res;
+		this.triadaCacheSize++;
+		return res;
+	},
+
+	/**
+	 * Rasgos de victoria alternativa de una jugada (todos 0 con las reglas apagadas): win (deja las 4 esquinas propias o los 3 marcadores,
+	 * sin que nadie llegue a 0 de vida antes: el pago del maná lo decide sacrificePlan), nex / tri (ganancia de esquinas / marcadores propios
+	 * y pérdida de los del rival, en niveles crecientes), nex3 (gana o pierde la penúltima esquina), block (ocupa una esquina libre cuando el rival ya tiene 2, por su firmeza) y
+	 * defNex / defTri (el rival ganaría en su próxima jugada: 1 si es seguro, o la probabilidad de capturar mi esquina).
+	 */
+	victoria: function(card, position, sim) {
+		var inf = this.info, owner = card.owner, v = {win: false, nex: 0, nex3: 0, tri: 0, block: 0, defNex: 0, defTri: 0};
+		var vivo = inf.thisLife - sim.oppPoints > 0 && inf.thatLife - sim.points > 0;
+		var own = sim.own, i;
+		if (inf.vicNexos) {
+			var cells = Engine.nexusCells(Game), antesMio = 0, antesRival = 0;
+			for (i = 0; i < cells.length; i++) {
+				var q = this.board[cells[i]];
+				if (q !== undefined && q.owner === owner) antesMio++;
+				else if (q !== undefined) antesRival++;
+			}
+			var mio = this.contarNexos(own, cells, owner), rival = this.contarNexos(own, cells, !owner);
+			if (mio === cells.length && vivo)
+				v.win = true;
+			v.nex = this.vicNivel(mio) - this.vicNivel(antesMio) - 0.8 * (this.vicNivel(rival) - this.vicNivel(antesRival));
+			var casi = cells.length - 1;   // con una esquina menos que todas: a una jugada de ganar
+			v.nex3 = ((mio >= casi) - (antesMio >= casi)) - 0.8 * ((rival >= casi) - (antesRival >= casi));
+			if (rival === cells.length - 1 && cells.length > 1) {   // le falta una: libre = la ocupa seguro; mía = la captura si puede
+				for (i = 0; i < cells.length; i++) {
+					if (own[cells[i]] === !owner) continue;
+					v.defNex = (own[cells[i]] === undefined) ? 1 : this.riesgoCaptura((cells[i] === position) ? card : this.board[cells[i]], cells[i], own);
+				}
+			}
+			if (rival >= 2 && own[position] === owner && cells.indexOf(position) >= 0 && (this.board[position] === undefined))
+				v.block = 1 - this.riesgoCaptura(card, position, own);
+		}
+		if (inf.triadaPropia && inf.triadaRival) {
+			var mia = Engine.triadaTras(inf.triadaPropia, sim.lines, [], Game), suya = Engine.triadaTras(inf.triadaRival, [], sim.lines, Game);
+			var cm = this.contarMarcadores(mia), cr = this.contarMarcadores(suya);
+			if (cm === 3 && vivo)
+				v.win = true;
+			v.tri = this.vicNivel(cm) - this.vicNivel(this.contarMarcadores(inf.triadaPropia)) - 0.6 * (this.vicNivel(cr) - this.vicNivel(this.contarMarcadores(inf.triadaRival)));
+			if (cr === 2) {
+				var falta = !suya.horizontal ? "horizontal" : (!suya.vertical ? "vertical" : "diagonal");
+				if (this.puedeLineaEn(own, !owner, falta))
+					v.defTri = 1;
+			}
+		}
+		return v;
 	},
 
 	/**
@@ -415,7 +533,10 @@ AI.prototype = {
 		var sim = this.simulate(card, position);
 		var mine = this.potential(sim.own, owner);
 		var theirs = this.potential(sim.own, !owner);
+		var vic = (this.info.vicNexos || this.info.triadaPropia) ? this.victoria(card, position, sim) : null;
 		return {
+			winVic: !!(vic && vic.win),
+			vNex: vic ? vic.nex : 0, vNex3: vic ? vic.nex3 : 0, vTri: vic ? vic.tri : 0, vBlock: vic ? vic.block : 0, vDefNex: vic ? vic.defNex : 0, vDefTri: vic ? vic.defTri : 0,
 			points: sim.points,
 			captured: sim.captured,
 			potMe: mine.best + 0.5 * mine.second,
@@ -429,7 +550,7 @@ AI.prototype = {
 			furiaFoe: sim.furiaFoe,
 			combo: sim.combo,
 			winNow: (this.info.thisScore + sim.points >= Game.CARDS_TO_WIN &&
-				this.info.thatScore + sim.oppPoints < Game.CARDS_TO_WIN),
+				this.info.thatScore + sim.oppPoints < Game.CARDS_TO_WIN) || !!(vic && vic.win),
 			loseNow: (this.info.thatScore + sim.oppPoints >= Game.CARDS_TO_WIN &&
 				this.info.thisScore + sim.points < Game.CARDS_TO_WIN)
 		};
@@ -456,6 +577,11 @@ AI.prototype = {
 		var gw = (W.gain !== undefined) ? W.gain : W.spend;
 		v += gw * f.manaGain;  // mana won with the bonuses of the move (and our FURIA)
 		v -= gw * ((W.foeGain !== undefined) ? W.foeGain : 0.5) * (f.furiaFoe || 0);  // mana the rival wins with FURIA
+		// victorias alternativas (pesos solo en la Balanceada y la Estratega; las demás no los tienen = 0)
+		if (f.vNex || f.vNex3 || f.vTri || f.vBlock || f.vDefNex || f.vDefTri) {
+			v += (W.nexo || 0) * f.vNex + (W.nexo3 || 0) * f.vNex3 + (W.triada || 0) * f.vTri + (W.nexoBlock || 0) * f.vBlock;
+			v -= (W.nexoDef || 0) * f.vDefNex + (W.triadaDef || 0) * f.vDefTri;
+		}
 		if (f.winNow)
 			v += 1000;
 		else if (f.loseNow)
@@ -915,7 +1041,9 @@ BalancedAI.prototype = Object.create(AI.prototype);
 BalancedAI.prototype.constructor = BalancedAI;
 BalancedAI.prototype.weights = {
 	points: 10, capture: 2.4, potMe: 2.6, threat: 5.5, exposure: 0.07, power: 0.03,
-	spend: 0.6, gain: 0.8, keep: 3.0, keepPower: 0.1, keepCost: 0.5, stress: 1.4, exhume: 0.3, foeGain: 0.5
+	spend: 0.6, gain: 0.8, keep: 3.0, keepPower: 0.1, keepCost: 0.5, stress: 1.4, exhume: 0.3, foeGain: 0.5,
+	// victorias alternativas (VICTORIA_NEXOS / VICTORIA_TRIADA; sin efecto con las reglas apagadas)
+	nexo: 1, nexo3: 12, triada: 2, nexoBlock: 15, nexoDef: 450, triadaDef: 450
 };
 BalancedAI.prototype.currentWeights = function() {
 	return balancedWeights(this);

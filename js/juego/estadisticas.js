@@ -37,12 +37,13 @@ Game.Estadisticas = {
 
 	conAyuda: function(p) { return p.jugadas.some(function(x) { return x.por === "f1"; }); },
 
-	/** Filtro: {modo: "" | "personas" | cpu | local | red | pruebas, rival, jugador, version, reglas: "" | "defecto" | "cambiadas", propio}. */
+	/** Filtro: {modo: "" | "personas" | cpu | local | red | pruebas, rival, jugador, version, reglas: "" | "defecto" | "cambiadas", motivo (cómo terminó: vida, nexos, triada...; "alternativa" = Nexos o Tríada), propio}. */
 	filtrar: function(partidas, f) {
 		return partidas.filter(function(p) {
 			if (f.modo === "personas" ? p.modo === "pruebas" : (f.modo && p.modo !== f.modo)) return false;
 			if (f.rival && p.rival !== f.rival) return false;
 			if (f.version && p.version !== f.version) return false;
+			if (f.motivo && (f.motivo === "alternativa" ? !/^(nexos|triada)$/.test(p.motivo) : p.motivo !== f.motivo)) return false;
 			if (f.jugador && (p.jugador || f.propio) !== f.jugador) return false;
 			if (f.reglas && (Object.keys(p.reglas || {}).length ? "cambiadas" : "defecto") !== f.reglas) return false;
 			return true;

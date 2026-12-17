@@ -2073,32 +2073,45 @@ pruebaDefecto('DOMINIO: el A en una casilla con −1 (vale 9) captura un 8 y da 
 	r = t.jugar(s, P, 5, 20); eq(s.board[1].owner, O, 'A contra A empata'); eq(bono(r.events, 'DOMINIO'), undefined);
 });
 
-// ---------- MAZO VACÍO = DERROTA INMEDIATA (23-nov-2026) ----------
-pruebaDefecto('MAZO VACÍO: activo por defecto; robar la última carta del mazo hace perder en el acto ("deck")', t => {
+// ---------- MAZO VACÍO: pierde quien no puede hacer el robo obligatorio (16-dic-2026; antes la derrota era inmediata) ----------
+/** Turno del rojo con su mazo a salvo y vuelta al azul. Devuelve los eventos del comienzo del turno del azul. */
+function vueltaAzul(t, s) { pasar(t, s); s.opponent.deck.length = Math.max(s.opponent.deck.length, 5); t.mano(s, O, [1, 1, 1, 1]); t.jugar(s, O, 12, 20); return pasar(t, s).events; }
+pruebaDefecto('MAZO VACÍO: robar la última carta NO hace perder; pierde al empezar el turno en que debe robar y no puede ("deck")', t => {
 	const E = t.Engine; eq(E.DEFAULT_RULES.EMPTY_DECK_LOSS, true);
-	const s = t.nuevo(); mazoDe(t, s, 1); t.mano(s, P, [1, 1, 1, 1]);
-	t.jugar(s, P, 15, 20); eq(s.loser, undefined, 'con 1 carta en el mazo sigue');
-	s.opponent.deck.length = Math.max(s.opponent.deck.length, 5);
-	pasar(t, s);   // turno del rojo (roba de su mazo)
-	t.mano(s, O, [1, 1, 1, 1]); t.jugar(s, O, 12, 20); const ev = pasar(t, s).events;   // el azul roba su última carta
-	eq(s.player.deck.length, 0); eq(s.loser, P); eq(s.loseReason, 'deck'); eq(E.isOver(s), true);
-	eq(ev.find(e => e.type === 'gameOver').reason, 'deck');
+	const s = t.nuevo(); mazoDe(t, s, 1); t.mano(s, P, [1, 1, 1, 1]); t.jugar(s, P, 15, 20);
+	vueltaAzul(t, s);   // el azul roba su última carta
+	eq(s.player.deck.length, 0); eq(s.loser, undefined, 'con el mazo recién vaciado sigue jugando'); eq(s.phase, 'turn');
+	t.mano(s, P, [1, 1, 1, 1]); t.jugar(s, P, 2, 20); eq(s.loser, undefined, 'su jugada se resuelve');
+	const ev = vueltaAzul(t, s);
+	eq(s.loser, P); eq(s.loseReason, 'deck'); eq(E.isOver(s), true); eq(ev.filter(e => e.type === 'gameOver').length, 1); eq(ev.find(e => e.type === 'gameOver').reason, 'deck');
 });
-pruebaDefecto('MAZO VACÍO: un mazo vaciado por una habilidad hace perder a su dueño (el propio o el rival)', t => {
-	const E = t.Engine; let s = t.nuevo(); mazoDe(t, s, 2);
-	for (let k = 0; k < 2; k++) E.apply(s, {type: 'move', fromOwner: P, from: 'deck', index: 'top', toOwner: P, to: 'graveyard'}); eq(s.player.deck.length, 0); eq(s.loser, P); eq(s.loseReason, 'deck');
-	s = t.nuevo(); while (s.opponent.deck.length > 1) s.opponent.deck.pop();
-	E.apply(s, {type: 'move', fromOwner: O, from: 'deck', index: 'top', toOwner: O, to: 'graveyard'});
-	eq(s.loser, O, 'el rival se quedó sin mazo'); eq(s.loseReason, 'deck');
+pruebaDefecto('MAZO VACÍO: el último turno aún puede ganar la partida', t => {
+	const E = t.Engine, s = t.nuevo(); mazoDe(t, s, 0); t.poner(s, 4, P, [1, 1, 1, 1]); t.poner(s, 5, P, [1, 1, 1, 1]); s.opponent.lifeLost = E.life(s, O) - 3;
+	t.mano(s, P, [1, 1, 1, 1]); t.jugar(s, P, 6, 20); eq(E.winner(s) > 0, true, 'gana por vida con el mazo vacío');
 });
-pruebaDefecto('MAZO VACÍO: no aplica durante la subasta; apagado, como antes; un mazo legal necesita al menos 8 cartas', t => {
+pruebaDefecto('MAZO VACÍO: sin robo obligatorio no hay derrota (primer turno y mano llena)', t => {
+	let s = t.nuevo(); s.opponent.turns = 0; s.opponent.deck.length = 0; t.mano(s, P, [1, 1, 1, 1]); t.jugar(s, P, 15, 20); pasar(t, s);   // primer turno del rojo: no roba
+	eq(s.turn, O); eq(s.loser, undefined, 'primer turno');
+	s = t.nuevo(); t.mano(s, P, [1, 1, 1, 1]); t.jugar(s, P, 15, 20); mazoDe(t, s, 0);
+	while (s.player.hand.length < t.Game.MAX_HAND) s.player.hand.push(t.Engine.makeCard(t.decks.player[0], P));
+	vueltaAzul(t, s); eq(s.player.hand.length, t.Game.MAX_HAND); eq(s.loser, undefined, 'mano llena: no roba, no pierde');
+});
+pruebaDefecto('MAZO VACÍO: una habilidad que vacía un mazo no hace perder en el acto, sino en el siguiente robo de su dueño', t => {
+	const E = t.Engine, s = t.nuevo(); mazoDe(t, s, 2);
+	for (let k = 0; k < 2; k++) E.apply(s, {type: 'move', fromOwner: P, from: 'deck', index: 'top', toOwner: P, to: 'graveyard'});
+	eq(s.player.deck.length, 0); eq(s.loser, undefined);
+	t.mano(s, P, [1, 1, 1, 1]); t.jugar(s, P, 15, 20); vueltaAzul(t, s); eq(s.loser, P); eq(s.loseReason, 'deck');
+});
+pruebaDefecto('MAZO VACÍO: con la regla apagada se sigue jugando; un mazo legal necesita al menos 8 cartas (mano y primer robo)', t => {
 	const E = t.Engine;
-	t.Game.START_AUCTION = true; let s = E.createGame({rules: t.Game, seed: 4, decks: {player: t.decks.player.slice(0, 7), opponent: t.decks.opponent}});
-	eq(s.player.deck.length, 0); eq(s.loser, undefined, 'en la subasta todavía no'); E.apply(s, {type: 'auction', player: [], opponent: []}); eq(s.loseReason, 'deck', 'tras la subasta, sí');
-	t.Game.START_AUCTION = false;
 	eq(E.validateDeck(t.decks.player.slice(0, 7), t.Game).valid, false); eq(E.validateDeck(t.decks.player.slice(0, 8), t.Game).valid, true);
-	t.Game.EMPTY_DECK_LOSS = false; s = t.nuevo(); mazoDe(t, s, 2); for (let k = 0; k < 2; k++) E.apply(s, {type: 'move', fromOwner: P, from: 'deck', index: 'top', toOwner: P, to: 'graveyard'}); eq(s.loser, undefined, 'apagado: sigue jugando');
-	eq(E.validateDeck(t.decks.player.slice(0, 7), t.Game).valid, true, 'apagado: 7 bastan');
+	t.Game.EMPTY_DECK_LOSS = false; const s = t.nuevo(); mazoDe(t, s, 0); t.mano(s, P, [1, 1, 1, 1], [1, 1, 1, 1]); t.jugar(s, P, 15, 20); vueltaAzul(t, s);
+	eq(s.loser, undefined, 'apagado: sigue jugando'); eq(E.validateDeck(t.decks.player.slice(0, 7), t.Game).valid, true, 'apagado: 7 bastan');
+});
+pruebaDefecto('EXHUMAR hasta 0 de vida es derrota por vida, no por falta de jugadas', t => {
+	const E = t.Engine, s = t.nuevo(); s.player.hand.length = 0; s.player.hand.push(E.makeCard(t.decks.player[0], P)); s.player.mana = 1; s.player.graveyard.push(E.makeCard(t.decks.player[1], P));
+	s.player.lifeLost = E.life(s, P) - 1; const ev = E.apply(s, {type: 'exhume', index: 0}).events;
+	eq(E.life(s, P), 0); eq(E.winner(s) < 0, true); eq(s.loseReason, undefined); eq(ev.find(e => e.type === 'gameOver').reason, 'life');
 });
 
 // ---------- MANÁ VOLÁTIL (23-nov-2026): el maná de los bonos de jugada caduca al final del siguiente turno de quien lo ganó ----------
@@ -2731,6 +2744,203 @@ correr('createGame: mazosIds usa el mazo propio legal de cada lado, ignora el il
 	}
 	eq(E.mazoDeIds('hola', cat, t.Game).valid, false); eq(E.mazoDeIds(ids, cat, t.Game).valid, true);
 }, todoApagado);
+
+// ---------- condiciones de victoria alternativas (16-dic-2026): VICTORIA_NEXOS y VICTORIA_TRIADA ----------
+// pruebaBonos = bonos apagados; test/motor.js apaga las dos reglas y cada prueba enciende la suya.
+function pruebaVic(nombre, nexos, triada, fn) { pruebaBonos(nombre, t => { t.Game.VICTORIA_NEXOS = nexos; t.Game.VICTORIA_TRIADA = triada; fn(t); }); }
+const U1 = [1, 1, 1, 1];
+const tipoEv = (ev, tipo) => ev.filter(e => e.type === tipo);
+const tri = (h, v, d) => ({horizontal: h, vertical: v, diagonal: d});
+const gOver = ev => ev.filter(e => e.type === 'gameOver')[0];
+
+pruebaDefecto('victorias alternativas: activas por defecto, funciones puras y marcadores iniciales', t => {
+	const E = t.Engine;
+	eq(E.DEFAULT_RULES.VICTORIA_NEXOS, true); eq(E.DEFAULT_RULES.VICTORIA_TRIADA, true); eq(E.MOTIVOS_VICTORIA.join(), 'nexos,triada');
+	eq(E.direccionLinea([4, 5, 6], t.Game), 'horizontal'); eq(E.direccionLinea([1, 5, 9, 13], t.Game), 'vertical');
+	eq(E.direccionLinea([0, 5, 10], t.Game), 'diagonal'); eq(E.direccionLinea([3, 6, 9, 12], t.Game), 'diagonal');
+	const s = t.nuevo(); t.poner(s, 0, P, U1); t.poner(s, 3, O, U1); t.poner(s, 5, P, U1);
+	eq(E.nexosDe(s.board, P, t.Game), 1); eq(E.nexosDe(s.board, O, t.Game), 1);
+	const m0 = tri(true, false, false), m1 = E.triadaTras(m0, [[1, 5, 9]], [], t.Game);
+	eq(JSON.stringify(m1), JSON.stringify(tri(true, true, false))); eq(m1 !== m0, true, 'objeto nuevo'); eq(m0.vertical, false, 'no muta');
+	eq(JSON.stringify(E.triadaTras(m1, [[0, 5, 10]], [[8, 9, 10]], t.Game)), JSON.stringify(tri(false, false, false)), 'primero se encienden y luego se apagan');
+	const g = E.createGame({rules: t.Game, seed: 3, decks: t.decks, triada: {player: {horizontal: true, diagonal: true}}});
+	eq(JSON.stringify(g.player.triada), JSON.stringify(tri(true, false, true))); eq(JSON.stringify(g.opponent.triada), JSON.stringify(tri(false, false, false)));
+	eq(g.nexos.length, 4); eq(g.nexos.every(x => x === undefined), true);
+});
+
+pruebaVic('nexos: gana con 4 cartas propias', true, false, t => {
+	const s = t.nuevo(); for (const c of [0, 3, 12]) t.poner(s, c, P, U1); t.mano(s, P, U1);
+	const r = t.jugar(s, P, 15, 20), v = tipoEv(r.events, 'victoria')[0];
+	eq(!!v, true, 'evento victoria'); eq(v.jugador, P); eq(v.motivo, 'nexos'); eq(s.loser, O); eq(s.loseReason, 'nexos'); eq(s.phase, 'over');
+	const evs = r.events.map(e => e.type); eq(evs.indexOf('victoria') < evs.indexOf('gameOver'), true, 'victoria antes de gameOver'); eq(gOver(r.events).reason, 'nexos');
+	eq(t.Engine.winner(s) > 0, true); eq(s.nexos.join(), 'true,true,true,true');
+	eq(tipoEv(r.events, 'nexo').length, 1, 'solo cambió la casilla 15'); eq(tipoEv(r.events, 'nexo')[0].nexos, 4);
+});
+pruebaVic('nexos: cuenta el dueño actual, no quien colocó la carta', true, false, t => {
+	const s = t.nuevo(); for (const c of [0, 3, 12]) t.poner(s, c, P, U1);
+	const cap = t.poner(s, 15, P, U1); cap.originalOwner = cap.deckOwner = O;   // carta del rival capturada antes
+	t.poner(s, 5, O, U1); t.mano(s, P, U1);
+	s.nexos = [P, P, P, P];
+	const r = t.jugar(s, P, 6, 20);
+	eq(s.loseReason, 'nexos'); eq(s.loser, O);
+});
+pruebaVic('nexos: gana capturando la 4.ª esquina sin colocar en ella', true, false, t => {
+	const s = t.nuevo(); for (const c of [0, 3, 12]) t.poner(s, c, P, U1); t.poner(s, 15, O, U1); t.mano(s, P, [1, 1, 10, 1]);   // coloca en 11 y captura 15 (abajo)
+	const r = t.jugar(s, P, 11, 20);
+	eq(s.board[15] === undefined, false); eq(s.loseReason, 'nexos'); eq(s.loser, O);
+	const ne = tipoEv(r.events, 'nexo'); eq(ne.length, 2); eq(ne[0].gana, false); eq(ne[0].jugador, O); eq(ne[0].nexos, 0); eq(ne[1].gana, true); eq(ne[1].jugador, P); eq(ne[1].nexos, 4); eq(ne[1].casilla, 15);
+});
+pruebaVic('nexos: la esquina se pierde por captura (evento y state.nexos)', true, false, t => {
+	const s = t.nuevo(); t.poner(s, 15, P, U1); t.mano(s, O, [1, 10, 1, 1]);   // O coloca en 14 y captura 15 (derecha)
+	const r = t.jugar(s, O, 14, 20), ne = tipoEv(r.events, 'nexo');
+	eq(ne.length, 2); eq(ne[0].jugador + '/' + ne[0].gana, 'true/false'); eq(ne[1].jugador + '/' + ne[1].gana, 'false/true'); eq(ne[1].nexos, 1);
+	eq(s.nexos.join(), ',,,false'); eq(s.nexos[3], O);
+});
+pruebaVic('nexos: la esquina se pierde por línea', true, false, t => {
+	const s = t.nuevo(); t.poner(s, 0, P, U1); t.poner(s, 1, P, U1); t.mano(s, P, U1);
+	const r = t.jugar(s, P, 2, 20), ne = tipoEv(r.events, 'nexo');
+	eq(ne.length, 1); eq(ne[0].casilla, 0); eq(ne[0].gana, false); eq(ne[0].jugador, P); eq(ne[0].nexos, 0); eq(s.nexos[0], undefined);
+});
+pruebaVic('nexos: una jugada que deja sin una esquina por línea no gana', true, false, t => {
+	const s = t.nuevo(); for (const c of [0, 4, 3, 15]) t.poner(s, c, P, U1); t.poner(s, 12, O, U1); t.mano(s, P, [1, 1, 10, 1]);   // coloca en 8, captura 12 (abajo): columna 0-4-8-12 = línea de 4
+	const r = t.jugar(s, P, 8, 20);
+	eq(has(r.events, 'victoria'), false); eq(s.loser, undefined); eq(has(r.events, 'lines'), true);
+	eq(s.nexos[0] === undefined && s.nexos[2] === undefined && s.nexos[1] === P && s.nexos[3] === P, true); eq(tipoEv(r.events, 'nexo').filter(e => !e.gana).length, 2);
+});
+pruebaVic('nexos: la esquina se pierde por tablero lleno', true, false, t => {
+	const s = t.nuevo(), patron = 'PPOOOOPPPPOOOOPP';   // sin líneas de 3; la 15 (P) queda libre para la última carta
+	for (let i = 0; i < 15; i++) t.poner(s, i, patron[i] === 'P' ? P : O, U1);
+	t.mano(s, P, U1); const r = t.jugar(s, P, 15, 20), ne = tipoEv(r.events, 'nexo');
+	eq(has(r.events, 'fullBoard'), true); eq(has(r.events, 'lines'), false); eq(ne.map(e => e.casilla + '/' + e.gana).join(), '0/false,3/false,12/false');
+	eq(s.nexos.every(x => x === undefined), true); eq(has(r.events, 'victoria'), false);
+});
+pruebaVic('nexos: el rival no gana en la jugada del otro', true, false, t => {
+	const s = t.nuevo(); for (const c of [0, 3, 12, 15]) t.poner(s, c, O, U1); t.mano(s, P, U1);
+	const r = t.jugar(s, P, 5, 20);
+	eq(has(r.events, 'victoria'), false); eq(s.loser, undefined); eq(s.phase, 'resolved');
+});
+pruebaVic('nexos: con VICTORIA_NEXOS apagada no hay eventos ni cambia el estado', false, false, t => {
+	const s = t.nuevo(); for (const c of [0, 3, 12]) t.poner(s, c, P, U1); t.mano(s, P, U1);
+	const r = t.jugar(s, P, 15, 20), prev = s.nexos;
+	eq(has(r.events, 'nexo') || has(r.events, 'victoria') || has(r.events, 'triadaMarcador'), false); eq(s.loser, undefined); eq(s.nexos, prev); eq(s.nexos.every(x => x === undefined), true);
+});
+pruebaVic('nexos: usa NEXUS_CELLS aunque BONUS_NEXO esté apagado', true, false, t => {
+	t.Game.NEXUS_CELLS = [5, 6, 9, 10]; t.Game.BONUS_NEXO = false;
+	const s = t.nuevo(); for (const c of [5, 6, 9]) t.poner(s, c, P, U1); t.mano(s, P, U1);
+	t.jugar(s, P, 10, 20); eq(s.loseReason, 'nexos');
+});
+
+pruebaVic('tríada: una jugada en cruz enciende dos marcadores', false, true, t => {
+	const s = t.nuevo(); for (const c of [4, 6, 1, 9]) t.poner(s, c, P, U1); t.mano(s, P, U1);
+	const antes = s.player.triada, r = t.jugar(s, P, 5, 20), me = tipoEv(r.events, 'triadaMarcador');
+	eq(me.map(e => e.direccion + '/' + e.enciende + '/' + e.jugador).join(), 'horizontal/true/true,vertical/true/true');
+	eq(JSON.stringify(s.player.triada), JSON.stringify(tri(true, true, false))); eq(s.player.triada !== antes, true, 'objeto nuevo'); eq(antes.horizontal, false, 'el anterior no se muta');
+	eq(has(r.events, 'victoria'), false); eq(s.loser, undefined);
+});
+pruebaVic('tríada: la línea del rival apaga todos los marcadores', false, true, t => {
+	const s = t.nuevo(); s.player.triada = tri(true, true, false); t.poner(s, 4, O, U1); t.poner(s, 5, O, U1); t.mano(s, O, U1);
+	const r = t.jugar(s, O, 6, 20), me = tipoEv(r.events, 'triadaMarcador');
+	eq(me.map(e => e.jugador + '/' + e.direccion + '/' + e.enciende).join(), 'false/horizontal/true,true/horizontal/false,true/vertical/false');
+	eq(JSON.stringify(s.player.triada), JSON.stringify(tri(false, false, false))); eq(JSON.stringify(s.opponent.triada), JSON.stringify(tri(true, false, false)));
+});
+pruebaVic('tríada: gana al encender el 3.º marcador', false, true, t => {
+	const s = t.nuevo(); s.player.triada = tri(true, true, false); t.poner(s, 0, P, U1); t.poner(s, 5, P, U1); t.mano(s, P, U1);
+	const r = t.jugar(s, P, 10, 20), v = tipoEv(r.events, 'victoria')[0];
+	eq(v.motivo, 'triada'); eq(v.jugador, P); eq(s.loser, O); eq(s.loseReason, 'triada'); eq(gOver(r.events).reason, 'triada');
+	eq(r.events.map(e => e.type).indexOf('triadaMarcador') < r.events.map(e => e.type).indexOf('victoria'), true);
+});
+pruebaVic('tríada: la diagonal vale en los dos sentidos', false, true, t => {
+	let s = t.nuevo(); t.poner(s, 0, P, U1); t.poner(s, 5, P, U1); t.mano(s, P, U1); t.jugar(s, P, 10, 20); eq(s.player.triada.diagonal, true);
+	s = t.nuevo(); t.poner(s, 3, P, U1); t.poner(s, 6, P, U1); t.mano(s, P, U1); const r = t.jugar(s, P, 9, 20);
+	eq(s.player.triada.diagonal, true); eq(tipoEv(r.events, 'triadaMarcador').length, 1);
+	t.mano(s, P, U1); t.poner(s, 0, P, U1); t.poner(s, 5, P, U1); const r2 = t.jugar(s, P, 10, 20);   // ya encendido: sin evento
+	eq(tipoEv(r2.events, 'triadaMarcador').length, 0);
+});
+pruebaVic('tríada: con VICTORIA_TRIADA apagada no hay marcadores ni eventos', false, false, t => {
+	const s = t.nuevo(); s.player.triada = tri(true, true, false); t.poner(s, 0, P, U1); t.poner(s, 5, P, U1); t.mano(s, P, U1);
+	const prev = s.player.triada, r = t.jugar(s, P, 10, 20);
+	eq(has(r.events, 'triadaMarcador') || has(r.events, 'victoria'), false); eq(s.player.triada, prev); eq(s.loser, undefined);
+});
+
+// prioridades
+function casiTriada(t, vidaRival) {
+	const s = t.nuevo(); s.player.triada = tri(true, true, false); t.poner(s, 0, P, U1); t.poner(s, 5, P, U1); t.mano(s, P, U1);
+	if (vidaRival !== undefined) s.player.damage = s.opponent.startLife - vidaRival; return s;
+}
+pruebaVic('prioridades: victoria con daño no letal gana por la condición', true, true, t => {
+	const s = casiTriada(t, 10); t.jugar(s, P, 10, 20);
+	eq(s.loseReason, 'triada'); eq(t.Engine.life(s, O), 7);
+});
+pruebaVic('prioridades: si el daño de la jugada mata al rival, manda la vida', true, true, t => {
+	const s = casiTriada(t, 3); const r = t.jugar(s, P, 10, 20);
+	eq(has(r.events, 'victoria'), false); eq(s.loser, undefined); eq(s.loseReason, undefined); eq(gOver(r.events).reason, 'life'); eq(t.Engine.winner(s) > 0, true);
+});
+pruebaVic('prioridades: los dos a 0 de vida es empate aunque tenga los Nexos/Tríada', true, true, t => {
+	const E = t.Engine, s = casiTriada(t, 3); s.turn = P; s.player.mana = 20;
+	E.apply(s, {type: 'play', index: 0, position: 10});
+	s.opponent.damage = s.player.startLife;   // el azul queda a 0 antes de resolver (caso artificial: el daño del azul a sí mismo llegaría por Exhumar)
+	const ev = E.apply(s, {type: 'resolve'}).events;
+	eq(E.life(s, P), 0); eq(E.life(s, O), 0); eq(has(ev, 'victoria'), false); eq(s.loser, undefined); eq(E.winner(s), 0); eq(gOver(ev).winner, 0);
+});
+pruebaVic('prioridades: Tríada y Nexos a la vez gana por tríada', true, true, t => {
+	const montar = () => { const s = t.nuevo(); for (const c of [0, 3, 12]) t.poner(s, c, P, U1); t.poner(s, 6, P, U1); t.poner(s, 10, P, U1); t.poner(s, 15, O, U1); t.mano(s, P, [1, 10, 1, 1]); return s; };
+	let s = montar(); s.player.triada = tri(true, false, true); let r = t.jugar(s, P, 14, 20);   // línea vertical 6-10-14 y captura de la 15
+	eq(tipoEv(r.events, 'victoria').length, 1); eq(s.loseReason, 'triada'); eq(E_nex(t, s), 4, 'también tenía las 4 esquinas');
+	s = montar(); r = t.jugar(s, P, 14, 20); eq(s.loseReason, 'nexos', 'sin marcadores previos solo los Nexos');
+});
+function E_nex(t, s) { return t.Engine.nexosDe(s.board, P, t.Game); }
+pruebaVic('prioridades: quien pierde por maná al pagar pierde aunque cumpla la condición', true, true, t => {
+	const s = t.nuevo(); for (const c of [0, 3, 12]) t.poner(s, c, P, U1); t.mano(s, P, [10, 10, 10, 10]);
+	const r = t.jugar(s, P, 15, 10);
+	eq(s.loser, P); eq(s.loseReason, 'mana'); eq(has(r.events, 'victoria'), false);
+});
+
+// repetición y equivalencia
+function partidaGuion(t, opciones, guion) {   // guion: posiciones jugadas por turnos alternos (la primera carta de la mano, todas [1,1,1,1])
+	const E = t.Engine, mk = () => Array.from({length: 14}, (_, i) => ({id: 100 + i, name: 'g' + i, ranks: U1, element: 'NEUTRAL', level: 1}));
+	const op = Object.assign({rules: t.Game, seed: 7, decks: {player: mk(), opponent: mk()}, ordenFijo: true, inicia: P}, opciones);
+	const s = E.createGame(op);
+	for (const pos of guion) {
+		eq(E.apply(s, {type: 'play', index: 0, position: pos}).events.some(e => e.type === 'invalid'), false, 'jugada ' + pos);
+		E.apply(s, {type: 'resolve'}); if (E.isOver(s)) break; E.apply(s, {type: 'endTurn'});
+	}
+	return {op, s};
+}
+function igualReplay(t, op, s) {
+	const E = t.Engine, r = E.replay(op, s.history).state;
+	eq(r.loser, s.loser); eq(r.loseReason, s.loseReason); eq(JSON.stringify(r.nexos), JSON.stringify(s.nexos)); eq(JSON.stringify(r.player.triada), JSON.stringify(s.player.triada));
+	eq(JSON.stringify(r.opponent.triada), JSON.stringify(s.opponent.triada)); eq(r.history.length, s.history.length);
+}
+pruebaVic('replay: una partida que acaba por Nexos se repite idéntica', true, false, t => {
+	const {op, s} = partidaGuion(t, {}, [0, 5, 3, 6, 12, 9, 15]);
+	eq(s.loseReason, 'nexos'); eq(s.loser, O); igualReplay(t, op, s);
+});
+pruebaVic('replay: una partida que acaba por Tríada se repite idéntica', false, true, t => {
+	const {op, s} = partidaGuion(t, {triada: {player: {horizontal: true, vertical: true}}}, [0, 3, 5, 12, 10]);
+	eq(s.loseReason, 'triada'); eq(s.loser, O); eq(s.player.triada.diagonal || s.player.triada.horizontal === false, true); igualReplay(t, op, s);
+});
+pruebaVic('reglas apagadas: ninguna partida emite eventos nuevos ni cambia sus marcadores; encendidas, state.nexos y los marcadores cuadran con el tablero', false, false, t => {
+	const E = t.Engine, nuevos = {nexo: 1, triadaMarcador: 1, victoria: 1};
+	for (const encendida of [false, true]) {
+		t.Game.VICTORIA_NEXOS = t.Game.VICTORIA_TRIADA = encendida; let vistos = 0, victorias = 0;
+		for (let seed = 1; seed <= 25; seed++) {
+			const s = E.createGame({rules: t.Game, seed, decks: t.decks}); let az = seed * 7919 + 13;
+			for (let turno = 0; turno < 80 && !E.isOver(s); turno++) {
+				const libres = []; for (let i = 0; i < 16; i++) if (s.board[i] === undefined) libres.push(i);
+				az = (az * 1103515245 + 12345) >>> 0; if (!libres.length || !E.turnHand(s).length) break;
+				let ev = E.apply(s, {type: 'play', index: 0, position: libres[az % libres.length]}).events;
+				if (has(ev, 'invalid')) break;
+				ev = ev.concat(E.apply(s, {type: 'resolve'}).events);
+				if (ev.some(e => nuevos[e.type])) vistos++;
+				if (has(ev, 'victoria')) victorias++;
+				if (!encendida) eq(s.nexos.every(x => x === undefined) && JSON.stringify(s.player.triada) === JSON.stringify(tri(false, false, false)), true, 'estado intacto');
+				else if (s.loseReason !== 'mana') eq(JSON.stringify(s.nexos), JSON.stringify(E.nexusCells(s.rules).map(c => s.board[c] === undefined ? undefined : s.board[c].owner)), 'state.nexos = tablero');
+				if (!E.isOver(s)) E.apply(s, {type: 'endTurn'});
+			}
+		}
+		if (!encendida) eq(vistos, 0, 'sin eventos con las reglas apagadas');
+	}
+});
 
 console.log(ok + ' pruebas correctas, ' + fallas + ' fallidas');
 process.exit(fallas ? 1 : 0);

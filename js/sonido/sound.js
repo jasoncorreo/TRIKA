@@ -164,6 +164,12 @@ Game.Sound = {
 	// RARE BONUSES (24-nov-2026, «acero» style approved by the user): announcement before the text of a rare / legendary bonus (js/grafica/fx.js)
 	RARE_REVEAL: ["sounds/sfx-rare-reveal.wav"],             // the air gathers over a low choir, a void and the hit (war drum, tam-tam, horns, steel)
 	LEGENDARY_REVEAL: ["sounds/sfx-legendary-reveal.wav"],   // two heartbeats, a timpani roll under a rising choir and the great impact
+	// VICTORIAS ALTERNATIVAS (16-dic-2026): MUESTRAS EN tools/sonido/propuesta_victorias/ PENDIENTES DE APROBACIÓN. Mientras tanto usan sonidos que ya existen;
+	// al aprobarlos basta cambiar el archivo de cada clave.
+	VICTORIA_NEXOS: ["sounds/sfx-legendary-reveal.wav"],   // ¡CONQUISTA DE NEXOS!
+	VICTORIA_TRIADA: ["sounds/sfx-chain-finale.wav"],      // ¡TRÍADA PERFECTA!
+	TRIADA_ENCIENDE: ["sounds/sfx-bonus-nexo.wav"],        // se enciende un marcador de Tríada
+	TRIADA_APAGA: ["sounds/sfx-banish.wav"],               // se apaga un marcador de Tríada
 
 
 	/**

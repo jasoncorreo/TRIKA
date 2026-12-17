@@ -1,4 +1,4 @@
-// APRENDER (js/datos/tutorial.js + js/juego/tutorial.js): datos válidos de las 6 lecciones, la `solucion` de cada una jugada en el motor contra
+// APRENDER (js/datos/tutorial.js + js/juego/tutorial.js): datos válidos de las 8 lecciones, la `solucion` de cada una jugada en el motor contra
 // el guion del rival (todos los pasos en orden y la meta), y el controlador arrancando cada lección en el entorno gráfico de pruebas.
 // Uso: node test/prueba_tutorial.js   (solo imprime el resumen y los fallos)
 'use strict';
@@ -19,8 +19,8 @@ const porId = {}; G.CARTAS.forEach(c => { porId[c.id] = c; });
 /** Reglas como las deja Game.aplicarModo("tutorial"): las de por defecto. */
 function reglasPorDefecto() { for (const k in E.DEFAULT_RULES) G[k] = E.DEFAULT_RULES[k]; }
 
-prueba('hay 6 lecciones con título, introducción, pasos, meta y solución; los textos no están vacíos', () => {
-	eq(L.length, 6);
+prueba('hay 8 lecciones con título, introducción, pasos, meta y solución; los textos no están vacíos', () => {
+	eq(L.length, 8);
 	L.forEach((l, i) => {
 		for (const k of ['titulo', 'introduccion']) afirma(typeof l[k] === 'string' && l[k].trim(), 'lección ' + (i + 1) + ' sin ' + k);
 		afirma(l.pasos.length > 0 && l.solucion.length > 0, 'lección ' + (i + 1) + ' sin pasos o solución');
@@ -71,7 +71,7 @@ function jugarLeccion(n) {
 		for (const e of ev) eventos.push(e);
 		return ev;
 	};
-	const turnoCompleto = (idx, pos) => { aplica({type: 'play', index: idx, position: pos}); aplica({type: 'resolve'}); aplica({type: 'endTurn'}); };
+	const turnoCompleto = (idx, pos) => { aplica({type: 'play', index: idx, position: pos}); aplica({type: 'resolve'}); if (!E.isOver(s)) aplica({type: 'endTurn'}); };   // si la jugada ganó, el motor ya cerró la partida (fase over)
 	const turnosRival = () => {
 		while (!E.isOver(s) && s.turn === E.OPPONENT) {
 			const j = T.jugadaRival(s, seg);
@@ -86,7 +86,7 @@ function jugarLeccion(n) {
 	};
 	turnosRival();
 	for (const a of lec.solucion) {
-		if (E.isOver(s)) break;
+		if (E.isOver(s) && !a.continuar) break;
 		if (a.continuar) { const antes = seg.paso; afirma(T.pulsarContinuar(seg, s), 'no había un paso informativo que continuar'); if (seg.paso > antes) pasos.push(antes); }
 		else if (a.jugar) { const i = s.player.hand.findIndex(c => c.id === a.jugar); afirma(i >= 0, 'la carta ' + a.jugar + ' no está en la mano'); turnoCompleto(i, a.casilla - 1); turnosRival(); }
 		else if (a.sacrificar) { const i = s.player.hand.findIndex(c => c.id === a.sacrificar); afirma(i >= 0, 'sacrificar: ' + a.sacrificar + ' no está en la mano'); aplica({type: 'sacrifice', index: i}); }
@@ -95,14 +95,14 @@ function jugarLeccion(n) {
 	return {s, seg, pasos, eventos, guionUsado, lec};
 }
 
-for (let n = 1; n <= 6; n++) {
+for (let n = 1; n <= 8; n++) {
 	prueba('lección ' + n + ' (' + L[n - 1].titulo + '): la solución cumple todos los pasos en orden y la meta contra el guion', () => {
 		const r = jugarLeccion(n);
 		eq(r.pasos, r.lec.pasos.map((p, i) => i), 'pasos cumplidos en orden');
 		afirma(r.seg.meta.ok, 'meta sin cumplir');
 		afirma(r.seg.superada && !r.seg.perdida, 'la lección no quedó superada');
 		afirma(!E.isOver(r.s) || E.winner(r.s) > 0, 'la partida no debía acabar en derrota');
-		afirma(r.guionUsado >= r.lec.guion.length, 'el guion se usó ' + r.guionUsado + ' de ' + r.lec.guion.length + ' jugadas (alguna no fue legal)');
+		afirma(E.isOver(r.s) || r.guionUsado >= r.lec.guion.length, 'el guion se usó ' + r.guionUsado + ' de ' + r.lec.guion.length + ' jugadas (alguna no fue legal)');
 	});
 }
 
@@ -137,10 +137,91 @@ prueba('las condiciones: secuencia en orden, estado de vida, continuar y bonos d
 	afirma(!T.alimentar(b, [bo('PLUS'), bo('PLUS')], null)); afirma(T.alimentar(b, [bo('SUPER')], null));
 });
 
+// ---- lecciones 7 y 8: victorias alternativas
+/** Como jugarLeccion pero con una jugada de más antes de la solución (un intento fallido) y sin cerrar: devuelve el estado. */
+function conIntentoFallido(n, carta, casilla) {
+	reglasPorDefecto(); T.actual = n; T.aplicarReglas(L[n - 1]);
+	const lec = L[n - 1], s = E.createGame(T.opcionesPartida(lec, G.CARTAS));
+	afirma(T.prepararPartida(s, lec), 'previas ilegales');
+	const seg = T.crearSeguimiento(lec); T.seg = seg;
+	const evs = [];
+	const juega = (i, pos) => {
+		const r = E.playTurn(s, i, pos), ev = E.isOver(s) ? r.events.filter(e => e.type !== 'invalid') : r.events;   // el endTurn tras una victoria es «phase» (partida cerrada)
+		for (const e of ev) evs.push(e); T.observar(seg, ev, s); afirma(!ev.some(e => e.type === 'invalid'), 'jugada inválida');
+		while (!E.isOver(s) && s.turn === E.OPPONENT) {   // el rival (guion)
+			const j = T.jugadaRival(s, seg); afirma(j, 'el guion debía tener jugada');
+			const r2 = E.playTurn(s, j.index, j.position); T.observar(seg, r2.events, s);
+		}
+	};
+	juega(s.player.hand.findIndex(c => c.id === carta), casilla - 1);
+	return {s, seg, lec, evs, juega};
+}
+
+prueba('lección 7 (Nexos): victoria por "nexos" con la regla encendida aunque el menú la tenga apagada; las previas no ganan ni forman líneas', () => {
+	reglasPorDefecto(); G.VICTORIA_NEXOS = false; G.VICTORIA_TRIADA = false;
+	T.actual = 7; T.aplicarReglas(L[6]);
+	eq([G.VICTORIA_NEXOS, G.VICTORIA_TRIADA], [true, false]);
+	const s = E.createGame(T.opcionesPartida(L[6], G.CARTAS)); T.prepararPartida(s, L[6]);
+	afirma(!E.isOver(s), 'no puede acabar en las previas'); eq(E.nexosDe(s.board, E.PLAYER, s), 3, 'tres esquinas azules'); eq(E.life(s, E.OPPONENT), 20); eq(E.life(s, E.PLAYER), 20);
+	afirma(s.board[15] && s.board[15].owner === E.OPPONENT, 'la esquina 16 es roja');
+	const r = jugarLeccion(7);
+	const v = r.eventos.find(e => e.type === 'victoria');
+	afirma(v && v.motivo === 'nexos' && v.jugador === E.PLAYER, 'evento victoria nexos del azul');
+	eq([E.isOver(r.s), E.winner(r.s), r.s.loseReason], [true, 1, 'nexos']);
+	afirma(r.seg.superada && !r.seg.perdida, 'lección superada, no perdida');
+});
+
+prueba('lección 7: un intento fallido no pierde ni acaba la partida y se puede reintentar capturando la esquina', () => {
+	const r = conIntentoFallido(7, 2113, 9);
+	afirma(r.s.board[8] && r.s.board[13], 'el rival jugó su guion (casilla 14)');
+	afirma(!E.isOver(r.s), 'tras el fallo la partida sigue'); afirma(!r.seg.perdida && !r.seg.superada, 'ni perdida ni superada');
+	eq(r.s.turn, E.PLAYER, 'el rival (guion) jugó y vuelve el turno del alumno');
+	eq(E.nexosDe(r.s.board, E.PLAYER, r.s), 3, 'el rival no tocó los Nexos azules');
+	r.juega(r.s.player.hand.findIndex(c => c.id === 1232), 11);
+	eq([E.isOver(r.s), E.winner(r.s), r.s.loseReason], [true, 1, 'nexos']); afirma(!r.seg.perdida, 'no es una derrota');
+	afirma(r.seg.superada, 'ganar da por vistos los pasos informativos anteriores: superada');
+});
+
+prueba('lección 8 (Tríada): marcadores iniciales horizontal y vertical, la diagonal completa la Tríada y el último paso se lee después de la victoria', () => {
+	reglasPorDefecto(); G.VICTORIA_NEXOS = false; G.VICTORIA_TRIADA = false;
+	T.actual = 8; T.aplicarReglas(L[7]);
+	eq([G.VICTORIA_NEXOS, G.VICTORIA_TRIADA], [false, true]);
+	const s = E.createGame(T.opcionesPartida(L[7], G.CARTAS));
+	eq(s.player.triada, {horizontal: true, vertical: true, diagonal: false}, 'marcadores iniciales (createGame)'); eq(s.opponent.triada, {horizontal: false, vertical: false, diagonal: false});
+	T.prepararPartida(s, L[7]);
+	eq(s.player.triada, {horizontal: true, vertical: true, diagonal: false}, 'marcadores tras las previas'); afirma(!E.isOver(s), 'las previas no acaban la partida');
+	const r = jugarLeccion(8);
+	const v = r.eventos.find(e => e.type === 'victoria');
+	afirma(v && v.motivo === 'triada' && v.jugador === E.PLAYER, 'evento victoria triada');
+	eq([E.isOver(r.s), E.winner(r.s), r.s.loseReason], [true, 1, 'triada']);
+	eq(r.pasos, [0, 1, 2], 'los 3 pasos, el último («Entendido») después de la victoria'); afirma(r.seg.superada && !r.seg.perdida, 'superada');
+	// antes de pulsar el último paso la lección no está superada
+	const c = conIntentoFallido(8, 3324, 12);
+	c.juega(c.s.player.hand.findIndex(c2 => c2.id === 3234), 10);
+	afirma(E.isOver(c.s) && !c.seg.superada && !c.seg.perdida, 'sin pulsar «Entendido» (ni el primer paso) no está superada');
+});
+
+prueba('lección 8: un intento fallido no pierde ni quita marcadores y se puede reintentar', () => {
+	const r = conIntentoFallido(8, 3324, 12);
+	afirma(!E.isOver(r.s) && !r.seg.perdida, 'sigue la partida'); eq(r.s.turn, E.PLAYER);
+	eq(r.s.player.triada, {horizontal: true, vertical: true, diagonal: false}, 'marcadores intactos');
+	r.juega(r.s.player.hand.findIndex(c => c.id === 3234), 10);
+	eq([E.isOver(r.s), E.winner(r.s), r.s.loseReason], [true, 1, 'triada']);
+});
+
+prueba('lecciones 1-6: con el menú encendido las dos victorias quedan apagadas (REGLAS_BASE) y no cambian', () => {
+	for (let n = 1; n <= 6; n++) {
+		reglasPorDefecto(); G.VICTORIA_NEXOS = true; G.VICTORIA_TRIADA = true;
+		T.actual = n; T.aplicarReglas(L[n - 1]);
+		eq([G.VICTORIA_NEXOS, G.VICTORIA_TRIADA], [false, false], 'lección ' + n);
+		afirma(!L[n - 1].triada, 'lección ' + n + ' sin marcadores');
+	}
+});
+
 // ---- el controlador en el entorno gráfico de pruebas (stubs de jaws y DOM)
 prueba('el controlador arranca cada lección en el entorno gráfico: partida con las previas, rival con guion, recuadro y resaltado, sin errores', () => {
 	const e = cargarEntorno();
-	for (let n = 1; n <= 6; n++) {
+	for (let n = 1; n <= 8; n++) {
 		e.global('Game.Tutorial.iniciar(' + n + ')');
 		eq(e.global('[Game.modo, Game.Tutorial.actual, Game.enMenu]'), ['tutorial', n, false], 'modo tutorial');
 		const lec = L[n - 1];

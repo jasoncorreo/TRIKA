@@ -245,7 +245,7 @@ Game.toggleHelp = function(key) {
 
 /**
  * Bonos y multiplicadores que se encienden y apagan desde el panel «Bonos y combos» (Game.Viewer kind "bonos"). Cada entrada: id, texto
- * (el de pantalla), grupo ("existentes" | "nuevos" | "multiplicadores"), desc() y valor() (leídos en vivo de las reglas), on / off = valores
+ * (el de pantalla), grupo ("existentes" | "nuevos" | "multiplicadores" | "victorias"), desc() y valor() (leídos en vivo de las reglas), on / off = valores
  * de Engine.DEFAULT_RULES que se ponen al encenderla / apagarla y, si tiene variantes, `variante` {clave, etiqueta, opciones: [{valor, texto()}]}.
  * El cambio vale al instante y SE GUARDA en este navegador (Game.guardarBonos, clave "trika.bonos"): no se restablece al reiniciar ni al
  * volver a abrir el juego. Las reglas que no son bonos están en Game.RULE_OPTIONS.
@@ -287,11 +287,16 @@ Game.BONUS_OPTIONS = (function() {
 				return R("RESILIENCIA_MODO") === "relativo" ? "Si vas " + R("RESILIENCIA_DIFERENCIA") + " o más de vida por debajo del rival, los bonos de la jugada se multiplican" :
 					"Con " + R("RESILIENCIA_VIDA") + " de vida o menos, los bonos de la jugada se multiplican";
 			}, function() { return "maná de los bonos de la jugada"; }),
-		bono("ULTRA", "¡ULTRA! ×2", function() { return "Una jugada con " + R("ULTRA_TIPOS") + " o más tipos distintos de bono (no cuentan Nexo ni Combo): los bonos de la jugada se multiplican"; }, function() { return "maná de los bonos de la jugada"; })
+		bono("ULTRA", "¡ULTRA! ×2", function() { return "Una jugada con " + R("ULTRA_TIPOS") + " o más tipos distintos de bono (no cuentan Nexo ni Combo): los bonos de la jugada se multiplican"; }, function() { return "maná de los bonos de la jugada"; }),
+		// ---- victorias alternativas (16-dic-2026): terminan la partida sin quitar vida; cada una con su interruptor (no son bonos de maná)
+		{id: "VICTORIA_NEXOS", texto: "¡CONQUISTA DE NEXOS!", desc: function() { return "Ganas al terminar tu jugada si tienes cartas de tu color en las " + Engine.nexusCells(Game).length + " casillas Nexo (las esquinas); cuenta el dueño actual de cada carta"; },
+			valor: function() { return "Victoria inmediata"; }, on: {VICTORIA_NEXOS: true}, off: {VICTORIA_NEXOS: false}},
+		{id: "VICTORIA_TRIADA", texto: "¡TRÍADA PERFECTA!", desc: function() { return "Cada línea que formas enciende el marcador de su dirección (─ horizontal, │ vertical, ╱ diagonal); si el rival forma una línea se te apagan los tres. Con los tres encendidos al terminar tu jugada, ganas"; },
+			valor: function() { return "Victoria inmediata"; }, on: {VICTORIA_TRIADA: true}, off: {VICTORIA_TRIADA: false}}
 	];
 	var nuevos = {PRIMER_GOLPE: 1, TRIADA: 1, VINCULO: 1, ASEDIO: 1, RACHA: 1, UMBRAL: 1}, mults = {RESILIENCIA: 1, ULTRA: 1}, porId = {};
 	for (var i = 0; i < lista.length; i++) {
-		lista[i].grupo = mults[lista[i].id] ? "multiplicadores" : (nuevos[lista[i].id] ? "nuevos" : "existentes");
+		lista[i].grupo = mults[lista[i].id] ? "multiplicadores" : (nuevos[lista[i].id] ? "nuevos" : (/^VICTORIA_/.test(lista[i].id) ? "victorias" : "existentes"));
 		porId[lista[i].id] = lista[i];
 	}
 	var v = function(valor, texto) { return {valor: valor, texto: texto}; };

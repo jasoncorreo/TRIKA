@@ -363,15 +363,22 @@ Game.Hud = (function() {
 	H.FUENTE = "'Palatino Linotype', 'Book Antiqua', Palatino, Constantia, Georgia, serif";
 	H.COLOR = {AZUL: {punto: "#4f8dff", letra: "#8fb6ff"}, ROJO: {punto: "#e0484a", letra: "#ff8a86"}, ORO: "#c9a45c"};
 
+	/**
+	 * Alto extra (px a 1080) del borde inferior de la placa para los tres marcadores de la Tríada (VICTORIA_TRIADA, 16-dic-2026): una franja propia bajo los
+	 * orbes y sus rótulos «Vida»/«Maná», para que los símbolos no tapen nada. 0 con la regla apagada (la placa recupera su altura de siempre).
+	 */
+	H.EXTRA_TRIADA = 38;
+	H.extraTriada = function() { return Engine.rule(Game, "VICTORIA_TRIADA") ? H.EXTRA_TRIADA : 0; };
+
 	/** Pantalla vertical: placa y cinta al comienzo de la fila del HUD (encima de la mano del rival, debajo de la propia); sin alma de turno (no hay sitio). */
 	function areaVertical(local) {
-		var L = Game.CARD_LENGTH, k = L * 1.1 / REF, w = 208 * k, h = 172 * k, ancho = Math.min(Game.anchoUtil(), 4.6 * L);
+		var L = Game.CARD_LENGTH, k = L * 1.1 / REF, w = 208 * k, extra = H.extraTriada() * k, h = 172 * k + extra, ancho = Math.min(Game.anchoUtil(), 4.6 * L);
 		var mano = jaws.height / 2 + (Game.handOffset(false) + Game.HAND_CARD_SCALE / 2) * L;   // borde exterior de la mano local
 		var yl = mano + Math.max((jaws.height - mano - h) / 2, 0), y = local ? yl : jaws.height - yl - h;
-		var x0 = (jaws.width - ancho) / 2, x = x0 + L * 0.05, placaH = 134 * k, cintaH = 34 * k, hueco = 4 * k;
+		var x0 = (jaws.width - ancho) / 2, x = x0 + L * 0.05, placaH = 134 * k + extra, cintaH = 34 * k, hueco = 4 * k;
 		var placaY = local ? y : y + cintaH + hueco, cintaY = local ? y + placaH + hueco : y;
 		return {local: !!local, k: k, x: x, y: y, w: w, h: h, cx: x + w / 2, placaY: placaY, placaH: placaH, cintaY: cintaY, cintaH: cintaH,
-			r: 50 * k, orbY: placaY + 58 * k, vpX: x + w / 2 - 51 * k, manaX: x + w / 2 + 51 * k, almaTop: y, alma: null, x0: x0, ancho: ancho};
+			r: 50 * k, orbY: placaY + 58 * k, vpX: x + w / 2 - 51 * k, manaX: x + w / 2 + 51 * k, almaTop: y, alma: null, x0: x0, ancho: ancho, triadaY: extra ? placaY + 134 * k : null, triadaH: extra};
 	}
 
 	/**
@@ -382,17 +389,17 @@ Game.Hud = (function() {
 	 */
 	H.area = function(local) {
 		if (Game.vertical) return areaVertical(local);
-		var L = Game.CARD_LENGTH, k = L / REF, w = 208 * k, h = 172 * k, m = 3 * k;
+		var L = Game.CARD_LENGTH, k = L / REF, w = 208 * k, extra = H.extraTriada() * k, h = (172 + H.extraTriada()) * k, m = 3 * k;
 		var handOuter = (Game.handOffset(false) + Game.HAND_CARD_SCALE / 2) * L, pad = L * 0.06;
 		var x0 = local ? jaws.width / 2 + handOuter + pad : pad, x1 = local ? jaws.width - pad : jaws.width / 2 - handOuter - pad;
 		var x = Math.max(m, Math.min((x0 + x1) / 2 - w / 2, jaws.width - m - w));
-		var placaH = 134 * k, cintaH = 34 * k, hueco = 4 * k, almaH = 62 * k;
+		var placaH = 134 * k + extra, cintaH = 34 * k, hueco = 4 * k, almaH = 62 * k;
 		var y = local ? jaws.height - 36 * k - h : 2 * k + almaH;
 		var placaY = local ? y : y + cintaH + hueco, cintaY = local ? y + placaH + hueco : y;
 		var almaTop = local ? placaY - almaH : y - almaH;
 		return {local: !!local, k: k, x: x, y: y, w: w, h: h, cx: x + w / 2, placaY: placaY, placaH: placaH, cintaY: cintaY, cintaH: cintaH,
 			r: 50 * k, orbY: placaY + 58 * k, vpX: x + w / 2 - 51 * k, manaX: x + w / 2 + 51 * k,
-			almaTop: almaTop, alma: {x: x + w / 2, y: almaTop + almaH / 2, h: 52 * k}};
+			almaTop: almaTop, alma: {x: x + w / 2, y: almaTop + almaH / 2, h: 52 * k}, triadaY: extra ? placaY + 134 * k : null, triadaH: extra};
 	};
 
 	function rect(ctx, x, y, w, h, r) {
@@ -776,6 +783,7 @@ Game.Hud = (function() {
 			ctx.textAlign = "left";
 			var tw = anchoEsp(ctx, txt, 1.5 * k), pw = tw + 12 * k;
 			var px = a.local ? 0 : a.w - pw, py = (a.local ? 0 : cy) - ph + 2 * k;
+			if (!a.local && a.y + py < 0) py = cy + a.cintaH;   // sin sitio encima de la cinta (vertical): justo debajo, sin tapar el nombre
 			py = Math.max(-a.y, Math.min(py, jaws.height - a.y - ph));   // que no se salga de la pantalla
 			rect(ctx, px, py, pw, ph, 5 * k);
 			ctx.fillStyle = "rgba(24, 18, 8, 0.92)";

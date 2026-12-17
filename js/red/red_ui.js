@@ -174,12 +174,14 @@ Game.RedUI = {
 
 	/** El anfitrión no deja entrar: versiones distintas (lo ven los dos) o sala llena (solo quien llega). */
 	rechazo: function(info) {
-		var llena = info.motivo === "llena", txt = llena ? "La sala ya está completa" : "Versiones distintas: el anfitrión usa la ver " + info.versionAnfitrion + " y el invitado la ver " + info.versionInvitado +
+		var llena = info.motivo === "llena", proto = info.motivo === "protocolo";
+		var txt = llena ? "La sala ya está completa" : proto ? "Protocolo de red distinto: el anfitrión usa el " + info.protocoloAnfitrion + " y el invitado el " + info.protocoloInvitado +
+			". Los dos deben abrir la misma versión del juego." : "Versiones distintas: el anfitrión usa la ver " + info.versionAnfitrion + " y el invitado la ver " + info.versionInvitado +
 			". Los dos deben abrir la misma versión del juego.";
 		var s = Game.Red.sesion;
 		if (s && s.iniciada) {   // reconexión con otra versión: se enseña en el recuadro de pausa
 			var e = Game.RedUI.el("red-pausa");
-			if (e) { e.innerHTML = '<h2>' + (llena ? "No se pudo volver" : "Versiones distintas") + '</h2><p class="note">' + txt + '</p>'; e.hidden = false; }
+			if (e) { e.innerHTML = '<h2>' + (llena ? "No se pudo volver" : proto ? "Protocolo distinto" : "Versiones distintas") + '</h2><p class="note">' + txt + '</p>'; e.hidden = false; }
 		} else
 			Game.RedUI.estado(txt, true);
 	},

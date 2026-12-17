@@ -2,7 +2,7 @@
 
 /**
  * Pantalla de título (fase C): superposición HTML (#titulo en index.html) con Jugar / Aprender / Pruebas / Créditos.
- * Paneles: "principal", "jugar" (Contra la CPU, En red [próximamente], Dos jugadores) y "aprender" (las 6 lecciones).
+ * Paneles: "principal", "jugar" (Contra la CPU, En red [próximamente], Dos jugadores) y "aprender" (las 8 lecciones).
  * Teclado: flechas arriba/abajo, Enter, Esc (vuelve al panel principal). La partida se crea al elegir modo (Game.elegirModo).
  */
 Game.Titulo = {
@@ -54,6 +54,7 @@ Game.Titulo = {
 	mostrar: function() {
 		var T = Game.Titulo, t = T.el("titulo");
 		Game.enMenu = true;
+		if (Game.FX && Game.FX.clear) Game.FX.clear();   // sin efectos a medias ni auras de la partida que se deja
 		if (Game.Sound && Game.Sound.musica) Game.Sound.musica("menu");   // música tranquila de menú (si ya suena una, sigue)
 		if (Game.Auction && Game.Auction.close) Game.Auction.close();
 		if (Game.Viewer) Game.Viewer.close();

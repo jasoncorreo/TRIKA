@@ -1,7 +1,7 @@
 "use strict";
 
 /**
- * APRENDER (fase C): controlador de las 6 lecciones (datos en js/datos/tutorial.js, Game.LECCIONES).
+ * APRENDER (fase C): controlador de las 8 lecciones (datos en js/datos/tutorial.js, Game.LECCIONES).
  * Parte pura (sin pantalla; la usa test/prueba_tutorial.js): opcionesPartida, prepararPartida (jugadas previas), jugadaRival (guion),
  * crearSeguimiento / observar (los pasos y la meta avanzan al ver los eventos del motor).
  * Parte de pantalla: recuadro de guía HTML (#tutorial-guia, lateral), resaltado de casilla/carta (main.js lo dibuja), progreso en
@@ -21,7 +21,7 @@ Game.Tutorial = {
 
 	/** Reglas que Aprender apaga en todas las lecciones: sus guiones y textos son anteriores a ellas (p. ej. «perdió 3 de vida» sin ¡PRIMER GOLPE!). */
 	REGLAS_BASE: {FIRST_PLAYER_LINE_BONUS_DAMAGE: 0, BONUS_TRIADA: false, BONUS_VINCULO: false, BONUS_ASEDIO: false, BONUS_RACHA: false,
-		BONUS_UMBRAL: false, BONUS_RESILIENCIA: false, BONUS_ULTRA: false},
+		BONUS_UMBRAL: false, BONUS_RESILIENCIA: false, BONUS_ULTRA: false, VICTORIA_NEXOS: false, VICTORIA_TRIADA: false},   // las lecciones 7 y 8 encienden la suya
 
 	/** Reglas de la lección sobre las del juego (Game): se aplican al crear la partida (el modo tutorial ya puso las de por defecto). */
 	aplicarReglas: function(lec) {
@@ -41,9 +41,18 @@ Game.Tutorial = {
 		return out;
 	},
 
+	/** Marcadores iniciales de Tríada de la lección ({azul: [direcciones], rojo: [...]}) en el formato de Engine.createGame ({player: {horizontal: true}, opponent: ...}). */
+	triadaDe: function(lec) {
+		var out = {player: {}, opponent: {}}, lados = {azul: "player", rojo: "opponent"};
+		for (var k in (lec.triada || {}))
+			(lec.triada[k] || []).forEach(function(d) { out[lados[k]][d] = true; });
+		return out;
+	},
+
 	/** Opciones de Engine.createGame de la lección: mazos fijos sin barajar, empieza el azul, elementos fijos (las reglas son las de Game). */
 	opcionesPartida: function(lec, catalogo) {
 		return {
+			triada: Game.Tutorial.triadaDe(lec),
 			rules: Game,
 			seed: lec.semilla,
 			decks: {player: Engine.resolveDeck(lec.mazos.azul, catalogo, undefined, "lección (azul)"),
@@ -57,6 +66,10 @@ Game.Tutorial = {
 	/** Jugadas previas de la lección (alternan azul y rojo desde el azul). @return {boolean} false si alguna no fue legal */
 	prepararPartida: function(state, lec) {
 		var previas = lec.previas || [], ok = true;
+		if (lec.triada) {   // marcadores iniciales (main.js no pasa `triada` a createGame): objetos nuevos, sin eventos
+			var tri = Game.Tutorial.triadaDe(lec);
+			["player", "opponent"].forEach(function(k) { state[k].triada = {horizontal: !!tri[k].horizontal, vertical: !!tri[k].vertical, diagonal: !!tri[k].diagonal}; });
+		}
 		for (var i = 0; i < previas.length; i++) {
 			var hand = Engine.turnHand(state), idx = -1;
 			for (var h = 0; h < hand.length; h++)
@@ -111,6 +124,7 @@ Game.Tutorial = {
 		if (c.posicion !== undefined && e.position !== c.posicion - 1) return false;
 		if (c.carta !== undefined && !(e.card && e.card.id === c.carta)) return false;
 		if (c.tipo !== undefined && e.tipo !== c.tipo) return false;
+		if (c.motivo !== undefined && e.motivo !== c.motivo) return false;
 		if (c.costeMin !== undefined && !(e.card && e.card.mana >= c.costeMin)) return false;
 		if (c.origen !== undefined && e.from !== c.origen) return false;
 		return true;
@@ -158,8 +172,20 @@ Game.Tutorial = {
 			seg.pasoT = (seg.paso < lec.pasos.length) ? T.crearTracker(lec.pasos[seg.paso].condicion) : null;
 			cambio = true;
 		}
-		for (i = 0; i < eventos.length; i++)
-			if (eventos[i].type === "gameOver" && eventos[i].winner !== Engine.PLAYER) { seg.perdida = true; cambio = true; }
+		for (i = 0; i < eventos.length; i++)   // winner: 1 azul, -1 rojo, 0 empate
+			if (eventos[i].type === "gameOver" && !(eventos[i].winner > 0)) { seg.perdida = true; cambio = true; }
+		// La jugada ganadora cierra la partida: si el alumno la hizo sin pulsar «Entendido» en los pasos informativos anteriores, se dan por vistos
+		// (los informativos del final, que se leen después de la victoria, siguen pendientes).
+		if (seg.meta.ok && !seg.perdida && seg.paso < lec.pasos.length && eventos.some(function(e) { return e.type === "gameOver"; })) {
+			var ult = -1;
+			for (i = 0; i < lec.pasos.length; i++)
+				if (!lec.pasos[i].condicion.continuar) ult = i;
+			if (seg.paso <= ult) {
+				seg.paso = ult + 1;
+				seg.pasoT = (seg.paso < lec.pasos.length) ? T.crearTracker(lec.pasos[seg.paso].condicion) : null;
+				cambio = true;
+			}
+		}
 		if (seg.meta.ok && seg.paso >= lec.pasos.length && !seg.perdida) {
 			seg.superada = true;
 			cambio = true;
@@ -230,6 +256,12 @@ Game.Tutorial = {
 		}
 	},
 
+	/** ¿Se ganó la partida de la lección pero queda algún paso «Entendido» por leer? (un clic en el tablero no debe reiniciarla) */
+	faltaLeer: function() {
+		var seg = Game.Tutorial.seg;
+		return !!(seg && seg.meta.ok && !seg.superada && !seg.perdida && seg.pasoT && seg.pasoT.c.continuar);
+	},
+
 	/** Lo que se resalta ahora: {casilla: índice 0-15 o -1, carta: id o null} o null (nada, lección superada o perdida). */
 	resaltado: function() {
 		var seg = Game.Tutorial.seg;
@@ -285,6 +317,8 @@ Game.Tutorial = {
 		if (!el || !T.seg) return;
 		el.innerHTML = T.panelHtml(T.seg, T.actual);
 		el.hidden = false;
+		var act = el.querySelector ? el.querySelector("li.actual") : null;   // el paso actual, a la vista
+		el.scrollTop = (act && !Game.vertical) ? Math.max(0, act.offsetTop - 8) : 0;
 		Game.needsRender = true;
 	},
 
@@ -292,7 +326,9 @@ Game.Tutorial = {
 	accion: function(que) {
 		var T = Game.Tutorial, n = T.actual, g = Game.instance;
 		if (que === "continuar") {
+			var estabaSuperada = T.seg && T.seg.superada;
 			if (g && T.pulsarContinuar(T.seg, g.getState())) {
+				if (T.seg.superada && !estabaSuperada) T.marcarSuperada(n);   // el último paso informativo cierra la lección (p. ej. la 8, tras la victoria)
 				if (Game.Sound) Game.Sound.play("LESSON_STEP");
 				T.dibujarPanel();
 			}

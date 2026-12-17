@@ -80,7 +80,7 @@ Game.Clave = {
 
 /** Panel de ESTADÍSTICAS (menú Pruebas → Estadísticas, o Ctrl+Mayús+H): datos de Game.Estadisticas con filtros, y el detalle de cada partida. */
 Game.EstadisticasUI = {
-	filtro: {modo: "personas", rival: "", jugador: "", version: "", reglas: ""},
+	filtro: {modo: "personas", rival: "", jugador: "", version: "", reglas: "", motivo: ""},
 	orden: "usos",
 	todas: false,       // tabla de cartas entera
 	detalle: null,      // partida abierta
@@ -88,7 +88,7 @@ Game.EstadisticasUI = {
 	MODOS: {cpu: "Contra la CPU", local: "Dos jugadores", red: "En red", pruebas: "Pruebas"},
 	RIVALES: {BALANCED: "Balanceada", OFFENSIVE: "Ofensiva", DEFENSIVE: "Defensiva", RANDOM: "Aleatoria", STRATEGIST: "Estratega", MONTECARLO: "Montecarlo",
 		red: "Persona (en red)", persona: "Persona (mismo equipo)"},
-	MOTIVOS: {vida: "Vida a 0", life: "Vida a 0", mana: "Sin maná", deck: "Mazo vacío", moves: "Sin jugadas", hand: "Mano vacía", cards: "Sin cartas", rendicion: "Rendición"},
+	MOTIVOS: {vida: "Vida a 0", life: "Vida a 0", mana: "Sin maná", deck: "Mazo vacío", moves: "Sin jugadas", hand: "Mano vacía", cards: "Sin cartas", rendicion: "Rendición", nexos: "Conquista de Nexos", triada: "Tríada perfecta"},
 
 	visible: function() { var d = document.getElementById("estadisticas"); return !!d && d.hidden === false; },
 	abrir: function() {
@@ -205,7 +205,8 @@ Game.EstadisticasUI = {
 			op("rival", "Rival", lista("Todos", function(p) { return p.rival; }, function(v) { return U.RIVALES[v] || v; })) +
 			op("jugador", "Jugador", lista("Todos", function(p) { return p.jugador || d.jugador; }, function(v) { return v + (apodos["_" + v] ? " · " + apodos["_" + v] : "") + (v === d.jugador ? " (este equipo)" : ""); })) +
 			op("version", "Versión", lista("Todas", function(p) { return p.version; }, String)) +
-			op("reglas", "Reglas", [["", "Todas"], ["defecto", "Por defecto"], ["cambiadas", "Cambiadas"]]) + '</div>';
+			op("reglas", "Reglas", [["", "Todas"], ["defecto", "Por defecto"], ["cambiadas", "Cambiadas"]]) +
+			op("motivo", "Final", [["", "Todos"], ["alternativa", "Nexos o Tríada"], ["nexos", "Conquista de Nexos"], ["triada", "Tríada perfecta"], ["vida", "Vida a 0"]]) + '</div>';
 	},
 
 	html: function() {

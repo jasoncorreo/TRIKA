@@ -457,6 +457,7 @@ function Game() {
 		if (!fullBoard && linesRemoved >= Game.LINE_LENGTH)
 			showMessage(Game.Image.SPECIAL_LINE);
 		Game.FX.onEvents(events, state);
+		if (Game.Victorias) Game.Victorias.alEventos(events, state);   // VICTORIA_NEXOS / VICTORIA_TRIADA: auras, marcadores y su sonido, a su tiempo
 		if (Game.modo === "tutorial")
 			Game.Tutorial.alEventos(events, state);   // APRENDER: avanza los pasos y la meta
 		if (newCombo !== undefined) {
@@ -754,6 +755,7 @@ function Game() {
 			}
 		}
 		Game.FX.drawGhosts();
+		Game.Victorias.dibujarNexos(state.rules);   // aura de las esquinas conquistadas (VICTORIA_NEXOS), encima de las cartas
 
 		// side columns: counters (placa + cinta, iluminadas en el turno), deck and graveyard (both sides),
 		// "Sacrificios" (right), info box "Habilidad" (left)
@@ -775,6 +777,10 @@ function Game() {
 		updateExileButton();
 		updateAbilityButtons();
 		updateGraveyardViewer();
+		if (!isGameOver()) {   // «¡3 Nexos! Protege la cuarta esquina» a quien debe proteger, encima de las pilas
+			Game.Victorias.dibujarAviso(right.hud, Game.PLAYER, state.rules);
+			Game.Victorias.dibujarAviso(left.hud, Game.OPPONENT, state.rules);
+		}
 		drawSwallows();
 		drawDrag();
 		if (comboShown !== undefined && comboShown.time >= 0 && !isGameOver())
@@ -1063,8 +1069,10 @@ function Game() {
 				if (Game.Sound.musica && Game.modo !== "tutorial")
 					Game.Sound.musica((w > 0 || (w !== 0 && !Game.settings.OPPONENT_AI && Game.modo !== "red")) ? "victoria" : "derrota");
 			}
-			if (textAlpha < 1)
+			if (textAlpha < 1) {
 				textAlpha += (delta / 750);
+				if (textAlpha >= 1) forceRender = true;   // con un fotograma lento pasa de 0 a 1 de golpe: draw() ya no pinta y el resultado no se vería nunca
+			}
 			return;
 		}
 
@@ -1286,6 +1294,8 @@ function Game() {
 	function keyRestart() { if (!Game.enMenu && state !== undefined && Game.modo !== "red") restart(true); }
 	/** Fin de la partida (clic / Z): se vuelve a empezar; en red no hay revancha (la sala se cierra y se vuelve al título). */
 	function reiniciarOSalir() {
+		if (Game.modo === "tutorial" && Game.Tutorial.faltaLeer())
+			return;   // APRENDER: la jugada final ya se hizo pero queda un paso por leer (lección 8): se sigue desde el recuadro
 		if (Game.modo === "red") {
 			Game.Red.cerrar();
 			Game.Titulo.mostrar();
@@ -1690,6 +1700,7 @@ function Game() {
 		manoOscura = {p: 0, o: 0};
 		almaAlfa = {p: 0, o: 0};
 		rachaRota = {p: null, o: null};
+		Game.Victorias.sincronizar(state);   // auras y marcadores como el estado (vacíos, salvo lecciones con cartas ya puestas)
 		forceRender = true;
 	}
 
@@ -2231,21 +2242,26 @@ function Game() {
 		return (pl <= ol) ? Game.PLAYER : Game.OPPONENT;
 	}
 
-	/** Motivo de la derrota bajo el resultado (sin vida no hace falta decirlo): mazo vacío, maná, mano vacía o sin cartas. */
+	/** Motivo de la derrota bajo el resultado (sin vida no hace falta decirlo): sin carta que robar, sin maná, sin jugadas, rendición... */
 	function drawLoseReason() {
 		if (state.anulada) {   // red: se desconectaron los dos
 			drawFinalText("Partida anulada");
 			return;
 		}
 		var r = state.loseReason, who = (state.loser === Game.PLAYER) ? "El azul" : "El rojo";
-		var txt = {deck: " se quedó sin cartas en el mazo", mana: " se quedó sin maná al pagar", hand: " se quedó sin cartas en la mano", cards: " empezó su turno sin cartas",
+		var alt = state.loser === undefined ? null : Game.Victorias.textoFinal(r, !state.loser);   // victoria alternativa (Nexos / Tríada): el motivo es el de quien GANA
+		if (alt) {
+			drawFinalText(alt.titulo, alt.detalle);
+			return;
+		}
+		var txt = {deck: " no pudo robar: su mazo está vacío", mana: " se quedó sin maná al pagar", hand: " se quedó sin cartas en la mano", cards: " empezó su turno sin cartas",
 			moves: " se quedó sin jugadas (ninguna carta que pudiera colocar)", rendicion: " se rindió", abandono: " abandonó la partida"}[r];
 		if (!txt || state.loser === undefined) return;
 		drawFinalText(who + txt);
 	}
 
-	/** Línea de texto bajo el resultado (motivo de la derrota). */
-	function drawFinalText(texto) {
+	/** Línea de texto bajo el resultado (motivo de la derrota); con `detalle`, el motivo va grande y debajo una línea que explica qué pasó. */
+	function drawFinalText(texto, detalle) {
 		var ctx = jaws.context, L = Game.CARD_LENGTH;
 		ctx.save();
 		ctx.globalAlpha = Math.min(1, textAlpha);
@@ -2256,6 +2272,17 @@ function Game() {
 		ctx.strokeStyle = "rgba(0, 0, 0, 0.8)";
 		ctx.fillStyle = "#ffe7a8";
 		var y = jaws.height / 2 + L * 0.85;
+		if (detalle) {
+			ctx.font = "bold " + Math.max(L * 0.22, 14) + "px 'Open Sans Light', sans-serif";
+			ctx.lineWidth = Math.max(L * 0.04, 3);
+			ctx.strokeText(texto, jaws.width / 2, y, jaws.width * 0.96);
+			ctx.fillText(texto, jaws.width / 2, y, jaws.width * 0.96);
+			ctx.font = "bold " + Math.max(L * 0.12, 10) + "px 'Open Sans Light', sans-serif";
+			ctx.lineWidth = Math.max(L * 0.025, 2);
+			ctx.fillStyle = "#f3e7c9";
+			y += L * 0.26;
+			texto = detalle;
+		}
 		ctx.strokeText(texto, jaws.width / 2, y, jaws.width * 0.96);
 		ctx.fillText(texto, jaws.width / 2, y, jaws.width * 0.96);
 		ctx.restore();
@@ -2322,6 +2349,7 @@ function Game() {
 			var rr = rachaRota[rk];
 			Game.Hud.dibujarRacha(s.hud, side(owner).racha || 0, rr ? {t: Date.now() - rr.en, nivel: rr.nivel} : null);
 		}
+		Game.Victorias.dibujarTriada(s.hud, owner, state.rules);   // los tres marcadores de la Tríada junto a la placa (VICTORIA_TRIADA)
 		if (!isGameOver())   // RESILIENCIA activa (misma condición del motor): brillo tenue en los orbes
 			resiliente = Engine.resilienciaActiva(state.rules, Engine.life(state, owner), Engine.life(state, !owner));
 		if (Game.settings.COUNTER_ORBS !== false) {
@@ -2785,6 +2813,7 @@ function Game() {
 		Game.FX.clear();
 		abilityQueue = []; message = undefined; messageQueue = []; comboShown = undefined; swallows = [];
 		anim = undefined; selectedCard = 0; selectedPosition = -1; textAlpha = isGameOver() ? 1 : 0;
+		Game.Victorias.sincronizar(state);   // repetición de la partida en red: auras y marcadores como el estado, sin animar
 		forceRender = true;
 		if (Game.RedUI) Game.RedUI.alEmpezar();
 	}

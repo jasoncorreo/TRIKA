@@ -23,7 +23,8 @@
  * PROTOCOLO (mensajes JSON con campo `tipo`):
  *   hola {version, protocolo, reconexion, mazo, clave, apodo}  invitado → anfitrión, al abrirse el enlace (y al reconectar). `clave` = al azar,
  *     de su pestaña: reserva el asiento, así que un tercero no puede entrar ni siquiera con la partida en pausa
- *   rechazo {motivo, versionAnfitrion, versionInvitado}  anfitrión → invitado: motivo "version" (los dos muestran las versiones) o
+ *   rechazo {motivo, versionAnfitrion, versionInvitado, protocoloAnfitrion, protocoloInvitado}  anfitrión → invitado: motivo "version" (los dos muestran las versiones),
+ *     "protocolo" (versión igual pero R.PROTOCOLO distinto: reglas y eventos incompatibles) o
  *     "llena" (la sala ya tiene dos jugadores; solo lo ve quien llega)
  *   config {config}                                anfitrión → invitado: {semilla, reglas, opciones, mazos, apodos}; empieza la partida
  *   accion {n, accion}                             anfitrión → invitado: acción n (1, 2, ...) ya validada y aplicada
@@ -42,7 +43,7 @@
 Game.Red = (function() {
 	var R = {};
 
-	R.PROTOCOLO = 1;
+	R.PROTOCOLO = 2;   // 2 (16-dic-2026): reglas VICTORIA_NEXOS / VICTORIA_TRIADA y eventos nexo, triadaMarcador y victoria; el anfitrión rechaza otro protocolo
 	R.LATIDO_MS = 2000;      // cada cuánto se envía un latido
 	R.SILENCIO_MS = 6000;    // sin recibir nada durante este tiempo: desconectado
 	R.GRACIA_MS = 60000;     // cuenta atrás de la pausa: si el otro no vuelve, abandono
@@ -348,6 +349,7 @@ Game.Red = (function() {
 		this.juego = o.juego;
 		this.codigo = o.codigo;
 		this.version = (o.version !== undefined) ? o.version : Game.VERSION;
+		this.protocolo = (o.protocolo !== undefined) ? o.protocolo : R.PROTOCOLO;   // (solo las pruebas lo cambian)
 		this.config = o.config || null;
 		this.acciones = o.acciones ? o.acciones.slice() : [];
 		this.iniciada = (o.iniciada !== undefined) ? o.iniciada : !!this.config;   // la partida ya existe en este cliente
@@ -436,7 +438,7 @@ Game.Red = (function() {
 		this.conectado = true;
 		this.identificado = false;
 		if (!this.anfitrion)   // el invitado se presenta (también al reconectar)
-			this.enviar({tipo: "hola", version: this.version, protocolo: R.PROTOCOLO, reconexion: this.iniciada, mazo: this.mazoPropio(), clave: this.clave, apodo: this.apodoPropio()});
+			this.enviar({tipo: "hola", version: this.version, protocolo: this.protocolo, reconexion: this.iniciada, mazo: this.mazoPropio(), clave: this.clave, apodo: this.apodoPropio()});
 	};
 
 	Sesion.prototype.cerrado = function() {
@@ -551,6 +553,7 @@ Game.Red = (function() {
 		if (!m || m.tipo !== "hola") return;
 		if (this.estado === "cerrada" || !this.admite(m)) c.rechazar({tipo: "rechazo", motivo: "llena"});
 		else if (m.version !== this.version) c.rechazar({tipo: "rechazo", motivo: "version", versionAnfitrion: this.version, versionInvitado: m.version});
+		else if (m.protocolo !== this.protocolo) c.rechazar({tipo: "rechazo", motivo: "protocolo", protocoloAnfitrion: this.protocolo, protocoloInvitado: m.protocolo});
 		else c.aceptar();
 	};
 
@@ -566,6 +569,13 @@ Game.Red = (function() {
 			this.rechazo = info;
 			if (this.juego.alRechazo) this.juego.alRechazo(info);
 			return;   // la sala sigue abierta para otro invitado (o el mismo, ya con la misma versión)
+		}
+		if (m.protocolo !== this.protocolo) {   // 16-dic-2026: otro protocolo = otras reglas y eventos; no se puede jugar aunque la versión coincida
+			var infoP = {motivo: "protocolo", protocoloAnfitrion: this.protocolo, protocoloInvitado: m.protocolo};
+			this.enviar({tipo: "rechazo", motivo: "protocolo", protocoloAnfitrion: this.protocolo, protocoloInvitado: m.protocolo});
+			this.rechazo = infoP;
+			if (this.juego.alRechazo) this.juego.alRechazo(infoP);
+			return;
 		}
 		this.conectado = true;
 		this.identificado = true;
@@ -587,7 +597,7 @@ Game.Red = (function() {
 	};
 
 	Sesion.prototype.recibirRechazo = function(m) {
-		var info = {motivo: m.motivo, versionAnfitrion: m.versionAnfitrion, versionInvitado: m.versionInvitado};
+		var info = {motivo: m.motivo, versionAnfitrion: m.versionAnfitrion, versionInvitado: m.versionInvitado, protocoloAnfitrion: m.protocoloAnfitrion, protocoloInvitado: m.protocoloInvitado};
 		this.rechazo = info;
 		this.cambiar("rechazada");
 		if (this.juego.alRechazo) this.juego.alRechazo(info);
@@ -631,7 +641,7 @@ Game.Red = (function() {
 	Sesion.prototype.pedirSync = function() {
 		if (this.ahora() - this.ultimoSync < R.REINTENTO_MS) return;
 		this.ultimoSync = this.ahora();
-		this.enviar({tipo: "hola", version: this.version, protocolo: R.PROTOCOLO, reconexion: true, clave: this.clave});
+		this.enviar({tipo: "hola", version: this.version, protocolo: this.protocolo, reconexion: true, clave: this.clave});
 	};
 
 	// ---- aplicación de acciones
@@ -801,7 +811,7 @@ Game.Red = (function() {
 		if (!transporte) return null;
 		if (!opciones.aparte) R.cerrar();
 		// la partida se crea al llegar un invitado con la misma versión: hasta entonces solo se guarda la configuración (iniciada: false)
-		var s = new Sesion({rol: "anfitrion", transporte: transporte, juego: juego, codigo: opciones.codigo || R.generarCodigo(), version: opciones.version,
+		var s = new Sesion({rol: "anfitrion", transporte: transporte, juego: juego, codigo: opciones.codigo || R.generarCodigo(), version: opciones.version, protocolo: opciones.protocolo,
 			config: opciones.config || R.crearConfig(opciones.semilla, juego.mazoLocal ? juego.mazoLocal() : undefined), iniciada: false, almacen: opciones.almacen});
 		if (!opciones.aparte) R.sesion = s;
 		s.crear();
@@ -814,7 +824,7 @@ Game.Red = (function() {
 		var transporte = opciones.transporte || (R.disponible() ? R.crearTransporte() : null);
 		if (!transporte) return null;
 		if (!opciones.aparte) R.cerrar();
-		var s = new Sesion({rol: "invitado", transporte: transporte, juego: juego, codigo: R.normalizarCodigo(codigo), version: opciones.version, almacen: opciones.almacen});
+		var s = new Sesion({rol: "invitado", transporte: transporte, juego: juego, codigo: R.normalizarCodigo(codigo), version: opciones.version, protocolo: opciones.protocolo, almacen: opciones.almacen});
 		if (!opciones.aparte) R.sesion = s;
 		s.unir();
 		return s;

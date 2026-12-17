@@ -966,6 +966,210 @@ FX.onEvents = function(ev) {
 	Game.settings.SEED = undefined; handlers.f5();
 	console.log('mazos aleatorios OK: ' + mazos.length + ' partidas, tamaños azul/rojo ' + mazos.map(m => m.cartas.join('/')).join(' '), '| maná ' + mazos.map(m => m.mana.join('/')).join(' '));
 })();
+// VICTORIAS ALTERNATIVAS (16-dic-2026, solo gráfico): auras de Nexos (latido por cantidad, destello al perder, fijas con REDUCED_FX), aviso «¡3 Nexos!» solo a
+// personas, símbolos de la Tríada (caben en la placa sin tapar orbes ni rótulos, en horizontal y vertical), cada marcador espera a que se vea su línea,
+// sonidos, pantalla final de los dos motivos, limpieza al reiniciar y nada dibujado con la regla apagada.
+(function pruebaVictorias() {
+	let malos = 0; const VMEDIDAS = [];
+	const falla = m => { anomalias++; malos++; console.log('ANOMALÍA: victorias alternativas, ' + m); };
+	const J = global('jaws'), cxOriginal = J.context, G = global('Game'), V = global('Game.Victorias'), Hud = global('Game.Hud');
+	const W0 = global('window.innerWidth'), H0 = global('window.innerHeight');
+	const grabar = () => {   // anota textos, trazos (moveTo/lineTo) y cuántas veces se hace stroke
+		const reg = {font: '', textos: [], puntos: [], strokes: 0}; let tx = 0, ty = 0; const pila = [];
+		const tam = () => { const m = /(\d+(?:\.\d+)?)px/.exec(reg.font); return m ? +m[1] : 10; };
+		const cx = new Proxy(cxOriginal, {
+			get(t, k) {
+				if (k === 'measureText') return s => ({width: String(s).length * tam() * 0.62});
+				if (k === 'fillText' || k === 'strokeText') return (s, x, y) => { reg.textos.push({s: String(s), x: x + tx, y: y + ty, tam: tam()}); };
+				if (k === 'moveTo' || k === 'lineTo') return (x, y) => { reg.puntos.push([x + tx, y + ty]); };
+				if (k === 'stroke') return () => { reg.strokes++; };
+				if (k === 'save') return () => { pila.push([tx, ty]); };
+				if (k === 'restore') return () => { const p = pila.pop(); if (p) { tx = p[0]; ty = p[1]; } };
+				if (k === 'translate') return (x, y) => { tx += x; ty += y; };
+				if (k === 'font') return reg.font;
+				return t[k];
+			},
+			set(t, k, v) { if (k === 'font') reg.font = v; return true; }
+		});
+		return {reg, cx};
+	};
+	const sonidos = () => { global('var _regV = []; var _pV = Game.Sound.play, _lV = Game.Sound.later; Game.Sound.play = function(k) { _regV.push(k); }; Game.Sound.later = function(k) { _regV.push(k); };'); };
+	const sonidosFin = () => { const r = global('_regV'); global('Game.Sound.play = _pV; Game.Sound.later = _lV;'); return r; };
+	const esperar = (cond, max) => { for (let i = 0; i < max; i++) { if (cond()) return i; game.update(); } return -1; };
+	const nuevaPartida = () => { handlers.f5(); for (let i = 0; i < 3000 && !evalJuego('init'); i++) game.update(); global('Game.settings.OPPONENT_AI = false; Game.settings.REDUCED_FX = false; Game.VICTORIA_NEXOS = true; Game.VICTORIA_TRIADA = true'); };
+	const nexo = (c, quien, gana, n) => evalJuego('handleEvents([{type: "nexo", casilla: ' + c + ', jugador: ' + quien + ', gana: ' + gana + ', nexos: ' + n + '}])');
+	const guardado = global('JSON.stringify({ia: Game.settings.OPPONENT_AI, red: Game.settings.REDUCED_FX})');
+	try {
+		nuevaPartida();
+		const dibuja = () => { game.draw(); };
+		// 1) AURAS: una por esquina con carta; el latido se acelera y se refuerza con 1, 2 y 3; aparece cuando le toca
+		nexo(0, 'true', 'true', 1);
+		if (esperar(() => V.estado().nexos[0], 60) < 0) falla('el aura de la esquina no aparece');
+		dibuja(); const n1 = V.ultimo.nexos.find(x => x.casilla === 0);
+		nexo(3, 'true', 'true', 2); esperar(() => V.estado().nexos[3], 60);
+		dibuja(); const n2 = V.ultimo.nexos.find(x => x.casilla === 3);
+		if (V.avisoActivo(false)) falla('aviso con solo 2 Nexos');
+		nexo(12, 'true', 'true', 3); esperar(() => V.estado().nexos[12], 60);
+		dibuja(); const n3 = V.ultimo.nexos.find(x => x.casilla === 12);
+		if (!(n1 && n2 && n3 && n1.nexos === 1 && n2.nexos === 2 && n3.nexos === 3 && n1.periodo > n2.periodo && n2.periodo > n3.periodo)) falla('el latido no se acelera con 1, 2 y 3 Nexos ' + JSON.stringify([n1, n2, n3]));
+		// el color es el del dueño: azul (79,141,255) y rojo (224,72,74)
+		let colores = [];
+		{ const g = grabar(); const sc = []; const prox = new Proxy(g.cx, {set(t, k, v) { if (k === 'strokeStyle') sc.push(String(v)); return Reflect.set(t, k, v); }, get(t, k) { return t[k]; }});
+		  J.context = prox; V.dibujarNexos(game.getState().rules); J.context = cxOriginal; colores = sc; }
+		if (colores.filter(c => c.indexOf('79,141,255') >= 0).length < 3) falla('el aura no usa el color del dueño: ' + colores.join('|'));
+		// aviso: «¡3 Nexos! Protege la cuarta esquina» al RIVAL (aquí dos personas: sí se muestra)
+		if (V.TEXTO_AVISO !== '¡3 Nexos! Protege la cuarta esquina') falla('texto del aviso: ' + V.TEXTO_AVISO);
+		if (!V.avisoActivo(false) || V.avisoActivo(true)) falla('el aviso debe ser para el rival de quien tiene 3 Nexos');
+		// 2) el aviso cabe en la cinta de quien lo ve, en horizontal y vertical, sin salirse
+		const medidas = [];
+		for (const [w, h] of [[W0, H0], [390, 700]]) {
+			global('window.innerWidth = ' + w + '; window.innerHeight = ' + h); evalJuego('resize()');
+			const a = Hud.area(false), g = grabar(), vert = !!global('Game.vertical'); J.context = g.cx; V.dibujarAviso(a, false, game.getState().rules); J.context = cxOriginal;
+			const ts = g.reg.textos.filter(x => V.TEXTO_AVISO.indexOf(x.s) >= 0 && x.s.length > 1), c = V.ultimo.aviso && V.ultimo.aviso.caja, modoV = vert ? "vertical" : "horizontal";
+			if (!c || ts.map(x => x.s).join(" ") !== V.TEXTO_AVISO || ts.length !== (vert ? 1 : 2)) { falla("el aviso no se dibuja entero (" + modoV + ")"); continue; }
+			for (const t of ts) {
+				const ancho = t.s.length * t.tam * 0.5;
+				if (ancho > c.w + 0.5 || t.y < c.y || t.y > c.y + c.h || t.tam < 9 || c.x < 0 || c.x + c.w > global("window.innerWidth") + 0.5 || c.y < 0 || c.y + c.h > global("window.innerHeight") + 0.5) falla("aviso fuera de la pantalla o ilegible (" + modoV + "): ancho " + ancho.toFixed(0) + "/" + c.w.toFixed(0) + " tam " + t.tam.toFixed(1));
+			}
+			medidas.push(modoV + " aviso " + V.ultimo.aviso.tam.toFixed(1) + " px");
+			if (V.dibujarAviso(Hud.area(true), true, game.getState().rules) !== undefined) falla('el aviso se dibuja al que no es');
+		}
+		global('window.innerWidth = ' + W0 + '; window.innerHeight = ' + H0); evalJuego('resize()');
+		// el aviso no se dirige a la CPU: contra la CPU (rojo) con 3 Nexos del azul no sale; si los tiene el rojo, sale para el azul
+		global('Game.settings.OPPONENT_AI = true');
+		if (V.esPersona(false) || !V.esPersona(true)) falla('esPersona contra la CPU');
+		global('var _dl = Game.duenoLocal, _mo = Game.modo; Game.modo = "red"; Game.duenoLocal = function() { return false; }');
+		if (!V.esPersona(false) || V.esPersona(true)) falla('en red el aviso es solo para el jugador de esta pantalla');
+		global('Game.modo = _mo; Game.duenoLocal = _dl; Game.settings.OPPONENT_AI = false');
+		// 3) perder una esquina: el aura se apaga con un destello y el aviso desaparece (ya no tiene 3)
+		nexo(12, 'true', 'false', 2); esperar(() => !V.estado().nexos[12], 60);
+		if (V.estado().nexos[12] || V.avisoActivo(false)) falla('la esquina perdida no apaga el aura o el aviso');
+		dibuja(); if (!V.ultimo.nexos.some(x => x.casilla === 12 && x.destello > 0)) falla('sin destello al perder la esquina');
+		// REDUCED_FX: aura fija (mismo brillo en dos instantes), sin destello al perder
+		global('Game.settings.REDUCED_FX = true');
+		const t0 = V.reloj; let t = Date.now() + 5000; V.reloj = () => t;
+		dibuja(); const f1 = V.ultimo.nexos.find(x => x.casilla === 0).alfa; t += 777; dibuja(); const f2 = V.ultimo.nexos.find(x => x.casilla === 0).alfa;
+		if (f1 !== f2) falla('aura con REDUCED_FX no es fija: ' + f1 + ' ' + f2);
+		nexo(3, 'true', 'false', 1); esperar(() => !V.estado().nexos[3], 60); dibuja();
+		if (V.ultimo.nexos.some(x => x.destello)) falla('destello con REDUCED_FX');
+		global('Game.settings.REDUCED_FX = false');
+		t += 1000; const a1 = (dibuja(), V.ultimo.nexos.find(x => x.casilla === 0).alfa); t += 700; const a2 = (dibuja(), V.ultimo.nexos.find(x => x.casilla === 0).alfa);
+		if (a1 === a2) falla('el aura no late sin REDUCED_FX');
+		V.reloj = t0;
+
+		// 4) TRÍADA: cada marcador espera a que se vea su línea (brillo de ~520 ms) y suena al encender y al apagar
+		nuevaPartida();
+		sonidos();
+		evalJuego('handleEvents([{type: "lines", owner: true, lines: [[0, 1, 2]], positions: [0, 1, 2], cards: [state.player.hand[0], state.player.hand[1], state.player.hand[2]], damage: 3}, {type: "triadaMarcador", jugador: true, direccion: "horizontal", enciende: true}])');
+		if (V.estado().triada.p.horizontal) falla('el marcador se enciende al instante, antes de ver su línea');
+		for (let i = 0; i < 15; i++) game.update();   // ~240 ms: la línea aún brilla
+		if (V.estado().triada.p.horizontal) falla('el marcador se enciende antes de que termine el brillo de su línea');
+		if (esperar(() => V.estado().triada.p.horizontal, 400) < 0) falla('el marcador nunca se enciende');
+		evalJuego('handleEvents([{type: "triadaMarcador", jugador: true, direccion: "horizontal", enciende: false}])');
+		esperar(() => !V.estado().triada.p.horizontal, 200);
+		const oidos = sonidosFin();
+		if (oidos.indexOf('TRIADA_ENCIENDE') < 0 || oidos.indexOf('TRIADA_APAGA') < 0 || oidos.indexOf('TRIADA_ENCIENDE') > oidos.indexOf('TRIADA_APAGA')) falla('sonidos de la Tríada: ' + oidos.join());
+		// símbolos: caben en la placa, no tapan orbes ni rótulos Vida/Maná, dentro de la pantalla; horizontal y vertical, local y rival, con y sin REDUCED_FX
+		evalJuego('handleEvents([{type: "triadaMarcador", jugador: true, direccion: "vertical", enciende: true}, {type: "triadaMarcador", jugador: false, direccion: "diagonal", enciende: true}])');
+		esperar(() => V.estado().triada.p.vertical && V.estado().triada.o.diagonal, 400);
+		const cajas = [];
+		for (const [w, h] of [[W0, H0], [390, 700]]) {
+			global('window.innerWidth = ' + w + '; window.innerHeight = ' + h); evalJuego('resize()');
+			const W = global('window.innerWidth'), H = global('window.innerHeight'), vert = !!global('Game.vertical'), L = global('Game.CARD_LENGTH');
+			for (const local of [true, false]) {
+				const a = Hud.area(local), g = V.geometria(a), cs = Math.max(L * 0.052, 8);
+				if (!g) { falla('sin geometría de los símbolos (franja de la placa)'); continue; }
+				for (const reducido of [false, true]) {
+					global('Game.settings.REDUCED_FX = ' + reducido);
+					const gr = grabar(); J.context = gr.cx; V.dibujos.triada = 0; V.dibujarTriada(a, local, game.getState().rules); J.context = cxOriginal;
+					const u = V.ultimo.triada;
+					if (V.dibujos.triada !== 1 || gr.reg.strokes !== 6 || u.marcadores.length !== 3) falla('se esperaban 3 símbolos ' + (vert ? 'vertical' : 'horizontal') + ' ' + (local ? 'local' : 'rival'));
+					const pts = gr.reg.puntos, xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+					if (pts.length < 6 || Math.min(...xs) < a.x || Math.max(...xs) > a.x + a.w || Math.min(...ys) < a.placaY || Math.max(...ys) > a.placaY + a.placaH || Math.min(...xs) < 0 || Math.max(...xs) > W || Math.max(...ys) > H || Math.min(...ys) < 0)
+						falla('símbolos fuera de la placa o de la pantalla (' + (vert ? 'vertical' : 'horizontal') + ', ' + (local ? 'local' : 'rival') + ') x ' + Math.min(...xs).toFixed(0) + '-' + Math.max(...xs).toFixed(0) + ' placa ' + a.x.toFixed(0) + '-' + (a.x + a.w).toFixed(0) + ' y ' + Math.min(...ys).toFixed(0) + '-' + Math.max(...ys).toFixed(0) + ' placa ' + a.placaY.toFixed(0) + '-' + (a.placaY + a.placaH).toFixed(0) + ' pantalla ' + W + 'x' + H);
+					// no tapan los orbes (círculo de radio r) ni el rótulo bajo cada orbe (~2,8 cs de ancho, bajo el orbe)
+					for (const ox of [a.vpX, a.manaX]) {
+						const dx = Math.max(Math.min(...xs), Math.min(ox, Math.max(...xs))) - ox, dy = Math.max(Math.min(...ys), Math.min(a.orbY, Math.max(...ys))) - a.orbY;
+						if (Math.hypot(dx, dy) < a.r) falla('un símbolo toca un orbe (' + (vert ? 'vertical' : 'horizontal') + ')');
+						if (Math.max(...xs) > ox - 1.4 * cs && Math.min(...xs) < ox + 1.4 * cs && Math.max(...ys) > a.orbY + a.r && Math.min(...ys) < a.orbY + a.r + 1.45 * cs - 0.03 * a.placaH) falla('un símbolo tapa el rótulo de un orbe (' + (vert ? 'vertical' : 'horizontal') + ')');
+					}
+					if (!reducido && local) cajas.push((vert ? 'vertical' : 'horizontal') + ' ' + g.w.toFixed(0) + 'x' + g.h.toFixed(0) + ' px (cada símbolo ' + g.cajas[0].w.toFixed(0) + 'x' + g.cajas[0].h.toFixed(0) + ', placa ' + a.w.toFixed(0) + ')');
+				}
+			}
+			// encendidos y apagados: el local tiene el vertical encendido y el rival el diagonal
+			const loc = V.estado().triada.p, riv = V.estado().triada.o;
+			if (loc.horizontal || !loc.vertical || loc.diagonal || riv.horizontal || riv.vertical || !riv.diagonal) falla('estado de los marcadores ' + JSON.stringify([loc, riv]));
+		}
+		global('Game.settings.REDUCED_FX = false; window.innerWidth = ' + W0 + '; window.innerHeight = ' + H0); evalJuego('resize()');
+		cajas.forEach(c => medidas.push(c));
+		VMEDIDAS.push(...medidas);
+		// con la regla apagada la placa recupera su altura y no hay franja
+		global('Game.VICTORIA_TRIADA = false');
+		{ const a = Hud.area(true); if (a.triadaY !== null || Math.abs(a.placaH - 134 * a.k) > 0.01) falla('con VICTORIA_TRIADA apagada la placa debe medir 134k y sin franja'); }
+		global('Game.VICTORIA_TRIADA = true');
+		{ const a = Hud.area(true); if (!(Math.abs(a.placaH - (134 + Hud.EXTRA_TRIADA) * a.k) < 0.01 && a.triadaY !== null)) falla('con VICTORIA_TRIADA la placa debe crecer ' + Hud.EXTRA_TRIADA + 'k'); }
+
+		// 5) VICTORIA: sonido propio tras ver lo último y pausa antes de la pantalla final; la pantalla dice el motivo de quien GANA
+		for (const [motivo, titulo, clave, quien, perdedor, quienTxt] of [['nexos', '¡CONQUISTA DE NEXOS!', 'VICTORIA_NEXOS', 'true', 'false', 'El azul'], ['triada', '¡TRÍADA PERFECTA!', 'VICTORIA_TRIADA', 'false', 'true', 'El rojo']]) {
+			nuevaPartida();
+			sonidos();
+			evalJuego('handleEvents([{type: "victoria", jugador: ' + quien + ', motivo: "' + motivo + '"}])');
+			if (!global('Game.FX.blocking()')) falla(motivo + ': sin pausa antes de la pantalla final');
+			if (esperar(() => V.estado().final, 200) < 0) falla(motivo + ': la victoria no se anuncia');
+			if (esperar(() => !global('Game.FX.blocking()'), 400) < 0) falla(motivo + ': la pausa no termina');
+			const oy = sonidosFin();
+			if (oy.indexOf(clave) < 0) falla(motivo + ': sin su sonido ' + clave + ' (' + oy.join() + ')');
+			evalJuego('state.loser = ' + perdedor + '; state.loseReason = "' + motivo + '"; textAlpha = 1; anim = undefined; message = undefined; messageQueue = [];');
+			for (const [w, h] of [[W0, H0], [390, 700]]) {
+				global('window.innerWidth = ' + w + '; window.innerHeight = ' + h); evalJuego('resize()');
+				const gr = grabar(); J.context = gr.cx; game.draw(); J.context = cxOriginal;
+				const tt = gr.reg.textos.map(x => x.s), vert = global('Game.vertical') ? 'vertical' : 'horizontal';
+				if (tt.indexOf(titulo) < 0) falla(motivo + ' (' + vert + '): falta «' + titulo + '» en la pantalla final: ' + tt.slice(-4).join(' | '));
+				const det = tt.find(x => x.indexOf(quienTxt + ' ') === 0 && /gana/.test(x));
+				if (!det || /se quedó|empezó su turno|se rindió|abandonó/.test(tt.join('|'))) falla(motivo + ' (' + vert + '): detalle de victoria ausente o texto de derrota raro: ' + tt.slice(-4).join(' | '));
+				const tg = gr.reg.textos.find(x => x.s === titulo);
+				if (tg && (tg.y > J.height || tg.tam < 10)) falla(motivo + ' (' + vert + '): título fuera de la pantalla');
+			}
+			global('window.innerWidth = ' + W0 + '; window.innerHeight = ' + H0); evalJuego('resize()');
+		}
+		const tx = V.textoFinal('rendicion', true); if (tx !== null) falla('textoFinal inventa un motivo');
+
+		// 6) LIMPIEZA: nueva partida y salir al título borran auras, marcadores, aviso y lo que estaba por pasar
+		nuevaPartida();
+		nexo(0, 'true', 'true', 1); nexo(3, 'true', 'true', 2); nexo(12, 'true', 'true', 3);
+		evalJuego('handleEvents([{type: "triadaMarcador", jugador: true, direccion: "diagonal", enciende: true}, {type: "victoria", jugador: true, motivo: "triada"}])');
+		esperar(() => V.estado().nexos[12], 60);
+		handlers.f5(); for (let i = 0; i < 3000 && !evalJuego('init'); i++) game.update();
+		for (let i = 0; i < 300; i++) game.update();
+		const e0 = V.estado();
+		if (Object.keys(e0.nexos).length || e0.triada.p.diagonal || e0.aviso || e0.final) falla('la partida nueva conserva lo de la anterior ' + JSON.stringify(e0));
+		global('Game.settings.OPPONENT_AI = false');
+		nexo(0, 'true', 'true', 1); nexo(3, 'true', 'true', 2); nexo(12, 'true', 'true', 3); esperar(() => V.estado().aviso, 60);
+		evalJuego('handleEvents([{type: "triadaMarcador", jugador: false, direccion: "horizontal", enciende: true}])'); esperar(() => V.estado().triada.o.horizontal, 400);
+		evalJuego('handleEvents([{type: "nexo", casilla: 15, jugador: true, gana: true, nexos: 4}])');   // queda por ver cuando se vuelve al título
+		try { global('Game.Titulo.mostrar()'); } catch (e) { falla('salir al título falla: ' + e.message); }
+		for (let i = 0; i < 100; i++) game.update();
+		const e1 = V.estado();
+		if (Object.keys(e1.nexos).length || e1.triada.o.horizontal || e1.aviso || e1.final) falla('salir al título no limpia ' + JSON.stringify(e1));
+		global('Game.enMenu = false');
+
+		// 7) con la regla apagada no se dibuja nada suyo
+		nuevaPartida();
+		nexo(0, 'true', 'true', 1); evalJuego('handleEvents([{type: "triadaMarcador", jugador: true, direccion: "horizontal", enciende: true}])'); esperar(() => V.estado().nexos[0] && V.estado().triada.p.horizontal, 400);
+		global('Game.VICTORIA_NEXOS = false; Game.VICTORIA_TRIADA = false');
+		V.dibujos = {nexos: 0, triada: 0, aviso: 0}; game.draw();
+		if (V.dibujos.nexos || V.dibujos.triada || V.dibujos.aviso) falla('con las reglas apagadas se dibuja algo: ' + JSON.stringify(V.dibujos));
+		global('Game.VICTORIA_NEXOS = true; Game.VICTORIA_TRIADA = true'); game.draw();
+		if (!V.dibujos.nexos || V.dibujos.triada !== 2) falla('con las reglas encendidas no se dibuja (' + JSON.stringify(V.dibujos) + ')');
+	} catch (e) { anomalias++; malos++; console.log('ERROR en las victorias alternativas:', e.stack); }
+	finally {
+		J.context = cxOriginal; V.reloj = () => Date.now();
+		const g0 = JSON.parse(guardado); global('Game.settings.OPPONENT_AI = ' + g0.ia + '; Game.settings.REDUCED_FX = ' + g0.red + '; Game.VICTORIA_NEXOS = true; Game.VICTORIA_TRIADA = true; Game.enMenu = false');
+		global('window.innerWidth = ' + W0 + '; window.innerHeight = ' + H0); evalJuego('resize()');
+		handlers.f5();
+	}
+	if (!malos) console.log('victorias alternativas OK (auras 1/2/3, aviso solo a personas, sonidos, pantalla final, limpieza, REDUCED_FX, regla apagada). Medidas: ' + VMEDIDAS.join('; '));
+})();
 // Las exhumaciones del rival dependen de que su cementerio se llene: si en las N partidas no hubo ninguna se juegan más (hasta MAX_PARTIDAS)
 const MAX_PARTIDAS = Math.max(N, 12);
 const conExhumar = !!global('Engine.rule(Game, "BONUS_EXHUMAR")');   // desactivado por defecto desde el 21-nov-2026

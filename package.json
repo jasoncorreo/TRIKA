@@ -28,6 +28,7 @@
     "bonos": "node test/bonos.js",
     "palancas": "node test/palancas.js",
     "medir-bonos": "node test/medir_bonos.js",
+    "medir-victorias": "node test/medir_victorias.js",
     "tipos": "tsc && tsc -p tsconfig.types.json",
     "test:version": "node test/prueba_version.js",
     "compilar": "node tools/compilar.js"

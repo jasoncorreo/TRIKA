@@ -407,5 +407,94 @@ prueba('IA: 64 partidas IA contra IA con la orientación fija por dueño encendi
 	eq(ai2.simulate(azul, 5).captured, 1, 'la azul (3) captura a la roja de 180° por su impreso de arriba (1), no por el de abajo (8)');
 });
 
+// ---------- VICTORIAS ALTERNATIVAS (16-dic-2026): las 4 esquinas (VICTORIA_NEXOS) y los 3 marcadores (VICTORIA_TRIADA) ----------
+const F = false;
+/** Prepara una posición: reglas encendidas, la IA balanceada del azul con su mano y los marcadores en el estado; ya con update(). */
+function vic(t, o) {
+	const G = t.Game; G.VICTORIA_NEXOS = !!o.nexos; G.VICTORIA_TRIADA = !!o.triada; sin(G, 'NEXO', 'PLUS', 'SUPER', 'ELEMENTAL', 'DOMINIO', 'HUMILLACION', 'COMBO', 'FURIA', 'TRIADA', 'VINCULO', 'ASEDIO', 'RACHA');
+	const {s, ai} = preparar(t, o.mano); const E = t.Engine;
+	for (const [pos, dueno, r] of (o.tablero || [])) t.poner(s, pos, dueno, r);
+	if (o.mios) Object.assign(s.player.triada, o.mios);
+	if (o.suyos) Object.assign(s.opponent.triada, o.suyos);
+	ai.update(0, 0, 20, 20, 50, {thisLife: E.life(s, P), thatLife: E.life(s, F), mods: E.turnModifiers(s, P), state: s});
+	return {s, ai};
+}
+const M = [4, 4, 4, 4], X = [10, 10, 10, 10];
+prueba('IA victoria Nexos, atacar: completa la 4.ª esquina (victoria inmediata) aunque otra jugada dé puntos', t => {
+	const {s, ai} = vic(t, {nexos: true, mano: [[5, 5, 5, 5]], tablero: [[0, P, M], [3, P, M], [12, P, M]]});
+	eq(ai.nextPosition, 15); eq(ai.features(s.player.hand[0], 15).winNow, true);
+	t.Engine.playTurn(s, 0, 15); eq(t.Engine.winner(s) > 0, true, 'gana'); eq(s.loseReason, 'nexos');
+});
+prueba('IA victoria Nexos, atacar: prefiere el 3.º Nexo a otras casillas (sin bono de Nexo en maná)', t => {
+	const {ai} = vic(t, {nexos: true, mano: [[5, 5, 5, 5]], tablero: [[0, P, M], [3, P, M]]});
+	eq([12, 15].includes(ai.nextPosition), true, 'casilla ' + ai.nextPosition);
+	const centro = vic(t, {nexos: true, mano: [[5, 5, 5, 5]], tablero: [[0, P, M], [3, P, M], [6, F, M], [9, F, M]]}).ai;   // desde el centro captura 6 y 9 y forma la diagonal 3-6-9: 3 de daño valen más que el 3.º Nexo
+	eq([5, 10].includes(centro.nextPosition), true, 'casilla ' + centro.nextPosition);
+	const f12 = ai.features(ai.hand[0], 12), f5 = ai.features(ai.hand[0], 5);
+	eq(f12.vNex > f5.vNex, true, 'el 3.º vale más que una casilla corriente');
+});
+prueba('IA victoria Nexos: sin la regla no hay rasgos de victoria y la jugada no cambia de estilo (vNex = 0)', t => {
+	const {s, ai} = vic(t, {nexos: false, mano: [[5, 5, 5, 5]], tablero: [[0, P, M], [3, P, M], [12, P, M]]});
+	const f = ai.features(s.player.hand[0], 15);
+	eq(f.vNex + f.vTri + f.vBlock + f.vDefNex + f.vDefTri, 0); eq(f.winNow, false);
+});
+prueba('IA victoria Tríada, atacar: forma la línea que enciende el 3.er marcador (gana)', t => {
+	const {s, ai} = vic(t, {triada: true, mano: [[5, 5, 5, 5]], tablero: [[0, P, M], [5, P, M]], mios: {horizontal: true, vertical: true}});
+	eq(ai.nextPosition, 10); eq(ai.features(s.player.hand[0], 10).winNow, true);
+	t.Engine.playTurn(s, 0, 10); eq(t.Engine.winner(s) > 0, true); eq(s.loseReason, 'triada');
+});
+prueba('IA victoria Tríada, atacar: con 0 marcadores prefiere la línea que enciende uno (valor > 0) a no formar ninguna', t => {
+	const {s, ai} = vic(t, {triada: true, mano: [[5, 5, 5, 5]], tablero: [[0, P, M], [5, P, M]]});
+	eq(ai.features(s.player.hand[0], 10).vTri > 0, true); eq(ai.features(s.player.hand[0], 3).vTri, 0);
+});
+prueba('IA victoria Nexos, defender: el rival tiene 3 esquinas: ocupa la libre con la carta cuyos lados expuestos son firmes', t => {
+	const {s, ai} = vic(t, {nexos: true, mano: [[1, 10, 10, 1], [10, 1, 1, 10]], tablero: [[0, F, X], [3, F, X], [12, F, X]]});   // esquinas rivales de 10: no se pueden capturar
+	eq(ai.nextPosition, 15);
+	eq(ai.nextCard.ranks.join(), '10,1,1,10', 'la de arriba/izquierda 10 (los lados que dan al tablero en la casilla 16)');
+});
+prueba('IA victoria Nexos, defender: puede capturar una esquina rival en vez de ocupar la libre con una carta débil', t => {
+	const {s, ai} = vic(t, {nexos: true, mano: [[9, 9, 9, 9]], tablero: [[0, F, M], [3, F, [1, 1, 1, 1]], [12, F, [1, 1, 1, 1]]]});
+	const sim = ai.simulate(s.player.hand[0], ai.nextPosition);
+	eq(sim.own[0] === P || sim.own[3] === P || sim.own[12] === P, true, 'captura una de las esquinas rivales: casilla ' + ai.nextPosition);
+});
+prueba('IA victoria Tríada, defender: el rival tiene 2 marcadores y una línea a un paso: forma una línea propia (se los apaga)', t => {
+	const {s, ai} = vic(t, {triada: true, mano: [[5, 5, 5, 5]], suyos: {horizontal: true, vertical: true},
+		tablero: [[0, F, X], [5, F, X], [3, F, X], [6, F, X], [13, P, M], [14, P, M]]});   // al rival le valen la 10 (0-5-10) y la 9 (3-6-9)
+	eq([12, 15].includes(ai.nextPosition), true, 'casilla ' + ai.nextPosition);
+	const f = ai.features(s.player.hand[0], 12), g = ai.features(s.player.hand[0], 1);
+	eq(f.vDefTri, 0, 'tras la línea el rival no amenaza'); eq(g.vDefTri, 1, 'sin línea sí');
+});
+prueba('IA victoria Tríada, defender: con 2 marcadores del rival y una sola casilla amenazante, ocupa esa casilla (o forma línea)', t => {
+	const {s, ai} = vic(t, {triada: true, mano: [[5, 5, 5, 5]], suyos: {horizontal: true, diagonal: true}, tablero: [[0, F, M], [1, F, M]]});   // le falta la vertical: 4 (0-4-8) o... solo con una carta más; sin amenaza no hay miedo
+	eq(ai.features(s.player.hand[0], 8).vDefTri, 0);
+});
+prueba('IA Montecarlo: cloneState copia triada y nexos sin compartirlos; reconoce la victoria por Nexos y por Tríada (rollout = 1)', t => {
+	const {Engine} = t;
+	for (const o of [{nexos: true, mano: [[5, 5, 5, 5]], tablero: [[0, P, M], [3, P, M], [12, P, M]], pos: 15, motivo: 'nexos'},
+		{triada: true, mano: [[5, 5, 5, 5]], tablero: [[0, P, M], [5, P, M]], mios: {horizontal: true, vertical: true}, pos: 10, motivo: 'triada'}]) {
+		const {s} = vic(t, o), c = t.MonteCarloAI.cloneState(s);
+		eq(JSON.stringify(c.player.triada), JSON.stringify(s.player.triada)); eq(c.player.triada !== s.player.triada, true, 'objeto distinto');
+		eq(JSON.stringify(c.nexos), JSON.stringify(s.nexos)); c.player.triada.horizontal = !c.player.triada.horizontal; eq(s.player.triada.horizontal, !!(o.mios && o.mios.horizontal), 'el original no cambia');
+		const mc = new t.MonteCarloAI(s.player.hand, s.board, s.elements); mc.random = () => 0.5;
+		mc.update(0, 0, 20, 20, 50, {thisLife: Engine.life(s, P), thatLife: Engine.life(s, F), mods: Engine.turnModifiers(s, P), state: s});
+		eq(mc.nextPosition, o.pos, 'Montecarlo juega la victoria (' + o.motivo + ')');
+		eq(mc.rollout(s, {card: s.player.hand[0], position: o.pos, plan: {cards: [], exhume: []}}), 1, 'el rollout reconoce la victoria');
+		eq(Engine.isOver(s), false, 'no toca el estado original');
+	}
+});
+prueba('IA con las reglas de victoria apagadas: las decisiones son exactamente las anteriores (huella de 10 partidas de todos los estilos)', t => {
+	// huella calculada con js/motor/ai.js anterior a las victorias alternativas (mismas semillas y estilos; el azar de las IA sale de la semilla)
+	const est = ['BALANCED', 'STRATEGIST', 'OFFENSIVE', 'DEFENSIVE', 'RANDOM']; let h = 0;
+	t.Game.CARDS_TO_WIN = t.Game.START_LIFE;
+	const T = cargar();   // contexto limpio: ninguna regla de las pruebas anteriores
+	T.Game.CARDS_TO_WIN = T.Game.START_LIFE;
+	for (let i = 0; i < 10; i++) {
+		const s = crearPartida(T, 880 + i); jugarPartida(T, s, est[i % 5], est[(i + 2) % 5]);
+		for (const x of s.history) if (x.type === 'play') h = (Math.imul(h, 31) + x.position + 1) | 0;
+		h = (Math.imul(h, 31) + s.history.length) | 0;
+	}
+	eq(h, 1126646022, 'huella de las jugadas');
+});
+
 console.log(ok + ' pruebas correctas, ' + fallas + ' fallidas');
 process.exit(fallas ? 1 : 0);

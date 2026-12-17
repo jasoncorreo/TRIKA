@@ -229,7 +229,7 @@
 (function() {
 	var C = CreadorMazos.crear(Engine, Game.CARTAS);
 	var MAX = C.maxMana, FILA = 44, CLAVE = "trika.creador_mazos.v1";
-	var MIN_CARTAS = ((Engine.DEFAULT_RULES && Engine.DEFAULT_RULES.HAND_SIZE) || 7) + ((Engine.DEFAULT_RULES && Engine.DEFAULT_RULES.EMPTY_DECK_LOSS) ? 1 : 0);   // la mano inicial (+1: con mazo vacío = derrota, repartir no puede vaciarlo)
+	var MIN_CARTAS = ((Engine.DEFAULT_RULES && Engine.DEFAULT_RULES.HAND_SIZE) || 7) + ((Engine.DEFAULT_RULES && Engine.DEFAULT_RULES.EMPTY_DECK_LOSS) ? 1 : 0);   // la mano inicial (+1: la carta del primer robo obligatorio)
 	var COLOR = {NEUTRAL: "#9aa1bd", FUEGO: "#ff6a3d", AGUA: "#3da5ff", TIERRA: "#b08a4a", RAYO: "#ffe14d", HIELO: "#9fe8ff", VIENTO: "#8be3b0", VENENO: "#b36bff", BOSQUE: "#4cc05a"};
 	var NOMBRE_EL = {NEUTRAL: "Neutral", FUEGO: "Fuego", AGUA: "Agua", TIERRA: "Tierra", RAYO: "Rayo", HIELO: "Hielo", VIENTO: "Viento", VENENO: "Veneno", BOSQUE: "Bosque"};
 	var NOMBRE_NV = {1: "Común", 2: "Poco común", 3: "Rara", 4: "Épica", 5: "Legendaria"};

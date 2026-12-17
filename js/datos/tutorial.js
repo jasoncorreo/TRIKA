@@ -1,7 +1,7 @@
 "use strict";
 
 /**
- * APRENDER (fase C): las 6 lecciones guiadas. Cada una se juega contra un rival con guion, con cartas y semilla fijas. Los TEXTOS vienen de
+ * APRENDER (fase C): las 8 lecciones guiadas. Cada una se juega contra un rival con guion, con cartas y semilla fijas. Los TEXTOS vienen de
  * TUTORIAL_BORRADOR.md y son un BORRADOR pendiente de revisión del usuario (se corrigen aquí, en este archivo). El controlador es
  * js/juego/tutorial.js (Game.Tutorial); la prueba, test/prueba_tutorial.js (juega la `solucion` de cada lección).
  *
@@ -9,13 +9,16 @@
  *  - titulo, introduccion, consejos, nota (opcional, p. ej. la lección 6).
  *  - semilla: semilla del motor (los mazos NO se barajan: ordenFijo).
  *  - mazos {azul, rojo}: ids del catálogo (js/datos/cartas.js) en orden; las 7 primeras son la mano inicial y luego se roban en orden.
- *  - reglas: constantes de Engine.DEFAULT_RULES que cambian en la lección (siempre empieza el alumno, azul).
+ *  - reglas: constantes de Engine.DEFAULT_RULES que cambian en la lección (siempre empieza el alumno, azul). Game.Tutorial.REGLAS_BASE apaga en todas
+ *    las lecciones los bonos nuevos y las victorias alternativas; las lecciones 7 y 8 encienden VICTORIA_NEXOS / VICTORIA_TRIADA aquí.
+ *    La partida que gana el alumno en una lección termina (gameOver): la lección se da por superada, no es una derrota.
+ *  - triada: {azul: ["horizontal","vertical","diagonal"], rojo: [...]}: marcadores de la Tríada ya encendidos al empezar (opcional; lección 8).
  *  - elementos: {casilla (1-16): "FUEGO"...}; el resto del tablero queda sin elemento.
  *  - previas: [{carta, casilla}]: jugadas ya hechas antes de dar el control, alternando azul y rojo desde el azul (casilla 1-16).
  *  - guion: [{carta, casillas: [...]}]: jugadas del rival, en orden; usa la primera casilla legal. Si se agota o no es legal, juega la IA BALANCED.
  *  - pasos: [{texto, condicion, resaltar: {casilla, carta}}]; meta: {texto, condicion}.
  *    Condiciones (descriptor declarativo; ver Game.Tutorial.crearSeguimiento):
- *      {evento, dueno: "jugador"|"rival", minimo, posicion (1-16), carta (id), tipo (bono), costeMin, origen ("hand"...)}  eventos del motor
+ *      {evento, dueno: "jugador"|"rival", minimo, posicion (1-16), carta (id), tipo (bono), motivo (evento "victoria": "nexos"|"triada"), costeMin, origen ("hand"...)}  eventos del motor
  *      {estado: "vidaRival", max}   {secuencia: [cond, ...]}   {bonosDistintos: n}   {continuar: true} (botón «Entendido»).
  *  - solucion: lo que haría el alumno ideal: {jugar: id, casilla}, {sacrificar: id}, {exhumar: indice}, {continuar: true}.
  * Casillas 1-16 (fila a fila: 1 arriba a la izquierda, 4 arriba a la derecha, 13 abajo a la izquierda). Todas las cartas van
@@ -135,10 +138,49 @@ Game.LECCIONES = [
 		consejos: "",
 		nota: "Los efectos de las habilidades aún no están programados: el prototipo solo muestra y cuenta los activadores. Esta lección se completará cuando se definan las habilidades.",
 		solucion: [{continuar: true}, {jugar: 3232, casilla: 6}, {continuar: true}]
+	},
+	{
+		titulo: "Formas de ganar",
+		introduccion: "Hasta ahora ganabas dejando a tu rival sin vida. En TRIKA hay más caminos hacia la victoria, y conocerlos te ayuda a atacar y también a defenderte.",
+		semilla: 107,
+		// cartas del rival débiles (valores <= 3) frente a los 6 de las esquinas azules: ni el guion ni la IA pueden capturarlas
+		mazos: {azul: [551, 56, 5501, 1232, 2113, 1112, 1113],
+			rojo: [2113, 1202, 111, 2122, 2212, 1212, 1123]},
+		reglas: {START_AUCTION: false, VICTORIA_NEXOS: true, VICTORIA_TRIADA: false},
+		previas: [{carta: 551, casilla: 1}, {carta: 2113, casilla: 6}, {carta: 56, casilla: 4}, {carta: 1202, casilla: 7},
+			{carta: 5501, casilla: 13}, {carta: 111, casilla: 16}],
+		guion: [{carta: 2122, casillas: [14]}, {carta: 2212, casillas: [2, 3]}],
+		pasos: [
+			{texto: "Tu rival pierde si se queda sin vida, si su maná llega a 0 al pagar una carta, si al empezar su turno no puede robar porque su mazo está vacío, si no tiene ninguna jugada posible o si se rinde. Cualquier plan que lo empuje ahí es un plan para ganar.", condicion: {continuar: true}},
+			{texto: "Conquista de Nexos: si al terminar tu jugada las 4 esquinas tienen cartas de tu color, ganas al instante. No importa quién puso la carta: una carta que capturaste también cuenta. Fíjate en el aura de las esquinas: cuantos más Nexos tienes, más rápido late.", condicion: {continuar: true}},
+			{texto: "Coloca la carta marcada en la casilla marcada: dominará la carta roja de la esquina.", condicion: {evento: "victoria", dueno: "jugador", motivo: "nexos"}, resaltar: {casilla: 12, carta: 1232}}
+		],
+		meta: {texto: "Captura la última esquina y conquista los 4 Nexos.", condicion: {evento: "victoria", dueno: "jugador", motivo: "nexos"}},
+		consejos: "Si tu rival tiene 3 Nexos, protege la cuarta esquina: ocúpala con una carta fuerte o recupera una de las suyas.",
+		solucion: [{continuar: true}, {continuar: true}, {jugar: 1232, casilla: 12}]
+	},
+	{
+		titulo: "La Tríada Perfecta",
+		introduccion: "Junto a tu marcador hay tres símbolos: horizontal, vertical y diagonal. Se encienden cuando formas líneas en esa dirección, y una sola jugada puede encender varios. Si los enciendes los tres, ganas.",
+		semilla: 108,
+		mazos: {azul: [3334, 3333, 3234, 3324, 1112, 1113, 1122],
+			rojo: [2113, 1212, 2122, 2212, 1202, 111, 1123]},
+		reglas: {START_AUCTION: false, VICTORIA_NEXOS: false, VICTORIA_TRIADA: true},
+		triada: {azul: ["horizontal", "vertical"]},
+		previas: [{carta: 3334, casilla: 1}, {carta: 2113, casilla: 4}, {carta: 3333, casilla: 6}, {carta: 1212, casilla: 9}],
+		guion: [{carta: 2122, casillas: [15]}, {carta: 2212, casillas: [14]}],
+		pasos: [
+			{texto: "Cuidado: si tu rival forma una línea, tus tres marcadores se apagan y empiezas de nuevo. Para defenderte, a veces basta con formar tu propia línea.", condicion: {continuar: true}},
+			{texto: "Coloca la carta marcada en la casilla marcada: completa la diagonal 1-6-11.", condicion: {evento: "victoria", dueno: "jugador", motivo: "triada"}, resaltar: {casilla: 11, carta: 3234}},
+			{texto: "Más adelante conocerás cartas con habilidades especiales: algunas te harán ganar si reúnes ciertas piezas, como unas llaves. Cuando juegues con ellas, piénsalo dos veces antes de sacrificar una pieza: guardarla te acerca a la victoria.", condicion: {continuar: true}}
+		],
+		meta: {texto: "Forma una línea diagonal y completa la Tríada Perfecta.", condicion: {evento: "victoria", dueno: "jugador", motivo: "triada"}},
+		consejos: "",
+		solucion: [{continuar: true}, {jugar: 3234, casilla: 11}, {continuar: true}]
 	}
 ];
 
-/** Relleno de los mazos (cartas baratas y distintas): con mazos de 12 cartas los alumnos se quedarían sin mazo (derrota por mazo vacío) en las lecciones largas. */
+/** Relleno de los mazos (cartas baratas y distintas): con mazos de 12 cartas los alumnos no podrían robar (derrota por mazo vacío) en las lecciones largas. */
 Game.LECCIONES_RELLENO = [1112, 1113, 1122, 1123, 1132, 1133, 1212, 1213, 1222, 1312, 1313, 1322];
 Game.LECCIONES.forEach(function(l) {
 	["azul", "rojo"].forEach(function(lado) {

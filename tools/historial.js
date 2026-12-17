@@ -36,7 +36,8 @@ function informe(partidas, jugadores) {
 	l.push('Gana quien empieza: ' + pct(r.inicia));
 	l.push('Victorias contra la CPU: ' + pct(c.total) + ' · empezando ' + pct(c.iniciando) + ' · respondiendo ' + pct(c.respondiendo));
 	for (const k in c.rival) l.push('  contra ' + k + ': ' + pct(c.rival[k]));
-	l.push('Finales: ' + (Object.keys(r.motivos).map(k => k + ' ' + r.motivos[k]).join(' · ') || '—'));
+	const nombreFin = {nexos: 'Conquista de Nexos', triada: 'Tríada perfecta'};
+	l.push('Finales: ' + (Object.keys(r.motivos).map(k => (nombreFin[k] || k) + ' ' + r.motivos[k]).join(' · ') || '—'));
 	l.push('Por partida (medianas): ' + E.mediana(r.turnos) + ' turnos (los dos) · ' + E.mediana(r.minutos).toFixed(1) + ' min');
 	l.push('Por persona y partida: ' + f(r.sacrificios, r.lados) + ' sacrificios · ' + f(r.exhumados, r.lados) + ' exhumaciones · ' + f(r.manaBonos, r.lados) + ' de maná de bonos');
 	l.push('Por jugada (' + r.jugadas + '): ' + (E.mediana(r.ms) / 1000).toFixed(1) + ' s (mediana) · ' + f(r.capturas, r.jugadas) + ' capturas · ' + f(r.lineas, r.jugadas) + ' líneas · ' + f(r.danio, r.jugadas) + ' de daño');
