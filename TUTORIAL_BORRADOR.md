@@ -161,13 +161,12 @@ Un pequeño búho de cristal azul con bordes dorados, dibujado por código (arte
 # Bloque 4. Bonos
 
 ## 12. Bonos básicos
-*[Tres partes cortas y una final que junta dos bonos.]*
+*[Dos partes cortas y una final que junta dos bonos. ¡NEXO! se eliminó el 17-dic-2026.]*
 - **Trika:** Las buenas jugadas te devuelven maná. Se llaman bonos, y hay muchos.
-- **Trika:** ¡NEXO!: coloca una carta en una esquina y ganas +1. *[brillan las esquinas]*
 - **Trika:** ¡SUPER!: captura 2 cartas a la vez, +1. Con 3, +2.
 - **Trika:** ¡PLUS!: línea de 4, +1. Cuenta cada carta que pase de 3.
-- **Trika:** Y ahora dos en una: cierra la línea de 4 en la esquina. ¡Mira cómo se suman!
-- **Meta:** Consigue Nexo, Super y Plus, y luego dos a la vez.
+- **Trika:** Y ahora dos en una: captura 2 y cierra la línea de 4. ¡Mira cómo se suman!
+- **Meta:** Consigue Super y Plus, y luego los dos a la vez.
 - **Pista:** La casilla que brilla toca lo que necesitas.
 - **Logro:** ¡Qué bonito suena el maná cuando llega junto! *Insignia: Bolsillos llenos*
 
@@ -279,7 +278,7 @@ Un pequeño búho de cristal azul con bordes dorados, dibujado por código (arte
 - **Trika:** Antes de jugar se decide quién empieza, con una subasta secreta.
 - **Trika:** Ofrece de 0 a 6 cartas de tu mano. Quien ofrece más empieza, pero las pierde.
 - **Trika:** Si no ganas, recuperas las tuyas. Si hay empate, se sortea.
-- **Trika:** Empezar tiene premio: tu primera línea quita 1 más. Es el ¡PRIMER GOLPE!
+- **Trika:** Empezar tiene premio: tu primera línea dobla el maná de sus bonos. Es la ¡VENTAJA! *[17-dic-2026: sustituye a ¡PRIMER GOLPE!]*
 - **Trika:** Y nadie puede colocar junto a tu primera carta en el turno siguiente.
 - **Meta:** Gana la subasta con 2 cartas que no te sirvan.
 - **Pista:** Elige las 2 cartas con los números más bajos.

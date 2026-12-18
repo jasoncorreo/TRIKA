@@ -847,12 +847,13 @@ const rival = (t, s, ...pos) => pos.forEach(p => t.poner(s, p, O, [1,1,1,1]));
 pruebaDefecto('reglas por defecto de los bonos: activos salvo FURIA, ¡BONUS! y los bonos nuevos (desactivados), valores de la especificación', t => {
 	const R = t.Engine.DEFAULT_RULES;
 	eq('BONUS_OFRENDA' in R || 'OFRENDA_PER_TURN' in R, false, 'OFRENDA eliminada (27-nov-2026)'); eq(t.Engine.canOffer, undefined); eq(R.EXHUMAR_LIFE_COST, 1, 'Exhumar cuesta 1 de vida');
-	for (const k of ['PLUS', 'SUPER', 'ELEMENTAL', 'HUMILLACION', 'NEXO', 'COMBO', 'EXHUMAR', 'DOMINIO', 'TRIADA', 'VINCULO', 'ASEDIO', 'RACHA', 'UMBRAL', 'RESILIENCIA', 'ULTRA'])
+	for (const k of ['PLUS', 'SUPER', 'ELEMENTAL', 'HUMILLACION', 'COMBO', 'EXHUMAR', 'DOMINIO', 'TRIADA', 'VINCULO', 'ASEDIO', 'RACHA', 'UMBRAL', 'RESILIENCIA', 'ULTRA', 'VENTAJA'])
 		eq(R['BONUS_' + k], true, 'BONUS_' + k);
+	eq([R.BONUS_NEXO, R.VENTAJA_MULTIPLICADOR].join(), 'false,2', '¡NEXO! eliminado y ¡VENTAJA! ×2 (17-dic-2026)');
 	for (const k of ['FURIA', 'TEMPLANZA']) eq(R['BONUS_' + k], false, 'BONUS_' + k + ' desactivado por defecto (FURIA desde el 20-nov-2026; ¡BONUS! desde el 23-nov-2026)');
 	for (const k of ['MATAGIGANTES_VALUE', 'ULTRA_VALUE', 'BONUS_MATAGIGANTES', 'BONUS_VENGANZA', 'VENGANZA_VALUE', 'BONUS_ESCALERA', 'BONUS_ESPEJO', 'ESPEJO_VALUE', 'RACHA_CONDICION']) eq(k in R, false, k + ' eliminado');
 	eq([R.ASEDIO_VALUE, R.UMBRAL_VALUE, R.UMBRAL_MIN, R.ULTRA_TIPOS, R.MULTIPLICADOR_MAX, R.RACHA_MAX, R.RESILIENCIA_VIDA, R.RESILIENCIA_DIFERENCIA].join(), '2,1,7,3,3,5,5,5');
-	eq(J(R.VINCULO_NIVELES), '[1,2,3]'); eq([R.RESILIENCIA_MODO, R.ASEDIO_BORDES, R.FIRST_PLAYER_LINE_BONUS_DAMAGE, R.FIRST_PLAYER_LINE_BONUS_MODE].join(), 'absoluto,true,1,first');
+	eq(J(R.VINCULO_NIVELES), '[1,2,3]'); eq([R.RESILIENCIA_MODO, R.ASEDIO_BORDES, R.FIRST_PLAYER_LINE_BONUS_DAMAGE, R.FIRST_PLAYER_LINE_BONUS_MODE].join(), 'absoluto,true,0,first', '¡PRIMER GOLPE! apagada (17-dic-2026)');
 	for (const k of ['TRAILING_MANA_LEAD', 'LOW_LIFE_SACRIFICE_LIFE', 'LOW_LIFE_EXHUME_LIFE', 'LEADER_NO_TEMPLANZA_LEAD', 'LEADER_NO_COMBO_LEAD']) eq(R[k], 0, k + ' desactivada');
 	const s = t.nuevo(); s.player.graveyard.push(t.carta([5, 5, 5, 5])); eq(t.Engine.canExhume(s), true, 'EXHUMAR activo (23-nov-2026)');
 	eq(R.DOMINIO_VALUE, 1, 'su valor se conserva para una regla futura');
@@ -873,7 +874,7 @@ pruebaDefecto('un objeto de reglas sin las claves BONUS_* (el Game del navegador
 	s.turn = P; s.elements = new Array(16).fill(0);
 	for (let i = 0; i < 16; i++) s.board[i] = undefined; s.player.mana = 20; s.opponent.mana = 20; s.player.startLife = s.opponent.startLife = 20;
 	t.mano(s, P, [1,1,1,1]); const ev = t.Engine.apply(s, {type: 'play', index: 0, position: 0}).events.concat(t.Engine.apply(s, {type: 'resolve'}).events);
-	eq(J(bonos(ev)), '{"NEXO":1}'); eq(s.player.mana, 20 - 1 + 1);
+	eq(J(bonos(ev)), '{}', 'sin ¡NEXO! (eliminado el 17-dic-2026)'); eq(s.player.mana, 20 - 1);
 });
 
 // ---------- NEXO ----------
@@ -1721,14 +1722,14 @@ pruebaDefecto('createGame con DECK_MODE "set" (por defecto): un set distinto por
 });
 
 // ---------- palancas de equilibrio (13-nov-2026): todas desactivadas por defecto ----------
-pruebaDefecto('palancas de equilibrio: valores por defecto (solo ¡PRIMER GOLPE! activa, +1) y blindaje retirado', t => {
+pruebaDefecto('palancas de equilibrio: valores por defecto (ninguna activa: ¡PRIMER GOLPE! apagada desde el 17-dic-2026) y blindaje retirado', t => {
 	const D = t.Engine.DEFAULT_RULES;
-	eq([D.FIRST_PLAYER_CARD_BONUS, D.FIRST_PLAYER_EXTRA_MANA, D.FIRST_PLAYER_EXTRA_LIFE, D.FIRST_PLAYER_EXTRA_CARDS, D.SECOND_PLAYER_EXTRA_CARDS, D.FIRST_PLAYER_MANA_PER_TURN, D.FIRST_PLAYER_LINE_BONUS_DAMAGE].join(), '0,0,0,0,0,0,1');
+	eq([D.FIRST_PLAYER_CARD_BONUS, D.FIRST_PLAYER_EXTRA_MANA, D.FIRST_PLAYER_EXTRA_LIFE, D.FIRST_PLAYER_EXTRA_CARDS, D.SECOND_PLAYER_EXTRA_CARDS, D.FIRST_PLAYER_MANA_PER_TURN, D.FIRST_PLAYER_LINE_BONUS_DAMAGE].join(), '0,0,0,0,0,0,0');
 	eq([D.FIRST_PLAYER_DRAWS_FIRST_TURN, D.SECOND_PLAYER_SKIPS_FIRST_DRAW, D.SECOND_PLAYER_NO_CAPTURE_FIRST_TURN, D.FIRST_PLAYER_FIRST_CARD_FREE].join(), 'false,false,false,false');
 	const s = t.Engine.createGame({rules: t.Game, seed: 3, decks: t.decks});
 	eq(s.player.hand.length, 7); eq(s.opponent.hand.length, 7); eq(t.Engine.life(s, true), 20); eq(t.Engine.life(s, false), 20);
 	eq(Math.max(s.player.mana, s.opponent.mana), 20); eq(Math.min(s.player.mana, s.opponent.mana), 20);
-	eq(t.Engine.firstCardBonus(s, s.first), 0, 'sin blindaje'); const m = t.Engine.turnModifiers(s, s.first); eq(JSON.stringify(m), '{"cardBonus":0,"noCapture":false,"lineBonus":1,"noCombo":false,"freeCard":false,"forbidden":[],"racha":0,"soloProtection":true}', 'la primera carta de quien inicia recibe la protección');
+	eq(t.Engine.firstCardBonus(s, s.first), 0, 'sin blindaje'); const m = t.Engine.turnModifiers(s, s.first); eq(JSON.stringify(m), '{"cardBonus":0,"noCapture":false,"lineBonus":1,"noCombo":false,"freeCard":false,"forbidden":[],"racha":0,"ventaja":false,"soloProtection":true}', 'la primera carta de quien inicia recibe la protección');
 });
 pruebaBonos('palanca: mano inicial (FIRST_PLAYER_EXTRA_CARDS, FIRST_PLAYER_DRAWS_FIRST_TURN, SECOND_PLAYER_EXTRA_CARDS negativo)', t => {
 	const E = t.Engine, cuenta = () => { const s = E.createGame({rules: t.Game, seed: 5, decks: t.decks}); const o = E.side(s, !s.first); return [E.side(s, s.first).hand.length, o.hand.length, o.deck.length, o.hand.length + o.deck.length]; };

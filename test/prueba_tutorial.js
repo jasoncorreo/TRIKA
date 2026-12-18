@@ -94,7 +94,7 @@ prueba('los tableros montados no traen líneas hechas (salvo la lección 18, que
 prueba('reglas: cada lección solo enciende lo que enseña (las demás reglas de bonos y victorias quedan apagadas); el examen usa las de por defecto', () => {
 	const bonos = Object.keys(T.REGLAS_BASE).filter(k => /^(BONUS_|VICTORIA_)/.test(k));
 	const permitidas = {
-		12: ['BONUS_NEXO', 'BONUS_SUPER', 'BONUS_PLUS'], 13: ['BONUS_ELEMENTAL'], 11: ['BONUS_EXHUMAR'], 20: ['VICTORIA_NEXOS'], 21: ['VICTORIA_TRIADA']};
+		12: ['BONUS_SUPER', 'BONUS_PLUS'], 13: ['BONUS_ELEMENTAL'], 11: ['BONUS_EXHUMAR'], 20: ['VICTORIA_NEXOS'], 21: ['VICTORIA_TRIADA']};
 	L.forEach((l, i) => l.escenas.forEach((e, j) => {
 		if (l.real) return;
 		crear(l, e);
@@ -303,13 +303,12 @@ prueba('lecciones 9-11: coste 4 y coste 8 con 8 de maná; carta de coste 7 con 5
 	const cementerio = r.lec.escenas[0].cementerio.map(id => E.manaCost(porId[id].ranks)); afirma(cementerio[0] === Math.max.apply(null, cementerio), 'la primera es la más cara');
 });
 
-prueba('lección 12: NEXO +1, SUPER +1 (2 cartas), PLUS +1 (línea de 4) y las dos a la vez', () => {
+prueba('lección 12: SUPER +1 (2 cartas), PLUS +1 (línea de 4) y los dos a la vez (sin ¡NEXO!, eliminado)', () => {
 	const rs = jugarLeccion(12);
-	eq(bonoDe(rs[0], 'NEXO').map(e => e.cantidad), [1]);
-	eq(bonoDe(rs[1], 'SUPER').map(e => e.cantidad), [1]); eq(evs(rs[1], e => e.type === 'capture' && e.owner === E.PLAYER).length, 2, 'captura 2 cartas');
-	eq(bonoDe(rs[2], 'PLUS').map(e => e.cantidad), [1]); eq(evs(rs[2], e => e.type === 'lines')[0].cards.length, 4, 'línea de 4');
-	eq([bonoDe(rs[3], 'PLUS').map(e => e.cantidad), bonoDe(rs[3], 'NEXO').map(e => e.cantidad)], [[1], [1]], 'PLUS y NEXO a la vez');
-	eq(bonoDe(rs[3], 'SUPER').length, 0, 'sin SUPER ni COMBO en la última');
+	eq(bonoDe(rs[0], 'SUPER').map(e => e.cantidad), [1]); eq(evs(rs[0], e => e.type === 'capture' && e.owner === E.PLAYER).length, 2, 'captura 2 cartas');
+	eq(bonoDe(rs[1], 'PLUS').map(e => e.cantidad), [1]); eq(evs(rs[1], e => e.type === 'lines')[0].cards.length, 4, 'línea de 4');
+	eq([bonoDe(rs[2], 'PLUS').map(e => e.cantidad), bonoDe(rs[2], 'SUPER').map(e => e.cantidad)], [[1], [1]], 'PLUS y SUPER a la vez');
+	eq(bonoDe(rs[2], 'NEXO').length + bonoDe(rs[2], 'COMBO').length, 0, 'sin NEXO ni COMBO');
 });
 
 prueba('lección 13: Fuego en casilla de Fuego (+1) captura, la carta rival pierde 1 en Agua, y PRISMA +1 con tres elementos distintos', () => {
@@ -408,7 +407,7 @@ prueba('lecciones 20 y 21: ganan por Nexos (3 esquinas azules y la roja capturad
 	eq(evs(r, e => e.type === 'triadaMarcador' && e.enciende).map(e => e.direccion), ['diagonal']);
 });
 
-prueba('lección 22: ganar la subasta con 2 cartas (o más), perderla cuenta como fallo; PRIMER GOLPE +1 de daño; la primera carta protege sus 4 lados', () => {
+prueba('lección 22: ganar la subasta con 2 cartas (o más), perderla cuenta como fallo; ¡VENTAJA! dobla el maná de la primera línea; la primera carta protege sus 4 lados', () => {
 	const e = L[21].escenas[0], mano = e.mano;
 	eq(e.ofertaRival, 1); eq(mano.length, 7, 'con 7 cartas se pueden ofrecer hasta 6 (AUCTION_MAX_CARDS)'); eq(E.auctionMaxCards(G, mano.length), 6);
 	const r = jugarEscena(22, 0);
@@ -432,8 +431,9 @@ prueba('lección 22: ganar la subasta con 2 cartas (o más), perderla cuenta com
 		T.observar(seg, ev, s); afirma(seg.fallo, 'perder la subasta es un fallo con oferta ' + JSON.stringify(oferta));
 	}
 	const rs = jugarLeccion(22);
-	const pg = evs(rs[1], x => x.type === 'primerGolpe');
-	eq([pg.length, pg[0].danio], [1, 1]); eq(evs(rs[1], x => x.type === 'lines')[0].damage, 4, 'la línea de 3 quita 1 más');
+	const mv = evs(rs[1], x => x.type === 'multiplicador');
+	eq([mv.length, mv[0].tipos.join(), mv[0].base, mv[0].total], [1, 'VENTAJA', 1, 2], 'línea de 4: ¡PLUS! +1 por 2'); eq(evs(rs[1], x => x.type === 'lines')[0].damage, 4, 'sin daño de más');
+	eq(evs(rs[1], x => x.type === 'primerGolpe').length, 0, 'ya no hay ¡PRIMER GOLPE!');
 	const s = rs[2].s;
 	eq(rs[2].s.turn, E.OPPONENT);
 	const restr = E.placementRestriction(s);

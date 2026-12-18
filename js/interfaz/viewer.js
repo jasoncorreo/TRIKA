@@ -190,7 +190,6 @@ Game.Viewer = {
 		var V = Game.Viewer, R = function(k) { return Engine.rule(Game, k); };
 		var T = function(tipo, nivel) { return V.esc(Game.bonusText({tipo: tipo, nivel: nivel})); };
 		var lv = R("BONUS_ELEMENTAL_LEVELS");
-		var nexus = Engine.nexusCells(Game).map(function(c) { return (Math.floor(c / Game.BOARD_SIZE) + 1) + "-" + (c % Game.BOARD_SIZE + 1); }).join(", ");
 		var play = [
 			["PLUS", T("PLUS"), "+1 por cada carta que sale del tablero más allá de " + Game.LINE_LENGTH + " (sumando las líneas)", "+1 por carta"],
 			["SUPER", T("SUPER"), "+1 por cada carta capturada más allá de la primera", "+1 por carta"],
@@ -198,8 +197,8 @@ Game.Viewer = {
 				"Línea con todas las cartas elementales (el elemento de la carta, no el de la casilla; una neutral lo anula): todas distintas / al menos dos iguales / todas iguales", "+" + lv.join(" / +") + " por línea"],
 			["DOMINIO", T("DOMINIO"), R("DOMINIO_MODE") === "attack" ? "Capturar con un lado cuyo valor impreso es X (10)" : "Capturar una carta por su lado X (10): una X debilitada (−1 por estar en una casilla de otro elemento) vencido por un valor mayor, p. ej. un A normal", "+" + R("DOMINIO_VALUE") + " por carta"],
 			["HUMILLACION", T("HUMILLACION"), "Capturar con un lado cuyo valor impreso es 1 (muy raro)", "+" + R("HUMILLACION_VALUE") + " por carta"],
-			["NEXO", T("NEXO"), "Colocar una carta en una casilla Nexo (las 4 esquinas, de baldosa más clara y sin elemento; fila-columna: " + nexus + ")", "+" + R("NEXO_VALUE")],
-			["COMBO", T("COMBO"), "+1 por cada tipo de bono de jugada más allá del primero (Nexo no cuenta)", "+1 por tipo" + (R("COMBO_MAX") != null ? " (máx. " + R("COMBO_MAX") + ")" : "")]
+			// ¡NEXO! (colocar en una esquina) se eliminó el 17-dic-2026: las esquinas cuentan para la Conquista de Nexos
+			["COMBO", T("COMBO"), "+1 por cada tipo de bono de jugada más allá del primero", "+1 por tipo" + (R("COMBO_MAX") != null ? " (máx. " + R("COMBO_MAX") + ")" : "")]
 		];
 		var res = [
 			["FURIA", T("FURIA"), R("FURIA_DAMAGE_PER_MANA") == 1 ? "Recibes daño: ganas 1 de maná por cada punto de vida que pierdes en ese golpe (no si te deja sin vida)" :
@@ -488,7 +487,7 @@ Game.Viewer = {
 		};
 		var grupos = [
 			["existentes", "Bonos existentes", ""],
-			["nuevos", "Bonos nuevos", "¡PRIMER GOLPE! da daño; los demás dan maná."],
+			["nuevos", "Bonos nuevos", "Dan maná."],
 			["victorias", "Victorias alternativas", "Terminan la partida sin quitar vida (el rival pierde). Se anuncian con su propio texto y sonido."],
 			["multiplicadores", "Multiplicadores", "Solo multiplican el maná de los bonos de la jugada (nunca el daño ni el maná de Sacrificio o Exhumar). Se suman entre sí: ×2 + ×2 = ×3, tope ×" + Engine.rule(Game, "MULTIPLICADOR_MAX") + "."]
 		];

@@ -16,6 +16,7 @@ module.exports = function cargar(root) {
 	Game.ESQUINA_INICIO = false;   // ESQUINA DE INICIO (activa por defecto desde el 14-dic-2026): las pruebas antiguas usan el orden desde el jugador activo
 	Game.VOLATILE_MANA = false;   // MANÁ VOLÁTIL (activo por defecto desde el 23-nov-2026): las pruebas anteriores lo apagan; pruebaVolatil lo enciende   // SUBASTA DE INICIO (activa por defecto desde el 23-nov-2026): las pruebas y simulaciones anteriores empiezan por sorteo; la encienden las suyas (y la palanca AUC)
 	Game.VICTORIA_NEXOS = false; Game.VICTORIA_TRIADA = false;   // VICTORIAS ALTERNATIVAS (activas por defecto desde el 16-dic-2026): las pruebas y simulaciones anteriores las apagan; las nuevas (y la palanca de simulación) las encienden
+	Game.BONUS_VENTAJA = false; Game.BONUS_NEXO = true; Game.FIRST_PLAYER_LINE_BONUS_DAMAGE = 1;   // REGLAS DEL 17-DIC-2026 (¡VENTAJA! sustituye a ¡PRIMER GOLPE! y se elimina ¡NEXO!): las pruebas y simulaciones anteriores conservan las de antes; las nuevas fijan las suyas
 	Game.CARDS_TO_WIN = Game.START_LIFE;   // escala de la IA = vida inicial (la IA solo usa diferencias: no depende del valor)
 	Game.Element = Object.assign({}, Engine.ELEMENTS);
 	Game.findLines = (board, owner) => Engine.findLines(board, owner, Game);

@@ -939,13 +939,16 @@ function Game() {
 		if (aiPensando && (isGameOver() || state !== aiPensandoEstado || state.turn !== Game.OPPONENT || !Game.settings.OPPONENT_AI))
 			cancelarIA();   // la partida acabó o cambió mientras la IA pensaba
 
-		// música dinámica (11-dic-2026): sube de intensidad al bajar la vida y rota la pista cada pocos minutos (no en Aprender ni al acabar)
-		if (Game.Sound && Game.Sound.pulsoMusica && Game.modo !== "tutorial" && !isGameOver())
-			Game.Sound.pulsoMusica(Math.min(playerLife(), opponentLife()), (state.player.mana + state.opponent.mana) / 2,
-				state.history.filter(function(a) { return a.type === "play"; }).length);
+		// tensión de la partida (17-dic-2026, js/juego/tension.js): fases de la música, ritmo y fuerza del tablero (no en Aprender ni al acabar)
+		var tension = Game.Tension && Game.modo !== "tutorial";
+		if (tension && !isGameOver()) {
+			Game.Tension.actualizar(state, delta);
+			if (Game.Sound && Game.Sound.pulsoMusica) Game.Sound.pulsoMusica(Game.Tension.fase());
+		} else if (Game.Tension && !tension) Game.Tension.reiniciar();
 		// "Sacrificios" portal, cards being swallowed and messages
 		Game.Portal.update(delta);
-		var fxDelta = Game.FX.step(delta);   // 0 during a hit-stop, a fraction in slow motion
+		// 0 during a hit-stop, a fraction in slow motion; la jugada va algo más pausada al empezar y más rápida en el desenlace
+		var fxDelta = Game.FX.step(delta) * (Game.Tension ? Game.Tension.tempo() : 1);
 		Game.FX.update(fxDelta, state.elements, state.board);
 		if (Game.FX.active())
 			forceRender = true;

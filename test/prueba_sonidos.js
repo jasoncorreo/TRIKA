@@ -332,24 +332,24 @@ prueba('música: cada partida nueva empieza con otra pista de inicio; la anterio
 	eq(M.suena(), a, 'a mitad del fundido sigue la anterior'); eq(M.n.volume < 0.6 && M.n.volume > 0, true, 'bajando');
 	M.avanzar(400); eq(M.suena() !== a && M.n.volume === 0.6, true, 'entra la nueva');
 });
-prueba('música dinámica: sube de nivel (mitad del maná con 8 jugadas o vida 10 = media; vida 6 = intensa), no baja, cambia de pista solo al acabar la que suena y no actúa en el menú ni al final', () => {
+prueba('música dinámica: sube de nivel con la fase de la tensión (0 inicio, 1 media, 2 intensa), no baja, cambia de pista solo al acabar la que suena y no actúa en el menú ni al final', () => {
 	const M = sandboxMusica(LISTAS), S = M.S;
-	S.musica('menu'); M.avanzar(200000); S.pulsoMusica(1, 5, 20); eq(S.tipoMusica(), 'menu');
-	S.musica('partida'); S.pulsoMusica(3); eq(S.tipoMusica(), 'partida', 'espera a que acabe el cambio en curso'); M.avanzar(700);
-	S.pulsoMusica(11, 11, 20); eq(S.tipoMusica(), 'partida', 'aún no hay mitad'); S.pulsoMusica(20, 5, 7); eq(S.tipoMusica(), 'partida', 'maná bajo pero muy pronto');
-	const a = M.suena(); M.avanzar(60000); M.n.acaba(); eq(M.suena(), a, 'corta: se repite'); M.avanzar(70000); S.pulsoMusica(20, 20, 0); eq(M.suena(), a, 'nunca se corta a la mitad');
+	S.musica('menu'); M.avanzar(200000); S.pulsoMusica(2); eq(S.tipoMusica(), 'menu');
+	S.musica('partida'); S.pulsoMusica(2); eq(S.tipoMusica(), 'partida', 'espera a que acabe el cambio en curso'); M.avanzar(700);
+	S.pulsoMusica(0); eq(S.tipoMusica(), 'partida', 'inicio'); S.pulsoMusica('x'); eq(S.tipoMusica(), 'partida', 'valor raro = inicio');
+	const a = M.suena(); M.avanzar(60000); M.n.acaba(); eq(M.suena(), a, 'corta: se repite'); M.avanzar(70000); S.pulsoMusica(0); eq(M.suena(), a, 'nunca se corta a la mitad');
 	M.n.acaba(); eq(/bgm/.test(M.suena()) && M.suena() !== a && M.n.volume < 0.2, true, 'al acabar entra otra subiendo'); M.avanzar(1600); eq(M.n.volume, 0.6);
-	S.pulsoMusica(20, 10, 8); M.avanzar(1900); eq(S.tipoMusica(), 'media'); M.avanzar(2100); eq(S.tipoMusica() + ' ' + /bgm[1456]\./.test(M.suena()), 'media true');
-	S.pulsoMusica(20, 20, 9); eq(S.tipoMusica(), 'media', 'no baja');
-	S.pulsoMusica(6); M.avanzar(4000); eq(S.tipoMusica() + ' ' + /intensa/.test(M.suena()), 'intensa true');
+	S.pulsoMusica(1); M.avanzar(1900); eq(S.tipoMusica(), 'media'); M.avanzar(2100); eq(S.tipoMusica() + ' ' + /bgm[1456]\./.test(M.suena()), 'media true');
+	S.pulsoMusica(0); eq(S.tipoMusica(), 'media', 'no baja');
+	S.pulsoMusica(2); M.avanzar(4000); eq(S.tipoMusica() + ' ' + /intensa/.test(M.suena()), 'intensa true');
 	S.musica('victoria'); M.avanzar(700); eq(/victoria/.test(M.suena()) && M.n.loop === false, true, 'final: una vez, sin bucle');
-	S.pulsoMusica(0); eq(S.tipoMusica(), 'victoria');
+	S.pulsoMusica(2); eq(S.tipoMusica(), 'victoria');
 	M.n.paused = true; M.n.ended = true; const p = M.n.plays; S.startBgm(); eq(M.n.plays, p, 'terminada: un clic no la repite');
 	M.n.ended = false; S.musica('partida'); M.avanzar(100); eq(/bgm[237]\./.test(M.suena()), true, 'partida nueva: vuelve a empezar');
 	const K = sandboxMusica(Object.assign({calma: mus('calma', 2)}, LISTAS)); K.S.musica('partida'); eq(/calma/.test(K.suena()), true, 'con calmaN empieza tranquila');
 	eq(K.S.archivosMusica('media').length, 7, 'y todas las bgmN son moderadas');
 	const P = sandboxMusica({partida: LISTAS.partida.slice(0, 1)});   // sin listas de nivel: usa la que haya
-	P.S.musica('partida'); eq(P.n.loop, true, 'una sola pista: en bucle'); P.avanzar(400000); const q = P.n.plays; P.S.pulsoMusica(20); P.avanzar(3000); eq(P.n.plays, q, 'una sola pista: no rota');
+	P.S.musica('partida'); eq(P.n.loop, true, 'una sola pista: en bucle'); P.avanzar(400000); const q = P.n.plays; P.S.pulsoMusica(0); P.avanzar(3000); eq(P.n.plays, q, 'una sola pista: no rota');
 });
 prueba('música: apagada no suena hasta encenderla; bloqueada por el navegador entra con el clic; sin pistas, silencio; archivo roto, prueba otra', () => {
 	const M = sandboxMusica(LISTAS, {silencio: true});

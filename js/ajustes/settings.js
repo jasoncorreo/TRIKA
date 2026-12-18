@@ -269,7 +269,6 @@ Game.BONUS_OPTIONS = (function() {
 			function() { return "+" + R("BONUS_ELEMENTAL_LEVELS").join(" / +") + " por línea"; }),
 		bono("DOMINIO", "¡DOMINIO!", function() { return R("DOMINIO_MODE") === "attack" ? "Captura con un lado de valor impreso X (10)" : "Captura una carta por su lado X (10): la X debilitada por un elemento cae ante un valor mayor"; }, function() { return "+" + R("DOMINIO_VALUE") + " por carta"; }),
 		bono("HUMILLACION", "¡HUMILLACIÓN!", function() { return "Captura con un lado de valor impreso 1"; }, function() { return "+" + R("HUMILLACION_VALUE") + " por carta"; }),
-		bono("NEXO", "¡NEXO!", function() { return "Colocar en una esquina (casilla Nexo, sin elemento)"; }, function() { return "+" + R("NEXO_VALUE"); }),
 		bono("COMBO", "¡COMBO!", function() { return "Por cada tipo de bono de la jugada más allá del primero (los desactivados y el Nexo no cuentan)"; }, function() { return "+1 por tipo"; }),
 		bono("FURIA", "¡FURIA!", function() { return "Quien recibe daño gana maná en el golpe (no si queda sin vida)"; },
 			function() { return R("FURIA_DAMAGE_PER_MANA") == 1 ? "+1 por punto de daño" : "+1 por cada " + R("FURIA_DAMAGE_PER_MANA") + " de daño"; }),
@@ -277,9 +276,6 @@ Game.BONUS_OPTIONS = (function() {
 			function() { var v = R("EXHUMAR_VALUE"); return (v === null || v === undefined) ? "su coste" : "+" + v + " por carta"; }),
 		bono("TEMPLANZA", "¡BONUS!", function() { return "Al empezar tu turno, si en el anterior no hiciste ninguna acción de maná (no en el primer turno)"; }, function() { return "+" + R("TEMPLANZA_VALUE"); }),
 		// ---- nuevos («bonos y combos»; encendidos por defecto desde el 15-dic-2026)
-		{id: "PRIMER_GOLPE", texto: "¡PRIMER GOLPE!", desc: function() { return "La primera línea de quien inicia la partida hace daño de más (es daño, no maná)"; },
-			valor: function() { return "+" + (R("FIRST_PLAYER_LINE_BONUS_DAMAGE") || Engine.DEFAULT_RULES.FIRST_PLAYER_LINE_BONUS_DAMAGE) + " de daño"; },
-			on: {FIRST_PLAYER_LINE_BONUS_DAMAGE: 1}, off: {FIRST_PLAYER_LINE_BONUS_DAMAGE: 0}},
 		bono("TRIADA", "¡TRÍADA!", function() { return "Línea cuyas cartas tienen todas el mismo coste de maná"; }, function() { return "+1 con 3 cartas, +2 con 4, por línea"; }),
 		bono("VINCULO", "¡VÍNCULO!", function() { return "Colocas una carta elemental junto a cartas tuyas del mismo elemento (por los lados; las neutrales no cuentan)"; },
 			function() { var n = R("VINCULO_NIVELES") || []; return "1 vecina +" + n[0] + ", 2 vecinas +" + n[1] + ", 3 o más +" + n[2]; }),
@@ -292,6 +288,8 @@ Game.BONUS_OPTIONS = (function() {
 				return R("RESILIENCIA_MODO") === "relativo" ? "Si vas " + R("RESILIENCIA_DIFERENCIA") + " o más de vida por debajo del rival, los bonos de la jugada se multiplican" :
 					"Con " + R("RESILIENCIA_VIDA") + " de vida o menos, los bonos de la jugada se multiplican";
 			}, function() { return "maná de los bonos de la jugada"; }),
+		bono("VENTAJA", "¡VENTAJA! ×2", function() { return "Solo quien inicia la partida: en la jugada de su primera línea los bonos se multiplican (una línea de más de 3 cartas, con ¡PLUS!, ya da maná)"; },
+			function() { return "maná de los bonos de esa jugada"; }),
 		bono("ULTRA", "¡ULTRA! ×2", function() { return "Una jugada con " + R("ULTRA_TIPOS") + " o más tipos distintos de bono (no cuentan Nexo ni Combo): los bonos de la jugada se multiplican"; }, function() { return "maná de los bonos de la jugada"; }),
 		// ---- victorias alternativas (16-dic-2026): terminan la partida sin quitar vida; cada una con su interruptor (no son bonos de maná)
 		{id: "VICTORIA_NEXOS", texto: "¡CONQUISTA DE NEXOS!", desc: function() { return "Ganas al terminar tu jugada si tienes cartas de tu color en las " + Engine.nexusCells(Game).length + " casillas Nexo (las esquinas); cuenta el dueño actual de cada carta"; },
@@ -299,7 +297,7 @@ Game.BONUS_OPTIONS = (function() {
 		{id: "VICTORIA_TRIADA", texto: "¡TRÍADA PERFECTA!", desc: function() { return "Cada línea que formas enciende el marcador de su dirección (─ horizontal, │ vertical, ╱ diagonal); si el rival forma una línea se te apagan los tres. Con los tres encendidos al terminar tu jugada, ganas"; },
 			valor: function() { return "Victoria inmediata"; }, on: {VICTORIA_TRIADA: true}, off: {VICTORIA_TRIADA: false}}
 	];
-	var nuevos = {PRIMER_GOLPE: 1, TRIADA: 1, VINCULO: 1, ASEDIO: 1, RACHA: 1, UMBRAL: 1}, mults = {RESILIENCIA: 1, ULTRA: 1}, porId = {};
+	var nuevos = {TRIADA: 1, VINCULO: 1, ASEDIO: 1, RACHA: 1, UMBRAL: 1}, mults = {RESILIENCIA: 1, VENTAJA: 1, ULTRA: 1}, porId = {};
 	for (var i = 0; i < lista.length; i++) {
 		lista[i].grupo = mults[lista[i].id] ? "multiplicadores" : (nuevos[lista[i].id] ? "nuevos" : (/^VICTORIA_/.test(lista[i].id) ? "victorias" : "existentes"));
 		porId[lista[i].id] = lista[i];
@@ -655,7 +653,8 @@ Game.BONUS_TEXT = {
 	// fase 2 de «bonos y combos» (15-dic-2026): sin fila en img/bonus-text.png (no se pudo regenerar); el estilo «forja» los dibuja en canvas y
 	// con TEXT_STYLE "imagen" cae al texto con tipografía (js/grafica/fx.js)
 	TRIADA: "¡TRÍADA!", PRIMER_GOLPE: "¡PRIMER GOLPE!", VINCULO: "¡VÍNCULO!",
-	ASEDIO: "¡ASEDIO!", RACHA: "¡RACHA!", UMBRAL: "¡UMBRAL!", RESILIENCIA: "¡RESILIENCIA!"   // RESILIENCIA y ULTRA son multiplicadores
+	ASEDIO: "¡ASEDIO!", RACHA: "¡RACHA!", UMBRAL: "¡UMBRAL!", RESILIENCIA: "¡RESILIENCIA!",   // RESILIENCIA, VENTAJA y ULTRA son multiplicadores
+	VENTAJA: "¡VENTAJA!"   // 17-dic-2026: sustituye a ¡PRIMER GOLPE! (que se conserva como palanca)
 };
 
 /** Texto del bono ELEMENTAL según su nivel (campo `nivel` del evento): 1 todas distintas, 2 al menos dos iguales, 3 todas iguales. */
@@ -666,7 +665,7 @@ Game.BONUS_TIER = {
 	NEXO: 1, TEMPLANZA: 1, FURIA: 1, EXHUMAR: 1, OFRENDA: 1,
 	SUPER: 2, PLUS: 2, DOMINIO: 2, ELEMENTAL: 2,
 	ULTRA: 3, COMBO: 3, HUMILLACION: 3,
-	TRIADA: 2, PRIMER_GOLPE: 2, VINCULO: 2, ASEDIO: 2, RACHA: 2, UMBRAL: 1, RESILIENCIA: 3
+	TRIADA: 2, PRIMER_GOLPE: 2, VINCULO: 2, ASEDIO: 2, RACHA: 2, UMBRAL: 1, RESILIENCIA: 3, VENTAJA: 3
 };
 
 /** Color (R,G,B) del texto y de las partículas de cada bono; ELEMENTAL usa el color del elemento dominante si lo encuentra. */
@@ -677,7 +676,8 @@ Game.BONUS_COLOR = {
 	FURIA: "210,44,34", EXHUMAR: "150,168,120", OFRENDA: "196,150,90", TEMPLANZA: "140,176,180",
 	// bonos de la fase 2 (15-dic-2026): cobre, rojo de brasa, jade apagado, bronce, oro vivo, ceniza violácea, carmesí rosado
 	TRIADA: "206,120,60", PRIMER_GOLPE: "222,72,48", VINCULO: "96,170,150",
-	ASEDIO: "170,120,84", RACHA: "255,196,64", UMBRAL: "150,120,170", RESILIENCIA: "214,96,96"
+	ASEDIO: "170,120,84", RACHA: "255,196,64", UMBRAL: "150,120,170", RESILIENCIA: "214,96,96",
+	VENTAJA: "222,72,48"   // el rojo de brasa que era de ¡PRIMER GOLPE!
 };
 
 /**

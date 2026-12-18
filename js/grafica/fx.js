@@ -155,8 +155,11 @@ Game.FX = (function() {
 	/** Zoom breve de pantalla (amp: 0.02 = 2 %). Se apaga con Game.settings.SCREEN_SHAKE = false o REDUCED_FX. */
 	FX.punch = function(amp, ms) {
 		if (!shakeOn()) return;
-		punch = {t: ms, dur: ms, amp: Math.min(amp, 0.03)};
+		punch = {t: ms, dur: ms, amp: Math.min(amp * fuerza(), 0.03)};
 	};
+
+	/** Fuerza de golpes, temblores y destellos según la tensión de la partida (Game.Tension.fuerza: 0,85 al empezar, 1,3 en el desenlace). */
+	function fuerza() { return Game.Tension ? Game.Tension.fuerza() : 1; }
 
 	function shakeOn() { return !(Game.settings && (Game.settings.SCREEN_SHAKE === false || Game.settings.REDUCED_FX)); }
 
@@ -1081,7 +1084,7 @@ Game.FX = (function() {
 	FX.shake = function(power) {
 		if (!shakeOn())
 			return;
-		shake = {t: SHAKE_TIME, power: Math.max(shake.power, power)};
+		shake = {t: SHAKE_TIME, power: Math.max(shake.power, Math.min(power * fuerza(), 1))};
 	};
 
 	/** Chispas que salen en todas direcciones. */
@@ -1135,7 +1138,7 @@ Game.FX = (function() {
 	function screenFlash(alpha, dur, color) {
 		if (reduced() || alpha <= 0)
 			return;
-		flash = {t: 0, dur: dur, alpha: Math.min(alpha, fxs("FLASH_MAX_ALPHA") * 1.4), col: "rgb(" + (color || "255,255,255") + ")"};
+		flash = {t: 0, dur: dur, alpha: Math.min(alpha * fuerza(), fxs("FLASH_MAX_ALPHA") * 1.4), col: "rgb(" + (color || "255,255,255") + ")"};
 	}
 
 	// ---------------------------------------------------------------- casillas elementales vivas
@@ -1329,12 +1332,14 @@ Game.FX = (function() {
 			due.sort(function(a, b) { return a.at - b.at; });
 			for (var d = 0; d < due.length; d++) due[d].fn();
 		}
-		if (elements) emitAmbient(elements, board, delta);
+		var ritmo = Game.Tension ? Game.Tension.ritmoElementos() : 1, dAmb = delta * ritmo;   // las casillas elementales se aceleran con la tensión
+		if (elements) emitAmbient(elements, board, dAmb);
 
 		for (var p = particles.length - 1; p >= 0; p--) {
 			var q = particles[p];
-			if (q.delay > 0) { q.delay -= delta; continue; }
-			q.life += delta;
+			var dq = q.ambient ? dAmb : delta;
+			if (q.delay > 0) { q.delay -= dq; continue; }
+			q.life += dq;
 			if (q.life >= q.max || (q.ambient && q.cell !== undefined && elements && elements[q.cell] !== q.el)) {
 				if (!q.ambient) fxCount--;
 				particles.splice(p, 1);
@@ -1349,7 +1354,7 @@ Game.FX = (function() {
 				var drag = q.drag || 0.94, grav = (q.grav !== undefined) ? q.grav : L() * 0.00002;
 				q.x += q.vx * delta; q.y += q.vy * delta; q.vx *= drag; q.vy = q.vy * drag + grav * delta;
 			} else if (q.vx !== undefined) {
-				q.x += q.vx * delta; q.y += q.vy * delta;
+				q.x += q.vx * dq; q.y += q.vy * dq;
 			}
 		}
 		for (var f = flyers.length - 1; f >= 0; f--) {

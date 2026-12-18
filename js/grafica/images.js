@@ -238,7 +238,10 @@ Game.Element = {
 	 * @param {array} board the current board
 	 */
 	update: function(elements) {
+		// la tensión de la partida acelera poco a poco las casillas elementales (Game.Tension.ritmoElementos: 0,7 al empezar, 1,35 en el desenlace)
+		var ritmo = Game.Tension ? Game.Tension.ritmoElementos() : 1, dur = Game.Element.FRAME_TIME / (ritmo > 0 ? ritmo : 1);
 		for (var i = 0, len = elements.length; i < len; i++) {
+			if (elements[i] != Game.Element.NEUTRAL && Game.Element.anim[elements[i]]) Game.Element.anim[elements[i]].frame_duration = dur;
 			if (elements[i] != Game.Element.NEUTRAL)
 				Game.Element.sprite[elements[i]].setImage(Game.Element.anim[elements[i]].next());
 		}

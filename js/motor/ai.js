@@ -155,7 +155,8 @@ AI.prototype = {
 		this.info.lineBonus = mods.lineBonus || 0;
 		this.info.noCombo = !!mods.noCombo;   // LEADER_NO_COMBO_LEAD
 		this.info.freeCard = !!mods.freeCard;
-		this.info.racha = mods.racha || 0;                 // RACHA (turnModifiers)
+		this.info.racha = mods.racha || 0;
+		this.info.ventaja = !!mods.ventaja;                // ¡VENTAJA! (turnModifiers): su primera línea dobla el maná de los bonos                 // RACHA (turnModifiers)
 		// VICTORIAS ALTERNATIVAS (16-dic-2026): las 4 esquinas (VICTORIA_NEXOS) y los 3 marcadores (VICTORIA_TRIADA, vía turnModifiers); apagadas = null/false
 		this.info.vicNexos = !!Engine.rule(Game, "VICTORIA_NEXOS");
 		this.info.triadaPropia = mods.triadaPropia || null;
@@ -313,7 +314,7 @@ AI.prototype = {
 		var board = this.board, info = this.info;
 		var combo = Engine.comboMana(lines, details, function(p) {
 			return (p === position) ? card.element : board[p].element;
-		}, Game, {position: position, level: card.level}, {noCombo: info.noCombo, racha: info.racha,
+		}, Game, {position: position, level: card.level}, {noCombo: info.noCombo, racha: info.racha, ventaja: info.ventaja,
 			vidaPropia: info.thisLife, vidaRival: info.thatLife,
 			// card of a cell with the owner AFTER the captures (own) and before the lines leave the board
 			cartaEn: function(p) {

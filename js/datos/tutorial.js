@@ -224,24 +224,16 @@ Game.LECCIONES = (function() {
 
 	var L12 = {
 		bloque: 4, titulo: "Bonos básicos", insignia: "Bolsillos llenos",
-		meta: "Consigue Nexo, Super y Plus, y luego dos a la vez.", pista: "La casilla que brilla toca lo que necesitas.", logro: "¡Qué bonito suena el maná cuando llega junto!",
-		reglas: {BONUS_NEXO: true, BONUS_SUPER: true, BONUS_PLUS: true},
+		meta: "Consigue Super y Plus, y luego los dos a la vez.", pista: "La casilla que brilla toca lo que necesitas.", logro: "¡Qué bonito suena el maná cuando llega junto!",
+		reglas: {BONUS_SUPER: true, BONUS_PLUS: true},   // ¡NEXO! se eliminó el 17-dic-2026 (sobra con la Conquista de Nexos)
 		escenas: [{
-			mano: [K(5, 5, 4, 4), K(4, 3, 5, 3)],
-			tablero: {11: R(3, 3, 3, 3)},
-			pasos: [
-				{texto: "Las buenas jugadas te devuelven maná. Se llaman bonos, y hay muchos."},
-				{texto: "¡NEXO!: coloca una carta en una esquina y ganas +1.", resaltar: {casillas: [1, 4, 13, 16], carta: K(5, 5, 4, 4)},
-					espera: {evento: "bonus", dueno: "jugador", tipo: "NEXO"}}
-			],
-			solucion: [{siguiente: true}, {jugar: K(5, 5, 4, 4), casilla: 1}]
-		}, {
 			mano: [K(3, 5, 5, 3), K(4, 3, 5, 3)],
 			tablero: {7: R(3, 3, 3, 2), 10: R(2, 3, 4, 3)},
 			pasos: [
+				{texto: "Las buenas jugadas te devuelven maná. Se llaman bonos, y hay muchos."},
 				{texto: "¡SUPER!: captura 2 cartas a la vez, +1. Con 3, +2.", resaltar: {carta: K(3, 5, 5, 3), casilla: 6}, espera: {evento: "bonus", dueno: "jugador", tipo: "SUPER"}}
 			],
-			solucion: [{jugar: K(3, 5, 5, 3), casilla: 6}]
+			solucion: [{siguiente: true}, {jugar: K(3, 5, 5, 3), casilla: 6}]
 		}, {
 			mano: [K(5, 4, 3, 6), K(4, 3, 5, 3)],
 			tablero: {5: A(6, 5, 4, 3), 6: A(4, 6, 5, 5), 8: A(5, 4, 4, 5), 14: R(3, 3, 3, 3)},
@@ -251,10 +243,10 @@ Game.LECCIONES = (function() {
 			solucion: [{jugar: K(5, 4, 3, 6), casilla: 7}]
 		}, {
 			mano: [K(5, 5, 4, 6), K(4, 3, 5, 3)],
-			tablero: {2: R(3, 3, 3, 2), 3: A(6, 5, 4, 3), 4: A(4, 6, 5, 5), 14: R(3, 3, 3, 3)},
+			tablero: {2: R(3, 3, 3, 2), 3: A(6, 5, 4, 3), 4: A(4, 6, 5, 5), 5: R(3, 3, 2, 3), 14: R(3, 3, 3, 3)},
 			pasos: [
-				{texto: "Y ahora dos en una: cierra la línea de 4 en la esquina. ¡Mira cómo se suman!", resaltar: {carta: K(5, 5, 4, 6), casilla: 1},
-					espera: {mismaJugada: [{evento: "bonus", dueno: "jugador", tipo: "PLUS"}, {evento: "bonus", dueno: "jugador", tipo: "NEXO"}]}}
+				{texto: "Y ahora dos en una: captura 2 y cierra la línea de 4. ¡Mira cómo se suman!", resaltar: {carta: K(5, 5, 4, 6), casilla: 1},
+					espera: {mismaJugada: [{evento: "bonus", dueno: "jugador", tipo: "PLUS"}, {evento: "bonus", dueno: "jugador", tipo: "SUPER"}]}}
 			],
 			solucion: [{jugar: K(5, 5, 4, 6), casilla: 1}]
 		}]
@@ -385,13 +377,13 @@ Game.LECCIONES = (function() {
 		bloque: 4, titulo: "Multiplicadores", insignia: "Contra las cuerdas",
 		meta: "Logra una jugada con los bonos multiplicados por 3.", pista: "Ya tienes 5 de vida. Te faltan 3 bonos en la misma jugada.", logro: "¡Por tres! Nunca des por perdida una partida.",
 		escenas: [{
-			reglas: {BONUS_RESILIENCIA: true, BONUS_NEXO: true}, vida: 5, mano: [K(5, 5, 4, 4), K(4, 3, 5, 3)], tablero: {11: R(3, 3, 3, 3)},
+			reglas: {BONUS_RESILIENCIA: true, BONUS_SUPER: true}, vida: 5, mano: [K(3, 5, 5, 3), K(4, 3, 5, 3)], tablero: {7: R(3, 3, 3, 2), 10: R(2, 3, 4, 3)},
 			pasos: [
 				{texto: "Hay dos ayudas que multiplican el maná de tus bonos."},
-				{texto: "¡RESILIENCIA!: con 5 de vida o menos, tus bonos valen el doble.", resaltar: {zona: "vida", carta: K(5, 5, 4, 4), casilla: 1},
+				{texto: "¡RESILIENCIA!: con 5 de vida o menos, tus bonos valen el doble.", resaltar: {zona: "vida", carta: K(3, 5, 5, 3), casilla: 6},
 					espera: {evento: "multiplicador", dueno: "jugador", campo: {multiplicador: 2}}}
 			],
-			solucion: [{siguiente: true}, {jugar: K(5, 5, 4, 4), casilla: 1}]
+			solucion: [{siguiente: true}, {jugar: K(3, 5, 5, 3), casilla: 6}]
 		}, {
 			reglas: {BONUS_ULTRA: true, BONUS_PLUS: true, BONUS_SUPER: true, BONUS_TRIADA: true}, mano: [K(3, 3, 5, 4), K(4, 3, 5, 3)],
 			tablero: {5: A(4, 3, 3, 3), 6: R(3, 3, 3, 3), 8: A(3, 4, 3, 4), 11: R(2, 3, 3, 3)},
@@ -522,12 +514,12 @@ Game.LECCIONES = (function() {
 			],
 			solucion: [{siguiente: true}, {siguiente: true}, {siguiente: true}, {ofrecer: [K(1, 1, 1, 1), K(1, 1, 1, 2)]}]
 		}, {
-			reglas: {FIRST_PLAYER_LINE_BONUS_DAMAGE: 1, FIRST_PLAYER_LINE_BONUS_MODE: "first"},
+			reglas: {BONUS_VENTAJA: true, BONUS_PLUS: true},   // ¡VENTAJA! (17-dic-2026) sustituye a ¡PRIMER GOLPE!
 			mano: [K(5, 4, 3, 6), K(4, 4, 6, 4)],
-			tablero: {5: A(6, 5, 4, 3), 6: A(4, 6, 5, 5), 14: R(3, 3, 3, 3)},
+			tablero: {5: A(6, 5, 4, 3), 6: A(4, 6, 5, 5), 8: A(5, 4, 4, 5), 14: R(3, 3, 3, 3)},
 			pasos: [
-				{texto: "Empezar tiene premio: tu primera línea quita 1 más. Es el ¡PRIMER GOLPE!", resaltar: {carta: K(5, 4, 3, 6), casilla: 7},
-					espera: {evento: "primerGolpe", dueno: "jugador"}}
+				{texto: "Empezar tiene premio: tu primera línea dobla el maná de sus bonos. Es la ¡VENTAJA!", resaltar: {carta: K(5, 4, 3, 6), casilla: 7},
+					espera: {evento: "multiplicador", dueno: "jugador", campo: {multiplicador: 2}}}
 			],
 			solucion: [{jugar: K(5, 4, 3, 6), casilla: 7}]
 		}, {

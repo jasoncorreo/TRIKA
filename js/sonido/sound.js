@@ -9,7 +9,7 @@ var _soundTimers = [];
 /** Whether the counter ticks are asked directly (Game.Sound.counterTick): then chainParams stops adding its stand-in tick layer. */
 var _tickDriven = false;
 /** Sonidos con variantes que se alternan (clave pedida a play -> cuántas: CLAVE_1, CLAVE_2...) y la última que sonó de cada uno. */
-var SONIDO_VARIANTES = {PICK: 3, PLACE: 3, TRIADA: 2, PRIMER_GOLPE: 2, ASEDIO: 2, RESILIENCIA: 2, ULTRA: 2, MULTIPLICA: 2, VICTORIA_NEXOS: 2, VICTORIA_TRIADA: 2}, _variante = {};
+var SONIDO_VARIANTES = {PICK: 3, PLACE: 3, TRIADA: 2, PRIMER_GOLPE: 2, VENTAJA: 2, ASEDIO: 2, RESILIENCIA: 2, ULTRA: 2, MULTIPLICA: 2, VICTORIA_NEXOS: 2, VICTORIA_TRIADA: 2}, _variante = {};
 /** Rotation of the three COUNTER_TICK variants, and the last tick time (ms) to avoid a rattle. */
 var _tickIndex = 0, _tickLast = -1e9;
 
@@ -23,18 +23,17 @@ var _musica = {tipo: "", url: "", puesta: "", nodo: null, token: 0, rampa: 0, fa
 /** Duración del fundido al cambiar de pista (ms). */
 var MUSICA_FUNDIDO = 600;
 /**
- * MÚSICA DINÁMICA EN PARTIDA (decisión del usuario, 14-dic-2026): la intensidad sube con la partida y nunca baja:
- *  - "partida": tranquila, al empezar (calmaN);
- *  - "media": moderada (bgmN), cuando los dos jugadores van de media por la mitad del maná (<= MUSICA_MANA_MEDIO) y ya se han colocado
- *    MUSICA_JUGADAS_MEDIA cartas (el maná baja muy pronto: sin ese mínimo empezaría al 4.º turno), o con vida <= MUSICA_VIDA_MEDIA;
- *  - "intensa": épica (intensaN), con vida <= MUSICA_VIDA_INTENSA (hacia el 65 % de la partida).
- * Medido en 100 partidas BALANCED: media hacia el 32 % de la partida e intensa hacia el 65 %.
+ * MÚSICA DINÁMICA EN PARTIDA (decisión del usuario, 14-dic-2026; fases por la tensión de la partida desde el 17-dic-2026): la intensidad
+ * sube con la partida y nunca baja. La fase la decide Game.Tension (js/juego/tension.js) y main.js la pasa a pulsoMusica:
+ *  - "partida": inicio, nadie destaca: muy tranquila (calmaN);
+ *  - "media": se vislumbra un ganador, pero se puede remontar: tensión y emoción (bgmN);
+ *  - "intensa": desenlace, hay un claro ganador y el peligro es grande: frenética (intensaN).
+ * Medido en 100 partidas BALANCED: media hacia el 41 % de la partida y desenlace hacia el 68 %.
  * Las pistas suenan enteras: al acabar una entra otra del mismo nivel (nunca se corta a la mitad); las cortas se repiten hasta
  * MUSICA_MINIMO ms. Lo que ya sonó se recuerda entre partidas (localStorage «trika.musica») para no repetir.
  * MUSICA_MEDIAS: solo mientras no haya calmaN: números de las bgmN moderadas; las demás bgmN hacen de inicio.
  */
 var MUSICA_MINIMO = 120000, MUSICA_TRANSICION = 2000, MUSICA_ENTRADA = 1500;
-var MUSICA_MANA_MEDIO = 10, MUSICA_JUGADAS_MEDIA = 8, MUSICA_VIDA_MEDIA = 10, MUSICA_VIDA_INTENSA = 6;
 var MUSICA_MEDIAS = [1, 4, 5, 6], MUSICA_NIVELES = ["partida", "media", "intensa"];
 
 /**
@@ -148,6 +147,9 @@ Game.Sound = {
 	// ¡PRIMER GOLPE! reutiliza los dos sonidos (corte y contragolpe) que eran de ¡VENGANZA!, bono eliminado
 	PRIMER_GOLPE_1: ["sounds/sfx-bonus-venganza-1.wav"],
 	PRIMER_GOLPE_2: ["sounds/sfx-bonus-venganza-2.wav"],
+	// ¡VENTAJA! (17-dic-2026) sustituye a ¡PRIMER GOLPE! y hereda sus dos sonidos
+	VENTAJA_1: ["sounds/sfx-bonus-venganza-1.wav"],
+	VENTAJA_2: ["sounds/sfx-bonus-venganza-2.wav"],
 	ASEDIO_1: ["sounds/sfx-bonus-asedio-1.wav"],
 	ASEDIO_2: ["sounds/sfx-bonus-asedio-2.wav"],
 	RACHA_1: ["sounds/sfx-bonus-racha-1.wav"],
@@ -320,14 +322,12 @@ Game.Sound = {
 
 	/**
 	 * Llamada en cada fotograma de la partida: sube de nivel según avanza (ver «MÚSICA DINÁMICA EN PARTIDA»).
-	 * @param {number} vidaMin la vida más baja de los dos jugadores
-	 * @param {number} manaMedio el maná medio de los dos
-	 * @param {number} jugadas cartas colocadas en la partida
+	 * @param {number} fase 0 inicio, 1 medio, 2 desenlace (Game.Tension.fase())
 	 */
-	pulsoMusica: function(vidaMin, manaMedio, jugadas) {
+	pulsoMusica: function(fase) {
 		var nivel = MUSICA_NIVELES.indexOf(_musica.tipo);
 		if (nivel < 0 || !_musica.url || _musica.puesta !== _musica.url) return;   // fuera de partida o a mitad de un cambio
-		var toca = (vidaMin <= MUSICA_VIDA_INTENSA) ? 2 : ((vidaMin <= MUSICA_VIDA_MEDIA || (manaMedio <= MUSICA_MANA_MEDIO && jugadas >= MUSICA_JUGADAS_MEDIA)) ? 1 : 0);
+		var toca = Math.max(0, Math.min(2, Math.floor(Number(fase)) || 0));
 		if (toca > nivel)
 			Game.Sound.musica(MUSICA_NIVELES[toca], true);
 	},
@@ -574,7 +574,7 @@ Game.BONUS_SOUND_OWN = {
 	ULTRA: "ULTRA", HUMILLACION: "BONUS_HUMILLACION", COMBO: "COMBO",
 	// «bonos y combos» (15-dic-2026): propios salvo VINCULO y UMBRAL, que comparten uno existente; RACHA va por nivel (bonusSoundKey)
 	TRIADA: "TRIADA", PRIMER_GOLPE: "PRIMER_GOLPE", VINCULO: "BONUS_AFINIDAD",
-	ASEDIO: "ASEDIO", RACHA: "RACHA_1", UMBRAL: "BONUS_EXHUMAR", RESILIENCIA: "RESILIENCIA"
+	ASEDIO: "ASEDIO", RACHA: "RACHA_1", UMBRAL: "BONUS_EXHUMAR", RESILIENCIA: "RESILIENCIA", VENTAJA: "VENTAJA"
 };
 /** The map of shared sounds used before the own ones (NEW_BONUS_SOUNDS: false). PRISMA and AFINIDAD were ELEMENTAL. */
 Game.BONUS_SOUND_SHARED = {

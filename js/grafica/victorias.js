@@ -5,6 +5,10 @@
  *
  *  - Nexos: aura del color del dueño en cada esquina con carta suya. Late suave con 1, más fuerte y rápido con 2 y con 3, fija y brillante con
  *    las 4 (victoria). Al perder la esquina se apaga con un destello. Con 3, aviso breve en la cinta del RIVAL (solo si es una persona).
+ *    Desde el 17-dic-2026 (pedido del usuario: que se note que es un área especial y que se note más cuantos más Nexos se ganan): al conquistarla,
+ *    un anillo que se abre; engarces dorados en las cuatro esquinas de la casilla (más largos con más Nexos); motas de luz que suben (más y más
+ *    rápidas con más Nexos y con la tensión de la partida); y, con dos esquinas del mismo lado del tablero, un hilo de energía que fluye por ese
+ *    borde entre ellas (con las 4, el tablero queda rodeado).
  *  - Tríada: tres símbolos (─ │ ╱, trazos en canvas) en la placa de cada jugador: apagados tenues, encendidos del color del jugador.
  *  - Victoria: sonido propio y pausa corta antes de la pantalla final (que dice el motivo: Game.Victorias.textoFinal).
  *
@@ -19,6 +23,8 @@ Game.Victorias = (function() {
 	var DESTELLO_MS = 520;  // destello al perder una esquina
 	var ENTRADA_MS = 380;   // fundido de entrada del aura
 	var TRIADA_MS = 420;    // pulso de un marcador al cambiar
+	var ANILLO_MS = 700;    // anillo que se abre al conquistar una esquina
+	var MOTAS = [0, 3, 5, 8, 10];   // motas de luz por esquina según los Nexos del dueño
 
 	var nexos = {};         // casilla -> {dueno, en}: el aura que se ve
 	var apagados = [];      // destellos de las esquinas perdidas: {casilla, dueno, en}
@@ -168,7 +174,19 @@ Game.Victorias = (function() {
 			ctx.shadowBlur = 0;
 			hecho.push({casilla: a.casilla, dueno: a.dueno, destello: 1 - t});
 		}
+		var enlaces, ritmo = Game.Tension ? Game.Tension.ritmoElementos() : 1;
+		for (k in nexos) {   // lo que marca la casilla como especial, encima del aura
+			var m = Math.min(cuentas[nexos[k].dueno], 4), p = parseInt(k, 10), c = rgb(nexos[k].dueno), en = (ahora - nexos[k].en) / ANILLO_MS;
+			engarces(ctx, p, c, m, Math.min(1, fijo ? 1 : Math.max(0, en)));
+			if (!fijo) {
+				if (en >= 0 && en < 1) anillo(ctx, p, c, en);
+				motas(ctx, p, c, m, ahora, ritmo);
+			}
+			for (i = 0; i < hecho.length; i++) if (hecho[i].casilla === p && !hecho[i].destello) hecho[i].motas = fijo ? 0 : MOTAS[m];
+		}
+		enlaces = hilos(ctx, rules, ahora, fijo, ritmo);
 		ctx.restore();
+		V.ultimo.enlaces = enlaces;
 		// con 3 Nexos, la esquina libre del rival se marca con un anillo dorado discontinuo (a quien debe protegerla)
 		if (aviso && !desenlace) {
 			var cells = Engine.nexusCells(rules), libre = -1, conquista = !aviso.avisado;
@@ -185,6 +203,100 @@ Game.Victorias = (function() {
 		}
 		if (hecho.length) { V.dibujos.nexos++; V.ultimo.nexos = hecho; }
 	};
+
+	/** Pseudoazar fijo (0 a 1) de una casilla y un índice: las motas no necesitan estado. */
+	function azar(a, b) { var x = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return x - Math.floor(x); }
+
+	/** Engarces: cuatro escuadras en las esquinas de la casilla, oro con el halo del dueño; más largas y gruesas con más Nexos. */
+	function engarces(ctx, pos, col, n, alfa) {
+		var L = Game.CARD_LENGTH, w = L * Game.FX.TILE, x = Game.cellX(pos) - w / 2, y = Game.cellY(pos) - w / 2, d = L * (0.07 + 0.035 * n), g = L * 0.025;
+		var esquinas = [[x, y, 1, 1], [x + w, y, -1, 1], [x, y + w, 1, -1], [x + w, y + w, -1, -1]];
+		ctx.save();
+		ctx.lineWidth = Math.max(L * (0.008 + 0.004 * n), 1.5);
+		ctx.lineCap = "round";
+		ctx.strokeStyle = "rgba(255,214,120," + (0.5 + 0.12 * n) * alfa + ")";
+		ctx.shadowColor = "rgba(" + col + "," + alfa + ")";
+		ctx.shadowBlur = L * (0.02 + 0.015 * n);
+		ctx.beginPath();
+		for (var i = 0; i < 4; i++) {
+			var e = esquinas[i];
+			ctx.moveTo(e[0] + e[2] * g, e[1] + e[3] * (g + d));
+			ctx.lineTo(e[0] + e[2] * g, e[1] + e[3] * g);
+			ctx.lineTo(e[0] + e[2] * (g + d), e[1] + e[3] * g);
+		}
+		ctx.stroke();
+		ctx.restore();
+	}
+
+	/** Anillo que se abre desde la casilla al conquistarla (t de 0 a 1). */
+	function anillo(ctx, pos, col, t) {
+		ctx.save();
+		Game.FX.cellPath(ctx, pos, -0.35 * t);
+		ctx.lineWidth = Math.max(Game.CARD_LENGTH * 0.02 * (1 - t), 1);
+		ctx.strokeStyle = "rgba(" + col + "," + (1 - t) * 0.9 + ")";
+		ctx.shadowColor = "rgba(255,230,170," + (1 - t) + ")";
+		ctx.shadowBlur = Game.CARD_LENGTH * 0.08;
+		ctx.stroke();
+		ctx.restore();
+	}
+
+	/** Motas de luz que suben por la casilla: cuántas y a qué ritmo según los Nexos del dueño y la tensión de la partida. */
+	function motas(ctx, pos, col, n, ahora, ritmo) {
+		var L = Game.CARD_LENGTH, w = L * Game.FX.TILE, cx = Game.cellX(pos), cy = Game.cellY(pos), cuantas = MOTAS[n], periodo = (3400 - 450 * n) / ritmo;
+		ctx.save();
+		ctx.globalCompositeOperation = "lighter";
+		for (var i = 0; i < cuantas; i++) {
+			var f = ahora / periodo + azar(pos, i), fase = f - Math.floor(f), vuelta = Math.floor(f);
+			var x = cx + (azar(pos + vuelta, i + 0.5) - 0.5) * w * 0.86, y = cy + w * 0.46 - fase * w * 0.92;
+			var a = Math.sin(Math.PI * fase) * (0.35 + 0.1 * n), r = L * (0.007 + 0.003 * n) * (0.7 + 0.6 * azar(i, pos));
+			ctx.fillStyle = "rgba(" + col + "," + a + ")";
+			ctx.beginPath(); ctx.arc(x, y, r * 2.2, 0, Math.PI * 2); ctx.fill();
+			ctx.fillStyle = "rgba(255,240,210," + a + ")";
+			ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+		}
+		ctx.restore();
+	}
+
+	/**
+	 * Hilos de energía por el borde del tablero entre dos esquinas Nexo del mismo dueño que comparten fila o columna (solo con las 4 esquinas
+	 * de siempre). Fluyen hacia delante; fijos con REDUCED_FX. Devuelve cuántos se dibujaron.
+	 */
+	function hilos(ctx, rules, ahora, fijo, ritmo) {
+		var cells = Engine.nexusCells(rules), n = Engine.rule(rules, "BOARD_SIZE") || 4, L = Game.CARD_LENGTH, w = L * Game.FX.TILE, hechos = 0, i, j;
+		if (cells.length !== 4 || cells.join() !== [0, n - 1, n * (n - 1), n * n - 1].join()) return 0;
+		var mx = 0, my = 0;
+		for (i = 0; i < 4; i++) { mx += Game.cellX(cells[i]) / 4; my += Game.cellY(cells[i]) / 4; }
+		ctx.save();
+		ctx.lineCap = "round";
+		for (i = 0; i < 4; i++) for (j = i + 1; j < 4; j++) {
+			var a = nexos[cells[i]], b = nexos[cells[j]];
+			if (!a || !b || a.dueno !== b.dueno) continue;
+			var ax = Game.cellX(cells[i]), ay = Game.cellY(cells[i]), bx = Game.cellX(cells[j]), by = Game.cellY(cells[j]), fuera = w / 2 + L * 0.035;
+			var fila = Math.abs(ay - by) < 1, columna = Math.abs(ax - bx) < 1;
+			if (!fila && !columna) continue;   // esquinas opuestas: no comparten borde
+			var dx = columna ? (ax < mx ? -fuera : fuera) : 0, dy = fila ? (ay < my ? -fuera : fuera) : 0;
+			var desde = Math.max(a.en, b.en), entrada = fijo ? 1 : Math.min(1, Math.max(0, (ahora - desde) / 600)), col = rgb(a.dueno);
+			ctx.beginPath();
+			ctx.moveTo(ax + dx, ay + dy);
+			ctx.lineTo(bx + dx, by + dy);
+			ctx.lineWidth = Math.max(L * 0.012, 2);
+			ctx.strokeStyle = "rgba(" + col + "," + 0.55 * entrada + ")";
+			ctx.shadowColor = "rgba(" + col + "," + entrada + ")";
+			ctx.shadowBlur = L * 0.06;
+			ctx.setLineDash([]);
+			ctx.stroke();
+			if (!fijo) {   // pulsos de luz que recorren el hilo
+				ctx.setLineDash([L * 0.1, L * 0.22]);
+				ctx.lineDashOffset = -ahora * L * 0.00022 * ritmo;
+				ctx.strokeStyle = "rgba(255,240,210," + 0.75 * entrada + ")";
+				ctx.lineWidth = Math.max(L * 0.008, 1.5);
+				ctx.stroke();
+			}
+			hechos++;
+		}
+		ctx.restore();
+		return hechos;
+	}
 
 	/** Un símbolo de la Tríada centrado en (cx, cy) de caja w x h: ─ │ ╱ dibujados con trazos. */
 	function simbolo(ctx, dir, cx, cy, w, h) {

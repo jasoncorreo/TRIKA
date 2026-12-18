@@ -8,6 +8,7 @@ const N = +process.argv[2] || 5;
 const {game, handlers, global, ev: evalJuego} = cargar();
 // SUBASTA DE INICIO (activa por defecto): las secciones de abajo empiezan por sorteo; pruebaSubasta la recorre aparte
 global('Game.START_AUCTION = false'); handlers.f5();
+const fasesTension = [];
 let partidas = 0, ticks = 0, res = {jugador: 0, oponente: 0, empate: 0}, llenos = 0, porMana = 0, porCartas = 0, anomalias = 0, bloqueosIA = 0;
 const semillas = [];
 // Registro de fallos: toda línea que empiece por ANOMALÍA/ERROR se guarda para el resumen final y para test/resultados/humo_fallo.json
@@ -229,9 +230,10 @@ const FX = global('Game.FX');
 (function pruebaAyuda() {
 	try {
 		const ayuda = global('Game.Viewer.bonusHelp()');
-		for (const t of ['¡PLUS!', '¡SUPER!', '¡PRISMA!', '¡AFINIDAD!', '¡ELEMENTAL!', '¡DOMINIO!', '¡HUMILLACIÓN!', '¡NEXO!',
+		for (const t of ['¡PLUS!', '¡SUPER!', '¡PRISMA!', '¡AFINIDAD!', '¡ELEMENTAL!', '¡DOMINIO!', '¡HUMILLACIÓN!',
 			'¡COMBO!', '¡FURIA!', '¡EXHUMAR!', '¡BONUS!'])
 			if (ayuda.indexOf(t) < 0) { anomalias++; console.log('ANOMALÍA: la ayuda de bonos no tiene', t); }
+		if (ayuda.indexOf('¡NEXO!') >= 0) { anomalias++; console.log('ANOMALÍA: la ayuda aún explica ¡NEXO! (eliminado el 17-dic-2026)'); }
 		const tile = global('Game.Viewer.kind = "graveyard"; Game.Viewer.owner = true; Game.Viewer.tile(Game.playerCardData[0], 0, true)');
 		global('Game.Viewer.kind = undefined; Game.Viewer.owner = undefined');   // (en Node isOpen() es siempre verdadero: no dejar la lista "abierta")
 		if (tile.indexOf('data-act="exhume"') < 0 || tile.indexOf('Exhumar (+') < 0 || tile.indexOf('data-act="sacrifice"') >= 0) { anomalias++; console.log('ANOMALÍA: botón Exhumar del cementerio'); }
@@ -989,6 +991,42 @@ FX.onEvents = function(ev) {
 	Game.settings.SEED = undefined; handlers.f5();
 	console.log('mazos aleatorios OK: ' + mazos.length + ' partidas, tamaños azul/rojo ' + mazos.map(m => m.cartas.join('/')).join(' '), '| maná ' + mazos.map(m => m.mana.join('/')).join(' '));
 })();
+// TENSIÓN DE LA PARTIDA (17-dic-2026, js/juego/tension.js): fases por vida, diferencia, Nexos y Tríada; solo sube; suave; ritmo y fuerza en sus márgenes
+// y en 1 con REDUCED_FX; la música sigue la fase; partida nueva = calma.
+(function pruebaTension() {
+	let malos = 0;
+	const falla = m => { anomalias++; malos++; console.log('ANOMALÍA: tensión, ' + m); };
+	const r = global(`(function() {
+		var T = Game.Tension, R = Engine.DEFAULT_RULES;
+		function estado(va, vr, extra) {
+			var s = {seed: 7, history: [], rules: Object.assign({}, R, {VICTORIA_NEXOS: true, VICTORIA_TRIADA: true}), board: [],
+				player: {startLife: 20, damage: 0, lifeLost: 0, triada: {}}, opponent: {startLife: 20, damage: 0, lifeLost: 0, triada: {}}};
+			s.opponent.damage = 20 - va; s.player.damage = 20 - vr;
+			if (extra) extra(s);
+			return s;
+		}
+		var nexos = function(n) { return function(s) { [0, 3, 12, 15].slice(0, n).forEach(function(c) { s.board[c] = {owner: true}; }); }; };
+		var tri = function(n) { return function(s) { var d = ['horizontal', 'vertical', 'diagonal']; for (var i = 0; i < n; i++) s.opponent.triada[d[i]] = true; }; };
+		var f = function(s) { return T.medir(s).fase; };
+		var o = {calma: f(estado(20, 20)), primeraLinea: f(estado(16, 20)), medio1: f(estado(12, 12)), medio2: f(estado(14, 20)), fin1: f(estado(5, 9)), fin2: f(estado(10, 20)),
+			fin3: f(estado(8, 16)), nexos2: f(estado(20, 20, nexos(2))), nexos3: f(estado(20, 20, nexos(3))), tri1: f(estado(20, 20, tri(1))), tri2: f(estado(20, 20, tri(2)))};
+		T.reiniciar(); var s = estado(10, 20); T.actualizar(s, 16); o.suaveAlEmpezar = T.intensidad();
+		for (var i = 0; i < 400; i++) T.actualizar(s, 16);
+		o.suaveFinal = T.intensidad(); o.faseFinal = T.fase(); o.tempo = T.tempo(); o.fuerza = T.fuerza(); o.ritmo = T.ritmoElementos();
+		var vuelta = estado(20, 20); vuelta.seed = 7; vuelta.history = [1, 2, 3]; T.actualizar(vuelta, 16); o.noBaja = T.fase();
+		Game.settings.REDUCED_FX = true; o.reducido = [T.tempo(), T.fuerza(), T.ritmoElementos()]; Game.settings.REDUCED_FX = false;
+		var otra = estado(20, 20); otra.seed = 8; T.actualizar(otra, 16); o.nueva = [T.fase(), T.intensidad()];
+		T.reiniciar(); o.calmaTempo = T.tempo();
+		return o;
+	})()`);
+	const esp = {calma: 0, primeraLinea: 0, medio1: 1, medio2: 1, fin1: 2, fin2: 2, fin3: 2, nexos2: 1, nexos3: 2, tri1: 0, tri2: 1, faseFinal: 2, noBaja: 2};
+	for (const k in esp) if (r[k] !== esp[k]) falla(k + ': fase ' + r[k] + ', se esperaba ' + esp[k]);
+	if (!(r.suaveAlEmpezar < 0.1 && Math.abs(r.suaveFinal - 0.75) < 0.01)) falla('la intensidad no sube suave: ' + r.suaveAlEmpezar + ' -> ' + r.suaveFinal);
+	if (!(r.calmaTempo > 0.9 && r.calmaTempo < 1 && r.tempo > 1.1 && r.tempo <= 1.2 && r.fuerza > 1.1 && r.ritmo > 1.1)) falla('márgenes: ' + JSON.stringify(r));
+	if (r.reducido.join() !== '1,1,1') falla('con REDUCED_FX el ritmo debe ser 1: ' + r.reducido);
+	if (r.nueva.join() !== '0,0') falla('partida nueva no vuelve a la calma: ' + r.nueva);
+	if (!malos) console.log('tensión OK (fases inicio/medio/desenlace, solo sube, suave, tempo ' + r.calmaTempo.toFixed(2) + '-' + r.tempo.toFixed(2) + ', fuerza hasta ' + r.fuerza.toFixed(2) + ', elementos hasta ' + r.ritmo.toFixed(2) + ', REDUCED_FX = 1)');
+})();
 // VICTORIAS ALTERNATIVAS (16-dic-2026, solo gráfico): auras de Nexos (latido por cantidad, destello al perder, fijas con REDUCED_FX), aviso «¡3 Nexos!» solo a
 // personas, símbolos de la Tríada (caben en la placa sin tapar orbes ni rótulos, en horizontal y vertical), cada marcador espera a que se vea su línea,
 // sonidos, pantalla final de los dos motivos, limpieza al reiniciar y nada dibujado con la regla apagada.
@@ -1035,6 +1073,8 @@ FX.onEvents = function(ev) {
 		nexo(12, 'true', 'true', 3); esperar(() => V.estado().nexos[12], 60);
 		dibuja(); const n3 = V.ultimo.nexos.find(x => x.casilla === 12);
 		if (!(n1 && n2 && n3 && n1.nexos === 1 && n2.nexos === 2 && n3.nexos === 3 && n1.periodo > n2.periodo && n2.periodo > n3.periodo)) falla('el latido no se acelera con 1, 2 y 3 Nexos ' + JSON.stringify([n1, n2, n3]));
+		// área especial (17-dic-2026): motas según los Nexos del dueño (3 con uno, 8 con tres) e hilos por los bordes entre esquinas del mismo lado (0-3 arriba, 0-12 a la izquierda)
+		if (!(n1.motas === 3 && n3.motas === 8 && V.ultimo.enlaces === 2)) falla('motas o hilos de los Nexos: ' + JSON.stringify({m1: n1.motas, m3: n3.motas, hilos: V.ultimo.enlaces}));
 		// el color es el del dueño: azul (79,141,255) y rojo (224,72,74)
 		let colores = [];
 		{ const g = grabar(); const sc = []; const prox = new Proxy(g.cx, {set(t, k, v) { if (k === 'strokeStyle') sc.push(String(v)); return Reflect.set(t, k, v); }, get(t, k) { return t[k]; }});
@@ -1073,6 +1113,7 @@ FX.onEvents = function(ev) {
 		const t0 = V.reloj; let t = Date.now() + 5000; V.reloj = () => t;
 		dibuja(); const f1 = V.ultimo.nexos.find(x => x.casilla === 0).alfa; t += 777; dibuja(); const f2 = V.ultimo.nexos.find(x => x.casilla === 0).alfa;
 		if (f1 !== f2) falla('aura con REDUCED_FX no es fija: ' + f1 + ' ' + f2);
+		if (V.ultimo.nexos.find(x => x.casilla === 0).motas !== 0) falla('motas con REDUCED_FX');
 		nexo(3, 'true', 'false', 1); esperar(() => !V.estado().nexos[3], 60); dibuja();
 		if (V.ultimo.nexos.some(x => x.destello)) falla('destello con REDUCED_FX');
 		global('Game.settings.REDUCED_FX = false');
@@ -1210,6 +1251,7 @@ for (; (partidas < N || (conExhumar && rival.exhumaciones === 0 && partidas < MA
 	if (ticks % 41 === 0 && game.canExhume(s.turn) && game.exhume(s.turn, 0)) exhumaciones++;
 	if (ticks % 3 === 0 && s.turn === true && handlers.f1) handlers.f1();   // F1 solo para el jugador: el rival juega con su propia IA (main.js)
 	if (s.phase === 'over') {
+		fasesTension.push(global('Game.Tension.fase()'));   // tensión alcanzada al terminar (js/juego/tension.js)
 		// se vacía la cola de bonos: una cadena larga al final (suma, cámara lenta) puede pasar de 400 ticks; un cuelgue real sigue sin vaciarse en 3000
 		for (let q = 0; q < 3000 && (q < 400 || FX.pendingMana(true) || FX.pendingMana(false)); q++) game.update();
 		if (FX.pendingMana(true) || FX.pendingMana(false)) { anomalias++; console.log('ANOMALÍA: maná pendiente al terminar la partida'); }
@@ -1230,8 +1272,9 @@ for (; (partidas < N || (conExhumar && rival.exhumaciones === 0 && partidas < MA
 }
 if (conExhumar && rival.exhumaciones === 0) { anomalias++; console.log(`ANOMALÍA: la IA rival no exhumó ninguna vez en ${partidas} partidas`); }
 console.log(`bonos procesados ${bonosVistos}, Exhumar ${exhumaciones} | IA rival: Exhumar ${rival.exhumaciones} | casillas bloqueadas visibles en turno de la IA: ${bloqueosIA}`);
+if (fasesTension.length && Math.max.apply(null, fasesTension) < 1) { anomalias++; console.log('ANOMALÍA: la tensión no sube en ninguna partida', fasesTension); }
 console.log(`partidas ${partidas} (${ticks} ticks) | resultados ${JSON.stringify(res)} | tableros llenos ${llenos} | ` +
-	`derrotas por maná ${porMana}, sin jugadas ${porCartas} | anomalías ${anomalias} | semillas ${semillas.join(' ')}`);
+	`derrotas por maná ${porMana}, sin jugadas ${porCartas} | fases de tensión al final ${fasesTension.join(",")} | anomalías ${anomalias} | semillas ${semillas.join(' ')}`);
 if (anomalias || partidas < N) {
 	const enCurso = game.getState().seed;
 	if (partidas < N) fallos.push(`límite de ticks: solo ${partidas} de ${N} partidas terminaron (semilla en curso ${enCurso})`);

@@ -153,6 +153,9 @@
  *   cantidad sin multiplicar; `extra` se suma al maná del jugador. No afecta a daño, Sacrificio, Exhumar, Umbral, ¡BONUS! ni FURIA.
  *   RESILIENCIA: vida propia <= RESILIENCIA_VIDA ("absoluto") o vida rival - propia >= RESILIENCIA_DIFERENCIA ("relativo"), con las vidas
  *   ANTES del daño de la jugada. ULTRA: >= ULTRA_TIPOS tipos distintos de bono de jugada (sin NEXO ni COMBO).
+ *   ¡VENTAJA! (BONUS_VENTAJA, 17-dic-2026, sustituye a ¡PRIMER GOLPE!): SOLO quien inicia la partida, en la jugada que forma su primera línea:
+ *   suma VENTAJA_MULTIPLICADOR - 1 al factor (×2). Como los otros multiplicadores, solo si hay bonos (una línea de 3 sola no da maná; una de 4,
+ *   con ¡PLUS!, sí): tipos incluye "VENTAJA".
  *   ¡PRIMER GOLPE! (FIRST_PLAYER_LINE_BONUS_DAMAGE): {type: "primerGolpe", jugador, danio, posiciones} justo después de "lines"; da daño (ya
  *   incluido en lines.damage), no maná: no cuenta para Combo ni para los multiplicadores.
  *   RACHA: {type: "racha", jugador, nivel} cuando la racha de quien juega queda en >= 1 y {type: "rachaRota", jugador, nivel: anterior}
@@ -279,7 +282,7 @@ var Engine = (function() {
 		VOLATILE_MANA: false,             // ELIMINADO el 24-nov-2026 (decisión del usuario: todo el maná en un solo contador); el código queda inactivo
 		VOLATILE_BONUSES: ["PLUS", "SUPER", "ELEMENTAL", "DOMINIO", "COMBO"],
 		AUCTION_MAX_BID: null,
-		FIRST_PLAYER_LINE_BONUS_DAMAGE: 1,      // ¡PRIMER GOLPE! (regla activa desde el 15-dic-2026): daño extra de las líneas de quien inicia (se suma al número de cartas); 0 = apagada
+		FIRST_PLAYER_LINE_BONUS_DAMAGE: 0,      // ¡PRIMER GOLPE! (activa del 15 al 17-dic-2026; la sustituye ¡VENTAJA!, BONUS_VENTAJA): daño extra de las líneas de quien inicia (se suma al número de cartas); 0 = apagada
 		FIRST_PLAYER_LINE_BONUS_MODE: "first",   // "first" = solo su primera línea de la partida; un número N = sus primeras N líneas; "all" = todas sus líneas
 		FIRST_PLAYER_FIRST_CARD_FREE: false,     // true: la primera carta de quien inicia no cuesta maná
 		// REGLA DE COLOCACIÓN, opción D (decisión del usuario, 13-nov-2026; ACTIVA por defecto): la primera carta del 2.º jugador no puede colocarse en
@@ -295,7 +298,7 @@ var Engine = (function() {
 		MANA_CHARGE: "start",
 		EXTRA_DRAWS_PER_TURN: 1,
 		ELEMENT_CHANCE: 0.4096,
-		// Las casillas Nexo (NEXUS_CELLS, las 4 esquinas) son casillas especiales SIN elemento (decisión del 13-nov-2026): con BONUS_NEXO activo el sorteo
+		// Las casillas Nexo (NEXUS_CELLS, las 4 esquinas) son casillas especiales SIN elemento (decisión del 13-nov-2026): con BONUS_NEXO o VICTORIA_NEXOS activo el sorteo
 		// de elementos del tablero (inicio y tras tablero lleno) no pone elemento en ellas; las otras 12 casillas conservan ELEMENT_CHANCE.
 		NEXUS_NO_ELEMENT: true,
 		ELEMENTAL: true,
@@ -342,8 +345,10 @@ var Engine = (function() {
 		RESILIENCIA_DIFERENCIA: 5,
 		BONUS_ULTRA: true,                // (nuevo significado) >= ULTRA_TIPOS tipos distintos de bono de jugada (sin NEXO ni COMBO): suma +1 al factor; el ULTRA antiguo (línea de borde a borde) se eliminó
 		ULTRA_TIPOS: 3,
+		BONUS_VENTAJA: true,              // ¡VENTAJA! (17-dic-2026): solo quien inicia la partida, en la jugada de su primera línea, multiplica el maná de los bonos
+		VENTAJA_MULTIPLICADOR: 2,         // ×2 (suma 1 al factor)
 		MULTIPLICADOR_MAX: 3,
-		BONUS_NEXO: true,                // colocar en una casilla Nexo
+		BONUS_NEXO: false,               // colocar en una casilla Nexo (+NEXO_VALUE); eliminado el 17-dic-2026 (decisión del usuario: sobra con la victoria por Nexos)
 		NEXO_VALUE: 1,
 		NEXUS_CELLS: [0, 3, 12, 15],      // casillas Nexo (esquinas del 4x4; posiciones del motor: fila * BOARD_SIZE + columna); null = esquinas de BOARD_SIZE
 		// CONDICIONES DE VICTORIA ALTERNATIVAS (decisión del usuario, 16-dic-2026): se miran al terminar de resolverse la jugada de quien las logra,
@@ -1030,6 +1035,7 @@ var Engine = (function() {
 			freeCard: isFirst && !state.firstCardPlaced && !!R(rules, "FIRST_PLAYER_FIRST_CARD_FREE"),
 			forbidden: restr ? restr.forbidden.slice() : [],
 			racha: E.side(state, owner).racha || 0,   // RACHA: la IA la necesita para valorar la jugada
+			ventaja: isFirst && !state.firstLines && !!R(rules, "BONUS_VENTAJA"),   // ¡VENTAJA!: su próxima línea será la primera
 			// PROTECCIÓN EN SOLITARIO: una carta colocada sola ahora la recibiría (con FIRST_ONLY, solo la primera carta de la partida)
 			soloProtection: (!!R(rules, "SOLO_PROTECTION") || !!R(rules, "SOLO_LOCK")) &&
 				(!R(rules, "SOLO_PROTECTION_FIRST_ONLY") || (isFirst && !state.firstCardPlaced))
@@ -1389,13 +1395,18 @@ var Engine = (function() {
 		}
 		out.base = out.total;
 		// MULTIPLICADORES de la suma (NEXO y COMBO incluidos): RESILIENCIA (poca vida) y ULTRA (muchos tipos distintos), tope MULTIPLICADOR_MAX
-		if (out.total > 0 && (R(rules, "BONUS_RESILIENCIA") || R(rules, "BONUS_ULTRA"))) {
-			var mult = [];
+		if (out.total > 0 && (R(rules, "BONUS_RESILIENCIA") || R(rules, "BONUS_ULTRA") || R(rules, "BONUS_VENTAJA"))) {
+			var mult = [], suma = 0;
 			if (opts && E.resilienciaActiva(rules, opts.vidaPropia, opts.vidaRival))
 				mult.push("RESILIENCIA");
 			if (R(rules, "BONUS_ULTRA") && tiposJugada >= R(rules, "ULTRA_TIPOS"))
 				mult.push("ULTRA");
-			var factor = Math.min(1 + mult.length, R(rules, "MULTIPLICADOR_MAX"));
+			suma = mult.length;
+			if (R(rules, "BONUS_VENTAJA") && opts && opts.ventaja && lines.length > 0) {   // ¡VENTAJA!: primera línea de quien inicia
+				mult.push("VENTAJA");
+				suma += Math.max((R(rules, "VENTAJA_MULTIPLICADOR") || 2) - 1, 0);
+			}
+			var factor = Math.min(1 + suma, R(rules, "MULTIPLICADOR_MAX"));
 			if (factor > 1) {
 				out.multiplicador = factor;
 				out.tiposMultiplicador = mult;
@@ -1431,7 +1442,7 @@ var Engine = (function() {
 	 */
 	E.randomElements = function(state) {
 		var rules = state.rules, out = [];
-		var nexus = (R(rules, "BONUS_NEXO") && R(rules, "NEXUS_NO_ELEMENT")) ? E.nexusCells(rules) : [];
+		var nexus = ((R(rules, "BONUS_NEXO") || R(rules, "VICTORIA_NEXOS")) && R(rules, "NEXUS_NO_ELEMENT")) ? E.nexusCells(rules) : [];
 		for (var i = 0, n = E.cells(rules); i < n; i++) {
 			if (nexus.indexOf(i) >= 0)
 				out[i] = E.NEUTRAL;
@@ -2360,7 +2371,7 @@ var Engine = (function() {
 		var rachaAntes = E.side(state, mover).racha || 0;
 		var combo = E.comboMana(lines[mover], details, function(pos) { return board[pos].element; }, rules, {position: position, level: card.level},
 			{noCombo: E.leaderNoCombo(state, mover), cartaEn: function(pos) { return board[pos]; }, vidaPropia: E.life(state, mover), vidaRival: E.life(state, !mover),
-				racha: rachaAntes});
+				racha: rachaAntes, ventaja: mover === state.first && !state.firstLines});
 
 		// daño (líneas o tablero lleno) y, ya aplicado a los dos, FURIA para quien lo recibe
 		var hits = [];
@@ -2642,7 +2653,7 @@ var Engine = (function() {
 		var lines = E.findLines(board, owner, rules);
 		var combo = E.comboMana(lines, details, function(pos) { return board[pos].element; }, rules, {position: position, level: src.level},
 			{noCombo: mods.noCombo, cartaEn: function(pos) { return board[pos]; }, vidaPropia: E.life(state, owner), vidaRival: E.life(state, !owner),
-				racha: E.side(state, owner).racha || 0});
+				racha: E.side(state, owner).racha || 0, ventaja: owner === state.first && !state.firstLines});
 		out.lines = lines;
 		var seen = {};
 		for (var l = 0; l < lines.length; l++) {
