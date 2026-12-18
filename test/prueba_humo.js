@@ -497,6 +497,19 @@ catch (e) { anomalias++; console.log('ERROR en «Maná X2»:', e.stack); }
 	} catch (e) { anomalias++; console.log('ERROR en la subasta:', e.stack); }
 	global('Game.START_AUCTION = false; Game.AUCTION_MODE = "cartas"; Game.settings.OPPONENT_AI = true'); handlers.f5();
 })();
+// ¡RETORNO!: el texto sale y las cartas vuelan del Destierro a la mano sin errores; la oferta numera las cartas marcadas.
+(function pruebaRetorno() {
+	try {
+		const s = game.getState(), c = s.player.hand[0], ev = {type: 'retorno', jugador: true, cartas: [c]};
+		global('Game.FX').onEvents([ev], s);
+		if (!global('Game.FX.blocking()')) { anomalias++; console.log('ANOMALÍA: retorno, no entra en la cola de efectos'); }
+		for (let i = 0; i < 400; i++) { game.update(); if (i % 5 === 0) game.draw(); }
+		const g = global('Game.Auction.miniHtml({ranks: [1, 2, 3, 4], mana: 2, element: 0}, "sel", "", 2)');
+		if (g.indexOf('<span class="n">2</span>') < 0) { anomalias++; console.log('ANOMALÍA: retorno, la oferta no muestra el orden'); }
+		console.log('retorno OK: texto y vuelo del Destierro a la mano; orden visible en la oferta');
+	} catch (e) { anomalias++; console.log('ERROR en retorno:', e.stack); }
+	handlers.f5();
+})();
 // PANTALLA VERTICAL (celular de pie): se elige sola; nada se solapa ni se sale, cada carta de la mano se encuentra bajo su punto y se dibuja sin errores.
 (function pruebaVertical() {
 	const W = global("window.innerWidth"), H = global("window.innerHeight"); let malos = 0;

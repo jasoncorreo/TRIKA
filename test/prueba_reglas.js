@@ -847,7 +847,7 @@ const rival = (t, s, ...pos) => pos.forEach(p => t.poner(s, p, O, [1,1,1,1]));
 pruebaDefecto('reglas por defecto de los bonos: activos salvo FURIA, ¡BONUS! y los bonos nuevos (desactivados), valores de la especificación', t => {
 	const R = t.Engine.DEFAULT_RULES;
 	eq('BONUS_OFRENDA' in R || 'OFRENDA_PER_TURN' in R, false, 'OFRENDA eliminada (27-nov-2026)'); eq(t.Engine.canOffer, undefined); eq(R.EXHUMAR_LIFE_COST, 1, 'Exhumar cuesta 1 de vida');
-	for (const k of ['PLUS', 'SUPER', 'ELEMENTAL', 'HUMILLACION', 'COMBO', 'EXHUMAR', 'DOMINIO', 'TRIADA', 'VINCULO', 'ASEDIO', 'RACHA', 'UMBRAL', 'RESILIENCIA', 'ULTRA', 'VENTAJA'])
+	for (const k of ['PLUS', 'SUPER', 'ELEMENTAL', 'HUMILLACION', 'COMBO', 'EXHUMAR', 'DOMINIO', 'TRIADA', 'VINCULO', 'ASEDIO', 'RACHA', 'UMBRAL', 'RESILIENCIA', 'ULTRA', 'VENTAJA', 'RETORNO'])
 		eq(R['BONUS_' + k], true, 'BONUS_' + k);
 	eq([R.BONUS_NEXO, R.VENTAJA_MULTIPLICADOR].join(), 'false,2', '¡NEXO! eliminado y ¡VENTAJA! ×2 (17-dic-2026)');
 	for (const k of ['FURIA', 'TEMPLANZA']) eq(R['BONUS_' + k], false, 'BONUS_' + k + ' desactivado por defecto (FURIA desde el 20-nov-2026; ¡BONUS! desde el 23-nov-2026)');
@@ -2264,6 +2264,44 @@ for (const [p, o, gana] of [[[0, 1], [3], P], [[], [2, 4, 6], O], [[6, 0, 3], [1
 		eq(JSON.stringify(s.auction), JSON.stringify({mode: 'cartas', player: p.length, opponent: o.length, winner: gana, tie: false, cost: oferta.length}));
 	});
 }
+// ---------- ¡RETORNO! y ¡VENTAJA! (17-dic-2026) ----------
+/** Partida con subasta ya resuelta y `quien` a punto de cerrar una línea horizontal de `n` cartas en la fila 1; devuelve {s, r, antes}. */
+function retornoLinea(t, oferta, quien, n, antesDe) {
+	t.Game.BONUS_RETORNO = true;
+	const E = t.Engine, s0 = E.createGame({rules: t.Game, seed: 21, decks: t.decks}), mano = s0.player.hand.slice();
+	E.apply(s0, {type: 'auction', player: oferta, opponent: []});
+	const s = s0; if (antesDe) antesDe(s);
+	return {s, mano, r: cerrarLinea(t, s, quien, n)};
+}
+function cerrarLinea(t, s, quien, n) {
+	const E = t.Engine; s.turn = quien; s.phase = 'turn'; s.elements = new Array(16).fill(0);
+	for (let i = 0; i < 16; i++) s.board[i] = undefined;
+	for (let i = 0; i < n - 1; i++) t.poner(s, i, quien);
+	t.mano(s, quien, [5, 5, 5, 5]); const side = E.side(s, quien); side.mana = 20;
+	const ev = E.apply(s, {type: 'play', index: side.hand.length - 1, position: n - 1}).events.concat(E.apply(s, {type: 'resolve'}).events);
+	eq(ev.some(e => e.type === 'lines'), true, 'forma la línea'); return ev.find(e => e.type === 'retorno');
+}
+for (const [oferta, n, vuelven] of [[[4, 0, 2], 3, [4]], [[4, 0, 2], 4, [4, 0]], [[3], 4, [3]], [[1], 3, [1]]])
+	pruebaSubastaCartas('RETORNO: línea de ' + n + ' habiendo perdido ' + oferta.length + ': vuelven ' + vuelven.length + ', en el orden en que se ofrecieron', t => {
+		const {s, mano, r} = retornoLinea(t, oferta, P, n);
+		eq(r.jugador, P); eq(uids(r.cartas), uids(vuelven.map(i => mano[i])));
+		eq(s.player.exile.length, oferta.length - vuelven.length); eq(uids(s.player.hand.slice(-vuelven.length)), uids(r.cartas)); eq(r.cartas.every(c => c.exileReason === undefined), true);
+		eq(cerrarLinea(t, s, P, 4), undefined, 'solo con la primera línea');
+	});
+pruebaSubastaCartas('RETORNO: no hay si el rival forma antes la primera línea, si no se perdieron cartas, con la regla apagada ni con la mano llena', t => {
+	const a = retornoLinea(t, [0, 1], O, 3); eq(a.r, undefined, 'línea del rival'); eq(cerrarLinea(t, a.s, P, 3), undefined, 'ocasión perdida'); eq(a.s.player.exile.length, 2);
+	eq(retornoLinea(t, [], P, 4).r, undefined, 'subasta 0/0');
+	eq(retornoLinea(t, [0], P, 3, s => { while (s.player.hand.length < 14) t.mano(s, P, [1, 1, 1, 1]); }).r, undefined, 'mano llena');   // 14 + la que coloca
+	const c = retornoLinea(t, [0], P, 3, s => { t.Game.BONUS_RETORNO = false; s.rules.BONUS_RETORNO = false; }); eq(c.r, undefined, 'apagada'); eq(c.s.player.exile.length, 1);
+});
+pruebaSubastaCartas('RETORNO: la repetición de la partida da el mismo estado (la oferta guarda su orden)', t => {
+	t.Game.BONUS_RETORNO = true; const E = t.Engine, {s} = subastaCartas(t, 33, [5, 1], [0]);   // replay da {state, events}
+	eq(JSON.stringify(s.history[0].player), '[5,1]'); eq(JSON.stringify(s.retorno.uids), JSON.stringify(E.replay({rules: t.Game, seed: 33, decks: t.decks}, s.history).state.retorno.uids));
+});
+pruebaBonos('VENTAJA: ×2 a los bonos de la primera línea de quien inicia; ni en la segunda, ni el rival, ni una línea de 3 sin bonos', t => {
+	const linea = (quien, n, previas) => { solo(t, 'PLUS', 'VENTAJA'); const s = t.nuevo(); s.first = P; s.firstLines = previas; for (let i = 0; i < n - 1; i++) t.poner(s, i, quien); t.mano(s, quien, [5, 5, 5, 5]); const m = t.jugar(s, quien, n - 1, 10).events.find(e => e.type === 'multiplicador'); return m ? m.tipos.join() + m.base + '>' + m.total : 'nada'; };
+	eq(linea(P, 4, 0), 'VENTAJA1>2'); eq(linea(P, 3, 0), 'nada'); eq(linea(P, 4, 1), 'nada', 'segunda línea'); eq(linea(O, 4, 0), 'nada', 'el rival');
+});
 pruebaSubastaCartas('SUBASTA DE CARTAS: empate (también 0/0) = el sorteo de siempre; solo el ganador del sorteo destierra su oferta', t => {
 	const E = t.Engine;
 	for (let seed = 1; seed <= 12; seed++) {

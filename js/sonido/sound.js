@@ -574,7 +574,8 @@ Game.BONUS_SOUND_OWN = {
 	ULTRA: "ULTRA", HUMILLACION: "BONUS_HUMILLACION", COMBO: "COMBO",
 	// «bonos y combos» (15-dic-2026): propios salvo VINCULO y UMBRAL, que comparten uno existente; RACHA va por nivel (bonusSoundKey)
 	TRIADA: "TRIADA", PRIMER_GOLPE: "PRIMER_GOLPE", VINCULO: "BONUS_AFINIDAD",
-	ASEDIO: "ASEDIO", RACHA: "RACHA_1", UMBRAL: "BONUS_EXHUMAR", RESILIENCIA: "RESILIENCIA", VENTAJA: "VENTAJA"
+	ASEDIO: "ASEDIO", RACHA: "RACHA_1", UMBRAL: "BONUS_EXHUMAR", RESILIENCIA: "RESILIENCIA", VENTAJA: "VENTAJA",
+	RETORNO: "EXHUME"   // ¡RETORNO! usa el de sacar una carta del cementerio (sin sonido propio aún)
 };
 /** The map of shared sounds used before the own ones (NEW_BONUS_SOUNDS: false). PRISMA and AFINIDAD were ELEMENTAL. */
 Game.BONUS_SOUND_SHARED = {

@@ -116,7 +116,7 @@ Game.Estadisticas = {
 				tipos.forEach(function(t) {
 					var b = r.bonos[t] = r.bonos[t] || {tipo: t, veces: 0, valor: 0, lados: 0, gana: 0};
 					b.veces++; b.valor += x.bon[t];
-					if (t !== "PRIMER_GOLPE") suma += x.bon[t];   // ese da daño, no maná
+					if (t !== "PRIMER_GOLPE" && t !== "RETORNO") suma += x.bon[t];   // esos dan daño y cartas, no maná
 					if (!l.bonos[t]) { l.bonos[t] = true; b.lados++; if (p.gana === x.j) b.gana++; }
 				});
 				r.manaBonos += suma;

@@ -238,7 +238,7 @@ Game.EstadisticasUI = {
 			["Maná al terminar el turno", r.manaFin.length ? U.num(S.media(r.manaFin)) : "—", "media de " + r.manaFin.length + " turnos", "Que sobren recursos"],
 			["Turnos con sacrificio", U.pct([r.conSacrificio, t]), U.deN([r.conSacrificio, t]), "Que sacrificar deje de hacer falta"],
 			["Turnos con Exhumar", U.pct([r.conExhumar, t]), "lo usa alguna vez el " + U.pct([r.ladosExhuman, r.lados]) + " de las personas", "Que Exhumar sobre o domine"],
-			["Mayor bonificación en una jugada", b ? b.valor + " de maná" : "—", b ? Object.keys(b.bonos).filter(function(k) { return k !== "PRIMER_GOLPE"; }).map(U.bono).join(" + ") + "; lo normal son " + U.num(S.mediana(r.sumas), 0) : "ninguna", "Combinaciones desproporcionadas"],
+			["Mayor bonificación en una jugada", b ? b.valor + " de maná" : "—", b ? Object.keys(b.bonos).filter(function(k) { return k !== "PRIMER_GOLPE" && k !== "RETORNO"; }).map(U.bono).join(" + ") + "; lo normal son " + U.num(S.mediana(r.sumas), 0) : "ninguna", "Combinaciones desproporcionadas"],
 			["Gana tras activar Resiliencia", U.pct(r.resiliencia), rango(r.resiliencia), "Remontadas excesivas o escasas"],
 			["Gana tras ir " + S.DETRAS + " o más de vida por detrás", U.pct(r.detras), rango(r.detras), "Lo mismo, con o sin Resiliencia"],
 			["Turnos que encadenan otra línea", U.pct([r.seguidas, t]), U.deN([r.seguidas, t]), "Bola de nieve por Racha"],
@@ -314,7 +314,7 @@ Game.EstadisticasUI = {
 		var bonos = Object.keys(r.bonos).map(function(k) { return r.bonos[k]; }).sort(function(a, b) { return b.veces - a.veces; });
 		h += U.caja("Bonos y multiplicadores", U.pct([r.conBono, r.jugadas]) + " de las jugadas dieron alguno. «Gana si sale»: victorias de quien lo consiguió en esa partida.", bonos.length ?
 			U.tabla([["Bono"], ["Veces", 1], ["Por partida", 1], ["Total dado", 1], ["Gana si sale", 1]], bonos.map(function(b) {
-				return [e(U.bono(b.tipo)), b.veces, U.num(b.veces / r.n), b.valor + (b.tipo === "PRIMER_GOLPE" ? " de daño" : " de maná"), '<span title="' + U.deN([b.gana, b.lados]) + '">' + U.pct([b.gana, b.lados]) + '</span>'];
+				return [e(U.bono(b.tipo)), b.veces, U.num(b.veces / r.n), b.valor + (b.tipo === "PRIMER_GOLPE" ? " de daño" : b.tipo === "RETORNO" ? " cartas" : " de maná"), '<span title="' + U.deN([b.gana, b.lados]) + '">' + U.pct([b.gana, b.lados]) + '</span>'];
 			})) : U.barras([]), true);
 		h += U.caja("Bonos que salen juntos", "En la misma jugada; los 10 más frecuentes", U.barras(Object.keys(r.combos).sort(function(a, b) { return r.combos[b] - r.combos[a]; }).slice(0, 10).map(function(k) {
 			return [k.split("+").map(U.bono).join(" + "), r.combos[k], String(r.combos[k])];

@@ -146,7 +146,7 @@ prueba('elegir modo crea la partida (cpu con IA, local sin IA); sin modo no hay 
 
 // ---- Panel «Bonos y combos» (fase 2, pieza A)
 const BONOS_EXISTENTES = ['PLUS', 'SUPER', 'ELEMENTAL', 'DOMINIO', 'HUMILLACION', 'COMBO', 'FURIA', 'EXHUMAR', 'TEMPLANZA'];
-const BONOS_NUEVOS = ['TRIADA', 'VINCULO', 'ASEDIO', 'RACHA', 'UMBRAL'];
+const BONOS_NUEVOS = ['TRIADA', 'VINCULO', 'ASEDIO', 'RACHA', 'UMBRAL', 'RETORNO'];
 const BONOS_MULT = ['RESILIENCIA', 'VENTAJA', 'ULTRA'];   // ¡VENTAJA! sustituye a ¡PRIMER GOLPE! y ¡NEXO! sale del panel (17-dic-2026)
 const VICTORIAS = ['VICTORIA_NEXOS', 'VICTORIA_TRIADA'];
 /** Almacén falso de localStorage para un entorno (G) y su contexto (ent). */
@@ -162,7 +162,7 @@ const reglasBonos = (G2, E2) => { const o = {}; for (const k of G2.bonoClaves())
 prueba('bonos: lista completa por grupos (sin Ofrenda), variantes, valores por defecto, explicación en vivo; los bonos ya no están en las reglas de prueba', () => {
 	const ids = g => G.BONUS_OPTIONS.filter(o => o.grupo === g).map(o => o.id);
 	eq(ids('existentes'), BONOS_EXISTENTES); eq(ids('nuevos'), BONOS_NUEVOS); eq(ids('multiplicadores'), BONOS_MULT); eq(ids('victorias'), VICTORIAS);
-	eq(G.BONUS_OPTIONS.length, 19); eq(G.BONUS_OPTIONS.some(o => o.id === 'OFRENDA'), false);
+	eq(G.BONUS_OPTIONS.length, 20); eq(G.BONUS_OPTIONS.some(o => o.id === 'OFRENDA'), false);
 	for (const o of G.BONUS_OPTIONS) {
 		if (!o.texto || !o.desc() || !o.valor()) throw new Error('sin texto, explicación o valor: ' + o.id);
 		eq(G.ruleOptionOn(o, E.DEFAULT_RULES), ['FURIA', 'TEMPLANZA'].indexOf(o.id) < 0, 'por defecto ' + o.id);
@@ -175,7 +175,7 @@ prueba('bonos: lista completa por grupos (sin Ofrenda), variantes, valores por d
 	G.RESILIENCIA_MODO = E.DEFAULT_RULES.RESILIENCIA_MODO; G.RESILIENCIA_DIFERENCIA = E.DEFAULT_RULES.RESILIENCIA_DIFERENCIA;
 	G.modo = 'pruebas';
 	const html = G.Viewer.bonosHtml();
-	eq((html.match(/data-bono="/g) || []).length, 19); eq((html.match(/data-variante="/g) || []).length, 2 + 2);
+	eq((html.match(/data-bono="/g) || []).length, 20); eq((html.match(/data-variante="/g) || []).length, 2 + 2);
 	for (const a of ['Bonos existentes', 'Bonos nuevos', 'Multiplicadores', 'Victorias alternativas', '¡CONQUISTA DE NEXOS!', '¡TRÍADA PERFECTA!', 'bonos-reset', 'Restablecer valores por defecto', 'queda guardado']) if (html.indexOf(a) < 0) throw new Error('falta en el panel: ' + a);
 	if (/disabled/.test(html)) throw new Error('en pruebas el panel es editable');
 	G.modo = undefined;

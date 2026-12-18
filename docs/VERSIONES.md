@@ -4,6 +4,7 @@ Cada compilación queda aquí (la más nueva arriba). Se hace con `npm run compi
 
 | Versión | Fecha y hora (Costa Rica) | Qué cambió | Pruebas |
 |---|---|---|---|
+| 171226.2058 | 2026-12-17 20:58 | ¡RETORNO!: quien gana la subasta recupera cartas si forma la primera línea de la partida | reglas 338 · IA 45 · sonidos 18 · creador 10 · humo 3 partidas, 0 anomalías |
 | 171226.1822 | 2026-12-17 18:22 | Tensión de la partida (música, ritmo y fuerza del tablero por fases), Nexos como área especial, ¡VENTAJA! sustituye a ¡PRIMER GOLPE! y se elimina ¡NEXO! | reglas 331 · IA 45 · sonidos 18 · creador 10 · humo 3 partidas, 0 anomalías |
 | 171226.1753 | 2026-12-17 17:53 | Progresión contra la CPU: tarjetas de nivel, desbloqueo, logros, pantalla final con Revancha y Borrar progreso | reglas 331 · IA 45 · sonidos 18 · creador 10 · humo 3 partidas, 0 anomalías |
 | 171226.1743 | 2026-12-17 17:43 | Aprende TRIKA: 23 lecciones con Trika, escenas guiadas, consejos en partida y progreso guardado | reglas 331 · IA 45 · sonidos 18 · creador 10 · humo 3 partidas, 0 anomalías |

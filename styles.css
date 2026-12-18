@@ -364,6 +364,7 @@ html { height: 100%; overflow: hidden; }
 #auction .mini.elegible:hover { transform: translateY(-3px); }
 #auction .mini.sel { background: repeating-linear-gradient(45deg, #3d2f12 0 6px, #5a4720 6px 12px); border: 2px solid #e9c98a; transform: translateY(-6px); }
 #auction .mini.sel span { visibility: hidden; }
+#auction .mini.sel span.n { visibility: visible; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 1.5em; color: #ffe9b8; }
 #auction .cartas .sobre { width: 170px; }
 #auction .dorsos { display: flex; justify-content: center; gap: 4px; min-height: 46px; margin-bottom: 4px; }
 #auction .dorso { width: 34px; height: 46px; border-radius: 5px; border: 1px solid #e9c98a; background: repeating-linear-gradient(45deg, #3d2f12 0 5px, #5a4720 5px 10px); animation: subasta-entra .3s ease-out both; }

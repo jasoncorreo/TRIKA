@@ -233,6 +233,7 @@ Game.Historial = {
 			else if (e.type === "bonus" && e.tipo !== "EXHUMAR" && H.color(e.jugador) === u.j) suma(e.tipo, e.cantidad);
 			else if (e.type === "multiplicador") e.tipos.forEach(function(t, n) { suma(t, Math.floor((e.extra + n) / e.tipos.length)); });   // RESILIENCIA, ULTRA: el maná de más, repartido sin perder ni inventar
 			else if (e.type === "primerGolpe") suma("PRIMER_GOLPE", e.danio);   // este es daño, no maná
+			else if (e.type === "retorno") suma("RETORNO", e.cartas.length);   // y este, cartas recuperadas
 		}
 		if (p.jugadas.length) {
 			var x = p.jugadas[p.jugadas.length - 1];

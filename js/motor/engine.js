@@ -156,6 +156,10 @@
  *   ¡VENTAJA! (BONUS_VENTAJA, 17-dic-2026, sustituye a ¡PRIMER GOLPE!): SOLO quien inicia la partida, en la jugada que forma su primera línea:
  *   suma VENTAJA_MULTIPLICADOR - 1 al factor (×2). Como los otros multiplicadores, solo si hay bonos (una línea de 3 sola no da maná; una de 4,
  *   con ¡PLUS!, sí): tipos incluye "VENTAJA".
+ *   ¡RETORNO! (BONUS_RETORNO, 17-dic-2026): si quien ganó la subasta de cartas forma la PRIMERA línea de la partida (de los dos jugadores),
+ *   recupera del Destierro a su mano cartas que desterró al pujar: 1 con una línea de 3, 2 con 4, 3 con 5... (cartas retiradas - LINE_LENGTH + 1),
+ *   como mucho las que perdió y las que quepan en la mano, en el orden en que las ofreció. Si el rival forma línea antes, se pierde la ocasión.
+ *   Evento {type: "retorno", jugador, cartas} tras los bonos; no es maná: no cuenta para Combo ni multiplicadores.
  *   ¡PRIMER GOLPE! (FIRST_PLAYER_LINE_BONUS_DAMAGE): {type: "primerGolpe", jugador, danio, posiciones} justo después de "lines"; da daño (ya
  *   incluido en lines.damage), no maná: no cuenta para Combo ni para los multiplicadores.
  *   RACHA: {type: "racha", jugador, nivel} cuando la racha de quien juega queda en >= 1 y {type: "rachaRota", jugador, nivel: anterior}
@@ -347,6 +351,7 @@ var Engine = (function() {
 		ULTRA_TIPOS: 3,
 		BONUS_VENTAJA: true,              // ¡VENTAJA! (17-dic-2026): solo quien inicia la partida, en la jugada de su primera línea, multiplica el maná de los bonos
 		VENTAJA_MULTIPLICADOR: 2,         // ×2 (suma 1 al factor)
+		BONUS_RETORNO: true,              // ¡RETORNO! (17-dic-2026): quien ganó la subasta de cartas recupera cartas desterradas si forma la primera línea de la partida
 		MULTIPLICADOR_MAX: 3,
 		BONUS_NEXO: false,               // colocar en una casilla Nexo (+NEXO_VALUE); eliminado el 17-dic-2026 (decisión del usuario: sobra con la victoria por Nexos)
 		NEXO_VALUE: 1,
@@ -1815,12 +1820,14 @@ var Engine = (function() {
 		var winner = tie ? state.auctionDraw : (np > no ? E.PLAYER : E.OPPONENT);
 		var offer = (winner === E.PLAYER) ? action.player : action.opponent, side = E.side(state, winner), handLength = side.hand.length;
 		var idx = offer.slice().sort(function(a, b) { return a - b; });   // en el orden de la mano
-		var exiled = idx.map(function(k) { return side.hand[k]; });
+		var exiled = idx.map(function(k) { return side.hand[k]; }), uids = offer.map(function(k) { return side.hand[k].uid; });
 		for (var d = idx.length - 1; d >= 0; d--) side.hand.splice(idx[d], 1);   // en el mismo array (la IA guarda la referencia a la mano)
 		for (var i = 0; i < exiled.length; i++)
 			toExile(state, events, exiled[i], winner, "subasta", "hand");
 		state.phase = "turn";
 		setupFirst(state, winner);
+		// ¡RETORNO!: cartas que puede recuperar, en el orden en que las ofreció (nunca se muta: las copias de la IA lo comparten)
+		state.retorno = exiled.length ? {owner: winner, uids: uids} : undefined;
 		state.auction = {mode: "cartas", player: np, opponent: no, winner: winner, tie: tie, cost: idx.length};
 		events.push({type: "auction", mode: "cartas", bids: {player: np, opponent: no}, winner: winner, tie: tie, cost: idx.length,
 			exiled: exiled, indices: offer.slice().sort(function(a, b) { return a - b; }), handLength: handLength, mana: side.mana});
@@ -2405,6 +2412,8 @@ var Engine = (function() {
 			}
 			events.push({type: "combo", owner: mover, combo: combo});
 		}
+		if (state.retorno && (lines[E.PLAYER].length || lines[E.OPPONENT].length))   // ¡RETORNO!: la primera línea de la partida lo resuelve, sea de quien sea
+			retorno(state, events, lines);
 		// RACHA: el contador se actualiza en cada jugada (también con tablero lleno); solo cambia con BONUS_RACHA
 		if (R(rules, "BONUS_RACHA")) {
 			var rs = E.side(state, mover);
@@ -2425,6 +2434,28 @@ var Engine = (function() {
 			actualizarTriada(state, events, mover, lines);
 		if (R(rules, "VICTORIA_NEXOS"))
 			actualizarNexos(state, events, nexosAntes);
+	}
+
+	/** ¡RETORNO! (BONUS_RETORNO): primera línea de la partida; si es de quien ganó la subasta, sus cartas vuelven del Destierro a la mano. */
+	function retorno(state, events, lines) {
+		var r = state.retorno, side = E.side(state, r.owner), celdas = {}, cartas = [];
+		state.retorno = undefined;
+		if (!R(state.rules, "BONUS_RETORNO") || !lines[r.owner].length || state.loser !== undefined || E.life(state, E.PLAYER) <= 0 || E.life(state, E.OPPONENT) <= 0)
+			return;
+		lines[r.owner].forEach(function(l) { l.forEach(function(c) { celdas[c] = true; }); });
+		var n = Object.keys(celdas).length - state.rules.LINE_LENGTH + 1;
+		for (var i = 0; i < r.uids.length && cartas.length < n && side.hand.length < state.rules.MAX_HAND; i++) {
+			for (var k = 0; k < side.exile.length; k++) {
+				if (side.exile[k].uid !== r.uids[i]) continue;
+				var carta = side.exile.splice(k, 1)[0];
+				carta.exileReason = undefined;
+				side.hand.push(carta);
+				cartas.push(carta);
+				break;
+			}
+		}
+		if (cartas.length)
+			events.push({type: "retorno", jugador: r.owner, cartas: cartas});
 	}
 
 	/** Dueño de cada casilla de NEXUS_CELLS en el tablero (undefined = libre); `ignorar` = una posición que se cuenta como libre. */

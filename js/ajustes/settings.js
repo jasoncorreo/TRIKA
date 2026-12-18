@@ -283,6 +283,8 @@ Game.BONUS_OPTIONS = (function() {
 			function() { return "+" + R("ASEDIO_VALUE") + " por carta"; }),
 		bono("RACHA", "¡RACHA!", function() { return "Formas una línea en turnos tuyos seguidos; se rompe el primer turno que no formas ninguna"; }, function() { return "+1 el 2.º turno seguido, +2 el 3.º... hasta +" + R("RACHA_MAX"); }),
 		bono("UMBRAL", "¡UMBRAL!", function() { return "Al exhumar con " + R("UMBRAL_MIN") + " o más cartas en tu cementerio (se cuenta antes de exhumar)"; }, function() { return "+" + R("UMBRAL_VALUE") + " sobre el maná de Exhumar"; }),
+		bono("RETORNO", "¡RETORNO!", function() { return "Solo quien ganó la subasta de cartas: si forma la primera línea de la partida (antes que el rival), recupera cartas que desterró al pujar, en el orden en que las marcó"; },
+			function() { return "1 carta con una línea de 3, 2 con una de 4, 3 con una de 5…"; }),
 		// ---- multiplicadores (valen sobre el maná de los bonos de la jugada; se suman entre sí)
 		bono("RESILIENCIA", "¡RESILIENCIA! ×2", function() {
 				return R("RESILIENCIA_MODO") === "relativo" ? "Si vas " + R("RESILIENCIA_DIFERENCIA") + " o más de vida por debajo del rival, los bonos de la jugada se multiplican" :
@@ -297,7 +299,7 @@ Game.BONUS_OPTIONS = (function() {
 		{id: "VICTORIA_TRIADA", texto: "¡TRÍADA PERFECTA!", desc: function() { return "Cada línea que formas enciende el marcador de su dirección (─ horizontal, │ vertical, ╱ diagonal); si el rival forma una línea se te apagan los tres. Con los tres encendidos al terminar tu jugada, ganas"; },
 			valor: function() { return "Victoria inmediata"; }, on: {VICTORIA_TRIADA: true}, off: {VICTORIA_TRIADA: false}}
 	];
-	var nuevos = {TRIADA: 1, VINCULO: 1, ASEDIO: 1, RACHA: 1, UMBRAL: 1}, mults = {RESILIENCIA: 1, VENTAJA: 1, ULTRA: 1}, porId = {};
+	var nuevos = {TRIADA: 1, VINCULO: 1, ASEDIO: 1, RACHA: 1, UMBRAL: 1, RETORNO: 1}, mults = {RESILIENCIA: 1, VENTAJA: 1, ULTRA: 1}, porId = {};
 	for (var i = 0; i < lista.length; i++) {
 		lista[i].grupo = mults[lista[i].id] ? "multiplicadores" : (nuevos[lista[i].id] ? "nuevos" : (/^VICTORIA_/.test(lista[i].id) ? "victorias" : "existentes"));
 		porId[lista[i].id] = lista[i];
@@ -654,6 +656,7 @@ Game.BONUS_TEXT = {
 	// con TEXT_STYLE "imagen" cae al texto con tipografía (js/grafica/fx.js)
 	TRIADA: "¡TRÍADA!", PRIMER_GOLPE: "¡PRIMER GOLPE!", VINCULO: "¡VÍNCULO!",
 	ASEDIO: "¡ASEDIO!", RACHA: "¡RACHA!", UMBRAL: "¡UMBRAL!", RESILIENCIA: "¡RESILIENCIA!",   // RESILIENCIA, VENTAJA y ULTRA son multiplicadores
+	RETORNO: "¡RETORNO!",   // 17-dic-2026: devuelve cartas de la subasta (no da maná)
 	VENTAJA: "¡VENTAJA!"   // 17-dic-2026: sustituye a ¡PRIMER GOLPE! (que se conserva como palanca)
 };
 
@@ -665,7 +668,7 @@ Game.BONUS_TIER = {
 	NEXO: 1, TEMPLANZA: 1, FURIA: 1, EXHUMAR: 1, OFRENDA: 1,
 	SUPER: 2, PLUS: 2, DOMINIO: 2, ELEMENTAL: 2,
 	ULTRA: 3, COMBO: 3, HUMILLACION: 3,
-	TRIADA: 2, PRIMER_GOLPE: 2, VINCULO: 2, ASEDIO: 2, RACHA: 2, UMBRAL: 1, RESILIENCIA: 3, VENTAJA: 3
+	TRIADA: 2, PRIMER_GOLPE: 2, VINCULO: 2, ASEDIO: 2, RACHA: 2, UMBRAL: 1, RETORNO: 3, RESILIENCIA: 3, VENTAJA: 3
 };
 
 /** Color (R,G,B) del texto y de las partículas de cada bono; ELEMENTAL usa el color del elemento dominante si lo encuentra. */
@@ -677,6 +680,7 @@ Game.BONUS_COLOR = {
 	// bonos de la fase 2 (15-dic-2026): cobre, rojo de brasa, jade apagado, bronce, oro vivo, ceniza violácea, carmesí rosado
 	TRIADA: "206,120,60", PRIMER_GOLPE: "222,72,48", VINCULO: "96,170,150",
 	ASEDIO: "170,120,84", RACHA: "255,196,64", UMBRAL: "150,120,170", RESILIENCIA: "214,96,96",
+	RETORNO: "150,190,235",   // azul acero: lo que vuelve del Destierro
 	VENTAJA: "222,72,48"   // el rojo de brasa que era de ¡PRIMER GOLPE!
 };
 

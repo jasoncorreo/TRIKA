@@ -235,7 +235,7 @@ Game.FX = (function() {
 	 * @param {Object} state  el estado del motor después de la acción
 	 */
 	FX.onEvents = function(events, state) {
-		var captures = 0, captureEvents = [], lineEvents = [], fullBoard = null, bonuses = [], breaks = [], turnSeen = false, gameOver = null, mults = [], golpe = null;
+		var captures = 0, captureEvents = [], lineEvents = [], fullBoard = null, bonuses = [], breaks = [], turnSeen = false, gameOver = null, mults = [], golpe = null, vuelta = null;
 		var cellOf = {};   // uid de carta -> casilla donde estaba (las cartas retiradas ya tienen position -1)
 		var cardAt = {};   // casilla -> carta que salió de ella (para el color del elemento de ELEMENTAL)
 		bonusPlan = null;
@@ -250,6 +250,7 @@ Game.FX = (function() {
 			else if (e.type === "bonus") { bonuses.push(e); breaks.push(turnSeen); turnSeen = false; }
 			else if (e.type === "multiplicador") mults.push(e);
 			else if (e.type === "primerGolpe") golpe = e;
+			else if (e.type === "retorno") vuelta = e;
 			// el evento heredado "combo" ya no dibuja nada: sus bonos llegan uno a uno como eventos "bonus"
 		}
 		var start = (captures > 0) ? FLIP_TIME : 0;
@@ -277,6 +278,7 @@ Game.FX = (function() {
 		if (golpe) busyEnd = primerGolpe(golpe, start + 800);   // antes que los bonos de maná, que esperan en la cola
 		if (bonuses.length)
 			busyEnd = scheduleBonuses(bonuses, breaks, cardAt, start + ((lineEvents.length || fullBoard) ? 800 : 0), mults);   // los textos de bonos salen en el mismo sitio que ¡Línea!/¡Lleno!: esperan a que se desvanezca (empieza a los 800 ms)
+		if (vuelta) busyEnd = retorno(vuelta, state, start + 800);   // después de los bonos de maná
 		// temblor en las jugadas grandes (los bonos grandes tiemblan solos)
 		var big = totalDamage >= 4 || fullBoard;
 		if (big)
@@ -760,6 +762,25 @@ Game.FX = (function() {
 			for (var i = 0; i < e.posiciones.length; i++)
 				sparkBurst(Game.cellX(e.posiciones[i]), Game.cellY(e.posiciones[i]), color, Math.round(8 * amount()), 1.2);
 			FX.shake(0.5);
+		});
+		bonusQueueEnd = when + dur;
+		return when + dur;
+	}
+
+	/** ¡RETORNO!: texto con su sonido y las cartas que vuelan del Destierro a la mano, una tras otra. Entra en la cola de los bonos; devuelve el reloj en que acaba. */
+	function retorno(e, state, base) {
+		var b = {tipo: "RETORNO"}, when = Math.max(clock + base, bonusQueueEnd), dur = Math.max(bonusSlot(3, 1) + 120, e.cartas.length * 160 + FLY_TIME);
+		at(when - clock, function() {
+			banners.push({key: "RETORNO", text: Game.bonusText(b), num: -1, t: 0, dur: dur, color: Game.BONUS_COLOR.RETORNO, tier: 3, level: 1, finale: false, rarity: 0});
+			bonusSound(Game.Sound && Game.Sound.bonusSoundKey ? Game.Sound.bonusSoundKey(b) : "DRAW", 1, 1);
+		});
+		e.cartas.forEach(function(carta, i) {
+			at(when - clock + i * 160, function() {
+				var mano = (e.jugador === Game.PLAYER ? state.player : state.opponent).hand, k = mano.indexOf(carta);
+				if (k < 0) return;
+				var hp = Game.handPos(e.jugador, k, mano.length, false), ex = geometry.exile ? geometry.exile() : {x: jaws.width / 2, y: jaws.height / 2};
+				flyers.push({card: carta, x0: ex.x, y0: ex.y, scale0: 0.45, x1: hp.x, y1: hp.y, t: 0, dur: FLY_TIME, scale1: 1, spin: rand(-0.4, 0.4), landSound: "DRAW"});
+			});
 		});
 		bonusQueueEnd = when + dur;
 		return when + dur;

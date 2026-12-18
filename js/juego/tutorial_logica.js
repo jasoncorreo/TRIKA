@@ -32,7 +32,7 @@ Game.TutorialLogica = {
 	REGLAS_BASE: {START_AUCTION: false, SOLO_PROTECTION: false, FIRST_PLAYER_LINE_BONUS_DAMAGE: 0, BONUS_PLUS: false, BONUS_SUPER: false, BONUS_ELEMENTAL: false,
 		BONUS_DOMINIO: false, BONUS_HUMILLACION: false, BONUS_NEXO: false, BONUS_COMBO: false, BONUS_FURIA: false, BONUS_TEMPLANZA: false, BONUS_EXHUMAR: false,
 		BONUS_TRIADA: false, BONUS_VINCULO: false, BONUS_ASEDIO: false, BONUS_RACHA: false, BONUS_UMBRAL: false, BONUS_RESILIENCIA: false,
-		BONUS_ULTRA: false, BONUS_VENTAJA: false, VICTORIA_NEXOS: false, VICTORIA_TRIADA: false},
+		BONUS_ULTRA: false, BONUS_VENTAJA: false, BONUS_RETORNO: false, VICTORIA_NEXOS: false, VICTORIA_TRIADA: false},
 
 	/** Pone en `destino` (Game) las reglas de la lección y la escena. La lección real (examen) usa las de por defecto. */
 	aplicarReglas: function(lec, esc, destino) {

@@ -921,7 +921,7 @@ AI.prototype = {
 	 * un poco de azar (±1 con probabilidad 0,2 cada lado) dentro de AUCTION_CARDS y del máximo. Cuáles: las de menor valor para ella
 	 * (menor suma de valores; a igualdad, menor coste), sin tocar las de auctionKeep.
 	 * @param {int} maxCards máximo de cartas (Engine.auctionMaxCards)
-	 * @return {int[]} índices de la mano, de menor a mayor
+	 * @return {int[]} índices de la mano, de la mejor a la peor de las ofrecidas (en ese orden vuelven con ¡RETORNO!)
 	 */
 	auctionOffer: function(maxCards) {
 		var hand = this.hand, keep = this.auctionKeep(), r = this.AUCTION_CARDS, extra = this.auctionExtra();
@@ -933,7 +933,7 @@ AI.prototype = {
 		n = Math.max(lo, Math.min(hi, n));
 		var suma = function(c) { return c.ranks[0] + c.ranks[1] + c.ranks[2] + c.ranks[3]; };
 		libres.sort(function(a, b) { return (suma(hand[a]) - suma(hand[b])) || ((hand[a].mana || 0) - (hand[b].mana || 0)) || (a - b); });
-		return libres.slice(0, n).sort(function(a, b) { return a - b; });
+		return libres.slice(0, n).reverse();
 	}
 };
 

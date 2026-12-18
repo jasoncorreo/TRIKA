@@ -487,7 +487,7 @@ Game.Viewer = {
 		};
 		var grupos = [
 			["existentes", "Bonos existentes", ""],
-			["nuevos", "Bonos nuevos", "Dan maná."],
+			["nuevos", "Bonos nuevos", "Dan maná, salvo ¡RETORNO!, que devuelve cartas."],
 			["victorias", "Victorias alternativas", "Terminan la partida sin quitar vida (el rival pierde). Se anuncian con su propio texto y sonido."],
 			["multiplicadores", "Multiplicadores", "Solo multiplican el maná de los bonos de la jugada (nunca el daño ni el maná de Sacrificio o Exhumar). Se suman entre sí: ×2 + ×2 = ×3, tope ×" + Engine.rule(Game, "MULTIPLICADOR_MAX") + "."]
 		];
@@ -688,7 +688,7 @@ Game.Auction = {
 		var owner = (A.stage === "azul") ? Game.PLAYER : Game.OPPONENT;
 		if (A.red) { A.submitRed(auto, owner); return; }
 		if (A.mode === "cartas") {   // SUBASTA DE CARTAS: las cartas marcadas (o las que elige la IA con F1)
-			var offer = auto ? game.aiAuctionOffer(owner) : A.sel.slice().sort(function(a, b) { return a - b; });
+			var offer = auto ? game.aiAuctionOffer(owner) : A.sel.slice();   // en el orden en que las marcó (¡RETORNO!)
 			Game.Sound.play("SELECT");
 			A.bids[owner === Game.PLAYER ? "player" : "opponent"] = offer; A.sel = [];
 			if (owner === Game.PLAYER && !A.ai) { A.stage = "pasa"; A.render(); return; }
@@ -717,7 +717,7 @@ Game.Auction = {
 	submitRed: function(auto, owner) {
 		var A = Game.Auction, game = Game.instance, offer;
 		if (A.mode === "cartas")
-			offer = auto ? game.aiAuctionOffer(owner) : A.sel.slice().sort(function(a, b) { return a - b; });
+			offer = auto ? game.aiAuctionOffer(owner) : A.sel.slice();
 		else {
 			offer = auto ? game.aiAuctionBid(owner) : A.readBid();
 			if (offer === null) {
@@ -819,8 +819,8 @@ Game.Auction = {
 		var cartas = A.mode === "cartas", total = 0;
 		var html = hand.map(function(c, i) {
 			total += c.mana || 0;
-			var sel = cartas && A.sel.indexOf(i) >= 0;
-			return A.miniHtml(c, (cartas ? 'elegible' : '') + (sel ? ' sel' : ''), cartas ? ' data-i="' + i + '"' : '');
+			var orden = cartas ? A.sel.indexOf(i) + 1 : 0, sel = orden > 0;
+			return A.miniHtml(c, (cartas ? 'elegible' : '') + (sel ? ' sel' : ''), cartas ? ' data-i="' + i + '"' : '', sel && A.conRetorno() ? orden : 0);
 		}).join('');
 		return '<div class="auction-hand-title">Tu mano (' + hand.length + ' cartas, ' + total + ' de maná en total)' + (cartas ? ' — pulsa las cartas que ofreces' : '') + '</div>' +
 			'<div class="auction-hand">' + html + '</div>' +
@@ -828,14 +828,17 @@ Game.Auction = {
 	},
 
 	/** Una carta en miniatura (cuatro lados, 10 = «X», coste y borde del elemento); `cls` = clases extra, `attrs` = atributos extra. */
-	miniHtml: function(c, cls, attrs) {
+	miniHtml: function(c, cls, attrs, orden) {
 		var E = Game.Auction.esc, v = function(n) { return n === 10 ? 'X' : (n === 6 || n === 9) ? '<u>' + n + '</u>' : String(n); };   // 6 y 9 subrayados
 		var ELEM = ['', 'Fuego', 'Agua', 'Tierra', 'Rayo', 'Hielo', 'Viento', 'Veneno', 'Bosque'];
 		var el = ELEM[c.element] || '';
 		return '<div class="mini' + (el ? ' el-' + c.element : '') + (cls ? ' ' + cls : '') + '"' + (attrs || '') + ' title="' + E((el ? el + ', ' : 'Sin elemento, ') + 'coste ' + c.mana + ' de maná') + '">' +
 			'<span class="t">' + v(c.ranks[0]) + '</span><span class="r">' + v(c.ranks[1]) + '</span><span class="b">' + v(c.ranks[2]) + '</span><span class="l">' + v(c.ranks[3]) + '</span>' +
-			'<span class="m">' + c.mana + '</span></div>';
+			'<span class="m">' + c.mana + '</span>' + (orden ? '<span class="n">' + orden + '</span>' : '') + '</div>';
 	},
+
+	/** ¡RETORNO! activo: la oferta muestra en qué orden volverían las cartas. */
+	conRetorno: function() { return !!Engine.rule(Game, "BONUS_RETORNO"); },
 
 	/** SUBASTA DE CARTAS: marca o desmarca una carta de la mano como oferta (como mucho maxCards). */
 	toggleCard: function(i) {
@@ -857,7 +860,8 @@ Game.Auction = {
 		var html;
 		if (A.mode === "cartas") {
 			regla = '<p class="note">Cada jugador elige en secreto de 0 a <b>' + A.maxCards + '</b> cartas de su mano; solo se revela cuántas. <b>Empieza quien ofrece más</b>: ' +
-				'sus cartas van al Destierro boca arriba, sin maná ni habilidades. Quien pierde las recupera sin enseñarlas. Empate (también 0 y 0): sorteo, y solo el ganador destierra las suyas.</p>';
+				'sus cartas van al Destierro boca arriba, sin maná ni habilidades. Quien pierde las recupera sin enseñarlas. Empate (también 0 y 0): sorteo, y solo el ganador destierra las suyas.</p>' +
+				(A.conRetorno() ? '<p class="note"><b>¡RETORNO!</b> Si empiezas y formas la primera línea de la partida, recuperas 1 carta (2 con una línea de 4, 3 con una de 5…), en el orden en que las marcas.</p>' : '');
 		}
 		if (A.mode === "cartas" && (A.stage === "azul" || A.stage === "rojo")) {
 			var azul2 = A.stage === "azul", n = A.sel.length, enMano = Game.instance.auctionHand(azul2 ? Game.PLAYER : Game.OPPONENT).length;

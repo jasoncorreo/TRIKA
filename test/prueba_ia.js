@@ -356,7 +356,7 @@ pruebaDef('SUBASTA DE CARTAS: la Estratega ofrece 2 con mano de Ancla (sin ofrec
 	const s = t.nuevo(), carta = r => ({ranks: r, mana: Math.floor(r.reduce((a, b) => a + b, 0) / 4), owner: P});
 	const ofrece = (IA, manos, x) => { const ai = new IA(manos, s.board, new Array(16).fill(0)); ai.random = () => x; return ai.auctionOffer(3); };
 	const ancla = [carta([10, 9, 2, 2]), carta([4, 4, 4, 5]), carta([6, 6, 6, 6]), carta([5, 4, 4, 4]), carta([5, 5, 5, 4])];   // sin cartas de descarte
-	eq(JSON.stringify(ofrece(t.StrategistAI, ancla, 0.5)), '[1,3]', 'ancla + cubre: 2, las de menor suma');
+	eq(JSON.stringify(ofrece(t.StrategistAI, ancla, 0.5)), '[3,1]', 'ancla + cubre: 2, las de menor suma (la mejor primero: vuelve antes con ¡RETORNO!)');
 	eq(ofrece(t.StrategistAI, ancla, 0.9).length, 3, '+1 al azar'); eq(ofrece(t.StrategistAI, ancla, 0.9).includes(0) || ofrece(t.StrategistAI, ancla, 0.9).includes(2), false, 'nunca el ancla ni la que cubre');
 	eq(ofrece(t.StrategistAI, ancla, 0.1).length, 1, '−1 al azar');
 	const sinAncla = [carta([5, 5, 4, 4]), carta([3, 4, 3, 4]), carta([4, 4, 4, 4])];
@@ -372,10 +372,10 @@ pruebaDef('SUBASTA DE CARTAS: con cartas de descarte (suma <= 16) la Ofensiva of
 	const s = t.nuevo(), carta = r => ({ranks: r, mana: Math.floor(r.reduce((a, b) => a + b, 0) / 4), owner: P});
 	const ofrece = (IA, manos, x, max) => { const ai = new IA(manos, s.board, new Array(16).fill(0)); ai.random = () => x; return ai.auctionOffer(max); };
 	const mano = [carta([10, 9, 2, 2]), carta([1, 2, 1, 2]), carta([6, 6, 6, 6]), carta([2, 1, 1, 1]), carta([1, 1, 2, 1]), carta([3, 3, 3, 3]), carta([5, 5, 5, 4])];
-	eq(JSON.stringify(ofrece(t.StrategistAI, mano, 0.5, 6)), '[3,4]', 'Estratega con Ancla: 2 aunque tenga más de descarte (no paga de más)');
+	eq(JSON.stringify(ofrece(t.StrategistAI, mano, 0.5, 6)), '[4,3]', 'Estratega con Ancla: 2 aunque tenga más de descarte (no paga de más)');
 	eq(ofrece(t.StrategistAI, mano, 0.9, 6).length, 3, '+1 al azar (tope 3)');
 	eq(ofrece(t.StrategistAI, mano, 0.5, 1).length, 1, 'respeta el máximo de la regla');
-	eq(JSON.stringify(ofrece(t.BalancedAI, mano, 0.5, 6)), '[3,4]', 'Balanceada: como mucho 2');
+	eq(JSON.stringify(ofrece(t.BalancedAI, mano, 0.5, 6)), '[4,3]', 'Balanceada: como mucho 2');
 	eq(ofrece(t.OffensiveAI, mano, 0.9, 6).length, 4, 'Ofensiva: como mucho 4');
 	eq(ofrece(t.DefensiveAI, mano, 0.5, 6).length, 0, 'Defensiva: prefiere responder');
 	for (let i = 0; i < 20; i++) eq(ofrece(t.RandomAI, mano, i / 20, 6).length <= 6, true, 'Aleatoria: deja al menos 1');
