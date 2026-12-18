@@ -269,6 +269,7 @@ Game.BONUS_OPTIONS = (function() {
 			function() { return "+" + R("BONUS_ELEMENTAL_LEVELS").join(" / +") + " por línea"; }),
 		bono("DOMINIO", "¡DOMINIO!", function() { return R("DOMINIO_MODE") === "attack" ? "Captura con un lado de valor impreso X (10)" : "Captura una carta por su lado X (10): la X debilitada por un elemento cae ante un valor mayor"; }, function() { return "+" + R("DOMINIO_VALUE") + " por carta"; }),
 		bono("HUMILLACION", "¡HUMILLACIÓN!", function() { return "Captura con un lado de valor impreso 1"; }, function() { return "+" + R("HUMILLACION_VALUE") + " por carta"; }),
+		bono("NEXO", "¡NEXO!", function() { return "Colocar en una esquina (casilla Nexo, sin elemento)"; }, function() { return "+" + R("NEXO_VALUE"); }),
 		bono("COMBO", "¡COMBO!", function() { return "Por cada tipo de bono de la jugada más allá del primero (los desactivados y el Nexo no cuentan)"; }, function() { return "+1 por tipo"; }),
 		bono("FURIA", "¡FURIA!", function() { return "Quien recibe daño gana maná en el golpe (no si queda sin vida)"; },
 			function() { return R("FURIA_DAMAGE_PER_MANA") == 1 ? "+1 por punto de daño" : "+1 por cada " + R("FURIA_DAMAGE_PER_MANA") + " de daño"; }),

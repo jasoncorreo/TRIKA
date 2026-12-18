@@ -28,11 +28,11 @@
  */
 Game.NIVELES_IA = {
 	APRENDIZ: {nombre: "Aprendiz", etiqueta: "Fácil", frase: "Aún me tiemblan las cartas, pero aprendo rápido.",
-		alGanar: "¿Gané? ¡Gané! Que no se entere mi maestro de que fue suerte.", alPerder: "Bien jugado. Mañana practico el doble.", perfil: "BALANCED", error: 0.35, errorEntre: 5, umbralError: 25,
+		alGanar: "¿Gané? ¡Gané! Que no se entere mi maestro de que fue suerte.", alPerder: "Bien jugado. Mañana practico el doble.", perfil: "BALANCED", error: 0.5, errorEntre: 5, umbralError: 25,
 		bonos: ["PLUS"], exhumar: "apuro", ofensivo: 0, pesos: {threat: 0.2, exposure: 0.3, stress: 0.7}, busqueda: null, subasta: {cartas: [0, 1], extra: 0}, limiteMs: 500, margenMs: 250},
 	GUARDIAN: {nombre: "Guardián", etiqueta: "Medio", frase: "Defiendo cada casilla como si fuera mi casa.",
-		alGanar: "Las murallas resisten. Vuelve cuando quieras.", alPerder: "Abriste una brecha en mis murallas. Respeto.", perfil: "BALANCED", error: 0.10, errorEntre: 4, umbralError: 25,
-		bonos: ["PLUS", "SUPER"], exhumar: "normal", ofensivo: 0, pesos: {exhumeLife: 10, stress: 0.5}, busqueda: null, subasta: {cartas: [0, 1], extra: 0}, limiteMs: 500, margenMs: 250},
+		alGanar: "Las murallas resisten. Vuelve cuando quieras.", alPerder: "Abriste una brecha en mis murallas. Respeto.", perfil: "BALANCED", error: 0.2, errorEntre: 4, umbralError: 25,
+		bonos: ["PLUS", "SUPER", "NEXO"], exhumar: "normal", ofensivo: 0.3, pesos: {exhumeLife: 10, stress: 0.5}, busqueda: null, subasta: {cartas: [0, 1], extra: 0}, limiteMs: 500, margenMs: 250},
 	HECHICERO: {nombre: "Hechicero", etiqueta: "Difícil", frase: "Cada carta es un conjuro. Yo pienso varias jugadas por delante.",
 		alGanar: "Lo vi venir hace tres turnos.", alPerder: "Ese hechizo no estaba en mis libros.", perfil: "STRATEGIST", error: 0, errorEntre: 1, umbralError: 25,
 		bonos: null, exhumar: "normal", ofensivo: 0, pesos: {exhumeLife: 10, stress: 0.4},

@@ -157,6 +157,7 @@ AI.prototype = {
 		this.info.freeCard = !!mods.freeCard;
 		this.info.racha = mods.racha || 0;
 		this.info.ventaja = !!mods.ventaja;                // ¡VENTAJA! (turnModifiers): su primera línea dobla el maná de los bonos                 // RACHA (turnModifiers)
+		this.info.retorno = mods.retorno || 0;             // ¡RETORNO! pendiente: > 0 cartas mías por recuperar, < 0 del rival
 		// VICTORIAS ALTERNATIVAS (16-dic-2026): las 4 esquinas (VICTORIA_NEXOS) y los 3 marcadores (VICTORIA_TRIADA, vía turnModifiers); apagadas = null/false
 		this.info.vicNexos = !!Engine.rule(Game, "VICTORIA_NEXOS");
 		this.info.triadaPropia = mods.triadaPropia || null;
@@ -589,6 +590,14 @@ AI.prototype = {
 			v += (W.nexo || 0) * f.vNex + (W.nexo3 || 0) * f.vNex3 + (W.triada || 0) * f.vTri + (W.nexoBlock || 0) * f.vBlock;
 			v -= (W.nexoDef || 0) * f.vDefNex + (W.triadaDef || 0) * f.vDefTri;
 		}
+		// ¡RETORNO!: la primera línea de la partida devuelve cartas de la subasta (o se lo impide al rival)
+		var ret = this.info.retorno;
+		if (ret) {
+			if (f.points > 0)
+				v += (W.retorno || 0) * (ret > 0 ? Math.min(f.points - Game.LINE_LENGTH + 1, ret) : 1);
+			else if (ret > 0)
+				v += (W.retornoPot || 0) * f.potMe;
+		}
 		if (f.winNow)
 			v += 1000;
 		else if (f.loseNow)
@@ -891,7 +900,8 @@ AI.prototype = {
 	/** SUBASTA DE CARTAS: rango [mín, máx] de cartas que ofrece este estilo (BALANCED: 0-2). */
 	AUCTION_CARDS: [0, 2],
 
-	/** SUBASTA DE CARTAS: cartas de más que ofrece, y que sube su tope, por reglas que favorecen a quien inicia (solo la Estratega). */
+	/** SUBASTA DE CARTAS: cartas de más que ofrece, y que sube su tope, por reglas que favorecen a quien inicia (solo la Estratega).
+	 * Por ¡RETORNO! no se ofrece de más: medido el 17-dic-2026 (1000 partidas), con una carta más la Balanceada gana el 42,8 % y la Estratega el 46,9 % a la misma sin ella. */
 	auctionExtra: function() { return 0; },
 
 	/** SUBASTA DE CARTAS: suma máxima de valores de una carta de descarte (floja: le cuesta poco desterrarla). */
@@ -1020,7 +1030,7 @@ OffensiveAI.prototype.AUCTION_CARDS = [0, 4];
 OffensiveAI.prototype.auctionCardsWanted = function() { return Math.max(this.auctionStrength() >= 0.5 ? 2 : 1, this.auctionJunk()); };
 OffensiveAI.prototype.weights = {
 	points: 10, capture: 3.4, potMe: 3.8, threat: 3.0, exposure: 0.03, power: 0.03,
-	spend: 0.6, gain: 0.6, keep: 3.0, keepPower: 0.1, keepCost: 0.5, stress: 1.4, exhume: 0.3, foeGain: 0.5
+	spend: 0.6, gain: 0.6, keep: 3.0, keepPower: 0.1, keepCost: 0.5, stress: 1.4, exhume: 0.3, foeGain: 0.5, retorno: 3, retornoPot: 1
 };
 
 /**
@@ -1040,7 +1050,7 @@ DefensiveAI.prototype.AUCTION_RANGE = [0, 2];   // subasta de inicio: guarda su 
 DefensiveAI.prototype.auctionCardsWanted = function() { return 0; };   // subasta de cartas: prefiere responder (0-1 con el azar)
 DefensiveAI.prototype.weights = {
 	points: 10, capture: 1.6, potMe: 1.6, threat: 9.0, exposure: 0.16, power: 0.03,
-	spend: 0.6, gain: 0.6, keep: 3.0, keepPower: 0.1, keepCost: 0.5, stress: 1.4, exhume: 0.3, foeGain: 0.5
+	spend: 0.6, gain: 0.6, keep: 3.0, keepPower: 0.1, keepCost: 0.5, stress: 1.4, exhume: 0.3, foeGain: 0.5, retorno: 3, retornoPot: 1
 };
 
 /**
@@ -1060,7 +1070,7 @@ BalancedAI.prototype = Object.create(AI.prototype);
 BalancedAI.prototype.constructor = BalancedAI;
 BalancedAI.prototype.weights = {
 	points: 10, capture: 2.4, potMe: 2.6, threat: 5.5, exposure: 0.07, power: 0.03,
-	spend: 0.6, gain: 0.8, keep: 3.0, keepPower: 0.1, keepCost: 0.5, stress: 1.4, exhume: 0.3, foeGain: 0.5,
+	spend: 0.6, gain: 0.8, keep: 3.0, keepPower: 0.1, keepCost: 0.5, stress: 1.4, exhume: 0.3, foeGain: 0.5, retorno: 3, retornoPot: 1,
 	// victorias alternativas (VICTORIA_NEXOS / VICTORIA_TRIADA; sin efecto con las reglas apagadas)
 	nexo: 1, nexo3: 12, triada: 2, nexoBlock: 15, nexoDef: 450, triadaDef: 450
 };

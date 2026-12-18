@@ -353,7 +353,7 @@ var Engine = (function() {
 		VENTAJA_MULTIPLICADOR: 2,         // ×2 (suma 1 al factor)
 		BONUS_RETORNO: true,              // ¡RETORNO! (17-dic-2026): quien ganó la subasta de cartas recupera cartas desterradas si forma la primera línea de la partida
 		MULTIPLICADOR_MAX: 3,
-		BONUS_NEXO: false,               // colocar en una casilla Nexo (+NEXO_VALUE); eliminado el 17-dic-2026 (decisión del usuario: sobra con la victoria por Nexos)
+		BONUS_NEXO: true,                // colocar en una casilla Nexo (+NEXO_VALUE); retirado y devuelto el 17-dic-2026 (decisión del usuario: hace falta para el equilibrio)
 		NEXO_VALUE: 1,
 		NEXUS_CELLS: [0, 3, 12, 15],      // casillas Nexo (esquinas del 4x4; posiciones del motor: fila * BOARD_SIZE + columna); null = esquinas de BOARD_SIZE
 		// CONDICIONES DE VICTORIA ALTERNATIVAS (decisión del usuario, 16-dic-2026): se miran al terminar de resolverse la jugada de quien las logra,
@@ -1049,6 +1049,9 @@ var Engine = (function() {
 			mods.triadaPropia = copiaTriada(E.side(state, owner).triada);
 			mods.triadaRival = copiaTriada(E.side(state, !owner).triada);
 		}
+		// ¡RETORNO! pendiente (nadie ha formado línea): cartas que recuperaría `owner` (> 0) o su rival (< 0); ausente si no hay
+		if (state.retorno && R(rules, "BONUS_RETORNO"))
+			mods.retorno = state.retorno.owner === owner ? state.retorno.uids.length : -state.retorno.uids.length;
 		return mods;
 	};
 

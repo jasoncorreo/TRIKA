@@ -230,10 +230,9 @@ const FX = global('Game.FX');
 (function pruebaAyuda() {
 	try {
 		const ayuda = global('Game.Viewer.bonusHelp()');
-		for (const t of ['¡PLUS!', '¡SUPER!', '¡PRISMA!', '¡AFINIDAD!', '¡ELEMENTAL!', '¡DOMINIO!', '¡HUMILLACIÓN!',
+		for (const t of ['¡PLUS!', '¡SUPER!', '¡PRISMA!', '¡AFINIDAD!', '¡ELEMENTAL!', '¡DOMINIO!', '¡HUMILLACIÓN!', '¡NEXO!',
 			'¡COMBO!', '¡FURIA!', '¡EXHUMAR!', '¡BONUS!'])
 			if (ayuda.indexOf(t) < 0) { anomalias++; console.log('ANOMALÍA: la ayuda de bonos no tiene', t); }
-		if (ayuda.indexOf('¡NEXO!') >= 0) { anomalias++; console.log('ANOMALÍA: la ayuda aún explica ¡NEXO! (eliminado el 17-dic-2026)'); }
 		const tile = global('Game.Viewer.kind = "graveyard"; Game.Viewer.owner = true; Game.Viewer.tile(Game.playerCardData[0], 0, true)');
 		global('Game.Viewer.kind = undefined; Game.Viewer.owner = undefined');   // (en Node isOpen() es siempre verdadero: no dejar la lista "abierta")
 		if (tile.indexOf('data-act="exhume"') < 0 || tile.indexOf('Exhumar (+') < 0 || tile.indexOf('data-act="sacrifice"') >= 0) { anomalias++; console.log('ANOMALÍA: botón Exhumar del cementerio'); }

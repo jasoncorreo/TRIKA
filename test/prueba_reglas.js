@@ -849,7 +849,7 @@ pruebaDefecto('reglas por defecto de los bonos: activos salvo FURIA, ¡BONUS! y 
 	eq('BONUS_OFRENDA' in R || 'OFRENDA_PER_TURN' in R, false, 'OFRENDA eliminada (27-nov-2026)'); eq(t.Engine.canOffer, undefined); eq(R.EXHUMAR_LIFE_COST, 1, 'Exhumar cuesta 1 de vida');
 	for (const k of ['PLUS', 'SUPER', 'ELEMENTAL', 'HUMILLACION', 'COMBO', 'EXHUMAR', 'DOMINIO', 'TRIADA', 'VINCULO', 'ASEDIO', 'RACHA', 'UMBRAL', 'RESILIENCIA', 'ULTRA', 'VENTAJA', 'RETORNO'])
 		eq(R['BONUS_' + k], true, 'BONUS_' + k);
-	eq([R.BONUS_NEXO, R.VENTAJA_MULTIPLICADOR].join(), 'false,2', '¡NEXO! eliminado y ¡VENTAJA! ×2 (17-dic-2026)');
+	eq([R.BONUS_NEXO, R.VENTAJA_MULTIPLICADOR].join(), 'true,2', '¡NEXO! activo y ¡VENTAJA! ×2 (17-dic-2026)');
 	for (const k of ['FURIA', 'TEMPLANZA']) eq(R['BONUS_' + k], false, 'BONUS_' + k + ' desactivado por defecto (FURIA desde el 20-nov-2026; ¡BONUS! desde el 23-nov-2026)');
 	for (const k of ['MATAGIGANTES_VALUE', 'ULTRA_VALUE', 'BONUS_MATAGIGANTES', 'BONUS_VENGANZA', 'VENGANZA_VALUE', 'BONUS_ESCALERA', 'BONUS_ESPEJO', 'ESPEJO_VALUE', 'RACHA_CONDICION']) eq(k in R, false, k + ' eliminado');
 	eq([R.ASEDIO_VALUE, R.UMBRAL_VALUE, R.UMBRAL_MIN, R.ULTRA_TIPOS, R.MULTIPLICADOR_MAX, R.RACHA_MAX, R.RESILIENCIA_VIDA, R.RESILIENCIA_DIFERENCIA].join(), '2,1,7,3,3,5,5,5');
@@ -874,7 +874,7 @@ pruebaDefecto('un objeto de reglas sin las claves BONUS_* (el Game del navegador
 	s.turn = P; s.elements = new Array(16).fill(0);
 	for (let i = 0; i < 16; i++) s.board[i] = undefined; s.player.mana = 20; s.opponent.mana = 20; s.player.startLife = s.opponent.startLife = 20;
 	t.mano(s, P, [1,1,1,1]); const ev = t.Engine.apply(s, {type: 'play', index: 0, position: 0}).events.concat(t.Engine.apply(s, {type: 'resolve'}).events);
-	eq(J(bonos(ev)), '{}', 'sin ¡NEXO! (eliminado el 17-dic-2026)'); eq(s.player.mana, 20 - 1);
+	eq(J(bonos(ev)), '{"NEXO":1}', '¡NEXO! activo'); eq(s.player.mana, 20 - 1 + 1);
 });
 
 // ---------- NEXO ----------

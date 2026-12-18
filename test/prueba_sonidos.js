@@ -149,7 +149,7 @@ prueba('NEW_CHAIN_SOUNDS: true usa shimmer por nivel, y tick; false vuelve a MAN
 // ---- sonido propio de cada bono de maná (tools/sonido/sounds.py; opción Game.settings.NEW_BONUS_SOUNDS)
 const BONOS = {  // bono (clave de Game.bonusKey) -> [clave de sonido, mín ms, máx ms]; ≈0,4–1,2 s: los pequeños más cortos, los grandes más épicos
 	NEXO: ['BONUS_NEXO', 400, 1100], TEMPLANZA: ['BONUS_TEMPLANZA', 600, 1100], FURIA: ['BONUS_FURIA', 400, 900],
-	EXHUMAR: ['BONUS_EXHUMAR', 500, 1000], OFRENDA: ['BONUS_OFRENDA', 500, 1000],
+	RETORNO: ['RETORNO', 900, 2600], EXHUMAR: ['EXHUMAR', 500, 2100], OFRENDA: ['BONUS_OFRENDA', 500, 1000],
 	PLUS: ['PLUS', 400, 800], SUPER: ['SUPER', 500, 1000], PRISMA: ['BONUS_PRISMA', 450, 900], AFINIDAD: ['BONUS_AFINIDAD', 600, 1100],
 	ELEMENTAL: ['ELEMENTAL', 600, 1200], DOMINIO: ['BONUS_DOMINIO', 600, 1100],
 	ULTRA: ['ULTRA', 900, 1500], TRIADA: ['TRIADA', 400, 1600], PRIMER_GOLPE: ['PRIMER_GOLPE', 400, 1600], ASEDIO: ['ASEDIO', 400, 1600],
@@ -208,7 +208,7 @@ prueba('no hay dos bonos con el mismo archivo (ni el mismo contenido), todos los
 		huellas[h] = tipo;
 		}
 	}
-	eq(Object.keys(archivos).length, 24, 'archivos distintos (14 tipos con uno, 5 con dos variantes)');
+	eq(Object.keys(archivos).length, 28, 'archivos distintos (14 tipos con uno, 5 con dos variantes y EXHUMAR con cuatro)');
 	// todos los tipos que el motor emite (y los niveles de ELEMENTAL) están en el mapa
 	const motor = fs.readFileSync(path.join(root, 'js/motor/engine.js'), 'utf8');
 	const emitidos = new Set([...motor.matchAll(/(?:add\(|grantBonus\(state, events, )"([A-Z]+)"/g)].map(m => m[1]));
@@ -337,7 +337,7 @@ prueba('música dinámica: sube de nivel con la fase de la tensión (0 inicio, 1
 	S.musica('menu'); M.avanzar(200000); S.pulsoMusica(2); eq(S.tipoMusica(), 'menu');
 	S.musica('partida'); S.pulsoMusica(2); eq(S.tipoMusica(), 'partida', 'espera a que acabe el cambio en curso'); M.avanzar(700);
 	S.pulsoMusica(0); eq(S.tipoMusica(), 'partida', 'inicio'); S.pulsoMusica('x'); eq(S.tipoMusica(), 'partida', 'valor raro = inicio');
-	const a = M.suena(); M.avanzar(60000); M.n.acaba(); eq(M.suena(), a, 'corta: se repite'); M.avanzar(70000); S.pulsoMusica(0); eq(M.suena(), a, 'nunca se corta a la mitad');
+	const a = M.suena(); M.avanzar(30000); M.n.acaba(); eq(M.suena(), a, 'corta (30 s): suena dos veces'); M.avanzar(30000); S.pulsoMusica(0); eq(M.suena(), a, 'nunca se corta a la mitad');
 	M.n.acaba(); eq(/bgm/.test(M.suena()) && M.suena() !== a && M.n.volume < 0.2, true, 'al acabar entra otra subiendo'); M.avanzar(1600); eq(M.n.volume, 0.6);
 	S.pulsoMusica(1); M.avanzar(1900); eq(S.tipoMusica(), 'media'); M.avanzar(2100); eq(S.tipoMusica() + ' ' + /bgm[1456]\./.test(M.suena()), 'media true');
 	S.pulsoMusica(0); eq(S.tipoMusica(), 'media', 'no baja');

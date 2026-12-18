@@ -37,7 +37,6 @@ TRIKA es un juego de cartas de estrategia de Yei. El código de reglas, la IA, l
 | `sounds/musica/bgm7.mp3` | Arcanum | vitalezzz | CC0 | https://opengameart.org/content/arcanum |
 | `sounds/musica/intensa1.wav` | Epic Boss Battle | Juhani Junkala (SubspaceAudio) | CC0 | https://opengameart.org/content/boss-battle-music |
 | `sounds/musica/intensa2.ogg` | The Final Battle | skrjablin | CC0 | https://opengameart.org/content/the-final-battle |
-| `sounds/musica/intensa3.wav` | Massive Battle | Eldritch Grim | CC0 | https://opengameart.org/content/massive-battle |
 | `sounds/musica/menu1.mp3` | A New Town | cynicmusic (The Cynic Project) | CC0 | https://opengameart.org/content/a-new-town-rpg-theme |
 | `sounds/musica/victoria1.mp3` | Medieval Victory Theme | RandomMind | CC0 | https://opengameart.org/content/medieval-victory-theme |
 | `sounds/musica/victoria2.mp3` | Victory Theme for RPG | cynicmusic | CC0 | https://opengameart.org/content/victory-theme-for-rpg |
@@ -62,6 +61,17 @@ TRIKA es un juego de cartas de estrategia de Yei. El código de reglas, la IA, l
 | `sounds/musica/calma4.mp3` | The Ancient Realm | Yei, autor del juego | Propia | Del autor del juego |
 | `sounds/musica/bgm12.mp3` | Clash of Banners | Yei, autor del juego | Propia | Del autor del juego |
 | `sounds/musica/intensa7.mp3` | The Final Oath | Yei, autor del juego | Propia | Del autor del juego |
+| `sounds/musica/calma5.mp3` | Fantasy Medieval Mystery Ambient | DeusLower | Pixabay Content License | https://pixabay.com/music/mystery-fantasy-medieval-mystery-ambient-292418/ |
+| `sounds/musica/calma6.mp3` | Mountain Knight Castle | DeusLower | Pixabay Content License | https://pixabay.com/music/modern-classical-mountain-knight-castle-medieval-fantasy-orchestral-music-264986/ |
+| `sounds/musica/calma7.mp3` | Forgotten Crypts | TrenoX8 | Pixabay Content License | https://pixabay.com/music/mystery-forgotten-crypts-gothic-dark-fantasy-haunting-316858/ |
+| `sounds/musica/bgm13.mp3` | Atmosphere Dark Fantasy | DeusLower | Pixabay Content License | https://pixabay.com/music/mystery-atmosphere-dark-fantasy-dungeon-synth-248210/ |
+| `sounds/musica/bgm14.mp3` | Island of the Lost | OB-LIX | Pixabay Content License | https://pixabay.com/music/main-title-island-of-the-lost-dark-fantasy-background-music-110368/ |
+| `sounds/musica/intensa8.mp3` | Epic Battle | AtlasAudio | Pixabay Content License | https://pixabay.com/music/action-epic-battle-649648/ |
+| `sounds/musica/intensa9.mp3` | Epic Boss Fight Trailer | cinematicacoustica | Pixabay Content License | https://pixabay.com/music/orchestral-epic-boss-fight-trailer-537150/ |
+| `sounds/musica/intensa10.mp3` | Epic - 6 | SenorMusica81 | Pixabay Content License | https://pixabay.com/music/build-up-scenes-epic-6-414884/ |
+| `sounds/musica/intensa11.mp3` | Final Battle II (hecha con IA) | mumarmds | Pixabay Content License | https://pixabay.com/music/main-title-final-battle-ii-epic-cinematic-battle-music-with-intense-orchestral-361155/ |
+| `sounds/musica/intensa12.mp3` | Final Battle (hecha con IA) | mumarmds | Pixabay Content License | https://pixabay.com/music/main-title-final-battle-epic-orchestral-action-background-music-361154/ |
+| `sounds/musica/intensa13.mp3` | When Titans Awaken (hecha con IA) | mcanden | Pixabay Content License | https://pixabay.com/music/epic-classical-when-titans-awaken-492276/ |
 
 Música por momentos: `menuN` en los menús, `calmaN` al empezar la partida, `bgmN` a media partida, `intensaN` al final, y `victoriaN` o `derrotaN` al terminar. Licencias CC0 comprobadas en cada ficha (11 y 14-dic-2026). A las pistas añadidas el 15-dic-2026 se les igualó el volumen y se recodificaron en mp3.
 
@@ -74,6 +84,7 @@ Todos los efectos `sounds/sfx-*.wav` son propios, generados con `tools/sonido/so
 | `tools/sonido/fuentes_cc0/fire-1.wav` | AntumDeluge | CC0 | https://opengameart.org/content/fire-crackling | Elemento Fuego (`sfx-elem-fire.wav`) |
 | `tools/sonido/fuentes_cc0/bookPlace1-3.ogg`, `bookFlip2-3.ogg` | Kenney (www.kenney.nl) | CC0 | https://opengameart.org/content/50-rpg-sound-effects | Colocar una carta (`sfx-place-1` a `-3`) y elegirla (`sfx-pick-2`, `-3`) |
 | `tools/sonido/fuentes_usuario/trueno_cercano.wav` | Yei, autor del juego | Propia | Del autor del juego | Rayos de los bonos (`sfx-lightning.wav`) y elemento Rayo (`sfx-elem-thunder.wav`) |
+| «Necromancer spell 3» (mezclado con sonidos propios; la fuente no se reparte) | Yodguard | Pixabay Content License | https://pixabay.com/sound-effects/film-special-effects-necromancer-spell-3-533016/ | Exhumar una carta (`sfx-exhumar-1..4.wav`) y ¡RETORNO! (`sfx-retorno.wav`) |
 
 ## Material propio
 

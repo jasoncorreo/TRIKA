@@ -9,7 +9,7 @@ var _soundTimers = [];
 /** Whether the counter ticks are asked directly (Game.Sound.counterTick): then chainParams stops adding its stand-in tick layer. */
 var _tickDriven = false;
 /** Sonidos con variantes que se alternan (clave pedida a play -> cuántas: CLAVE_1, CLAVE_2...) y la última que sonó de cada uno. */
-var SONIDO_VARIANTES = {PICK: 3, PLACE: 3, TRIADA: 2, PRIMER_GOLPE: 2, VENTAJA: 2, ASEDIO: 2, RESILIENCIA: 2, ULTRA: 2, MULTIPLICA: 2, VICTORIA_NEXOS: 2, VICTORIA_TRIADA: 2}, _variante = {};
+var SONIDO_VARIANTES = {PICK: 3, PLACE: 3, EXHUMAR: 4, TRIADA: 2, PRIMER_GOLPE: 2, VENTAJA: 2, ASEDIO: 2, RESILIENCIA: 2, ULTRA: 2, MULTIPLICA: 2, VICTORIA_NEXOS: 2, VICTORIA_TRIADA: 2}, _variante = {};
 /** Rotation of the three COUNTER_TICK variants, and the last tick time (ms) to avoid a rattle. */
 var _tickIndex = 0, _tickLast = -1e9;
 
@@ -29,11 +29,11 @@ var MUSICA_FUNDIDO = 600;
  *  - "media": se vislumbra un ganador, pero se puede remontar: tensión y emoción (bgmN);
  *  - "intensa": desenlace, hay un claro ganador y el peligro es grande: frenética (intensaN).
  * Medido en 100 partidas BALANCED: media hacia el 41 % de la partida y desenlace hacia el 68 %.
- * Las pistas suenan enteras: al acabar una entra otra del mismo nivel (nunca se corta a la mitad); las cortas se repiten hasta
- * MUSICA_MINIMO ms. Lo que ya sonó se recuerda entre partidas (localStorage «trika.musica») para no repetir.
+ * Las pistas suenan enteras: al acabar una entra otra del mismo nivel (nunca se corta a la mitad); las de menos de
+ * MUSICA_MINIMO ms suenan dos veces (antes se repetían hasta 2 minutos: las de 30 s, cuatro o cinco veces seguidas). Lo que ya sonó se recuerda entre partidas (localStorage «trika.musica») para no repetir.
  * MUSICA_MEDIAS: solo mientras no haya calmaN: números de las bgmN moderadas; las demás bgmN hacen de inicio.
  */
-var MUSICA_MINIMO = 120000, MUSICA_TRANSICION = 2000, MUSICA_ENTRADA = 1500;
+var MUSICA_MINIMO = 50000, MUSICA_TRANSICION = 2000, MUSICA_ENTRADA = 1500;
 var MUSICA_MEDIAS = [1, 4, 5, 6], MUSICA_NIVELES = ["partida", "media", "intensa"];
 
 /**
@@ -140,6 +140,12 @@ Game.Sound = {
 	BONUS_AFINIDAD: ["sounds/sfx-bonus-afinidad.wav"],         // ELEMENTAL level 2: two notes that merge into one
 	BONUS_DOMINIO: ["sounds/sfx-bonus-dominio.wav"],           // chord of authority
 	BONUS_HUMILLACION: ["sounds/sfx-bonus-humillacion.wav"],   // dry mockery and a collapse
+	// ¡EXHUMAR! (aprobados el 17-dic-2026; tools/sonido/exhumar_propuesta.py): cuatro conjuros que se alternan. BONUS_EXHUMAR queda para ¡UMBRAL!
+	EXHUMAR_1: ["sounds/sfx-exhumar-1.wav"],   // conjuro corto
+	EXHUMAR_2: ["sounds/sfx-exhumar-2.wav"],   // conjuro largo
+	EXHUMAR_3: ["sounds/sfx-exhumar-3.wav"],   // ultratumba
+	EXHUMAR_4: ["sounds/sfx-exhumar-4.wav"],   // golpe de alma
+	RETORNO: ["sounds/sfx-retorno.wav"],   // ¡RETORNO! («Levántate»: un alma que vuelve, trompas y coro)
 	// «Bonos y combos» (aprobados por el usuario el 15-dic-2026): dos variantes que se alternan (SONIDO_VARIANTES), se piden sin el número;
 	// RACHA_1..5 = racha de 2, 3, 4, 5 y 6 o más turnos; MULTIPLICA = el total se dobla (×2 / ×3)
 	TRIADA_1: ["sounds/sfx-bonus-triada-1.wav"],
@@ -568,14 +574,14 @@ Game.Sound = {
  */
 Game.BONUS_SOUND_OWN = {
 	NEXO: "BONUS_NEXO", TEMPLANZA: "BONUS_TEMPLANZA", FURIA: "BONUS_FURIA",
-	EXHUMAR: "BONUS_EXHUMAR", OFRENDA: "BONUS_OFRENDA",
+	EXHUMAR: "EXHUMAR", OFRENDA: "BONUS_OFRENDA",
 	PLUS: "PLUS", DOMINIO: "BONUS_DOMINIO", SUPER: "SUPER",
 	PRISMA: "BONUS_PRISMA", AFINIDAD: "BONUS_AFINIDAD", ELEMENTAL: "ELEMENTAL",
 	ULTRA: "ULTRA", HUMILLACION: "BONUS_HUMILLACION", COMBO: "COMBO",
 	// «bonos y combos» (15-dic-2026): propios salvo VINCULO y UMBRAL, que comparten uno existente; RACHA va por nivel (bonusSoundKey)
 	TRIADA: "TRIADA", PRIMER_GOLPE: "PRIMER_GOLPE", VINCULO: "BONUS_AFINIDAD",
 	ASEDIO: "ASEDIO", RACHA: "RACHA_1", UMBRAL: "BONUS_EXHUMAR", RESILIENCIA: "RESILIENCIA", VENTAJA: "VENTAJA",
-	RETORNO: "EXHUME"   // ¡RETORNO! usa el de sacar una carta del cementerio (sin sonido propio aún)
+	RETORNO: "RETORNO"
 };
 /** The map of shared sounds used before the own ones (NEW_BONUS_SOUNDS: false). PRISMA and AFINIDAD were ELEMENTAL. */
 Game.BONUS_SOUND_SHARED = {

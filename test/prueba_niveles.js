@@ -88,14 +88,14 @@ Game.NIVELES_IA.LEYENDA.limiteMs = 1; Game.NIVELES_IA.LEYENDA.margenMs = 0;
 }
 Game.NIVELES_IA.LEYENDA.limiteMs = 60000; Game.NIVELES_IA.LEYENDA.margenMs = 250;
 
-// 7. tasa de error del Aprendiz: con 8 jugadas razonables seguidas, falla (juega otra que la mejor) 0,35 x 4/5 = 0,28 de las veces
+// 7. tasa de error del Aprendiz: con 8 jugadas razonables seguidas, falla (juega otra que la mejor) 0,5 x 4/5 = 0,40 de las veces
 {
 	const a = t.createAI('APRENDIZ', [], [], []);
 	let k = 1; a.random = () => { k = (k * 1103515245 + 12345) % 2147483648; return k / 2147483648; };
 	const lista = []; for (let i = 0; i < 8; i++) lista.push({value: 20 - i, loseNow: false, winNow: false});
 	let falla = 0; const N = 4000;
 	for (let i = 0; i < N; i++) if (a.elegirSimple(lista) !== lista[0]) falla++;
-	prueba('tasa de error del Aprendiz ~0,28', Math.abs(falla / N - 0.28) < 0.04, String(falla / N));
+	prueba('tasa de error del Aprendiz ~0,40', Math.abs(falla / N - 0.40) < 0.04, String(falla / N));
 	lista[1].loseNow = true;   // las que pierden al instante nunca se eligen por error
 	let pierde = 0; for (let i = 0; i < N; i++) if (a.elegirSimple(lista) === lista[1]) pierde++;
 	prueba('el error no elige jugadas que pierden al instante', pierde === 0);

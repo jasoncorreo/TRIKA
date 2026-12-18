@@ -224,16 +224,25 @@ Game.LECCIONES = (function() {
 
 	var L12 = {
 		bloque: 4, titulo: "Bonos básicos", insignia: "Bolsillos llenos",
-		meta: "Consigue Super y Plus, y luego los dos a la vez.", pista: "La casilla que brilla toca lo que necesitas.", logro: "¡Qué bonito suena el maná cuando llega junto!",
-		reglas: {BONUS_SUPER: true, BONUS_PLUS: true},   // ¡NEXO! se eliminó el 17-dic-2026 (sobra con la Conquista de Nexos)
+		meta: "Consigue Nexo, Super y Plus, y luego dos a la vez.", pista: "La casilla que brilla toca lo que necesitas.", logro: "¡Qué bonito suena el maná cuando llega junto!",
+		reglas: {BONUS_SUPER: true, BONUS_PLUS: true},
 		escenas: [{
+			reglas: {BONUS_NEXO: true},   // solo aquí: en las demás escenas no se mezcla con lo que enseñan
+			mano: [K(5, 5, 4, 4), K(4, 3, 5, 3)],
+			tablero: {11: R(3, 3, 3, 3)},
+			pasos: [
+				{texto: "Las buenas jugadas te devuelven maná. Se llaman bonos, y hay muchos."},
+				{texto: "¡NEXO!: coloca una carta en una esquina y ganas +1.", resaltar: {casillas: [1, 4, 13, 16], carta: K(5, 5, 4, 4)},
+					espera: {evento: "bonus", dueno: "jugador", tipo: "NEXO"}}
+			],
+			solucion: [{siguiente: true}, {jugar: K(5, 5, 4, 4), casilla: 1}]
+		}, {
 			mano: [K(3, 5, 5, 3), K(4, 3, 5, 3)],
 			tablero: {7: R(3, 3, 3, 2), 10: R(2, 3, 4, 3)},
 			pasos: [
-				{texto: "Las buenas jugadas te devuelven maná. Se llaman bonos, y hay muchos."},
 				{texto: "¡SUPER!: captura 2 cartas a la vez, +1. Con 3, +2.", resaltar: {carta: K(3, 5, 5, 3), casilla: 6}, espera: {evento: "bonus", dueno: "jugador", tipo: "SUPER"}}
 			],
-			solucion: [{siguiente: true}, {jugar: K(3, 5, 5, 3), casilla: 6}]
+			solucion: [{jugar: K(3, 5, 5, 3), casilla: 6}]
 		}, {
 			mano: [K(5, 4, 3, 6), K(4, 3, 5, 3)],
 			tablero: {5: A(6, 5, 4, 3), 6: A(4, 6, 5, 5), 8: A(5, 4, 4, 5), 14: R(3, 3, 3, 3)},
@@ -522,6 +531,18 @@ Game.LECCIONES = (function() {
 					espera: {evento: "multiplicador", dueno: "jugador", campo: {multiplicador: 2}}}
 			],
 			solucion: [{jugar: K(5, 4, 3, 6), casilla: 7}]
+		}, {
+			reglas: {BONUS_RETORNO: true},   // ¡RETORNO! (17-dic-2026): vuelven las dos cartas ofrecidas en la primera escena
+			retorno: [K(1, 1, 1, 1), K(1, 1, 1, 2)],
+			mano: [K(5, 4, 3, 6), K(4, 4, 6, 4)],
+			tablero: {2: A(6, 5, 4, 3), 6: A(4, 6, 5, 5), 14: A(5, 4, 4, 5), 16: R(3, 3, 3, 3)},
+			pasos: [
+				{texto: "¿Echas de menos las 2 cartas que pagaste? Aún pueden volver del Destierro."},
+				{texto: "Si la primera línea de la partida es tuya, hay ¡RETORNO!: con 3 cartas vuelve 1; con 4, 2.", resaltar: {carta: K(5, 4, 3, 6), casilla: 10},
+					espera: {evento: "retorno", dueno: "jugador"}},
+				{texto: "¡Las dos en tu mano! Pero si el rival hace línea antes, ya no vuelven.", gesto: "celebra", resaltar: {zona: "mano"}}
+			],
+			solucion: [{siguiente: true}, {jugar: K(5, 4, 3, 6), casilla: 10}, {siguiente: true}]
 		}, {
 			reglas: {SOLO_PROTECTION: true, SOLO_PROTECTION_FIRST_ONLY: true},
 			mano: [K(5, 4, 3, 6), K(4, 4, 6, 4)],

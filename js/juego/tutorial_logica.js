@@ -10,6 +10,7 @@
  *  - elementos: {casilla: "FUEGO"...}; mana, manaRival, vida, vidaRival (por defecto 20); triada: {azul: ["horizontal"...], rojo: [...]}
  *  - racha (turnos seguidos con línea del azul); esquina (0-3, esquina de inicio); turno: "rojo" (empieza el rival; por defecto el azul)
  *  - reglas (se suman a las de la lección); subasta: true (la escena empieza por la subasta); ofertaRival: n (cartas que ofrece)
+ *  - retorno: [ids] cartas azules que se pagaron en la subasta: están en el Destierro y ¡RETORNO! puede devolverlas, en ese orden
  *  - guion: [{carta: id, casillas: [...]}] jugadas del rival (la primera casilla legal); agotado el guion juega la IA APRENDIZ
  *  - pista (opcional: sustituye a la de la lección)
  *  - pasos: [{texto, gesto: "habla"|"celebra"|"duda", resaltar, espera, demo, libre}]
@@ -59,7 +60,7 @@ Game.TutorialLogica = {
 	mazoDe: function(esc, dueno) {
 		var azul = dueno === Engine.PLAYER, ids = (azul ? esc.mano : esc.manoRival || [1112, 1121, 1211]).slice(0), k, f;
 		for (k in (esc.tablero || {})) { f = Game.TutorialLogica.leerFicha(esc.tablero[k]); if (f.dueno === dueno) ids.push(f.id); }
-		ids = ids.concat((azul ? esc.cementerio : esc.cementerioRival) || []);
+		ids = ids.concat((azul ? esc.cementerio : esc.cementerioRival) || [], (azul && esc.retorno) || []);
 		return ids.concat(Game.LECCIONES_RELLENO || []);
 	},
 
@@ -94,6 +95,13 @@ Game.TutorialLogica = {
 		[[Engine.PLAYER, esc.cementerio], [Engine.OPPONENT, esc.cementerioRival]].forEach(function(p) {
 			(p[1] || []).forEach(function(id) { var g = sacar(p[0], id); if (g) { g.leftBoard = true; Engine.side(state, p[0]).graveyard.push(g); } });
 		});
+		if (esc.retorno) {
+			state.retorno = {owner: Engine.PLAYER, uids: []};
+			esc.retorno.forEach(function(id) {
+				var x = sacar(Engine.PLAYER, id);
+				if (x) { x.exileReason = "subasta"; state.player.exile.push(x); state.retorno.uids.push(x.uid); }
+			});
+		}
 		[Engine.PLAYER, Engine.OPPONENT].forEach(function(d) {
 			var s = Engine.side(state, d), azul = d === Engine.PLAYER;
 			pilas[d].reverse().forEach(function(x) { s.deck.push(x); });

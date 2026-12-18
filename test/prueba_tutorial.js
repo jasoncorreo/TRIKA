@@ -100,7 +100,7 @@ prueba('reglas: cada lección solo enciende lo que enseña (las demás reglas de
 		crear(l, e);
 		const enc = bonos.filter(k => G[k]).sort(), n = nombre(i + 1, j);
 		if (i + 1 <= 10) eq(enc, [], n + ' no debe tener bonos');
-		else if (permitidas[i + 1]) eq(enc, permitidas[i + 1].slice().sort(), n);
+		else if (permitidas[i + 1]) eq(enc, permitidas[i + 1].concat(i + 1 === 12 && j === 0 ? ['BONUS_NEXO'] : []).sort(), n);
 		afirma(!G.START_AUCTION || e.subasta, n + ' empieza con subasta sin pedirla');
 	}));
 	reglasPorDefecto(); T.aplicarReglas(L[22], L[22].escenas[0], G);
@@ -303,12 +303,13 @@ prueba('lecciones 9-11: coste 4 y coste 8 con 8 de maná; carta de coste 7 con 5
 	const cementerio = r.lec.escenas[0].cementerio.map(id => E.manaCost(porId[id].ranks)); afirma(cementerio[0] === Math.max.apply(null, cementerio), 'la primera es la más cara');
 });
 
-prueba('lección 12: SUPER +1 (2 cartas), PLUS +1 (línea de 4) y los dos a la vez (sin ¡NEXO!, eliminado)', () => {
-	const rs = jugarLeccion(12);
+prueba('lección 12: NEXO +1 (esquina), SUPER +1 (2 cartas), PLUS +1 (línea de 4) y los dos a la vez', () => {
+	const todas = jugarLeccion(12), rs = todas.slice(1);
+	eq(bonoDe(todas[0], 'NEXO').map(e => e.cantidad), [1]);
 	eq(bonoDe(rs[0], 'SUPER').map(e => e.cantidad), [1]); eq(evs(rs[0], e => e.type === 'capture' && e.owner === E.PLAYER).length, 2, 'captura 2 cartas');
 	eq(bonoDe(rs[1], 'PLUS').map(e => e.cantidad), [1]); eq(evs(rs[1], e => e.type === 'lines')[0].cards.length, 4, 'línea de 4');
 	eq([bonoDe(rs[2], 'PLUS').map(e => e.cantidad), bonoDe(rs[2], 'SUPER').map(e => e.cantidad)], [[1], [1]], 'PLUS y SUPER a la vez');
-	eq(bonoDe(rs[2], 'NEXO').length + bonoDe(rs[2], 'COMBO').length, 0, 'sin NEXO ni COMBO');
+	eq(bonoDe(rs[2], 'NEXO').length + bonoDe(rs[2], 'COMBO').length, 0, 'NEXO solo se enseña en su escena');
 });
 
 prueba('lección 13: Fuego en casilla de Fuego (+1) captura, la carta rival pierde 1 en Agua, y PRISMA +1 con tres elementos distintos', () => {
@@ -434,8 +435,12 @@ prueba('lección 22: ganar la subasta con 2 cartas (o más), perderla cuenta com
 	const mv = evs(rs[1], x => x.type === 'multiplicador');
 	eq([mv.length, mv[0].tipos.join(), mv[0].base, mv[0].total], [1, 'VENTAJA', 1, 2], 'línea de 4: ¡PLUS! +1 por 2'); eq(evs(rs[1], x => x.type === 'lines')[0].damage, 4, 'sin daño de más');
 	eq(evs(rs[1], x => x.type === 'primerGolpe').length, 0, 'ya no hay ¡PRIMER GOLPE!');
-	const s = rs[2].s;
-	eq(rs[2].s.turn, E.OPPONENT);
+	const ret = evs(rs[2], x => x.type === 'retorno'), pagadas = L[21].escenas[2].retorno;
+	eq(ret.length, 1); eq(ret[0].cartas.map(c => c.id), pagadas, 'línea de 4: vuelven las 2, en orden');
+	eq(L[21].escenas[0].solucion[3].ofrecer, pagadas, 'son las mismas que se ofrecieron en la subasta');
+	eq([rs[2].s.player.exile.length, pagadas.every(id => rs[2].s.player.hand.some(c => c.id === id))], [0, true], 'del Destierro a la mano');
+	const s = rs[3].s;
+	eq(rs[3].s.turn, E.OPPONENT);
 	const restr = E.placementRestriction(s);
 	afirma(restr, 'hay una restricción de colocación para el rival');
 	eq(restr.forbidden.slice().sort((a, b) => a - b), [1, 4, 6, 9], 'las 4 casillas de los lados de la primera carta (2, 5, 7 y 10)');

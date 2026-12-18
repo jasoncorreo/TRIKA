@@ -197,8 +197,8 @@ Game.Viewer = {
 				"Línea con todas las cartas elementales (el elemento de la carta, no el de la casilla; una neutral lo anula): todas distintas / al menos dos iguales / todas iguales", "+" + lv.join(" / +") + " por línea"],
 			["DOMINIO", T("DOMINIO"), R("DOMINIO_MODE") === "attack" ? "Capturar con un lado cuyo valor impreso es X (10)" : "Capturar una carta por su lado X (10): una X debilitada (−1 por estar en una casilla de otro elemento) vencido por un valor mayor, p. ej. un A normal", "+" + R("DOMINIO_VALUE") + " por carta"],
 			["HUMILLACION", T("HUMILLACION"), "Capturar con un lado cuyo valor impreso es 1 (muy raro)", "+" + R("HUMILLACION_VALUE") + " por carta"],
-			// ¡NEXO! (colocar en una esquina) se eliminó el 17-dic-2026: las esquinas cuentan para la Conquista de Nexos
-			["COMBO", T("COMBO"), "+1 por cada tipo de bono de jugada más allá del primero", "+1 por tipo" + (R("COMBO_MAX") != null ? " (máx. " + R("COMBO_MAX") + ")" : "")]
+			["NEXO", T("NEXO"), "Colocar una carta en una casilla Nexo (las 4 esquinas, de baldosa más clara y sin elemento)", "+" + R("NEXO_VALUE")],
+			["COMBO", T("COMBO"), "+1 por cada tipo de bono de jugada más allá del primero (Nexo no cuenta)", "+1 por tipo" + (R("COMBO_MAX") != null ? " (máx. " + R("COMBO_MAX") + ")" : "")]
 		];
 		var res = [
 			["FURIA", T("FURIA"), R("FURIA_DAMAGE_PER_MANA") == 1 ? "Recibes daño: ganas 1 de maná por cada punto de vida que pierdes en ese golpe (no si te deja sin vida)" :

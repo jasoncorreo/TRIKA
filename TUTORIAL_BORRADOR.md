@@ -161,12 +161,13 @@ Un pequeño búho de cristal azul con bordes dorados, dibujado por código (arte
 # Bloque 4. Bonos
 
 ## 12. Bonos básicos
-*[Dos partes cortas y una final que junta dos bonos. ¡NEXO! se eliminó el 17-dic-2026.]*
+*[Tres partes cortas y una final que junta dos bonos.]*
 - **Trika:** Las buenas jugadas te devuelven maná. Se llaman bonos, y hay muchos.
+- **Trika:** ¡NEXO!: coloca una carta en una esquina y ganas +1. *[brillan las esquinas]*
 - **Trika:** ¡SUPER!: captura 2 cartas a la vez, +1. Con 3, +2.
 - **Trika:** ¡PLUS!: línea de 4, +1. Cuenta cada carta que pase de 3.
 - **Trika:** Y ahora dos en una: captura 2 y cierra la línea de 4. ¡Mira cómo se suman!
-- **Meta:** Consigue Super y Plus, y luego los dos a la vez.
+- **Meta:** Consigue Nexo, Super y Plus, y luego dos a la vez.
 - **Pista:** La casilla que brilla toca lo que necesitas.
 - **Logro:** ¡Qué bonito suena el maná cuando llega junto! *Insignia: Bolsillos llenos*
 
@@ -279,6 +280,9 @@ Un pequeño búho de cristal azul con bordes dorados, dibujado por código (arte
 - **Trika:** Ofrece de 0 a 6 cartas de tu mano. Quien ofrece más empieza, pero las pierde.
 - **Trika:** Si no ganas, recuperas las tuyas. Si hay empate, se sortea.
 - **Trika:** Empezar tiene premio: tu primera línea dobla el maná de sus bonos. Es la ¡VENTAJA! *[17-dic-2026: sustituye a ¡PRIMER GOLPE!]*
+- **Trika:** ¿Echas de menos las 2 cartas que pagaste? Aún pueden volver del Destierro. *[17-dic-2026: escena nueva de ¡RETORNO!]*
+- **Trika:** Si la primera línea de la partida es tuya, hay ¡RETORNO!: con 3 cartas vuelve 1; con 4, 2.
+- **Trika:** ¡Las dos en tu mano! Pero si el rival hace línea antes, ya no vuelven.
 - **Trika:** Y nadie puede colocar junto a tu primera carta en el turno siguiente.
 - **Meta:** Gana la subasta con 2 cartas que no te sirvan.
 - **Pista:** Elige las 2 cartas con los números más bajos.

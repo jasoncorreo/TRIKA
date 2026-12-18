@@ -51,3 +51,8 @@ historial/
 
 # Música y efectos CC0 descargados el 14-dic-2026, pendientes de elegir
 tools/sonido/propuesta_musica/
+
+# Sonidos de Pixabay: su licencia no deja repartir el archivo suelto; al juego solo llegan mezclados
+tools/sonido/fuentes_pixabay/
+tools/sonido/propuesta_exhumar/
+tools/sonido/propuesta_retorno/

@@ -351,6 +351,16 @@ pruebaDef('SUBASTA DE CARTAS: ninguna oferta inválida de ningún estilo en 64 p
 	}
 });
 
+prueba('IA y ¡RETORNO!: turnModifiers avisa a los dos; la primera línea vale más si es suyo (más con más cartas) o si se lo quita al rival; resuelto, nada', t => {
+	const E = t.Engine, s = t.nuevo(); s.rules.BONUS_RETORNO = true; t.Game.BONUS_RETORNO = true;
+	s.retorno = {owner: P, uids: [1, 2]};
+	eq(E.turnModifiers(s, P).retorno, 2); eq(E.turnModifiers(s, !P).retorno, -2);
+	const ai = new t.BalancedAI([], s.board, new Array(16).fill(0)), W = {points: 0, capture: 0, potMe: 0, threat: 0, exposure: 0, power: 0, spend: 0, gain: 0, retorno: 3, retornoPot: 1};
+	ai.currentWeights = () => W;
+	const v = (retorno, points, potMe) => { ai.info = {retorno, thatScore: 0}; return ai.moveValue({points, potMe, captured: 0, threat: 0, exposure: 0, power: 0, oppPoints: 0, manaGain: 0, oppBest: 0}); };
+	eq(v(2, 3, 0), 3); eq(v(2, 4, 0), 6); eq(v(2, 5, 0), 6, 'como mucho las perdidas'); eq(v(-2, 4, 0), 3, 'se lo quita al rival'); eq(v(2, 0, 2), 2, 'prepara la línea'); eq(v(0, 4, 2), 0);
+	s.retorno = undefined; eq('retorno' in E.turnModifiers(s, P), false);
+});
 pruebaDef('SUBASTA DE CARTAS: la Estratega ofrece 2 con mano de Ancla (sin ofrecer el ancla ni la que cubre), 0-1 sin ella; la Balanceada 0-1 (2 con el azar); ofrecen las de menor valor', t => {
 	t.Game.FIRST_PLAYER_LINE_BONUS_DAMAGE = 0;   // con ¡PRIMER GOLPE! la Estratega ofrece una más (prueba aparte)
 	const s = t.nuevo(), carta = r => ({ranks: r, mana: Math.floor(r.reduce((a, b) => a + b, 0) / 4), owner: P});
