@@ -53,7 +53,7 @@ Game.AyudaReglas = (function() {
 			items.push('<b>Subasta de inicio.</b> Cada jugador ofrece en secreto maná por empezar; empieza quien ofrece más y lo paga. En empate se sortea.');
 		else
 			items.push('<b>Inicio.</b> Empieza quien decide el sorteo.');
-		items.push('<b>Robar.</b> Cada jugador roba 1 carta al empezar su turno, salvo en su primer turno. Con ' + mano + ' cartas en la mano no se roba.');
+		items.push('<b>Robar.</b> Cada jugador roba 1 carta al empezar su turno, salvo en su primer turno. ' + (mano > 0 ? 'Con ' + mano + ' cartas en la mano no se roba.' : 'La mano no tiene límite: se roba siempre, y si no puedes robar porque tu mazo está vacío, pierdes.'));
 		items.push('<b>Sacrificar.</b> Antes de colocar puedes sacrificar de tu mano todas las cartas que quieras: cada una va al Destierro y te da su <b>coste en maná</b>' + (R("SACRIFICE_MANA_MULTIPLIER") !== 1 ? ' (multiplicado por ' + R("SACRIFICE_MANA_MULTIPLIER") + ')' : '') + '. Sacrificar no termina el turno.');
 		if (R("BONUS_EXHUMAR"))
 			items.push('<b>Exhumar.</b> También antes de colocar, puedes sacrificar cartas de <b>tu cementerio</b>: cada una te da maná' + (R("EXHUMAR_VALUE") === null ? ' igual a su coste' : ' (+' + R("EXHUMAR_VALUE") + ')') + (v ? ' y te cuesta <b>' + v + ' de vida</b>' : '') + ', y va al Destierro sin activar su habilidad.' + (R("EXHUMAR_PER_TURN") === null ? ' No hay límite por turno.' : ''));
@@ -71,7 +71,7 @@ Game.AyudaReglas = (function() {
 				'El <b>coste en maná</b> es la suma de los cuatro valores dividida entre 4, sin decimales. Ese mismo número es lo que te da sacrificarla.',
 				'Tiene un <b>nivel</b> de 1 a 5 y puede tener un <b>elemento</b> (Fuego, Agua, Tierra, Rayo, Hielo, Viento, Veneno o Bosque) o ser neutral.',
 				'Algunas cartas traen una <b>habilidad</b>. En este prototipo se muestran, pero sus efectos aún no se aplican.',
-				'Un mazo legal tiene al menos ' + R("HAND_SIZE") + ' cartas, ninguna repetida y como máximo ' + R("MAX_DECK_MANA") + ' de maná en total. Tu mano puede tener hasta ' + R("MAX_HAND") + ' cartas.'
+				'Un mazo legal tiene al menos ' + R("MIN_DECK_CARDS") + ' cartas, ninguna repetida y hasta ' + R("MAX_DECK_MANA") + ' de maná en total (no hace falta llegar justo: 299 o 250 también valen). ' + (R("MAX_HAND") > 0 ? 'Tu mano puede tener hasta ' + R("MAX_HAND") + ' cartas.' : 'Tu mano no tiene límite de cartas.')
 			]));
 	}
 

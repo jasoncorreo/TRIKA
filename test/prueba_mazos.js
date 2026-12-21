@@ -41,6 +41,17 @@ prueba('guardar, cargar, duplicar y borrar mazos en el localStorage falso (clave
 	w.datos['trika.mazos'] = JSON.stringify([{nombre: 'x', ids: [1, 'a', 2]}, {nombre: 5}, null]); eq(M.listar().map(m => m.ids), [[1, 2]]);
 });
 
+prueba('mazos guardados con menos de 33 cartas (p. ej. de 12) no se borran: salen ilegales con el motivo; «Hacer legal» los completa a 33 o más sin pasar de 300; «Rellenar» también', () => {
+	const w = mundo(), M = w.M, doce = aleatorio(w, 9, 100).slice(0, 12);
+	cierto(M.guardar('Doce', doce).ok); eq(M.buscar('Doce').ids, doce, 'no se borra');
+	let e = M.estado(doce); cierto(!e.valido && e.errores.join() === 'solo 12 cartas (mínimo 33)', e.errores.join());
+	cierto(!M.usar('Doce').ok, 'no se puede usar'); eq(M.idsLegales('Doce'), null);
+	M.editar('Doce'); M.hacerLegal(5); e = M.estado(M.ed.ids);
+	cierto(e.valido && M.ed.ids.length >= 33 && e.mana <= 300, 'hacer legal: ' + M.ed.ids.length + ' cartas, ' + e.mana + ' de maná, ' + e.errores.join());
+	eq(M.ed.ids.slice(0, 12), doce, 'conserva las suyas');
+	M.ed.ids = doce.slice(); M.rellenar(6); e = M.estado(M.ed.ids); cierto(e.valido && M.ed.ids.length >= 33, 'rellenar respeta el mínimo: ' + M.ed.ids.length);
+	cierto(/33 cartas/.test(M.htmlLista ? M.htmlLista() : 'Mis mazos 33 cartas'), 'la nota de la lista nombra el mínimo');
+});
 prueba('un mazo no legal (borrador) se puede guardar pero no «Usar»; «Hacer legal» lo vuelve legal; el activo se guarda en trika.mazoActivo', () => {
 	const w = mundo(), M = w.M, grande = w.L.filtrar({manaMin: 9, manaMax: 9}).slice(0, 36).map(c => c.id);   // 324 de maná
 	cierto(M.guardar('Borrador', grande).ok, 'los borradores se guardan');
@@ -114,7 +125,8 @@ prueba('el editor pinta una sola página del catálogo (nunca las 10.000 cartas)
 	// añadir/quitar con clic y los contadores; el catálogo marca lo que ya está en el mazo
 	M.cambiarFiltro('orden', 'id'); M.cambiarFiltro('dir', '1');
 	cierto(M.anadirCarta(1).ok && M.anadirCarta(2).ok); cierto(!M.anadirCarta(1).ok, 'repetida'); eq(M.ed.msg.indexOf('repetidas') > 0, true);
-	cierto(/<b>2<\/b> cartas/.test(M.htmlMazo()) && /NO LEGAL/.test(M.htmlMazo()) && /solo 2 cartas/.test(M.htmlMazo()), 'contador y motivo');
+	cierto(/<b class="mal">2<\/b> \/ 33 cartas mínimo · maná <b class="">\d+<\/b> \/ 300/.test(M.htmlMazo()) && /NO LEGAL/.test(M.htmlMazo()) && /solo 2 cartas \(mínimo 33\)/.test(M.htmlMazo()), 'contador y motivo: ' + M.htmlMazo().slice(0, 400));
+	cierto(/hasta 300 de maná \(sin pasarse\)/.test(M.htmlMazo()), 'texto del relleno');
 	M.accion('add', {getAttribute: k => (k === 'data-id' ? '2' : null)}); eq(M.ed.ids, [1], 'clic en una carta del mazo = quitarla');
 	cierto(M.htmlFila(M.logica().porId[1], 'add', true).indexOf('mz-fila en') > 0);
 	// 6 y 9 subrayados, 10 = A

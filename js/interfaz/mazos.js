@@ -357,15 +357,16 @@ Game.Mazos = {
 		for (i = 0; i < orden.length; i++) filas += M.htmlFila(orden[i], "del", true);
 		if (!filas) filas = '<div class="mz-vacio">Mazo vacío: pulsa cartas del catálogo para añadirlas.</div>';
 		var pct = Math.min(100, Math.round(100 * v.mana / v.maxMana));
-		return '<div class="mz-cont"><b>' + v.cartas + '</b> cartas · maná <b class="' + (v.excede ? 'mal' : '') + '">' + v.mana + '</b> / ' + v.maxMana +
+		var minC = e.minimo || L.minimoDe(Game);
+		return '<div class="mz-cont"><b class="' + (v.cartas < minC ? 'mal' : '') + '">' + v.cartas + '</b> / ' + minC + ' cartas mínimo · maná <b class="' + (v.excede ? 'mal' : '') + '">' + v.mana + '</b> / ' + v.maxMana +
 			'<div class="mz-barra"><i style="width:' + pct + '%"></i></div></div>' +
 			'<div class="mz-estado ' + (e.valido ? 'legal' : 'ilegal') + '">' + (e.valido ? 'LEGAL' : 'NO LEGAL') +
 			(e.valido ? '' : ' · ' + M.esc(e.errores.join("; "))) + '</div>' +
 			(v.repetidas.length ? '<div class="mz-aviso">Repetidas: ' + v.repetidas.join(", ") + '</div>' : '') +
 			(ed.msg ? '<div class="mz-msg">' + M.esc(ed.msg) + '</div>' : '') +
 			'<div class="mz-botones">' +
-			'<button data-acc="hacerLegal"' + (e.valido ? ' disabled' : '') + ' title="Quita repetidas y las últimas cartas hasta que quepa; si faltan cartas, rellena">Hacer legal</button>' +
-			'<button data-acc="rellenar" title="Añade cartas al azar hasta llegar a 300 de maná">Rellenar al azar hasta ' + v.maxMana + '</button>' +
+			'<button data-acc="hacerLegal"' + (e.valido ? ' disabled' : '') + ' title="Quita repetidas y las últimas cartas hasta que quepa; si faltan cartas, rellena al azar hasta el mínimo sin pasar del maná">Hacer legal</button>' +
+			'<button data-acc="rellenar" title="Añade cartas al azar hasta ' + v.maxMana + ' de maná (sin pasarte) y al menos ' + minC + ' cartas">Rellenar al azar hasta ' + v.maxMana + ' de maná (sin pasarse)</button>' +
 			'<button data-acc="vaciar"' + (ed.ids.length ? '' : ' disabled') + '>Vaciar</button>' +
 			'<button data-acc="guardar">Guardar</button>' +
 			'<button data-acc="guardarUsar"' + (e.valido ? '' : ' disabled') + ' title="' + (e.valido ? 'Guarda y lo usa en tus partidas' : 'Solo un mazo legal se puede usar') + '">Guardar y usar</button>' +
@@ -495,7 +496,7 @@ Game.Mazos = {
 		}
 		if (!l.length) h = '<div class="mz-vacio">Aún no tienes mazos. Crea uno con «Nuevo mazo»: sin mazo en uso juegas con uno aleatorio.</div>';
 		return '<div class="mz-cab"><h2>Mis mazos</h2><button class="mz-x" data-acc="cerrar" title="Volver (Esc)">✕</button></div>' +
-			'<div class="mz-nota">Un mazo legal: sin cartas repetidas, hasta ' + (Game.MAX_DECK_MANA || 300) + ' de maná y cartas para la mano inicial. ' +
+			'<div class="mz-nota">Un mazo legal: sin cartas repetidas, hasta ' + (Game.MAX_DECK_MANA || 300) + ' de maná y al menos ' + (Game.MIN_DECK_CARDS || 33) + ' cartas. ' +
 			(act ? 'En uso: <b>' + M.esc(act) + '</b>.' : 'Ningún mazo en uso (se juega con uno aleatorio).') + '</div>' +
 			(M.msgLista ? '<div class="mz-msg' + (M.msgMal ? ' ilegal' : '') + '">' + M.esc(M.msgLista) + '</div>' : '') +
 			'<div class="mz-lista-mazos">' + h + '</div>' +
@@ -615,7 +616,7 @@ Game.Mazos = {
 	rellenar: function(semilla) {
 		var M = Game.Mazos, ed = M.ed, L = M.logica();
 		if (!ed || !L) return null;
-		var r = L.rellenarAlAzar(ed.ids, semilla);
+		var r = L.rellenarAlAzar(ed.ids, semilla, Game);
 		ed.ids = r.ids; ed.msg = r.mensaje; ed.sucio = true;
 		M.pintarEditor();
 		return r;

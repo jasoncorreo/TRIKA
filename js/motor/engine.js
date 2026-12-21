@@ -208,7 +208,12 @@ var Engine = (function() {
 	E.DEFAULT_RULES = {
 		BOARD_SIZE: 4,
 		HAND_SIZE: 7,
-		MAX_HAND: 14,
+		// MANO SIN LÍMITE (decisión del usuario, 21-dic-2026): 0 = sin tope (por defecto); un número > 0 = tope de cartas en la mano como antes
+		// (14; queda para experimentos en Pruebas). Úsese siempre E.handFull / E.handLimit.
+		MAX_HAND: 0,
+		// MAZO LEGAL (decisión del usuario, 21-dic-2026): al menos MIN_DECK_CARDS cartas (E.validateDeck). Las reglas guardadas de partidas
+		// antiguas no traen esta clave: se aplica el mínimo anterior (HAND_SIZE + 1 con EMPTY_DECK_LOSS).
+		MIN_DECK_CARDS: 33,
 		CARD_COPIES: 1,
 		START_LIFE: 20,
 		START_MANA: 20,
@@ -277,7 +282,7 @@ var Engine = (function() {
 		// y NEXO (y sacrificios, Exhumar, ¡BONUS!, FURIA) son permanentes. Evento "volatile" {owner, amount, mana} al caducar.
 		// MAZO VACÍO (decisión del usuario, 16-dic-2026; antes, desde el 23-nov-2026, era inmediata): pierde ("deck") quien al empezar su turno debe
 		// robar y no tiene cartas en el mazo. Vaciar el mazo no hace perder: esa jugada y el turno del rival se juegan. No hay robo obligatorio
-		// en el primer turno de cada jugador ni con la mano llena (MAX_HAND).
+		// en el primer turno de cada jugador ni con la mano llena si MAX_HAND > 0.
 		EMPTY_DECK_LOSS: true,
 		// SIN JUGADAS (decisión del usuario, 27-nov-2026; ACTIVA): la mano vacía ya no es derrota por sí misma ("hand"); pierde ("moves") el
 		// jugador en turno que no tiene ninguna colocación legal ni sacrificando de la mano ni exhumando (E.hasLegalPlay); se comprueba al
@@ -409,6 +414,16 @@ var Engine = (function() {
 		return (v === undefined) ? E.DEFAULT_RULES[key] : v;
 	};
 	var R = E.rule;
+
+	/** Tope de cartas en la mano (MAX_HAND > 0) o Infinity si no hay límite (MAX_HAND 0, por defecto desde el 21-dic-2026). */
+	E.handLimit = function(rules) {
+		var m = R(rules, "MAX_HAND");
+		return m > 0 ? m : Infinity;
+	};
+	/** true si una mano de `n` cartas no puede recibir otra (siempre false sin límite). */
+	E.handFull = function(rules, n) {
+		return n >= E.handLimit(rules);
+	};
 
 	/**
 	 * Orientación (0 | 180) que tendría una carta colocada por `owner` (ORIENTACION_POR_DUENO): 0 el jugador 1 (azul), 180 el 2 (rojo); 0 si la regla está apagada.
@@ -672,7 +687,8 @@ var Engine = (function() {
 
 	/**
 	 * MAZO LEGAL (regla de juego, 21-nov-2026): maná total <= MAX_DECK_MANA (300) y sin cartas repetidas (mismo id) en el mazo.
-	 * La misma carta sí puede estar en el mazo de cada jugador. También exige al menos HAND_SIZE cartas para poder repartir.
+	 * La misma carta sí puede estar en el mazo de cada jugador. También exige al menos MIN_DECK_CARDS cartas (33; 21-dic-2026).
+	 * 300 es un máximo, no una cantidad exacta: un mazo de 299 o de 250 de maná es legal.
 	 * @param {CardData[]} deck  datos de carta (resueltos con E.resolveDeck)
 	 * @param {Object} [rules]
 	 * @return {{valid: boolean, cards: number, mana: number, maxMana: number, repeated: number[], errors: string[]}}
@@ -685,7 +701,10 @@ var Engine = (function() {
 			if (seen[id] === 1) repeated.push(id);
 			seen[id] = (seen[id] || 0) + 1;
 		}
-		var mana = E.deckMana(deck), hand = (R(rules, "HAND_SIZE") || 7) + (R(rules, "EMPTY_DECK_LOSS") ? 1 : 0);   // la mano inicial y la carta del primer robo obligatorio
+		// mínimo de cartas: MIN_DECK_CARDS (21-dic-2026); si las reglas no traen la clave (partidas guardadas antiguas, anfitrión de otra versión)
+		// vale el mínimo anterior: la mano inicial y la carta del primer robo obligatorio
+		var mana = E.deckMana(deck), hand = (rules.MIN_DECK_CARDS !== undefined) ? rules.MIN_DECK_CARDS :
+			(R(rules, "HAND_SIZE") || 7) + (R(rules, "EMPTY_DECK_LOSS") ? 1 : 0);
 		if (mana > max) errors.push("maná total " + mana + " > " + max);
 		if (repeated.length) errors.push("cartas repetidas: " + repeated.join(", "));
 		if (deck.length < hand) errors.push("solo " + deck.length + " cartas (mínimo " + hand + ")");
@@ -1519,7 +1538,7 @@ var Engine = (function() {
 	/** Si el jugador en turno puede tomar la carta extra ahora. */
 	E.canDrawExtra = function(state) {
 		return state.phase === "turn" && !E.isOver(state) && state.extraDraws < state.rules.EXTRA_DRAWS_PER_TURN &&
-			E.side(state, state.turn).deck.length > 0 && E.turnHand(state).length < state.rules.MAX_HAND;
+			E.side(state, state.turn).deck.length > 0 && !E.handFull(state.rules, E.turnHand(state).length);
 	};
 
 	/**
@@ -2188,8 +2207,8 @@ var Engine = (function() {
 			state.lastPlay = undefined;
 			state.phase = "turn";
 			var s = E.side(state, state.turn);
-			// desde su 2.º turno (o con la mano vacía) roba una carta; nunca por encima de MAX_HAND
-			if ((s.turns > 0 || s.hand.length < 1) && s.hand.length < rules.MAX_HAND) {
+			// desde su 2.º turno (o con la mano vacía) roba una carta; sin tope de mano (solo con MAX_HAND > 0 no pasa de ese tope)
+			if ((s.turns > 0 || s.hand.length < 1) && !E.handFull(rules, s.hand.length)) {
 				if (s.deck.length < 1 && R(rules, "EMPTY_DECK_LOSS")) {   // MAZO VACÍO: no puede hacer el robo obligatorio
 					state.loser = state.turn;
 					state.loseReason = "deck";
@@ -2447,7 +2466,7 @@ var Engine = (function() {
 			return;
 		lines[r.owner].forEach(function(l) { l.forEach(function(c) { celdas[c] = true; }); });
 		var n = Object.keys(celdas).length - state.rules.LINE_LENGTH + 1;
-		for (var i = 0; i < r.uids.length && cartas.length < n && side.hand.length < state.rules.MAX_HAND; i++) {
+		for (var i = 0; i < r.uids.length && cartas.length < n && !E.handFull(state.rules, side.hand.length); i++) {
 			for (var k = 0; k < side.exile.length; k++) {
 				if (side.exile[k].uid !== r.uids[i]) continue;
 				var carta = side.exile.splice(k, 1)[0];
@@ -2585,7 +2604,7 @@ var Engine = (function() {
 	/**
 	 * Mueve una carta entre zonas (mano, mazo, cementerio, Destierro), propias o del rival. El tablero
 	 * nunca; el Destierro solo como destino. A una mano o un mazo: la carta pasa a ser de ese jugador
-	 * (a su cementerio cuando salga del tablero), al mazo en un lugar al azar; la mano llena (MAX_HAND)
+	 * (a su cementerio cuando salga del tablero), al mazo en un lugar al azar; la mano llena (solo con MAX_HAND > 0)
 	 * no recibe. Al Destierro: sin maná ("destierro"). index: número, "random" o "top".
 	 * @return {string|undefined} motivo si no se pudo
 	 */
@@ -2598,7 +2617,7 @@ var Engine = (function() {
 		else if (index === "top")
 			index = source.length - 1;
 		if (!(index >= 0 && index < source.length)) return "index";
-		if (to === "hand" && dest.length >= state.rules.MAX_HAND) return "full";
+		if (to === "hand" && E.handFull(state.rules, dest.length)) return "full";
 
 		var card = source.splice(index, 1)[0];
 		card.position = -1;

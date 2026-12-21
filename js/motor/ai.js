@@ -726,6 +726,9 @@ AI.prototype = {
 	 * @return {object} cards (to sacrifice from the hand), exhume (cards of the graveyard to exhume), penalty, manaAfter
 	 *                  and remaining (cards left in the hand); null if the card cannot be paid even with all of it
 	 */
+	/** Con más de estas cartas en la mano (además de la que se juega) sacrificePlan no recorre todos los subconjuntos (2^n): solo prefijos (13 = la mano máxima anterior de 14). */
+	SACRIFICE_EXACT_MAX: 13,
+
 	sacrificePlan: function(card, bonus) {
 		var mana = this.info.thisMana, W = this.currentWeights();
 		var others = [];
@@ -761,6 +764,33 @@ AI.prototype = {
 		// 2) sacrificing cards of the hand, plus the fewest exhumes that pay the card (with a life cost, exhuming the whole
 		// graveyard is no longer free)
 		var n = others.length;
+		if (n > this.SACRIFICE_EXACT_MAX) {
+			// MANO GRANDE (sin límite de mano desde el 21-dic-2026): 2^n subconjuntos no es viable (y 1 << n desborda con n >= 31). Se prueban solo los
+			// prefijos de las cartas menos valiosas (las que menos duele perder), igual que las simulaciones de PoliticaSimAI.sacrificePlan.
+			var self = this, orden = others.slice().sort(function(a, b) { return self.keepValue(a) - self.keepValue(b); });
+			var gainP = 0, lostP = 0;
+			for (var m = 1; m <= orden.length; m++) {
+				gainP += this.sacMana(orden[m - 1]);
+				lostP += this.keepValue(orden[m - 1]);
+				var kp = lifeCost > 0 ? 0 : gy.length;
+				while (kp < gy.length && mana + gyGain[kp] + gainP - this.payCost(card) + bonusMana < 1)
+					kp++;
+				var manaAfterP = mana + gyGain[kp] + gainP - this.payCost(card);
+				if (manaAfterP + bonusMana < 1)
+					continue;
+				var restoP = orden.slice(m);
+				var penaltyP = lostP + kp * exhumeCost + tCost + this.manaStress(manaAfterP, restoP);
+				while (lifeCost > 0 && kp < gy.length) {
+					var maP = mana + gyGain[kp + 1] + gainP - this.payCost(card);
+					var penP = lostP + (kp + 1) * exhumeCost + tCost + this.manaStress(maP, restoP);
+					if (penP >= penaltyP) break;
+					kp++; manaAfterP = maP; penaltyP = penP;
+				}
+				if (best === null || penaltyP < best.penalty)
+					best = {cards: orden.slice(0, m), exhume: gy.slice(0, kp), penalty: penaltyP, manaAfter: manaAfterP, remaining: restoP.length};
+			}
+			return best;
+		}
 		for (var mask = 1; mask < (1 << n); mask++) {
 			var gain = 0, lost = 0, cards = [], remaining = [];
 			for (var j = 0; j < n; j++) {

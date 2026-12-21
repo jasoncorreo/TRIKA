@@ -2,8 +2,8 @@
 
 // Versión de la compilación (la escribe tools/compilar.js: no editar a mano). Formato DDMMAA.HHMM, hora de Costa Rica.
 // Registro de todas las compilaciones: docs/VERSIONES.md
-Game.VERSION = "211226.1313";
-Game.VERSION_FECHA = "2026-12-21 13:13";
+Game.VERSION = "211226.1355";
+Game.VERSION_FECHA = "2026-12-21 13:55";
 
 /** Muestra "ver DDMMAA.HHMM" en el texto pequeño de la esquina inferior derecha (#version de index.html). */
 (function() {

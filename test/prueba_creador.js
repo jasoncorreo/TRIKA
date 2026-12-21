@@ -52,6 +52,23 @@ prueba('añadir: rechaza repetidas, rechaza lo que pasa de 300 y acepta lo que c
 	eq(C.quitar([1, 2, 3], 2), [1, 3]); eq(C.quitar([1, 2], 9), [1, 2]); eq(C.quitarRepetidas([4, 5, 4, 6, 5]), [4, 5, 6]);
 });
 
+prueba('relleno con mínimo de cartas (33; 21-dic-2026): desde parciales caros llega a >= 33 sin pasar de 300; con un mínimo alto cierra con cartas baratas; si no cabe lo dice', () => {
+	for (let semilla = 1; semilla <= 40; semilla++) {
+		const base = C.filtrar({manaMin: 8, manaMax: 9}).filter((_, i) => i % 97 === semilla % 97).slice(0, 10).map(c => c.id);
+		const r = C.rellenarAlAzar(base, semilla), v = C.validar(r.ids);
+		cierto(v.valido && r.ids.length >= 33 && v.mana <= 300, 'semilla ' + semilla + ': ' + r.ids.length + ' cartas, ' + v.mana + ' de maná');
+	}
+	const reglas60 = {MIN_DECK_CARDS: 60};
+	for (let semilla = 1; semilla <= 20; semilla++) {
+		const r = C.rellenarAlAzar([], semilla, reglas60), v = C.validar(r.ids);
+		cierto(r.ids.length >= 60 && v.mana <= 300 && v.valido, 'mínimo 60, semilla ' + semilla + ': ' + r.ids.length + ' cartas, ' + v.mana);
+		cierto(C.legalidad(r.ids, Object.assign({}, require('../js/motor/engine.js').DEFAULT_RULES, reglas60)).valido, 'legal con las reglas');
+	}
+	const caro = C.filtrar({manaMin: 9, manaMax: 9}).slice(0, 33).map(c => c.id), f = C.rellenarAlAzar(caro, 1, reglas60);
+	eq(f.anadidas, 0); cierto(/No caben 60 cartas dentro de 300 de maná/.test(f.mensaje) && f.mensaje.indexOf(String(caro[0])) >= 0 || /\(\d+ \(9\)/.test(f.mensaje), 'avisa qué cartas caras cambiar: ' + f.mensaje);
+	const hl = C.hacerLegal(C.filtrar({manaMin: 9, manaMax: 9}).slice(0, 36).map(c => c.id), 4);
+	cierto(C.legalidad(hl.ids).valido && hl.ids.length >= 33, 'hacer legal: de 36 cartas de coste 9 queda en 33'); eq(C.validar([1, 2, 3]).faltan, 30); eq(C.validar([1]).minimo, 33);
+});
 prueba('relleno al azar: llega a <= 300 (exacto), sin repetidas y conserva lo que ya había (muchas semillas y mazos parciales)', () => {
 	let exactos = 0;
 	for (let semilla = 1; semilla <= 40; semilla++) {
@@ -151,7 +168,7 @@ prueba('mazo legal: legalizar quita desconocidas, repetidas y el exceso de maná
 	r = C.legalizar([1, 2, 3]); eq(r.ids, [1, 2, 3]); eq(r.quitadas, 0);
 	for (const n of [1, 2]) {
 		const ids = cargarJs(path.join(root, 'js/datos/deck' + n + '.js'))['deck' + n], v = C.validar(ids);
-		cierto(v.valido && ids.length >= 7, 'deck' + n + ': ' + v.mensajes.join(' '));
+		cierto(v.valido && ids.length >= 33, 'deck' + n + ': ' + v.mensajes.join(' '));
 	}
 	const txt = C.exportar([1, 2], 1);
 	cierto(!/para tener 2 copias/.test(txt) && /MAZO LEGAL/.test(txt), 'cabecera');

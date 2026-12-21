@@ -167,7 +167,7 @@ Game.Viewer = {
 			'<li><b>Vida:</b> llegas a 0 o menos. Si os pasa a los dos en la misma jugada, es empate.</li>' +
 			'<li><b>Maná:</b> al pagar una carta tu maná queda en 0 o menos, aunque esa jugada fuera a ganar.</li>' +
 			(R("EMPTY_DECK_LOSS") ? '<li><b>Mazo:</b> al empezar tu turno te toca robar y tu mazo está vacío. Vaciar el mazo no te hace perder: aún juegas ese turno. ' +
-				'No hay robo en tu primer turno ni con la mano llena (' + R("MAX_HAND") + ' cartas).</li>' : '') +
+				'No hay robo en tu primer turno' + (R("MAX_HAND") > 0 ? ' ni con la mano llena (' + R("MAX_HAND") + ' cartas).' : '. La mano no tiene límite.') + '</li>' : '') +
 			'<li><b>Sin jugadas:</b> en tu turno no puedes colocar ninguna carta, ni sacrificando ni exhumando.</li>' +
 			'<li><b>Rendición</b> o abandono de una partida en red.</li></ul>' +
 			'<p class="note">También puedes ganar con una victoria alternativa. Al terminar una jugada se mira primero la vida, luego la Tríada Perfecta y después la Conquista de Nexos.</p>';
@@ -563,7 +563,7 @@ Game.Viewer = {
 		var index = (mv[1] === "hand") ? "random" : "top";
 		var card = game.moveCard(fromOwner, mv[1], index, toOwner, mv[3]);
 		V.lastMove = card ? ("Hecho: " + mv[4].replace(/ \(.*\)$/, "") + " — " + (Game.isHandVisible(fromOwner) || mv[1] !== "hand" || toOwner === me ? card.name : "carta oculta"))
-			: "No se pudo (sin cartas o mano llena).";
+			: ("No se pudo (sin cartas" + (Engine.handLimit(Game) < Infinity ? " o mano llena" : "") + ").");
 		Game.needsRender = true;
 		V.render();
 	},
@@ -578,11 +578,11 @@ Game.Viewer = {
 		if (act === "rivalhand") {
 			// A la mano del rival: the card of this graveyard (own or rival's) goes to the hand of the RIVAL of the player in turn:
 			// own graveyard -> a gift to the rival; rival's graveyard -> back to the rival's hand. Engine "move" (graveyard -> hand):
-			// the card becomes the receiver's (borrowed cards rule) and a full hand (MAX_HAND) does not receive it.
+			// the card becomes the receiver's (borrowed cards rule) and a full hand (only with MAX_HAND > 0) does not receive it.
 			if (!game || turn === undefined || !Game.settings.GRAVEYARD_ACTIONS)
 				return;
 			var rival = (turn === Game.PLAYER) ? Game.OPPONENT : Game.PLAYER, rname = (rival === Game.PLAYER) ? "azul (tú)" : "rojo (rival)";
-			if (game.zoneSize(rival, "hand") >= Game.MAX_HAND)
+			if (Engine.handFull(Game, game.zoneSize(rival, "hand")))
 				V.notice = "No se puede: la mano del jugador " + rname + " está llena (máximo " + Game.MAX_HAND + " cartas).";
 			else {
 				var moved = game.moveCard(owner, "graveyard", index, rival, "hand");
@@ -597,7 +597,7 @@ Game.Viewer = {
 		if (act === "exhume") {
 			game.exhume(owner, index);
 		} else if (act === "hand") {
-			if (game.zoneSize(owner, "hand") >= Game.MAX_HAND)
+			if (Engine.handFull(Game, game.zoneSize(owner, "hand")))
 				V.notice = "No se puede: tu mano está llena (máximo " + Game.MAX_HAND + " cartas).";
 			else
 				game.graveyardToHand(owner, index);

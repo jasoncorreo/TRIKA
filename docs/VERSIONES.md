@@ -4,6 +4,7 @@ Cada compilación queda aquí (la más nueva arriba). Se hace con `npm run compi
 
 | Versión | Fecha y hora (Costa Rica) | Qué cambió | Pruebas |
 |---|---|---|---|
+| 211226.1355 | 2026-12-21 13:55 | Mazo: hasta 300 de maná (no exactos) y mínimo 33 cartas; mano sin límite, con pila de mano desde 15 cartas | reglas 343 · IA 47 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 211226.1313 | 2026-12-21 13:13 | Fase 4: prueba que fija la regla P-20 (carta neutral −1 en casilla con elemento; el motor ya la aplicaba, sin cambio de juego) | reglas 339 · IA 46 · sonidos 18 · creador 10 · humo 3 partidas, 0 anomalías |
 | 211226.1307 | 2026-12-21 13:07 | Fase 3: «Mis estadísticas» (récord contra la CPU por nivel, logros, Aprender, red) con Borrar progreso; equilibrio solo en Pruebas | reglas 338 · IA 46 · sonidos 18 · creador 10 · humo 3 partidas, 0 anomalías |
 | 211226.1226 | 2026-12-21 12:26 | Fase 2 (revisión): sin botón F1 en la subasta fuera de Pruebas; Pista bajo el menú; tabla de bonos de la ayuda más legible | reglas 338 · IA 46 · sonidos 18 · creador 10 · humo 3 partidas, 0 anomalías |

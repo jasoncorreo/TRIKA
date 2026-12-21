@@ -13,7 +13,7 @@ const opt = id => G.RULE_OPTIONS.find(o => o.id === id);
 
 prueba('las opciones: activas por defecto y EXPERIMENTAL (apagadas en Engine.DEFAULT_RULES)', () => {
 	const exp = G.RULE_OPTIONS.filter(o => G.ruleOptionExperimental(o)).map(o => o.id);
-	eq(exp, ['SUBASTA_MANA', 'ORIENTACION', 'SOLO_TODAS', 'REZAGADO', 'ULTIMO_ALIENTO', 'EXHUMAR_DOBLE', 'PENALIZA_LIDER']);
+	eq(exp, ['SUBASTA_MANA', 'ORIENTACION', 'SOLO_TODAS', 'REZAGADO', 'ULTIMO_ALIENTO', 'EXHUMAR_DOBLE', 'PENALIZA_LIDER', 'MAZO_CORTO', 'TOPE_MANO']);
 	eq(G.RULE_OPTIONS.filter(o => !G.ruleOptionExperimental(o)).map(o => o.id), ['SUBASTA', 'ESQUINA', 'SOLO']);
 	for (const o of G.RULE_OPTIONS) { if (!o.desc() || !o.valor()) throw new Error('sin descripción o valor: ' + o.id); eq(G.ruleOptionOn(o), !G.ruleOptionExperimental(o), o.id + ' en su valor por defecto'); }
 });
@@ -24,7 +24,8 @@ prueba('encender/apagar cambia las reglas que lee el motor; restaurar vuelve a l
 	eq(E.sacrificeMana({mana: 2}, G, 6, 20), 6, 'con 6 de vida el sacrificio da el triple'); eq(E.sacrificeMana({mana: 2}, G, 7, 20), 2, 'con 7, normal');
 	G.toggleRuleOption('EXHUMAR_DOBLE'); G.EXHUMAR_PER_TURN = 1; eq(E.exhumeLimit(G, 9), 2); eq(E.exhumeLimit(G, 10), 1); G.EXHUMAR_PER_TURN = E.DEFAULT_RULES.EXHUMAR_PER_TURN;   // solo cuenta con un límite por turno
 	G.toggleRuleOption('PENALIZA_LIDER'); eq([E.rule(G, 'LEADER_NO_TEMPLANZA_LEAD'), E.rule(G, 'LEADER_NO_COMBO_LEAD')], [6, 6]);
-	eq(G.RULE_OPTIONS.filter(o => G.ruleOptionOn(o) === G.ruleOptionExperimental(o)).length, 6, 'seis cambiadas');
+	G.toggleRuleOption('MAZO_CORTO'); eq(E.rule(G, 'MIN_DECK_CARDS'), 8); G.toggleRuleOption('TOPE_MANO'); eq(E.rule(G, 'MAX_HAND'), 14);
+	eq(G.RULE_OPTIONS.filter(o => G.ruleOptionOn(o) === G.ruleOptionExperimental(o)).length, 8, 'ocho cambiadas');
 	G.resetRuleOptions();
 	for (const o of G.RULE_OPTIONS) eq(G.ruleOptionOn(o), !G.ruleOptionExperimental(o), 'restaurada ' + o.id);
 });

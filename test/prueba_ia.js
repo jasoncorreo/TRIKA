@@ -506,5 +506,17 @@ prueba('IA con las reglas de victoria apagadas: las decisiones son exactamente l
 	eq(h, 1126646022, 'huella de las jugadas');
 });
 
+// ---------- MANO SIN LÍMITE (21-dic-2026): el plan de sacrificio de la IA no recorre 2^n subconjuntos con manos grandes ----------
+prueba('IA: con 35 cartas en la mano (sin tope de mano) decide rápido, paga la carta y no pierde por el desbordamiento de 1 << n', t => {
+	const manos = []; for (let i = 0; i < 35; i++) manos.push([1 + (i % 9), 1 + ((i * 3) % 9), 2, 1 + ((i * 5) % 9)]);
+	const {s, ai} = preparar(t, manos); const t0 = Date.now();
+	ai.update(0, 0, 3, 20, 50);   // poco maná: tiene que sacrificar para jugar
+	const ms = Date.now() - t0;
+	if (!(ms < 1000)) throw new Error('tardó ' + ms + ' ms con 35 cartas');
+	if (ai.nextCard === undefined) throw new Error('no jugó ninguna carta con 35 en la mano');
+	const maná = 3 + ai.banish.reduce((a, c) => a + t.Engine.sacrificeMana(c, t.Game), 0) - ai.nextCard.mana;
+	if (!(maná >= 1)) throw new Error('el plan no paga la carta: maná final ' + maná);
+});
+
 console.log(ok + ' pruebas correctas, ' + fallas + ' fallidas');
 process.exit(fallas ? 1 : 0);

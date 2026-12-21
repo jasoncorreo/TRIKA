@@ -149,6 +149,9 @@ function Game() {
 	/** Card of the hand being dragged: {index, wasSelected, x0, y0, moved}. */
 	var drag;
 
+	/** Pila de mano: último punto del cursor sobre la pila ({o: dueño, v: coordenada en su eje}) para recorrerla con el cursor; y si el dedo está tocando. */
+	var pilaUlt = null, toqueActual = false;
+
 	/** APRENDE TRIKA, paso «demo»: ms de calma antes de que Trika juegue la carta indicada, y el tiempo acumulado. */
 	var DEMO_MS = 1200, demoTimer = 0;
 
@@ -195,6 +198,7 @@ function Game() {
 		jaws.on_keydown("right", keyRight);
 		jaws.on_keydown(["d", "delete"], keySacrifice);
 		jaws.on_keydown("c", keyDraw);
+		jaws.on_keydown("s", keyOrdenar);   // mano de 15 o más cartas (pila de mano): cambia el orden de la pila (Mano / Coste / Valor)
 		jaws.on_keydown("f1", keyAuto);
 		jaws.on_keydown("f5", keyRestart);
 		jaws.on_keydown("m", function() { Game.Sound.toggle(); });
@@ -206,7 +210,11 @@ function Game() {
 		window.addEventListener("mousedown", mousePressed, false);
 		window.addEventListener("mousemove", mouseMoved, false);
 		window.addEventListener("mouseup", mouseReleased, false);
+		window.addEventListener("wheel", rueda, {passive: false});   // rueda sobre la pila de mano: recorre las cartas
 		escucharToques();
+		// PILA DE MANO (js/grafica/pila_mano.js): de dónde saca las manos y qué carta sugiere la Pista
+		Game.PilaMano.fuente = function(owner) { return state === undefined ? [] : side(owner).hand; };
+		Game.PilaMano.sugerida = function() { return (Game.Pista && Game.Pista.activa && state !== undefined && state.turn === Game.PLAYER) ? Game.Pista.activa.indice : -1; };
 
 		// icons
 		document.getElementById("restart").addEventListener("click", keyRestart, false);
@@ -943,6 +951,9 @@ function Game() {
 			return;   // pantalla de título: la partida no avanza
 		}
 		var delta = jaws.game_loop.tick_duration;
+		// PILA DE MANO (15 o más cartas): cambio animado mano <-> pila y carta actual (la elegida, en el turno de una persona)
+		if (Game.PilaMano.actualizar(delta, {p: state.player.hand.length, o: state.opponent.hand.length}, state.turn, (init && isHumanTurn()) ? selectedCard : -1))
+			forceRender = true;
 		actualizarPista();
 		if (aiPensando && (isGameOver() || state !== aiPensandoEstado || state.turn !== Game.OPPONENT || !Game.settings.OPPONENT_AI))
 			cancelarIA();   // la partida acabó o cambió mientras la IA pensaba
@@ -1294,7 +1305,9 @@ function Game() {
 
 		switch (key) {
 		case "down":
-			if (selectedPosition == -1) {
+			if (selectedPosition == -1 && pilaTurno()) {
+				moverPila(state.turn, 1, true);   // pila de mano: en el orden de la pila
+			} else if (selectedPosition == -1) {
 				selectedCard = (selectedCard + 1) % hand.length;
 				clearPinnedCard();
 				Game.Sound.play("PICK");
@@ -1306,7 +1319,9 @@ function Game() {
 			}
 			break;
 		case "up":
-			if (selectedPosition == -1) {
+			if (selectedPosition == -1 && pilaTurno()) {
+				moverPila(state.turn, -1, true);
+			} else if (selectedPosition == -1) {
 				var len = hand.length;
 				selectedCard = (selectedCard + (len - 1)) % len;
 				clearPinnedCard();
@@ -1322,12 +1337,21 @@ function Game() {
 			if (selectedPosition != -1 && selectedPosition % Game.BOARD_SIZE != 0) {
 				selectedPosition--;
 				Game.Sound.SELECT.play();
-			}
+			} else if (selectedPosition == -1 && pilaTurno())
+				moverPila(state.turn, -1, false);   // pila de mano: ← → recorren las cartas (con el cursor en el tablero mueven el cursor)
 			break;
 		case "right":
 			if (selectedPosition != -1 && selectedPosition % Game.BOARD_SIZE != Game.BOARD_SIZE - 1) {
 				selectedPosition++;
 				Game.Sound.SELECT.play();
+			} else if (selectedPosition == -1 && pilaTurno())
+				moverPila(state.turn, 1, false);
+			break;
+		case "ordenar":
+			if (pilaTurno()) {
+				Game.PilaMano.ciclarOrden();
+				Game.Sound.play("PICK");
+				forceRender = true;
 			}
 			break;
 		case "select":
@@ -1392,6 +1416,107 @@ function Game() {
 	function keyLeft() { keyPress("left"); }
 	function keyRight() { keyPress("right"); }
 	function keySacrifice() { keyPress("sacrifice"); }
+	function keyOrdenar() { keyPress("ordenar"); }
+
+	// ---------------------------------------------------------------- pila de mano (15 o más cartas; geometría y dibujo en js/grafica/pila_mano.js)
+
+	/** La mano de quien está en turno es una pila completa y se ve (la oculta nunca se recorre). */
+	function pilaTurno() {
+		return Game.PilaMano.fija(state.turn) && Game.isHandVisible(state.turn);
+	}
+
+	/** Se puede recorrer la pila de `owner`: se ve, y es de quien actúa ahora o la propia mientras espera. */
+	function pilaExplorable(owner) {
+		return init && !isGameOver() && Game.PilaMano.fija(owner) && Game.isHandVisible(owner) && (owner === state.turn ? canAct() : owner === Game.duenoLocal());
+	}
+
+	/** Dueño de la pila (completa y explorable) bajo un punto, o null. */
+	function pilaBajo(x, y, margen) {
+		var owners = [Game.PLAYER, Game.OPPONENT];
+		for (var i = 0; i < owners.length; i++)
+			if (pilaExplorable(owners[i]) && Game.PilaMano.dentro(owners[i], x, y, margen)) return owners[i];
+		return null;
+	}
+
+	/** Pasa a la carta `delta` puestos más allá en el orden de la pila (con vuelta si `envolver`). En el turno de una persona es la carta elegida. */
+	function moverPila(owner, delta, envolver) {
+		var indice = Game.PilaMano.destino(owner, delta, envolver);
+		if (indice < 0 || indice === Game.PilaMano.actual(owner))
+			return false;
+		if (owner === state.turn) {
+			if (!canAct())
+				return false;
+			selectedCard = indice;
+			clearPinnedCard();
+		}
+		Game.PilaMano.fijar(owner, indice);
+		Game.Sound.play("PICK");
+		forceRender = true;
+		return true;
+	}
+
+	/** Lleva la pila de quien está en turno a la carta `indice` (la Pista, el botón «Carta sugerida»). */
+	function irACarta(indice) {
+		if (!pilaTurno() || indice < 0 || indice >= turnHand().length || !canAct())
+			return false;
+		selectedCard = indice;
+		Game.PilaMano.fijar(state.turn, indice);
+		clearPinnedCard();
+		forceRender = true;
+		return true;
+	}
+
+	/** Botón de la pila (orden o carta sugerida) bajo un punto: lo acciona. @return {bool} true si había uno */
+	function pilaBoton(x, y) {
+		var owners = [Game.PLAYER, Game.OPPONENT];
+		for (var i = 0; i < owners.length; i++) {
+			var id = Game.isHandVisible(owners[i]) ? Game.PilaMano.botonEn(owners[i], x, y) : null;
+			if (id === null)
+				continue;
+			if (id === "sugerida")
+				irACarta(Game.PilaMano.sugerida());
+			else if (id === "ant" || id === "sig") {
+				if (pilaExplorable(owners[i])) moverPila(owners[i], id === "sig" ? 1 : -1, false);
+				forceRender = true;
+				return true;   // (moverPila ya suena)
+			} else
+				Game.PilaMano.ordenar(id);
+			Game.Sound.play("PICK");
+			forceRender = true;
+			return true;
+		}
+		return false;
+	}
+
+	/** Cursor sobre la pila: cada ~7 % de casilla que lo recorres en su eje pasa a la carta siguiente (o a la anterior). */
+	function recorrerPilaConCursor(x, y) {
+		var o = pilaBajo(x, y, 0);
+		if (o === null) {
+			pilaUlt = null;
+			return;
+		}
+		var v = Game.vertical ? x : y, paso = Game.CARD_LENGTH * 0.07;
+		if (pilaUlt === null || pilaUlt.o !== o) {
+			pilaUlt = {o: o, v: v};
+			return;
+		}
+		var d = (v - pilaUlt.v) / paso, n = d < 0 ? Math.ceil(d) : Math.floor(d);
+		if (n !== 0) {
+			pilaUlt.v += n * paso;
+			moverPila(o, n, false);
+		}
+	}
+
+	/** Rueda del ratón sobre la pila: una carta por muesca. */
+	function rueda(e) {
+		if (!init || Game.enMenu || state === undefined || (e && e.target && jaws.canvas && e.target !== jaws.canvas))
+			return;
+		var o = pilaBajo(jaws.mouse_x, jaws.mouse_y, Game.CARD_LENGTH * 0.2);
+		if (o === null)
+			return;
+		if (e.preventDefault) e.preventDefault();
+		moverPila(o, e.deltaY > 0 ? 1 : -1, false);
+	}
 	function keyDraw() { keyPress("draw"); }
 	function keyAuto() {
 		if (Game.Historial) Game.Historial.asistencia = true;   // el historial distingue las jugadas de F1
@@ -1491,6 +1616,10 @@ function Game() {
 			return;
 		}
 
+		// PILA DE MANO: botones de orden y «carta sugerida» (también mientras espera el turno propio)
+		if (pilaBoton(x, y))
+			return;
+
 		// not a human turn
 		if (!canAct())
 			return;
@@ -1507,9 +1636,10 @@ function Game() {
 		var index = cartaEnMano(state.turn, x, y);
 		if (index !== -1) {
 			// the card can be dragged (see mouseReleased); a click without moving works as before
-			drag = {index: index, wasSelected: (selectedCard == index), x0: x, y0: y, moved: false};
+			drag = {index: index, wasSelected: (selectedCard == index), x0: x, y0: y, moved: false, pila: Game.PilaMano.fija(state.turn), toque: toqueActual, scrub: false, asoma: Game.PilaMano.fija(state.turn) && index !== Game.PilaMano.actual(state.turn)};
 			if (selectedCard != index) {
 				selectedCard = index;
+				Game.PilaMano.fijar(state.turn, index);   // pila de mano: ya es la carta actual, sin esperar al siguiente cuadro
 				selectedPosition = -1;
 				clearPinnedCard();
 				Game.Sound.play("PICK");
@@ -1534,8 +1664,10 @@ function Game() {
 	 * Índice de la carta de la mano de `owner` bajo un punto, o -1. De la de arriba (la seleccionada, dibujada encima) hacia abajo.
 	 */
 	function cartaEnMano(owner, x, y) {
+		if (Game.PilaMano.fija(owner))   // pila de mano: la carta actual y las que asoman a sus lados
+			return Game.PilaMano.cartaEn(owner, x, y);
 		var n = side(owner).hand.length, sel = (state.turn == owner && selectedCard >= 0 && selectedCard < n) ? selectedCard : -1;
-		var hl = Game.CARD_LENGTH * Game.HAND_CARD_SCALE;
+		var hl = Game.CARD_LENGTH * Game.handEscala(owner);
 		for (var k = (sel === -1) ? n - 1 : n; k >= 0; k--) {
 			var i = (k === n) ? sel : k;
 			if (k === sel) continue;
@@ -1552,9 +1684,29 @@ function Game() {
 	function mouseMoved() {
 		hoverX = jaws.mouse_x;
 		hoverY = jaws.mouse_y;
-		if (drag === undefined)
+		if (drag === undefined) {
+			if (!toqueActual && init && state !== undefined)
+				recorrerPilaConCursor(hoverX, hoverY);   // pila de mano: pasar el cursor por la pila recorre las cartas
 			return;
+		}
 		var dx = jaws.mouse_x - drag.x0, dy = jaws.mouse_y - drag.y0;
+		if (drag.pila && drag.toque && drag.asoma && !drag.moved) {
+			// pantalla táctil: deslizar a lo largo de la pila desde una carta que ASOMA la recorre (desde la carta actual, arrastra la carta: el portal puede estar en ese eje)
+			var eje = Game.vertical ? dx : dy, perp = Game.vertical ? dy : dx;
+			if (!drag.scrub && (dx * dx + dy * dy) > 64 && Math.abs(eje) > Math.abs(perp) * 1.2) {
+				drag.scrub = true;
+				drag.v = Game.vertical ? jaws.mouse_x : jaws.mouse_y;
+			}
+			if (drag.scrub) {
+				var v = Game.vertical ? jaws.mouse_x : jaws.mouse_y, d = (v - drag.v) / (Game.CARD_LENGTH * 0.12), n = d < 0 ? Math.ceil(d) : Math.floor(d);
+				if (n !== 0) {
+					drag.v += n * Game.CARD_LENGTH * 0.12;
+					moverPila(state.turn, n, false);
+					drag.index = Game.PilaMano.actual(state.turn);
+				}
+				return;
+			}
+		}
 		if (!drag.moved && (dx * dx + dy * dy) > 64) {
 			drag.moved = true;
 			if (drag.wasSelected) Game.Sound.play("PICK");   // si no, ya sonó al pulsarla
@@ -1569,7 +1721,7 @@ function Game() {
 	function mouseReleased() {
 		var d = drag;
 		drag = undefined;
-		if (d === undefined || !canAct())
+		if (d === undefined || !canAct() || d.scrub)
 			return;
 		if (!d.moved) {
 			if (d.wasSelected) {
@@ -1689,11 +1841,12 @@ function Game() {
 			if (e.touches.length > 1) return;
 			if (Game.Menu) Game.Menu.close();
 			mover(e);
+			toqueActual = true;   // la pila de mano distingue deslizar (recorrer) de arrastrar
 			mousePressed({target: c, buttons: 1});
 		}, opciones);
 		c.addEventListener("touchmove", function(e) { e.preventDefault(); mover(e); mouseMoved(); }, opciones);
-		c.addEventListener("touchend", function(e) { e.preventDefault(); mover(e); mouseReleased(); hoverX = hoverY = -1; }, opciones);
-		c.addEventListener("touchcancel", function() { drag = undefined; hoverX = hoverY = -1; }, opciones);
+		c.addEventListener("touchend", function(e) { e.preventDefault(); mover(e); mouseReleased(); toqueActual = false; hoverX = hoverY = -1; }, opciones);
+		c.addEventListener("touchcancel", function() { drag = undefined; toqueActual = false; hoverX = hoverY = -1; }, opciones);
 	}
 
 	/**
@@ -1830,6 +1983,8 @@ function Game() {
 		turnoRotulado = undefined;
 		rotuloCongelado = false;
 		manoOscura = {p: 0, o: 0};
+		Game.PilaMano.reiniciar();
+		pilaUlt = null;
 		almaAlfa = {p: 0, o: 0};
 		rachaRota = {p: null, o: null};
 		Game.Victorias.sincronizar(state);   // auras y marcadores como el estado (vacíos, salvo lecciones con cartas ya puestas)
@@ -1952,6 +2107,8 @@ function Game() {
 			plan.position = ai.nextPosition;
 		}
 		Game.Pista.activa = Game.Pista.crear(state, plan);
+		if (Game.Pista.activa.indice >= 0)
+			irACarta(Game.Pista.activa.indice);   // pila de mano: la pila se lleva a la carta sugerida
 		Game.Sound.play("PANEL_OPEN");
 		forceRender = true;
 	}
@@ -1961,9 +2118,9 @@ function Game() {
 		var p = Game.Pista.activa;
 		if (!p || !turnoActivo() || state.turn !== Game.PLAYER)
 			return;
-		var L = Game.CARD_LENGTH, hl = L * Game.HAND_CARD_SCALE, hand = turnHand();
+		var L = Game.CARD_LENGTH, hl = L * Game.handEscala(state.turn), hand = turnHand();
 		var g = {L: L, ancho: jaws.width, alto: jaws.height, reducido: !!Game.settings.REDUCED_FX, carta: null, casilla: null, destino: null};
-		if (p.indice >= 0 && p.indice < hand.length) {
+		if (p.indice >= 0 && p.indice < hand.length && !(Game.PilaMano.fija(state.turn) && p.indice !== selectedCard)) {   // pila de mano: solo brilla si es la carta actual (si no, el botón «Carta sugerida»)
 			var cp = Game.handPos(state.turn, p.indice, hand.length, selectedCard === p.indice);
 			g.carta = {x: cp.x, y: cp.y, w: hl, h: hl};
 		}
@@ -2609,7 +2766,7 @@ function Game() {
 	function drawManoOscura(owner, len) {
 		var a = manoOscura[owner === Game.PLAYER ? "p" : "o"];
 		if (a < 0.005 || len < 1) return;
-		var L = Game.CARD_LENGTH, s = Game.HAND_CARD_SCALE * L, ctx = jaws.context;
+		var L = Game.CARD_LENGTH, s = Game.handEscala(owner) * L, ctx = jaws.context;
 		var p0 = Game.handPos(owner, 0, len, false), p1 = Game.handPos(owner, len - 1, len, false);
 		var x = p0.x - s / 2, y0 = p0.y - s / 2, w = p1.x - p0.x + s, h = p1.y - p0.y + s;
 		ctx.save();

@@ -356,7 +356,11 @@ Game.RULE_OPTIONS = (function() {
 		{id: "EXHUMAR_DOBLE", texto: "Exhumar doble", desc: function() { return "Con menos de 10 de vida puedes Exhumar 2 veces por turno (solo tiene efecto si Exhumar tiene un límite por turno; hoy no lo tiene)"; }, valor: function() { return "2 por turno"; },
 			on: {LOW_LIFE_EXHUME_LIFE: 10, LOW_LIFE_EXHUME_PER_TURN: 2}, off: {LOW_LIFE_EXHUME_LIFE: 0}},
 		{id: "PENALIZA_LIDER", texto: "Penalizaciones al líder", desc: function() { return "Si vas ganando por 6 o más de vida: sin ¡BONUS! ni maná de ¡COMBO!"; }, valor: function() { return "−¡BONUS! −¡COMBO!"; },
-			on: {LEADER_NO_TEMPLANZA_LEAD: 6, LEADER_NO_COMBO_LEAD: 6}, off: {LEADER_NO_TEMPLANZA_LEAD: 0, LEADER_NO_COMBO_LEAD: 0}}
+			on: {LEADER_NO_TEMPLANZA_LEAD: 6, LEADER_NO_COMBO_LEAD: 6}, off: {LEADER_NO_TEMPLANZA_LEAD: 0, LEADER_NO_COMBO_LEAD: 0}},
+		{id: "MAZO_CORTO", texto: "Mazos de pocas cartas", desc: function() { return "Baja el mínimo de cartas de un mazo legal de " + Engine.DEFAULT_RULES.MIN_DECK_CARDS + " a 8 (la mano inicial más el primer robo), para probar con mazos pequeños (se aplica al reiniciar, F5)"; },
+			valor: function() { return "mínimo " + Engine.rule(Game, "MIN_DECK_CARDS") + " cartas"; }, on: {MIN_DECK_CARDS: 8}, off: {MIN_DECK_CARDS: Engine.DEFAULT_RULES.MIN_DECK_CARDS}},
+		{id: "TOPE_MANO", texto: "Tope de mano de 14 cartas", desc: function() { return "Vuelve el límite anterior: con 14 cartas en la mano no se roba (y ¡RETORNO!, la carta extra y mover cartas a la mano no pasan de 14); por defecto la mano no tiene límite"; },
+			valor: function() { return "máximo 14 cartas"; }, on: {MAX_HAND: 14}, off: {MAX_HAND: Engine.DEFAULT_RULES.MAX_HAND}}
 	];
 })();
 

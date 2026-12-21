@@ -8,7 +8,8 @@
  *        C.validar(ids) · C.anadir(ids, id) · C.quitar(ids, id) · C.rellenarAlAzar(ids, semilla) · C.estadisticas(ids)
  *        C.filtrar(criterios) · C.exportar(ids, 1|2) · C.importar(texto)
  * Un mazo es una lista de ids del catálogo (puede traer repetidas si se importó así: se avisa, no se oculta).
- * Reglas (las del motor): sin cartas repetidas y maná total <= Engine.DEFAULT_RULES.MAX_DECK_MANA (300);
+ * Reglas (las del motor): sin cartas repetidas, maná total <= Engine.DEFAULT_RULES.MAX_DECK_MANA (300; es un máximo, no una cantidad exacta)
+ * y al menos Engine.DEFAULT_RULES.MIN_DECK_CARDS (33) cartas (21-dic-2026);
  * maná de una carta = Engine.manaCost = floor(suma de sus 4 valores / 4); el relleno usa Engine.randomDeck.
  */
 (function(raiz, fabrica) {
@@ -22,6 +23,11 @@
 		opciones = opciones || {};
 		var maxMana = opciones.maxMana || (Engine.DEFAULT_RULES && Engine.DEFAULT_RULES.MAX_DECK_MANA) || 300;
 		var elementos = Object.keys(Engine.ELEMENTS);   // NEUTRAL, FUEGO, AGUA...
+		/** Mínimo de cartas de un mazo legal con esas reglas (por defecto las del motor: MIN_DECK_CARDS, 33). */
+		function minimoDe(reglas) {
+			var v = (reglas && reglas.MIN_DECK_CARDS !== undefined) ? reglas.MIN_DECK_CARDS : (Engine.DEFAULT_RULES && Engine.DEFAULT_RULES.MIN_DECK_CARDS);
+			return v >= 0 ? v : 33;
+		}
 
 		/** Minúsculas y sin acentos (la búsqueda por nombre no distingue). */
 		function normalizar(t) {
@@ -60,13 +66,13 @@
 			if (repetidas.length) mensajes.push("Cartas repetidas: " + repetidas.join(", ") + " (el mazo no admite repetidas).");
 			if (excede) mensajes.push("El maná total (" + mana + ") supera el máximo de " + maxMana + " por " + (mana - maxMana) + ".");
 			if (desconocidas.length) mensajes.push("Ids que no están en el catálogo: " + desconocidas.join(", ") + ".");
-			return {cartas: ids.length, mana: mana, maxMana: maxMana, restante: maxMana - mana, repetidas: repetidas,
+			return {cartas: ids.length, mana: mana, maxMana: maxMana, restante: maxMana - mana, minimo: minimoDe(), faltan: Math.max(0, minimoDe() - ids.length), repetidas: repetidas,
 				desconocidas: desconocidas, excede: excede, valido: !repetidas.length && !excede && !desconocidas.length, mensajes: mensajes};
 		}
 
 		/**
 		 * Legalidad para JUGAR (la misma que aplica el motor al empezar: Engine.validateDeck con las reglas dadas: maná <= máximo, sin
-		 * repetidas y mínimo de cartas para la mano inicial) más los ids que no existen. `errores` son los motivos exactos del motor.
+		 * repetidas y mínimo de cartas, MIN_DECK_CARDS) más los ids que no existen. `errores` son los motivos exactos del motor.
 		 * @return {{valido: boolean, errores: string[], cartas: number, mana: number, maxMana: number}}
 		 */
 		function legalidad(ids, reglas) {
@@ -74,14 +80,14 @@
 			var datos = ids.filter(function(id) { return !!porId[id]; }).map(function(id) { return porId[id].datos; });
 			var v = Engine.validateDeck(datos, reglas || Engine.DEFAULT_RULES), errores = v.errors.slice();
 			if (desconocidas.length) errores.push("ids que no existen en el catálogo: " + desconocidas.join(", "));
-			return {valido: !errores.length, errores: errores, cartas: ids.length, mana: v.mana, maxMana: v.maxMana};
+			return {valido: !errores.length, errores: errores, cartas: ids.length, mana: v.mana, maxMana: v.maxMana, minimo: minimoDe(reglas)};
 		}
 
-		/** «Hacer legal»: legalizar y, si quedan menos cartas que el mínimo de la mano inicial, rellenar al azar. @return {{ids, mensaje}} */
+		/** «Hacer legal»: legalizar y, si quedan menos cartas que el mínimo (MIN_DECK_CARDS, 33), rellenar al azar sin pasar de 300 de maná. @return {{ids, mensaje}} */
 		function hacerLegal(ids, semilla, reglas) {
 			var l = legalizar(ids), msg = l.mensaje, r = l.ids;
 			if (!legalidad(r, reglas).valido) {
-				var f = rellenarAlAzar(r, semilla);
+				var f = rellenarAlAzar(r, semilla, reglas);
 				r = f.ids; msg += " " + f.mensaje;
 			}
 			return {ids: r, mensaje: msg};
@@ -133,27 +139,76 @@
 				(n - r.length) + " por exceso de maná): " + r.length + " cartas, " + mana + " de " + maxMana + "." : "El mazo ya era legal."};
 		}
 
+		/** Las `n` cartas más caras del mazo, como texto «id (coste)», para decir cuáles conviene cambiar. */
+		function masCaras(ids, n) {
+			return ids.filter(function(id) { return !!porId[id]; }).sort(function(a, b) { return (porId[b].mana - porId[a].mana) || (a - b); })
+				.slice(0, n).map(function(id) { return id + " (" + porId[id].mana + ")"; }).join(", ");
+		}
+
 		/**
-		 * Rellena al azar sin repetir hasta el maná máximo, partiendo de lo que ya hay. Usa Engine.randomDeck sobre el
-		 * catálogo sin las cartas del mazo, con el maná que falta (cierra exacto cuando es posible).
+		 * Elige `falta` cartas al azar de `libre` cuyo coste total no pase de `presupuesto` (siempre que quepan las más baratas) y luego
+		 * sigue con Engine.randomDeck con lo que sobre. null si ni las más baratas caben. Solo se usa cuando el relleno normal no llega al mínimo.
+		 */
+		function completarMinimo(libre, presupuesto, falta, semilla) {
+			var coste = function(c) { return Engine.manaCost(c.ranks); };
+			var baratas = libre.slice().sort(function(a, b) { return (coste(a) - coste(b)) || (a.id - b.id); }), suma = 0, i;
+			for (i = 0; i < falta; i++) { if (!baratas[i]) return null; suma += coste(baratas[i]); }
+			if (suma > presupuesto) return null;
+			var r = {rngState: (semilla | 0) ^ 0x2545F491}, orden = libre.slice(), n = orden.length;
+			for (i = 0; i < n; i++) {   // Fisher-Yates con el azar del motor
+				var j = i + Math.floor(Engine.random(r) * (n - i)), t = orden[i]; orden[i] = orden[j]; orden[j] = t;
+			}
+			var elegidas = [], usadas = {}, gastado = 0;
+			for (var k = falta; k > 0; k--) {
+				var tomada = null;
+				for (var c = 0; c < n && !tomada; c++) {
+					var cand = orden[c];
+					if (usadas[cand.id]) continue;
+					var resto = 0, cnt = 0;   // lo más barato que aún se podría poner en las k-1 plazas siguientes
+					for (var b = 0; b < baratas.length && cnt < k - 1; b++)
+						if (!usadas[baratas[b].id] && baratas[b] !== cand) { resto += coste(baratas[b]); cnt++; }
+					if (cnt === k - 1 && gastado + coste(cand) + resto <= presupuesto) tomada = cand;
+				}
+				if (!tomada) return null;
+				usadas[tomada.id] = true; elegidas.push(tomada); gastado += coste(tomada);
+			}
+			var sobrante = libre.filter(function(c) { return !usadas[c.id]; });
+			if (presupuesto - gastado > 0) elegidas = elegidas.concat(Engine.randomDeck(sobrante, presupuesto - gastado, (semilla | 0) ^ 0x1B873593));
+			return elegidas;
+		}
+
+		/**
+		 * Rellena al azar sin repetir hasta el maná máximo (sin pasarse: 300 es un tope, no hay que llegar exacto), partiendo de lo que ya
+		 * hay, y respetando el mínimo de cartas (33). Usa Engine.randomDeck sobre el catálogo sin las cartas del mazo; si así no se llega al
+		 * mínimo, escoge cartas más baratas (completarMinimo); si ni así cabe, lo dice y nombra las cartas caras que conviene cambiar.
+		 * @param {number[]} ids
+		 * @param {number} [semilla]
+		 * @param {Object} [reglas]  reglas del juego (para MIN_DECK_CARDS); por defecto las del motor
 		 * @return {{ids: number[], anadidas: number, mana: number, mensaje: string}}
 		 */
-		function rellenarAlAzar(ids, semilla) {
-			var v = validar(ids);
+		function rellenarAlAzar(ids, semilla, reglas) {
+			var v = validar(ids), min = minimoDe(reglas);
 			if (v.excede || v.repetidas.length)
 				return {ids: ids, anadidas: 0, mana: v.mana, mensaje: "Corrige antes el mazo (exceso de maná o repetidas)."};
-			if (v.restante <= 0)
+			if (v.restante <= 0 && ids.length >= min)
 				return {ids: ids, anadidas: 0, mana: v.mana, mensaje: "El mazo ya está completo (" + v.mana + " de " + maxMana + ")."};
 			var usados = {};
 			for (var i = 0; i < ids.length; i++) usados[ids[i]] = true;
 			var libre = [];
 			for (var j = 0; j < catalogo.length; j++) if (!usados[catalogo[j].id]) libre.push(catalogo[j]);
-			var extra = Engine.randomDeck(libre, v.restante, (semilla === undefined) ? (Date.now() & 0x7fffffff) : semilla);
+			var sem = (semilla === undefined) ? (Date.now() & 0x7fffffff) : semilla;
+			var extra = (v.restante > 0) ? Engine.randomDeck(libre, v.restante, sem) : [];
+			if (ids.length + extra.length < min) {
+				var alt = completarMinimo(libre, v.restante, min - ids.length, sem);
+				if (!alt)
+					return {ids: ids, anadidas: 0, mana: v.mana, mensaje: "No caben " + min + " cartas dentro de " + maxMana + " de maná con estas cartas: cambia las más caras por otras baratas (" + masCaras(ids, 5) + ")."};
+				extra = alt;
+			}
 			var nuevo = ids.slice();
 			for (var k = 0; k < extra.length; k++) nuevo.push(extra[k].id);
 			var f = validar(nuevo);
 			return {ids: nuevo, anadidas: extra.length, mana: f.mana,
-				mensaje: "Se añadieron " + extra.length + " cartas: maná " + f.mana + " de " + maxMana + (f.mana === maxMana ? " (exacto)." : ".")};
+				mensaje: "Se añadieron " + extra.length + " cartas: " + nuevo.length + " cartas, maná " + f.mana + " de " + maxMana + (f.mana === maxMana ? " (exacto)." : " (sin pasarse).")};
 		}
 
 		/** Estadísticas del mazo (ids desconocidos se ignoran; las repetidas cuentan cada vez). */
@@ -287,7 +342,7 @@
 		}
 
 		return {
-			maxMana: maxMana, elementos: elementos, cartas: cartas, porId: porId, manaDe: manaDe, validar: validar, legalidad: legalidad, hacerLegal: hacerLegal, puedeAnadir: puedeAnadir,
+			maxMana: maxMana, minimoDe: minimoDe, elementos: elementos, cartas: cartas, porId: porId, manaDe: manaDe, validar: validar, legalidad: legalidad, hacerLegal: hacerLegal, puedeAnadir: puedeAnadir,
 			anadir: anadir, quitar: quitar, quitarRepetidas: quitarRepetidas, legalizar: legalizar, rellenarAlAzar: rellenarAlAzar, estadisticas: estadisticas,
 			filtrar: filtrar, exportar: exportar, importar: importar
 		};

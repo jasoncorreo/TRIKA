@@ -325,12 +325,14 @@ const FX = global('Game.FX');
 		const suyo = game.getGraveyard(rival), c2 = suyo[suyo.length - 1], n1 = manoR().length;
 		pulsa(rival, suyo.length - 1);
 		if (manoR().length !== n1 + 1 || manoR()[manoR().length - 1] !== c2 || c2.owner !== rival || suyo.indexOf(c2) >= 0) { anomalias++; console.log('ANOMALÍA: del cementerio del rival a la mano del rival'); }
-		// mano del rival llena: no mueve y avisa
+		// mano del rival llena: no mueve y avisa (con tope de mano: sin límite por defecto desde el 21-dic-2026)
+		global('Game.MAX_HAND = 14');
 		for (let k = 0; k < 30 && manoR().length < global('Game.MAX_HAND'); k++) game.moveCard(turno, 'deck', 'top', rival, 'hand');
 		game.moveCard(turno, 'hand', 0, turno, 'graveyard');
 		const gl = game.getGraveyard(turno).length;
 		const aviso = pulsa(turno, gl - 1);
 		if (game.getGraveyard(turno).length !== gl || manoR().length !== global('Game.MAX_HAND') || aviso.indexOf('llena') < 0) { anomalias++; console.log('ANOMALÍA: mano del rival llena', aviso); }
+		global('Game.MAX_HAND = 0');
 	} catch (e) { anomalias++; console.log('ERROR en "A la mano del rival":', e.stack); }
 	global('if (Game.Viewer._render) Game.Viewer.render = Game.Viewer._render; Game.Viewer.kind = undefined; Game.Viewer.owner = undefined; Game.settings.GRAVEYARD_ACTIONS = false; Game.settings.OPPONENT_AI = true');
 	handlers.f5();
@@ -989,7 +991,7 @@ FX.onEvents = function(ev) {
 		for (const [nombre, ids, lado, info] of [['azul', azul, st.player, st.deckInfo.player], ['rojo', rojo, st.opponent, st.deckInfo.opponent]]) {
 			const mana = lado.deck.concat(lado.hand).reduce((a, c) => a + c.mana, 0);
 			if (new Set(ids).size !== ids.length) { anomalias++; console.log('ANOMALÍA: mazo ' + nombre + ' con cartas repetidas'); }
-			if (mana !== Game.MAX_DECK_MANA || info.mana !== mana || info.cards !== ids.length) { anomalias++; console.log('ANOMALÍA: mazo ' + nombre + ' suma ' + mana + ' de maná (info ' + JSON.stringify(info) + ')'); }
+			if (mana > Game.MAX_DECK_MANA || info.mana !== mana || info.cards !== ids.length) { anomalias++; console.log('ANOMALÍA: mazo ' + nombre + ' suma ' + mana + ' de maná (info ' + JSON.stringify(info) + ')'); }
 			if (ids.length < 40 || ids.length > 100) { anomalias++; console.log('ANOMALÍA: tamaño raro del mazo ' + nombre + ': ' + ids.length); }
 		}
 		if (azul.slice().sort().join() === rojo.slice().sort().join()) { anomalias++; console.log('ANOMALÍA: los dos jugadores tienen el mismo mazo'); }

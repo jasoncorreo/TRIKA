@@ -26,7 +26,7 @@ Si los dos quedan en 0 de vida a la vez, es empate.
 ## El turno
 
 - **Subasta de inicio.** Con tu mano inicial de 7 cartas a la vista, cada jugador ofrece en secreto de 0 a 6 cartas de su mano. Solo se revela cuántas. Empieza quien ofrece más y sus cartas ofrecidas van al Destierro boca arriba (sin dar maná ni activar habilidades); el otro recupera las suyas sin mostrarlas. En empate (también 0 contra 0) se sortea y solo el ganador del sorteo destierra. Siempre te queda al menos una carta en la mano.
-- **Robar.** Cada jugador roba 1 carta al empezar su turno, salvo en su primer turno. Con 14 cartas en la mano no se roba.
+- **Robar.** Cada jugador roba 1 carta al empezar su turno, salvo en su primer turno. La mano no tiene límite: se roba siempre, y si no puedes robar porque tu mazo está vacío, pierdes.
 - **Sacrificar.** Antes de colocar puedes sacrificar de tu mano todas las cartas que quieras: cada una va al Destierro y te da su **coste en maná**. Sacrificar no termina el turno.
 - **Exhumar.** También antes de colocar, puedes sacrificar cartas de **tu cementerio**: cada una te da maná igual a su coste y te cuesta **1 de vida**, y va al Destierro sin activar su habilidad. No hay límite por turno.
 - **Colocar.** Cada turno colocas **una carta** en una casilla vacía del tablero y **pagas su coste de maná en ese momento**, antes de que se resuelva. Colocar termina tu turno; no se puede pasar.
@@ -39,7 +39,7 @@ Si los dos quedan en 0 de vida a la vez, es empate.
 - El **coste en maná** es la suma de los cuatro valores dividida entre 4, sin decimales. Ese mismo número es lo que te da sacrificarla.
 - Tiene un **nivel** de 1 a 5 y puede tener un **elemento** (Fuego, Agua, Tierra, Rayo, Hielo, Viento, Veneno o Bosque) o ser neutral.
 - Algunas cartas traen una **habilidad**. En este prototipo se muestran, pero sus efectos aún no se aplican.
-- Un mazo legal tiene al menos 7 cartas, ninguna repetida y como máximo 300 de maná en total. Tu mano puede tener hasta 14 cartas.
+- Un mazo legal tiene al menos 33 cartas, ninguna repetida y hasta 300 de maná en total (no hace falta llegar justo: 299 o 250 también valen). Tu mano no tiene límite de cartas.
 
 ## Capturar
 

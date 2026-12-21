@@ -209,8 +209,8 @@ prueba('robar marca de qué mano salió la carta', t => {
 });
 
 // ---------- otros ----------
-prueba('carta extra: una por turno, no termina el turno, no supera el máximo de la mano', t => {
-	const s = t.nuevo(); const n = s.player.hand.length, pila = s.player.deck.length;
+prueba('carta extra: una por turno, no termina el turno, no supera el máximo de la mano (MAX_HAND 14, solo en Pruebas)', t => {
+	t.Game.MAX_HAND = 14; const s = t.nuevo(); const n = s.player.hand.length, pila = s.player.deck.length;
 	const a = ultimo(t.Engine.apply(s, {type: 'drawExtra'}).events).type, b = ultimo(t.Engine.apply(s, {type: 'drawExtra'}).events).type;
 	eq(a, 'draw'); eq(b, 'invalid', 'la segunda se rechaza'); eq(s.player.hand.length - n, 1); eq(pila - s.player.deck.length, 1); eq(s.turn, P);
 	s.extraDraws = 0; while (s.player.hand.length < t.Game.MAX_HAND) s.player.hand.push(s.player.deck.pop());
@@ -343,8 +343,8 @@ prueba('el turno solo termina después de colocar una carta', t => {
 	t.Engine.apply(s, {type: 'resolve'}); t.Engine.apply(s, {type: 'endTurn'});
 	eq(s.turn, O, 'colocada y resuelta: pasa al rival'); eq(t.Engine.mustPassTurn(s), false, 'ya no existe pasar el turno');
 });
-prueba('cementerio -> mano (habilidad), con el máximo de la mano', t => {
-	const s = t.nuevo(); s.player.graveyard.push(t.carta([1,1,1,1])); const n = s.player.hand.length;
+prueba('cementerio -> mano (habilidad), con el máximo de la mano (MAX_HAND 14)', t => {
+	t.Game.MAX_HAND = 14; const s = t.nuevo(); s.player.graveyard.push(t.carta([1,1,1,1])); const n = s.player.hand.length;
 	const a = ultimo(t.Engine.apply(s, {type: 'move', fromOwner: P, from: 'graveyard', index: 0, toOwner: P, to: 'hand'}).events);
 	eq(a.type !== 'invalid', true); eq(s.player.hand.length - n, 1); eq(s.player.graveyard.length, 0);
 	while (s.player.hand.length < t.Game.MAX_HAND) s.player.hand.push(s.player.deck.pop()); s.player.graveyard.push(t.carta([1,1,1,1]));
@@ -362,9 +362,9 @@ prueba('IA: cuenta el doble de maná al planear sacrificios', t => {
 	const ai = new t.BalancedAI(s.player.hand, s.board, s.elements); ai.update(0, 0, 2, 20, 50);
 	eq(ai.banish.length, 1); eq(ai.nextCard !== undefined, true);
 });
-prueba('reglas por defecto: mano máxima 14, elementos al 41 %, 20 de vida y de maná sin bonus para quien inicia, sacrificio x1 (20-nov-2026), pago al colocar', t => {
+prueba('reglas por defecto: mano sin límite (21-dic-2026), mínimo de mazo 33, elementos al 41 %, 20 de vida y de maná sin bonus para quien inicia, sacrificio x1 (20-nov-2026), pago al colocar', t => {
 	const R = t.Engine.DEFAULT_RULES;
-	eq(R.MAX_HAND, 14); eq(R.ELEMENT_CHANCE, 0.4096); eq(R.START_LIFE, 20); eq(R.START_MANA, 20); eq(R.FIRST_PLAYER_EXTRA_MANA, 0); eq(R.FIRST_PLAYER_EXTRA_LIFE, 0); eq(R.SACRIFICE_MANA_MULTIPLIER, 1); eq(R.MANA_CHARGE, 'start'); eq(R.MANA_PER_TURN, 0);
+	eq(R.MAX_HAND, 0); eq(R.MIN_DECK_CARDS, 33); eq(R.MAX_DECK_MANA, 300); eq(R.ELEMENT_CHANCE, 0.4096); eq(R.START_LIFE, 20); eq(R.START_MANA, 20); eq(R.FIRST_PLAYER_EXTRA_MANA, 0); eq(R.FIRST_PLAYER_EXTRA_LIFE, 0); eq(R.SACRIFICE_MANA_MULTIPLIER, 1); eq(R.MANA_CHARGE, 'start'); eq(R.MANA_PER_TURN, 0);
 });
 
 // ---------- mazos, mover cartas, mano vacía ----------
@@ -401,8 +401,8 @@ prueba('mover cartas: tu cementerio a tu mazo (lugar al azar) y destierros propi
 	t.Engine.apply(s, {type: 'move', fromOwner: P, from: 'hand', index: 'random', toOwner: P, to: 'graveyard'});
 	eq(enMazo, true); eq(s.player.deck.length - n, 0); eq(s.player.graveyard.length, 1); eq(s.player.exile.length, 1);
 });
-prueba('mover cartas: el tablero no se toca, el destierro no devuelve cartas, la mano llena no recibe', t => {
-	const s = t.nuevo(); t.poner(s, 5, O); s.player.exile.push(t.carta([1,1,1,1]));
+prueba('mover cartas: el tablero no se toca, el destierro no devuelve cartas, la mano llena (MAX_HAND 14) no recibe', t => {
+	t.Game.MAX_HAND = 14; const s = t.nuevo(); t.poner(s, 5, O); s.player.exile.push(t.carta([1,1,1,1]));
 	const mv = (fo, from, i, to_, to) => ultimo(t.Engine.apply(s, {type: 'move', fromOwner: fo, from: from, index: i, toOwner: to_, to: to}).events).type;
 	eq(mv(O, 'board', 5, P, 'hand'), 'invalid'); eq(mv(P, 'exile', 0, P, 'hand'), 'invalid'); eq(mv(P, 'hand', 0, P, 'board'), 'invalid');
 	while (s.player.hand.length < t.Game.MAX_HAND) s.player.hand.push(s.player.deck.pop());
@@ -781,12 +781,12 @@ prueba('MAZO LEGAL (21-nov-2026): deck1.js y deck2.js cumplen (<= 300 de maná, 
 	for (const d of [t.decks.player, t.decks.opponent]) { const v = E.validateDeck(d, t.Game); eq(v.valid, true, v.errors.join('; ')); eq(v.mana <= 300, true); eq(new Set(d.map(c => c.id)).size, d.length); }
 	const cat = t.Game.CARTAS;
 	let v = E.validateDeck([cat[4], cat[6], cat[4], cat[1], cat[2], cat[3], cat[7], cat[8]], t.Game); eq(v.valid, false); eq(JSON.stringify(v.repeated), '[5]');
-	v = E.validateDeck(cat.slice(9990), t.Game); eq(v.valid, true, 'diez cartas de maná alto: ' + v.mana);
+	v = E.validateDeck(cat.slice(9990), t.Game); eq(v.valid, false); eq(/solo 10 cartas \(mínimo 33\)/.test(v.errors.join()), true, 'diez cartas: ' + v.errors.join());
 	v = E.validateDeck(cat.slice(9900), t.Game); eq(v.valid, false); eq(/maná total/.test(v.errors.join()), true, 'exceso: ' + v.mana);
-	v = E.validateDeck(cat.slice(0, 5), t.Game); eq(v.valid, false); eq(/mínimo 7/.test(v.errors.join()), true, 'mazo corto');
-	const copia = t.decks.player.slice(0, 7);   // otro mazo con las mismas cartas del azul: la regla es por mazo
+	v = E.validateDeck(cat.slice(0, 5), t.Game); eq(v.valid, false); eq(/solo 5 cartas \(mínimo 33\)/.test(v.errors.join()), true, 'mazo corto');
+	const copia = t.decks.player.slice(0, 40);   // otro mazo con las mismas cartas del azul: la regla es por mazo
 	eq(E.validateDeck(copia, t.Game).valid, true, 'la misma carta puede estar en los dos mazos');
-	const s = E.createGame({rules: t.Game, seed: 3, decks: {player: t.decks.player, opponent: copia}}); eq(E.side(s, false).hand.length + E.side(s, false).deck.length, 7);
+	const s = E.createGame({rules: t.Game, seed: 3, decks: {player: t.decks.player, opponent: copia}}); eq(E.side(s, false).hand.length + E.side(s, false).deck.length, 40);
 });
 prueba('mazos por id: repetir un id repite la carta; el orden se conserva', t => {
 	const r = t.Engine.resolveDeck([5, 7, 5], t.Game.CARTAS);
@@ -2110,6 +2110,7 @@ pruebaDefecto('MAZO VACÍO: el último turno aún puede ganar la partida', t => 
 pruebaDefecto('MAZO VACÍO: sin robo obligatorio no hay derrota (primer turno y mano llena)', t => {
 	let s = t.nuevo(); s.opponent.turns = 0; s.opponent.deck.length = 0; t.mano(s, P, [1, 1, 1, 1]); t.jugar(s, P, 15, 20); pasar(t, s);   // primer turno del rojo: no roba
 	eq(s.turn, O); eq(s.loser, undefined, 'primer turno');
+	t.Game.MAX_HAND = 14;   // con tope de mano (solo Pruebas) no hay robo obligatorio con la mano llena
 	s = t.nuevo(); t.mano(s, P, [1, 1, 1, 1]); t.jugar(s, P, 15, 20); mazoDe(t, s, 0);
 	while (s.player.hand.length < t.Game.MAX_HAND) s.player.hand.push(t.Engine.makeCard(t.decks.player[0], P));
 	vueltaAzul(t, s); eq(s.player.hand.length, t.Game.MAX_HAND); eq(s.loser, undefined, 'mano llena: no roba, no pierde');
@@ -2120,11 +2121,13 @@ pruebaDefecto('MAZO VACÍO: una habilidad que vacía un mazo no hace perder en e
 	eq(s.player.deck.length, 0); eq(s.loser, undefined);
 	t.mano(s, P, [1, 1, 1, 1]); t.jugar(s, P, 15, 20); vueltaAzul(t, s); eq(s.loser, P); eq(s.loseReason, 'deck');
 });
-pruebaDefecto('MAZO VACÍO: con la regla apagada se sigue jugando; un mazo legal necesita al menos 8 cartas (mano y primer robo)', t => {
-	const E = t.Engine;
-	eq(E.validateDeck(t.decks.player.slice(0, 7), t.Game).valid, false); eq(E.validateDeck(t.decks.player.slice(0, 8), t.Game).valid, true);
+pruebaDefecto('MAZO VACÍO: con la regla apagada se sigue jugando; un mazo legal necesita al menos 33 cartas (reglas sin MIN_DECK_CARDS: 8, mano y primer robo)', t => {
+	const E = t.Engine, antiguas = {HAND_SIZE: 7, EMPTY_DECK_LOSS: true};   // reglas guardadas de una partida antigua: sin MIN_DECK_CARDS
+	eq(E.validateDeck(t.decks.player.slice(0, 32), t.Game).valid, false); eq(E.validateDeck(t.decks.player.slice(0, 33), t.Game).valid, true);
+	eq(E.validateDeck(t.decks.player.slice(0, 7), antiguas).valid, false); eq(E.validateDeck(t.decks.player.slice(0, 8), antiguas).valid, true, 'antiguas: 8');
+	eq(E.validateDeck(t.decks.player.slice(0, 7), {HAND_SIZE: 7, EMPTY_DECK_LOSS: false}).valid, true, 'antiguas sin robo obligatorio: 7');
 	t.Game.EMPTY_DECK_LOSS = false; const s = t.nuevo(); mazoDe(t, s, 0); t.mano(s, P, [1, 1, 1, 1], [1, 1, 1, 1]); t.jugar(s, P, 15, 20); vueltaAzul(t, s);
-	eq(s.loser, undefined, 'apagado: sigue jugando'); eq(E.validateDeck(t.decks.player.slice(0, 7), t.Game).valid, true, 'apagado: 7 bastan');
+	eq(s.loser, undefined, 'apagado: sigue jugando'); eq(E.validateDeck(t.decks.player.slice(0, 7), t.Game).valid, false, 'apagado: sigue el mínimo de 33');
 });
 pruebaDefecto('EXHUMAR hasta 0 de vida es derrota por vida, no por falta de jugadas', t => {
 	const E = t.Engine, s = t.nuevo(); s.player.hand.length = 0; s.player.hand.push(E.makeCard(t.decks.player[0], P)); s.player.mana = 1; s.player.graveyard.push(E.makeCard(t.decks.player[1], P));
@@ -2308,7 +2311,8 @@ for (const [oferta, n, vuelven] of [[[4, 0, 2], 3, [4]], [[4, 0, 2], 4, [4, 0]],
 pruebaSubastaCartas('RETORNO: no hay si el rival forma antes la primera línea, si no se perdieron cartas, con la regla apagada ni con la mano llena', t => {
 	const a = retornoLinea(t, [0, 1], O, 3); eq(a.r, undefined, 'línea del rival'); eq(cerrarLinea(t, a.s, P, 3), undefined, 'ocasión perdida'); eq(a.s.player.exile.length, 2);
 	eq(retornoLinea(t, [], P, 4).r, undefined, 'subasta 0/0');
-	eq(retornoLinea(t, [0], P, 3, s => { while (s.player.hand.length < 14) t.mano(s, P, [1, 1, 1, 1]); }).r, undefined, 'mano llena');   // 14 + la que coloca
+	eq(retornoLinea(t, [0], P, 3, s => { t.Game.MAX_HAND = 14; while (s.player.hand.length < 14) t.mano(s, P, [1, 1, 1, 1]); }).r, undefined, 'mano llena (MAX_HAND 14)');   // 14 + la que coloca
+	t.Game.MAX_HAND = 0; eq(retornoLinea(t, [0], P, 3, s => { while (s.player.hand.length < 30) t.mano(s, P, [1, 1, 1, 1]); }).r.cartas.length, 1, 'sin límite de mano: vuelve aunque tenga 30');
 	const c = retornoLinea(t, [0], P, 3, s => { t.Game.BONUS_RETORNO = false; s.rules.BONUS_RETORNO = false; }); eq(c.r, undefined, 'apagada'); eq(c.s.player.exile.length, 1);
 });
 pruebaSubastaCartas('RETORNO: la repetición de la partida da el mismo estado (la oferta guarda su orden)', t => {
@@ -2996,6 +3000,67 @@ pruebaVic('reglas apagadas: ninguna partida emite eventos nuevos ni cambia sus m
 		}
 		if (!encendida) eq(vistos, 0, 'sin eventos con las reglas apagadas');
 	}
+});
+
+// ---------- MAZO LEGAL: >= 33 cartas y <= 300 de maná (21-dic-2026) y MANO SIN LÍMITE ----------
+/** Mazo de cartas distintas del catálogo con esos costes de maná (uno por carta). */
+function mazoCostes(t, costes) {
+	const E = t.Engine, usados = new Set(), out = [];
+	for (const c of costes) { const carta = t.Game.CARTAS.find(x => !usados.has(x.id) && E.manaCost(x.ranks) === c); usados.add(carta.id); out.push(carta); }
+	return out;
+}
+const repetir = (n, c) => new Array(n).fill(c);
+pruebaDefecto('MAZO LEGAL (21-dic-2026): 33 cartas con 298 de maná, 299 de maná y 60 cartas con 300 son legales; 32 cartas, 301 de maná y repetidas fallan con su motivo', t => {
+	const E = t.Engine, val = d => E.validateDeck(d, t.Game);
+	for (const [costes, mana, n] of [[repetir(32, 9).concat([10]), 298, 33], [repetir(25, 9).concat(repetir(8, 8), [10]), 299, 34], [repetir(60, 5), 300, 60]]) {
+		const v = val(mazoCostes(t, costes)); eq(v.mana, mana); eq(v.cards, n); eq(v.valid, true, mana + ' de maná y ' + n + ' cartas: ' + v.errors.join('; '));
+	}
+	let v = val(mazoCostes(t, repetir(32, 9))); eq(v.valid, false); eq(v.errors.join('|'), 'solo 32 cartas (mínimo 33)');
+	v = val(mazoCostes(t, repetir(27, 9).concat(repetir(6, 8), [10]))); eq(v.mana, 301); eq(v.valid, false); eq(v.errors.join('|'), 'maná total 301 > 300');
+	const d = mazoCostes(t, repetir(33, 9)); d[5] = d[2]; v = val(d); eq(v.valid, false); eq(v.errors.join('|'), 'cartas repetidas: ' + d[2].id);
+	eq(val(mazoCostes(t, repetir(33, 3))).valid, true, 'muy por debajo de 300: legal');
+	t.Game.MIN_DECK_CARDS = 8; eq(val(mazoCostes(t, repetir(8, 9))).valid, true, 'Pruebas: el mínimo se puede bajar'); eq(/mínimo 8/.test(val(mazoCostes(t, repetir(7, 9))).errors.join()), true);
+});
+pruebaDefecto('randomDeck y setDeck nunca dan menos de 33 cartas ni más de 300 de maná (300 semillas)', t => {
+	const E = t.Engine, cat = t.Game.CARTAS; let minimo = 999;
+	for (let semilla = 1; semilla <= 300; semilla++) {
+		for (const d of [E.randomDeck(cat, 300, semilla), E.setDeck(cat, 300, semilla, {set: (semilla % 100) + 1})]) {
+			minimo = Math.min(minimo, d.length); eq(d.length >= 33, true, 'semilla ' + semilla + ': ' + d.length + ' cartas'); eq(E.deckMana(d) <= 300, true); eq(E.validateDeck(d, t.Game).valid, true, 'semilla ' + semilla + ': ' + E.validateDeck(d, t.Game).errors.join('; '));
+		}
+	}
+});
+pruebaDefecto('MANO SIN LÍMITE: con más de 30 cartas en la mano se roba todos los turnos sin tope, sin errores; con el mazo vacío el robo sigue siendo derrota', t => {
+	const E = t.Engine, mazo = t.Game.CARTAS.slice(0, 160);
+	eq(E.DEFAULT_RULES.MAX_HAND, 0); eq(E.handLimit(t.Game), Infinity); eq(E.handFull(t.Game, 1000), false);
+	const s = t.nuevo({decks: {player: mazo, opponent: mazo}});
+	while (s.player.hand.length < 31) s.player.hand.push(s.player.deck.pop());
+	while (s.opponent.hand.length < 35) s.opponent.hand.push(s.opponent.deck.pop());
+	let roba = 0, minMano = 999;
+	for (let ronda = 0; ronda < 25; ronda++) {
+		for (const quien of [P, O]) {
+			for (let i = 0; i < 16; i++) s.board[i] = undefined;
+			const otro = E.side(s, !quien), antes = otro.hand.length;
+			const jug = t.jugar(s, quien, 0, 20); eq(jug.events.some(e => e.type === 'invalid'), false, 'jugada válida');
+			const ev = pasar(t, s).events; eq(ev.some(e => e.type === 'invalid'), false);
+			if (ev.some(e => e.type === 'draw')) roba++;
+			eq(otro.hand.length, antes + 1, 'roba cada turno, también con ' + antes + ' cartas'); minMano = Math.min(minMano, otro.hand.length);
+		}
+	}
+	eq(roba, 50, 'robó en los 50 turnos'); eq(minMano > 30, true, 'siempre más de 30 cartas: ' + minMano); eq(s.loser, undefined, 'termina sin derrota ni errores');
+	// la carta extra tampoco tiene tope y mover cartas a la mano no da "full"
+	s.extraDraws = 0; s.turn = P; s.phase = 'turn'; eq(E.canDrawExtra(s), true, 'carta extra con 30+ cartas');
+	s.player.graveyard.push(t.carta([1, 1, 1, 1])); eq(ultimo(E.apply(s, {type: 'move', fromOwner: P, from: 'graveyard', index: 0, toOwner: P, to: 'hand'}).events).type !== 'invalid', true, 'mover a una mano grande');
+	// mazo vacío con la mano grande: el robo obligatorio sigue siendo derrota
+	s.opponent.deck.length = 0; s.player.deck.length = Math.max(s.player.deck.length, 1); t.jugar(s, P, 1, 20); pasar(t, s);
+	eq(s.loser, O); eq(s.loseReason, 'deck');
+});
+pruebaDefecto('MAZO LEGAL: las reglas guardadas de partidas antiguas (sin MIN_DECK_CARDS, con MAX_HAND 14) se siguen validando y repitiendo como antes', t => {
+	const E = t.Engine, antiguas = Object.assign({}, E.DEFAULT_RULES, {MAX_HAND: 14}); delete antiguas.MIN_DECK_CARDS;
+	eq(E.validateDeck(t.decks.player.slice(0, 8), antiguas).valid, true); eq(E.validateDeck(t.decks.player.slice(0, 7), antiguas).valid, false);
+	eq(E.handLimit(antiguas), 14); eq(E.handFull(antiguas, 14), true); eq(E.handFull(antiguas, 13), false);
+	const ids = t.decks.player.slice(0, 12).map(c => c.id), r = E.mazoDeIds(ids, t.Game.CARTAS, antiguas);
+	eq(r.valid, true, 'mazo propio de 12 cartas con reglas antiguas: ' + r.errors.join('; '));
+	const s = E.createGame({rules: antiguas, seed: 5, catalog: t.Game.CARTAS, mazosIds: {player: ids, opponent: null}}); eq(s.deckInfo.player.fuente, 'propio'); eq(s.player.hand.length + s.player.deck.length, 12);
 });
 
 console.log(ok + ' pruebas correctas, ' + fallas + ' fallidas');

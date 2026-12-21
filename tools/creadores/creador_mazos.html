@@ -129,7 +129,7 @@
 <body>
 <header>
 	<h1>TRIKA · Creador de mazos</h1>
-	<span class="sub">Catálogo de 10.000 cartas · <b>mazo legal</b>: sin repetidas (la misma carta sí puede estar en los dos mazos), al menos 8 cartas y máximo <b id="maxmana">300</b> de maná por mazo · maná de una carta = suma de sus 4 valores ÷ 4 (parte entera)</span>
+	<span class="sub">Catálogo de 10.000 cartas · <b>mazo legal</b>: sin repetidas (la misma carta sí puede estar en los dos mazos), al menos <b id="mincartas">33</b> cartas y como máximo <b id="maxmana">300</b> de maná por mazo (no hace falta llegar justo) · maná de una carta = suma de sus 4 valores ÷ 4 (parte entera)</span>
 </header>
 <main>
 	<div>
@@ -181,7 +181,7 @@
 			<div id="toast" role="status"></div>
 			<div class="botones">
 				<button class="oro" id="b-azar">Rellenar al azar hasta 300</button>
-				<button id="b-norep" hidden title="Quita las repetidas y, si pasa de 300 de maná, las últimas cartas añadidas">Hacer legal</button>
+				<button id="b-norep" hidden title="Quita las repetidas y, si pasa de 300 de maná, las últimas cartas añadidas; si faltan cartas para el mínimo, rellena al azar sin pasar de 300">Hacer legal</button>
 				<button class="peligro" id="b-vaciar">Vaciar</button>
 			</div>
 		</section>
@@ -229,7 +229,7 @@
 (function() {
 	var C = CreadorMazos.crear(Engine, Game.CARTAS);
 	var MAX = C.maxMana, FILA = 44, CLAVE = "trika.creador_mazos.v1";
-	var MIN_CARTAS = ((Engine.DEFAULT_RULES && Engine.DEFAULT_RULES.HAND_SIZE) || 7) + ((Engine.DEFAULT_RULES && Engine.DEFAULT_RULES.EMPTY_DECK_LOSS) ? 1 : 0);   // la mano inicial (+1: la carta del primer robo obligatorio)
+	var MIN_CARTAS = C.minimoDe();   // MIN_DECK_CARDS (33; 21-dic-2026)
 	var COLOR = {NEUTRAL: "#9aa1bd", FUEGO: "#ff6a3d", AGUA: "#3da5ff", TIERRA: "#b08a4a", RAYO: "#ffe14d", HIELO: "#9fe8ff", VIENTO: "#8be3b0", VENENO: "#b36bff", BOSQUE: "#4cc05a"};
 	var NOMBRE_EL = {NEUTRAL: "Neutral", FUEGO: "Fuego", AGUA: "Agua", TIERRA: "Tierra", RAYO: "Rayo", HIELO: "Hielo", VIENTO: "Viento", VENENO: "Veneno", BOSQUE: "Bosque"};
 	var NOMBRE_NV = {1: "Común", 2: "Poco común", 3: "Rara", 4: "Épica", 5: "Legendaria"};
@@ -335,23 +335,23 @@
 
 	function pintarMazo() {
 		var ids = mazo(), v = C.validar(ids), s = C.estadisticas(ids);
-		$("peso-n").textContent = v.mana; $("peso-max").textContent = MAX; $("maxmana").textContent = MAX;
+		$("peso-n").textContent = v.mana; $("peso-max").textContent = MAX; $("maxmana").textContent = MAX; $("mincartas").textContent = MIN_CARTAS;
 		var b = $("barra"); b.firstElementChild.style.width = Math.min(100, v.mana / MAX * 100) + "%";
 		b.className = "barra" + (v.excede ? " mal" : v.mana === MAX ? " lleno" : v.mana >= MAX * 0.9 ? " casi" : "");
 		var av = $("avisos"); av.innerHTML = "";
 		v.mensajes.forEach(function(m) { av.appendChild(el("li", "mal", "⚠ " + esc(m))); });
 		if (v.valido && v.mana === MAX) av.appendChild(el("li", "ok", "✔ Mazo completo: " + v.cartas + " cartas y " + MAX + " de maná, sin repetidas."));
 		else if (v.valido) av.appendChild(el("li", "info", "Mazo válido (" + v.cartas + " cartas); faltan " + v.restante + " de maná para completar " + MAX + "."));
-		$("b-norep").hidden = v.valido;
+		$("b-norep").hidden = v.valido && ids.length >= MIN_CARTAS;
 		$("mazo-n").textContent = ids.length;
 		document.querySelectorAll(".tabs button").forEach(function(t) { t.classList.toggle("act", Number(t.dataset.slot) === estado.activo); });
 		$("b-descargar").textContent = "Descargar deck" + estado.activo + ".js";
-		// solo se exporta un MAZO LEGAL (sin repetidas, <= MAX de maná, al menos 7 cartas para repartir la mano inicial)
+		// solo se exporta un MAZO LEGAL (sin repetidas, <= MAX de maná, al menos 33 cartas, MIN_DECK_CARDS)
 		var exportable = v.valido && ids.length >= MIN_CARTAS;
 		$("b-descargar").disabled = $("b-copiar").disabled = !exportable;
 		$("b-descargar").title = $("b-copiar").title = exportable ? "" : (ids.length < MIN_CARTAS ? "El mazo necesita al menos " + MIN_CARTAS + " cartas" : "El mazo no es legal: corrígelo (botón «Hacer legal»)");
-		if (v.valido && ids.length && ids.length < MIN_CARTAS) av.appendChild(el("li", "mal", "⚠ Faltan cartas: un mazo necesita al menos " + MIN_CARTAS + " (la mano inicial)."));
-		$("b-azar").textContent = "Rellenar al azar hasta " + MAX;
+		if (v.valido && ids.length && ids.length < MIN_CARTAS) av.appendChild(el("li", "mal", "⚠ Faltan cartas: un mazo necesita al menos " + MIN_CARTAS + " (MIN_DECK_CARDS)."));
+		$("b-azar").textContent = "Rellenar al azar hasta " + MAX + " de maná (sin pasarse)";
 		// lista del mazo (por id)
 		var rep = {}; v.repetidas.forEach(function(i) { rep[i] = true; });
 		var orden = ids.slice().sort(function(a, b) { return a - b; }), m = $("mazo");
@@ -441,7 +441,7 @@
 			aviso(r.mensaje);
 		};
 		$("b-vaciar").onclick = function() { if (!mazo().length) return; if (confirm("¿Vaciar el mazo " + estado.activo + " (" + mazo().length + " cartas)?")) { poner([]); aviso("Mazo vaciado."); } };
-		$("b-norep").onclick = function() { var r = C.legalizar(mazo()); poner(r.ids); aviso(r.mensaje); };
+		$("b-norep").onclick = function() { var r = C.hacerLegal(mazo(), Math.floor(Math.random() * 2147483647)); poner(r.ids); aviso(r.mensaje); };
 		$("b-descargar").onclick = descargar; $("b-copiar").onclick = copiar;
 		$("b-importar").onclick = function() { $("importar").hidden = !$("importar").hidden; };
 		$("b-cerrar").onclick = function() { $("importar").hidden = true; };

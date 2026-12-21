@@ -720,7 +720,7 @@ Card.prototype = {
 	 */
 	drawInHand: function(pos, selected, len, dy) {
 		var p = Game.handPos(this.owner, pos, len, selected), x = p.x, posY = p.y + (dy || 0);
-		var hs = Game.HAND_CARD_SCALE;  // the cards in the hand are smaller than on the board
+		var hs = Game.handEscala(this.owner);  // the cards in the hand are smaller than on the board (a bit bigger in a hand pile)
 
 		if (Game.isHandVisible(this.owner))
 			this.drawHandCard(x, posY, hs);

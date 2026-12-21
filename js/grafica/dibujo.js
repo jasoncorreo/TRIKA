@@ -214,6 +214,8 @@ Game.Draw = (function() {
 	 */
 	function drawHand(hand, selectedIndex, skipIndex) {
 		var len = hand.length;
+		if (Game.PilaMano && Game.PilaMano.dibujarMano(hand, selectedIndex, skipIndex))   // mano de 15 o más cartas: pila (js/grafica/pila_mano.js)
+			return;
 		for (var i = 0; i < len; i++) {
 			if (i !== selectedIndex && i !== skipIndex)
 				hand[i].drawInHand(i, false, len);

@@ -139,9 +139,19 @@ Game.handY = function(pos, len) {
 Game.handPos = function(owner, pos, len, selected) {
 	var lado = Game.ladoDerecho(owner) ? 1 : -1, fuera = lado * Game.CARD_LENGTH * Game.handOffset(selected);
 	len = len || Game.HAND_SIZE;
+	var p;
 	if (Game.vertical)
-		return {x: jaws.width / 2 + (pos - (len - 1) / 2) * Game.handSpacing(len) * Game.CARD_LENGTH, y: jaws.height / 2 + fuera};
-	return {x: jaws.width / 2 + fuera, y: Game.handY(pos, len)};
+		p = {x: jaws.width / 2 + (pos - (len - 1) / 2) * Game.handSpacing(len) * Game.CARD_LENGTH, y: jaws.height / 2 + fuera};
+	else
+		p = {x: jaws.width / 2 + fuera, y: Game.handY(pos, len)};
+	if (Game.PilaMano && Game.PilaMano.factor(owner) > 0)   // mano grande (21-dic-2026): pila de mano, o el cambio animado entre las dos
+		return Game.PilaMano.mezclar(owner, pos, selected, p);
+	return p;
+};
+
+/** Tamaño (en casillas) de las cartas de la mano de `owner`: HAND_CARD_SCALE, algo mayor si la mano es una pila (js/grafica/pila_mano.js). */
+Game.handEscala = function(owner) {
+	return Game.PilaMano ? Game.PilaMano.escalaDe(owner) : Game.HAND_CARD_SCALE;
 };
 
 /** Names of the elements (engine codes 1-8), for the help texts. */

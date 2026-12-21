@@ -19,14 +19,16 @@ Game.BOARD_SIZE = Engine.DEFAULT_RULES.BOARD_SIZE;
 /** Cards each player draws at the start of the game (from the second turn on, 1 card per turn). */
 Game.HAND_SIZE = Engine.DEFAULT_RULES.HAND_SIZE;
 
-/** Maximum number of cards in a hand (the "extra card" button cannot go above it). */
+/** Maximum number of cards in a hand: 0 = no limit (default since 21-dic-2026); > 0 = limit (experiments in Pruebas). Use Engine.handFull. */
 Game.MAX_HAND = Engine.DEFAULT_RULES.MAX_HAND;
+
+/** Minimum cards of a legal deck (21-dic-2026; Engine.validateDeck). */
+Game.MIN_DECK_CARDS = Engine.DEFAULT_RULES.MIN_DECK_CARDS;
 
 /** Copies of each line of js/datos/deck1.js / js/datos/deck2.js in the player's deck (1: every line is one card). */
 Game.CARD_COPIES = Engine.DEFAULT_RULES.CARD_COPIES;
 
-/** Deck rule: a deck has no repeated cards and its total mana is at most this (used by test/equilibrio.js;
- *  the validation of the players' decks is still pending). */
+/** Deck rule: a deck has no repeated cards and its total mana is at most this (a maximum, not an exact amount). */
 Game.MAX_DECK_MANA = Engine.DEFAULT_RULES.MAX_DECK_MANA;
 
 /** Life of each player at the start: the lines of the other player take it away (1 per card).

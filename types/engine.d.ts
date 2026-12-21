@@ -27,6 +27,7 @@ declare const Engine_1: {
         BOARD_SIZE: number;
         HAND_SIZE: number;
         MAX_HAND: number;
+        MIN_DECK_CARDS: number;
         CARD_COPIES: number;
         START_LIFE: number;
         START_MANA: number;
