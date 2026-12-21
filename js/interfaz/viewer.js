@@ -23,6 +23,9 @@ Game.Menu = {
 		var panel = document.getElementById("menu-panel");
 		if (panel)
 			panel.hidden = true;
+		var seccion = document.getElementById("opciones-sec");   // «Opciones…» vuelve a quedar plegada
+		if (seccion)
+			seccion.hidden = true;
 	},
 	setup: function() {
 		var button = document.getElementById("menu-btn");
@@ -365,6 +368,12 @@ Game.Viewer = {
 		} else if (V.kind === "ruleOptions") {
 			title = "Reglas de prueba";
 			body = V.ruleOptionsHtml();
+		} else if (V.kind === "reglas") {
+			title = "Reglas y bonos";
+			body = Game.AyudaReglas ? Game.AyudaReglas.html() : "";
+		} else if (V.kind === "misEstadisticas") {
+			title = "Mis estadísticas";
+			body = Game.MisEstadisticas ? Game.MisEstadisticas.html() : "";
 		} else if (V.kind === "credits") {
 			title = "Créditos";
 			body = V.creditsHtml();
@@ -385,6 +394,9 @@ Game.Viewer = {
 		box.innerHTML = '<div class="panel"><div class="head"><h2>' + V.esc(title) + '</h2>' +
 			'<button class="close" title="Cerrar (Esc)">&times;</button></div>' + body + '</div>';
 		box.querySelector(".close").addEventListener("click", V.close, false);
+		var borrarProg = box.querySelector("button[data-borrar-progreso]");   // «Borrar progreso» (Mis estadísticas)
+		if (borrarProg)
+			borrarProg.addEventListener("click", function() { if (Game.MisEstadisticas) Game.MisEstadisticas.borrar(); }, false);
 		var moves = box.querySelectorAll("button[data-move]");
 		for (var mb = 0; mb < moves.length; mb++)
 			moves[mb].addEventListener("click", V.onMove, false);
@@ -602,9 +614,15 @@ Game.Viewer = {
 		var exile = document.getElementById("exile-btn");
 		if (exile)
 			exile.addEventListener("click", function() { Game.Viewer.open("exile"); }, false);
-		var bonuses = document.getElementById("bonus-help");
-		if (bonuses)
-			bonuses.addEventListener("click", function() { Game.Viewer.open("bonuses"); }, false);
+		var reglas = document.getElementById("reglas-btn");   // «Reglas y bonos» (js/interfaz/ayuda_reglas.js)
+		if (reglas)
+			reglas.addEventListener("click", function() { if (Game.AyudaReglas) Game.Viewer.open("reglas"); }, false);
+		var opciones = document.getElementById("opciones-btn"), seccion = document.getElementById("opciones-sec");   // «Opciones…»: sección plegable (Ayudas, Sonido)
+		if (opciones && seccion)
+			opciones.addEventListener("click", function(e) { e.stopPropagation(); seccion.hidden = !seccion.hidden; Game.Sound.play("BUTTON"); }, false);
+		var abandonar = document.getElementById("abandonar-btn");
+		if (abandonar)
+			abandonar.addEventListener("click", function() { if (Game.Abandonar) Game.Abandonar.abrir(); }, false);
 		var ruleOpts = document.getElementById("rule-options");
 		if (ruleOpts)
 			ruleOpts.addEventListener("click", function() { Game.Viewer.open("ruleOptions"); }, false);
@@ -614,12 +632,9 @@ Game.Viewer = {
 		var bonosBtn = document.getElementById("bonos-btn");
 		if (bonosBtn)
 			bonosBtn.addEventListener("click", function() { Game.Viewer.open("bonos"); }, false);
-		var borrar = document.getElementById("borrar-progreso");
-		if (borrar)
-			borrar.addEventListener("click", function() { if (Game.Progreso) Game.Progreso.pedirBorrar(); }, false);
-		var credits = document.getElementById("credits-btn");
-		if (credits)
-			credits.addEventListener("click", function() { Game.Viewer.open("credits"); }, false);
+		var misEst = document.getElementById("mis-estadisticas-btn");   // «Mis estadísticas» (sin contraseña)
+		if (misEst)
+			misEst.addEventListener("click", function() { if (Game.MisEstadisticas) Game.MisEstadisticas.abrir(); }, false);
 		var log = document.getElementById("ability-log-btn");
 		if (log)
 			log.addEventListener("click", function() {
@@ -870,7 +885,7 @@ Game.Auction = {
 				A.handHtml(azul2 ? Game.PLAYER : Game.OPPONENT) +
 				'<p class="auction-left" id="auction-left">' + (n === 0 ? 'No ofreces ninguna carta.' : 'Ofreces ' + n + (n === 1 ? ' carta' : ' cartas') + ' (boca abajo).') +
 				' Si ganas, empiezas con ' + (enMano - n) + ' cartas en la mano; si pierdes, las recuperas.</p><p class="auction-err" id="auction-err"></p>' +
-				'<div class="auction-actions"><button class="oro" id="auction-ok">Ofrecer ' + n + (n === 1 ? ' carta' : ' cartas') + ' en secreto</button>' + (A.red ? '' : '<button id="auction-ai" title="F1">Que elija la IA (F1)</button>') + '</div>';
+				'<div class="auction-actions"><button class="oro" id="auction-ok">Ofrecer ' + n + (n === 1 ? ' carta' : ' cartas') + ' en secreto</button>' + (A.red || !Game.esPruebas() ? '' : '<button id="auction-ai" title="F1">Que elija la IA (F1)</button>') + '</div>';
 		} else if (A.stage === "espera") {   // RED: mi oferta ya está enviada
 			html = cab + '<p class="note">Tu oferta está enviada en secreto. Esperando la oferta del otro jugador…</p>';
 		} else if (A.mode === "cartas" && A.stage === "revela") {
@@ -892,7 +907,7 @@ Game.Auction = {
 				'<button data-d="1" title="Más">+</button></div>' +
 				'<div class="auction-chips">' + [0, 1, 2, 3, 5, 8].filter(function(v) { return v <= A.max; }).map(function(v) { return '<button data-v="' + v + '">' + v + '</button>'; }).join('') + '</div>' +
 				'<p class="auction-left" id="auction-left"></p><p class="auction-err" id="auction-err"></p>' +
-				'<div class="auction-actions"><button class="oro" id="auction-ok">Ofrecer en secreto</button>' + (A.red ? '' : '<button id="auction-ai" title="F1">Que elija la IA (F1)</button>') + '</div>';
+				'<div class="auction-actions"><button class="oro" id="auction-ok">Ofrecer en secreto</button>' + (A.red || !Game.esPruebas() ? '' : '<button id="auction-ai" title="F1">Que elija la IA (F1)</button>') + '</div>';
 		} else if (A.stage === "pasa") {
 			html = cab + '<div class="auction-who red">Turno del jugador ROJO</div><p class="note">El azul ya ofreció. Pasa el control al jugador rojo sin mirar su oferta.</p>' +
 				'<div class="auction-actions"><button class="oro" id="auction-next">Soy el rojo: ofrecer</button></div>';

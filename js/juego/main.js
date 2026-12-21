@@ -200,7 +200,7 @@ function Game() {
 		jaws.on_keydown("m", function() { Game.Sound.toggle(); });
 		jaws.on_keydown("i", function() { Game.toggleOpponentAI(); });
 		jaws.on_keydown("o", function() { if (Game.Menu) Game.Menu.toggle(); });
-		jaws.on_keydown("esc", function() { if (Game.Viewer) Game.Viewer.close(); if (Game.Menu) Game.Menu.close(); });
+		jaws.on_keydown("esc", function() { if (Game.Viewer) Game.Viewer.close(); if (Game.Menu) Game.Menu.close(); if (Game.Abandonar) Game.Abandonar.cerrar(); });
 
 		// mouse listeners (click, and dragging cards of the hand)
 		window.addEventListener("mousedown", mousePressed, false);
@@ -211,6 +211,9 @@ function Game() {
 		// icons
 		document.getElementById("restart").addEventListener("click", keyRestart, false);
 		document.getElementById("auto").addEventListener("click", keyAuto, false);
+		var botonPista = document.getElementById("pista-btn");
+		if (botonPista)
+			botonPista.addEventListener("click", pedirPista, false);
 		var botonRendirse = document.getElementById("rendirse");
 		if (botonRendirse)
 			botonRendirse.addEventListener("click", function() { rendirse(); }, false);
@@ -637,10 +640,10 @@ function Game() {
 	 * normal de fin de partida. Contra la IA se rinde el humano (azul); con dos personas, quien está en turno (en la subasta, quien oferta).
 	 * @return {bool} true si se rindió
 	 */
-	function rendirse() {
+	function rendirse(sinConfirmar) {
 		if (!init || isGameOver())
 			return false;
-		if (typeof window !== "undefined" && typeof window.confirm === "function" && !window.confirm("¿Seguro que quieres rendirte?"))
+		if (!sinConfirmar && typeof window !== "undefined" && typeof window.confirm === "function" && !window.confirm("¿Seguro que quieres rendirte?"))
 			return false;
 		var quien;
 		if (Game.modo === "red")
@@ -766,7 +769,7 @@ function Game() {
 
 		// preview of the play under the mouse (captures, line, damage): below the cards it describes
 		var preview = getPreview();
-		if (preview !== undefined && Game.settings.HELP_PREVIEW)
+		if (preview !== undefined && Game.settings.HELP_PREVIEW && Game.vistaPreviaPermitida())
 			drawPreviewCells(preview);
 
 		// cards (board), and the cards that already left it but are still animated (line, full board)
@@ -844,6 +847,8 @@ function Game() {
 			drawTutorialHighlight();
 		if (preview !== undefined)
 			drawPreviewInfo(preview);
+		if (Game.Pista && Game.Pista.activa)
+			drawPista();
 		if (rotulo !== undefined && turnoActivo())   // rótulo breve de inicio de turno: solo dibujo, no bloquea nada
 			Game.Hud.dibujarRotulo(rotulo.texto, rotulo.owner, rotulo.t);
 		if (avisoManaVigente())
@@ -933,9 +938,12 @@ function Game() {
 			Game.Red.tick();
 			if (Game.RedUI) Game.RedUI.actualizar();
 		}
-		if (Game.enMenu || state === undefined)
+		if (Game.enMenu || state === undefined) {
+			if (Game.Pista) { Game.Pista.quitar(); Game.Pista.boton(false); }
 			return;   // pantalla de título: la partida no avanza
+		}
 		var delta = jaws.game_loop.tick_duration;
+		actualizarPista();
 		if (aiPensando && (isGameOver() || state !== aiPensandoEstado || state.turn !== Game.OPPONENT || !Game.settings.OPPONENT_AI))
 			cancelarIA();   // la partida acabó o cambió mientras la IA pensaba
 
@@ -1271,6 +1279,7 @@ function Game() {
 
 		// SUBASTA DE INICIO: F1 elige con la IA la oferta del jugador que está escribiendo
 		if (key === "auto" && init && Game.Auction.isBusy()) {
+			if (!Game.esPruebas()) return;   // la asistencia F1 es solo de Pruebas
 			Game.Auction.autoBid();
 			return;
 		}
@@ -1390,6 +1399,7 @@ function Game() {
 	}
 	function keyRestart() {
 		if (Game.enMenu || state === undefined || Game.modo === "red") return;
+		if (Game.modo !== "pruebas" && Game.modo !== "tutorial") return;   // reiniciar (F5) es de Pruebas; Aprender reintenta la escena
 		if (Game.modo === "tutorial") Game.Tutorial.reintentar();   // Aprende TRIKA: reinicia la escena, no la lección
 		else restart(true);
 	}
@@ -1807,6 +1817,7 @@ function Game() {
 		aiExhumeQueue = [];
 		aiBanishTimer = 0;
 		drag = undefined;
+		if (Game.Pista) Game.Pista.quitar();
 		clearPinnedCard();
 		selectedCard = 0;
 		selectedPosition = -1;
@@ -1881,6 +1892,91 @@ function Game() {
 				return side(owners[o]).hand[index];
 		}
 		return undefined;
+	}
+
+	// ---------------------------------------------------------------- pista (nivel Aprendiz; lógica y dibujo en js/interfaz/pista.js)
+
+	/** El botón «Pista» se ve solo contra la CPU en Aprendiz, en el turno de la persona, sin subasta, animaciones ni la IA pensando. */
+	function pistaPosible() {
+		return !!Game.Pista && Game.Pista.disponible(Game.modo, Game.settings.AI_OPPONENT) && init && state !== undefined && !isGameOver() &&
+			state.turn === Game.PLAYER && canAct() && !aiPensando && !animacionEnCurso() && turnHand().length > 0;
+	}
+
+	/** Centro y tamaño (px de pantalla) del botón «Pista»: horizontal = en la columna del jugador local, entre el portal de Sacrificios y su Mazo;
+	 *  vertical = a la derecha de la fila del rival (arriba), debajo de los iconos. */
+	function pistaBoton() {
+		var L = Game.CARD_LENGTH, h, w, x, y;
+		if (Game.vertical) {
+			var hv = Game.Hud.area(false);
+			h = Math.max(40, Math.min(hv.h * 0.8, L * 0.55));
+			w = Math.max(h * 2.3, 104);
+			x = hv.x0 + hv.ancho - L * 0.05 - w / 2;
+			y = Math.max(hv.y + hv.h / 2, 46 + h / 2);
+		} else {
+			var s = getSideArea(true), zona = getSacrificeArea();
+			var arriba = zona.y + zona.h + 6, abajo = s.deckY - (L * s.pileScale / 2 + L * 0.02) - 6;
+			h = Math.max(38, Math.min(abajo - arriba, L * 0.26));
+			w = Math.min(Math.max(h * 2.4, 100), Math.max(s.hud.w, 100));
+			x = s.hud.cx;
+			y = (arriba + abajo) / 2;
+		}
+		return {x: x, y: y, w: w, h: h};
+	}
+
+	/** Cada cuadro: muestra u oculta el botón y quita la pista si ya no vale (se jugó, se sacrificó, cambió el turno, se arrastra una carta...). */
+	function actualizarPista() {
+		if (!Game.Pista) return;
+		var ok = pistaPosible();
+		if (Game.Pista.activa && (!ok || (drag !== undefined && drag.moved) || Game.Pista.activa.clave !== state.history.length + "|" + state.turn))
+			Game.Pista.quitar();
+		Game.Pista.boton(ok, ok ? pistaBoton() : undefined);
+	}
+
+	/** Botón «Pista»: calcula la jugada con la IA de la asistencia (F1), SIN jugarla, y la señala. Pulsarlo otra vez la quita. */
+	function pedirPista() {
+		if (!pistaPosible())
+			return;
+		if (Game.Pista.activa) {
+			Game.Pista.quitar();
+			Game.Sound.play("PANEL_CLOSE");
+			return;
+		}
+		var ai = playerAI, hand = turnHand(), gy = side(state.turn).graveyard, plan = {exhume: 0, banish: -1, index: -1, position: -1}, i;
+		aiUpdate(ai, state.turn);
+		for (i = 0; i < ai.exhume.length; i++)
+			if (gy.indexOf(ai.exhume[i]) >= 0) plan.exhume++;
+		if (!plan.exhume && ai.banish.length)
+			plan.banish = hand.indexOf(ai.banish[0]);
+		if (ai.nextCard !== undefined) {
+			plan.index = hand.indexOf(ai.nextCard);
+			plan.position = ai.nextPosition;
+		}
+		Game.Pista.activa = Game.Pista.crear(state, plan);
+		Game.Sound.play("PANEL_OPEN");
+		forceRender = true;
+	}
+
+	/** Geometría de la pista activa (carta de la mano, casilla, portal o cementerio) y dibujo. */
+	function drawPista() {
+		var p = Game.Pista.activa;
+		if (!p || !turnoActivo() || state.turn !== Game.PLAYER)
+			return;
+		var L = Game.CARD_LENGTH, hl = L * Game.HAND_CARD_SCALE, hand = turnHand();
+		var g = {L: L, ancho: jaws.width, alto: jaws.height, reducido: !!Game.settings.REDUCED_FX, carta: null, casilla: null, destino: null};
+		if (p.indice >= 0 && p.indice < hand.length) {
+			var cp = Game.handPos(state.turn, p.indice, hand.length, selectedCard === p.indice);
+			g.carta = {x: cp.x, y: cp.y, w: hl, h: hl};
+		}
+		if (p.tipo === "jugar")
+			g.casilla = {x: Game.cellX(p.posicion), y: Game.cellY(p.posicion)};
+		else if (p.tipo === "sacrificar") {
+			var z = getSacrificeArea();
+			g.destino = {x: z.x + z.w / 2, y: z.y + z.h / 2, w: z.w, h: z.h};
+		} else if (p.tipo === "exhumar") {
+			var sa = getSideArea(Game.ladoDerecho(Game.PLAYER)), o = L * sa.pileScale;
+			g.destino = {x: sa.pileX, y: sa.pileY, w: o, h: o};
+		}
+		Game.Pista.dibujar(jaws.context, g);
 	}
 
 	// ---------------------------------------------------------------- vista previa de la jugada
@@ -2010,7 +2106,7 @@ function Game() {
 		var pulse = 0.65 + 0.35 * Math.sin(t * 5);
 		var mine = (v.owner === Game.PLAYER) ? "120,185,255" : "255,120,110";
 		var x = Game.cellX(v.position), y = Game.cellY(v.position);
-		var full = (Game.settings.HELP_PREVIEW === true);   // with only the element help: just its warning
+		var full = (Game.settings.HELP_PREVIEW === true) && Game.vistaPreviaPermitida();   // with only the element help: just its warning
 		ctx.save();
 		// the card, translucent, on the target cell
 		var card = turnHand()[(drag !== undefined && drag.moved) ? drag.index : selectedCard];
@@ -3100,7 +3196,7 @@ function Game() {
 	/** Turns left of the ability of a card: Infinity (aura without limit, in its zone), a number, or 0 (not in force). */
 	this.abilityTurnsLeft = function(card) { return Engine.abilityTurnsLeft(state, card); };
 	/** RENDIRSE (botón del menú; pruebas): pide confirmación y se rinde. */
-	this.rendirse = function() { return rendirse(); };
+	this.rendirse = function(sinConfirmar) { return rendirse(sinConfirmar); };
 	/** The engine state (read only for the menu and the lists; tests). */
 	this.getState = function() { return state; };
 

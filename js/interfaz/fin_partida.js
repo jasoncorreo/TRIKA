@@ -50,11 +50,79 @@ Game.FinPartida = {
 
 	setup: function() {
 		var b = Game.FinPartida.el();
+		if (b && b.addEventListener)
+			b.addEventListener("click", function(e) {
+				var t = e.target;
+				while (t && t !== b && !(t.getAttribute && t.getAttribute("data-fin"))) t = t.parentNode;
+				if (t && t !== b) Game.FinPartida.accion(t.getAttribute("data-fin"));
+			}, false);
+		if (Game.Abandonar) Game.Abandonar.setup();
+	}
+};
+
+/**
+ * «ABANDONAR…» del menú de partida: recuadro propio (#abandonar) con Revancha, Menú principal y Cancelar. Con la partida en curso las dos salidas
+ * cuentan como DERROTA: se aplica la acción del motor «rendirse» (la misma de «Rendirse», sin su confirmación), así que el Historial y
+ * Game.Progreso la registran como cualquier derrota; luego Revancha = partida nueva con el mismo rival y Menú principal = título.
+ * En red solo hay «Menú principal» (sin revancha); con la partida ya terminada o en Aprender no se pierde nada.
+ */
+Game.Abandonar = {
+	el: function() { return (typeof document !== "undefined") ? document.getElementById("abandonar") : null; },
+	visible: function() { var b = Game.Abandonar.el(); return !!b && !b.hidden; },
+
+	/** Situación actual (pura sobre la partida): enCurso = hay una partida sin terminar que contaría como derrota; revancha = se ofrece. */
+	contexto: function() {
+		var g = Game.instance, modo = Game.modo;
+		return {
+			enCurso: !!(g && g.partidaEnCurso && g.partidaEnCurso() && modo !== "tutorial"),
+			revancha: modo !== "red" && modo !== "tutorial"
+		};
+	},
+
+	/** HTML del recuadro (pura). */
+	html: function(c) {
+		var h = "<div class=\"aban-caja\"><h2>Abandonar</h2>";
+		h += c.enCurso ? "<p class=\"aviso\">La partida sigue en curso: abandonarla cuenta como una derrota.</p>" : "<p>¿Qué quieres hacer?</p>";
+		h += "<div class=\"aban-acc\">";
+		if (c.revancha) h += "<button type=\"button\" data-aban=\"revancha\">Revancha</button>";
+		h += "<button type=\"button\" data-aban=\"menu\">Menú principal</button><button type=\"button\" data-aban=\"cancelar\">Cancelar</button></div></div>";
+		return h;
+	},
+
+	abrir: function() {
+		var b = Game.Abandonar.el();
+		if (!b) return;
+		if (Game.Menu) Game.Menu.close();
+		if (Game.Sound && Game.Sound.play) Game.Sound.play("PANEL_OPEN");
+		b.innerHTML = Game.Abandonar.html(Game.Abandonar.contexto());
+		b.hidden = false;
+	},
+
+	cerrar: function() {
+		var b = Game.Abandonar.el();
+		if (b && !b.hidden) { b.hidden = true; b.innerHTML = ""; }
+	},
+
+	/** Botón pulsado: "revancha" | "menu" | "cancelar". */
+	accion: function(que) {
+		var A = Game.Abandonar, g = Game.instance, c = A.contexto();
+		if (Game.Sound && Game.Sound.play) Game.Sound.play(que === "cancelar" ? "PANEL_CLOSE" : "BUTTON");
+		A.cerrar();
+		if (que !== "revancha" && que !== "menu") return;
+		if (c.enCurso && g && g.rendirse) g.rendirse(true);   // cuenta como derrota (motivo "rendicion"); sin el recuadro de fin de por medio
+		if (Game.FinPartida) Game.FinPartida.ocultar();
+		if (que === "revancha" && c.revancha && g && g.nuevaPartida) g.nuevaPartida();
+		else Game.irAlMenuPrincipal(true);
+	},
+
+	setup: function() {
+		var b = Game.Abandonar.el();
 		if (!b || !b.addEventListener) return;
 		b.addEventListener("click", function(e) {
 			var t = e.target;
-			while (t && t !== b && !(t.getAttribute && t.getAttribute("data-fin"))) t = t.parentNode;
-			if (t && t !== b) Game.FinPartida.accion(t.getAttribute("data-fin"));
+			if (t === b) { Game.Abandonar.accion("cancelar"); return; }   // clic fuera de la caja
+			while (t && t !== b && !(t.getAttribute && t.getAttribute("data-aban"))) t = t.parentNode;
+			if (t && t !== b) Game.Abandonar.accion(t.getAttribute("data-aban"));
 		}, false);
 	}
 };

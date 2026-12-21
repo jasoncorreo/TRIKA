@@ -220,6 +220,11 @@ Game.updateHelpDisplay = function() {
 	var str = "";
 	for (var k in Game.helpNames) {
 		var on = Game.helpGet(k);
+		if (k === "HELP_PREVIEW" && Game.vistaPreviaBloqueada()) {   // según el nivel de la CPU (Game.vistaPreviaPermitida, js/interfaz/pista.js): se ve pero no se cambia
+			str += "<div class=\"item rule bloqueada\" title=\"" + Game.helpNames[k][1] + "\"><span>" + Game.helpNames[k][0] +
+				"</span><b class=\"off\">No disponible en este nivel</b></div>";
+			continue;
+		}
 		str += "<div class=\"item rule\" onclick=\"Game.toggleHelp('" + k + "')\" title=\"" + Game.helpNames[k][1] + "\"><span>" +
 			Game.helpNames[k][0] + "</span><b class=\"" + (on ? "on" : "off") + "\">" + (on ? "Sí" : "No") + "</b></div>";
 	}
@@ -231,10 +236,18 @@ Game.updateHelpDisplay = function() {
 	var box = document.getElementById("help_popup");
 	if (box)
 		box.innerHTML = str;
+	if (Game.Sound && Game.Sound.actualizarMenu) Game.Sound.actualizarMenu();   // Opciones → Sonido (Música / Efectos)
+};
+
+/** ¿La vista previa de la jugada está vetada en este nivel? (Game.vistaPreviaPermitida la define la «Pista»; sin ella, nunca.) */
+Game.vistaPreviaBloqueada = function() {
+	return typeof Game.vistaPreviaPermitida === "function" && !Game.vistaPreviaPermitida();
 };
 
 /** Enciende o apaga una ayuda. */
 Game.toggleHelp = function(key) {
+	if (key === "HELP_PREVIEW" && Game.vistaPreviaBloqueada())
+		return;   // no se cambia lo guardado
 	Game.helpSet(key, !Game.helpGet(key));
 	try {
 		var saved = {v: 2};
@@ -581,6 +594,9 @@ Game.modo = undefined;
 /** Whether or not the game is in the testing mode (the only one with the testing tools). */
 Game.esPruebas = function() { return Game.modo === "pruebas"; };
 
+/** Vista previa de la jugada (HELP_PREVIEW): contra la CPU solo en el nivel Aprendiz; Guardián, Hechicero y Leyenda no tienen asistencia. No toca lo guardado. */
+Game.vistaPreviaPermitida = function() { return !(Game.modo === "cpu" && Game.settings.AI_OPPONENT !== "APRENDIZ"); };
+
 /** Aplica un modo: reglas, rival, herramientas de pruebas visibles u ocultas. No crea la partida (lo hace Game.elegirModo / main.js). */
 Game.aplicarModo = function(modo) {
 	if (Game.MODOS.indexOf(modo) < 0)
@@ -620,8 +636,9 @@ Game.aplicarModo = function(modo) {
 	var teclas = (typeof document !== "undefined") && document.getElementById("keys-text");
 	if (teclas)
 		teclas.textContent = (modo === "pruebas") ?
-			"Flechas: mover · Z / Enter: elegir · X: deshacer · D: sacrificar · C: carta extra · F1: asistencia IA · I: IA del rival sí/no · O: este menú · Esc: cerrar · Arrastra una carta a Sacrificios, Destierro o al tablero" :
-			"Flechas: mover · Z / Enter: elegir · X: deshacer · D: sacrificar · O: este menú · Esc: cerrar · Arrastra una carta a Sacrificios o al tablero";
+			"Flechas: mover · Z / Enter: elegir · X: deshacer · D: sacrificar · C: carta extra · F1: asistencia IA · F5: reiniciar · I: IA del rival sí/no · M: silencio · O: este menú · Esc: cerrar · Arrastra una carta a Sacrificios, Destierro o al tablero" :
+			(modo === "tutorial" ? "Flechas: mover · Z / Enter: elegir · X: deshacer · D: sacrificar · F5: reintentar la escena · M: silencio · O: este menú · Esc: cerrar · Arrastra una carta a Sacrificios o al tablero" :
+				"Flechas: mover · Z / Enter: elegir · X: deshacer · D: sacrificar · M: silencio · O: este menú · Esc: cerrar · Arrastra una carta a Sacrificios o al tablero");
 	Game.updateHelpDisplay();
 	Game.updateRuleDisplay();
 	Game.updateAIStyleDisplay();

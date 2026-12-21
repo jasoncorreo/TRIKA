@@ -112,7 +112,7 @@ Game.Titulo = {
 	accion: function(btn) {
 		var T = Game.Titulo, v;
 		if (!btn || btn.disabled) return;
-		if (btn.getAttribute("data-mazos") === null && btn.getAttribute("data-creditos") === null && btn.getAttribute("data-bonos") === null && btn.getAttribute("data-estadisticas") === null)
+		if (btn.getAttribute("data-mazos") === null && btn.getAttribute("data-creditos") === null && btn.getAttribute("data-mis-estadisticas") === null && btn.getAttribute("data-bonos") === null && btn.getAttribute("data-estadisticas") === null)
 			Game.Sound.play("BUTTON");   // esos abren un panel, que ya suena
 		if ((v = btn.getAttribute("data-ir"))) {
 			var modo;
@@ -136,6 +136,8 @@ Game.Titulo = {
 			T.irA("principal");
 		else if (btn.getAttribute("data-creditos") !== null)
 			Game.Viewer.open("credits");
+		else if (btn.getAttribute("data-mis-estadisticas") !== null)
+			Game.MisEstadisticas.abrir();   // pantalla del jugador, sin contraseña (js/interfaz/mis_estadisticas.js)
 		else if (btn.getAttribute("data-bonos") !== null)
 			Game.Viewer.open("bonos");   // solo en el menú Pruebas: panel «Bonos y combos» (viewer.js; se guarda en trika.bonos)
 		else if (btn.getAttribute("data-estadisticas") !== null)
@@ -164,9 +166,6 @@ Game.Titulo = {
 		Game.Titulo.rellenarNiveles();
 		if (Game.Mazos && Game.Mazos.setup) Game.Mazos.setup();
 		if (Game.RedUI && Game.RedUI.setup) Game.RedUI.setup();
-		var mp = Game.Titulo.el("menu-principal");
-		if (mp && mp.addEventListener)
-			mp.addEventListener("click", function() { Game.irAlMenuPrincipal(); }, false);
 		var t = Game.Titulo.el("titulo");
 		if (!t || !t.addEventListener) return;
 		var botonDe = function(n) {
@@ -210,10 +209,10 @@ Game.elegirModo = function(modo) {
 	return true;
 };
 
-/** «Menú principal» del menú de opciones: vuelve al título (con confirmación si la partida está en curso). */
-Game.irAlMenuPrincipal = function() {
+/** Vuelve al título (con confirmación si la partida está en curso, salvo `sinConfirmar`: «Abandonar…» ya la preguntó con su recuadro). */
+Game.irAlMenuPrincipal = function(sinConfirmar) {
 	var g = Game.instance;
-	if (g && g.partidaEnCurso && g.partidaEnCurso() && typeof window !== "undefined" && typeof window.confirm === "function" &&
+	if (!sinConfirmar && g && g.partidaEnCurso && g.partidaEnCurso() && typeof window !== "undefined" && typeof window.confirm === "function" &&
 		!window.confirm("Hay una partida en curso: se perderá. ¿Volver al menú principal?"))
 		return false;
 	if (Game.modo === "red" && Game.Red) Game.Red.cerrar();   // sale de la sala (el otro lo verá como una desconexión)

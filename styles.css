@@ -468,8 +468,33 @@ html { height: 100%; overflow: hidden; }
 #red-pausa .note { opacity: .85; font-size: .92em; margin: 4px 0; }
 
 /* fuera del modo de pruebas se ocultan las herramientas de pruebas (Game.aplicarModo pone body.sin-pruebas) */
-body.sin-pruebas #auto, body.sin-pruebas #moves, body.sin-pruebas #rule-options, body.sin-pruebas #historial-btn,
-body.sin-pruebas #rules_popup, body.sin-pruebas #sep-reglas { display: none; }
+body.sin-pruebas #menu-pruebas { display: none; }
+/* «Abandonar…»: recuadro propio (js/interfaz/fin_partida.js, Game.Abandonar) */
+#abandonar { position: fixed; inset: 0; z-index: 30; background: rgba(5, 6, 10, 0.8); display: flex; align-items: center; justify-content: center; color: #d8d4c8; font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif; }
+#abandonar[hidden] { display: none; }
+#abandonar .aban-caja { width: min(88vw, 360px); box-sizing: border-box; padding: 20px; background: linear-gradient(180deg, #1a1d2b, #11131c); border: 1px solid #4b5266; border-radius: 6px; display: flex; flex-direction: column; gap: 10px; }
+#abandonar h2 { margin: 0; font-size: 1.2em; color: #e9c98a; letter-spacing: .06em; text-transform: uppercase; }
+#abandonar p { margin: 0; font-size: 0.95em; line-height: 1.35; }
+#abandonar p.aviso { color: #ff9a8f; }
+#abandonar .aban-acc { display: flex; gap: 8px; flex-wrap: wrap; }
+#abandonar .aban-acc button { flex: 1; min-height: 40px; font: inherit; color: #d8d4c8; background: #262b3a; border: 1px solid #4b5266; border-radius: 4px; padding: 6px 10px; cursor: pointer; }
+#abandonar .aban-acc button:hover, #abandonar .aban-acc button:focus-visible { border-color: #d4b05a; color: #f6e7b8; outline: none; }
+/* MIS ESTADÍSTICAS (Fase 3): pantalla del jugador dentro de #viewer */
+#viewer .me-fila { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; border-bottom: 1px solid #2c3142; font-size: 0.92em; }
+#viewer .me-fila b { color: #f6e7b8; font-weight: normal; text-align: right; }
+#viewer .me-niveles, #viewer .me-logros { margin: 6px 0; }
+#viewer .me-nivel { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; font-size: 0.88em; }
+#viewer .me-nivel.cerrado { opacity: 0.6; }
+#viewer .me-nivel em { font-style: normal; color: #e9c98a; }
+#viewer .nv-vacia { font-style: normal; opacity: 0.3; }
+#viewer .me-logro { padding: 3px 0; opacity: 0.6; }
+#viewer .me-logro.ok { opacity: 1; color: #9fe0a8; }
+#viewer .me-logro small { display: block; color: #a9aec0; }
+#viewer .me-borrar { margin-top: 14px; text-align: center; }
+#viewer .me-borrar button { font: inherit; color: #d8d4c8; background: #262b3a; border: 1px solid #4b5266; border-radius: 4px; padding: 6px 14px; cursor: pointer; }
+#viewer .me-borrar button:hover { border-color: #c96a6a; color: #f2c4c4; }
+#opciones-sec { border-left: 2px solid #4b5266; margin: 2px 0 4px 6px; padding-left: 4px; }
+#opciones-sec .item.rule.bloqueada { opacity: 0.5; cursor: default; }
 /* PROGRESIÓN (Fase 3): tarjetas de nivel del panel «Contra la CPU» y recuadro de fin de partida */
 #titulo button.nivel-tarjeta { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; text-align: left; align-items: baseline; padding-top: 8px; padding-bottom: 8px; }
 #titulo .nivel-tarjeta .nv-estrellas { color: #e9c98a; font-size: 0.72em; white-space: nowrap; }
@@ -776,3 +801,41 @@ button, .item { touch-action: manipulation; }
 	#auction .sobre { height: 120px; }
 	#auction .auction-verdict { margin-top: 0; }
 }
+
+/* Ayuda de reglas y bonos (borrador) */
+#viewer .ayuda-reglas .ar-h { margin: 18px 0 6px; color: #ffe68c; }
+#viewer .ayuda-reglas .ar-index { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+#viewer .ayuda-reglas .ar-index a { color: #7fe0ff; cursor: pointer; text-decoration: underline; }
+#viewer .ayuda-reglas .ar-list { margin: 4px 0 8px; padding-left: 20px; line-height: 1.4; }
+#viewer .ayuda-reglas .ar-list li { margin-bottom: 5px; }
+#viewer .ayuda-reglas .ar-off { margin-top: 10px; opacity: 0.85; }
+#viewer .ayuda-bonos { table-layout: fixed; }
+#viewer .ayuda-bonos th:nth-child(1) { width: 22%; }
+#viewer .ayuda-bonos th:nth-child(2) { width: 58%; }
+#viewer .ayuda-bonos th:nth-child(3) { width: 20%; }
+#viewer .ayuda-bonos td { overflow-wrap: break-word; }
+#viewer .ayuda-bonos td.t, #viewer .ayuda-bonos td.v { white-space: normal; }
+
+/* ---------- Pista (nivel Aprendiz): botón grande y claro; lo coloca js/juego/main.js (pistaBoton) ---------- */
+#pista-btn {
+	position: fixed;
+	z-index: 9;
+	display: none;
+	align-items: center;
+	justify-content: center;
+	gap: 0.35em;
+	box-sizing: border-box;
+	padding: 0 0.6em;
+	border: 2px solid #ffd566;
+	border-radius: 999px;
+	background: linear-gradient(#3a2f12, #1d1806);
+	color: #ffe28a;
+	font: bold 18px 'Open Sans Light', sans-serif;
+	cursor: pointer;
+	box-shadow: 0 0 14px rgba(255, 214, 102, 0.45);
+	animation: pistaLate 1.6s ease-in-out infinite alternate;
+}
+#pista-btn svg { height: 1.5em; width: 1.5em; flex: none; }
+#pista-btn:hover, #pista-btn.activa { background: linear-gradient(#5a4716, #2b2209); color: #fff3c0; }
+@keyframes pistaLate { from { box-shadow: 0 0 6px rgba(255, 214, 102, 0.3); } to { box-shadow: 0 0 18px rgba(255, 214, 102, 0.75); } }
+@media (prefers-reduced-motion: reduce) { #pista-btn { animation: none; } }

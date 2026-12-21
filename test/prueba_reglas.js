@@ -1138,6 +1138,23 @@ pruebaBonos('DOMINIO usa el valor IMPRESO: un 9 que vale 10 por el elemento de l
 	s = t.nuevo(); s.elements[0] = t.Engine.ELEMENTS.FUEGO; rival(t, s, 1); t.mano(s, P, [1,10,1,1], 'AGUA');
 	r = t.jugar(s, P, 0, 20); eq(has(r.events, 'capture'), true, 'el 10-1 = 9 captura'); eq(J(bonos(r.events)), '{"DOMINIO":1}');
 });
+pruebaBonos('ELEMENTO DE LA CASILLA (P-20): una carta NEUTRAL también recibe −1, al atacar y al defender; la del mismo elemento +1', t => {
+	const F = t.Engine.ELEMENTS.FUEGO;
+	// atacar: un 6 contra un 5 (casilla 1 sin elemento)
+	let s = t.nuevo(); t.poner(s, 1, O, [5,5,5,5]); t.mano(s, P, [6,6,6,6]);
+	eq(has(t.jugar(s, P, 0, 20).events, 'capture'), true, 'casilla sin elemento: 6 > 5 captura');
+	s = t.nuevo(); s.elements[0] = F; t.poner(s, 1, O, [5,5,5,5]); t.mano(s, P, [6,6,6,6]);
+	eq(has(t.jugar(s, P, 0, 20).events, 'capture'), false, 'neutral en casilla de fuego: 6 - 1 = 5, empate, no captura');
+	s = t.nuevo(); s.elements[0] = F; t.poner(s, 1, O, [5,5,5,5]); t.mano(s, P, [5,5,5,5], 'FUEGO');
+	eq(has(t.jugar(s, P, 0, 20).events, 'capture'), true, 'fuego en casilla de fuego: 5 + 1 = 6 captura');
+	// defender: la carta neutral del rival en casilla de fuego vale 5 - 1 = 4
+	s = t.nuevo(); s.elements[1] = F; t.poner(s, 1, O, [5,5,5,5]); t.mano(s, P, [5,5,5,5]);
+	eq(has(t.jugar(s, P, 0, 20).events, 'capture'), true, 'defensora neutral en casilla de fuego: 5 > 4, captura');
+	// la vista previa da el mismo −1 a la carta neutral
+	s = t.nuevo(); s.elements[0] = F; t.mano(s, P, [6,6,6,6]);
+	s.turn = P; s.phase = "turn"; const pv = t.Engine.preview(s, 0, 0);
+	eq(pv.element && pv.element.bonus, -1, 'preview: −1 para la carta neutral');
+});
 pruebaBonos('DOMINIO desactivado: sin bonus', t => {
 	let s = t.nuevo(); rival(t, s, 1); t.mano(s, P, [1,10,1,1]); eq(t.jugar(s, P, 0, 20).gain, 0);
 });

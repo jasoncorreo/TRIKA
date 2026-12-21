@@ -58,7 +58,11 @@ prueba('Créditos: js/datos/creditos.js coincide con CREDITOS.md; el visor lo mu
 	const md = G.CREDITOS_MD; G.CREDITOS_MD = undefined;
 	if (G.Viewer.creditsHtml().indexOf('Créditos no disponibles') < 0) throw new Error('sin aviso');
 	G.CREDITOS_MD = md;
-	if (!/id="credits-btn"/.test(fs.readFileSync(path.join(raiz, 'index.html'), 'utf8'))) throw new Error('index.html sin credits-btn');
+	const indexHtml = fs.readFileSync(path.join(raiz, 'index.html'), 'utf8');
+	if (!/data-creditos/.test(indexHtml)) throw new Error('index.html sin data-creditos');
+	if (/id="credits-btn"/.test(indexHtml)) throw new Error('index.html aun tiene credits-btn');
+	if (indexHtml.indexOf('Una carta puede cambiarlo todo.') < 0) throw new Error('index.html sin el lema nuevo');
+	if (indexHtml.indexOf('Prueba del sistema de juego') >= 0) throw new Error('index.html con el lema antiguo');
 });
 
 // ---- Menú principal y modos (fase C, parte 1)
@@ -66,13 +70,11 @@ prueba('index.html: pantalla de título con Jugar / Aprender / Pruebas / Crédit
 	const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 	if (!/id="titulo"/.test(html)) throw new Error('sin #titulo');
 	const principal = html.split('id="titulo-principal"')[1].split('id="titulo-jugar"')[0];
-	for (const a of ['data-ir="jugar"', 'data-ir="aprender"', 'data-mazos', 'data-ir="pruebas"', 'data-creditos']) if (principal.indexOf(a) < 0) throw new Error('falta ' + a);
+	for (const a of ['data-ir="jugar"', 'data-ir="aprender"', 'data-mazos', 'data-ir="pruebas"', 'data-mis-estadisticas', 'data-creditos']) if (principal.indexOf(a) < 0) throw new Error('falta ' + a);
 	const delante = principal.split('id="titulo-pruebas"')[0], pruebas = principal.split('id="titulo-pruebas"')[1], css = fs.readFileSync(path.join(__dirname, '..', 'styles.css'), 'utf8');
-	eq((delante.match(/<button/g) || []).length, 5, 'entradas del título (Jugar, Aprender, Mazos, Pruebas, Créditos)');
+	eq((delante.match(/<button/g) || []).length, 6, 'entradas del título (Jugar, Aprender, Mazos, Pruebas, Mis estadísticas, Créditos)');
 	for (const a of ['data-modo="pruebas"', 'data-estadisticas', 'data-bonos']) if (pruebas.indexOf(a) < 0 || delante.indexOf(a) >= 0) throw new Error(a + ' va solo en el menú de Pruebas');
-	if (!/id="historial-btn"/.test(html) || !/sin-pruebas #historial-btn/.test(css)) throw new Error('Estadísticas solo se abre desde el menú del modo Pruebas');
-	if (!/id="bonos-btn"/.test(html)) throw new Error('el menú de opciones debe tener «Bonos y combos» (#bonos-btn), también fuera del modo de pruebas');
-	if (/sin-pruebas[^{]*#bonos-btn/.test(fs.readFileSync(path.join(__dirname, '..', 'styles.css'), 'utf8'))) throw new Error('#bonos-btn no se oculta fuera del modo de pruebas');
+	if (!/id="historial-btn"/.test(html) || !/sin-pruebas #menu-pruebas/.test(css)) throw new Error('Estadísticas solo se abre desde el menú del modo Pruebas');
 	if (principal.indexOf('data-ir="aprender"') > principal.indexOf('data-mazos') || principal.indexOf('data-mazos') > principal.indexOf('data-ir="pruebas"')) throw new Error('«Mazos» va entre Aprender y Pruebas');
 	for (const f of ['js/motor/mazos_logica.js', 'js/interfaz/mazos.js']) if (html.indexOf(f) < 0) throw new Error('index.html sin ' + f);
 	if (html.indexOf('id="mazos"') < 0 || html.indexOf('id="mazos-aviso"') < 0) throw new Error('sin #mazos / #mazos-aviso');
@@ -82,9 +84,9 @@ prueba('index.html: pantalla de título con Jugar / Aprender / Pruebas / Crédit
 	if (!/data-ir="red"/.test(jugar) || jugar.indexOf('Próximamente') >= 0 || html.indexOf('id="titulo-red"') < 0 || html.indexOf('js/red/red.js') < 0) throw new Error('«En red» debe abrir su panel (data-ir=red, titulo-red) y cargar js/red/red.js');
 	const aprender = html.split('id="titulo-aprender"')[1];
 	if (aprender.split('</div>')[0].indexOf('id="aprender-progreso"') < 0 || html.indexOf('id="aprender-lista"') < 0) throw new Error('el panel Aprender se genera desde Game.LECCIONES (#aprender-progreso, #aprender-lista)');   // la lista de lecciones la escribe js/juego/tutorial.js
-	if (!/id="menu-principal"/.test(html)) throw new Error('sin «Menú principal» en el menú de opciones');
+	if (!/id="abandonar-btn"/.test(html) || !/id="abandonar"/.test(html)) throw new Error('sin «Abandonar…» (y su recuadro) en el menú de partida');
 	for (const f of ['js/interfaz/titulo.js', 'js/datos/tutorial.js', 'js/interfaz/trika.js', 'js/interfaz/consejos.js', 'js/juego/tutorial_logica.js', 'js/juego/tutorial.js']) if (html.indexOf(f) < 0) throw new Error('index.html sin ' + f);
-	if (!/sin-pruebas #moves/.test(fs.readFileSync(path.join(__dirname, '..', 'styles.css'), 'utf8'))) throw new Error('styles.css sin las reglas que ocultan las pruebas');
+	if (!/sin-pruebas #menu-pruebas/.test(fs.readFileSync(path.join(__dirname, '..', 'styles.css'), 'utf8'))) throw new Error('styles.css sin las reglas que ocultan las pruebas');
 	if (!(G.LECCIONES.length >= 1)) throw new Error('sin lecciones'); eq(G.Tutorial.iniciar(G.LECCIONES.length + 1), false);
 });
 
@@ -130,9 +132,9 @@ prueba('elegir modo crea la partida (cpu con IA, local sin IA); sin modo no hay 
 	if (!t2.global('g2.getState()')) throw new Error('elegir cpu crea la partida');
 	t2.global("Game.elegirModo('local')");
 	eq(t2.global('Game.settings.OPPONENT_AI'), false);
-	t2.global("Game.irAlMenuPrincipal = Game.irAlMenuPrincipal; window.confirm = function() { return true; }; Game.irAlMenuPrincipal();");
+	t2.global("window.confirm = function() { return true; }; Game.irAlMenuPrincipal();");
 	eq(t2.global('Game.enMenu'), true, 'Menú principal vuelve al título');
-	t2.global("Game.elegirModo('cpu'); Game.START_AUCTION = false;"); t2.handlers.f5();
+	t2.global("Game.elegirModo('cpu'); Game.START_AUCTION = false; g2.nuevaPartida();");
 	// carta extra (C) y asistencia (F1) no hacen nada fuera de pruebas; en pruebas sí
 	const mano = () => t2.global('g2.getState().player.hand.length');
 	for (let i = 0; i < 6000 && !t2.global('g2.isPlayerTurn()'); i++) t2.global('g2.update()');
@@ -356,6 +358,99 @@ prueba('niveles de IA: panel «Contra la CPU», nivel guardado, ciclo del menú 
 	G1.aplicarModo('cpu'); eq(G1.settings.AI_OPPONENT, 'HECHICERO', 'cpu usa el nivel guardado, no trika.estiloIA');
 	delete almacen['trika.desbloquearTodo'];
 	G1.aplicarModo('cpu'); eq(G1.settings.AI_OPPONENT, 'APRENDIZ', 'un nivel guardado pero cerrado no se juega');
+});
+
+prueba('ayuda de reglas: bonos activos con su valor, apagados fuera de la tabla, sin nombres internos', () => {
+	const t2 = cargar(), G2 = t2.global('Game'), E2 = t2.global('Engine');
+	let html = G2.AyudaReglas.html();
+	const activos = G2.BONUS_OPTIONS.filter(o => o.grupo !== 'victorias' && G2.ruleOptionOn(o));
+	if (activos.length < 15) throw new Error('pocos bonos activos: ' + activos.length);
+	const plano = h => h.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+	for (const o of activos) {
+		if (!html.includes(o.texto)) throw new Error('falta ' + o.texto);
+		if (o.grupo !== 'multiplicadores' && !plano(html).includes(o.valor())) throw new Error('falta el valor de ' + o.texto);
+	}
+	if (html.includes('¡FURIA!') || html.includes('¡BONUS!')) { if (!/Desactivados/.test(html)) throw new Error('un bono apagado fuera del apartado plegado'); }
+	const antes = html.indexOf('<details'), tabla = html.slice(0, antes < 0 ? html.length : antes);
+	if (tabla.includes('¡FURIA!') || tabla.includes('¡BONUS!')) throw new Error('un bono apagado sale en la tabla');
+	G2.alternarBono('HUMILLACION'); html = G2.AyudaReglas.html();
+	const d = html.indexOf('<details'); if (d < 0 || html.slice(0, d).includes('¡HUMILLACIÓN!')) throw new Error('HUMILLACIÓN apagado sigue en la tabla');
+	if (!html.slice(d).includes('¡HUMILLACIÓN!')) throw new Error('HUMILLACIÓN apagado no sale en Desactivados');
+	if (/BONUS_|TEMPLANZA|VICTORIA_|_VALUE|undefined|NaN/.test(html)) throw new Error('nombre interno o valor roto en la ayuda');
+	for (const id of ['objetivo', 'turno', 'cartas', 'capturar', 'lineas', 'bonos']) if (!html.includes('id="ar-' + id + '"')) throw new Error('falta el apartado ' + id);
+});
+
+// ---- Menú de partida y menú de Pruebas separados; Abandonar; Música / Efectos
+prueba('menú de partida: Reglas y bonos, Opciones, Rendirse y Abandonar fuera de Pruebas; las herramientas, en un bloque #menu-pruebas que se oculta fuera de Pruebas', () => {
+	const raiz = path.join(__dirname, '..'), html = fs.readFileSync(path.join(raiz, 'index.html'), 'utf8'), css = fs.readFileSync(path.join(raiz, 'styles.css'), 'utf8');
+	const panel = html.split('id="menu-panel"')[1].split('id="fin-partida"')[0], antes = panel.split('id="menu-pruebas"')[0], pruebas = panel.split('id="menu-pruebas"')[1];
+	const orden = ['id="reglas-btn"', 'id="opciones-btn"', 'id="rendirse"', 'id="abandonar-btn"'].map(a => antes.indexOf(a));
+	if (orden.some(i => i < 0) || orden.some((i, k) => k && i < orden[k - 1])) throw new Error('orden del menú normal: ' + orden);
+	for (const id of ['help_popup', 'sonido_popup']) if (antes.indexOf('id="' + id + '"') < 0 || antes.indexOf('id="' + id + '"') < antes.indexOf('id="opciones-sec"')) throw new Error(id + ' va dentro de Opciones');
+	for (const id of ['auto', 'ai-style', 'bonos-btn', 'restart', 'historial-btn', 'moves', 'rule-options', 'rules_popup']) {
+		if (pruebas.indexOf('id="' + id + '"') < 0 || antes.indexOf('id="' + id + '"') >= 0) throw new Error(id + ' es solo del bloque de Pruebas');
+	}
+	for (const id of ['bonus-help', 'menu-principal', 'id="sound"']) if (panel.indexOf(id.startsWith('id=') ? id : 'id="' + id + '"') >= 0) throw new Error('retirado del menú: ' + id);
+	if (!/body\.sin-pruebas #menu-pruebas \{ display: none/.test(css)) throw new Error('el bloque de Pruebas se oculta fuera de Pruebas');
+	const set = fs.readFileSync(path.join(raiz, 'js/ajustes/settings.js'), 'utf8').split('Game.aplicarModo = ')[1].split('Game.updateHelpDisplay')[0];
+	eq((set.match(/F1: asistencia IA/g) || []).length, 1, 'el texto de teclas menciona F1 solo en Pruebas'); eq((set.match(/F5: reiniciar/g) || []).length, 1);
+});
+
+prueba('Opciones: la vista previa se muestra bloqueada («No disponible en este nivel») si Game.vistaPreviaPermitida() es falso y no cambia lo guardado', () => {
+	const t1 = cargar(), G1 = t1.global('Game'), almacen = conAlmacen(t1), els = {}, base = t1.sb.document.getElementById;
+	t1.sb.document.getElementById = id => els[id] || (els[id] = Object.assign(base(id) || {}, {hidden: true, innerHTML: ''}));
+	G1.aplicarModo('cpu'); G1.helpSet('HELP_PREVIEW', true);
+	if (/No disponible/.test(els.help_popup.innerHTML)) throw new Error('sin la Pista, permitida');
+	G1.vistaPreviaPermitida = () => false; G1.updateHelpDisplay();
+	if (!/Vista previa de la jugada<\/span><b class="off">No disponible en este nivel/.test(els.help_popup.innerHTML)) throw new Error('falta la nota: ' + els.help_popup.innerHTML.slice(0, 200));
+	G1.toggleHelp('HELP_PREVIEW'); eq(G1.helpGet('HELP_PREVIEW'), true, 'no se cambia'); eq('trika.ayudas' in almacen, false, 'ni se guarda');
+	G1.vistaPreviaPermitida = () => true; G1.toggleHelp('HELP_PREVIEW'); eq(G1.helpGet('HELP_PREVIEW'), false);
+});
+
+prueba('Sonido: Música y Efectos por separado, guardados en trika.sonido y aplicados al cargar', () => {
+	const t1 = cargar(), G1 = t1.global('Game'), almacen = conAlmacen(t1), S = G1.Sound;
+	t1.global("Game.__sonadas = 0; Game.__pausas = 0; Howl = function() { this.volume = function() {}; this.play = function() { Game.__sonadas++; }; };" +
+		"Audio = function() { this.paused = false; this.pause = function() { this.paused = true; Game.__pausas++; }; this.play = function() { this.paused = false; return null; }; this.addEventListener = function() {}; };");
+	const estado = () => [S.musicaActiva(), S.efectosActivos()], efecto = S.effect(['x.wav']);
+	S.cargarPreferencias(); eq(estado(), [true, true], 'por defecto, todo encendido'); eq('trika.sonido' in almacen, false);
+	t1.global('Game.isMuted = false'); G1.Sound.unlocked = true;
+	efecto.play(); eq(G1.__sonadas, 1, 'Efectos Sí: suena');
+	S.alternar('efectos'); eq(estado(), [true, false]); eq(JSON.parse(almacen['trika.sonido']), {musica: true, efectos: false});
+	efecto.howl; const n = G1.__sonadas; efecto.play(); eq(G1.__sonadas, n, 'Efectos No: no suena');
+	t1.global('Game.Sound.nodoMusica().pause = function() { Game.__pausas++; }'); S.alternar('musica'); eq(estado(), [false, false]); eq(JSON.parse(almacen['trika.sonido']), {musica: false, efectos: false}); eq(G1.__pausas, 1, 'Música No pausa la pista');
+	S.alternar('nada'); eq(estado(), [false, false], 'clave desconocida: nada');
+	const t2 = cargar(), G2 = t2.global('Game'); conAlmacen(t2, almacen); G2.Sound.cargarPreferencias(); eq([G2.Sound.musicaActiva(), G2.Sound.efectosActivos()], [false, false], 'se respeta al volver a cargar');
+	almacen['trika.sonido'] = '{{{'; const t3 = cargar(), G3 = t3.global('Game'), al3 = conAlmacen(t3, almacen); G3.Sound.cargarPreferencias(); eq([G3.Sound.musicaActiva(), G3.Sound.efectosActivos()], [true, true], 'datos dañados: se ignoran');
+	al3['trika.sonido'] = JSON.stringify({musica: 'no', efectos: false}); G3.Sound.cargarPreferencias(); eq([G3.Sound.musicaActiva(), G3.Sound.efectosActivos()], [true, false], 'solo valores booleanos');
+});
+
+prueba('Abandonar: con la partida en curso cuenta como derrota (Progreso e Historial) y sigue con Revancha o el título; F5 no reinicia fuera de Pruebas', () => {
+	const t2 = cargar(), almacen = conAlmacen(t2);
+	t2.global('Game.modo = undefined; Game.enMenu = false; var g2 = new Game(); g2.setup(); Game.START_AUCTION = false;');
+	t2.global("Game.elegirModo('cpu'); Game.START_AUCTION = false; g2.nuevaPartida();");
+	const listo = () => { for (let i = 0; i < 6000 && !t2.global('g2.isPlayerTurn()'); i++) t2.global('g2.update()'); if (!t2.global('g2.isPlayerTurn()')) throw new Error('no llegó al turno del jugador'); };
+	listo();
+	const estado = () => t2.global('g2.getState()'), nivel = t2.global('Game.settings.AI_OPPONENT');
+	const derrotas = () => (JSON.parse(almacen['trika.progreso'] || '{"derrotas":{}}').derrotas[nivel] || 0), historial = () => JSON.parse(almacen['trika.historial'] || '{"partidas":[]}').partidas;
+	const s0 = estado(); t2.handlers.f5(); if (estado() !== s0) throw new Error('F5 reinició fuera de Pruebas');
+	eq(t2.global('Game.Abandonar.contexto()'), {enCurso: true, revancha: true});
+	const html = t2.global('Game.Abandonar.html(Game.Abandonar.contexto())');
+	for (const a of ['derrota', 'data-aban="revancha"', 'data-aban="menu"', 'data-aban="cancelar"']) if (html.indexOf(a) < 0) throw new Error('falta en el recuadro: ' + a);
+	t2.global("window.confirm = function() { throw new Error('no debe usar window.confirm'); };");
+	t2.global("Game.Abandonar.accion('cancelar')"); eq(t2.global('g2.partidaEnCurso()'), true, 'Cancelar no hace nada'); eq(derrotas(), 0);
+	t2.global("Game.Abandonar.accion('revancha')");
+	eq(derrotas(), 1, 'Progreso apunta la derrota'); eq(historial().length, 1); eq([historial()[0].motivo, historial()[0].gana], ['rendicion', 'rojo']);
+	eq(t2.global('!Game.enMenu && g2.partidaEnCurso()'), true, 'Revancha: partida nueva en curso'); if (estado() === s0) throw new Error('Revancha no creó una partida nueva'); listo();
+	t2.global("Game.Abandonar.accion('menu')"); eq(t2.global('Game.enMenu'), true, 'Menú principal: título'); eq(derrotas(), 2); eq(historial().length, 2);
+	// con la partida ya terminada no se apunta otra derrota
+	t2.global("Game.elegirModo('cpu'); Game.START_AUCTION = false; g2.nuevaPartida();"); listo(); t2.global("g2.rendirse(true)"); eq(derrotas(), 3);
+	eq(t2.global('Game.Abandonar.contexto().enCurso'), false); t2.global("Game.Abandonar.accion('menu')"); eq(derrotas(), 3, 'terminada: sin derrota extra'); eq(t2.global('Game.enMenu'), true);
+	// en red solo «Menú principal»; en el tutorial tampoco hay revancha ni derrota
+	t2.global("Game.modo = 'red'"); eq(t2.global('Game.Abandonar.contexto().revancha'), false);
+	if (/data-aban="revancha"/.test(t2.global('Game.Abandonar.html(Game.Abandonar.contexto())'))) throw new Error('en red no hay revancha');
+	t2.global("Game.modo = 'tutorial'"); eq(t2.global('Game.Abandonar.contexto()'), {enCurso: false, revancha: false});
+	// F5 sí reinicia en Pruebas
+	t2.global("Game.aplicarModo('pruebas'); Game.enMenu = false; Game.START_AUCTION = false; g2.nuevaPartida();"); listo(); const s1 = estado(); t2.handlers.f5(); if (estado() === s1) throw new Error('F5 no reinició en Pruebas');
 });
 
 console.log('menú de reglas: ' + ok + ' pruebas correctas, ' + fallas + ' fallidas');

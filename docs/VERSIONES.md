@@ -4,6 +4,11 @@ Cada compilación queda aquí (la más nueva arriba). Se hace con `npm run compi
 
 | Versión | Fecha y hora (Costa Rica) | Qué cambió | Pruebas |
 |---|---|---|---|
+| 211226.1313 | 2026-12-21 13:13 | Fase 4: prueba que fija la regla P-20 (carta neutral −1 en casilla con elemento; el motor ya la aplicaba, sin cambio de juego) | reglas 339 · IA 46 · sonidos 18 · creador 10 · humo 3 partidas, 0 anomalías |
+| 211226.1307 | 2026-12-21 13:07 | Fase 3: «Mis estadísticas» (récord contra la CPU por nivel, logros, Aprender, red) con Borrar progreso; equilibrio solo en Pruebas | reglas 338 · IA 46 · sonidos 18 · creador 10 · humo 3 partidas, 0 anomalías |
+| 211226.1226 | 2026-12-21 12:26 | Fase 2 (revisión): sin botón F1 en la subasta fuera de Pruebas; Pista bajo el menú; tabla de bonos de la ayuda más legible | reglas 338 · IA 46 · sonidos 18 · creador 10 · humo 3 partidas, 0 anomalías |
+| 211226.1216 | 2026-12-21 12:16 | Fase 2: menú de partida (Reglas y bonos, Opciones con ayudas y sonido, Rendirse, Abandonar) separado del de Pruebas; Pista en Aprendiz; sin vista previa en Guardián, Hechicero y Leyenda | reglas 338 · IA 46 · sonidos 18 · creador 10 · humo 3 partidas, 0 anomalías |
+| 211226.1149 | 2026-12-21 11:49 | Fase 1: lema «Una carta puede cambiarlo todo.» en el título; Créditos solo en el menú de título | reglas 338 · IA 46 · sonidos 18 · creador 10 · humo 3 partidas, 0 anomalías |
 | 171226.2305 | 2026-12-17 23:05 | ¡RETORNO! tiene sonido propio («Levántate») | reglas 338 · IA 46 · sonidos 18 · creador 10 · humo 3 partidas, 0 anomalías |
 | 171226.2258 | 2026-12-17 22:58 | ¡NEXO! vuelve a dar maná; 11 canciones nuevas con el volumen igualado; frases de los rivales aprobadas | reglas 338 · IA 46 · sonidos 18 · creador 10 · humo 3 partidas, 0 anomalías |
 | 171226.2234 | 2026-12-17 22:34 | Cuatro sonidos para ¡EXHUMAR!, ¡RETORNO! en la lección de la subasta, Aprendiz y Guardián más fáciles | reglas 338 · IA 46 · sonidos 18 · creador 10 · humo 3 partidas, 0 anomalías |

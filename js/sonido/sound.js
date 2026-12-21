@@ -19,6 +19,8 @@ var _tickIndex = 0, _tickLast = -1e9;
  * tipo: "" | "menu" | "partida" | "media" | "intensa" | "victoria" | "derrota"; url: pista pedida; puesta: pista cargada en el nodo (distinta
  * de url mientras la anterior se funde); token: sube con cada cambio; rampa: sube con cada cambio de volumen; baraja/ultima: por tipo.
  */
+/** Música y efectos por separado (Opciones → Sonido; guardado en trika.sonido). Variable propia: las pruebas sustituyen las propiedades de Game.Sound. */
+var _pref = {musica: true, efectos: true};
 var _musica = {tipo: "", url: "", puesta: "", nodo: null, token: 0, rampa: 0, fallos: 0, baraja: {}, ultima: {}, desde: 0};
 /** Duración del fundido al cambiar de pista (ms). */
 var MUSICA_FUNDIDO = 600;
@@ -289,7 +291,7 @@ Game.Sound = {
 			if (_musica.tipo === "victoria" || _musica.tipo === "derrota" || _musica.puesta !== _musica.url) return;
 			if (Date.now() - _musica.desde >= MUSICA_MINIMO) { Game.Sound.musica(_musica.tipo, true); return; }
 			nodo.currentTime = 0;   // corta: se repite
-			if (Game.isMuted) return;
+			if (Game.isMuted || !_pref.musica) return;
 			var promesa = nodo.play();
 			if (promesa && promesa["catch"]) promesa["catch"](function() { /* bloqueada: se reintenta con un clic */ });
 		}, false);
@@ -356,7 +358,7 @@ Game.Sound = {
 	 */
 	startBgm: function() {
 		var nodo = _musica.nodo;
-		if (!nodo || !nodo.play || !_musica.puesta || Game.isMuted || !nodo.paused || nodo.ended) return;
+		if (!nodo || !nodo.play || !_musica.puesta || Game.isMuted || !_pref.musica || !nodo.paused || nodo.ended) return;
 		var promesa = nodo.play();
 		if (promesa && promesa["catch"]) promesa["catch"](function() { /* bloqueada o sustituida: se reintenta con el primer clic */ });
 	},
@@ -380,7 +382,7 @@ Game.Sound = {
 			 */
 			play: function(strength, rate) {
 				// not while the sound is off, nor before the first click/key (the browser would block it)
-				if (Game.isMuted || !Game.Sound.unlocked)
+				if (Game.isMuted || !_pref.efectos || !Game.Sound.unlocked)
 					return;
 				var now = Date.now();
 				if (now - last < 60)
@@ -539,7 +541,58 @@ Game.Sound = {
 		if (Game.isMuted)
 			Howler.mute();
 		Game.Sound.updateIcon();
-		document.getElementById("sound").addEventListener("click", Game.Sound.toggle, false);
+		var botonSonido = document.getElementById("sound");   // el ítem suelto ya no está en el menú (Opciones → Sonido); la tecla M sigue
+		if (botonSonido) botonSonido.addEventListener("click", Game.Sound.toggle, false);
+		Game.Sound.cargarPreferencias();
+	},
+
+	/** Música y efectos por separado (Opciones → Sonido). La tecla M (Game.isMuted) lo silencia todo aparte. */
+	musicaActiva: function() { return _pref.musica; },
+	efectosActivos: function() { return _pref.efectos; },
+
+	/** Recupera lo guardado ({musica, efectos}) y lo aplica. */
+	cargarPreferencias: function() {
+		try {
+			var p = JSON.parse(window.localStorage.getItem("trika.sonido") || "null");
+			if (p && typeof p === "object") {
+				if (typeof p.musica === "boolean") _pref.musica = p.musica;
+				if (typeof p.efectos === "boolean") _pref.efectos = p.efectos;
+			}
+		} catch (e) { /* sin almacenamiento o datos dañados: todo encendido */ }
+		Game.Sound.aplicarMusica();
+		Game.Sound.actualizarMenu();
+	},
+
+	guardarPreferencias: function() {
+		try { window.localStorage.setItem("trika.sonido", JSON.stringify({musica: _pref.musica, efectos: _pref.efectos})); } catch (e) { /* solo esta sesión */ }
+	},
+
+	/** Pausa o reanuda la pista puesta según «Música» (sin tocar Howl: es el <audio> único). */
+	aplicarMusica: function() {
+		if (!_pref.musica) { if (_musica.nodo && _musica.nodo.pause) _musica.nodo.pause(); }
+		else Game.Sound.startBgm();
+	},
+
+	/** Enciende o apaga la música ("musica") o los efectos ("efectos") y lo guarda. */
+	alternar: function(que) {
+		var S = Game.Sound;
+		if (que === "musica") { _pref.musica = !_pref.musica; S.aplicarMusica(); }
+		else if (que === "efectos") _pref.efectos = !_pref.efectos;
+		else return;
+		S.guardarPreferencias();
+		S.actualizarMenu();
+	},
+
+	/** Las dos filas de Opciones → Sonido (#sonido_popup). */
+	actualizarMenu: function() {
+		var box = (typeof document !== "undefined") ? document.getElementById("sonido_popup") : null;
+		if (!box) return;
+		var fila = function(que, texto, ayuda, on) {
+			return "<div class=\"item rule\" onclick=\"Game.Sound.alternar('" + que + "')\" title=\"" + ayuda + "\"><span>" + texto + "</span><b class=\"" +
+				(on ? "on" : "off") + "\">" + (on ? "Sí" : "No") + "</b></div>";
+		};
+		box.innerHTML = fila("musica", "Música", "La música de fondo (la tecla M silencia todo)", _pref.musica) +
+			fila("efectos", "Efectos", "Los sonidos de las jugadas y los bonos (la tecla M silencia todo)", _pref.efectos);
 	},
 
 	/** Turns the sound on or off. */
