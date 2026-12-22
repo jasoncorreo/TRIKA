@@ -669,6 +669,25 @@ html, body { overscroll-behavior: none; }
 canvas#gameCanvas { touch-action: none; }
 button, .item { touch-action: manipulation; }
 /* pantallas táctiles: iconos con tamaño para el dedo (en apaisado el alto de la pantalla es pequeño y los vh se quedan cortos) */
+/* «Conectar teléfono» (TRIKA Lector por Bluetooth): js/interfaz/lector_ui.js */
+#lector { position: fixed; inset: 0; z-index: 18; overflow: auto; display: flex; background: rgba(5, 6, 10, 0.82); color: #d8d4c8; font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif; }
+#lector[hidden], #lector-aviso[hidden], #menu #lector-btn[hidden] { display: none; }
+#lector .lector-caja { margin: auto; box-sizing: border-box; width: min(94vw, 520px); padding: 16px 20px; background: #171a26; border: 1px solid #6b5a2a; border-radius: 6px; font-size: 16px; line-height: 1.45; }
+#lector h2 { margin: 0 0 8px; font-weight: normal; font-size: 1.25em; color: #e9d596; }
+#lector ol { margin: 0 0 12px; padding-left: 1.4em; }
+#lector li { margin-bottom: 6px; }
+#lector li b { font-weight: normal; color: #f6e7b8; }
+#lector-estado { color: #e9d596; }
+#lector-estado.bien { color: #9fdc9a; }
+#lector-estado.mal { color: #ffc9a0; }
+#lector-ultima { margin-top: 6px; color: #f6e7b8; }
+#lector-ultima:empty { display: none; }
+#lector .lector-acc { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+#lector button { font: inherit; min-height: 42px; color: #d8d4c8; background: #262b3a; border: 1px solid #4b5266; border-radius: 4px; padding: 6px 16px; cursor: pointer; }
+#lector #lector-conectar { color: #f6e7b8; border-color: #d4b05a; }
+#lector button:hover, #lector button:focus-visible { border-color: #d4b05a; color: #f6e7b8; outline: none; }
+#lector-aviso { position: fixed; left: 50%; top: 9vh; transform: translateX(-50%); z-index: 31; box-sizing: border-box; width: max-content; max-width: min(92vw, 560px); padding: 9px 16px; background: rgba(20, 22, 32, 0.95); border: 1px solid #6b5a2a; border-radius: 4px; color: #f6e7b8; font: 16px Georgia, serif; text-align: center; pointer-events: none; }
+#lector-aviso.mal { color: #ffc9a0; }
 /* «Leer carta por NFC» (menú Pruebas, solo en el APK): js/interfaz/nfc_ui.js. De pie: carta arriba y datos debajo; apaisado: en dos columnas */
 #nfc { position: fixed; inset: 0; z-index: 17; overflow: auto; display: flex; background: radial-gradient(ellipse at 50% 35%, #232736 0%, #11131c 55%, #07080c 100%); color: #d8d4c8; font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif; }
 #nfc[hidden], #nfc [hidden] { display: none; }

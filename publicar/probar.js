@@ -13,7 +13,7 @@ const fs = require('fs'), path = require('path'), os = require('os');
 const {spawn, execFileSync} = require('child_process');
 const {ofuscar, listar, versionActual, RAIZ, DIST} = require('./construir.js');
 
-const PRUEBAS = ['reglas', 'ia', 'niveles', 'repeticiones', ['humo', '3'], 'mazos', 'menu', 'tutorial', 'tutorial_ui', 'red', 'pila_mano', 'nfc', 'historial', 'progreso', 'pista', 'mis_estadisticas', 'transporte', 'central', 'creador'];
+const PRUEBAS = ['reglas', 'ia', 'niveles', 'repeticiones', ['humo', '3'], 'mazos', 'menu', 'tutorial', 'tutorial_ui', 'red', 'pila_mano', 'nfc', 'lector', 'historial', 'progreso', 'pista', 'mis_estadisticas', 'transporte', 'central', 'creador'];
 const A_LA_VEZ = 4;
 // comprobaciones que dependen del texto del código fuente: [prueba, texto que lee, texto equivalente sobre la copia legible]
 const TEXTO_FUENTE = [

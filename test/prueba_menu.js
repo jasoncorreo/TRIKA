@@ -73,7 +73,7 @@ prueba('index.html: pantalla de título con Jugar / Aprender / Pruebas / Crédit
 	const principal = html.split('id="titulo-principal"')[1].split('id="titulo-jugar"')[0];
 	for (const a of ['data-ir="jugar"', 'data-ir="aprender"', 'data-mazos', 'data-ir="pruebas"', 'data-mis-estadisticas', 'data-creditos']) if (principal.indexOf(a) < 0) throw new Error('falta ' + a);
 	const delante = principal.split('id="titulo-pruebas"')[0], pruebas = principal.split('id="titulo-pruebas"')[1], css = fs.readFileSync(path.join(__dirname, '..', 'styles.css'), 'utf8');
-	eq((delante.match(/<button/g) || []).length, 6, 'entradas del título (Jugar, Aprender, Mazos, Pruebas, Mis estadísticas, Créditos)');
+	eq((delante.match(/<button/g) || []).length, 7, 'entradas del título (Jugar, Aprender, Mazos, Conectar teléfono (oculto sin Bluetooth), Pruebas, Mis estadísticas, Créditos)');
 	for (const a of ['data-modo="pruebas"', 'data-estadisticas', 'data-bonos']) if (pruebas.indexOf(a) < 0 || delante.indexOf(a) >= 0) throw new Error(a + ' va solo en el menú de Pruebas');
 	if (!/id="historial-btn"/.test(html) || !/sin-pruebas #menu-pruebas/.test(css)) throw new Error('Estadísticas solo se abre desde el menú del modo Pruebas');
 	if (principal.indexOf('data-ir="aprender"') > principal.indexOf('data-mazos') || principal.indexOf('data-mazos') > principal.indexOf('data-ir="pruebas"')) throw new Error('«Mazos» va entre Aprender y Pruebas');

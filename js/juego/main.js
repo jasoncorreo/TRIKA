@@ -3360,6 +3360,29 @@ function Game() {
 	/** The "Destierro" zone of a player (sacrificed and banished cards, oldest first). */
 	this.getExile = function(owner) { return side(owner).exile; };
 
+	/**
+	 * Carta física leída con el teléfono (js/interfaz/lector_ui.js): si está en la mano de quien juega ahora, queda elegida como con un clic; la
+	 * casilla se elige en pantalla. Nunca dice nada de las cartas del rival.
+	 * @return {string} "elegida" | "enMazo" | "usada" | "ajena" | "noToca" | "sinPartida"
+	 */
+	this.elegirCartaLeida = function(id) {
+		if (!init || state === undefined || isGameOver()) return "sinPartida";
+		if (Game.modo === "tutorial" || !canAct() || (drag !== undefined && drag.moved)) return "noToca";
+		var yo = state.turn, mano = turnHand(), i, esa = function(c) { return !!c && c.id === id; };
+		var mia = function(c) { return esa(c) && (c.deckOwner === yo || c.originalOwner === yo); };
+		for (i = 0; i < mano.length; i++)
+			if (esa(mano[i])) {
+				selectedCard = i;
+				selectedPosition = -1;
+				Game.PilaMano.fijar(yo, i);
+				clearPinnedCard();
+				return "elegida";
+			}
+		if (side(yo).deck.some(esa)) return "enMazo";
+		var fuera = state.board.concat(state.player.graveyard, state.opponent.graveyard, state.player.exile, state.opponent.exile);
+		return fuera.some(mia) ? "usada" : "ajena";
+	};
+
 	/** Whether or not it is the turn of the human player and they can act now. */
 	this.isPlayerTurn = function() { return canAct() && state.turn == Game.PLAYER; };
 

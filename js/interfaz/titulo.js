@@ -113,7 +113,7 @@ Game.Titulo = {
 	accion: function(btn) {
 		var T = Game.Titulo, v;
 		if (!btn || btn.disabled) return;
-		if (btn.getAttribute("data-mazos") === null && btn.getAttribute("data-creditos") === null && btn.getAttribute("data-mis-estadisticas") === null && btn.getAttribute("data-bonos") === null && btn.getAttribute("data-estadisticas") === null && btn.getAttribute("data-nfc") === null)
+		if (btn.getAttribute("data-mazos") === null && btn.getAttribute("data-lector") === null && btn.getAttribute("data-creditos") === null && btn.getAttribute("data-mis-estadisticas") === null && btn.getAttribute("data-bonos") === null && btn.getAttribute("data-estadisticas") === null && btn.getAttribute("data-nfc") === null)
 			Game.Sound.play("BUTTON");   // esos abren un panel, que ya suena
 		if ((v = btn.getAttribute("data-ir"))) {
 			var modo;
@@ -143,6 +143,8 @@ Game.Titulo = {
 			Game.Viewer.open("bonos");   // solo en el menú Pruebas: panel «Bonos y combos» (viewer.js; se guarda en trika.bonos)
 		else if (btn.getAttribute("data-estadisticas") !== null)
 			Game.EstadisticasUI.abrir();
+		else if (btn.getAttribute("data-lector") !== null)
+			Game.LectorUI.abrir();   // cartas físicas con TRIKA Lector (js/interfaz/lector_ui.js)
 		else if (btn.getAttribute("data-nfc") !== null)
 			Game.NfcUI.abrir();   // Pruebas, solo en el APK (js/interfaz/nfc_ui.js)
 		else if (btn.getAttribute("data-desbloquear") !== null) {   // Pruebas: abre (o vuelve a cerrar) todos los niveles de la CPU

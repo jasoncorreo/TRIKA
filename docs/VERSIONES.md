@@ -4,6 +4,7 @@ Cada compilación queda aquí (la más nueva arriba). Se hace con `npm run compi
 
 | Versión | Fecha y hora (Costa Rica) | Qué cambió | Pruebas |
 |---|---|---|---|
+| 221226.1623 | 2026-12-22 16:23 | Conectar teléfono: TRIKA Lector manda por Bluetooth la carta física leída; se añade al mazo o queda elegida en la mano | reglas 344 · IA 47 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 221226.1545 | 2026-12-22 15:45 | 176 ilustraciones renombradas con el nombre actual de su criatura (mismo número) | reglas 344 · IA 47 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 221226.1532 | 2026-12-22 15:32 | Criaturas desde la base TRIKA como única fuente: 755 criaturas, 240 ya en sus cartas con nombre e imagen; comprobador base / local / publicado | reglas 344 · IA 47 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 221226.1503 | 2026-12-22 15:03 | Los 100 mazos hechos de la base en «Mazos» (ver, usar o copiar para modificar); la CPU y quien no elige mazo juegan con uno de ellos al azar | reglas 344 · IA 47 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |

@@ -735,6 +735,14 @@ Capa **opcional** del APK Android (Capacitor con `@capgo/capacitor-nfc`): en el 
 - **Archivos:** `js/nfc/nfc.js` (`Game.Nfc`: interpretación y plugin, sin DOM), `js/interfaz/nfc_ui.js` (`Game.NfcUI`, pantalla `#nfc`). Prueba: `test/prueba_nfc.js` (`npm run test:nfc`, también en `npm test`).
 - **No detecta** la posición de la carta en el tablero ni su rotación: solo qué carta es. Todavía no interviene en la partida.
 
+## Cartas físicas con el teléfono: TRIKA Lector (Bluetooth)
+Capa **opcional** para jugar en la PC con cartas físicas: la APP Android «TRIKA Lector» lee el chip y manda el número por Bluetooth LE. Solo en Chrome o Edge (Web Bluetooth); en otros navegadores no hay botones y el juego no cambia. No usa internet.
+- **Conectar:** título, menú de partida o editor de «Mazos» → **Conectar teléfono**. Se conecta y desconecta a mano en cada visita; si se cae, reintenta a 1, 3 y 6 s.
+- **Mazos:** en el editor, cada carta leída se añade (mismas reglas: sin repetidas, hasta 300 de maná); la APP muestra cuántas faltan para el mínimo.
+- **Partida:** en tu turno, la carta leída queda **elegida en tu mano** (también en la pila de mano); la casilla se elige en pantalla. No la juega. Si no está en tu mano, dice si sigue en tu mazo, si ya se usó o si no es tuya; nunca informa de las cartas del rival. En Aprender no actúa.
+- **Protocolo** (APP 1.0; servicio `7b1e0001-5452-494b-4120-4c4543544f52`): lectura por notificación en `7b1e0002-…` = `[1, tipo (1 carta, 2 sin grabar), secuencia, id alto, id bajo, largo del chip, chip…]`; respuesta escrita en `7b1e0003-…` antes de 5 s = `[1, código, secuencia, faltan]`. Códigos: 0 aceptada (entró en su mano), 1 elegida, 2 no está en el mazo, 3 ya usada, 4 no toca, 5 chip sin grabar, 6 añadida al mazo, 7 sin partida. El 0 no se usa: el juego reparte las manos.
+- **Archivos:** `js/nfc/lector.js` (`Game.Lector`, sin DOM), `js/interfaz/lector_ui.js` (`Game.LectorUI`, `#lector`), `elegirCartaLeida` en main.js. Prueba con un teléfono simulado: `test/prueba_lector.js` (`npm run test:lector`).
+
 ## Herramientas (`tools/`)
  * **Criaturas: la base TRIKA es la única fuente** (decisión del usuario, 22-dic-2026; campos y reglas en `DICCIONARIO_DATOS.md`). CARTA 1—1 CRIATURA 1—1 HABILIDAD: el nombre, la imagen y la habilidad de una carta son los de su criatura.
    * **`npm run base`** (`tools/creadores/traer_base.js`, solo SELECT; también lo corre `npm run compilar`) escribe `js/datos/criaturas.js` (todas: `{id, nombre, descrip, tipo, elemento, nivel, carta, habilidad}`, 0 = sin asignar), `js/datos/habilidades.js` (solo las asignadas), la marca de los mazos hechos y la copia del creador de criaturas. Si algo no cuadra (nivel, elemento, repetidos, `IDCarta` distinto de `CAR_Deck.Criatura`, cartas distintas), lo explica y no escribe nada; `compilar` tampoco sigue. Sin la base, `compilar` avisa y usa lo último sincronizado. No hay lista de vínculos a mano.

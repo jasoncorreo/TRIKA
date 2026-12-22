@@ -384,6 +384,7 @@ Game.Mazos = {
 			'<div class="mz-botones">' +
 			'<button data-acc="hacerLegal"' + (e.valido ? ' disabled' : '') + ' title="Quita repetidas y las últimas cartas hasta que quepa; si faltan cartas, rellena al azar hasta el mínimo sin pasar del maná">Hacer legal</button>' +
 			'<button data-acc="rellenar" title="Añade cartas al azar hasta ' + v.maxMana + ' de maná (sin pasarte) y al menos ' + minC + ' cartas">Rellenar al azar hasta ' + v.maxMana + ' de maná (sin pasarse)</button>' +
+			(Game.LectorUI && Game.Lector.disponible() ? '<button data-acc="lector" title="Añade tus cartas físicas con la aplicación TRIKA Lector">Leer cartas con el teléfono</button>' : '') +
 			'<button data-acc="vaciar"' + (ed.ids.length ? '' : ' disabled') + '>Vaciar</button>' +
 			'<button data-acc="guardar">Guardar</button>' +
 			'<button data-acc="guardarUsar"' + (e.valido ? '' : ' disabled') + ' title="' + (e.valido ? 'Guarda y lo usa en tus partidas' : 'Solo un mazo legal se puede usar') + '">Guardar y usar</button>' +
@@ -794,6 +795,7 @@ Game.Mazos = {
 		case "limpiarFiltros": if (M.ed) { M.ed.f = M.filtrosNuevos(); M.ed.pagina = 0; M.pintar(); } break;
 		case "hacerLegal": M.hacerLegal(); break;
 		case "rellenar": M.rellenar(); break;
+		case "lector": Game.LectorUI.abrir(); break;
 		case "vaciar": if (M.ed) { M.ed.ids = []; M.ed.sucio = true; M.ed.msg = ""; M.pintarEditor(); } break;
 		case "guardar": M.guardarEditor(false); break;
 		case "guardarUsar": M.guardarEditor(true); break;
