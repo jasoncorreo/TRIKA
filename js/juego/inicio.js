@@ -35,6 +35,7 @@ window.onload = function() {
 	Game.Central.setup();
 	Game.Clave.setup();
 	Game.EstadisticasUI.setup();
+	if (Game.NfcUI) Game.NfcUI.setup();
 
 	// MENÚ PRINCIPAL (fase C): jaws arranca igual (carga recursos y llama a Game.setup), pero la partida solo se crea cuando hay modo
 	// (Game.setup mira Game.modo). ?modo=cpu|local|pruebas entra directo, sin menú; sin él se ve el título y no suena la música.

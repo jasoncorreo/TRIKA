@@ -438,6 +438,7 @@ html { height: 100%; overflow: hidden; }
 #titulo button em { font-style: normal; font-size: 0.7em; letter-spacing: 0.08em; text-transform: uppercase; color: #8d93a6; }
 #titulo button.sel, #titulo button:hover:not([disabled]) { border-color: #d4b05a; color: #f6e7b8; box-shadow: 0 0 14px rgba(212, 176, 90, 0.35); }
 #titulo button[disabled] { opacity: 0.5; cursor: not-allowed; }
+#titulo button[hidden] { display: none; }
 #titulo .titulo-ayuda { margin-top: 4vh; font-size: max(11px, 1.5vh); color: #6b7184; letter-spacing: 0.06em; }
 /* JUEGO EN RED: panel «En red» del título y recuadro de pausa por desconexión (js/red/red_ui.js) */
 #titulo .red-aviso { padding: 10px 14px; border: 1px solid #8a5a3a; border-radius: 4px; background: rgba(90, 40, 20, 0.35); color: #ffc9a0; font-size: max(13px, 2vh); }
@@ -665,6 +666,34 @@ html, body { overscroll-behavior: none; }
 canvas#gameCanvas { touch-action: none; }
 button, .item { touch-action: manipulation; }
 /* pantallas táctiles: iconos con tamaño para el dedo (en apaisado el alto de la pantalla es pequeño y los vh se quedan cortos) */
+/* «Leer carta por NFC» (menú Pruebas, solo en el APK): js/interfaz/nfc_ui.js. De pie: carta arriba y datos debajo; apaisado: en dos columnas */
+#nfc { position: fixed; inset: 0; z-index: 17; overflow: auto; display: flex; background: radial-gradient(ellipse at 50% 35%, #232736 0%, #11131c 55%, #07080c 100%); color: #d8d4c8; font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif; }
+#nfc[hidden], #nfc [hidden] { display: none; }
+#nfc .nfc-caja { margin: auto; box-sizing: border-box; width: 100%; max-width: 900px; padding: 10px 14px; text-align: center; }
+#nfc h2 { margin: 0 0 6px; font-weight: normal; font-size: 1.15em; letter-spacing: 0.12em; text-transform: uppercase; color: #e9d596; }
+#nfc .nfc-cuerpo { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+#nfc canvas { width: min(92vw, 46vh, 460px); height: auto; flex: none; }
+#nfc .nfc-info { display: flex; flex-direction: column; gap: 8px; width: min(100%, 400px); }
+#nfc .nfc-acerca { font-size: 2em; color: #f6e7b8; margin: 4vh 0; text-shadow: 0 0 14px rgba(212, 176, 90, 0.45); }
+#nfc .con-carta .nfc-acerca { font-size: 1em; margin: 0; color: #b9a56b; text-shadow: none; }
+#nfc #nfc-estado { font-size: 1.05em; color: #ffc9a0; }
+#nfc #nfc-estado:empty { display: none; }
+#nfc .nfc-nombre { font-size: 1.15em; color: #f6e7b8; margin-bottom: 2px; }
+#nfc .nfc-fila { display: flex; justify-content: space-between; gap: 12px; padding: 2px 0; border-bottom: 1px solid #2c3142; font-size: 0.9em; text-align: left; }
+#nfc .nfc-fila b { font-weight: normal; color: #f6e7b8; text-align: right; white-space: nowrap; }
+#nfc button { font: inherit; min-height: 40px; color: #d8d4c8; background: #262b3a; border: 1px solid #4b5266; border-radius: 4px; padding: 6px 14px; cursor: pointer; }
+#nfc button:hover, #nfc button:focus-visible { border-color: #d4b05a; color: #f6e7b8; outline: none; }
+@media (orientation: landscape) {
+	#nfc .nfc-cuerpo { flex-direction: row; justify-content: center; gap: 16px; }
+	#nfc canvas { width: min(48vw, 80vh, 460px); }
+	#nfc .nfc-info { width: min(44vw, 360px); }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+	#nfc { font-size: 13px; }
+	#nfc .nfc-info { gap: 4px; }
+	#nfc .nfc-fila { padding: 1px 0; }
+}
+
 /* apartado Pruebas: contraseña (#clave) y estadísticas (#estadisticas); js/interfaz/estadisticas_ui.js */
 #clave { position: fixed; inset: 0; z-index: 30; background: rgba(5, 6, 10, 0.8); display: flex; align-items: center; justify-content: center; color: #d8d4c8; font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif; }
 #clave[hidden], #estadisticas[hidden] { display: none; }

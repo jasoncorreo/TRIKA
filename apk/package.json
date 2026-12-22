@@ -1,0 +1,19 @@
+{
+  "name": "trika-apk",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Envoltorio Android (Capacitor) de TRIKA con lectura NFC. Independiente de la versión web.",
+  "dependencies": {
+    "@capacitor/android": "9.2.0",
+    "@capacitor/core": "9.2.0",
+    "@capgo/capacitor-nfc": "9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.0"
+  },
+  "scripts": {
+    "preparar": "node preparar_www.js",
+    "sincronizar": "node preparar_www.js && cap sync android",
+    "prueba": "node prueba_puente.js"
+  }
+}

@@ -728,6 +728,12 @@ Menú principal → Pruebas (contraseña) → **Bonos y combos**; en el menú de
 
 Menú de opciones (tecla O) → **Reglas de prueba…** (solo en Pruebas): las reglas que no son bonos (subasta, orientación, esquina, protección, Rezagado, Último aliento, Exhumar doble y Penalizaciones al líder), con las apagadas por defecto en **EXPERIMENTAL**. Se guardan en `trika.opciones`. Código: `Game.RULE_OPTIONS` y `Game.Viewer.ruleOptionsHtml`; prueba `test/prueba_menu.js`.
 
+## Cartas físicas por NFC (fase 1)
+Capa **opcional** del APK Android (Capacitor con `@capgo/capacitor-nfc`): en el navegador no hay botón ni errores y el juego no cambia. Menú principal → Pruebas → **Leer carta (NFC)** (solo si el aparato tiene NFC): al acercar una carta se muestra ampliada, con sus valores, coste, elemento, rareza, nivel y número, leídos del catálogo local (sin red).
+- **Etiqueta:** un registro NDEF de texto `TRIKA:645` o `TRIKA1:0645` (APP «TRIKA Lector»), id 1-10000. Se toma el primer registro válido.
+- **Archivos:** `js/nfc/nfc.js` (`Game.Nfc`: interpretación y plugin, sin DOM), `js/interfaz/nfc_ui.js` (`Game.NfcUI`, pantalla `#nfc`). Prueba: `test/prueba_nfc.js` (`npm run test:nfc`, también en `npm test`).
+- **No detecta** la posición de la carta en el tablero ni su rotación: solo qué carta es. Todavía no interviene en la partida.
+
 ## Herramientas (`tools/`)
  * **Creador de criaturas** (`tools/creadores/creador_criaturas.html`, doble clic, sin servidor; 21-nov-2026). **Fuente de verdad: `tools/creadores/criaturas.js`** (`var CRIATURAS = [{id, nombre, descrip, tipo, elemento, lvl, idCarta}, ...]`, mismo formato que la tabla SQL `CAR_Criaturas`: idCriatura, Nombre, Descrip, TipoCriatura, Elemento, Lvl, IDCarta). El juego aún no usa estos datos.
    * **Lectura y guardado:** al abrir la página se leen los datos de `criaturas.js` (no se guarda ninguna copia en el navegador). «Conectar criaturas.js…» (Chrome/Edge, File System Access API; se elige el archivo una vez y el navegador lo recuerda) hace que cada **Guardar** (y Eliminar e Importar) **escriba directamente en `criaturas.js`**; sin conectar, los cambios quedan solo en pantalla (se avisa) y «Descargar criaturas.js» es el respaldo para otros navegadores.
@@ -789,6 +795,11 @@ tools/          (reorganizado el 26-nov-2026)
                 bonos.js (efecto de cada bono; ver arriba) · palancas.js (palancas de equilibrio; ver arriba) · fixtures/ (engine_anterior.js: motor anterior a los bonos, para la prueba de
                 equivalencia con los bonos apagados) · resultados/ (JSON de las simulaciones; no se versiona ni hace falta conservarlo: cada JSON guarda la semilla y los parámetros, así que se regenera con el mismo comando; los antiguos se retiraron el 18-nov-2026)
 ```
+
+## Servidor privado (en pausa desde el 22-dic-2026)
+El juego se publica en GitHub Pages, como siempre. Lo que sigue está preparado pero no se usa.
+
+Además de la versión de desarrollo (abrir `index.html`), se puede publicar una copia minificada y ofuscada en Cloudflare Pages, con acceso por contraseña (sin servicios de pago) y el código legible incluido (GPL v3). Se hace desde `publicar/`; instrucciones en `publicar/LEEME.md`.
 
 ## Créditos y licencia
 Lista completa de créditos y licencias de terceros: `CREDITOS.md` (también en la pantalla «Créditos» del menú de título; `js/datos/creditos.js` se genera con `npm run creditos`).

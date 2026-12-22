@@ -16,6 +16,8 @@ TRIKA es un juego de cartas de estrategia de Yei. El código de reglas, la IA, l
 | jaws_extend.js (extensiones de jaws) | PENDIENTE (probablemente Jeffrey Han, del fork) | PENDIENTE (probablemente GPL v3, como el fork) | triple-triad-html5 |
 | PeerJS 1.5.4 (`js/red/peerjs.min.js`; juego en red, solo se carga al elegir «En red») | Michelle Bu y Eric Zhang | MIT (`js/red/LICENCIA_peerjs.txt`) | https://peerjs.com |
 | howler.js (audio) | James Simpson (GoldFire Studios) | MIT (PENDIENTE: confirmar en la cabecera del archivo) | https://howlerjs.com |
+| Capacitor 9.2.0 (solo en el APK de Android) | Ionic / equipo de Capacitor | MIT | https://capacitorjs.com |
+| @capgo/capacitor-nfc 9.0.2 (solo en el APK de Android; lectura de cartas por NFC) | Capgo | MPL 2.0 | https://github.com/Cap-go/capacitor-nfc |
 
 ## Fuentes tipográficas
 

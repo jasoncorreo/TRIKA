@@ -20,7 +20,7 @@ Game.Titulo = {
 	botones: function() {
 		var p = Game.Titulo.el("titulo-" + Game.Titulo.panel);
 		if (!p || !p.querySelectorAll) return [];
-		return Array.prototype.slice.call(p.querySelectorAll("button:not([disabled])"));
+		return Array.prototype.slice.call(p.querySelectorAll("button:not([disabled])")).filter(function(b) { return !b.hidden; });
 	},
 
 	marcar: function() {
@@ -76,10 +76,11 @@ Game.Titulo = {
 				(rec ? "<small class=\"nv-record\">Récord: " + esc(rec) + "</small>" : "");
 		});
 	},
-	/** Botón «Desbloquear todos los niveles» del menú Pruebas: su estado. */
+	/** Menú Pruebas: estado de «Desbloquear todos los niveles» y botón «Leer carta (NFC)», que solo existe en el APK con NFC. */
 	rellenarPruebas: function() {
-		var b = Game.Titulo.el("titulo-pruebas"), em = b && b.querySelector ? b.querySelector("button[data-desbloquear] em") : null;
+		var b = Game.Titulo.el("titulo-pruebas"), nfc = b && b.querySelector ? b.querySelector("button[data-nfc]") : null, em = b && b.querySelector ? b.querySelector("button[data-desbloquear] em") : null;
 		if (em) em.textContent = Game.Progreso && Game.Progreso.todo() ? "Sí" : "No";
+		if (nfc) nfc.hidden = !(Game.Nfc && Game.Nfc.disponible);
 	},
 
 	/** Vuelve a la pantalla de título (desde el menú de opciones o al arrancar sin ?modo). */
@@ -112,7 +113,7 @@ Game.Titulo = {
 	accion: function(btn) {
 		var T = Game.Titulo, v;
 		if (!btn || btn.disabled) return;
-		if (btn.getAttribute("data-mazos") === null && btn.getAttribute("data-creditos") === null && btn.getAttribute("data-mis-estadisticas") === null && btn.getAttribute("data-bonos") === null && btn.getAttribute("data-estadisticas") === null)
+		if (btn.getAttribute("data-mazos") === null && btn.getAttribute("data-creditos") === null && btn.getAttribute("data-mis-estadisticas") === null && btn.getAttribute("data-bonos") === null && btn.getAttribute("data-estadisticas") === null && btn.getAttribute("data-nfc") === null)
 			Game.Sound.play("BUTTON");   // esos abren un panel, que ya suena
 		if ((v = btn.getAttribute("data-ir"))) {
 			var modo;
@@ -142,6 +143,8 @@ Game.Titulo = {
 			Game.Viewer.open("bonos");   // solo en el menú Pruebas: panel «Bonos y combos» (viewer.js; se guarda en trika.bonos)
 		else if (btn.getAttribute("data-estadisticas") !== null)
 			Game.EstadisticasUI.abrir();
+		else if (btn.getAttribute("data-nfc") !== null)
+			Game.NfcUI.abrir();   // Pruebas, solo en el APK (js/interfaz/nfc_ui.js)
 		else if (btn.getAttribute("data-desbloquear") !== null) {   // Pruebas: abre (o vuelve a cerrar) todos los niveles de la CPU
 			Game.Progreso.alternarTodo();
 			T.rellenarPruebas();
@@ -162,10 +165,22 @@ Game.Titulo = {
 		return false;
 	},
 
+	/** La respuesta del aparato puede llegar con el menú Pruebas ya abierto: aparece el botón sin mover la selección. */
+	alDetectarNfc: function() {
+		var T = Game.Titulo;
+		if (T.panel !== "pruebas") return;
+		var sel = T.botones()[T.indice];
+		T.rellenarPruebas();
+		var i = T.botones().indexOf(sel);
+		if (i >= 0) T.indice = i;
+		T.marcar();
+	},
+
 	setup: function() {
 		Game.Titulo.rellenarNiveles();
 		if (Game.Mazos && Game.Mazos.setup) Game.Mazos.setup();
 		if (Game.RedUI && Game.RedUI.setup) Game.RedUI.setup();
+		if (Game.Nfc) Game.Nfc.detectar(Game.Titulo.alDetectarNfc);
 		var t = Game.Titulo.el("titulo");
 		if (!t || !t.addEventListener) return;
 		var botonDe = function(n) {

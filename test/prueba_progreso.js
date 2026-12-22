@@ -20,7 +20,7 @@ function nodo(id) {
 	return e;
 }
 function el(id) { return els[id] || (els[id] = nodo(id)); }
-const botonesNivel = Object.keys(G.NIVELES_IA).map(n => { const b = nodo(); b.atr['data-nivel'] = n; return b; });
+const botonesNivel = Object.keys(G.NIVELES_IA).map(n => { const b = nodo(); b.hidden = false; b.atr['data-nivel'] = n; return b; });
 el('titulo-cpu').querySelectorAll = sel => (sel === 'button[data-nivel]' ? botonesNivel : botonesNivel.filter(b => !b.disabled));
 const emPruebas = nodo();
 el('titulo-pruebas').querySelector = sel => (sel === 'button[data-desbloquear] em' ? emPruebas : null);

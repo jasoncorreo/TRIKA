@@ -1,0 +1,19 @@
+{
+  "name": "trika-publicar",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Prepara (minifica y ofusca) y publica TRIKA en el servidor privado. Independiente de la versión web de desarrollo.",
+  "devDependencies": {
+    "javascript-obfuscator": "5.12.2",
+    "wrangler": "4.176.2"
+  },
+  "scripts": {
+    "construir": "node construir.js",
+    "probar": "node probar.js",
+    "publicar": "node publicar.js",
+    "comprobar": "node publicar.js --comprobar",
+    "puerta": "node publicar.js --puerta",
+    "probar:acceso": "node prueba_acceso.js",
+    "clave": "wrangler pages secret put CLAVE_TESTERS --project-name trika-privado"
+  }
+}
