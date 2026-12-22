@@ -1,5 +1,5 @@
 // GENERADO por tools/imagenes_cartas.js (npm run imagenes): no editar a mano.
-// Ilustraciones de img/cards/ con formato ####-Nombre.png: id de carta -> archivo. 755 imagen(es).
+// Ilustraciones de img/cards/ con formato ####-Nombre.png: id de criatura -> archivo. 755 imagen(es).
 Game.CARD_IMAGES = {
 	1: "1-Aarakocra Mage.png",
 	2: "2-Aarakocra Pirate.png",

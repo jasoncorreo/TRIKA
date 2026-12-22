@@ -4,6 +4,8 @@ Cada compilación queda aquí (la más nueva arriba). Se hace con `npm run compi
 
 | Versión | Fecha y hora (Costa Rica) | Qué cambió | Pruebas |
 |---|---|---|---|
+| 221226.1503 | 2026-12-22 15:03 | Los 100 mazos hechos de la base en «Mazos» (ver, usar o copiar para modificar); la CPU y quien no elige mazo juegan con uno de ellos al azar | reglas 344 · IA 47 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
+| 221226.1454 | 2026-12-22 14:54 | Estructura carta-criatura-habilidad: nombre, imagen y habilidad salen de la criatura vinculada | reglas 343 · IA 47 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 211226.2343 | 2026-12-21 23:43 | Cartas físicas por NFC, fase 1: proyecto Android (apk/) y pantalla de prueba para leer una carta; la web no cambia | reglas 343 · IA 47 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 211226.1355 | 2026-12-21 13:55 | Mazo: hasta 300 de maná (no exactos) y mínimo 33 cartas; mano sin límite, con pila de mano desde 15 cartas | reglas 343 · IA 47 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 211226.1313 | 2026-12-21 13:13 | Fase 4: prueba que fija la regla P-20 (carta neutral −1 en casilla con elemento; el motor ya la aplicaba, sin cambio de juego) | reglas 339 · IA 46 · sonidos 18 · creador 10 · humo 3 partidas, 0 anomalías |

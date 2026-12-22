@@ -1689,9 +1689,10 @@ pruebaDefecto('createGame con catálogo: mazos aleatorios de 300, distintos por 
 	eq(ids(s.player) === ids(s.opponent), false, 'azul y rojo distintos'); eq(ids(s.player), ids(s2.player), 'repetible'); eq(ids(s.opponent), ids(s2.opponent));
 	eq(ids(s.player) === ids(s3.player), false, 'otra partida, otro mazo');
 	for (const lado of [s.player, s.opponent]) {
-		const todas = lado.deck.concat(lado.hand); eq(new Set(todas.map(c => c.id)).size, todas.length); eq(todas.reduce((a, c) => a + c.mana, 0), 300);
+		const todas = lado.deck.concat(lado.hand); eq(new Set(todas.map(c => c.id)).size, todas.length); eq(todas.reduce((a, c) => a + c.mana, 0) >= 299, true, 'maná 299-300');
 	}
-	eq(s.deckInfo.player.mana, 300); eq(s.deckInfo.opponent.mana, 300); eq(s.deckInfo.player.cards, s.player.deck.length + s.player.hand.length);
+	for (const i of [s.deckInfo.player, s.deckInfo.opponent]) eq(i.mana === 299 || i.mana === 300, true, 'maná ' + i.mana);
+	eq(s.deckInfo.player.cards, s.player.deck.length + s.player.hand.length);
 	eq(t.Game.settings === undefined || t.Game.settings.RANDOM_DECKS === undefined || t.Game.settings.RANDOM_DECKS === true, true);
 	const f = E.createGame({rules: t.Game, seed: 11, decks: t.decks}); eq(f.deckInfo.player.cards, t.decks.player.length, 'con decks explícitos sigue igual');
 });
@@ -1717,10 +1718,29 @@ pruebaDefecto('setDeck: 60 cartas de un mismo set, 6/12/24/12/6, 8 elementos, si
 	eq(E.catalogSets(E.setDeck(cat, 300, 3)).length, 1, 'sin set indicado elige uno al azar');
 	eq(E.setDeck([{id: 1, ranks: [5, 5, 5, 5]}], 300, 1).length, 0, 'catálogo sin sets: mazo vacío');
 });
-pruebaDefecto('createGame con DECK_MODE "set" (por defecto): un set distinto por jugador, legal y repetible; "random" y catálogos sin sets usan randomDeck', t => {
+pruebaDefecto('mazos hechos: 100, uno por set, de 60 cartas de su set, 6/12/24/12/6, 8 elementos, sin triples ni perfectas, legales; por defecto (DECK_MODE "mazo") cada jugador recibe uno distinto', t => {
+	const E = t.Engine, cat = t.Game.CARTAS, sets = E.setsConMazo(cat), ids = m => m.map(c => c.id).sort((a, b) => a - b).join();
+	eq(E.DEFAULT_RULES.DECK_MODE, 'mazo', 'por defecto'); eq(sets.length, 100);
+	for (const s of sets) {
+		const m = E.mazoHecho(cat, s), v = E.validateDeck(m, t.Game);
+		eq(v.valid, true, 'set ' + s + ': ' + v.errors.join()); eq(m.length, 60); eq(m.every(c => c.set === s && c.rarity !== 4 && c.rarity !== 7), true, 'cartas del set ' + s);
+		eq([1, 2, 3, 4, 5].map(l => m.filter(c => c.level === l).length).join('/'), '6/12/24/12/6', 'niveles, set ' + s);
+		eq(new Set(m.map(c => E.elementCode(c.element)).filter(e => e > 0)).size, 8, 'elementos, set ' + s);
+	}
+	const salen = new Set();
+	for (let seed = 1; seed <= 60; seed++) {
+		const s = E.createGame({rules: t.Game, seed, catalog: cat}), a = s.deckInfo.player.set, b = s.deckInfo.opponent.set;
+		eq(a > 0 && b > 0 && a !== b, true, 'sets distintos'); salen.add(a).add(b);
+		eq(ids(s.player.deck.concat(s.player.hand)), ids(E.mazoHecho(cat, a)), 'el mazo hecho del azul'); eq(ids(s.opponent.deck.concat(s.opponent.hand)), ids(E.mazoHecho(cat, b)), 'el del rojo');
+	}
+	eq(salen.size > 50, true, 'salen muchos mazos: ' + salen.size);
+	const sinMarca = cat.map(c => Object.assign({}, c, {mazo: undefined}));
+	eq(E.createGame({rules: t.Game, seed: 5, catalog: sinMarca}).deckInfo.player.set > 0, true, 'catálogo sin mazos hechos: sorteado de un set');
+	eq(E.mazoHecho(cat, 999).length, 0);
+});
+pruebaDefecto('createGame con DECK_MODE "set": un set distinto por jugador, legal y repetible; "random" y catálogos sin sets usan randomDeck', t => {
 	const E = t.Engine, cat = t.Game.CARTAS;
-	eq(E.DEFAULT_RULES.DECK_MODE, 'set', 'por defecto');
-	const g = (seed, rules) => E.createGame({rules: rules || t.Game, seed, catalog: cat});
+	const g = (seed, rules) => E.createGame({rules: rules || Object.assign({}, t.Game, {DECK_MODE: 'set'}), seed, catalog: cat});
 	for (const seed of [1, 2, 3, 11, 99]) {
 		const s = g(seed), s2 = g(seed);
 		eq(s.deckInfo.player.set > 0 && s.deckInfo.opponent.set > 0, true, 'deckInfo trae el set');

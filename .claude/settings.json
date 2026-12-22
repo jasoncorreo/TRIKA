@@ -16,8 +16,6 @@
       "Read(**/*.wav)",
       "Read(**/*.mp3)",
       "Read(**/*.ogg)",
-      "Read(**/*.png)",
-      "Read(**/*.jpg)",
       "Read(**/*.zip)"
     ]
   }

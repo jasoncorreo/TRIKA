@@ -1890,8 +1890,8 @@ function Game() {
 			seed: (Game.modo === "red" && semillaRed !== undefined) ? semillaRed : Game.settings.SEED,   // red: la semilla la fija el anfitrión
 			makeCard: function(data) { return new Card(data); }
 		};
-		// RANDOM_DECKS (settings.js): mazos aleatorios del catálogo con la semilla de la partida; con DECK_MODE "set" (por defecto) cada
-		// jugador recibe el sub-mazo de un set distinto (Engine.setDeck), con "random" cartas de todo el catálogo (Engine.randomDeck);
+		// RANDOM_DECKS (settings.js): mazos aleatorios del catálogo con la semilla de la partida; con DECK_MODE "mazo" (por defecto) cada
+		// jugador recibe uno de los 100 mazos hechos (Engine.mazoHecho), con "set" uno sorteado de un set (Engine.setDeck), con "random" cartas de todo el catálogo (Engine.randomDeck);
 		// maná <= MAX_DECK_MANA y sin repetidas. false: los de js/datos/deck1.js y js/datos/deck2.js
 		if (Game.settings.RANDOM_DECKS && Game.CARTAS && Game.CARTAS.length)
 			options.catalog = Game.CARTAS;

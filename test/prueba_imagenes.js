@@ -23,17 +23,20 @@ prueba('js/datos/imagenes_cartas.js está al día con img/cards (npm run imagene
 });
 prueba('Game.getCardImageFile usa el índice; sin imagen o id fuera de rango, la imagen por defecto (0000-*.png o 0.png)', () => {
 	const t = cargar(), G = t.global('Game');
-	const antes = G.CARD_IMAGES;
+	const antes = G.CARD_IMAGES, criaturaDe = G.CRIATURA_DE;
+	G.CRIATURA_DE = {700: 57, 58: 58};   // la imagen es la de la criatura de la carta (js/datos/vinculos.js)
 	G.CARD_IMAGES = {57: "0057-Dragón 'rojo'.png", 0: '0000-Defecto.png'}; G.updateDefaultCardImage();
 	eq(G.DEFAULT_CARD_IMAGE, 'img/cards/0000-Defecto.png');
-	eq(G.getCardImageFile(57), 'img/cards/0057-Drag%C3%B3n%20%27rojo%27.png'); eq(G.getCardImageFile('57'), G.getCardImageFile(57));
-	for (const id of [58, 0, -1, 10001, 1.5, null, '', true, 'x']) eq(G.getCardImageFile(id), G.DEFAULT_CARD_IMAGE, 'id ' + JSON.stringify(id));
-	G.CARD_IMAGES = {}; G.updateDefaultCardImage(); eq(G.DEFAULT_CARD_IMAGE, 'img/cards/0.png', 'sin 0000-*.png: 0.png'); eq(G.getCardImageFile(57), 'img/cards/0.png');
-	G.CARD_IMAGES = antes; G.updateDefaultCardImage();
+	eq(G.getCardImageFile(700), 'img/cards/0057-Drag%C3%B3n%20%27rojo%27.png'); eq(G.getCardImageFile('700'), G.getCardImageFile(700));
+	for (const id of [57, 58, 0, -1, 10001, 1.5, null, '', true, 'x']) eq(G.getCardImageFile(id), G.DEFAULT_CARD_IMAGE, 'id ' + JSON.stringify(id));
+	G.CARD_IMAGES = {}; G.updateDefaultCardImage(); eq(G.DEFAULT_CARD_IMAGE, 'img/cards/0.png', 'sin 0000-*.png: 0.png'); eq(G.getCardImageFile(700), 'img/cards/0.png');
+	G.CARD_IMAGES = antes; G.CRIATURA_DE = criaturaDe; G.updateDefaultCardImage();
 });
 
 prueba('ilustraciones bajo demanda: al empezar una partida solo se piden las de los dos mazos (no toda la carpeta)', () => {
-	const t = cargar(), G = t.global('Game'), s = t.game.getState();
+	const t = cargar(), G = t.global('Game');
+	for (const id in G.CARD_IMAGES) if (id > 0) G.CRIATURA_DE[id] = Number(id);   // como si cada imagen tuviera su carta vinculada
+	G.Image.artCache = {}; t.ev('restart()'); const s = t.game.getState();
 	const enJuego = new Set(s.player.hand.concat(s.player.deck, s.opponent.hand, s.opponent.deck).map(c => G.getCardImageFile(c.id)).filter(f => f !== G.DEFAULT_CARD_IMAGE));
 	const pedidas = Object.keys(G.Image.artCache);
 	eq(pedidas.filter(f => !enJuego.has(f)), [], 'solo archivos de cartas de los mazos'); eq(pedidas.length, enJuego.size, 'todas las de los mazos');

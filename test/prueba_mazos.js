@@ -102,7 +102,32 @@ prueba('modo local: el azul usa el activo y el rojo el elegido (o aleatorio); el
 	eq(sinOrden(st.opponent.hand.concat(st.opponent.deck).map(c => c.id)), sinOrden(b)); eq(st.deckInfo.opponent.fuente, 'propio');
 	M.borrar('Rojo'); eq(M.rojoLocal, null, 'borrar el elegido lo quita'); eq(M.seleccionPartida('local').opponent, null);
 	M.rojoLocal = 'Fantasma'; s = M.seleccionPartida('local'); eq(s.opponent, null); cierto(s.avisos.some(x => /Fantasma/.test(x)));
-	M.borrar('Azul'); M.cerrar(); cierto(!M.pedirRival(), 'sin mazos legales no se pregunta');
+	M.borrar('Azul'); M.cerrar(); cierto(M.pedirRival(), 'sin mazos propios también se pregunta: están los hechos');
+	w.Game.MAX_DECK_MANA = 300; M.rojoLocal = 'set:7'; s = M.seleccionPartida('local'); eq(s.opponent, M.hecho('set:7').ids, 'el rojo puede llevar un mazo hecho'); eq(s.avisos, []);
+});
+
+prueba('mazos hechos: lista de los 100, usar, ver, copiar para modificar; no se guardan ni se pisan, y su clave está reservada', () => {
+	const w = mundo(), M = w.M, nodo = n => ({getAttribute: k => (k === 'data-n' ? n : null)});
+	eq(M.setsHechos().length, 100); M.vista = 'lista'; cierto(/data-acc="hechos">Mazos hechos \(100\)/.test(M.htmlLista()), 'botón en la lista');
+	M.accion('hechos'); eq(M.vista, 'hechos'); let h = M.htmlHechos();
+	eq((h.match(/data-acc="usar"/g) || []).length, 100); eq((h.match(/data-acc="copiarHecho"/g) || []).length, 100); cierto(!/disabled/.test(h), 'todos legales'); cierto(/<b>Set 12<\/b>/.test(h) && !/undefined|NaN/.test(h));
+	M.accion('usar', nodo('set:12')); eq(M.activo(), 'set:12'); eq(M.idsActivos(), M.hecho('set:12').ids, 'también vale para la red'); eq(M.idsActivos().length, 60);
+	cierto(/Set 12 <span class="mz-chapa">EN USO/.test(M.htmlHechos()) && /En uso: <b>Set 12<\/b>/.test(M.htmlLista())); eq(M.listar(), [], 'no ocupa sitio entre los propios');
+	const s = M.seleccionPartida('cpu'); eq(s.player.length, 60); eq(s.avisos, []);
+	M.accion('verHecho', nodo('set:12')); eq(M.vista, 'hecho'); h = M.htmlHecho(); eq((h.match(/data-acc="ver"/g) || []).length, 60); cierto(!/data-acc="(add|del)"/.test(h) && /mz-canvas/.test(h) && !/undefined|NaN/.test(h));
+	M.accion('ver', {getAttribute: k => (k === 'data-id' ? String(s.player[0]) : null)}); eq(M.ed.ver, s.player[0], 'vista previa');
+	eq(M.tecla(27) && M.vista, 'hechos', 'Esc vuelve a los hechos'); eq(M.tecla(27) && M.vista, 'lista');
+	M.accion('copiarHecho', nodo('set:12')); eq([M.vista, M.ed.nombre, M.ed.ids.length, M.ed.sucio, M.ed.original], ['editor', 'Mi set 12', 60, true, null]);
+	M.quitarCarta(M.ed.ids[0]); cierto(M.guardarEditor(true).ok); eq([M.activo(), M.idsActivos().length, M.hecho('set:12').ids.length], ['Mi set 12', 59, 60], 'la copia no cambia el original');
+	eq(M.guardar('set:3', [1]).ok, false, 'clave reservada'); eq(M.hecho('set:999'), null); eq(M.hecho('Mi set 12'), null); eq(M.usar('set:999').ok, false);
+	w.Game.MAX_DECK_MANA = 250; M.fijarActivoNombre('set:12'); cierto(/«Set 12» ya no es legal/.test(M.seleccionPartida('cpu').avisos[0]));
+});
+
+prueba('traer_mazos: marca y desmarca sin tocar nada más, y detecta mazos no válidos', () => {
+	const T = require('../tools/creadores/traer_mazos.js'), w = mundo(), txt = fs.readFileSync(path.join(root, 'js/datos/cartas.js'), 'utf8');
+	const filas = w.Game.CARTAS.filter(c => c.mazo).map(c => ({id: c.id, mazo: c.set}));
+	eq(T.revisar(w.Game.CARTAS, filas), []); eq(T.marcar(txt, filas) === txt, true, 'repetible'); eq(T.marcar(T.marcar(txt, []), filas) === txt, true, 'ida y vuelta');
+	cierto(T.revisar(w.Game.CARTAS, filas.slice(60)).length > 0 && T.revisar(w.Game.CARTAS, [{id: filas[0].id, mazo: filas[0].mazo % 100 + 1}].concat(filas.slice(1))).some(e => /no es del set/.test(e)));
 });
 
 prueba('el editor pinta una sola página del catálogo (nunca las 10.000 cartas) y la paginación y los filtros funcionan', () => {

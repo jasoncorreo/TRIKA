@@ -7,6 +7,8 @@
  *
  * Guardado (localStorage): `trika.mazos` = [{nombre, ids, creado}] (máximo MAX_MAZOS; se admiten borradores no legales) y `trika.mazoActivo` = nombre.
  * Uso en partida: Game.Mazos.seleccionPartida(modo) → {player, opponent, avisos}; main.js lo pasa a Engine.createGame como `mazosIds`.
+ * MAZOS HECHOS (22-dic-2026): los 100 de la base TRIKA, uno por set (Engine.mazoHecho). No se guardan: se nombran con la clave «set:N», que vale en
+ * buscar, usar, trika.mazoActivo y rojoLocal como el nombre de un mazo propio. No se editan: «Copiar» abre el editor con sus cartas.
  * Las funciones html* devuelven texto (sin DOM) para poder probarlas en Node; el catálogo se pinta de PAGINA en PAGINA, nunca entero.
  */
 Game.Mazos = {
@@ -21,7 +23,7 @@ Game.Mazos = {
 	VISTA_LADO: 440,    // lado de la carta de la vista previa (px del canvas; se muestra a la mitad: nítida en pantallas densas)
 	VISTA_MARGEN: 36,
 
-	vista: null,        // null (cerrada) | "lista" | "editor" | "rival" | "exportar" | "importar"
+	vista: null,        // null (cerrada) | "lista" | "editor" | "rival" | "hechos" | "hecho" | "exportar" | "importar"
 	porExportar: null,  // nombre del mazo de la vista «exportar»
 	msgLista: "",       // resultado de la última importación (se ve en la lista)
 	msgMal: false,
@@ -70,8 +72,22 @@ Game.Mazos = {
 	buscar: function(nombre) {
 		var l = Game.Mazos.listar();
 		for (var i = 0; i < l.length; i++) if (l[i].nombre === nombre) return l[i];
-		return null;
+		return Game.Mazos.hecho(nombre);
 	},
+
+	// ---------------------------------------------------------------- mazos hechos (uno por set)
+
+	/** Sets que traen su mazo hecho. */
+	setsHechos: function() { return (Game.CARTAS && Engine.setsConMazo) ? Engine.setsConMazo(Game.CARTAS) : []; },
+
+	/** Mazo hecho de la clave «set:N» ({nombre: clave, ids, creado, set}), o null. */
+	hecho: function(clave) {
+		var m = /^set:(\d+)$/.exec(String(clave)), cartas = (m && Game.CARTAS) ? Engine.mazoHecho(Game.CARTAS, +m[1]) : [];
+		return cartas.length ? {nombre: m[0], ids: cartas.map(function(c) { return c.id; }), creado: 0, set: +m[1]} : null;
+	},
+
+	/** Nombre para mostrar: «set:12» → «Set 12»; el de un mazo propio no cambia. */
+	titulo: function(nombre) { return String(nombre).replace(/^set:(\d+)$/, "Set $1"); },
 
 	/** Nombre libre a partir de `base` ("Mazo", "Mazo 2"...). */
 	nombreLibre: function(base) {
@@ -91,6 +107,7 @@ Game.Mazos = {
 		var M = Game.Mazos, l = M.listar(), i, pos = -1;
 		nombre = String(nombre === undefined ? "" : nombre).replace(/\s+/g, " ").replace(/^ | $/g, "").slice(0, M.MAX_NOMBRE);
 		if (!nombre) return {ok: false, razon: "nombre", mensaje: "Ponle un nombre al mazo."};
+		if (/^set:\d+$/.test(nombre)) return {ok: false, razon: "nombre", mensaje: "Ese nombre está reservado para los mazos hechos."};
 		if (!Array.isArray(ids)) return {ok: false, razon: "ids", mensaje: "Mazo no válido."};
 		for (i = 0; i < l.length; i++) {
 			if (anterior !== undefined && anterior !== null && l[i].nombre === anterior) pos = i;
@@ -267,7 +284,7 @@ Game.Mazos = {
 	},
 
 	/**
-	 * Mazos para una partida local. cpu: azul = activo; local: azul = activo y rojo = el elegido (rojoLocal). null = aleatorio de set como siempre.
+	 * Mazos para una partida local. cpu: azul = activo; local: azul = activo y rojo = el elegido (rojoLocal). null = uno de los 100 hechos al azar (DECK_MODE).
 	 * Avisos discretos: el activo ya no es legal, o hay mazos guardados pero ninguno activo.
 	 * @return {{player: ?number[], opponent: ?number[], avisos: string[]}}
 	 */
@@ -278,13 +295,13 @@ Game.Mazos = {
 		if (m) {
 			var e = M.estado(m.ids);
 			if (e.valido) out.player = m.ids.slice();
-			else out.avisos.push("Tu mazo «" + m.nombre + "» ya no es legal (" + e.errores.join("; ") + "): se usa uno aleatorio.");
+			else out.avisos.push("Tu mazo «" + M.titulo(m.nombre) + "» ya no es legal (" + e.errores.join("; ") + "): se usa uno aleatorio.");
 		} else if (M.listar().length)
 			out.avisos.push("Sin mazo activo: se usa uno aleatorio (elige uno en «Mazos»).");
 		if (modo === "local" && M.rojoLocal) {
 			var r = M.buscar(M.rojoLocal);
 			if (r && M.estado(r.ids).valido) out.opponent = r.ids.slice();
-			else out.avisos.push("El mazo rojo «" + M.rojoLocal + "» no es legal: se usa uno aleatorio.");
+			else out.avisos.push("El mazo rojo «" + M.titulo(M.rojoLocal) + "» no es legal: se usa uno aleatorio.");
 		}
 		return out;
 	},
@@ -314,7 +331,7 @@ Game.Mazos = {
 	/** Una carta en una fila: coste, los cuatro lados (↑ → ↓ ←), nombre, nivel, elemento, set y rareza. */
 	htmlFila: function(c, accion, enMazo) {
 		var M = Game.Mazos, v = c.v;
-		return '<div class="mz-fila' + (enMazo ? ' en' : '') + '" tabindex="0" data-acc="' + accion + '" data-id="' + c.id + '" title="Clic: ' + (accion === "add" ? (enMazo ? "quitar del mazo" : "añadir al mazo") : "quitar del mazo") + '">' +
+		return '<div class="mz-fila' + (enMazo ? ' en' : '') + '" tabindex="0" data-acc="' + accion + '" data-id="' + c.id + '" title="' + (accion === "ver" ? "Ver la carta" : "Clic: ") + (accion === "ver" ? "" : accion === "add" ? (enMazo ? "quitar del mazo" : "añadir al mazo") : "quitar del mazo") + '">' +
 			'<b class="mz-mana">' + c.mana + '</b>' +
 			'<span class="mz-v"><em>↑</em>' + M.rank(v[0]) + ' <em>→</em>' + M.rank(v[1]) + ' <em>↓</em>' + M.rank(v[2]) + ' <em>←</em>' + M.rank(v[3]) + '</span>' +
 			'<span class="mz-n">' + M.esc(c.nombre) + ' <small>#' + c.id + '</small></span>' +
@@ -399,8 +416,14 @@ Game.Mazos = {
 			'<button class="mz-x" data-acc="volver" title="Volver (Esc)">✕</button></div>' +
 			'<div class="mz-ed"><div class="mz-izq"><div class="mz-filtros">' + M.htmlFiltros() + '</div><div id="mz-cat">' + M.htmlCatalogo() + '</div></div>' +
 			'<div class="mz-der" id="mz-mazo">' + M.htmlMazo() + '</div>' +
-			'<div class="mz-prev" id="mz-prev"><canvas id="mz-canvas" width="' + (M.VISTA_LADO + 2 * M.VISTA_MARGEN) + '" height="' + (M.VISTA_LADO + 2 * M.VISTA_MARGEN) + '"></canvas>' +
-			'<div id="mz-datos">' + M.htmlDatos(ed.ver) + '</div></div></div>';
+			M.htmlPrevia() + '</div>';
+	},
+
+	/** Panel de la vista previa: la carta en grande y sus datos. */
+	htmlPrevia: function() {
+		var M = Game.Mazos;
+		return '<div class="mz-prev" id="mz-prev"><canvas id="mz-canvas" width="' + (M.VISTA_LADO + 2 * M.VISTA_MARGEN) + '" height="' + (M.VISTA_LADO + 2 * M.VISTA_MARGEN) + '"></canvas>' +
+			'<div id="mz-datos">' + M.htmlDatos(M.ed.ver) + '</div></div>';
 	},
 
 	// ---------------------------------------------------------------- vista previa de carta (11-dic-2026)
@@ -465,7 +488,7 @@ Game.Mazos = {
 		var paso = function() {
 			M._raf = null;
 			var ed = M.ed, L = M.logica();
-			if (M.vista !== "editor" || !ed || !M.el("mz-canvas")) return;
+			if ((M.vista !== "editor" && M.vista !== "hecho") || !ed || !M.el("mz-canvas")) return;
 			var c = (ed.ver && L) ? L.porId[ed.ver] : null;
 			if (c && !(typeof document !== "undefined" && document.hidden)) {
 				var art = Game.Image && Game.Image.artCache && Game.Image.artCache[Game.getCardImageFile(c.id)], clave = c.id + "|" + (art && art.ok ? 1 : 0);
@@ -494,25 +517,68 @@ Game.Mazos = {
 				'<button data-acc="editar" data-n="' + n + '">Editar</button><button data-acc="duplicar" data-n="' + n + '">Duplicar</button>' +
 				'<button data-acc="exportar" data-n="' + n + '">Exportar</button><button data-acc="borrar" data-n="' + n + '">Borrar</button></div></div>';
 		}
-		if (!l.length) h = '<div class="mz-vacio">Aún no tienes mazos. Crea uno con «Nuevo mazo»: sin mazo en uso juegas con uno aleatorio.</div>';
+		if (!l.length) h = '<div class="mz-vacio">Aún no tienes mazos. Crea uno con «Nuevo mazo»: o elige uno de los mazos hechos. Sin mazo en uso juegas con uno de ellos al azar.</div>';
 		return '<div class="mz-cab"><h2>Mis mazos</h2><button class="mz-x" data-acc="cerrar" title="Volver (Esc)">✕</button></div>' +
 			'<div class="mz-nota">Un mazo legal: sin cartas repetidas, hasta ' + (Game.MAX_DECK_MANA || 300) + ' de maná y al menos ' + (Game.MIN_DECK_CARDS || 33) + ' cartas. ' +
-			(act ? 'En uso: <b>' + M.esc(act) + '</b>.' : 'Ningún mazo en uso (se juega con uno aleatorio).') + '</div>' +
+			(act ? 'En uso: <b>' + M.esc(M.titulo(act)) + '</b>.' : 'Ningún mazo en uso (se juega con un mazo hecho al azar).') + '</div>' +
 			(M.msgLista ? '<div class="mz-msg' + (M.msgMal ? ' ilegal' : '') + '">' + M.esc(M.msgLista) + '</div>' : '') +
 			'<div class="mz-lista-mazos">' + h + '</div>' +
-			'<div class="mz-botones"><button data-acc="nuevo"' + (l.length >= M.MAX_MAZOS ? ' disabled' : '') + '>Nuevo mazo</button>' +
+			'<div class="mz-botones">' + (M.setsHechos().length ? '<button data-acc="hechos">Mazos hechos (' + M.setsHechos().length + ')</button>' : '') + '<button data-acc="nuevo"' + (l.length >= M.MAX_MAZOS ? ' disabled' : '') + '>Nuevo mazo</button>' +
 			'<button data-acc="importar"' + (l.length >= M.MAX_MAZOS ? ' disabled title="Máximo ' + M.MAX_MAZOS + ' mazos guardados"' : '') + '>Importar</button>' +
 			(act ? '<button data-acc="quitarActivo">Dejar de usar el mazo en uso</button>' : '') + '<button data-acc="cerrar">Volver</button></div>';
 	},
 
+	/** Cartas de cada elemento de un mazo: un punto de color y el número (0 = neutral, al final). */
+	htmlElementos: function(ids) {
+		var M = Game.Mazos, L = M.logica(), n = {}, h = "";
+		ids.forEach(function(id) { var e = L.porId[id].elemento; n[e] = (n[e] || 0) + 1; });
+		["FUEGO", "AGUA", "TIERRA", "RAYO", "HIELO", "VIENTO", "VENENO", "BOSQUE", "NEUTRAL"].forEach(function(e) {
+			h += '<span title="' + M.ELEM_NOMBRE[e] + '"><i class="mz-pto" style="background:' + M.ELEM_COLOR[e] + '"></i>' + (n[e] || 0) + '</span>';
+		});
+		return '<small class="mz-elems">' + h + '</small>';
+	},
+
+	/** Los mazos hechos (uno por set): resumen y botones. */
+	htmlHechos: function() {
+		var M = Game.Mazos, act = M.activo(), lleno = M.listar().length >= M.MAX_MAZOS, h = "";
+		M.setsHechos().forEach(function(set) {
+			var m = M.hecho("set:" + set), e = M.estado(m.ids), n = m.nombre;
+			h += '<div class="mz-mazo' + (n === act ? ' activo' : '') + '"><div class="mz-info"><b>' + M.titulo(n) + (n === act ? ' <span class="mz-chapa">EN USO</span>' : '') + '</b>' +
+				'<small>' + m.ids.length + ' cartas · ' + e.mana + ' de maná</small>' + M.htmlElementos(m.ids) + '</div>' +
+				'<div class="mz-acc"><button data-acc="usar" data-n="' + n + '"' + (e.valido ? '' : ' disabled title="No es legal con las reglas actuales"') + '>Usar</button>' +
+				'<button data-acc="verHecho" data-n="' + n + '">Ver</button>' +
+				'<button data-acc="copiarHecho" data-n="' + n + '"' + (lleno ? ' disabled title="Máximo ' + M.MAX_MAZOS + ' mazos guardados"' : '') + '>Copiar y modificar</button></div></div>';
+		});
+		return '<div class="mz-cab"><h2>Mazos hechos</h2><button class="mz-x" data-acc="volver" title="Volver (Esc)">✕</button></div>' +
+			'<div class="mz-nota">Uno por cada set, con los 8 elementos y el mismo reparto de niveles. Úsalos tal cual o copia uno para cambiarle cartas.</div>' +
+			'<div class="mz-lista-mazos">' + h + '</div><div class="mz-botones"><button data-acc="volver">Volver</button></div>';
+	},
+
+	/** Las cartas de un mazo hecho (por coste), con la vista previa; no se edita. */
+	htmlHecho: function() {
+		var M = Game.Mazos, ed = M.ed, L = M.logica(), n = ed.nombre, e = M.estado(ed.ids);
+		var filas = ed.ids.map(function(id) { return L.porId[id]; }).sort(function(a, b) { return a.mana - b.mana || a.id - b.id; });
+		return '<div class="mz-cab"><h2>' + M.titulo(n) + '</h2><button class="mz-x" data-acc="volver" title="Volver (Esc)">✕</button></div>' +
+			'<div class="mz-nota">' + ed.ids.length + ' cartas · ' + e.mana + ' de maná ' + M.htmlElementos(ed.ids) + '</div>' +
+			'<div class="mz-botones"><button data-acc="usar" data-n="' + n + '"' + (e.valido ? '' : ' disabled') + '>' + (M.activo() === n ? 'En uso' : 'Usar') + '</button>' +
+			'<button data-acc="copiarHecho" data-n="' + n + '"' + (M.listar().length >= M.MAX_MAZOS ? ' disabled' : '') + '>Copiar y modificar</button><button data-acc="volver">Volver</button></div>' +
+			'<div class="mz-ed"><div class="mz-izq">' + filas.map(function(c) { return M.htmlFila(c, "ver", false); }).join("") + '</div>' + M.htmlPrevia() + '</div>';
+	},
+
 	htmlRival: function() {
 		var M = Game.Mazos, l = M.listar().filter(function(m) { return M.estado(m.ids).valido; }), h = "";
-		h += '<div class="mz-mazo' + (!M.rojoLocal ? ' activo' : '') + '"><div class="mz-info"><b>Aleatorio</b><small>Un mazo de set al azar, como siempre</small></div><div class="mz-acc"><button data-acc="rival" data-n="">Elegir</button></div></div>';
+		h += '<div class="mz-mazo' + (!M.rojoLocal ? ' activo' : '') + '"><div class="mz-info"><b>Aleatorio</b><small>Uno de los mazos hechos, al azar</small></div><div class="mz-acc"><button data-acc="rival" data-n="">Elegir</button></div></div>';
 		for (var i = 0; i < l.length; i++)
 			h += '<div class="mz-mazo' + (M.rojoLocal === l[i].nombre ? ' activo' : '') + '"><div class="mz-info"><b>' + M.esc(l[i].nombre) + '</b><small>' + l[i].ids.length + ' cartas</small></div>' +
 				'<div class="mz-acc"><button data-acc="rival" data-n="' + M.esc(l[i].nombre) + '">Elegir</button></div></div>';
+		M.setsHechos().forEach(function(set) {
+			var m = M.hecho("set:" + set);
+			if (!M.estado(m.ids).valido) return;
+			h += '<div class="mz-mazo' + (M.rojoLocal === m.nombre ? ' activo' : '') + '"><div class="mz-info"><b>' + M.titulo(m.nombre) + '</b>' + M.htmlElementos(m.ids) + '</div>' +
+				'<div class="mz-acc"><button data-acc="rival" data-n="' + m.nombre + '">Elegir</button></div></div>';
+		});
 		return '<div class="mz-cab"><h2>Mazo del jugador ROJO</h2><button class="mz-x" data-acc="cerrar" title="Cancelar (Esc)">✕</button></div>' +
-			'<div class="mz-nota">El jugador azul usa ' + (M.idsActivos() ? 'tu mazo en uso (<b>' + M.esc(M.activo()) + '</b>)' : 'un mazo aleatorio') + '. Elige el del rojo:</div>' +
+			'<div class="mz-nota">El jugador azul usa ' + (M.idsActivos() ? 'tu mazo en uso (<b>' + M.esc(M.titulo(M.activo())) + '</b>)' : 'un mazo hecho al azar') + '. Elige el del rojo:</div>' +
 			'<div class="mz-lista-mazos">' + h + '</div>';
 	},
 
@@ -526,10 +592,10 @@ Game.Mazos = {
 	pintar: function() {
 		var M = Game.Mazos, el = M.el("mazos");
 		if (!el || !M.vista) return;
-		var h = ({editor: M.htmlEditor, rival: M.htmlRival, exportar: M.htmlExportar, importar: M.htmlImportar}[M.vista] || M.htmlLista)();
+		var h = ({editor: M.htmlEditor, rival: M.htmlRival, hechos: M.htmlHechos, hecho: M.htmlHecho, exportar: M.htmlExportar, importar: M.htmlImportar}[M.vista] || M.htmlLista)();
 		el.innerHTML = '<div class="mz-panel mz-' + M.vista + '">' + h + '</div>';
 		el.hidden = false;
-		if (M.vista === "editor") M.animarVista(); else M.detenerVista();
+		if (M.vista === "editor" || M.vista === "hecho") M.animarVista(); else M.detenerVista();
 	},
 
 	/** Repinta solo el catálogo y el panel del mazo (los filtros y el nombre conservan el foco). */
@@ -555,12 +621,12 @@ Game.Mazos = {
 		if (Game.Titulo && Game.Titulo.marcar) Game.Titulo.marcar();
 	},
 
-	/** Antes de «Dos jugadores»: pide el mazo del rojo si hay mazos legales guardados. true = se mostró la pantalla (la partida empieza al elegir). */
+	/** Antes de «Dos jugadores»: pide el mazo del rojo si hay mazos hechos o legales guardados. true = se mostró la pantalla (la partida empieza al elegir). */
 	pedirRival: function() {
 		var M = Game.Mazos;
 		M.rojoLocal = null;
 		if (!M.logica()) return false;
-		var hay = M.listar().some(function(m) { return M.estado(m.ids).valido; });
+		var hay = M.setsHechos().length > 0 || M.listar().some(function(m) { return M.estado(m.ids).valido; });
 		if (!hay) return false;
 		M.vista = "rival"; M.ed = null;
 		M.pintar();
@@ -583,6 +649,26 @@ Game.Mazos = {
 		if (!m) return false;
 		M.ed = {nombre: m.nombre, original: m.nombre, ids: m.ids.slice(), f: M.filtrosNuevos(), pagina: 0, msg: "", sucio: false, ver: 0};
 		M.vista = "editor";
+		M.pintar();
+		return true;
+	},
+
+	/** Pantalla de las cartas de un mazo hecho. */
+	verHecho: function(clave) {
+		var M = Game.Mazos, m = M.hecho(clave);
+		if (!m) return false;
+		M.ed = {nombre: m.nombre, original: null, ids: m.ids, f: M.filtrosNuevos(), pagina: 0, msg: "", sucio: false, ver: 0};
+		M.vista = "hecho";
+		M.pintar();
+		return true;
+	},
+
+	/** «Copiar y modificar»: el editor con las cartas del mazo hecho, como mazo propio aún sin guardar. */
+	copiarHecho: function(clave) {
+		var M = Game.Mazos, m = M.hecho(clave);
+		if (!m) return false;
+		M.nuevo();
+		M.ed.nombre = M.nombreLibre("Mi " + M.titulo(m.nombre).toLowerCase()); M.ed.ids = m.ids; M.ed.sucio = true;
 		M.pintar();
 		return true;
 	},
@@ -647,7 +733,8 @@ Game.Mazos = {
 			M.vista = "lista"; M.ed = null; M.pintar();
 			return true;
 		}
-		if (M.vista === "exportar" || M.vista === "importar") { M.vista = "lista"; M.pintar(); return true; }
+		if (M.vista === "hecho") { M.vista = "hechos"; M.ed = null; M.pintar(); return true; }
+		if (M.vista === "hechos" || M.vista === "exportar" || M.vista === "importar") { M.vista = "lista"; M.pintar(); return true; }
 		M.cerrar();
 		return true;
 	},
@@ -685,6 +772,10 @@ Game.Mazos = {
 		case "elegirArchivo": var fa = M.el("mz-archivo"); if (fa) { fa.value = ""; fa.click(); } break;
 		case "nuevo": M.nuevo(); break;
 		case "editar": M.editar(n); break;
+		case "hechos": M.vista = "hechos"; M.ed = null; M.pintar(); break;
+		case "verHecho": M.verHecho(n); break;
+		case "copiarHecho": M.copiarHecho(n); break;
+		case "ver": M.verCarta(id); break;
 		case "duplicar": M.duplicar(n); M.pintar(); break;
 		case "borrar": if (M.confirmar("¿Borrar el mazo «" + n + "»? No se puede deshacer.")) { M.borrar(n); M.pintar(); } break;
 		case "usar": var u = M.usar(n); if (!u.ok) M.avisar(u.mensaje); M.pintar(); break;

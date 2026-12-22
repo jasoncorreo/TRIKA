@@ -1,8 +1,8 @@
 // Índice de las ilustraciones de las cartas. Uso: npm run imagenes   (también lo corre npm run compilar)
 // Lee img/cards/ y escribe js/datos/imagenes_cartas.js (Game.CARD_IMAGES = {id: "archivo"}), que el juego carga.
 // El navegador no puede listar carpetas (index.html se abre con doble clic, file://): por eso hace falta este índice.
-// Formato de nombre: ####-Nombre.png  (el número antes del primer guion es el id de la carta, 0 a 10000; ceros a la
-// izquierda permitidos: 0057-Dragon.png = carta 57). 0 = imagen por defecto. Solo PNG (.png o .PNG).
+// Formato de nombre: ####-Nombre.png  (el número antes del primer guion es el id de la criatura, 0 a 10000; ceros a la
+// izquierda permitidos: 0057-Dragon.png = criatura 57). 0 = imagen por defecto. Solo PNG (.png o .PNG).
 // Se ignoran (con aviso) los archivos que no siguen el formato o con id fuera de rango; si dos archivos tienen el mismo id
 // gana el primero en orden alfabético. img/cards/0.png (sin nombre) sigue valiendo como imagen por defecto de respaldo.
 'use strict';
@@ -33,7 +33,7 @@ function indexar(nombres) {
 function generar(mapa) {
 	const ids = Object.keys(mapa).map(Number).sort((a, b) => a - b);
 	return '// GENERADO por tools/imagenes_cartas.js (npm run imagenes): no editar a mano.\n' +
-		'// Ilustraciones de img/cards/ con formato ####-Nombre.png: id de carta -> archivo. ' + ids.length + ' imagen(es).\n' +
+		'// Ilustraciones de img/cards/ con formato ####-Nombre.png: id de criatura -> archivo. ' + ids.length + ' imagen(es).\n' +
 		'Game.CARD_IMAGES = {' + ids.map(id => '\n\t' + id + ': ' + JSON.stringify(mapa[id])).join(',') + (ids.length ? '\n' : '') + '};\n';
 }
 

@@ -31,6 +31,7 @@
  * @property {number} [activa]  activador de la habilidad (1 a 8)
  * @property {number} [turnos]  turnos que dura activa la habilidad (0 o sin escribir = sin límite)
  * @property {number} [set]     set del modelo SQL (1-100); lo usa E.setDeck para armar mazos de prueba
+ * @property {number} [mazo]    1 = está en el mazo hecho de su set (E.mazoHecho)
  * @property {number} [rarity]  rareza 1-7 (4 = triples, 7 = simetría perfecta); E.setDeck excluye las de SET_DECK_EXCLUDE_RARITY
  *
  * @typedef {Object} EngineCard  una carta en juego (la capa gráfica puede añadirle campos de dibujo)
@@ -313,10 +314,11 @@ var Engine = (function() {
 		ELEMENTAL: true,
 		MAX_LEVEL: 5,
 		MAX_DECK_MANA: 300,
-		// (25-nov-2026, decisión del usuario) mazos de prueba (createGame con catálogo y sin decks): "set" = sub-mazo de un set del modelo
-		// SQL (E.setDeck: misma lógica que el script 7 de la base TRIKA), "random" = cartas al azar de todo el catálogo (E.randomDeck, antes).
+		// Mazo de quien no trae uno (createGame con catálogo y sin decks). "mazo" (22-dic-2026, decisión del usuario) = uno de los 100 mazos
+		// hechos de la base TRIKA, al azar (E.mazoHecho; si el catálogo no los trae, "set"). "set" (25-nov-2026) = sub-mazo sorteado de un set
+		// (E.setDeck: misma lógica que el script 7 de la base TRIKA), "random" = cartas al azar de todo el catálogo (E.randomDeck, antes).
 		// Si el catálogo no trae el campo `set` en al menos 2 sets, se usa "random".
-		DECK_MODE: "set",
+		DECK_MODE: "mazo",
 		SET_DECK_LEVELS: [6, 12, 24, 12, 6],   // cartas por nivel 1..5 (60 % de las 10/20/40/20/10 del set)
 		SET_DECK_EXCLUDE_RARITY: [4, 7],       // sin triples (4) ni perfectas (7)
 		SET_DECK_TRIES: 200,                   // sorteos para conseguir los 8 elementos
@@ -895,6 +897,25 @@ var Engine = (function() {
 		var out = [];
 		for (var o = 0; o < deck.length; o++) out.push(catalog[deck[o]]);
 		return out;
+	};
+
+	/**
+	 * Sets del catálogo que traen su mazo hecho (cartas con `mazo`: 1), ordenados.
+	 * @param {CardData[]} catalog
+	 * @return {number[]}
+	 */
+	E.setsConMazo = function(catalog) {
+		return E.catalogSets(catalog).filter(function(set) { return catalogBySet(catalog)[set].some(function(i) { return !!catalog[i].mazo; }); });
+	};
+
+	/**
+	 * MAZO HECHO de un set (función pura; tabla TEMP_CAR_Deck de la base TRIKA): sus cartas marcadas con `mazo`, por id.
+	 * @param {CardData[]} catalog
+	 * @param {number} set
+	 * @return {CardData[]}  las cartas (mismos objetos del catálogo); [] si el set no tiene mazo
+	 */
+	E.mazoHecho = function(catalog, set) {
+		return (catalogBySet(catalog)[set] || []).map(function(i) { return catalog[i]; }).filter(function(c) { return !!c.mazo; });
 	};
 
 	/** Índice id -> carta de un catálogo (se calcula una vez por catálogo y se recuerda). */
@@ -1687,11 +1708,17 @@ var Engine = (function() {
 		};
 		// mazos: los de `options.decks`, o (sin ellos) mazos aleatorios del catálogo `options.catalog` con MAX_DECK_MANA de maná cada uno
 		// (E.randomDeck con el azar de esta partida: distintos entre jugadores y repetibles con la semilla)
-		// Con DECK_MODE "set" (y un catálogo con al menos 2 sets) cada jugador recibe el sub-mazo de un set distinto (E.setDeck).
+		// Con DECK_MODE "mazo" cada jugador recibe uno de los mazos hechos, y con "set" el sub-mazo sorteado de un set (E.setDeck), siempre de sets
+		// distintos. Un catálogo sin mazos hechos usa "set"; con menos de 2 sets, E.randomDeck.
 		var d1, d2, set1, set2;
-		var catalogSets = (!options.decks && R(rules, "DECK_MODE") === "set") ? E.catalogSets(options.catalog) : [];
+		var deckMode = R(rules, "DECK_MODE"), hechos = (!options.decks && deckMode === "mazo") ? E.setsConMazo(options.catalog) : [];
+		var catalogSets = (!options.decks && (deckMode === "set" || deckMode === "mazo")) ? E.catalogSets(options.catalog) : [];
 		if (options.decks) {
 			d1 = options.decks.player; d2 = options.decks.opponent;
+		} else if (hechos.length >= 2) {
+			set1 = hechos[E.randomInt(state, hechos.length)];
+			do { set2 = hechos[E.randomInt(state, hechos.length)]; } while (set2 === set1);
+			d1 = E.mazoHecho(options.catalog, set1); d2 = E.mazoHecho(options.catalog, set2);
 		} else if (catalogSets.length >= 2) {
 			var setOptions = {levels: R(rules, "SET_DECK_LEVELS"), excludeRarity: R(rules, "SET_DECK_EXCLUDE_RARITY"), tries: R(rules, "SET_DECK_TRIES")};
 			set1 = catalogSets[Math.floor(E.random(state) * catalogSets.length)];

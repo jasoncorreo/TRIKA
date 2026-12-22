@@ -497,7 +497,7 @@ prueba('IA con las reglas de victoria apagadas: las decisiones son exactamente l
 	const est = ['BALANCED', 'STRATEGIST', 'OFFENSIVE', 'DEFENSIVE', 'RANDOM']; let h = 0;
 	t.Game.CARDS_TO_WIN = t.Game.START_LIFE;
 	const T = cargar();   // contexto limpio: ninguna regla de las pruebas anteriores
-	T.Game.CARDS_TO_WIN = T.Game.START_LIFE;
+	T.Game.CARDS_TO_WIN = T.Game.START_LIFE; T.Game.DECK_MODE = 'set';   // los mazos con los que se calculó la huella
 	for (let i = 0; i < 10; i++) {
 		const s = crearPartida(T, 880 + i); jugarPartida(T, s, est[i % 5], est[(i + 2) % 5]);
 		for (const x of s.history) if (x.type === 'play') h = (Math.imul(h, 31) + x.position + 1) | 0;
