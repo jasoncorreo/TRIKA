@@ -20,7 +20,7 @@ CARTA  1 ── 1  CRIATURA  1 ── 1  HABILIDAD
 1. La carta, la criatura y la habilidad existen.
 2. `criatura.Elemento = carta.Elemento` y `criatura.Lvl = carta.Lvl`.
 3. La carta no tiene otra criatura, y la habilidad no la usa otra criatura.
-4. La criatura tiene habilidad (sin ella no es válida).
+4. Con habilidad, la criatura está completa. Mientras no la tenga, su carta ya muestra nombre e imagen y la habilidad queda pendiente.
 
 ## 2. Tablas en uso
 
@@ -54,7 +54,7 @@ CARTA  1 ── 1  CRIATURA  1 ── 1  HABILIDAD
 | Elemento | Id de CAR_Elemento; igual al **elemento** de la carta asignada |
 | Lvl | Nivel; igual al nivel de la carta asignada |
 | IDCarta | Id de la carta asignada |
-| IDHabilidad | Id de la habilidad asignada; no se repite y es obligatoria para que la criatura sea válida |
+| IDHabilidad | Id de la habilidad asignada; no se repite; vacío o 0 = pendiente |
 
 ### CAR_CriaturaTipo y CAR_CriaturaGrupo — clasificación de criaturas
 
@@ -133,15 +133,18 @@ CARTA  1 ── 1  CRIATURA  1 ── 1  HABILIDAD
 
 ## 4. Diferencias entre la base y el juego (22-dic-2026)
 
-1. **Vínculos sin asignar:** las 755 criaturas tienen `IDCarta = 1` e `IDHabilidad` vacío, y `CAR_Deck.Criatura` es 0 en todas las cartas.
+1. **Vínculos asignados:** desde el 22-dic-2026, 240 criaturas tienen carta (mazos de los sets 1, 6, 8 y 11; `ASIGNACION_4_MAZOS.md`), en `CAR_Criaturas.IDCarta` y `CAR_Deck.Criatura`. Las otras 515 tienen `IDCarta = 0` (sin asignar). Ninguna tiene habilidad (`IDHabilidad` vacío).
 2. **El vínculo carta-criatura está en dos campos:** `CAR_Deck.Criatura` y `CAR_Criaturas.IDCarta`. Deben coincidir.
 3. **Habilidades de prueba:** las cartas 1433, 3232 y 4112 tienen una habilidad sin criatura (las usa la lección 19 de Aprender).
-4. **`tools/creadores/criaturas.js`** no coincide con la base en 482 niveles y 36 elementos, y no tiene `IDHabilidad`.
-   El juego no usa ese archivo.
+4. **`tools/creadores/criaturas.js`** (creador de criaturas) es una copia de la base que renueva `npm run base`. Antes de «Exportar SQL», ejecuta `npm run base` para no devolver a la base datos viejos.
 
 ## 5. En el juego
 
-- `js/datos/vinculos.js`: qué carta, criatura y habilidad van juntas. Se edita a mano.
-- `js/datos/criaturas.js` y `js/datos/habilidades.js`: los datos de esas criaturas y habilidades. Los genera
-  `npm run vinculos` leyendo la base.
-- `js/motor/vinculos.js`: comprueba las reglas de la sección 1 y pone en la carta el nombre, la imagen y la habilidad.
+La base manda; nada de esto se escribe a mano.
+
+1. Cambia la base (criatura, `IDCarta` junto con `CAR_Deck.Criatura`, o `IDHabilidad`).
+2. `npm run base` lo trae al juego local: `js/datos/criaturas.js` y `js/datos/habilidades.js`. `npm run compilar` también lo hace.
+3. Se publica en GitHub.
+4. `npm run consistencia` dice si la base, el juego local y el publicado son iguales.
+
+`js/motor/vinculos.js` comprueba las reglas de la sección 1 y pone en la carta el nombre, la imagen y la habilidad.

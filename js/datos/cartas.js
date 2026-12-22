@@ -6,7 +6,7 @@
  * en la posición N-1, pero el motor busca por "id", no por posición). No cambies los ids: son el nombre del archivo
  * de imagen y la clave de los mazos.
  *
- * CRIATURAS: el nombre, la imagen y la habilidad de una carta son los de su criatura (js/datos/vinculos.js). Al cargar,
+ * CRIATURAS: el nombre, la imagen y la habilidad de una carta son los de su criatura (js/datos/criaturas.js). Al cargar,
  *          Vinculos.aplicarA pone en la carta vinculada "name", "criatura", "hability", "activa" y "turnos"; aquí no se escriben.
  * "id":    entero de 1 a 10000 (Game.MAX_CARD_ID). La imagen es la de su criatura, img/cards/####-Nombre.png (el número antes
  *          del guion es el id de la CRIATURA), indexada con npm run imagenes. Sin criatura: 0000-Nombre.png (o img/cards/0.png).

@@ -182,11 +182,11 @@
 	function exportarJS(lista) {
 		var orden = lista.slice().sort(function(a, b) { return a.id - b.id; });
 		return "\"use strict\";\n\n" +
-			"/* CRIATURAS de TRIKA: datos del creador de criaturas (tools/creadores/creador_criaturas.html). Mismo formato que la tabla SQL CAR_Criaturas:\n" +
+			"/* CRIATURAS de TRIKA: copia de trabajo del creador de criaturas (creador_criaturas.html); la fuente es la base TRIKA (npm run base). Mismo formato que la tabla SQL CAR_Criaturas:\n" +
 			" * id = idCriatura (1..10000), nombre = Nombre (único), descrip = Descrip, tipo = TipoCriatura (1..15; 15 = Otro, sin clasificar),\n" +
 			" * elemento = Elemento (0 NEUTRAL, 1 FUEGO, 2 AGUA, 3 TIERRA, 4 RAYO, 5 HIELO, 6 VIENTO, 7 VENENO, 8 BOSQUE), lvl = Lvl (1..5),\n" +
-			" * idCarta = IDCarta (0 = sin vincular). La ilustración es img/cards/<id>-<Nombre>.png. El juego aún no usa este archivo.\n" +
-			" * (" + orden.length + " criaturas; generado con tools/creadores/creador_criaturas.html.)\n" +
+			" * idCarta = IDCarta (0 = sin vincular). La ilustración es img/cards/<id>-<Nombre>.png. El juego usa js/datos/criaturas.js.\n" +
+			" * (" + orden.length + " criaturas; formato de tools/creadores/creador_criaturas.js.)\n" +
 			" */\n" +
 			"var CRIATURAS = [\n" + orden.map(function(c) {
 				return "\t" + JSON.stringify({id: c.id, nombre: c.nombre, descrip: c.descrip, tipo: c.tipo, elemento: c.elemento, lvl: c.lvl, idCarta: c.idCarta});

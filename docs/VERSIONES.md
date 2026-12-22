@@ -4,6 +4,7 @@ Cada compilación queda aquí (la más nueva arriba). Se hace con `npm run compi
 
 | Versión | Fecha y hora (Costa Rica) | Qué cambió | Pruebas |
 |---|---|---|---|
+| 221226.1532 | 2026-12-22 15:32 | Criaturas desde la base TRIKA como única fuente: 755 criaturas, 240 ya en sus cartas con nombre e imagen; comprobador base / local / publicado | reglas 344 · IA 47 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 221226.1503 | 2026-12-22 15:03 | Los 100 mazos hechos de la base en «Mazos» (ver, usar o copiar para modificar); la CPU y quien no elige mazo juegan con uno de ellos al azar | reglas 344 · IA 47 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 221226.1454 | 2026-12-22 14:54 | Estructura carta-criatura-habilidad: nombre, imagen y habilidad salen de la criatura vinculada | reglas 343 · IA 47 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 211226.2343 | 2026-12-21 23:43 | Cartas físicas por NFC, fase 1: proyecto Android (apk/) y pantalla de prueba para leer una carta; la web no cambia | reglas 343 · IA 47 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |

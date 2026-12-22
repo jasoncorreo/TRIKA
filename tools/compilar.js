@@ -1,4 +1,5 @@
 // Compilación registrada de TRIKA. Uso: npm run compilar -- "qué cambió"
+//  0. iguala las criaturas, vínculos, habilidades y mazos hechos con la base TRIKA (npm run base), si está disponible;
 //  1. corre las pruebas (npm test); si alguna falla, NO hay versión nueva y nada se registra;
 //  2. pone la versión "ver DDMMAA.HHMM" (hora de Costa Rica) en js/ajustes/version.js; la muestra el juego abajo a la derecha;
 //  3. añade una fila a docs/VERSIONES.md (versión, fecha y hora, qué cambió, resultado de las pruebas).
@@ -19,6 +20,13 @@ function ahora(zona) {
 		p[x.type] = x.value;
 	return p;
 }
+
+// criaturas, vínculos, habilidades y mazos hechos al día con la base TRIKA (solo lectura). Sin la base se compila con lo último sincronizado;
+// si la base tiene datos que no cuadran, no hay versión nueva.
+const rb = spawnSync(process.execPath, [path.join(raiz, 'tools/creadores/traer_base.js')], {cwd: raiz, encoding: 'utf8'});
+console.log(((rb.stdout || '') + (rb.stderr || '')).trim());
+if (rb.status === 2) console.log('AVISO: se compila con los datos de la última sincronización.');
+else if (rb.status !== 0) { console.error('El juego y la base no se pudieron igualar: no hay versión nueva.'); process.exit(1); }
 
 // índice de las ilustraciones (img/cards/####-Nombre.png -> js/datos/imagenes_cartas.js) al día antes de probar
 const ri = spawnSync(process.execPath, [path.join(raiz, 'tools/imagenes_cartas.js')], {cwd: raiz, encoding: 'utf8'});

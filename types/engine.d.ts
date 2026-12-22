@@ -445,6 +445,8 @@ export type CardData = {
     element?: string | number;
     level?: number;
     hability?: string;
+    criatura?: number;
+    habilidad?: number;
     /**
      * activador de la habilidad (1 a 8)
      */
@@ -472,6 +474,8 @@ export type EngineCard = {
     element: number;
     level: number;
     hability: string;
+    criatura?: number;
+    habilidad?: number;
     activa: number;
     /**
      * turnos que dura la habilidad una vez activada (0 = sin límite: aura "infinita")

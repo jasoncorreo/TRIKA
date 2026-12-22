@@ -108,7 +108,7 @@ Game.MAX_CARD_ID = 10000;
  */
 Game.CARD_IMAGES = Game.CARD_IMAGES || {};
 
-/** Creature of each linked card {card id: creature id}; filled by Vinculos.aplicarA (js/motor/vinculos.js). */
+/** Creature of each linked card {card id: creature of Game.CRIATURAS}; filled by Vinculos.aplicarA (js/motor/vinculos.js). */
 Game.CRIATURA_DE = Game.CRIATURA_DE || {};
 
 /** Path of a file of img/cards/ (the name is URL-encoded: spaces, accents, quotes...). */
@@ -123,9 +123,9 @@ Game.cardImagePath = function(name) {
 Game.getCardImageFile = function(id) {
 	var n = Number(id);
 	if (id === null || id === "" || typeof id === "boolean" || !isFinite(n) ||
-	    Math.floor(n) !== n || n < 1 || n > Game.MAX_CARD_ID || !Game.CARD_IMAGES[Game.CRIATURA_DE[n]])
+	    Math.floor(n) !== n || n < 1 || n > Game.MAX_CARD_ID || !Game.CRIATURA_DE[n] || !Game.CARD_IMAGES[Game.CRIATURA_DE[n].id])
 		return Game.DEFAULT_CARD_IMAGE;
-	return Game.cardImagePath(Game.CARD_IMAGES[Game.CRIATURA_DE[n]]);
+	return Game.cardImagePath(Game.CARD_IMAGES[Game.CRIATURA_DE[n].id]);
 };
 
 /** Image used for cards that have no image of their own: the 0000-Nombre.png of the index, else img/cards/0.png. */

@@ -28,6 +28,8 @@
  * @property {string|number} [element]   nombre (FUEGO...) o código (0 a 8)
  * @property {number} [level]
  * @property {string} [hability]
+ * @property {number} [criatura]   id de la criatura de la carta (sin escribir = sin criatura)
+ * @property {number} [habilidad]  id de la habilidad de su criatura (sin escribir = pendiente)
  * @property {number} [activa]  activador de la habilidad (1 a 8)
  * @property {number} [turnos]  turnos que dura activa la habilidad (0 o sin escribir = sin límite)
  * @property {number} [set]     set del modelo SQL (1-100); lo usa E.setDeck para armar mazos de prueba
@@ -43,6 +45,8 @@
  * @property {number} element    código 0 a 8
  * @property {number} level
  * @property {string} hability
+ * @property {number} [criatura]
+ * @property {number} [habilidad]
  * @property {number} activa
  * @property {number} turnos      turnos que dura la habilidad una vez activada (0 = sin límite: aura "infinita")
  * @property {number} turnosLeft  cuenta regresiva en marcha: turnos que le quedan (0 = no hay cuenta en marcha)
@@ -622,7 +626,7 @@ var Engine = (function() {
 	 */
 	E.makeCard = function(data) {
 		var level = parseInt(String(data.level), 10) || 1;
-		return {
+		var card = {
 			uid: 0,
 			id: data.id,
 			name: (data.name === undefined || data.name === null) ? "Carta " + data.id : String(data.name),
@@ -643,6 +647,9 @@ var Engine = (function() {
 			firstBonus: 0,
 			orientacion: null
 		};
+		if (data.criatura) card.criatura = data.criatura;      // id de su criatura (js/datos/criaturas.js)
+		if (data.habilidad) card.habilidad = data.habilidad;   // id de la habilidad de su criatura (js/datos/habilidades.js)
+		return card;
 	};
 
 	/**

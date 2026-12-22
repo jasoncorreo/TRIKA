@@ -24,7 +24,7 @@ module.exports = function cargar(root) {
 	Game.sacrificeMana = card => Engine.sacrificeMana(card, Game);
 	const sb = {console, Math, Game, Engine, Card: {RANK_TOP: 0, RANK_RIGHT: 1, RANK_BOTTOM: 2, RANK_LEFT: 3}};
 	vm.createContext(sb);
-	for (const f of ['js/datos/cartas.js', 'js/datos/vinculos.js', 'js/datos/criaturas.js', 'js/datos/habilidades.js', 'js/datos/deck1.js', 'js/datos/deck2.js', 'js/motor/ai.js', 'js/ajustes/niveles_ia.js', 'js/motor/ia_niveles.js'])
+	for (const f of ['js/datos/cartas.js', 'js/datos/criaturas.js', 'js/datos/habilidades.js', 'js/datos/deck1.js', 'js/datos/deck2.js', 'js/motor/ai.js', 'js/ajustes/niveles_ia.js', 'js/motor/ia_niveles.js'])
 		vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), sb, {filename: f});
 	require('../js/motor/vinculos.js').aplicarA(Game);   // nombre y habilidad de la criatura de cada carta, como Game.loadDecks
 	// mazos = listas de ids del catálogo (Game.CARTAS) o de objetos; el motor las resuelve a datos de carta
