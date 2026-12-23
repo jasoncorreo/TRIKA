@@ -96,6 +96,7 @@ Game.Titulo = {
 		if (Game.Tutorial && Game.Tutorial.cerrar) Game.Tutorial.cerrar();   // sale del modo Aprender (oculta el recuadro de guía)
 		if (Game.Consejos) Game.Consejos.reiniciar();   // sin globo de consejo en el título
 		if (Game.FinPartida) Game.FinPartida.ocultar();
+		if (Game.Abandonar) Game.Abandonar.cerrar();
 		if (t) t.hidden = false;
 		// preselecciona el último modo usado (solo preselecciona: no salta el menú)
 		var modo;

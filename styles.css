@@ -71,6 +71,7 @@ html { height: 100%; overflow: hidden; }
 	border-radius: 5px;
 	cursor: pointer;
 }
+#menu .item[hidden] { display: none; }
 #menu .item:hover { background: rgba(255, 255, 255, 0.1); }
 #menu .item svg { height: 3.2vh; width: 3.2vh; flex: none; opacity: 0.85; color: #fff; }
 #sound-icon.sound-on .sonido-off, #sound-icon.sound-off .sonido-on { display: none; }
@@ -517,6 +518,8 @@ body.sin-pruebas #menu-pruebas { display: none; }
 #fin-partida .fin-record { font-size: 0.85em; color: #a9aec0; }
 #fin-partida .fin-botones { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
 #fin-partida button { font: inherit; color: #fff; background: #2a2f58; border: 1px solid #5a63a8; border-radius: 7px; padding: 6px 14px; min-height: 40px; cursor: pointer; }
+#fin-partida .fin-red b { color: #f6e7b8; }
+#fin-partida button:disabled { opacity: 0.55; cursor: default; }
 #fin-partida button:hover { background: #384080; }
 #fin-partida button.oro { background: linear-gradient(#6a5424, #45360f); border-color: #d4b05a; color: #f6e7b8; font-weight: 700; }
 #fin-partida button:focus-visible { outline: 3px solid #f6e7b8; outline-offset: 2px; }

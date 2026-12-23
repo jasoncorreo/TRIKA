@@ -378,14 +378,13 @@ const FX = global('Game.FX');
 	global("Game.settings.AI_OPPONENT = 'BALANCED'");
 	handlers.f5();
 })();
-// RENDIRSE (B3): el botón del menú pide confirmación (window.confirm); con false no pasa nada; con true el jugador azul pierde con motivo "rendicion"
+// RENDIRSE (B3; la pregunta previa, en prueba_menu.js): el jugador azul pierde con motivo "rendicion"
 // (contra la IA) y el motivo se dibuja sin errores. También: la carta bajo el cursor se amplía en el panel de detalle (LECTURA AMPLIADA) sin errores.
 (function pruebaRendirse() {
 	try {
 		handlers.f5();
 		for (let i = 0; i < 3000 && !evalJuego('init'); i++) game.update();
 		const s = game.getState();
-		global('window.confirm = function(m) { window._aviso = m; return window._acepta; }; window._acepta = false; window._aviso = ""');
 		// lectura ampliada: el cursor sobre una carta del tablero y de la mano
 		for (let i = 0; i < 20000 && !evalJuego('canAct()'); i++) game.update();
 		for (let i = 0; i < 20; i++) { game.update(); game.draw(); }
@@ -399,13 +398,10 @@ const FX = global('Game.FX');
 		if (!evalJuego('getHoverCard()') && s.player.hand.length > 0 && global('Game.isHandVisible(Game.PLAYER)')) { anomalias++; console.log('ANOMALÍA: lectura ampliada, no encuentra la carta de la mano bajo el cursor'); }
 		evalJuego('hoverX = -1; hoverY = -1');
 		evalJuego('rendirse()');
-		if (!/rendirte/.test(global('window._aviso')) || s.loser !== undefined) { anomalias++; console.log('ANOMALÍA: rendirse, no pide confirmación o se rinde al cancelar', global('window._aviso')); }
-		global('window._acepta = true'); evalJuego('rendirse()');
-		if (s.loser !== true || s.loseReason !== 'rendicion' || !evalJuego('isGameOver()')) { anomalias++; console.log('ANOMALÍA: rendirse, al aceptar no pierde por "rendicion"', s.loser, s.loseReason); }
+		if (s.loser !== true || s.loseReason !== 'rendicion' || !evalJuego('isGameOver()')) { anomalias++; console.log('ANOMALÍA: rendirse, no pierde por "rendicion"', s.loser, s.loseReason); }
 		for (let i = 0; i < 40; i++) { game.update(); game.draw(); }   // el motivo " se rindió" se dibuja
-		console.log('rendirse OK: confirma, cancelar no hace nada, aceptar termina la partida ("rendicion")');
+		console.log('rendirse OK: termina la partida ("rendicion")');
 	} catch (e) { anomalias++; console.log('ERROR en rendirse:', e.stack); }
-	global('delete window.confirm; delete window._aviso; delete window._acepta');
 	handlers.f5();
 })();
 // OPCIÓN D en la capa gráfica (13-nov-2026, SECOND_PLAYER_FIRST_CARD_MIN_DISTANCE): con dos personas (sin IA rival) y la regla en 2 (chebyshev y manhattan):

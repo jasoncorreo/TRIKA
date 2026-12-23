@@ -16,6 +16,7 @@ Game.Menu = {
 	open: function() {
 		var panel = document.getElementById("menu-panel");
 		if (panel && panel.hidden) Game.Sound.play("PANEL_OPEN");
+		if (panel && panel.hidden && Game.Abandonar) Game.Abandonar.menu();   // Rendirse / Abandonar según haya partida en curso
 		if (panel)
 			panel.hidden = false;
 	},
@@ -622,7 +623,7 @@ Game.Viewer = {
 			opciones.addEventListener("click", function(e) { e.stopPropagation(); seccion.hidden = !seccion.hidden; Game.Sound.play("BUTTON"); }, false);
 		var abandonar = document.getElementById("abandonar-btn");
 		if (abandonar)
-			abandonar.addEventListener("click", function() { if (Game.Abandonar) Game.Abandonar.abrir(); }, false);
+			abandonar.addEventListener("click", function() { if (Game.Abandonar) Game.Abandonar.abrir("menu"); }, false);
 		var ruleOpts = document.getElementById("rule-options");
 		if (ruleOpts)
 			ruleOpts.addEventListener("click", function() { Game.Viewer.open("ruleOptions"); }, false);

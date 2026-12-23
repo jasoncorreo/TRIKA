@@ -425,31 +425,42 @@ prueba('Sonido: Música y Efectos por separado, guardados en trika.sonido y apli
 	al3['trika.sonido'] = JSON.stringify({musica: 'no', efectos: false}); G3.Sound.cargarPreferencias(); eq([G3.Sound.musicaActiva(), G3.Sound.efectosActivos()], [true, false], 'solo valores booleanos');
 });
 
-prueba('Abandonar: con la partida en curso cuenta como derrota (Progreso e Historial) y sigue con Revancha o el título; F5 no reinicia fuera de Pruebas', () => {
-	const t2 = cargar(), almacen = conAlmacen(t2);
+prueba('Rendirse y Abandonar: preguntan antes, los dos cuentan como derrota (Progreso e Historial); Rendirse deja la Revancha y Abandonar va al título; F5 no reinicia fuera de Pruebas', () => {
+	const t2 = cargar(), almacen = conAlmacen(t2), els = {}, base = t2.sb.document.getElementById;
+	t2.sb.document.getElementById = id => els[id] || (els[id] = base(id));
 	t2.global('Game.modo = undefined; Game.enMenu = false; var g2 = new Game(); g2.setup(); Game.START_AUCTION = false;');
-	t2.global("Game.elegirModo('cpu'); Game.START_AUCTION = false; g2.nuevaPartida();");
+	const nueva = modo => { t2.global("Game.elegirModo('" + modo + "'); Game.START_AUCTION = false; g2.nuevaPartida();"); };
 	const listo = () => { for (let i = 0; i < 6000 && !t2.global('g2.isPlayerTurn()'); i++) t2.global('g2.update()'); if (!t2.global('g2.isPlayerTurn()')) throw new Error('no llegó al turno del jugador'); };
-	listo();
+	const fin = () => { for (let i = 0; i < 300 && !t2.global('Game.FinPartida.visible()'); i++) t2.global('g2.update()'); eq(t2.global('Game.FinPartida.visible()'), true, 'recuadro final'); };
+	nueva('cpu'); listo();
+	for (const id of ['abandonar', 'fin-partida', 'rendirse', 'abandonar-texto']) t2.sb.document.getElementById(id);
+	const caja = els.abandonar, fp = () => els['fin-partida'].innerHTML; caja.hidden = true; els['fin-partida'].hidden = true;
 	const estado = () => t2.global('g2.getState()'), nivel = t2.global('Game.settings.AI_OPPONENT');
 	const derrotas = () => (JSON.parse(almacen['trika.progreso'] || '{"derrotas":{}}').derrotas[nivel] || 0), historial = () => JSON.parse(almacen['trika.historial'] || '{"partidas":[]}').partidas;
-	const s0 = estado(); t2.handlers.f5(); if (estado() !== s0) throw new Error('F5 reinició fuera de Pruebas');
-	eq(t2.global('Game.Abandonar.contexto()'), {enCurso: true, revancha: true});
-	const html = t2.global('Game.Abandonar.html(Game.Abandonar.contexto())');
-	for (const a of ['derrota', 'data-aban="revancha"', 'data-aban="menu"', 'data-aban="cancelar"']) if (html.indexOf(a) < 0) throw new Error('falta en el recuadro: ' + a);
 	t2.global("window.confirm = function() { throw new Error('no debe usar window.confirm'); };");
-	t2.global("Game.Abandonar.accion('cancelar')"); eq(t2.global('g2.partidaEnCurso()'), true, 'Cancelar no hace nada'); eq(derrotas(), 0);
-	t2.global("Game.Abandonar.accion('revancha')");
-	eq(derrotas(), 1, 'Progreso apunta la derrota'); eq(historial().length, 1); eq([historial()[0].motivo, historial()[0].gana], ['rendicion', 'rojo']);
-	eq(t2.global('!Game.enMenu && g2.partidaEnCurso()'), true, 'Revancha: partida nueva en curso'); if (estado() === s0) throw new Error('Revancha no creó una partida nueva'); listo();
-	t2.global("Game.Abandonar.accion('menu')"); eq(t2.global('Game.enMenu'), true, 'Menú principal: título'); eq(derrotas(), 2); eq(historial().length, 2);
-	// con la partida ya terminada no se apunta otra derrota
-	t2.global("Game.elegirModo('cpu'); Game.START_AUCTION = false; g2.nuevaPartida();"); listo(); t2.global("g2.rendirse(true)"); eq(derrotas(), 3);
-	eq(t2.global('Game.Abandonar.contexto().enCurso'), false); t2.global("Game.Abandonar.accion('menu')"); eq(derrotas(), 3, 'terminada: sin derrota extra'); eq(t2.global('Game.enMenu'), true);
-	// en red solo «Menú principal»; en el tutorial tampoco hay revancha ni derrota
-	t2.global("Game.modo = 'red'"); eq(t2.global('Game.Abandonar.contexto().revancha'), false);
-	if (/data-aban="revancha"/.test(t2.global('Game.Abandonar.html(Game.Abandonar.contexto())'))) throw new Error('en red no hay revancha');
-	t2.global("Game.modo = 'tutorial'"); eq(t2.global('Game.Abandonar.contexto()'), {enCurso: false, revancha: false});
+	const s0 = estado(); t2.handlers.f5(); if (estado() !== s0) throw new Error('F5 reinició fuera de Pruebas');
+	// los textos del menú según haya partida en curso
+	t2.global('Game.Abandonar.menu()'); eq([els.rendirse.hidden, els['abandonar-texto'].textContent], [false, 'Abandonar e ir al menú principal']);
+	// Rendirse: pregunta; Cancelar no hace nada; Sí = derrota y recuadro final con Revancha
+	t2.global("Game.Abandonar.abrir('rendirse')"); eq(caja.hidden, false); if (!/¿Seguro que quieres rendirte\?/.test(caja.innerHTML)) throw new Error('no pregunta al rendirse');
+	t2.global("Game.Abandonar.accion('cancelar')"); eq([caja.hidden, t2.global('g2.partidaEnCurso()'), derrotas()], [true, true, 0], 'Cancelar no hace nada');
+	t2.global("Game.Abandonar.abrir('rendirse'); Game.Abandonar.accion('si')");
+	eq([derrotas(), historial().length, historial()[0].motivo, historial()[0].gana, t2.global('Game.enMenu')], [1, 1, 'rendicion', 'rojo', false], 'derrota apuntada y sigue en la partida');
+	fin(); if (!/data-fin="revancha"/.test(fp())) throw new Error('sin Revancha tras rendirse');
+	// terminada: sin Rendirse, y volver al menú ni pregunta ni apunta otra derrota
+	t2.global('Game.Abandonar.menu()'); eq([els.rendirse.hidden, els['abandonar-texto'].textContent], [true, 'Ir al menú principal']);
+	t2.global("Game.Abandonar.abrir('rendirse')"); eq(caja.hidden, true);
+	t2.global("Game.FinPartida.accion('revancha')"); eq(t2.global('g2.partidaEnCurso()'), true, 'Revancha: partida nueva'); if (estado() === s0) throw new Error('Revancha no creó una partida nueva'); listo();
+	// Abandonar: pregunta, cuenta como derrota y va al título
+	t2.global("Game.Abandonar.abrir('menu')"); if (!/menú principal\?/.test(caja.innerHTML) || !/cuenta como rendirse/.test(caja.innerHTML)) throw new Error('no pregunta al abandonar');
+	t2.global("Game.Abandonar.accion('si')"); eq([t2.global('Game.enMenu'), derrotas(), historial().length], [true, 2, 2], 'título y derrota');
+	nueva('cpu'); listo(); t2.global('g2.rendirse()'); eq(derrotas(), 3);
+	t2.global("Game.Abandonar.abrir('menu')"); eq([caja.hidden, derrotas(), t2.global('Game.enMenu')], [true, 3, true], 'terminada: al título sin preguntar ni otra derrota');
+	// dos jugadores: al rendirse también sale la Revancha
+	nueva('local'); for (let i = 0; i < 1500; i++) t2.global('g2.update()'); t2.global("Game.Abandonar.abrir('rendirse'); Game.Abandonar.accion('si')"); fin(); if (!/data-fin="revancha"/.test(fp())) throw new Error('dos jugadores sin Revancha');
+	const s2 = estado(); t2.global("Game.FinPartida.accion('revancha')"); eq(t2.global('g2.partidaEnCurso()'), true); if (estado() === s2) throw new Error('dos jugadores: sin partida nueva');
+	// Aprender: salir no es una derrota
+	if (/derrota|pierdes/i.test(t2.global("Game.Abandonar.html('menu', false)"))) throw new Error('en Aprender no se pierde nada');
 	// F5 sí reinicia en Pruebas
 	t2.global("Game.aplicarModo('pruebas'); Game.enMenu = false; Game.START_AUCTION = false; g2.nuevaPartida();"); listo(); const s1 = estado(); t2.handlers.f5(); if (estado() === s1) throw new Error('F5 no reinició en Pruebas');
 });

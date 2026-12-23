@@ -3,7 +3,7 @@
 /**
  * PANTALLA DE FIN CONTRA LA CPU (Fase 3, 17-dic-2026): bajo el «VICTORIA» / «DERROTA» del lienzo, un recuadro (#fin-partida) con el rival y su
  * nivel, su frase final, los logros conseguidos, el rival que se acaba de abrir y los botones Revancha, Cambiar rival y Menú.
- * Solo en el modo "cpu". main.js lo muestra cuando el resultado ya se ve (Game.Progreso apunta la partida) y lo oculta al crear otra.
+ * También en «Dos jugadores» (Revancha y Menú) y EN RED (23-dic-2026: Revancha en la misma sala, con el sí de los dos). main.js lo muestra cuando el resultado ya se ve (Game.Progreso apunta la partida) y lo oculta al crear otra.
  */
 Game.FinPartida = {
 	el: function() { return (typeof document !== "undefined") ? document.getElementById("fin-partida") : null; },
@@ -26,9 +26,46 @@ Game.FinPartida = {
 		return h.join("");
 	},
 
+	/**
+	 * HTML sin CPU (pura). est = Sesion.estadoRevancha() en red, o null con dos personas en la misma pantalla; pedida = ya la pedí yo.
+	 * `rival` = nombre del otro (su apodo, o «El rival»).
+	 */
+	htmlPersonas: function(est, pedida, rival) {
+		var esc = Game.Tutorial ? Game.Tutorial.esc : String, n = "<b>" + esc(rival || "El rival") + "</b>", txt = "", boton = "Revancha";
+		if (est === "salio") { txt = n + " ya no está en la sala."; boton = ""; }
+		else if (est === "volviendo") txt = "Se perdió la conexión. Volviendo a la sala…";
+		else if (est === "callado") txt = n + " no responde.";
+		else if (est === "ofrecida") { txt = pedida ? "Empieza la revancha…" : n + " quiere la revancha."; boton = "Aceptar revancha"; }
+		else if (est === "pedida") txt = "Esperando a que " + (rival ? n : "el rival") + " acepte la revancha…";
+		if (pedida && est !== "salio") boton = "Revancha pedida";
+		return "<div class=\"fin-caja\">" + (txt ? "<p class=\"fin-red\" role=\"status\">" + txt + "</p>" : "") + "<div class=\"fin-botones\">" +
+			(boton ? "<button type=\"button\" class=\"oro\" data-fin=\"revancha\"" + (pedida ? " disabled" : "") + ">" + boton + "</button>" : "") +
+			"<button type=\"button\" data-fin=\"menu\">Menú principal</button></div></div>";
+	},
+
+	/** En red o con dos personas: muestra el recuadro o lo pone al día (se llama en cada fotograma; solo toca la página si cambió algo). */
+	mostrarPersonas: function() {
+		var F = Game.FinPartida, b = F.el(), s = (Game.modo === "red") ? Game.Red.sesion : null, est = null, pedida = false, rival = "";
+		if (!b) return;
+		if (Game.modo === "red") {
+			est = s ? s.estadoRevancha() : "salio"; pedida = !!(s && s.revanchaLocal);
+			rival = Game.Red.apodoDe(!Game.duenoLocal());
+		}
+		var h = F.htmlPersonas(est, pedida, rival);
+		if (!b.hidden && F.pintado === h) return;
+		if (b.hidden && Game.Abandonar) Game.Abandonar.cerrar();   // la partida acabó con la pregunta de rendirse abierta
+		var nuevo = b.hidden;
+		F.pintado = h;
+		b.innerHTML = h;
+		b.className = (!nuevo || (Game.settings && Game.settings.REDUCED_FX)) ? "quieto" : "";
+		b.hidden = false;
+		if (!nuevo && est === "ofrecida" && !pedida && Game.Sound && Game.Sound.play) Game.Sound.play("NET_JOIN");
+	},
+
 	mostrar: function(r, nivel) {
 		var b = Game.FinPartida.el();
 		if (!b) return;
+		if (Game.Abandonar) Game.Abandonar.cerrar();
 		b.innerHTML = Game.FinPartida.html(r, nivel);
 		b.className = Game.settings && Game.settings.REDUCED_FX ? "quieto" : "";
 		b.hidden = false;
@@ -42,7 +79,12 @@ Game.FinPartida = {
 	accion: function(que) {
 		var F = Game.FinPartida;
 		if (Game.Sound && Game.Sound.play) Game.Sound.play("BUTTON");
+		if (que === "revancha" && Game.modo === "red") {   // el recuadro sigue hasta que acepten los dos (la partida nueva lo cierra)
+			if (Game.Red.sesion) Game.Red.sesion.pedirRevancha();
+			return;
+		}
 		F.ocultar();
+		if (Game.modo === "red") { Game.irAlMenuPrincipal(true); return; }
 		if (que === "revancha") { if (Game.instance && Game.instance.nuevaPartida) Game.instance.nuevaPartida(); }
 		else if (que === "rival") { Game.Titulo.mostrar(); Game.Titulo.irA("cpu", Game.settings.AI_OPPONENT); }
 		else Game.Titulo.mostrar();
@@ -61,40 +103,50 @@ Game.FinPartida = {
 };
 
 /**
- * «ABANDONAR…» del menú de partida: recuadro propio (#abandonar) con Revancha, Menú principal y Cancelar. Con la partida en curso las dos salidas
- * cuentan como DERROTA: se aplica la acción del motor «rendirse» (la misma de «Rendirse», sin su confirmación), así que el Historial y
- * Game.Progreso la registran como cualquier derrota; luego Revancha = partida nueva con el mismo rival y Menú principal = título.
- * En red solo hay «Menú principal» (sin revancha); con la partida ya terminada o en Aprender no se pierde nada.
+ * RENDIRSE y ABANDONAR del menú de partida (23-dic-2026): los dos preguntan antes en el mismo recuadro (#abandonar) y los dos cuentan como DERROTA
+ * (acción del motor «rendirse», que registran el Historial y Game.Progreso). Rendirse se queda en la pantalla de fin, con DERROTA y Revancha;
+ * Abandonar vuelve al menú principal (en red avisa al rival, que gana en el acto). Con la partida terminada, el menú solo ofrece volver al menú
+ * principal, sin preguntar; en Aprender salir no es una derrota.
  */
 Game.Abandonar = {
+	/** Lo que se está preguntando: "rendirse" | "menu". */
+	pregunta: "menu",
+
 	el: function() { return (typeof document !== "undefined") ? document.getElementById("abandonar") : null; },
 	visible: function() { var b = Game.Abandonar.el(); return !!b && !b.hidden; },
 
-	/** Situación actual (pura sobre la partida): enCurso = hay una partida sin terminar que contaría como derrota; revancha = se ofrece. */
-	contexto: function() {
-		var g = Game.instance, modo = Game.modo;
-		return {
-			enCurso: !!(g && g.partidaEnCurso && g.partidaEnCurso() && modo !== "tutorial"),
-			revancha: modo !== "red" && modo !== "tutorial"
-		};
+	/** Hay una partida sin terminar que contaría como derrota. */
+	enCurso: function() {
+		var g = Game.instance;
+		return !!(g && g.partidaEnCurso && g.partidaEnCurso() && Game.modo !== "tutorial");
 	},
 
 	/** HTML del recuadro (pura). */
-	html: function(c) {
-		var h = "<div class=\"aban-caja\"><h2>Abandonar</h2>";
-		h += c.enCurso ? "<p class=\"aviso\">La partida sigue en curso: abandonarla cuenta como una derrota.</p>" : "<p>¿Qué quieres hacer?</p>";
-		h += "<div class=\"aban-acc\">";
-		if (c.revancha) h += "<button type=\"button\" data-aban=\"revancha\">Revancha</button>";
-		h += "<button type=\"button\" data-aban=\"menu\">Menú principal</button><button type=\"button\" data-aban=\"cancelar\">Cancelar</button></div></div>";
-		return h;
+	html: function(que, enCurso) {
+		var r = que === "rendirse";
+		return "<div class=\"aban-caja\" role=\"dialog\" aria-modal=\"true\"><h2>" + (r ? "Rendirse" : enCurso ? "Abandonar la partida" : "Salir") + "</h2>" +
+			"<p>" + (r ? "¿Seguro que quieres rendirte?" : enCurso ? "¿Seguro que quieres abandonar la partida e ir al menú principal?" : "¿Volver al menú principal?") + "</p>" +
+			(r ? "<p class=\"aviso\">Pierdes la partida.</p>" : enCurso ? "<p class=\"aviso\">Abandonar cuenta como rendirse: pierdes la partida.</p>" : "") +
+			"<div class=\"aban-acc\"><button type=\"button\" data-aban=\"si\">" + (r ? "Sí, rendirme" : enCurso ? "Sí, abandonar" : "Sí, salir") + "</button>" +
+			"<button type=\"button\" data-aban=\"cancelar\">Cancelar</button></div></div>";
 	},
 
-	abrir: function() {
-		var b = Game.Abandonar.el();
+	/** Pone al día los dos botones del menú de partida (al abrirlo). */
+	menu: function() {
+		var A = Game.Abandonar, g = Game.instance, viva = !!(g && g.partidaEnCurso && g.partidaEnCurso());
+		var r = document.getElementById("rendirse"), t = document.getElementById("abandonar-texto");
+		if (r) r.hidden = !viva;
+		if (t) t.textContent = A.enCurso() ? "Abandonar e ir al menú principal" : "Ir al menú principal";
+	},
+
+	abrir: function(que) {
+		var A = Game.Abandonar, b = A.el(), g = Game.instance, viva = !!(g && g.partidaEnCurso && g.partidaEnCurso());
 		if (!b) return;
 		if (Game.Menu) Game.Menu.close();
+		if (!viva) { if (que !== "rendirse") Game.irAlMenuPrincipal(true); return; }   // terminada: nada que perder
+		A.pregunta = (que === "rendirse") ? que : "menu";
 		if (Game.Sound && Game.Sound.play) Game.Sound.play("PANEL_OPEN");
-		b.innerHTML = Game.Abandonar.html(Game.Abandonar.contexto());
+		b.innerHTML = A.html(A.pregunta, A.enCurso());
 		b.hidden = false;
 	},
 
@@ -103,16 +155,20 @@ Game.Abandonar = {
 		if (b && !b.hidden) { b.hidden = true; b.innerHTML = ""; }
 	},
 
-	/** Botón pulsado: "revancha" | "menu" | "cancelar". */
+	/** Botón pulsado: "si" | "cancelar". */
 	accion: function(que) {
-		var A = Game.Abandonar, g = Game.instance, c = A.contexto();
-		if (Game.Sound && Game.Sound.play) Game.Sound.play(que === "cancelar" ? "PANEL_CLOSE" : "BUTTON");
+		var A = Game.Abandonar, g = Game.instance;
+		if (Game.Sound && Game.Sound.play) Game.Sound.play(que === "si" ? "BUTTON" : "PANEL_CLOSE");
 		A.cerrar();
-		if (que !== "revancha" && que !== "menu") return;
-		if (c.enCurso && g && g.rendirse) g.rendirse(true);   // cuenta como derrota (motivo "rendicion"); sin el recuadro de fin de por medio
+		if (que !== "si") return;
+		if (A.pregunta === "rendirse") {
+			if (g && g.rendirse && !g.rendirse() && g.partidaEnCurso() && Game.Sound) Game.Sound.play("INVALID");   // en red, con la conexión en pausa
+			return;
+		}
+		if (Game.modo === "red" && Game.Red.sesion) Game.Red.sesion.abandonar();
+		else if (A.enCurso() && g && g.rendirse) g.rendirse();
 		if (Game.FinPartida) Game.FinPartida.ocultar();
-		if (que === "revancha" && c.revancha && g && g.nuevaPartida) g.nuevaPartida();
-		else Game.irAlMenuPrincipal(true);
+		Game.irAlMenuPrincipal(true);
 	},
 
 	setup: function() {

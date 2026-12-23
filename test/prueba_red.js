@@ -517,7 +517,7 @@ function pantallaEnRed(rolEntorno) {
 			if (j) e.ev('playCard(' + j.index + ', ' + j.position + ')');
 		}
 	}
-	return {e, puro, game, global, E, R, dibujadas, els};
+	return {e, puro, game, global, E, R, red, dibujadas, els};
 }
 for (const rol of ['anfitrion', 'invitado']) {
 	prueba('RED (pantalla, ' + rol + '): main.js juega una partida en red completa (animaciones incluidas) y queda igual que el cliente de motor puro', () => {
@@ -715,6 +715,71 @@ prueba('RED (protocolo): el protocolo es 2; con otro protocolo el anfitrión rec
 	g3.sesion = w.R.unirse(g3.juego, 'QWERT', {transporte: d, aparte: true, version: 'V1', protocolo: 9}); w.clientes.push(g3); w.red.vaciar();
 	eq(g3.sesion.estado, 'rechazada'); eq(w.resumen(h.state), antes, 'la partida no se toca'); eq(h.sesion.estado, 'jugando');
 });
+
+// ---------- revancha y abandono (23-dic-2026) ----------
+prueba('RED (revancha): con el sí de los dos empieza otra partida en la misma sala: semilla nueva, mismos mazos y apodos; se juega entera y se puede repetir', () => {
+	for (const orden of [['h', 'g'], ['g', 'h']]) {
+		const w = mundo(), p = w.par({apodoH: 'Ana', apodoG: 'Leo'}), {h, g} = p;
+		eq(h.sesion.pedirRevancha(), false, 'con la partida en curso no');
+		w.jugarHasta(h, g); w.flush();
+		for (let vuelta = 0; vuelta < 2; vuelta++) {
+			const semilla = h.config.semilla, viejo = h.state;
+			eq(p[orden[0]].sesion.pedirRevancha(), true); eq(p[orden[0]].sesion.pedirRevancha(), false, 'una sola vez'); w.flush();
+			eq(h.state, viejo, 'con uno solo no empieza'); eq(p[orden[0]].sesion.estadoRevancha(), 'pedida'); eq(p[orden[1]].sesion.estadoRevancha(), 'ofrecida');
+			eq(p[orden[1]].sesion.pedirRevancha(), true); w.flush();
+			eq(h.sesion.estado, 'jugando'); eq(g.sesion.estado, 'jugando'); eq(h.config.semilla !== semilla, true, 'semilla nueva'); eq(g.config.semilla, h.config.semilla);
+			eq(JSON.stringify(g.config.apodos), JSON.stringify({player: 'Ana', opponent: 'Leo'})); eq(w.R.idPartida(h.sesion), w.R.idPartida(g.sesion));
+			eq(w.resumen(h.state), w.resumen(g.state), 'inicio'); eq(h.sesion.acciones.length + g.sesion.acciones.length, 0);
+			w.jugarHasta(h, g); w.flush(); eq(w.Engine.isOver(h.state), true); eq(w.resumen(h.state), w.resumen(g.state), 'final'); eq(h.sesion.estado + g.sesion.estado, 'terminadaterminada');
+		}
+	}
+});
+prueba('RED (revancha): si la pide el invitado mientras el anfitrión aún anima el final, espera; con la subasta a medias no queda ninguna oferta vieja', () => {
+	const w = mundo({subasta: true}), {h, g} = w.par();
+	g.sesion.ofrecer([]); w.flush(); eq(h.state.phase, 'auction');
+	eq(g.sesion.accionLocal({type: 'rendirse', player: O}).ok, true, 'rendirse vale esperando la oferta del otro'); w.flush();
+	eq(h.state.loser, O); eq(g.state.loser, O); eq(h.state.loseReason, 'rendicion');
+	h.sesion.estado = 'jugando'; h.sesion.recibir({tipo: 'revancha'}); eq(h.sesion.revanchaRemota, true); w.flush(); eq(h.sesion.estado, 'terminada');
+	g.sesion.pedirRevancha(); h.sesion.pedirRevancha(); w.flush();
+	eq(h.state.phase, 'auction'); eq(h.sesion.ofertaRemota, undefined, 'sin oferta vieja'); h.sesion.ofrecer([]); w.flush(); eq(h.state.phase, 'auction', 'falta la del invitado');
+	g.sesion.ofrecer([]); w.flush(); eq(h.state.phase, 'turn'); eq(w.resumen(h.state), w.resumen(g.state));
+});
+prueba('RED (revancha): si el otro sale o se corta se sabe; el invitado que se cortó tras pedirla vuelve solo y empieza', () => {
+	let w = mundo(), {h, g, b} = w.par(); g.sesion.accionLocal({type: 'rendirse', player: O}); w.flush();
+	g.sesion.cerrar(); w.red.vaciar(); eq(h.sesion.estadoRevancha(), 'salio'); eq(h.sesion.pedirRevancha(), false);
+	w = mundo(); ({h, g, b} = w.par()); g.sesion.accionLocal({type: 'rendirse', player: O}); w.flush();
+	w.reloj += w.R.SILENCIO_MS + 1; eq(h.sesion.estadoRevancha(), 'callado'); w.avanzar(500); w.avanzar(500); eq(h.sesion.estadoRevancha(), 'libre', 'vuelve a responder');
+	g.sesion.pedirRevancha(); b.cortar(); w.red.vaciar(); eq(g.sesion.estadoRevancha(), 'volviendo'); eq(h.sesion.estadoRevancha(), 'salio');
+	b.reconectar(); w.avanzarTotal(4000); eq(h.sesion.estadoRevancha(), 'ofrecida'); eq(h.sesion.pedirRevancha(), true); w.flush();
+	eq(h.sesion.estado + g.sesion.estado, 'jugandojugando'); eq(w.resumen(h.state), w.resumen(g.state));
+	// se corta justo al empezar: la partida nueva también se recupera
+	b.cortar(); w.red.vaciar(); eq(h.sesion.estado, 'pausada'); b.reconectar(); w.avanzarTotal(4000); eq(h.sesion.estado + g.sesion.estado, 'jugandojugando');
+	w.jugarHasta(h, g); eq(w.resumen(h.state), w.resumen(g.state));
+});
+prueba('RED (abandonar): quien abandona se rinde y el otro gana en el acto, sin cuenta atrás; el enlace se cierra después de avisar', () => {
+	for (const [sale, queda, dueno] of [['g', 'h', O], ['h', 'g', P]]) {
+		const w = mundo(), p = w.par(), cierres = []; w.R.despues = fn => cierres.push(fn);
+		w.jugarHasta(p.h, p.g, 3); p[sale].sesion.abandonar(); w.red.vaciar();
+		eq(p[sale].state.loser, dueno, 'quien sale pierde'); eq(p[queda].state.loser, dueno, 'el otro gana'); eq(p[queda].state.loseReason, 'rendicion'); eq(p[sale].sesion.estado, 'cerrada');
+		w.flush(); eq(p[queda].sesion.estado, 'terminada'); eq(cierres.length, 1); cierres[0](); w.red.vaciar(); eq(p[queda].sesion.estadoRevancha(), 'salio');
+	}
+});
+for (const rol of ['anfitrion', 'invitado'])
+	prueba('RED (revancha, pantalla, ' + rol + '): recuadro final con Revancha; el clic en el tablero ya no saca de la sala; aceptada, main.js empieza otra; Abandonar avisa y vuelve al título', () => {
+		const x = pantallaEnRed(rol), {e, puro, game, global, E, els} = x, w = mundo(), caja = e.sb.document.getElementById('fin-partida'); e.sb.document.getElementById('abandonar');
+		const pasos = n => { for (let i = 0; i < n; i++) { game.update(); game.draw(); x.red.vaciar(); puro.sesion.tick(); } };
+		caja.hidden = true; els.abandonar.hidden = true; pasos(80);
+		eq(caja.hidden, false, 'recuadro final'); if (!/>Revancha</.test(caja.innerHTML) || !/data-fin="menu"/.test(caja.innerHTML)) throw new Error(caja.innerHTML);
+		const viejo = game.getState(); e.ev('reiniciarOSalir()'); eq(global('Game.enMenu'), false, 'el clic no saca de la sala'); eq(global('!!Game.Red.sesion'), true);
+		puro.sesion.pedirRevancha(); pasos(3); if (!/quiere la revancha/.test(caja.innerHTML) || !/Aceptar revancha/.test(caja.innerHTML)) throw new Error(caja.innerHTML);
+		global("Game.FinPartida.accion('revancha')"); pasos(3);
+		const s = game.getState(); eq(s !== viejo, true, 'partida nueva'); eq(E.isOver(s), false); eq(caja.hidden, true, 'recuadro cerrado'); eq(w.resumen(s), w.resumen(puro.state)); eq(s.seed !== 31, true);
+		eq(global('Game.duenoLocal()'), rol === 'anfitrion', 'mismos colores');
+		global("Game.Red.despues = function() {}; Game.Abandonar.abrir('menu')"); if (!/cuenta como rendirse/.test(els.abandonar.innerHTML)) throw new Error('no pregunta');
+		global("Game.Abandonar.accion('si')"); x.red.vaciar(); eq(global('Game.enMenu'), true, 'al título'); eq(global('Game.Red.sesion'), null);
+		eq(puro.state.loseReason, 'rendicion'); eq(puro.state.loser, rol === 'anfitrion', 'el rival gana');
+		const ps = global('Game.Historial.leer().partidas'); eq(ps.length, 2, 'las dos partidas en el historial'); eq(ps[1].motivo, 'rendicion');
+	});
 
 console.log(ok + ' pruebas correctas, ' + fallas + ' fallidas');
 process.exit(fallas ? 1 : 0);

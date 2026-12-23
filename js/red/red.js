@@ -21,7 +21,7 @@
  *     anfitrión, transporte.alCandidato(obj, {aceptar(), rechazar(obj)}): primer mensaje de otra conexión con la sala ya ocupada.
  *
  * PROTOCOLO (mensajes JSON con campo `tipo`):
- *   hola {version, protocolo, reconexion, mazo, clave, apodo}  invitado → anfitrión, al abrirse el enlace (y al reconectar). `clave` = al azar,
+ *   hola {version, protocolo, reconexion, mazo, clave, apodo, revancha}  invitado → anfitrión, al abrirse el enlace (y al reconectar). `clave` = al azar,
  *     de su pestaña: reserva el asiento, así que un tercero no puede entrar ni siquiera con la partida en pausa
  *   rechazo {motivo, versionAnfitrion, versionInvitado, protocoloAnfitrion, protocoloInvitado}  anfitrión → invitado: motivo "version" (los dos muestran las versiones),
  *     "protocolo" (versión igual pero R.PROTOCOLO distinto: reglas y eventos incompatibles) o
@@ -33,6 +33,8 @@
  *   invalida {accion, reason}                      anfitrión → invitado: la propuesta no vale
  *   latido {t} / latidoOk {t}                      cada ~2 s; sin nada recibido en ~6 s = desconectado
  *   sync {config, acciones}                        anfitrión → invitado al reconectar: semilla + lista completa de acciones
+ *   revancha {}                                    los dos sentidos, con la partida terminada: quiere otra. Con el sí de los dos, el anfitrión manda
+ *     otra `config` (semilla nueva; mismas reglas, mazos y apodos) y empieza sin salir de la sala
  *   historial {i, total, trozo}                    invitado → anfitrión: su registro de la partida terminada (Game.Historial), en trozos
  * DESCONEXIÓN: la partida se PAUSA (nadie actúa) y el que sigue conectado ve una cuenta atrás de 60 s. Si el otro vuelve (el invitado
  * reintenta unirse al mismo código; el anfitrión recrea la sala con el mismo código) se resincroniza y sigue. Si no vuelve: pierde por
@@ -83,6 +85,10 @@ Game.Red = (function() {
 		} catch (e) { /* sin crypto */ }
 		return Math.random();
 	};
+
+	/** Temporizador inyectable: solo para cerrar el enlace un momento después de abandonar (que el último mensaje llegue). */
+	R.despues = function(fn, ms) { if (typeof setTimeout === "function") setTimeout(fn, ms); else fn(); };
+	R.CIERRE_MS = 1500;
 
 	/** Letras del código de sala: mayúsculas sin ambiguas (sin O, I ni L; tampoco hay cifras). */
 	R.LETRAS = "ABCDEFGHJKMNPQRSTUVWXYZ";
@@ -368,6 +374,9 @@ Game.Red = (function() {
 		this.limite = 0;                     // pausa: instante en que se agota la cuenta atrás
 		this.conectado = false;
 		this.resultado = null;               // al terminar por desconexión: "abandono" | "anulada"
+		this.revanchaLocal = false;          // terminada la partida: este jugador ya pidió la revancha
+		this.revanchaRemota = false;         // ... y el otro
+		this.finRevancha = 0;                // invitado: hasta cuándo reintenta volver a la sala si se cortó tras pedirla
 		this.rechazo = null;
 		var self = this;
 		this.transporte.alRecibir = function(m) { self.recibir(m); };
@@ -438,7 +447,8 @@ Game.Red = (function() {
 		this.conectado = true;
 		this.identificado = false;
 		if (!this.anfitrion)   // el invitado se presenta (también al reconectar)
-			this.enviar({tipo: "hola", version: this.version, protocolo: this.protocolo, reconexion: this.iniciada, mazo: this.mazoPropio(), clave: this.clave, apodo: this.apodoPropio()});
+			this.enviar({tipo: "hola", version: this.version, protocolo: this.protocolo, reconexion: this.iniciada, mazo: this.mazoPropio(), clave: this.clave, apodo: this.apodoPropio(),
+				revancha: this.estado === "terminada" && this.revanchaLocal});
 	};
 
 	Sesion.prototype.cerrado = function() {
@@ -508,6 +518,70 @@ Game.Red = (function() {
 		this.propuestaEnVuelo = null;
 		this.cambiar("terminada");
 		this.olvidar();
+		this.intentarRevancha();
+	};
+
+	// ---- revancha (23-dic-2026): otra partida en la misma sala, con el sí de los dos
+
+	/** Deja la sesión como recién emparejada (antes de otra partida o de una sincronización). */
+	Sesion.prototype.limpiarPartida = function() {
+		this.acciones = []; this.entrada = []; this.propuestas = [];
+		this.propuestaEnVuelo = null; this.ofertaLocal = undefined; this.ofertaRemota = undefined; this.ofertaEnviada = false;
+		this.resultado = null; this.trozos = null;
+		this.revanchaLocal = false; this.revanchaRemota = false; this.finRevancha = 0;
+	};
+
+	/** Este jugador quiere la revancha. false si la partida no ha terminado o ya la pidió. */
+	Sesion.prototype.pedirRevancha = function() {
+		if (this.estado !== "terminada" || this.revanchaLocal || !this.conectado) return false;
+		this.revanchaLocal = true;
+		this.finRevancha = this.ahora() + R.GRACIA_MS;
+		this.enviar({tipo: "revancha"});
+		this.intentarRevancha();
+		return true;
+	};
+
+	/** Anfitrión: con los dos de acuerdo crea la partida nueva y manda su configuración. */
+	Sesion.prototype.intentarRevancha = function() {
+		if (!this.anfitrion || this.estado !== "terminada" || !this.conectado || !this.revanchaLocal || !this.revanchaRemota) return;
+		var config = clonar(this.config);
+		config.semilla = R.nuevaSemilla();
+		config.avisos = [];
+		this.limpiarPartida();
+		this.config = config;
+		this.ultimoLatido = this.ahora();
+		this.juego.crearPartida(config);
+		this.enviar({tipo: "config", config: config});
+		this.cambiar("jugando");
+		this.guardar();
+	};
+
+	/** Para la pantalla: "salio" (sin enlace) | "volviendo" (reintenta) | "ofrecida" (la pide el otro) | "callado" (no responde) | "pedida" | "libre". */
+	Sesion.prototype.estadoRevancha = function() {
+		if (!this.conectado) return (!this.anfitrion && this.revanchaLocal && this.ahora() < this.finRevancha) ? "volviendo" : "salio";
+		if (this.ahora() - this.ultimoRecibido > R.SILENCIO_MS) return "callado";
+		if (this.revanchaRemota) return "ofrecida";
+		return this.revanchaLocal ? "pedida" : "libre";
+	};
+
+	/**
+	 * Abandona la sala. Con la partida en curso es una RENDICIÓN: se aplica aquí (el historial de quien sale la registra) y se avisa al otro, que
+	 * gana en el acto; el enlace se cierra un momento después para que el aviso llegue. En pausa no hay a quién avisar: gana al agotarse la cuenta.
+	 */
+	Sesion.prototype.abandonar = function() {
+		if (this.estado === "cerrada") return;
+		var transporte = this.transporte, accion = {type: "rendirse", player: this.dueno};
+		if (this.iniciada && !this.juego.terminada()) {
+			if (this.anfitrion && this.estado === "jugando") this.aplicarYDifundir(accion);
+			else {
+				if (this.estado === "jugando") this.enviar({tipo: "propuesta", accion: accion});
+				var r = this.juego.aplicar(accion);
+				if (r && r.ok) this.enviarRegistro();
+			}
+		}
+		this.olvidar();
+		this.estado = "cerrada";
+		R.despues(function() { try { transporte.cerrar(); } catch (e) { /* ya cerrado */ } }, R.CIERRE_MS);
 	};
 
 	// ---- mensajes recibidos
@@ -526,6 +600,7 @@ Game.Red = (function() {
 		case "accion": if (!this.anfitrion) { this.entrada.push({n: m.n, accion: m.accion}); this.procesar(); } break;
 		case "propuesta": if (this.anfitrion) { this.propuestas.push({accion: m.accion}); this.procesar(); } break;
 		case "oferta": if (this.anfitrion) { this.ofertaRemota = m.oferta; this.procesar(); } break;
+		case "revancha": this.revanchaRemota = true; this.intentarRevancha(); break;   // (si aquí aún se anima el final, espera)
 		case "invalida": if (!this.anfitrion) this.recibirInvalida(m); break;
 		case "latido": this.enviar({tipo: "latidoOk", t: m.t}); break;
 		default: break;   // latidoOk y desconocidos: solo cuentan como señal de vida
@@ -587,6 +662,10 @@ Game.Red = (function() {
 			R.validarMazos(this.config, (m.mazo === undefined) ? null : m.mazo);   // los mazos de los dos, validados por el anfitrión, viajan en la config
 			this.juego.crearPartida(this.config);
 			this.enviar({tipo: "config", config: this.config});
+		} else if (this.estado === "terminada" && m.revancha) {   // volvió tras cortarse en el recuadro final: ya tiene la partida, solo quiere otra
+			this.revanchaRemota = true;
+			this.intentarRevancha();
+			return;
 		} else {   // reconexión: semilla + lista completa de acciones
 			this.enviar({tipo: "sync", config: this.config, acciones: this.acciones});
 			this.propuestas = []; this.ofertaRemota = undefined;   // (la del invitado, si seguía la subasta, la vuelve a enviar tras la sincronización)
@@ -609,7 +688,7 @@ Game.Red = (function() {
 		R.aplicarConfig(this.config);
 		Game.bonosAjenos = true;   // las reglas son las del anfitrión: no se guardan en trika.bonos y el panel «Bonos y combos» es de solo lectura
 		this.iniciada = true;
-		this.acciones = []; this.entrada = [];
+		this.limpiarPartida();
 		this.ultimoLatido = this.ahora();
 		this.juego.crearPartida(this.config);
 		this.cambiar("jugando");
@@ -621,8 +700,8 @@ Game.Red = (function() {
 		this.config = m.config;
 		R.aplicarConfig(this.config);
 		Game.bonosAjenos = true;   // las reglas son las del anfitrión: no se guardan en trika.bonos y el panel «Bonos y combos» es de solo lectura
+		this.limpiarPartida();
 		this.acciones = (m.acciones || []).slice();
-		this.entrada = []; this.propuestaEnVuelo = null; this.ofertaLocal = undefined; this.ofertaEnviada = false;
 		this.iniciada = true;
 		this.ultimoLatido = this.ahora();
 		this.juego.reiniciar(this.config, this.acciones);
@@ -735,7 +814,8 @@ Game.Red = (function() {
 	 * @return {{ok: boolean, reason?: string, pendiente?: boolean}}
 	 */
 	Sesion.prototype.accionLocal = function(accion) {
-		if (!this.puedeActuar()) return {ok: false, reason: "pausa"};
+		// rendirse vale también mientras se espera el eco de otra propuesta (p. ej. la oferta de la subasta)
+		if (accion.type === "rendirse" ? !this.activa() : !this.puedeActuar()) return {ok: false, reason: "pausa"};
 		if (this.anfitrion) {
 			if (!this.juego.puedeAplicar(accion)) return {ok: false, reason: "ocupado"};
 			return this.aplicarYDifundir(accion);
@@ -770,7 +850,9 @@ Game.Red = (function() {
 			// terminada la partida se siguen mandando latidos: el otro puede tardar en aplicar la última acción y no debe creer que nos fuimos
 			this.ultimoLatido = ahora;
 			this.enviar({tipo: "latido", t: ahora});
-		}
+		} else if (this.estado === "terminada" && !this.conectado && !this.anfitrion && this.revanchaLocal && ahora < this.finRevancha &&
+			ahora - this.ultimoIntento >= R.REINTENTO_MS)
+			this.reintentar();   // pidió la revancha y se cortó: vuelve a la sala
 	};
 
 	// ---- almacén (recarga de la pestaña)

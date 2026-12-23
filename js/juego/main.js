@@ -224,7 +224,7 @@ function Game() {
 			botonPista.addEventListener("click", pedirPista, false);
 		var botonRendirse = document.getElementById("rendirse");
 		if (botonRendirse)
-			botonRendirse.addEventListener("click", function() { rendirse(); }, false);
+			botonRendirse.addEventListener("click", function() { if (Game.Abandonar) Game.Abandonar.abrir("rendirse"); }, false);
 
 		// resize listener
 		window.addEventListener("resize", resize, false);
@@ -644,14 +644,12 @@ function Game() {
 	}
 
 	/**
-	 * RENDIRSE (menú de opciones): pide confirmación y, si se acepta, el jugador pierde con motivo "rendicion" (acción del motor) y sigue el flujo
+	 * RENDIRSE (la confirmación la pide antes Game.Abandonar, js/interfaz/fin_partida.js): el jugador pierde con motivo "rendicion" (acción del motor) y sigue el flujo
 	 * normal de fin de partida. Contra la IA se rinde el humano (azul); con dos personas, quien está en turno (en la subasta, quien oferta).
 	 * @return {bool} true si se rindió
 	 */
-	function rendirse(sinConfirmar) {
+	function rendirse() {
 		if (!init || isGameOver())
-			return false;
-		if (!sinConfirmar && typeof window !== "undefined" && typeof window.confirm === "function" && !window.confirm("¿Seguro que quieres rendirte?"))
 			return false;
 		var quien;
 		if (Game.modo === "red")
@@ -662,8 +660,8 @@ function Game() {
 			quien = (Game.Auction.stage === "rojo") ? Game.OPPONENT : Game.PLAYER;
 		else
 			quien = state.turn;
-		Game.Sound.play("SURRENDER");
 		var ok = act({type: "rendirse", player: quien});
+		if (ok) Game.Sound.play("SURRENDER");
 		if (ok === PENDIENTE)
 			return true;   // red (invitado): el anfitrión la aplica y la reenvía
 		if (ok) {
@@ -1139,7 +1137,8 @@ function Game() {
 			} else if (Game.modo === "cpu" && Game.FinPartida && Game.Progreso && Game.Progreso.partida && !Game.FinPartida.visible() && !Game.enMenu) {
 				Game.Progreso.alEventos([], state);   // por si el final no pasó por handleEvents: se apunta una sola vez
 				Game.FinPartida.mostrar(Game.Progreso.partida.resultado || {ganador: getWinner()}, Game.Progreso.partida.nivel);   // rival, frase, logros y Revancha
-			}
+			} else if ((Game.modo === "red" || Game.modo === "local") && Game.FinPartida)
+				Game.FinPartida.mostrarPersonas();   // Revancha (en red, en la misma sala) y Menú principal
 			return;
 		}
 
@@ -1528,18 +1527,18 @@ function Game() {
 		if (Game.modo === "tutorial") Game.Tutorial.reintentar();   // Aprende TRIKA: reinicia la escena, no la lección
 		else restart(true);
 	}
-	/** Fin de la partida (clic / Z): se vuelve a empezar; en red no hay revancha (la sala se cierra y se vuelve al título). */
+	/** Fin de la partida (clic / Z): se vuelve a empezar; con recuadro final (cpu, red, dos jugadores) se sigue con sus botones (Z / Enter = Revancha). */
 	function reiniciarOSalir(porTecla) {
 		if (Game.modo === "tutorial")
 			return;
-		if (Game.modo === "cpu" && Game.FinPartida && Game.FinPartida.visible() && !porTecla)
-			return;   // PROGRESIÓN: contra la CPU se sigue con los botones del recuadro final (Z / Enter = Revancha)
-		if (Game.FinPartida) Game.FinPartida.ocultar();   // APRENDE TRIKA: sin «clic para reiniciar»; se sigue desde el globo de Trika (Reintentar, Siguiente, Salir)
 		if (Game.modo === "red") {
-			Game.Red.cerrar();
-			Game.Titulo.mostrar();
-		} else
-			restart(true);
+			if (porTecla && Game.FinPartida && Game.FinPartida.visible()) Game.FinPartida.accion("revancha");
+			return;
+		}
+		if (Game.FinPartida && Game.FinPartida.visible() && !porTecla)
+			return;
+		if (Game.FinPartida) Game.FinPartida.ocultar();   // APRENDE TRIKA: sin «clic para reiniciar»; se sigue desde el globo de Trika (Reintentar, Siguiente, Salir)
+		restart(true);
 	}
 
 	// ---------------------------------------------------------------- ratón
@@ -3352,8 +3351,8 @@ function Game() {
 	this.getActiveAbilities = function() { return activeAbilities(); };
 	/** Turns left of the ability of a card: Infinity (aura without limit, in its zone), a number, or 0 (not in force). */
 	this.abilityTurnsLeft = function(card) { return Engine.abilityTurnsLeft(state, card); };
-	/** RENDIRSE (botón del menú; pruebas): pide confirmación y se rinde. */
-	this.rendirse = function(sinConfirmar) { return rendirse(sinConfirmar); };
+	/** RENDIRSE, ya confirmado (Game.Abandonar). false si no se pudo (partida terminada, conexión en pausa). */
+	this.rendirse = function() { return !!rendirse(); };
 	/** The engine state (read only for the menu and the lists; tests). */
 	this.getState = function() { return state; };
 
