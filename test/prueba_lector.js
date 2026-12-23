@@ -20,6 +20,7 @@ const el = id => els[id] || (els[id] = nodo());
 const btnTitulo = nodo();
 el('titulo-principal').querySelector = s => (s === 'button[data-lector]' ? btnTitulo : null);
 el('lector').hidden = true;
+el('chips').hidden = true;
 t.sb.document.getElementById = el;
 let esperas = [];
 L.esperar = (fn, ms) => { const e = {fn, ms}; esperas.push(e); return e; };
@@ -62,8 +63,8 @@ function partida() {
 }
 
 prueba('mensajes: lectura válida, chip sin grabar y mensajes rotos', () => {
-	eq(L.decodificar([1, 1, 7, 2, 133, 3, 9, 9, 9]), {tipo: 1, secuencia: 7, id: 645});
-	eq(L.decodificar([1, 1, 255, 39, 16, 0]), {tipo: 1, secuencia: 255, id: 10000});
+	eq(L.decodificar([1, 1, 7, 2, 133, 3, 9, 9, 9]), {tipo: 1, secuencia: 7, id: 645, chip: '090909'});
+	eq(L.decodificar([1, 1, 255, 39, 16, 0]), {tipo: 1, secuencia: 255, id: 10000, chip: ''});
 	eq(L.decodificar([1, 2, 1, 0, 0, 0]).tipo, 2);
 	for (const x of [null, [], [1, 1, 1, 0, 1], [2, 1, 1, 0, 1, 0], [1, 1, 1, 0, 1, 4, 1], [1, 1, 1, 0, 1, 11]]) eq(L.decodificar(x), null, JSON.stringify(x));
 	eq(Array.from(L.codificar(6, 200, 32)), [1, 6, 200, 32]);

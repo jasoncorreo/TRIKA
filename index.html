@@ -49,6 +49,9 @@
 		<script src="js/nfc/nfc.js" type="text/javascript"></script>
 		<script src="js/interfaz/nfc_ui.js" type="text/javascript"></script>
 		<script src="js/nfc/lector.js" type="text/javascript"></script>
+		<script src="js/datos/chips.js" type="text/javascript"></script>
+		<script src="js/nfc/chips.js" type="text/javascript"></script>
+		<script src="js/interfaz/chips_ui.js" type="text/javascript"></script>
 		<script src="js/interfaz/lector_ui.js" type="text/javascript"></script>
 		<script src="js/red/red.js" type="text/javascript"></script>
 		<script src="js/red/red_ui.js" type="text/javascript"></script>
@@ -159,6 +162,32 @@
 				</div>
 			</div>
 		</div>
+		<div id="chips" hidden>
+			<div class="chips-caja" role="dialog" aria-labelledby="chips-titulo">
+				<div class="chips-cab"><h2 id="chips-titulo">Vincular cartas</h2><button id="chips-telefono" type="button">Conectar teléfono</button></div>
+				<div class="chips-cuerpo">
+					<section>
+						<h3>1. Elige la carta</h3>
+						<div class="chips-fila"><button id="chips-ant" type="button" aria-label="Carta anterior">◀</button><input id="chips-buscar" type="text" autocomplete="off" spellcheck="false" placeholder="Número o nombre" aria-label="Número o nombre de la carta"><button id="chips-sig" type="button" aria-label="Carta siguiente">▶</button></div>
+						<div id="chips-res"></div>
+						<canvas id="chips-canvas" width="512" height="512" aria-label="Carta elegida"></canvas>
+						<div id="chips-carta"></div>
+					</section>
+					<section>
+						<h3>2. Apoya el chip</h3>
+						<input id="chips-id" type="text" autocomplete="off" spellcheck="false" placeholder="ID del chip" aria-label="ID del chip">
+						<div id="chips-estado" role="status"></div>
+						<button id="chips-ver" type="button" hidden>Ver esa carta</button>
+						<h3>3. Guarda</h3>
+						<button id="chips-guardar" type="button" disabled>Guardar</button>
+						<div id="chips-msg" aria-live="polite"></div>
+						<div id="chips-cuenta"></div>
+						<div id="chips-lista"></div>
+					</section>
+				</div>
+				<div class="chips-acc"><button id="chips-descargar" type="button">Descargar lista</button><button id="chips-importar" type="button">Añadir lista…</button><button id="chips-volver" type="button">Volver</button><input id="chips-archivo" type="file" accept=".json,.txt" hidden></div>
+			</div>
+		</div>
 		<div id="titulo">
 			<div class="titulo-caja">
 				<h1><img src="img/logo.webp" alt="TRIKA" /></h1>
@@ -178,6 +207,7 @@
 					<button data-desbloquear><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="1.5"/><path d="M8 11 V7 a4 4 0 0 1 7.5 -2"/></svg><span>Desbloquear todos los niveles</span><em>No</em></button>
 					<button data-bonos><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M13 2 L5 13 h5 l-1 9 l8 -12 h-5 z"/></svg><span>Bonos y combos</span></button>
 					<button data-nfc hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6 9 C7.5 11 7.5 13 6 15 M10 7 C13 10 13 14 10 17 M14 5 C18.5 9 18.5 15 14 19"/></svg><span>Leer carta (NFC)</span></button>
+					<button data-chips><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M10 14 a4 4 0 0 0 6 0 l3 -3 a4 4 0 0 0 -6 -6 l-1 1 M14 10 a4 4 0 0 0 -6 0 l-3 3 a4 4 0 0 0 6 6 l1 -1"/></svg><span>Vincular cartas</span></button>
 					<button data-volver><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M10 6 L4 12 L10 18 M4 12 H20"/></svg><span>Volver</span></button>
 				</div>
 				<div class="titulo-panel" id="titulo-jugar" hidden>

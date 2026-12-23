@@ -744,6 +744,15 @@ Capa **opcional** para jugar en la PC con cartas físicas: la APP Android «TRIK
 - **Protocolo** (APP 1.0; servicio `7b1e0001-5452-494b-4120-4c4543544f52`): lectura por notificación en `7b1e0002-…` = `[1, tipo (1 carta, 2 sin grabar), secuencia, id alto, id bajo, largo del chip, chip…]`; respuesta escrita en `7b1e0003-…` antes de 5 s = `[1, código, secuencia, faltan]`. Códigos: 0 aceptada (entró en su mano), 1 elegida, 2 no está en el mazo, 3 ya usada, 4 no toca, 5 chip sin grabar, 6 añadida al mazo, 7 sin partida. El 0 no se usa: el juego reparte las manos.
 - **Archivos:** `js/nfc/lector.js` (`Game.Lector`, sin DOM), `js/interfaz/lector_ui.js` (`Game.LectorUI`, `#lector`), `elegirCartaLeida` en main.js. Prueba con un teléfono simulado: `test/prueba_lector.js` (`npm run test:lector`).
 
+## Vincular cartas con chips NFC (decisión del usuario, 23-dic-2026; en pruebas)
+Cada chip trae un ID de fábrica; una lista dice qué carta es cada uno, **sin grabar nada en el chip**. Muchos chips pueden ser la misma carta.
+- **Pantalla:** Pruebas → **Vincular cartas** (`#chips`): elegir carta (número o nombre), apoyar el chip con TRIKA Lector en modo Lector (o escribir su ID) y **Guardar**. Avisa si el chip ya es de otra carta. Se guarda en el navegador (`trika.chips`); «Descargar lista» y «Añadir lista…» la pasan entre equipos.
+- **Publicar la lista:** `npm run chips -- chips_trika.json` la suma a `js/datos/chips.js` (`Game.CHIPS`); si un chip tuviera dos cartas, no escribe nada.
+- **En el juego:** la lectura de TRIKA Lector busca primero el ID en la lista; sin vínculo vale el número grabado (`TRIKA1:0645`). El APK con NFC todavía no usa la lista.
+- **IDs:** 7 o 10 bytes (NTAG); los de 4 bytes se admiten con aviso (pueden repetirse) y los que empiezan por 08 se rechazan (cambian en cada lectura).
+- **Límite de seguridad:** el ID se puede copiar a chips especiales y la lista es pública, así que frena la copia casual, no a un falsificador. Una garantía real pide chips con firma (p. ej. NTAG 424 DNA) y un servidor que los compruebe.
+- **Archivos:** `js/nfc/chips.js` (`Game.Chips`, sin DOM), `js/interfaz/chips_ui.js` (`Game.ChipsUI`), `tools/chips.js`. Prueba: `npm run test:chips`.
+
 ## Herramientas (`tools/`)
  * **Criaturas: la base TRIKA es la única fuente** (decisión del usuario, 22-dic-2026; campos y reglas en `DICCIONARIO_DATOS.md`). CARTA 1—1 CRIATURA 1—1 HABILIDAD: el nombre, la imagen y la habilidad de una carta son los de su criatura.
    * **`npm run base`** (`tools/creadores/traer_base.js`, solo SELECT; también lo corre `npm run compilar`) escribe `js/datos/criaturas.js` (todas: `{id, nombre, descrip, tipo, elemento, nivel, carta, habilidad}`, 0 = sin asignar), `js/datos/habilidades.js` (solo las asignadas), la marca de los mazos hechos y la copia del creador de criaturas. Si algo no cuadra (nivel, elemento, repetidos, `IDCarta` distinto de `CAR_Deck.Criatura`, cartas distintas), lo explica y no escribe nada; `compilar` tampoco sigue. Sin la base, `compilar` avisa y usa lo último sincronizado. No hay lista de vínculos a mano.

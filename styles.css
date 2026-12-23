@@ -719,6 +719,38 @@ button, .item { touch-action: manipulation; }
 	#nfc .nfc-fila { padding: 1px 0; }
 }
 
+/* «Vincular cartas» (menú Pruebas): js/interfaz/chips_ui.js */
+#chips { position: fixed; inset: 0; z-index: 17; overflow: auto; display: flex; background: radial-gradient(ellipse at 50% 35%, #232736 0%, #11131c 55%, #07080c 100%); color: #d8d4c8; font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif; font-size: 16px; line-height: 1.4; }
+#chips[hidden], #chips [hidden] { display: none; }
+#chips .chips-caja { margin: auto; box-sizing: border-box; width: 100%; max-width: 860px; padding: 12px 16px; }
+#chips .chips-cab, #chips .chips-acc { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+#chips .chips-cab { justify-content: space-between; margin-bottom: 10px; }
+#chips .chips-acc { margin-top: 14px; }
+#chips #chips-volver { margin-left: auto; }
+#chips h2, #chips h3 { margin: 0; font-weight: normal; color: #e9d596; }
+#chips h2 { font-size: 1.3em; }
+#chips h3 { font-size: 1.05em; }
+#chips .chips-cuerpo { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px; }
+#chips section { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+#chips .chips-fila { display: flex; gap: 8px; }
+#chips input[type="text"] { box-sizing: border-box; width: 100%; min-width: 0; min-height: 42px; padding: 6px 10px; font: inherit; color: #f6e7b8; background: #0d0f16; border: 1px solid #4b5266; border-radius: 4px; }
+#chips canvas { width: min(70vw, 42vh, 320px); height: auto; align-self: center; }
+#chips #chips-carta { text-align: center; }
+#chips #chips-carta b { font-weight: normal; color: #f6e7b8; }
+#chips #chips-res { display: flex; flex-direction: column; gap: 4px; }
+#chips #chips-res:empty, #chips #chips-msg:empty { display: none; }
+#chips #chips-res button { min-height: 34px; padding: 3px 10px; text-align: left; }
+#chips button { font: inherit; min-height: 42px; color: #d8d4c8; background: #262b3a; border: 1px solid #4b5266; border-radius: 4px; padding: 6px 14px; cursor: pointer; }
+#chips button:hover:not(:disabled), #chips button:focus-visible, #chips input:focus-visible { border-color: #d4b05a; outline: none; }
+#chips button:disabled { opacity: 0.55; cursor: default; }
+#chips #chips-guardar { color: #f6e7b8; border-color: #d4b05a; }
+#chips .bien { color: #9fdc9a; }
+#chips .mal { color: #ffc9a0; }
+#chips #chips-lista { max-height: 24vh; overflow: auto; }
+#chips #chips-lista div { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 3px 0; border-bottom: 1px solid #2c3142; }
+#chips #chips-lista code { font-size: 0.9em; overflow-wrap: anywhere; }
+#chips #chips-lista button { min-height: 32px; padding: 2px 10px; }
+
 /* apartado Pruebas: contraseña (#clave) y estadísticas (#estadisticas); js/interfaz/estadisticas_ui.js */
 #clave { position: fixed; inset: 0; z-index: 30; background: rgba(5, 6, 10, 0.8); display: flex; align-items: center; justify-content: center; color: #d8d4c8; font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif; }
 #clave[hidden], #estadisticas[hidden] { display: none; }

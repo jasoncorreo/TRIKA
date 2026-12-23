@@ -43,16 +43,17 @@ Game.Lector = {
 
 	// ---------------------------------------------------------------- mensajes (puro)
 
-	/** Bytes de una lectura (DataView, Uint8Array o lista) -> {tipo, secuencia, id} o null si no es un mensaje válido. */
+	/** Bytes de una lectura (DataView, Uint8Array o lista) -> {tipo, secuencia, id, chip (ID del chip en hexadecimal, "" si no vino)} o null si no es un mensaje válido. */
 	decodificar: function(datos) {
-		var b = [], i, n;
+		var b = [], chip = "", i, n;
 		if (!datos) return null;
 		if (typeof datos.getUint8 === "function") for (i = 0; i < datos.byteLength; i++) b.push(datos.getUint8(i));
 		else for (i = 0; i < datos.length; i++) b.push(datos[i] & 255);
 		if (b.length < 6 || b[0] !== Game.Lector.VERSION) return null;
 		n = b[5];
 		if (n > 10 || b.length < 6 + n) return null;
-		return {tipo: b[1], secuencia: b[2], id: (b[3] << 8) | b[4]};
+		for (i = 6; i < 6 + n; i++) chip += (b[i] < 16 ? "0" : "") + b[i].toString(16).toUpperCase();
+		return {tipo: b[1], secuencia: b[2], id: (b[3] << 8) | b[4], chip: chip};
 	},
 
 	codificar: function(codigo, secuencia, faltan) {

@@ -62,6 +62,7 @@ Game.LectorUI = {
 	alCambiar: function(estado, error) {
 		var U = Game.LectorUI;
 		U.pintar();
+		if (Game.ChipsUI && Game.ChipsUI.visible()) Game.ChipsUI.pintarTelefono();
 		if (U.visible()) return;
 		if (estado === "recuperando" || error) U.avisar(U.ERRORES[error] || U.ESTADOS[estado], true);
 		else if (estado === "conectado") U.avisar(U.ESTADOS[estado], false);
@@ -83,8 +84,10 @@ Game.LectorUI = {
 
 	/** Lectura de la APP -> {codigo, faltan} para contestarle. */
 	alLeer: function(m) {
-		var U = Game.LectorUI, R = Game.Lector.R, carta = (m.tipo === 1) ? Game.Nfc.carta(m.id) : null, r;
-		if (m.tipo !== 1) r = {codigo: R.CHIP_SIN_GRABAR, texto: "Ese chip no tiene una carta de TRIKA grabada."};
+		if (Game.ChipsUI && Game.ChipsUI.visible()) return Game.ChipsUI.alLeer(m);   // Pruebas → «Vincular cartas»
+		// manda la lista de chips (js/nfc/chips.js); sin vínculo vale el número grabado
+		var U = Game.LectorUI, R = Game.Lector.R, id = Game.Chips.cartaDe(m.chip) || (m.tipo === 1 ? m.id : 0), carta = id ? Game.Nfc.carta(id) : null, r;
+		if (!id) r = {codigo: R.CHIP_SIN_GRABAR, texto: "Ese chip no está vinculado a ninguna carta."};
 		else if (!carta) r = {codigo: R.NO_ESTA_EN_MAZO, texto: "Esa carta no existe en el catálogo."};
 		else if (Game.Mazos.abierto()) r = U.enMazos(carta);
 		else r = U.enPartida(carta);

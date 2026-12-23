@@ -36,6 +36,7 @@ window.onload = function() {
 	Game.Clave.setup();
 	Game.EstadisticasUI.setup();
 	if (Game.NfcUI) Game.NfcUI.setup();
+	if (Game.ChipsUI) Game.ChipsUI.setup();   // antes que LectorUI: Esc cierra primero el panel de encima
 	if (Game.LectorUI) Game.LectorUI.setup();
 
 	// MENÚ PRINCIPAL (fase C): jaws arranca igual (carga recursos y llama a Game.setup), pero la partida solo se crea cuando hay modo
