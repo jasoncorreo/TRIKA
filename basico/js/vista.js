@@ -278,7 +278,9 @@ BASICO.Vista = (function() {
 		}
 	}
 
+	/** Ancho que ocupa cada carta de la mano (igual que en basico.css): de pie, compacta o normal. */
 	function paso() {
+		if (window.innerHeight >= window.innerWidth) return 88;
 		return (window.innerWidth <= 1199 || window.innerHeight <= 747) ? 108 : 132;
 	}
 
@@ -330,6 +332,9 @@ BASICO.Vista = (function() {
 		U.exhumar.disabled = !(mio && Engine.canExhume(s));
 		U.rendirse.disabled = Engine.isOver(s);
 	}
+
+	/** Al girar la pantalla cambia el ancho de las cartas de la mano. */
+	if (window.addEventListener) window.addEventListener("resize", function() { if (U) pintarMano(); }, false);
 
 	V.sincronizar = function() {
 		var s = BASICO.Partida.estado();

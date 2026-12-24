@@ -1,5 +1,5 @@
 /* MODO BÁSICO: medidas fijas y porcentajes (Firefox 52). Sin gap, grid, min/max/clamp, sombras, filtros ni degradados.
-   Solo se animan transform y opacity (ver js/cola.js). Diseño base 1280x800 (vale a 1280x752); compacto para 1024x600. */
+   Solo se animan transform y opacity (ver js/cola.js). Diseño base 1280x800 (vale a 1280x752); compacto para 1024x600; de pie, otra colocación al final. */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { width: 100%; height: 100%; overflow: hidden; }
 body { background-color: #12101a; color: #ece6d8; font-family: "Segoe UI", Roboto, "Droid Sans", sans-serif; font-size: 16px;
@@ -14,7 +14,7 @@ button:disabled { opacity: 0.4; }
 .cargando { padding: 40px; text-align: center; }
 #error { display: none; position: absolute; left: 0; right: 0; bottom: 0; z-index: 100; background-color: #5a1418; color: #fff; padding: 10px; white-space: pre-wrap; }
 #girar { display: none; position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 90; background-color: #12101a; text-align: center; }
-#girar p { padding-top: 45%; font-size: 28px; color: #f3dfa6; }
+#girar p { padding: 18vh 24px 0; font-size: 22px; color: #f3dfa6; }
 
 .pantalla { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 h1, h2, h3 { font-family: Georgia, "Droid Serif", serif; font-weight: normal; color: #f3dfa6; }
@@ -177,7 +177,8 @@ h1, h2, h3 { font-family: Georgia, "Droid Serif", serif; font-weight: normal; co
 	.hueco .carta { width: 112px; height: 130px; }
 }
 
-@media (orientation: portrait) {
+/* celular tumbado: no cabe el tablero; de pie sí */
+@media (orientation: landscape) and (max-height: 520px) {
 	#girar { display: block; }
 }
 
@@ -205,3 +206,97 @@ h1, h2, h3 { font-family: Georgia, "Droid Serif", serif; font-weight: normal; co
 /* esquina de inicio de la partida (orden de lectura): triángulo de oro, también con una carta encima */
 .celda.esquina:after { content: ""; position: absolute; left: -4px; top: -4px; z-index: 2; border-style: solid; border-width: 18px 18px 0 0; border-color: #ffd66e transparent transparent transparent; }
 .logo { display: block; width: 300px; height: 101px; margin: 0 auto; }
+
+/* DE PIE (la aplicación instalada va fija en vertical): rival, tablero, registro, tú, turno y botones, mano.
+   Alturas fijas: panel 76, turno 26, botones 46, mano 122 (vista.js: paso() = 88). El tablero mide 94vw, o menos si la pantalla es poco alta. */
+@media (orientation: portrait) {
+	button { font-size: 15px; }
+	.inicio, .subasta { overflow-y: auto; }
+	.niveles { flex-wrap: wrap; }
+	.niveles .nivel { width: 45%; height: 138px; margin: 5px 2%; padding: 6px; }
+	.nivel b { font-size: 19px; }
+	.nivel span { font-size: 13px; }
+	.inicio .botones { flex-wrap: wrap; }
+	.inicio .botones button { margin: 4px 6px; }
+	.mazo { margin: 8px 14px; }
+
+	.lado, .lado.izq, .lado.der { left: 0; right: 0; top: 0; bottom: 0; width: 100%; }
+	.lado.der { pointer-events: none; }
+	.lado.der button, .lado.der .registro { pointer-events: auto; }
+	.panel { left: 3%; width: 94%; height: 76px; padding: 2px 8px; overflow: hidden; }
+	.panel.rojo { top: 3px; }
+	.panel.azul { bottom: 200px; }
+	.nombre { position: absolute; left: 8px; top: 1px; font-size: 15px; line-height: 18px; }
+	.nexos { position: absolute; right: 8px; top: 1px; font-size: 13px; line-height: 18px; }
+	.medida { position: absolute; top: 19px; width: 46%; height: 34px; }
+	.medida.vida { left: 8px; }
+	.medida.mana { right: 8px; }
+	.rotulo-medida { top: 6px; font-size: 13px; }
+	.numero { font-size: 24px; line-height: 27px; }
+	.cuentas { position: absolute; left: 8px; right: 122px; top: 55px; margin: 0; font-size: 11px; line-height: 17px; white-space: nowrap; overflow: hidden; }
+	.triada { position: absolute; right: 8px; top: 54px; font-size: 12px; line-height: 18px; }
+	.marcador { width: 19px; line-height: 15px; margin-left: 2px; font-size: 11px; }
+
+	.tablero { left: 3%; margin-left: 0; top: 82px; width: 94vw; height: 94vw; }
+	.celda { width: 24%; height: 24%; margin: 0.5%; background-size: 34px 34px; }
+	.celda.nexo { border-width: 4px; }
+	.eti { font-size: 11px; }
+	.pista { font-size: 10px; bottom: 1px; }
+	.v { width: 20px; height: 19px; line-height: 19px; font-size: 16px; }
+	.v0, .v2 { margin-left: -10px; }
+	.v1, .v3 { margin-top: -10px; }
+	.v2 { bottom: 14px; }
+	.coste { width: 19px; height: 19px; line-height: 15px; font-size: 11px; left: 1px; top: 1px; }
+	.pie { height: 14px; line-height: 14px; font-size: 9px; background-size: 12px 12px; }
+	.cartel { left: 6px; right: 6px; padding: 8px; font-size: 19px; }
+
+	.registro { left: 3%; right: 3%; top: auto; bottom: 280px; height: calc(100% - 366px - 94vw); }
+	.linea-reg { margin-bottom: 2px; padding-bottom: 2px; }
+	.turno { position: absolute; left: 3%; width: 94%; bottom: 172px; height: 26px; line-height: 22px; margin: 0; font-size: 15px; }
+	.lado .accion { position: absolute; bottom: 123px; width: 23%; min-width: 0; height: 46px; min-height: 0; margin: 0; padding: 0 2px; font-size: 12px; line-height: 15px; white-space: normal; }
+	.lado .accion:nth-of-type(1) { left: 3%; }
+	.lado .accion:nth-of-type(2) { left: 26.7%; }
+	.lado .accion:nth-of-type(3) { left: 50.3%; }
+	.lado .accion:nth-of-type(4) { left: 74%; }
+
+	.mano { height: 122px; }
+	.mano-ancho { height: 112px; }
+	.mano .carta { top: 8px; width: 84px; height: 104px; }
+	.mano .carta .arte { left: 20%; width: 60%; top: 19px; height: 50px; }
+	.mano .v2 { bottom: 15px; }
+
+	.cuadro { width: 94%; margin: 4vh auto; padding: 12px; }
+	.detalle .carta { width: 124px; height: 124px; flex: 0 0 124px; margin-right: 12px; }
+	.detalle p { margin-top: 6px; font-size: 14px; }
+	.cuadro .botones { flex-wrap: wrap; }
+	.cuadro .botones button { margin: 4px; }
+
+	.explica { width: 92%; font-size: 14px; }
+	.fila-subasta { flex-wrap: wrap; margin: 8px 0; }
+	.hueco { width: 84px; height: 134px; margin: 0 2px 4px; }
+	.hueco .carta { width: 84px; height: 108px; }
+	.hueco .carta .arte { left: 20%; width: 60%; top: 19px; height: 50px; }
+	.subasta .botones { flex-wrap: wrap; }
+	.subasta .botones button { margin: 4px; }
+}
+/* de pie y poco alta: el tablero cede para que quepan los paneles y la mano */
+@media (orientation: portrait) and (min-aspect-ratio: 10/19) {
+	.tablero { left: 50%; margin-left: -21.5vh; width: 43vh; height: 43vh; }
+	.registro { height: calc(100% - 366px - 43vh); }
+}
+@media (orientation: portrait) and (max-width: 385px) {
+	.cuentas { font-size: 10px; }
+}
+@media (orientation: portrait) and (max-height: 600px) {
+	.tablero { margin-left: -18vh; width: 36vh; height: 36vh; }
+}
+/* tableta de pie: números y textos mayores */
+@media (orientation: portrait) and (min-width: 600px) and (min-height: 900px) {
+	.tablero .v { width: 28px; height: 26px; line-height: 26px; font-size: 22px; }
+	.tablero .v0, .tablero .v2 { margin-left: -14px; }
+	.tablero .v1, .tablero .v3 { margin-top: -13px; }
+	.tablero .coste { width: 26px; height: 26px; line-height: 22px; font-size: 15px; border-radius: 13px; }
+	.tablero .pie, .eti, .pista { font-size: 12px; }
+	.cuentas { font-size: 13px; }
+	.lado .accion { font-size: 15px; }
+}

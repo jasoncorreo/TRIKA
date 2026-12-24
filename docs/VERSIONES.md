@@ -4,6 +4,7 @@ Cada compilación queda aquí (la más nueva arriba). Se hace con `npm run compi
 
 | Versión | Fecha y hora (Costa Rica) | Qué cambió | Pruebas |
 |---|---|---|---|
+| 231226.2336 | 2026-12-23 23:36 | Modo básico: ya se puede jugar en vertical (antes solo pedía girar y en la app instalada no servía) | reglas 344 · IA 47 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 231226.2323 | 2026-12-23 23:23 | Menú principal más corto: nuevo menú Opciones (Conectar teléfono, Pruebas, Modo básico, Mis estadísticas y Créditos) e Instalar TRIKA al final | reglas 344 · IA 47 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 231226.2222 | 2026-12-23 22:22 | App instalada: orientación vertical fija | reglas 344 · IA 47 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 231226.2215 | 2026-12-23 22:15 | PWA: instalable, pantalla completa y offline | reglas 344 · IA 47 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |

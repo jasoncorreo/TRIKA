@@ -92,7 +92,7 @@ function comprobar(t) {
 	eq(turno.textContent, E.isOver(s) ? 'Partida terminada' : s.turn ? 'Tu turno' : 'Turno del rival', 'turno:');
 	if (!E.isOver(s)) eq(s.turn, true, 'en reposo le toca a la persona:');
 	const mano = visibles(app.uno('mano-ancho').porClase('carta'));
-	const paso = t.sb.innerWidth <= 1150 ? 108 : 132;
+	const paso = t.sb.innerHeight >= t.sb.innerWidth ? 88 : t.sb.innerWidth <= 1199 ? 108 : 132;
 	const desde = mano.length ? parseInt(mano[0].style.left, 10) / paso : 0;
 	eq(mano.map(c => c._uid), s.player.hand.slice(desde, desde + mano.length).map(c => c.uid), 'mano:');
 	cierto(mano.length >= Math.min(s.player.hand.length, 7), 'faltan cartas de la mano');
@@ -257,6 +257,22 @@ prueba('misma semilla y mismas acciones: mismo estado final que el motor del jue
 		cierto(!ev.length || ev[ev.length - 1].type !== 'invalid', 'acción ' + i + ' no válida en el principal: ' + JSON.stringify(a));
 	});
 	eq(foto(s), principalHist.foto);
+});
+
+prueba('de pie (aplicación instalada en vertical): 5 partidas completas y sin aviso de girar', () => {
+	const t = abrir();
+	t.sb.innerWidth = 390; t.sb.innerHeight = 844;
+	for (let p = 0; p < 5; p++) {
+		semillaAzar = 9000 + p;
+		t.BASICO.semilla = 2000 + p;
+		t.BASICO.Inicio.mostrarInicio();
+		cierto(t.Engine.isOver(partida(t)), 'partida ' + p + ' sin terminar');
+	}
+	cierto(!errores.length, errores[0]);
+	const css = require('fs').readFileSync(require('path').join(__dirname, '../basico/basico.css'), 'utf8');
+	const avisos = css.split('@media').filter(b => /#girar\s*{\s*display:\s*block/.test(b));
+	cierto(avisos.length === 1 && /^\s*\(orientation: landscape\) and \(max-height/.test(avisos[0]), 'el aviso de girar solo sale en un celular tumbado');
+	cierto(/@media \(orientation: portrait\) {[^@]*\.mano \.carta { top: 8px; width: 84px/.test(css), 'sin colocación vertical');
 });
 
 prueba('mano enorme: solo se crean los nodos de las cartas a la vista (<= 400 en total)', () => {
