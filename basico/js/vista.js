@@ -51,6 +51,12 @@ BASICO.Vista = (function() {
 	V.el = el; V.texto = texto; V.clase = clase; V.vaciar = vaciar; V.boton = boton; V.toque = toque;
 
 	V.sonido = false;
+	V.arte = true;   // ilustraciones (trika.basico.ilustraciones); apagadas no se descargan
+	/** Enciende o apaga las ilustraciones: sin ellas, solo color y números. */
+	V.ponerArte = function(si) {
+		V.arte = si;
+		V.app.className = si ? "" : "sin-arte";
+	};
 	V.sonar = function(clave) {
 		if (V.sonido && BASICO.Sonido && BASICO.Sonido.tocar) BASICO.Sonido.tocar(clave);
 	};
@@ -102,7 +108,7 @@ BASICO.Vista = (function() {
 		texto(c.pie, pie);
 		if (c.cr !== cr) {
 			c.cr = cr;
-			if (BASICO.Imagenes && BASICO.Imagenes.pedir) BASICO.Imagenes.pedir(cr, c.arte);
+			if (V.arte && BASICO.Imagenes && BASICO.Imagenes.pedir) BASICO.Imagenes.pedir(cr, c.arte);
 		}
 	}
 	function ocultarCarta(c) {
@@ -306,7 +312,7 @@ BASICO.Vista = (function() {
 			pintarCarta(c, carta, Engine.PLAYER, efectivos(s, carta, 0), extra.replace(/^ /, ""));
 		}
 		// las ilustraciones que vienen a continuación al desplazar la mano
-		if (BASICO.Imagenes && BASICO.Imagenes.precargar)
+		if (V.arte && BASICO.Imagenes && BASICO.Imagenes.precargar)
 			BASICO.Imagenes.precargar(mano.slice(primero + k, primero + k + 2).map(function(x) { return x.criatura || 0; }));
 	}
 

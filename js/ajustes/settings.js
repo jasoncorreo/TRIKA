@@ -87,6 +87,8 @@ Game.settings = {
 		// FOIL de rareza (11-dic-2026, solo estético): las cartas de rareza 4-7 llevan un brillo sobrio (franja de luz, tinte iridiscente, destello
 		// en el marco, brasas doradas en la 7) en la partida y en la vista previa de «Mazos»; con REDUCED_FX queda estático. false = sin foil
 		"FOIL": true,
+		// ILUSTRACIONES (23-dic-2026): dibujo de la criatura en las cartas; false = solo fondo, marco y números (opción del menú)
+		"ILUSTRACIONES": true,
 		// ESTILO ADULTO (24-nov-2026, pedido del usuario: «tipo hack and slash, menos pastel»): "forja" = los textos de los bonos se dibujan
 		// en el canvas en serif metálico con contorno negro sobre una banda de humo, entran de golpe (sin rebote) con un tajo de luz;
 		// "imagen" = las imágenes de antes (img/bonus-text.png, estilo FF8 lila)
@@ -192,6 +194,7 @@ Game.helpNames = {
 	"HELP_MANA_AVISO": ["Advertencia de maná insuficiente", "Al colocar una carta que te dejaría sin maná (perderías) sale una advertencia; repetir la jugada la hace igual"],
 	"HELP_ELEMENT": ["Aviso de elemento afín / no afín", "En una casilla con elemento: +1 a los valores si la carta es del mismo elemento, −1 si no"],
 	"SCREEN_SHAKE": ["Temblor de pantalla", "La pantalla tiembla en los golpes y da un zoom breve en las cadenas de bonos y en la jugada que gana"],
+	"FX.ILUSTRACIONES": ["Ilustraciones de las cartas", "El dibujo de la criatura en cada carta; apagadas, las cartas muestran solo el color, el marco y los números"],
 	"FX.FOIL": ["Brillo de rareza (foil)", "Las cartas Rara, Muy rara, Hiper rara y Legendaria brillan con un efecto sutil; es solo estético (con «Reducir efectos» queda estático)"],
 	"REDUCED_FX": ["Reducir efectos", "Menos partículas, sin rayos, sin destello de pantalla y sin temblor (accesibilidad y rendimiento); el sonido no cambia"]
 };

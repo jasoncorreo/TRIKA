@@ -253,11 +253,16 @@ const FX = global('Game.FX');
 			fx.FOIL = false; out.apagado = [2, 7].map(function(rz) { return dibujar(rz, false); }); fx.FOIL = true;
 			Game.settings.REDUCED_FX = true; out.reducido = [2, 7].map(function(rz) { return dibujar(rz, false); }); Game.settings.REDUCED_FX = false;
 			var n = Card.foilDibujos; Card.dibujarVistaPrevia(jaws.context, Engine.resolveDeck([4112], Game.CARTAS)[0], 200, 16); out.vista = Card.foilDibujos - n; out.previo = Card._vistaPrevia;
+			// ILUSTRACIONES (23-dic-2026): apagadas, Card.draw no pide ni dibuja la ilustración y no se precargan
+			var pide = Game.Image.cardArt, pedidas = 0; Game.Image.cardArt = function(f) { pedidas++; return pide(f); };
+			dibujar(1, false); out.arteSi = pedidas; fx.ILUSTRACIONES = false; pedidas = 0; dibujar(1, false); out.arteNo = pedidas;
+			var cache = Game.Image.artCache; Game.Image.artCache = {}; out.precargaNo = Game.Image.preloadCardArt([d]); fx.ILUSTRACIONES = true; Game.Image.artCache = cache; Game.Image.cardArt = pide;
 			jaws.context = base;
 			out.rareza = new Card(d).rareza; return out;
 		})()`);
 		if (JSON.stringify(r.porRareza) !== '[0,1,1,1,1,1,1]') { anomalias++; console.log('ANOMALÍA: foil por rareza', JSON.stringify(r.porRareza)); }
 		if (r.malos.length) { anomalias++; console.log('ANOMALÍA: color de foil inválido', r.malos.slice(0, 3).join(' | ')); }
+		if (r.arteSi !== 1 || r.arteNo !== 0 || r.precargaNo !== 0) { anomalias++; console.log('ANOMALÍA: opción «Ilustraciones»', r.arteSi, r.arteNo, r.precargaNo); }
 		if (r.pila !== 0) { anomalias++; console.log('ANOMALÍA: una carta de pila (escala fija) dibujó foil'); }
 		if (JSON.stringify(r.apagado) !== '[0,0]') { anomalias++; console.log('ANOMALÍA: FX.FOIL false dibujó foil'); }
 		if (JSON.stringify(r.reducido) !== '[1,1]') { anomalias++; console.log('ANOMALÍA: con REDUCED_FX el foil debe dibujarse estático'); }

@@ -145,7 +145,7 @@ Game.Victorias = (function() {
 	}
 
 	/** Aura de Nexos: después de las cartas del tablero. */
-	V.dibujarNexos = function(rules) {
+	V.dibujarNexos = function(rules, tablero) {
 		var FX = Game.FX, ctx = jaws.context, L = Game.CARD_LENGTH, ahora = V.reloj(), fijo = reducido(), k, i;
 		if (!activa(rules, "VICTORIA_NEXOS")) return;
 		var cuentas = {}, hecho = [];
@@ -191,6 +191,7 @@ Game.Victorias = (function() {
 				if (en >= 0 && en < 1) anillo(ctx, p, c, en);
 			}
 			luzEncima(ctx, p, c, m, ahora, fijo, nexos[k].en);
+			if (tablero && tablero[p] && tablero[p].numerosEncima) tablero[p].numerosEncima();   // la luz no vela los números
 			for (i = 0; i < hecho.length; i++) if (hecho[i].casilla === p && !hecho[i].destello) hecho[i].rayos = RAYOS[m];
 		}
 		enlaces = hilos(ctx, rules, ahora, fijo, ritmo);
@@ -330,7 +331,7 @@ Game.Victorias = (function() {
 			var pulso = fijo ? 0.5 : 0.5 + 0.5 * Math.sin(ahora / (900 - 130 * n));
 			ctx.save();
 			recortar(ctx, pos);
-			dibujarCorona(ctx, rgb(nexos[k].dueno), Game.cellX(pos), Game.cellY(pos), L * RAYOS[n] * (1 + 0.06 * pulso + 0.35 * e), fijo ? 0 : giroDe(ahora, n), Math.min(1, 0.6 + 0.1 * n + 0.1 * pulso + 0.3 * e) * entra);
+			dibujarCorona(ctx, rgb(nexos[k].dueno), Game.cellX(pos), Game.cellY(pos), L * RAYOS[n] * (1 + 0.06 * pulso + 0.35 * e), fijo ? 0 : giroDe(ahora, n), Math.min(1, 0.48 + 0.08 * n + 0.08 * pulso + 0.3 * e) * entra);
 			ctx.restore();
 			V.dibujos.rayos++;
 		}
@@ -343,9 +344,9 @@ Game.Victorias = (function() {
 		var L = Game.CARD_LENGTH, w = L * Game.FX.TILE, x = Game.cellX(pos), y = Game.cellY(pos), cada = DESTELLO_CADA[n], t = ((ahora + azar(pos, 2) * cada) % cada) / 750, e = fijo ? 0 : estallido(en, ahora);
 		ctx.save();
 		recortar(ctx, pos);
-		dibujarCorona(ctx, col, x, y, L * (RAYOS[n] + 0.25), fijo ? 0 : giroDe(ahora, n), Math.min(1, 0.5 + 0.1 * n + 0.4 * e), true);
+		dibujarCorona(ctx, col, x, y, L * (RAYOS[n] + 0.25), fijo ? 0 : giroDe(ahora, n), Math.min(1, 0.24 + 0.06 * n + 0.4 * e), true);
 		if (!fijo && t < 1) {
-			var c = -w + 2 * w * t, g = ctx.createLinearGradient(x + c - w * 0.22, y - w * 0.1, x + c + w * 0.22, y + w * 0.1), a = (0.3 + 0.06 * n) * Math.sin(Math.PI * t);
+			var c = -w + 2 * w * t, g = ctx.createLinearGradient(x + c - w * 0.22, y - w * 0.1, x + c + w * 0.22, y + w * 0.1), a = (0.24 + 0.05 * n) * Math.sin(Math.PI * t);
 			g.addColorStop(0, "rgba(255,244,214,0)");
 			g.addColorStop(0.5, "rgba(255,244,214," + a + ")");
 			g.addColorStop(1, "rgba(255,244,214,0)");

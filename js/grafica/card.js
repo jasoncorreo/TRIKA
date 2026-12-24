@@ -133,7 +133,7 @@ Card.drawBack = function(x, y, s) {
 	ctx.stroke();
 	ctx.restore();
 };
-Card.VALOR_FONT = 0.125;        // font size of the values (in card lengths)
+Card.VALOR_FONT = 0.142;        // font size of the values (in card lengths)
 Card.VALOR_FUENTE = "'Palatino Linotype', 'Book Antiqua', Palatino, 'Times New Roman', Times, serif";   // lining figures (Georgia has old-style ones)
 
 /** Colors of the card face by owner: background gradient [top, bottom], inner band and inner line. */
@@ -176,6 +176,14 @@ Card.anilloPath = function(ctx, f, side, r, a, b) {
 
 Card._cache = {};
 Card._cacheN = 0;
+
+/** Tamaño de la ilustración (en largos de carta), centrada: deja los números de los lados fuera del dibujo (pedido del usuario, 23-dic-2026; antes 1). */
+Card.ARTE_ESCALA = 0.76;
+/** Ilustraciones encendidas (Game.settings.FX.ILUSTRACIONES; opción «Ilustraciones de las cartas»). Apagadas: fondo, marco y números. */
+Card.arteActivo = function() {
+	var fx = Game.settings && Game.settings.FX;
+	return !(fx && fx.ILUSTRACIONES === false);
+};
 
 /** Foil de rareza encendido (Game.settings.FX.FOIL, true por defecto; opción «Brillo de rareza» del menú). */
 Card.foilActivo = function() {
@@ -411,11 +419,13 @@ Card.prototype = {
 			this.isNewColor = false;
 
 		// draw image: its own illustration once loaded (on demand, Game.Image.cardArt), else the default one
-		var art = Game.Image.cardArt(this.getOwnFileName());
-		if (art)
-			ctx.drawImage(art, x, y, length0, length0);
-		else
-			this.img.drawScaledAt(x, y, scale);
+		if (Card.arteActivo()) {
+			var art = Game.Image.cardArt(this.getOwnFileName()), lado = length0 * Card.ARTE_ESCALA, hueco = (length0 - lado) / 2;
+			if (art)
+				ctx.drawImage(art, x + hueco, y + hueco, lado, lado);
+			else
+				this.img.drawScaledAt(x + hueco, y + hueco, scale * Card.ARTE_ESCALA);
+		}
 
 		// frame that matches the card level (1 to MAX_LEVEL), over the illustration
 		ctx.drawImage(cara.marco, x, y, length0, length0);
@@ -585,6 +595,17 @@ Card.prototype = {
 				ctx.fillRect(cx - uw / 2, cy + fs * 0.42, uw, uh);
 			}
 		}
+		ctx.restore();
+	},
+
+	/** Vuelve a dibujar los números y el coste de una carta en reposo en el tablero, encima de la luz de los Nexos (23-dic-2026: que se lean). */
+	numerosEncima: function() {
+		if (this.position < 0 || (Card.isColorChange && this.isNewColor) || (Card.isCardPlaying && this.oldHandIndex != -1) || Game.FX.squash(this.position) !== null) return;
+		var ctx = jaws.context, L = Game.CARD_LENGTH, cx = Game.cellX(this.position), cy = Game.cellY(this.position), x = cx - L / 2, y = cy - L / 2;
+		ctx.save();
+		if ((this.orientacion === 180) !== Game.tableroGirado()) { ctx.translate(cx, cy); ctx.rotate(Math.PI); ctx.translate(-cx, -cy); }
+		this.drawValores(ctx, x, y, L, this.shownRanks(), Card.materialNivel(this.level));
+		this.drawMana(x, y, 1);
 		ctx.restore();
 	},
 

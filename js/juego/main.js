@@ -797,7 +797,7 @@ function Game() {
 			}
 		}
 		Game.FX.drawGhosts();
-		Game.Victorias.dibujarNexos(state.rules);   // aura de las esquinas conquistadas (VICTORIA_NEXOS), encima de las cartas
+		Game.Victorias.dibujarNexos(state.rules, board);   // aura de las esquinas conquistadas (VICTORIA_NEXOS), encima de las cartas
 
 		// side columns: counters (placa + cinta, iluminadas en el turno), deck and graveyard (both sides),
 		// "Sacrificios" (right), info box "Habilidad" (left)

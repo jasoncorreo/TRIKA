@@ -64,6 +64,7 @@ Game.Image = {
 	/** Requests the illustrations of a list of cards (data or Card objects with id); returns how many are new requests. */
 	preloadCardArt: function(cards) {
 		var n = 0;
+		if (typeof Card !== "undefined" && Card.arteActivo && !Card.arteActivo()) return n;   // ilustraciones apagadas: no se descargan (al encenderlas, cardArt las pide)
 		for (var i = 0; i < cards.length; i++) {
 			var file = Game.getCardImageFile(cards[i].id);
 			if (file !== Game.DEFAULT_CARD_IMAGE && !Game.Image.artCache[file]) { Game.Image.requestCardArt(file); n++; }

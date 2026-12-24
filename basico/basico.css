@@ -38,16 +38,17 @@ h1, h2, h3 { font-family: Georgia, "Droid Serif", serif; font-weight: normal; co
 .version { position: absolute; right: 8px; bottom: 4px; font-size: 11px; opacity: 0.5; }
 
 /* carta: 8 nodos; todo en porcentajes de la propia carta */
-.carta { position: absolute; background-color: #12101a; border: 3px solid #4f8dff; border-radius: 6px; overflow: hidden; }
-.carta.rojo { border-color: #e0484a; }
-.carta .arte { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background-color: #1d2a55; background-size: cover; background-position: center; }
+.carta { position: absolute; background-color: #1d2a55; border: 3px solid #4f8dff; border-radius: 6px; overflow: hidden; }
+.carta.rojo { border-color: #e0484a; background-color: #4a1a22; }
+/* la ilustración (redonda) va centrada y más pequeña que la carta: los números quedan a los lados */
+.carta .arte { position: absolute; left: 14%; top: 14%; width: 72%; height: 72%; border-radius: 50%; background-color: #1d2a55; background-size: cover; background-position: center; }
 .carta.rojo .arte { background-color: #4a1a22; }
-.arte img { width: 100%; height: 100%; }
-.v { position: absolute; width: 26px; height: 24px; line-height: 24px; text-align: center; font-size: 18px; background-color: #12101a; color: #fff; border-radius: 4px; }
-.v0 { left: 50%; margin-left: -13px; top: 2px; }
-.v1 { right: 2px; top: 50%; margin-top: -12px; }
-.v2 { left: 50%; margin-left: -13px; bottom: 17px; }
-.v3 { left: 2px; top: 50%; margin-top: -12px; }
+.sin-arte .arte { display: none; }
+.v { position: absolute; width: 28px; height: 26px; line-height: 26px; text-align: center; font-size: 22px; background-color: #12101a; color: #fff; border-radius: 4px; }
+.v0 { left: 50%; margin-left: -14px; top: 1px; }
+.v1 { right: 1px; top: 50%; margin-top: -13px; }
+.v2 { left: 50%; margin-left: -14px; bottom: 17px; }
+.v3 { left: 1px; top: 50%; margin-top: -13px; }
 .v.sube { color: #8fe39a; border: 1px solid #8fe39a; }
 .v.baja { color: #ff8a86; border: 1px solid #ff8a86; }
 .coste { position: absolute; left: 2px; top: 2px; width: 26px; height: 26px; line-height: 22px; text-align: center; font-style: normal; font-weight: bold;
@@ -107,7 +108,7 @@ h1, h2, h3 { font-family: Georgia, "Droid Serif", serif; font-weight: normal; co
 .mano { position: absolute; left: 0; right: 0; bottom: 0; height: 184px; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; border-top: 1px solid #35304a; }
 .mano-ancho { position: relative; height: 170px; margin: 0 auto; }
 .mano .carta { top: 10px; width: 126px; height: 156px; }
-.mano .carta .arte { height: 138px; }
+.mano .carta .arte { left: 18%; width: 64%; top: 24px; height: 78px; }
 .mano .v2 { bottom: 20px; }
 
 .tapa { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 20; }
@@ -132,6 +133,7 @@ h1, h2, h3 { font-family: Georgia, "Droid Serif", serif; font-weight: normal; co
 .fila-subasta { display: flex; justify-content: center; margin: 14px 0; }
 .hueco { position: relative; width: 140px; height: 182px; margin: 0 6px; }
 .hueco .carta { left: 0; top: 0; width: 140px; height: 156px; }
+.hueco .carta .arte { top: 16%; height: 64%; }
 .orden { position: absolute; left: 50%; margin-left: -16px; bottom: 0; width: 32px; line-height: 24px; border-radius: 12px; background-color: #c9a45c; color: #12101a; }
 .resultado { min-height: 26px; font-size: 19px; color: #f3dfa6; }
 
@@ -159,9 +161,9 @@ h1, h2, h3 { font-family: Georgia, "Droid Serif", serif; font-weight: normal; co
 	.cuentas { font-size: 12px; margin: 4px 0 2px; }
 	.tablero { margin-left: -224px; width: 448px; height: 448px; }
 	.celda { width: 108px; height: 108px; }
-	.v { width: 22px; height: 20px; line-height: 20px; font-size: 15px; }
-	.v0, .v2 { margin-left: -11px; }
-	.v1, .v3 { margin-top: -10px; }
+	.v { width: 24px; height: 22px; line-height: 22px; font-size: 19px; }
+	.v0, .v2 { margin-left: -12px; }
+	.v1, .v3 { margin-top: -11px; }
 	.coste { width: 22px; height: 22px; line-height: 18px; font-size: 13px; }
 	.turno { height: 32px; line-height: 28px; margin-bottom: 4px; }
 	.lado .accion { margin-bottom: 4px; }
@@ -169,7 +171,7 @@ h1, h2, h3 { font-family: Georgia, "Droid Serif", serif; font-weight: normal; co
 	.mano { height: 148px; }
 	.mano-ancho { height: 136px; }
 	.mano .carta { top: 8px; width: 102px; height: 126px; }
-	.mano .carta .arte { height: 108px; }
+	.mano .carta .arte { top: 20px; height: 62px; }
 	.explica { width: 90%; }
 	.hueco { width: 112px; height: 156px; margin: 0 4px; }
 	.hueco .carta { width: 112px; height: 130px; }

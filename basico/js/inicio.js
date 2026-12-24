@@ -21,7 +21,7 @@ BASICO.Inicio = (function() {
 	}
 
 	I.mostrarInicio = function() {
-		var p, niveles, fila, b, info, mazo, sonido, salir, logo;
+		var p, niveles, fila, b, info, mazo, sonido, salir, logo, arte;
 		BASICO.Partida.cerrar();
 		V.cerrar();
 		BASICO.prepararMazos();
@@ -57,6 +57,11 @@ BASICO.Inicio = (function() {
 			if (BASICO.Sonido && BASICO.Sonido.activar) BASICO.Sonido.activar(V.sonido);
 			V.texto(sonido, V.sonido ? "Sonido: sí" : "Sonido: no");
 			V.sonar("BUTTON");
+		});
+		arte = V.boton("accion", fila, V.arte ? "Ilustraciones: sí" : "Ilustraciones: no", function() {
+			V.ponerArte(!V.arte);
+			guardar("ilustraciones", V.arte ? "1" : "0");
+			V.texto(arte, V.arte ? "Ilustraciones: sí" : "Ilustraciones: no");
 		});
 		V.boton("accion", fila, "Pantalla completa", V.pantallaCompleta);
 		fila = V.el("div", "botones", p);
@@ -174,6 +179,7 @@ BASICO.Inicio = (function() {
 		BASICO.preparar();
 		azar = leer("azar") === "1";
 		V.sonido = leer("sonido") === "1";
+		V.ponerArte(leer("ilustraciones") !== "0");
 		m = /[?&]seed=(\d+)/.exec((window.location && window.location.search) || "");
 		BASICO.semilla = m ? +m[1] >>> 0 : undefined;
 		I.mostrarInicio();
