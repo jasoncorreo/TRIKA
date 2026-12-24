@@ -681,9 +681,9 @@ Al abrir el juego sale la pantalla de título (`#titulo` en `index.html`, `js/in
 - Pruebas: `test/entorno.js` aplica el modo `pruebas`; `test/prueba_menu.js` cubre el menú, los modos, las herramientas ocultas, Música/Efectos y Abandonar.
 ## App instalable (PWA, 23-dic-2026)
 
-La página se puede instalar en el teléfono: abre a pantalla completa, en horizontal y sin conexión. Es solo empaquetado; no toca reglas, motor ni IA.
+La página se puede instalar en el teléfono: abre a pantalla completa, de pie (decisión del usuario, 23-dic-2026: «se ve mucho mejor vertical») y sin conexión. Es solo empaquetado; no toca reglas, motor ni IA.
 
-- **`manifest.json`**: rutas relativas (el sitio vive en `/TRIKA/`), `fullscreen` y `landscape`. El `<link rel="manifest">` lo añade `js/interfaz/pwa.js` solo en http/https (desde `file://` Chrome daría un error CORS). Iconos en `img/iconos/`, generados por `tools/arte/iconos_pwa.js` (Windows).
+- **`manifest.json`**: rutas relativas (el sitio vive en `/TRIKA/`), `fullscreen` y `portrait`. El `<link rel="manifest">` lo añade `js/interfaz/pwa.js` solo en http/https (desde `file://` Chrome daría un error CORS). Iconos en `img/iconos/`, generados por `tools/arte/iconos_pwa.js` (Windows).
 - **`sw.js`**: caché `trika-<versión>` (el juego, ~12 MB, se baja al instalar) y `trika-medios-<huella>` (ilustraciones y sonidos, bajo demanda; solo se vacía si cambian esos archivos). Las páginas piden primero a la red (3 s) y si el HTML es distinto del guardado se sirve el guardado y se busca la versión nueva: mezclar un `index.html` nuevo con scripts viejos rompería el juego. La versión nueva espera hasta que se toca el aviso o se cierra la app.
 - **`tools/pwa.js`** (`npm run pwa`; también en `compilar`): escribe en `sw.js` la versión, la huella y la lista de archivos. **Publicar siempre una versión compilada**: sin versión nueva, las apps instaladas no ven los cambios. Al añadir un script a `index.html`, `npm run pwa`.
 - **`js/interfaz/pwa.js`** (`Game.Pwa`): registro, aviso «Nueva versión disponible» (solo en los menús; también se busca cuando la sala en red rechaza por versión distinta), botón «Instalar TRIKA» e instrucción en iOS. En `file://` no hace nada y en localhost no registra el service worker salvo con `?sw=1`.
