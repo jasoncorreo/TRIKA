@@ -25,7 +25,7 @@ Game.Victorias = (function() {
 	var ENTRADA_MS = 380;   // fundido de entrada del aura
 	var TRIADA_MS = 420;    // pulso de un marcador al cambiar
 	var ANILLO_MS = 700;    // anillo que se abre al conquistar una esquina
-	var RAYOS = [0, 1.7, 1.95, 2.2, 2.5];   // diámetro de la corona de rayos (en largos de carta) según los Nexos del dueño
+	var RAYOS = [0, 1.15, 1.25, 1.35, 1.45];   // diámetro de la corona de rayos (en largos de carta) según los Nexos del dueño; se recorta a la casilla
 	var DESTELLO_CADA = [0, 5200, 4200, 3000, 2000];   // cada cuánto cruza el brillo la carta (ms)
 	var ORO = "255,206,92";
 
@@ -157,15 +157,16 @@ Game.Victorias = (function() {
 			var periodo = [0, 3200, 1900, 1000, 1][n], pulso = (fijo || n >= 4) ? 0.5 : 0.5 + 0.5 * Math.sin(ahora * Math.PI * 2 / periodo);
 			var entrada = fijo ? 1 : Math.min(1, (ahora - nexos[k].en) / ENTRADA_MS);
 			var base = [0, 0.45, 0.6, 0.78, 1][n], alfa = Math.min(1, (base + (n >= 4 ? 0 : 0.18 * (n === 1 ? 0.7 : 1)) * pulso)) * entrada;
-			FX.cellPath(ctx, pos);
+			ctx.save();
+			recortar(ctx, pos);
 			ctx.fillStyle = "rgba(" + col + "," + (0.05 + 0.03 * n) * (0.6 + 0.8 * pulso) * entrada + ")";
 			ctx.fill();
-			ctx.lineWidth = Math.max(L * (0.014 + 0.005 * n), 2);
+			ctx.lineWidth = Math.max(L * (0.028 + 0.01 * n), 4);   // la mitad de fuera se recorta
 			ctx.strokeStyle = "rgba(" + col + "," + alfa + ")";
 			ctx.shadowColor = "rgba(" + col + "," + alfa + ")";
 			ctx.shadowBlur = L * (0.05 + 0.03 * n) * (0.7 + 0.5 * pulso);
 			ctx.stroke();
-			ctx.shadowBlur = 0;
+			ctx.restore();
 			hecho.push({casilla: pos, dueno: nexos[k].dueno, nexos: n, alfa: alfa, periodo: periodo});
 		}
 		for (i = apagados.length - 1; i >= 0; i--) {   // esquina perdida: destello que se apaga
@@ -236,10 +237,11 @@ Game.Victorias = (function() {
 		ctx.restore();
 	}
 
-	/** Anillo que se abre desde la casilla al conquistarla (t de 0 a 1). */
+	/** Anillo que se abre dentro de la casilla, del centro al borde, al conquistarla (t de 0 a 1). */
 	function anillo(ctx, pos, col, t) {
 		ctx.save();
-		Game.FX.cellPath(ctx, pos, -0.35 * t);
+		recortar(ctx, pos);
+		Game.FX.cellPath(ctx, pos, 0.4 * (1 - t));
 		ctx.lineWidth = Math.max(Game.CARD_LENGTH * 0.02 * (1 - t), 1);
 		ctx.strokeStyle = "rgba(" + col + "," + (1 - t) * 0.9 + ")";
 		ctx.shadowColor = "rgba(255,230,170," + (1 - t) + ")";
@@ -275,9 +277,33 @@ Game.Victorias = (function() {
 		return (coronas[col] = c);
 	}
 
-	/** Dos coronas que giran en sentidos opuestos centradas en (x, y). `giro` en radianes. */
-	function dibujarCorona(ctx, col, x, y, diametro, giro, alfa) {
-		var c = corona(col), j, d;
+	/** La misma corona sin el centro: la luz que va ENCIMA de la carta se concentra en los bordes y deja ver la ilustración. */
+	function coronaBorde(col) {
+		var id = col + "/borde";
+		if (coronas[id]) return coronas[id];
+		var base = corona(col), T = base.width, R = T / 2, c = document.createElement("canvas"), g, gr;
+		c.width = c.height = T;
+		g = c.getContext("2d");
+		g.drawImage(base, 0, 0);
+		gr = g.createRadialGradient(R, R, 0, R, R, R);
+		gr.addColorStop(0, "rgba(0,0,0,0)");
+		gr.addColorStop(0.3, "rgba(0,0,0,0.12)");
+		gr.addColorStop(0.62, "rgba(0,0,0,1)");
+		g.globalCompositeOperation = "destination-in";
+		g.fillStyle = gr;
+		g.fillRect(0, 0, T, T);
+		return (coronas[id] = c);
+	}
+
+	/** Lo que se dibuje después queda dentro de la casilla (pedido del usuario, 23-dic-2026: el brillo no se sale de la celda). Entre save y restore. */
+	function recortar(ctx, pos) {
+		Game.FX.cellPath(ctx, pos);
+		ctx.clip();
+	}
+
+	/** Dos coronas que giran en sentidos opuestos centradas en (x, y). `giro` en radianes; `borde`: sin el centro. */
+	function dibujarCorona(ctx, col, x, y, diametro, giro, alfa, borde) {
+		var c = borde ? coronaBorde(col) : corona(col), j, d;
 		ctx.save();
 		ctx.globalCompositeOperation = "lighter";
 		ctx.translate(x, y);
@@ -302,20 +328,22 @@ Game.Victorias = (function() {
 		for (k in nexos) {
 			var n = Math.min(cuenta(nexos[k].dueno), 4), pos = parseInt(k, 10), e = fijo ? 0 : estallido(nexos[k].en, ahora), entra = fijo ? 1 : Math.min(1, Math.max(0, ahora - nexos[k].en) / ENTRADA_MS);
 			var pulso = fijo ? 0.5 : 0.5 + 0.5 * Math.sin(ahora / (900 - 130 * n));
+			ctx.save();
+			recortar(ctx, pos);
 			dibujarCorona(ctx, rgb(nexos[k].dueno), Game.cellX(pos), Game.cellY(pos), L * RAYOS[n] * (1 + 0.06 * pulso + 0.35 * e), fijo ? 0 : giroDe(ahora, n), Math.min(1, 0.6 + 0.1 * n + 0.1 * pulso + 0.3 * e) * entra);
+			ctx.restore();
 			V.dibujos.rayos++;
 		}
 	};
 	/** Giro de la corona: despacio, algo más vivo con más Nexos. */
 	function giroDe(ahora, n) { return (ahora % 3600000) * (0.00012 + 0.00005 * n); }
 
-	/** La luz que toca la carta (recortada a su casilla): los mismos rayos, tenues para no tapar los valores, y un brillo que la cruza. */
+	/** La luz que toca la carta (recortada a su casilla): los mismos rayos, solo hacia los bordes para no tapar la ilustración, y un brillo que la cruza. */
 	function luzEncima(ctx, pos, col, n, ahora, fijo, en) {
 		var L = Game.CARD_LENGTH, w = L * Game.FX.TILE, x = Game.cellX(pos), y = Game.cellY(pos), cada = DESTELLO_CADA[n], t = ((ahora + azar(pos, 2) * cada) % cada) / 750, e = fijo ? 0 : estallido(en, ahora);
 		ctx.save();
-		Game.FX.cellPath(ctx, pos);
-		ctx.clip();
-		dibujarCorona(ctx, col, x, y, L * RAYOS[n], fijo ? 0 : giroDe(ahora, n), 0.12 + 0.03 * n + 0.5 * e);
+		recortar(ctx, pos);
+		dibujarCorona(ctx, col, x, y, L * (RAYOS[n] + 0.25), fijo ? 0 : giroDe(ahora, n), Math.min(1, 0.5 + 0.1 * n + 0.4 * e), true);
 		if (!fijo && t < 1) {
 			var c = -w + 2 * w * t, g = ctx.createLinearGradient(x + c - w * 0.22, y - w * 0.1, x + c + w * 0.22, y + w * 0.1), a = (0.3 + 0.06 * n) * Math.sin(Math.PI * t);
 			g.addColorStop(0, "rgba(255,244,214,0)");
