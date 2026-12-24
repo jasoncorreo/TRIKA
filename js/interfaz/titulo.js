@@ -138,6 +138,8 @@ Game.Titulo = {
 			T.irA("principal");
 		else if (btn.getAttribute("data-creditos") !== null)
 			Game.Viewer.open("credits");
+		else if (btn.getAttribute("data-basico") !== null)
+			window.location.href = "basico/index.html";   // versión ultraligera, en su propia página (basico/)
 		else if (btn.getAttribute("data-mis-estadisticas") !== null)
 			Game.MisEstadisticas.abrir();   // pantalla del jugador, sin contraseña (js/interfaz/mis_estadisticas.js)
 		else if (btn.getAttribute("data-bonos") !== null)

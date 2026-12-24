@@ -4,6 +4,7 @@ Cada compilación queda aquí (la más nueva arriba). Se hace con `npm run compi
 
 | Versión | Fecha y hora (Costa Rica) | Qué cambió | Pruebas |
 |---|---|---|---|
+| 231226.2132 | 2026-12-23 21:32 | Modo básico: versión ultraligera en basico/ para tablets antiguas (contra la CPU, mismas reglas, IA y cartas), con botón en el menú principal; los rayos de luz de los Nexos quedan dentro de la casilla y no tapan la ilustración | reglas 344 · IA 47 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 231226.2052 | 2026-12-23 20:52 | Las personas solo usan cartas con criatura en sus mazos (propios, hechos, al azar y en red); la IA usa todas | reglas 344 · IA 47 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 231226.1318 | 2026-12-23 13:18 | Nexos con rayos de luz; Tríada en dorado y aviso al tener dos marcadores; carta fluida en «Vincular cartas» | reglas 344 · IA 47 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 231226.1257 | 2026-12-23 12:57 | Pruebas → «Vincular cartas»: el ID del chip NFC apunta a una carta, sin grabarlo; lista para descargar, añadir y publicar | reglas 344 · IA 47 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |

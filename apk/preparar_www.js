@@ -3,7 +3,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const RAIZ = path.resolve(__dirname, '..'), WWW = path.join(__dirname, 'www');
-const COPIAR = ['index.html', 'styles.css', 'favicon.png', 'favicon-128.png', 'LICENSE', 'CREDITOS.md', 'js', 'img', 'sounds', 'fonts'];
+const COPIAR = ['index.html', 'styles.css', 'favicon.png', 'favicon-128.png', 'LICENSE', 'CREDITOS.md', 'js', 'img', 'sounds', 'fonts', 'basico'];
 const NATIVOS = [['@capacitor/core/dist/capacitor.js', 'capacitor.js'], ['@capgo/capacitor-nfc/dist/plugin.js', 'capacitor-nfc.js']];
 
 fs.rmSync(WWW, {recursive: true, force: true});   // carpeta generada: se rehace entera

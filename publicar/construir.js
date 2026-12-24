@@ -5,7 +5,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm'), os = requi
 const {execFileSync} = require('child_process');
 
 const RAIZ = path.resolve(__dirname, '..'), DIST = path.join(__dirname, 'dist');
-const COPIAR = ['index.html', 'styles.css', 'favicon.png', 'favicon-128.png', 'LICENSE', 'CREDITOS.md', 'js', 'img', 'sounds', 'fonts'];
+const COPIAR = ['index.html', 'styles.css', 'favicon.png', 'favicon-128.png', 'LICENSE', 'CREDITOS.md', 'js', 'img', 'sounds', 'fonts', 'basico'];
 const ZIP = 'codigo-fuente.zip';
 const MAX_ARCHIVO = 25 * 1024 * 1024, MAX_ARCHIVOS = 20000;   // límites de Cloudflare Pages
 const CABECERA = 'TRIKA · GPL v3 · código legible en /' + ZIP;
@@ -17,7 +17,7 @@ const TAR = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.
 const NO_PUBLICABLE = /^(sounds\/_original_ff8(\/|$)|sounds\/sound-[^/]*\.wav$|sounds\/bgm\.mp3$|img\/(card|bonus|rank|result|info-box|info-text)\.png$|img\/(frame|icon)-[^/]*\.png$)/;
 const PRIVADO = /(^|\/)(CLAUDE(\.local)?\.md|\.claude|\.git|respaldos|node_modules|\.wrangler|\.env[^/]*|\.npmrc|\.dev\.vars|local\.properties|[^/]*\.(jks|keystore|p12|pem|key))(\/|$)|^(docs|historial)(\/|$)/i;
 
-const esPropio = rel => /^js\/.*\.js$/.test(rel) && !/^js\/lib\//.test(rel) && !/\.min\.js$/.test(rel);
+const esPropio = rel => /^(js|basico)\/.*\.js$/.test(rel) && !/^js\/lib\//.test(rel) && !/\.min\.js$/.test(rel);
 const fallar = m => { throw new Error(m); };
 
 /** Archivos de una carpeta (rutas relativas con /). `omitir(rel)` descarta archivos y carpetas enteras. */
@@ -56,8 +56,8 @@ function ofuscar(rel, codigo) {
 	const derechos = (codigo.match(/Copyright[^\r\n]*/g) || []).filter(l => /\d{4}/.test(l));   // GPL: los avisos de autoría se conservan
 	const cabecera = '/* ' + [CABECERA].concat(derechos.map(l => l.trim())).join(' · ') + ' */\n';
 	// datos: las cartas (~1,5 MB) se publican tal cual; solo llevan la cabecera
-	if (rel === 'js/datos/cartas.js') return cabecera + codigo;
-	const ligero = /^js\/(motor|grafica|datos)\//.test(rel);
+	if (rel === 'js/datos/cartas.js' || /^basico\/datos\//.test(rel)) return cabecera + codigo;
+	const ligero = /^(js\/(motor|grafica|datos)|basico)\//.test(rel);
 	const prefijo = 't' + crypto.createHash('sha1').update(rel).digest('hex').slice(0, 6);   // tablas de cadenas sin choques entre archivos
 	const opciones = Object.assign({}, ligero ? BASE : MODERADO, {identifiersPrefix: prefijo});
 	const salida = require('javascript-obfuscator').obfuscate(codigo, opciones).getObfuscatedCode();
@@ -76,7 +76,7 @@ function revisar(rel, antes, despues) {
 // ---------- código fuente legible (GPL v3) ----------
 function archivosFuente() {
 	const carpetas = {
-		js: null, types: null,
+		js: null, types: null, basico: null,
 		test: r => /^test\/resultados(\/|$)/.test(r),
 		publicar: r => /^publicar\/(node_modules|dist|\.wrangler)(\/|$)/.test(r),
 		apk: r => /^apk\/(node_modules|www)(\/|$)|\/(build|\.gradle|\.idea|captures)(\/|$)|^apk\/android\/(app\/src\/main\/assets|capacitor-cordova-android-plugins)(\/|$)|\.(apk|aab|aar|dex|class|log|iml)$/.test(r)
@@ -114,6 +114,7 @@ const HEADERS = [
 	'/*', '  X-Robots-Tag: noindex, nofollow, noarchive', '  Referrer-Policy: no-referrer', '  X-Content-Type-Options: nosniff',
 	'  Cache-Control: public, max-age=0, must-revalidate', '',
 	'/img/*', '  ! Cache-Control', '  Cache-Control: public, max-age=86400', '',
+	'/basico/img/*', '  ! Cache-Control', '  Cache-Control: public, max-age=86400', '',
 	'/sounds/*', '  ! Cache-Control', '  Cache-Control: public, max-age=86400', ''
 ].join('\n');
 
@@ -157,7 +158,7 @@ function construir() {
 	fs.writeFileSync(indice, conMeta);
 
 	let antes = 0, despues = 0;
-	for (const rel of listar(DIST, null, 'js').filter(esPropio)) {
+	for (const rel of listar(DIST, null, 'js').concat(listar(DIST, null, 'basico')).filter(esPropio)) {
 		const original = fs.readFileSync(path.join(RAIZ, rel), 'utf8');
 		const fuente = rel === 'js/datos/creditos.js' ? require(path.join(RAIZ, 'tools/creditos.js')).generar(conAviso) : original;
 		const publicado = ofuscar(rel, fuente);
