@@ -72,8 +72,9 @@ prueba('index.html: pantalla de título con Jugar / Aprender / Pruebas / Crédit
 	if (!/id="titulo"/.test(html)) throw new Error('sin #titulo');
 	const principal = html.split('id="titulo-principal"')[1].split('id="titulo-jugar"')[0];
 	for (const a of ['data-ir="jugar"', 'data-ir="aprender"', 'data-mazos', 'data-ir="pruebas"', 'data-mis-estadisticas', 'data-creditos']) if (principal.indexOf(a) < 0) throw new Error('falta ' + a);
-	const delante = principal.split('id="titulo-pruebas"')[0], pruebas = principal.split('id="titulo-pruebas"')[1], css = fs.readFileSync(path.join(__dirname, '..', 'styles.css'), 'utf8');
-	eq((delante.match(/<button/g) || []).length, 8, 'entradas del título (Jugar, Aprender, Mazos, Conectar teléfono (oculto sin Bluetooth), Pruebas, Modo básico, Mis estadísticas, Créditos)');
+	const delante = principal.split('id="titulo-pruebas"')[0], [raiz, opciones] = delante.split('id="titulo-opciones"'), orden = s => s.match(/<button[^>]*>.*?<\/button>/g).map(b => b.match(/<span>(.*?)<\/span>/)[1]), pruebas = principal.split('id="titulo-pruebas"')[1], css = fs.readFileSync(path.join(__dirname, '..', 'styles.css'), 'utf8');
+	eq(orden(raiz), ['Jugar', 'Aprender', 'Mazos', 'Opciones', 'Instalar TRIKA'], 'menú principal');
+	eq(orden(opciones), ['Conectar teléfono', 'Pruebas', 'Modo básico', 'Mis estadísticas', 'Créditos', 'Volver'], 'menú Opciones');
 	for (const a of ['data-modo="pruebas"', 'data-estadisticas', 'data-bonos']) if (pruebas.indexOf(a) < 0 || delante.indexOf(a) >= 0) throw new Error(a + ' va solo en el menú de Pruebas');
 	if (!/id="historial-btn"/.test(html) || !/sin-pruebas #menu-pruebas/.test(css)) throw new Error('Estadísticas solo se abre desde el menú del modo Pruebas');
 	if (principal.indexOf('data-ir="aprender"') > principal.indexOf('data-mazos') || principal.indexOf('data-mazos') > principal.indexOf('data-ir="pruebas"')) throw new Error('«Mazos» va entre Aprender y Pruebas');
@@ -334,7 +335,8 @@ prueba('contraseña de Pruebas: el botón del título, ?modo=pruebas y Ctrl+May�
 	eq([G1.Clave.visible(), G1.Clave.abierta, G1.Titulo.panel], [true, false, 'principal'], 'pide la clave');
 	eq(G1.Clave.probar('0000'), false); eq([els['clave-error'].textContent, G1.Clave.visible()], ['Contraseña incorrecta', true]);
 	eq(G1.Clave.probar('1234'), true); eq([G1.Clave.visible(), G1.Clave.abierta, G1.Titulo.panel], [false, true, 'pruebas']);
-	G1.Titulo.accion(boton({'data-volver': ''})); eq([G1.Clave.abierta, G1.Titulo.panel], [false, 'principal'], 'al volver se cierra');
+	G1.Titulo.accion(boton({'data-volver': ''})); eq([G1.Clave.abierta, G1.Titulo.panel], [false, 'opciones'], 'al volver se cierra');
+	G1.Titulo.tecla(27); eq(G1.Titulo.panel, 'principal', 'Esc: de Opciones al menú principal');
 	G1.Clave.pedir(() => entro++); G1.Clave.cancelar(); eq([G1.Clave.visible(), entro], [false, 0]);
 	const inicio = fs.readFileSync(path.join(__dirname, '..', 'js/juego/inicio.js'), 'utf8');
 	if (!/mm\[1\] !== "pruebas" && Game\.aplicarModo/.test(inicio)) throw new Error('?modo=pruebas no puede saltarse la contraseña');

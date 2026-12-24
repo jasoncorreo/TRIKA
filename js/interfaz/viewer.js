@@ -495,7 +495,7 @@ Game.Viewer = {
 		var avisos = {
 			invitado: "Los elige el anfitrión. Aquí ves los de esta partida; los tuyos no cambian.",
 			anfitrion: "No se pueden cambiar mientras dura la partida en red (los dos jugadores usan los tuyos).",
-			testeador: "Estos son los bonos de la partida. Solo se cambian desde Pruebas, en el menú principal.",
+			testeador: "Estos son los bonos de la partida. Solo se cambian desde Pruebas, en las Opciones del menú principal.",
 			tutorial: "En Aprender se usan siempre las reglas básicas, sin los bonos nuevos."
 		};
 		var grupos = [

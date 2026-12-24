@@ -124,7 +124,7 @@ Game.LectorUI = {
 	},
 
 	setup: function() {
-		var U = Game.LectorUI, d = U.el("lector"), hay = Game.Lector.disponible(), item = U.el("lector-btn"), t = U.el("titulo-principal");
+		var U = Game.LectorUI, d = U.el("lector"), hay = Game.Lector.disponible(), item = U.el("lector-btn"), t = U.el("titulo-opciones");
 		if (item) item.hidden = !hay;
 		if (t && t.querySelector && (t = t.querySelector("button[data-lector]"))) t.hidden = !hay;
 		if (!hay || !d || !d.addEventListener) return;

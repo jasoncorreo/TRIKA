@@ -292,7 +292,7 @@ prueba('instalar: botón con beforeinstallprompt, oculto si ya está instalada, 
 	let pedido = 0, evitado = 0;
 	p.ventana.beforeinstallprompt({preventDefault: () => { evitado++; }, prompt: () => { pedido++; }, userChoice: Promise.resolve({outcome: 'dismissed'})});
 	cierto(!b.hidden, 'con evento');
-	b.lanzar('click');
+	p.Game.Pwa.instalar();
 	await respiro();
 	igual([evitado, pedido, b.hidden], [1, 1, true]);
 	const inst = pagina(BASE, {instalada: true});
@@ -302,7 +302,7 @@ prueba('instalar: botón con beforeinstallprompt, oculto si ya está instalada, 
 	const ipad = pagina(BASE, {navegador: {userAgent: 'Macintosh', platform: 'MacIntel', maxTouchPoints: 5}});
 	await ipad.cargar();
 	cierto(!ipad.elementos['pwa-instalar'].hidden, 'iPad');
-	ipad.elementos['pwa-instalar'].lanzar('click');
+	ipad.Game.Pwa.instalar();
 	igual([ipad.elementos['pwa-ios'].hidden, ipad.elementos['pwa-ios'].textContent], [false, 'Compartir → Agregar a inicio']);
 });
 

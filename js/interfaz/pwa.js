@@ -149,7 +149,8 @@ Game.Pwa = (function() {
 		if (ios && !ver) ios.hidden = true;
 	}
 
-	function instalar() {
+	/** Botón «Instalar TRIKA» del menú principal (lo llama Game.Titulo.accion). */
+	P.instalar = function() {
 		var ev = evInstalar, ios = el("pwa-ios");
 		if (ev) {
 			evInstalar = null;   // el navegador solo deja usarlo una vez
@@ -160,19 +161,13 @@ Game.Pwa = (function() {
 			ios.textContent = TEXTO_IOS;
 			ios.hidden = !ios.hidden;
 		}
-	}
+	};
 
 	// ---------------------------------------------------------------- arranque
 
 	function alCargar() {
-		var b = el("pwa-instalar"), a = el("pwa-aviso");
+		var a = el("pwa-aviso");
 		engancharTitulo();
-		if (b) {
-			b.addEventListener("click", instalar, false);
-			b.addEventListener("keydown", function(e) {   // con el foco en el botón, Enter y espacio son suyos (no del menú del título)
-				if (e.keyCode === 13 || e.keyCode === 32) e.stopPropagation();
-			}, false);
-		}
 		if (a) a.addEventListener("click", actualizar, false);
 		["gameCanvas", "titulo"].forEach(function(id) {   // sin menú contextual por pulsación larga
 			var n = el(id);

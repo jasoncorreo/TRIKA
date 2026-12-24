@@ -927,7 +927,7 @@ button, .item { touch-action: manipulation; }
 @media (prefers-reduced-motion: reduce) { #pista-btn { animation: none; } }
 
 /* ---------- app instalable (PWA, js/interfaz/pwa.js): botón «Instalar», instrucción para iOS y aviso de versión nueva ---------- */
-#titulo #pwa-instalar, #titulo #pwa-ios, #pwa-aviso {
+#titulo #pwa-ios, #pwa-aviso {
 	box-sizing: border-box;
 	color: #f3dfa6;
 	background: rgba(20, 22, 32, 0.92);
@@ -935,22 +935,8 @@ button, .item { touch-action: manipulation; }
 	border-radius: 4px;
 	font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif;
 }
-/* en una esquina del título, fuera de la columna de botones */
-#titulo #pwa-instalar, #titulo #pwa-ios {
-	position: absolute;
-	left: calc(8px + env(safe-area-inset-left, 0px));
-	top: calc(8px + env(safe-area-inset-top, 0px));
-	max-width: max(130px, min(240px, calc(50vw - 300px)));
-}
-#titulo #pwa-instalar { min-height: 44px; justify-content: center; padding: 6px 12px; font-size: 14px; }
-#titulo #pwa-instalar:hover, #titulo #pwa-instalar:focus-visible { border-color: #c9a45c; box-shadow: 0 0 14px rgba(201, 164, 92, 0.35); }
-#titulo #pwa-ios { padding: 8px 10px; font-size: 13px; line-height: 1.35; text-align: left; }
-#titulo #pwa-instalar[hidden], #titulo #pwa-ios[hidden], #pwa-aviso[hidden] { display: none; }
-@media (max-aspect-ratio: 1/1) {
-	/* de pie: el botón arriba a la derecha; la instrucción abajo, a lo ancho */
-	#titulo #pwa-instalar { left: auto; right: calc(8px + env(safe-area-inset-right, 0px)); top: calc(4px + env(safe-area-inset-top, 0px)); max-width: none; }
-	#titulo #pwa-ios { top: auto; bottom: calc(4px + env(safe-area-inset-bottom, 0px)); right: calc(8px + env(safe-area-inset-right, 0px)); max-width: none; text-align: center; }
-}
+#titulo #pwa-ios { grid-column: 1 / -1; padding: 8px 10px; font-size: 14px; line-height: 1.35; text-align: center; }   /* bajo el botón «Instalar TRIKA» */
+#titulo #pwa-ios[hidden], #pwa-aviso[hidden] { display: none; }
 #pwa-aviso {
 	position: fixed;
 	left: 50%;

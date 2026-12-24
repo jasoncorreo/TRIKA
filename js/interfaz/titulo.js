@@ -1,9 +1,9 @@
 "use strict";
 
 /**
- * Pantalla de título (fase C): superposición HTML (#titulo en index.html) con Jugar / Aprender / Pruebas / Créditos.
- * Paneles: "principal", "jugar" (Contra la CPU, En red [próximamente], Dos jugadores) y "aprender" (las lecciones de Aprende TRIKA, generadas por Game.Tutorial.actualizarMarcas).
- * Teclado: flechas arriba/abajo, Enter, Esc (vuelve al panel principal). La partida se crea al elegir modo (Game.elegirModo).
+ * Pantalla de título (fase C): superposición HTML (#titulo en index.html) con Jugar / Aprender / Mazos / Opciones / Instalar.
+ * Paneles: "principal", "opciones" (Conectar teléfono, Pruebas, Modo básico, Mis estadísticas, Créditos), "jugar" (Contra la CPU, En red [próximamente], Dos jugadores) y "aprender" (las lecciones de Aprende TRIKA, generadas por Game.Tutorial.actualizarMarcas).
+ * Teclado: flechas arriba/abajo, Enter, Esc (vuelve al panel anterior). La partida se crea al elegir modo (Game.elegirModo).
  */
 Game.Titulo = {
 	panel: "principal",
@@ -34,7 +34,7 @@ Game.Titulo = {
 
 	/** Muestra un panel y selecciona su primer botón (o el que tenga data-modo = pref). */
 	irA: function(nombre, pref) {
-		var T = Game.Titulo, paneles = ["principal", "jugar", "cpu", "aprender", "red", "pruebas"], i;
+		var T = Game.Titulo, paneles = ["principal", "opciones", "jugar", "cpu", "aprender", "red", "pruebas"], i;
 		if (nombre !== "pruebas" && Game.Clave) Game.Clave.abierta = false;   // al salir del menú de Pruebas hay que volver a poner la contraseña
 		T.panel = nombre;
 		for (i = 0; i < paneles.length; i++) {
@@ -101,7 +101,7 @@ Game.Titulo = {
 		// preselecciona el último modo usado (solo preselecciona: no salta el menú)
 		var modo;
 		try { modo = window.localStorage.getItem(Game.MODO_KEY); } catch (e) { modo = null; }
-		T.irA("principal", modo === "pruebas" ? "pruebas" : (modo === "tutorial" ? "aprender" : (modo ? "jugar" : null)));
+		T.irA("principal", modo === "pruebas" ? "opciones" : (modo === "tutorial" ? "aprender" : (modo ? "jugar" : null)));
 	},
 
 	ocultar: function() {
@@ -135,7 +135,9 @@ Game.Titulo = {
 		else if ((v = btn.getAttribute("data-leccion")))
 			Game.Tutorial.iniciar(Number(v));
 		else if (btn.getAttribute("data-volver") !== null)
-			T.irA("principal");
+			T.atras();
+		else if (btn.getAttribute("data-instalar") !== null)
+			Game.Pwa.instalar();   // instala la aplicación (js/interfaz/pwa.js); el botón solo se ve si se puede
 		else if (btn.getAttribute("data-creditos") !== null)
 			Game.Viewer.open("credits");
 		else if (btn.getAttribute("data-basico") !== null)
@@ -158,6 +160,14 @@ Game.Titulo = {
 		}
 	},
 
+	/** «Volver» y Esc: Pruebas cuelga de Opciones; los niveles de la CPU, de Jugar; lo demás, del menú principal. */
+	atras: function() {
+		var T = Game.Titulo;
+		if (T.panel === "pruebas") T.irA("opciones", "pruebas");
+		else if (T.panel === "opciones") T.irA("principal", "opciones");
+		else if (T.panel !== "principal") T.irA("principal");
+	},
+
 	/** Teclado del título: true si la tecla se usó. */
 	tecla: function(codigo) {
 		var T = Game.Titulo, b = T.botones();
@@ -168,7 +178,7 @@ Game.Titulo = {
 			return true;
 		}
 		if (codigo === 13 || codigo === 32) { T.accion(b[T.indice]); return true; }
-		if (codigo === 27) { if (T.panel === "cpu") T.irA("jugar", "cpu"); else if (T.panel !== "principal") T.irA("principal"); return true; }
+		if (codigo === 27) { if (T.panel === "cpu") T.irA("jugar", "cpu"); else T.atras(); return true; }
 		return false;
 	},
 

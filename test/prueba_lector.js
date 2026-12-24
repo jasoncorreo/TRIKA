@@ -19,7 +19,7 @@ function nodo() {
 }
 const el = id => els[id] || (els[id] = nodo());
 const btnTitulo = nodo();
-el('titulo-principal').querySelector = s => (s === 'button[data-lector]' ? btnTitulo : null);
+el('titulo-opciones').querySelector = s => (s === 'button[data-lector]' ? btnTitulo : null);
 el('lector').hidden = true;
 el('chips').hidden = true;
 t.sb.document.getElementById = el;
