@@ -5,7 +5,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm'), os = requi
 const {execFileSync} = require('child_process');
 
 const RAIZ = path.resolve(__dirname, '..'), DIST = path.join(__dirname, 'dist');
-const COPIAR = ['index.html', 'styles.css', 'favicon.png', 'favicon-128.png', 'LICENSE', 'CREDITOS.md', 'js', 'img', 'sounds', 'fonts', 'basico'];
+const COPIAR = ['index.html', 'styles.css', 'favicon.png', 'favicon-128.png', 'manifest.json', 'sw.js', 'LICENSE', 'CREDITOS.md', 'js', 'img', 'sounds', 'fonts', 'basico'];
 const ZIP = 'codigo-fuente.zip';
 const MAX_ARCHIVO = 25 * 1024 * 1024, MAX_ARCHIVOS = 20000;   // límites de Cloudflare Pages
 const CABECERA = 'TRIKA · GPL v3 · código legible en /' + ZIP;
@@ -81,7 +81,7 @@ function archivosFuente() {
 		publicar: r => /^publicar\/(node_modules|dist|\.wrangler)(\/|$)/.test(r),
 		apk: r => /^apk\/(node_modules|www)(\/|$)|\/(build|\.gradle|\.idea|captures)(\/|$)|^apk\/android\/(app\/src\/main\/assets|capacitor-cordova-android-plugins)(\/|$)|\.(apk|aab|aar|dex|class|log|iml)$/.test(r)
 	};
-	const salida = ['index.html', 'styles.css', 'package.json', 'LICENSE', 'README.md', 'CREDITOS.md'];
+	const salida = ['index.html', 'styles.css', 'manifest.json', 'sw.js', 'package.json', 'LICENSE', 'README.md', 'CREDITOS.md'];
 	for (const c in carpetas) salida.push(...listar(RAIZ, carpetas[c], c));
 	salida.push(...fs.readdirSync(path.join(RAIZ, 'tools')).filter(n => n.endsWith('.js')).map(n => 'tools/' + n));
 	// nunca imágenes, sonidos, fuentes tipográficas, claves ni nada privado

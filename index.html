@@ -5,10 +5,16 @@
 		<meta http-equiv="X-UA-Compatible" content="IE=edge, chrome=1" />
 		<title>TRIKA</title>
 		<meta name="description" content="A card game." />
-		<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+		<!-- app instalable (PWA). El <link rel="manifest"> lo añade js/interfaz/pwa.js solo en http/https: desde file:// Chrome daría un error CORS -->
+		<meta name="theme-color" content="#0b0a12" />
+		<meta name="mobile-web-app-capable" content="yes" />
+		<meta name="apple-mobile-web-app-capable" content="yes" />
+		<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+		<meta name="apple-mobile-web-app-title" content="TRIKA" />
 		<link rel="icon" type="image/png" sizes="32x32" href="favicon.png" />
 		<link rel="icon" type="image/png" sizes="128x128" href="favicon-128.png" />
-		<link rel="apple-touch-icon" href="favicon-128.png" />
+		<link rel="apple-touch-icon" href="./img/iconos/apple-touch-icon.png" />
 		<link rel="stylesheet" type="text/css" href="styles.css" />
 		  
 		<script src="js/lib/jaws.js" type="text/javascript"></script>
@@ -69,6 +75,7 @@
 		<script src="js/juego/estadisticas.js" type="text/javascript"></script>
 		<script src="js/interfaz/estadisticas_ui.js" type="text/javascript"></script>
 		<script src="js/interfaz/mis_estadisticas.js" type="text/javascript"></script>
+		<script src="js/interfaz/pwa.js" type="text/javascript"></script>
 		<script src="js/juego/inicio.js" type="text/javascript"></script>
 	</head>
 	<body>
@@ -251,6 +258,8 @@
 					</div>
 					<div class="titulo-ayuda">Flechas: moverse · Enter: elegir · Esc: volver</div>
 			</div>
+			<button id="pwa-instalar" type="button" hidden>Instalar TRIKA</button>
+			<div id="pwa-ios" role="status" hidden></div>
 		</div>
 		<div id="mazos" hidden></div>
 		<div id="mazos-aviso" hidden></div>
@@ -261,5 +270,6 @@
 			<div id="tutorial-guia" aria-live="polite" hidden></div>
 			<div id="consejo-trika" aria-live="polite" hidden></div>
 		<div id="version"></div>
+		<button id="pwa-aviso" type="button" hidden></button>
 	</body>
 </html>

@@ -178,6 +178,7 @@ Game.RedUI = {
 		var txt = llena ? "La sala ya está completa" : proto ? "Protocolo de red distinto: el anfitrión usa el " + info.protocoloAnfitrion + " y el invitado el " + info.protocoloInvitado +
 			". Los dos deben abrir la misma versión del juego." : "Versiones distintas: el anfitrión usa la ver " + info.versionAnfitrion + " y el invitado la ver " + info.versionInvitado +
 			". Los dos deben abrir la misma versión del juego.";
+		if (!llena && Game.Pwa && Game.Pwa.buscar) Game.Pwa.buscar();   // puede que aquí falte actualizar (js/interfaz/pwa.js)
 		var s = Game.Red.sesion;
 		if (s && s.iniciada) {   // reconexión con otra versión: se enseña en el recuadro de pausa
 			var e = Game.RedUI.el("red-pausa");

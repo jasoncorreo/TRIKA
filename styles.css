@@ -925,3 +925,70 @@ button, .item { touch-action: manipulation; }
 #pista-btn:hover, #pista-btn.activa { background: linear-gradient(#5a4716, #2b2209); color: #fff3c0; }
 @keyframes pistaLate { from { box-shadow: 0 0 6px rgba(255, 214, 102, 0.3); } to { box-shadow: 0 0 18px rgba(255, 214, 102, 0.75); } }
 @media (prefers-reduced-motion: reduce) { #pista-btn { animation: none; } }
+
+/* ---------- app instalable (PWA, js/interfaz/pwa.js): botón «Instalar», instrucción para iOS y aviso de versión nueva ---------- */
+#titulo #pwa-instalar, #titulo #pwa-ios, #pwa-aviso {
+	box-sizing: border-box;
+	color: #f3dfa6;
+	background: rgba(20, 22, 32, 0.92);
+	border: 1px solid rgba(201, 164, 92, 0.65);
+	border-radius: 4px;
+	font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+}
+/* en una esquina del título, fuera de la columna de botones */
+#titulo #pwa-instalar, #titulo #pwa-ios {
+	position: absolute;
+	left: calc(8px + env(safe-area-inset-left, 0px));
+	top: calc(8px + env(safe-area-inset-top, 0px));
+	max-width: max(130px, min(240px, calc(50vw - 300px)));
+}
+#titulo #pwa-instalar { min-height: 44px; justify-content: center; padding: 6px 12px; font-size: 14px; }
+#titulo #pwa-instalar:hover, #titulo #pwa-instalar:focus-visible { border-color: #c9a45c; box-shadow: 0 0 14px rgba(201, 164, 92, 0.35); }
+#titulo #pwa-ios { padding: 8px 10px; font-size: 13px; line-height: 1.35; text-align: left; }
+#titulo #pwa-instalar[hidden], #titulo #pwa-ios[hidden], #pwa-aviso[hidden] { display: none; }
+@media (max-aspect-ratio: 1/1) {
+	/* de pie: el botón arriba a la derecha; la instrucción abajo, a lo ancho */
+	#titulo #pwa-instalar { left: auto; right: calc(8px + env(safe-area-inset-right, 0px)); top: calc(4px + env(safe-area-inset-top, 0px)); max-width: none; }
+	#titulo #pwa-ios { top: auto; bottom: calc(4px + env(safe-area-inset-bottom, 0px)); right: calc(8px + env(safe-area-inset-right, 0px)); max-width: none; text-align: center; }
+}
+#pwa-aviso {
+	position: fixed;
+	left: 50%;
+	bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+	transform: translateX(-50%);
+	z-index: 45;   /* encima del título y de las pantallas; #version (50) queda a la derecha, sin taparse */
+	width: max-content;
+	max-width: min(70vw, 460px);
+	min-height: 44px;
+	padding: 8px 16px;
+	font-size: 14px;
+	text-align: center;
+	cursor: pointer;
+	box-shadow: 0 4px 18px rgba(0, 0, 0, 0.6);
+	touch-action: manipulation;
+}
+
+/* pantallas anchas: a la izquierda, para no pisar los botones del título */
+@media (min-width: 1000px) and (min-aspect-ratio: 1/1) { #pwa-aviso { left: calc(8px + env(safe-area-inset-left, 0px)); transform: none; max-width: min(28vw, 460px); } }
+
+/* sensación de app: sin menú ni destello al tocar; los campos de texto siguen editables */
+html, body { -webkit-tap-highlight-color: transparent; }
+#gameCanvas, #titulo { -webkit-touch-callout: none; }
+#titulo { touch-action: manipulation; }
+input, textarea { -webkit-touch-callout: default; -webkit-user-select: text; user-select: text; }
+
+/* zonas seguras (notch y barra de gestos): sin ellas env() vale 0px y nada cambia */
+#titulo { padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+#menu { top: calc(1% + env(safe-area-inset-top, 0px)); right: calc(1% + env(safe-area-inset-right, 0px)); }
+#corner-btns { top: calc(1% + 0.6vh + 1.5px + env(safe-area-inset-top, 0px)); right: calc(1% + 4.2vh + 14px + env(safe-area-inset-right, 0px)); }
+#version { right: calc(6px + env(safe-area-inset-right, 0px)); bottom: calc(3px + env(safe-area-inset-bottom, 0px)); }
+#mazos-aviso, #fin-partida { bottom: calc(3vh + env(safe-area-inset-bottom, 0px)); }
+#tutorial-guia, #consejo-trika { left: calc(8px + env(safe-area-inset-left, 0px)); }
+@media (pointer: coarse) {
+	#corner-btns { top: calc(1% + 2px + env(safe-area-inset-top, 0px)); right: calc(1% + max(4.2vh, 24px) + 14px + env(safe-area-inset-right, 0px)); }
+}
+@media (max-aspect-ratio: 1/1) {
+	#corner-btns { top: calc(1% + 2px + env(safe-area-inset-top, 0px)); right: calc(1% + max(3vh, 24px) + 13px + env(safe-area-inset-right, 0px)); }
+	#tutorial-guia { left: 0; padding-top: calc(6px + env(safe-area-inset-top, 0px)); }
+	#consejo-trika { left: calc(6px + env(safe-area-inset-left, 0px)); top: calc(6px + env(safe-area-inset-top, 0px)); }
+}

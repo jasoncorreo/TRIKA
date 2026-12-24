@@ -64,6 +64,8 @@ if (!sinPruebas) {
 const p = ahora('America/Costa_Rica');
 const version = p.day + p.month + p.year.slice(2) + '.' + p.hour + p.minute;
 const fecha = p.year + '-' + p.month + '-' + p.day + ' ' + p.hour + ':' + p.minute;
+// si sw.js no se puede poner al día se deja todo como estaba: no hay versión a medias
+const previos = ['js/ajustes/version.js', 'sw.js'].map(f => [path.join(raiz, f), fs.readFileSync(path.join(raiz, f))]);
 fs.writeFileSync(path.join(raiz, 'js/ajustes/version.js'),
 	'"use strict";\n\n' +
 	'// Versión de la compilación (la escribe tools/compilar.js: no editar a mano). Formato DDMMAA.HHMM, hora de Costa Rica.\n' +
@@ -75,6 +77,17 @@ fs.writeFileSync(path.join(raiz, 'js/ajustes/version.js'),
 	'\tfunction poner() { var el = document.getElementById("version"); if (el) { el.textContent = "ver " + Game.VERSION; el.title = "Compilación del " + Game.VERSION_FECHA + " (docs/VERSIONES.md)"; } }\n' +
 	'\tif (typeof window !== "undefined" && window.addEventListener) window.addEventListener("load", poner, false);\n' +
 	'})();\n');
+
+// service worker (PWA): versión, huella de los medios y lista de precache
+for (const extra of [[], ['--comprobar']]) {
+	const rs = spawnSync(process.execPath, [path.join(raiz, 'tools/pwa.js'), ...extra], {cwd: raiz, encoding: 'utf8'});
+	console.log(((rs.stdout || '') + (rs.stderr || '')).trim());
+	if (rs.status !== 0) {
+		for (const [f, datos] of previos) fs.writeFileSync(f, datos);
+		console.error('No se pudo poner al día sw.js (tools/pwa.js): no hay versión nueva.');
+		process.exit(1);
+	}
+}
 
 const reg = path.join(raiz, 'docs/VERSIONES.md');
 if (!fs.existsSync(reg))
