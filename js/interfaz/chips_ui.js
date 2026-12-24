@@ -149,20 +149,28 @@ Game.ChipsUI = {
 		b.className = on ? "bien" : "";
 	},
 
-	/** Redibuja la carta elegida mientras llega su ilustración. */
+	/** Como la vista previa de «Mazos»: redibuja cuando llega la ilustración, o en cada fotograma si la carta tiene brillo animado. */
 	animar: function() {
-		var U = Game.ChipsUI, cv = U.el("chips-canvas"), M = Game.Mazos, vueltas = 0;
+		var U = Game.ChipsUI, cv = U.el("chips-canvas"), M = Game.Mazos, raf = (typeof window !== "undefined" && window.requestAnimationFrame) ? window.requestAnimationFrame.bind(window) : null;
 		var dibujar = function() {
 			var c = Game.Nfc.carta(U.carta), ctx = cv && cv.getContext ? cv.getContext("2d") : null;
 			if (c && ctx && typeof Card !== "undefined" && Card.dibujarVistaPrevia) Card.dibujarVistaPrevia(ctx, c.datos, M.VISTA_LADO, M.VISTA_MARGEN);
 		};
 		U.detener();
+		U._clave = "";
 		dibujar();
-		if (typeof window === "undefined" || !window.setInterval) return;
-		U._raf = window.setInterval(function() { if (!U.visible() || ++vueltas > 20) U.detener(); else dibujar(); }, 250);
+		if (!raf) return;
+		var paso = function() {
+			U._raf = null;
+			if (!U.visible()) return;
+			var c = Game.Nfc.carta(U.carta), art = c && Game.Image && Game.Image.artCache && Game.Image.artCache[Game.getCardImageFile(c.id)], clave = U.carta + "|" + (art && art.ok ? 1 : 0);
+			if (c && !document.hidden && (clave !== U._clave || (c.rareza >= 2 && Card.foilActivo() && !Game.settings.REDUCED_FX))) { U._clave = clave; dibujar(); }
+			U._raf = raf(paso);
+		};
+		U._raf = raf(paso);
 	},
 
-	detener: function() { var U = Game.ChipsUI; if (U._raf !== null) window.clearInterval(U._raf); U._raf = null; },
+	detener: function() { var U = Game.ChipsUI; if (U._raf !== null && window.cancelAnimationFrame) window.cancelAnimationFrame(U._raf); U._raf = null; },
 
 	// ---------------------------------------------------------------- archivo
 

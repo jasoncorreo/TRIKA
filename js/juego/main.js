@@ -778,6 +778,8 @@ function Game() {
 		if (preview !== undefined && Game.settings.HELP_PREVIEW && Game.vistaPreviaPermitida())
 			drawPreviewCells(preview);
 
+		Game.Victorias.dibujarRayos(state.rules);   // rayos de luz de las esquinas conquistadas, detrás de las cartas
+
 		// cards (board), and the cards that already left it but are still animated (line, full board)
 		for (var i = 0; i < Game.BOARD_CELLS; i++) {
 			if (board[i] !== undefined) {

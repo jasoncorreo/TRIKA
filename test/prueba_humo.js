@@ -1084,8 +1084,8 @@ FX.onEvents = function(ev) {
 		nexo(12, 'true', 'true', 3); esperar(() => V.estado().nexos[12], 60);
 		dibuja(); const n3 = V.ultimo.nexos.find(x => x.casilla === 12);
 		if (!(n1 && n2 && n3 && n1.nexos === 1 && n2.nexos === 2 && n3.nexos === 3 && n1.periodo > n2.periodo && n2.periodo > n3.periodo)) falla('el latido no se acelera con 1, 2 y 3 Nexos ' + JSON.stringify([n1, n2, n3]));
-		// área especial (17-dic-2026): motas según los Nexos del dueño (3 con uno, 8 con tres) e hilos por los bordes entre esquinas del mismo lado (0-3 arriba, 0-12 a la izquierda)
-		if (!(n1.motas === 3 && n3.motas === 8 && V.ultimo.enlaces === 2)) falla('motas o hilos de los Nexos: ' + JSON.stringify({m1: n1.motas, m3: n3.motas, hilos: V.ultimo.enlaces}));
+		// área especial (23-dic-2026): rayos de luz más largos con más Nexos del dueño, dibujados también detrás de las cartas, e hilos por los bordes entre esquinas del mismo lado (0-3 arriba, 0-12 a la izquierda)
+		if (!(n1.rayos > 1 && n3.rayos > n1.rayos && V.dibujos.rayos > 0 && V.ultimo.enlaces === 2)) falla('rayos o hilos de los Nexos: ' + JSON.stringify({r1: n1.rayos, r3: n3.rayos, hilos: V.ultimo.enlaces}));
 		// el color es el del dueño: azul (79,141,255) y rojo (224,72,74)
 		let colores = [];
 		{ const g = grabar(); const sc = []; const prox = new Proxy(g.cx, {set(t, k, v) { if (k === 'strokeStyle') sc.push(String(v)); return Reflect.set(t, k, v); }, get(t, k) { return t[k]; }});
@@ -1124,7 +1124,6 @@ FX.onEvents = function(ev) {
 		const t0 = V.reloj; let t = Date.now() + 5000; V.reloj = () => t;
 		dibuja(); const f1 = V.ultimo.nexos.find(x => x.casilla === 0).alfa; t += 777; dibuja(); const f2 = V.ultimo.nexos.find(x => x.casilla === 0).alfa;
 		if (f1 !== f2) falla('aura con REDUCED_FX no es fija: ' + f1 + ' ' + f2);
-		if (V.ultimo.nexos.find(x => x.casilla === 0).motas !== 0) falla('motas con REDUCED_FX');
 		nexo(3, 'true', 'false', 1); esperar(() => !V.estado().nexos[3], 60); dibuja();
 		if (V.ultimo.nexos.some(x => x.destello)) falla('destello con REDUCED_FX');
 		global('Game.settings.REDUCED_FX = false');
@@ -1144,6 +1143,17 @@ FX.onEvents = function(ev) {
 		esperar(() => !V.estado().triada.p.horizontal, 200);
 		const oidos = sonidosFin();
 		if (oidos.indexOf('TRIADA_ENCIENDE') < 0 || oidos.indexOf('TRIADA_APAGA') < 0 || oidos.indexOf('TRIADA_ENCIENDE') > oidos.indexOf('TRIADA_APAGA')) falla('sonidos de la Tríada: ' + oidos.join());
+		// a un paso (dos encendidos): los dos en dorado y aviso a su dueño con la dirección que falta; al apagarse uno, todo vuelve
+		evalJuego('handleEvents([{type: "triadaMarcador", jugador: true, direccion: "horizontal", enciende: true}])'); esperar(() => V.estado().triada.p.horizontal, 200); dibuja();
+		if (V.avisoTriadaActivo(true)) falla('aviso de Tríada con un solo marcador');
+		evalJuego('handleEvents([{type: "triadaMarcador", jugador: true, direccion: "diagonal", enciende: true}])'); esperar(() => V.estado().triada.p.diagonal, 200);
+		V.dibujarTriada(Hud.area(true), true, game.getState().rules);
+		if (V.ultimo.triada.marcadores.filter(x => x.oro).map(x => x.dir).join() !== 'horizontal,diagonal') falla('dos marcadores no brillan en dorado');
+		if (!V.avisoTriadaActivo(true) || V.avisoTriadaActivo(false)) falla('el aviso de Tríada debe ser para su dueño');
+		V.dibujarAviso(Hud.area(true), true, game.getState().rules); if (V.ultimo.aviso.texto !== '¡Tríada a un paso! Te falta una línea vertical') falla('texto del aviso de Tríada: ' + V.ultimo.aviso.texto);
+		evalJuego('handleEvents([{type: "triadaMarcador", jugador: true, direccion: "diagonal", enciende: false}, {type: "triadaMarcador", jugador: true, direccion: "horizontal", enciende: false}])'); esperar(() => !V.estado().triada.p.horizontal, 200);
+		V.dibujarTriada(Hud.area(true), true, game.getState().rules);
+		if (V.avisoTriadaActivo(true) || V.ultimo.triada.marcadores.some(x => x.oro)) falla('la Tríada sigue en dorado tras apagarse');
 		// símbolos: caben en la placa, no tapan orbes ni rótulos Vida/Maná, dentro de la pantalla; horizontal y vertical, local y rival, con y sin REDUCED_FX
 		evalJuego('handleEvents([{type: "triadaMarcador", jugador: true, direccion: "vertical", enciende: true}, {type: "triadaMarcador", jugador: false, direccion: "diagonal", enciende: true}])');
 		esperar(() => V.estado().triada.p.vertical && V.estado().triada.o.diagonal, 400);
@@ -1233,7 +1243,7 @@ FX.onEvents = function(ev) {
 		nexo(0, 'true', 'true', 1); evalJuego('handleEvents([{type: "triadaMarcador", jugador: true, direccion: "horizontal", enciende: true}])'); esperar(() => V.estado().nexos[0] && V.estado().triada.p.horizontal, 400);
 		global('Game.VICTORIA_NEXOS = false; Game.VICTORIA_TRIADA = false');
 		V.dibujos = {nexos: 0, triada: 0, aviso: 0}; game.draw();
-		if (V.dibujos.nexos || V.dibujos.triada || V.dibujos.aviso) falla('con las reglas apagadas se dibuja algo: ' + JSON.stringify(V.dibujos));
+		if (V.dibujos.nexos || V.dibujos.rayos || V.dibujos.triada || V.dibujos.aviso) falla('con las reglas apagadas se dibuja algo: ' + JSON.stringify(V.dibujos));
 		global('Game.VICTORIA_NEXOS = true; Game.VICTORIA_TRIADA = true'); game.draw();
 		if (!V.dibujos.nexos || V.dibujos.triada !== 2) falla('con las reglas encendidas no se dibuja (' + JSON.stringify(V.dibujos) + ')');
 	} catch (e) { anomalias++; malos++; console.log('ERROR en las victorias alternativas:', e.stack); }

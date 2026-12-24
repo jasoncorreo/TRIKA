@@ -6,10 +6,11 @@
  *  - Nexos: aura del color del dueño en cada esquina con carta suya. Late suave con 1, más fuerte y rápido con 2 y con 3, fija y brillante con
  *    las 4 (victoria). Al perder la esquina se apaga con un destello. Con 3, aviso breve en la cinta del RIVAL (solo si es una persona).
  *    Desde el 17-dic-2026 (pedido del usuario: que se note que es un área especial y que se note más cuantos más Nexos se ganan): al conquistarla,
- *    un anillo que se abre; engarces dorados en las cuatro esquinas de la casilla (más largos con más Nexos); motas de luz que suben (más y más
- *    rápidas con más Nexos y con la tensión de la partida); y, con dos esquinas del mismo lado del tablero, un hilo de energía que fluye por ese
+ *    un anillo que se abre; engarces dorados en las cuatro esquinas de la casilla (más largos con más Nexos); rayos de luz que giran detrás de la
+ *    carta y la rozan, con un brillo que la cruza cada pocos segundos (23-dic-2026, en lugar de las motas: más largos y vivos con más Nexos); y, con dos esquinas del mismo lado del tablero, un hilo de energía que fluye por ese
  *    borde entre ellas (con las 4, el tablero queda rodeado).
- *  - Tríada: tres símbolos (─ │ ╱, trazos en canvas) en la placa de cada jugador: apagados tenues, encendidos del color del jugador.
+ *  - Tríada: tres símbolos (─ │ ╱, trazos en canvas) en la placa de cada jugador: apagados tenues, encendidos del color del jugador. Con dos
+ *    encendidos (a un paso de ganar; 23-dic-2026) los dos brillan en dorado con rayos, el que falta parpadea en oro y un aviso dice cuál es.
  *  - Victoria: sonido propio y pausa corta antes de la pantalla final (que dice el motivo: Game.Victorias.textoFinal).
  *
  * Lo que se muestra NO es el estado del motor (que ya está en el final de la jugada) sino una copia que se actualiza cuando le toca: cada cambio
@@ -24,17 +25,21 @@ Game.Victorias = (function() {
 	var ENTRADA_MS = 380;   // fundido de entrada del aura
 	var TRIADA_MS = 420;    // pulso de un marcador al cambiar
 	var ANILLO_MS = 700;    // anillo que se abre al conquistar una esquina
-	var MOTAS = [0, 3, 5, 8, 10];   // motas de luz por esquina según los Nexos del dueño
+	var RAYOS = [0, 1.7, 1.95, 2.2, 2.5];   // diámetro de la corona de rayos (en largos de carta) según los Nexos del dueño
+	var DESTELLO_CADA = [0, 5200, 4200, 3000, 2000];   // cada cuánto cruza el brillo la carta (ms)
+	var ORO = "255,206,92";
 
 	var nexos = {};         // casilla -> {dueno, en}: el aura que se ve
 	var apagados = [];      // destellos de las esquinas perdidas: {casilla, dueno, en}
 	var triada = {};        // "p"/"o" -> {horizontal, vertical, diagonal}
 	var cambios = {};       // "p.horizontal" -> instante del último cambio (pulso del símbolo)
 	var aviso = null;       // {avisado, en}
+	var avisoT = null;      // «Tríada a un paso»: {dueno, falta, en}
+	var coronas = {};       // color -> lienzo con la corona de rayos (se dibuja una vez y luego solo se gira)
 	var desenlace = null;       // {motivo, jugador, en}: victoria alternativa que se acaba de ver
 
 	/** Registro para las pruebas: cuántas veces se ha dibujado cada cosa y lo último de cada una. */
-	V.dibujos = {nexos: 0, triada: 0, aviso: 0};
+	V.dibujos = {rayos: 0, nexos: 0, triada: 0, aviso: 0};
 	V.ultimo = {nexos: null, triada: null, aviso: null};
 
 	/** Reloj de los pulsos y fundidos (ms); las pruebas lo sustituyen para medir en dos instantes. */
@@ -49,7 +54,7 @@ Game.Victorias = (function() {
 
 	function triadaVacia() { return {horizontal: false, vertical: false, diagonal: false}; }
 	function reiniciar() {
-		nexos = {}; apagados = []; cambios = {}; aviso = null; desenlace = null;
+		nexos = {}; apagados = []; cambios = {}; aviso = null; avisoT = null; desenlace = null;
 		triada = {p: triadaVacia(), o: triadaVacia()};
 	}
 	reiniciar();
@@ -106,7 +111,7 @@ Game.Victorias = (function() {
 			var espera = fin + 200;   // lo último que se ve: el aura o el marcador que completa la victoria
 			FX.despues(espera, function() {
 				desenlace = {motivo: victoria.motivo, jugador: victoria.jugador, en: V.reloj()};
-				aviso = null;
+				aviso = avisoT = null;
 				if (victoria.motivo === "nexos") Game.Sound.play("VICTORIA_NEXOS"); else Game.Sound.play("VICTORIA_TRIADA");
 			});
 			FX.ocupar(espera + 1300);   // un instante para ver la conquista antes de la pantalla final
@@ -132,6 +137,9 @@ Game.Victorias = (function() {
 		Game.FX.despues(delay, function() {
 			triada[clave(e.jugador)][e.direccion] = !!e.enciende;
 			cambios[clave(e.jugador) + "." + e.direccion] = V.reloj();
+			var m = triada[clave(e.jugador)], falta = DIRS.filter(function(d) { return !m[d]; });
+			if (falta.length === 1) { if (e.enciende && V.esPersona(e.jugador)) avisoT = {dueno: e.jugador, falta: falta[0], en: V.reloj()}; }
+			else if (avisoT && avisoT.dueno === e.jugador) avisoT = null;
 			if (e.enciende) Game.Sound.play("TRIADA_ENCIENDE"); else Game.Sound.play("TRIADA_APAGA");
 		});
 	}
@@ -180,9 +188,9 @@ Game.Victorias = (function() {
 			engarces(ctx, p, c, m, Math.min(1, fijo ? 1 : Math.max(0, en)));
 			if (!fijo) {
 				if (en >= 0 && en < 1) anillo(ctx, p, c, en);
-				motas(ctx, p, c, m, ahora, ritmo);
 			}
-			for (i = 0; i < hecho.length; i++) if (hecho[i].casilla === p && !hecho[i].destello) hecho[i].motas = fijo ? 0 : MOTAS[m];
+			luzEncima(ctx, p, c, m, ahora, fijo, nexos[k].en);
+			for (i = 0; i < hecho.length; i++) if (hecho[i].casilla === p && !hecho[i].destello) hecho[i].rayos = RAYOS[m];
 		}
 		enlaces = hilos(ctx, rules, ahora, fijo, ritmo);
 		ctx.restore();
@@ -204,7 +212,7 @@ Game.Victorias = (function() {
 		if (hecho.length) { V.dibujos.nexos++; V.ultimo.nexos = hecho; }
 	};
 
-	/** Pseudoazar fijo (0 a 1) de una casilla y un índice: las motas no necesitan estado. */
+	/** Pseudoazar fijo (0 a 1) de una casilla y un índice: los rayos no necesitan estado. */
 	function azar(a, b) { var x = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return x - Math.floor(x); }
 
 	/** Engarces: cuatro escuadras en las esquinas de la casilla, oro con el halo del dueño; más largas y gruesas con más Nexos. */
@@ -240,19 +248,82 @@ Game.Victorias = (function() {
 		ctx.restore();
 	}
 
-	/** Motas de luz que suben por la casilla: cuántas y a qué ritmo según los Nexos del dueño y la tensión de la partida. */
-	function motas(ctx, pos, col, n, ahora, ritmo) {
-		var L = Game.CARD_LENGTH, w = L * Game.FX.TILE, cx = Game.cellX(pos), cy = Game.cellY(pos), cuantas = MOTAS[n], periodo = (3400 - 450 * n) / ritmo;
+	/** Corona de rayos de un color, dibujada una sola vez: haces de largo y ancho desiguales que salen del centro y se apagan. */
+	function corona(col) {
+		if (coronas[col]) return coronas[col];
+		var T = 384, R = T / 2, c = document.createElement("canvas"), g, i, HACES = 18;
+		c.width = c.height = T;
+		g = c.getContext("2d");
+		g.translate(R, R);
+		g.globalCompositeOperation = "lighter";
+		for (i = 0; i < HACES; i++) {
+			var ang = (i + 0.7 * azar(i, 3)) * Math.PI * 2 / HACES, largo = R * (0.62 + 0.38 * azar(i, 7)), medio = 0.035 + 0.075 * azar(i, 11);
+			for (var capa = 0; capa < 2; capa++) {   // haz ancho del color del dueño y, dentro, uno fino casi blanco
+				var gr = g.createRadialGradient(0, 0, 0, 0, 0, largo), tono = capa ? "255,244,214" : col, a = capa ? 0.55 : 0.75, m = capa ? medio * 0.4 : medio;
+				gr.addColorStop(0, "rgba(" + tono + "," + a + ")");
+				gr.addColorStop(0.5, "rgba(" + tono + "," + a * 0.6 + ")");
+				gr.addColorStop(1, "rgba(" + tono + ",0)");
+				g.fillStyle = gr;
+				g.beginPath();
+				g.moveTo(0, 0);
+				g.lineTo(Math.cos(ang - m) * largo, Math.sin(ang - m) * largo);
+				g.lineTo(Math.cos(ang + m) * largo, Math.sin(ang + m) * largo);
+				g.closePath();
+				g.fill();
+			}
+		}
+		return (coronas[col] = c);
+	}
+
+	/** Dos coronas que giran en sentidos opuestos centradas en (x, y). `giro` en radianes. */
+	function dibujarCorona(ctx, col, x, y, diametro, giro, alfa) {
+		var c = corona(col), j, d;
 		ctx.save();
 		ctx.globalCompositeOperation = "lighter";
-		for (var i = 0; i < cuantas; i++) {
-			var f = ahora / periodo + azar(pos, i), fase = f - Math.floor(f), vuelta = Math.floor(f);
-			var x = cx + (azar(pos + vuelta, i + 0.5) - 0.5) * w * 0.86, y = cy + w * 0.46 - fase * w * 0.92;
-			var a = Math.sin(Math.PI * fase) * (0.35 + 0.1 * n), r = L * (0.007 + 0.003 * n) * (0.7 + 0.6 * azar(i, pos));
-			ctx.fillStyle = "rgba(" + col + "," + a + ")";
-			ctx.beginPath(); ctx.arc(x, y, r * 2.2, 0, Math.PI * 2); ctx.fill();
-			ctx.fillStyle = "rgba(255,240,210," + a + ")";
-			ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+		ctx.translate(x, y);
+		for (j = 0; j < 2; j++) {
+			d = diametro * (j ? 0.82 : 1);
+			ctx.save();
+			ctx.rotate(j ? -giro * 0.7 + 0.4 : giro);
+			ctx.globalAlpha = alfa * (j ? 0.7 : 1);
+			ctx.drawImage(c, -d / 2, -d / 2, d, d);
+			ctx.restore();
+		}
+		ctx.restore();
+	}
+
+	/** Lo más vivo recién conquistada la esquina: 1 al principio y 0 pasado 1 s. */
+	function estallido(en, ahora) { return Math.max(0, 1 - Math.max(0, ahora - en) / 1000); }
+
+	/** Rayos de los Nexos, DETRÁS de las cartas del tablero (main.js los dibuja antes que ellas). Con REDUCED_FX, quietos. */
+	V.dibujarRayos = function(rules) {
+		if (!activa(rules, "VICTORIA_NEXOS")) return;
+		var ctx = jaws.context, L = Game.CARD_LENGTH, ahora = V.reloj(), fijo = reducido(), k;
+		for (k in nexos) {
+			var n = Math.min(cuenta(nexos[k].dueno), 4), pos = parseInt(k, 10), e = fijo ? 0 : estallido(nexos[k].en, ahora), entra = fijo ? 1 : Math.min(1, Math.max(0, ahora - nexos[k].en) / ENTRADA_MS);
+			var pulso = fijo ? 0.5 : 0.5 + 0.5 * Math.sin(ahora / (900 - 130 * n));
+			dibujarCorona(ctx, rgb(nexos[k].dueno), Game.cellX(pos), Game.cellY(pos), L * RAYOS[n] * (1 + 0.06 * pulso + 0.35 * e), fijo ? 0 : giroDe(ahora, n), Math.min(1, 0.6 + 0.1 * n + 0.1 * pulso + 0.3 * e) * entra);
+			V.dibujos.rayos++;
+		}
+	};
+	/** Giro de la corona: despacio, algo más vivo con más Nexos. */
+	function giroDe(ahora, n) { return (ahora % 3600000) * (0.00012 + 0.00005 * n); }
+
+	/** La luz que toca la carta (recortada a su casilla): los mismos rayos, tenues para no tapar los valores, y un brillo que la cruza. */
+	function luzEncima(ctx, pos, col, n, ahora, fijo, en) {
+		var L = Game.CARD_LENGTH, w = L * Game.FX.TILE, x = Game.cellX(pos), y = Game.cellY(pos), cada = DESTELLO_CADA[n], t = ((ahora + azar(pos, 2) * cada) % cada) / 750, e = fijo ? 0 : estallido(en, ahora);
+		ctx.save();
+		Game.FX.cellPath(ctx, pos);
+		ctx.clip();
+		dibujarCorona(ctx, col, x, y, L * RAYOS[n], fijo ? 0 : giroDe(ahora, n), 0.12 + 0.03 * n + 0.5 * e);
+		if (!fijo && t < 1) {
+			var c = -w + 2 * w * t, g = ctx.createLinearGradient(x + c - w * 0.22, y - w * 0.1, x + c + w * 0.22, y + w * 0.1), a = (0.3 + 0.06 * n) * Math.sin(Math.PI * t);
+			g.addColorStop(0, "rgba(255,244,214,0)");
+			g.addColorStop(0.5, "rgba(255,244,214," + a + ")");
+			g.addColorStop(1, "rgba(255,244,214,0)");
+			ctx.globalCompositeOperation = "lighter";
+			ctx.fillStyle = g;
+			ctx.fillRect(x - w / 2, y - w / 2, w, w);
 		}
 		ctx.restore();
 	}
@@ -325,33 +396,36 @@ Game.Victorias = (function() {
 		if (!activa(rules, "VICTORIA_TRIADA")) return;
 		var g = V.geometria(a);
 		if (!g) return;
-		var ctx = jaws.context, m = triada[clave(owner)], ahora = V.reloj(), col = rgb(owner), i, hecho = [];
+		var ctx = jaws.context, m = triada[clave(owner)], ahora = V.reloj(), col = rgb(owner), i, hecho = [], fijo = reducido();
+		var cuantos = DIRS.filter(function(d) { return m[d]; }).length, oro = cuantos >= 2, late = fijo ? 0.7 : 0.5 + 0.5 * Math.sin(ahora / 260);
+		if (oro) col = ORO;   // a un paso de la Tríada Perfecta: dorado
 		ctx.save();
 		ctx.lineCap = "round";
 		for (i = 0; i < 3; i++) {
 			var c = g.cajas[i], on = !!m[c.dir], pul = 0, t = cambios[clave(owner) + "." + c.dir];
 			if (t !== undefined && !reducido() && ahora - t < TRIADA_MS) pul = 1 - (ahora - t) / TRIADA_MS;
 			if (desenlace && desenlace.jugador === owner && desenlace.motivo === "triada" && !reducido()) pul = Math.max(pul, 0.5 + 0.5 * Math.sin(ahora / 160));
-			var esc = 1 + 0.25 * pul, mx = c.x + c.w / 2, my = c.y + c.h / 2, lado = c.w * 0.62 * esc;
+			if (oro && on) dibujarCorona(ctx, ORO, c.x + c.w / 2, c.y + c.h / 2, c.w * (2.1 + 0.25 * late), fijo ? 0 : ahora * 0.0006, 0.7 + 0.3 * late);
+			var esc = 1 + (oro ? 0.12 : 0) + (oro ? 0.13 : 0.25) * pul, mx = c.x + c.w / 2, my = c.y + c.h / 2, lado = c.w * 0.62 * esc;
 			ctx.shadowBlur = 0;
 			ctx.beginPath();   // ficha oscura detrás: el símbolo se lee sobre la placa teñida
 			ctx.arc(mx, my, c.w / 2, 0, Math.PI * 2);
-			ctx.fillStyle = on ? "rgba(" + col + ",0.3)" : "rgba(8,9,16,0.75)";
+			ctx.fillStyle = on ? "rgba(" + (oro ? "120,78,8,0.85" : col + ",0.3") + ")" : "rgba(8,9,16,0.75)";
 			ctx.fill();
 			ctx.lineWidth = Math.max(1.5 * g.k, 1);
-			ctx.strokeStyle = on ? "rgba(" + col + ",1)" : "rgba(205,195,175,0.3)";
+			ctx.strokeStyle = on ? "rgba(" + col + ",1)" : (oro ? "rgba(" + ORO + "," + (0.35 + 0.6 * late) + ")" : "rgba(205,195,175,0.3)");
 			ctx.stroke();
 			ctx.lineWidth = Math.max(4.5 * g.k, 2);
 			if (on) {
 				ctx.strokeStyle = "#fff3d6";
 				ctx.shadowColor = "rgba(" + col + ",0.95)";
-				ctx.shadowBlur = (6 + 8 * pul) * g.k;
+				ctx.shadowBlur = (6 + 8 * pul + (oro ? 5 + 6 * late : 0)) * g.k;
 			} else {
-				ctx.strokeStyle = "rgba(205,195,175," + (pul > 0 ? 0.45 + 0.4 * pul : 0.45) + ")";
+				ctx.strokeStyle = oro ? "rgba(" + ORO + "," + (0.3 + 0.55 * late) + ")" : "rgba(205,195,175," + (pul > 0 ? 0.45 + 0.4 * pul : 0.45) + ")";
 				ctx.shadowBlur = 0;
 			}
 			simbolo(ctx, c.dir, mx, my, lado, lado);
-			hecho.push({dir: c.dir, on: on});
+			hecho.push({dir: c.dir, on: on, oro: oro && on});
 		}
 		ctx.restore();
 		V.dibujos.triada++;
@@ -361,6 +435,11 @@ Game.Victorias = (function() {
 	/** Texto del aviso (exacto). */
 	V.TEXTO_AVISO = "¡3 Nexos! Protege la cuarta esquina";
 
+	/** Texto del aviso de Tríada a un paso, según la dirección que falta. */
+	V.textoAvisoTriada = function(falta) { return "¡Tríada a un paso! Te falta una línea " + falta; };
+	/** ¿Se está viendo el aviso de Tríada para `owner`? */
+	V.avisoTriadaActivo = function(owner) { return !!avisoT && avisoT.dueno === owner && V.reloj() - avisoT.en < AVISO_MS; };
+
 	/** ¿Se está viendo el aviso para `owner`? */
 	V.avisoActivo = function(owner) { return !!aviso && aviso.avisado === owner && V.reloj() - aviso.en < AVISO_MS; };
 
@@ -369,10 +448,15 @@ Game.Victorias = (function() {
 	 * al ancho. Se dibuja al final, encima de las pilas; no recibe clics y se desvanece solo a los 4 s.
 	 */
 	V.dibujarAviso = function(a, owner, rules) {
-		if (!activa(rules, "VICTORIA_NEXOS") || !aviso || aviso.avisado !== owner) return;
-		var ahora = V.reloj(), t = ahora - aviso.en;
-		if (t >= AVISO_MS) { aviso = null; return; }
-		var ctx = jaws.context, k = a.k, alfa = Math.min(1, t / 200, (AVISO_MS - t) / 400), col = rgb(!owner);
+		var ahora = V.reloj();
+		if (aviso && ahora - aviso.en >= AVISO_MS) aviso = null;
+		if (avisoT && ahora - avisoT.en >= AVISO_MS) avisoT = null;
+		if (activa(rules, "VICTORIA_NEXOS") && aviso && aviso.avisado === owner) pintarAviso(a, owner, V.TEXTO_AVISO, rgb(!owner), ahora, ahora - aviso.en);   // el de peligro va primero
+		else if (activa(rules, "VICTORIA_TRIADA") && avisoT && avisoT.dueno === owner) pintarAviso(a, owner, V.textoAvisoTriada(avisoT.falta), ORO, ahora, ahora - avisoT.en);
+	};
+
+	function pintarAviso(a, owner, texto, col, ahora, t) {
+		var ctx = jaws.context, k = a.k, alfa = Math.min(1, t / 200, (AVISO_MS - t) / 400);
 		var pulso = reducido() ? 1 : 0.8 + 0.2 * Math.sin(ahora / 180);
 		// horizontal: dos líneas sobre la cinta del nombre y el hueco de su borde exterior. Vertical: una línea de todo el ancho útil entre la mano y la fila del HUD
 		var caja = Game.vertical ? {x: a.x0, w: a.ancho, h: Math.max(a.cintaH * 1.7, Game.CARD_LENGTH * 0.3), y: 0} : {x: a.x, w: a.w, h: a.cintaH + 34 * k, y: a.local ? a.cintaY : a.cintaY - 34 * k};
@@ -389,7 +473,7 @@ Game.Victorias = (function() {
 		ctx.shadowBlur = 10 * k;
 		ctx.stroke();
 		ctx.shadowBlur = 0;
-		var corte = V.TEXTO_AVISO.indexOf("! ") + 1, lineas = Game.vertical ? [V.TEXTO_AVISO] : [V.TEXTO_AVISO.substring(0, corte), V.TEXTO_AVISO.substring(corte + 1)];
+		var corte = texto.indexOf("! ") + 1, lineas = Game.vertical ? [texto] : [texto.substring(0, corte), texto.substring(corte + 1)];
 		var libre = caja.w - 14 * k, menor = Infinity;
 		ctx.textAlign = "center";
 		ctx.textBaseline = "middle";
@@ -404,8 +488,8 @@ Game.Victorias = (function() {
 		}
 		ctx.restore();
 		V.dibujos.aviso++;
-		V.ultimo.aviso = {avisado: owner, tam: menor, alfa: alfa, caja: caja};
-	};
+		V.ultimo.aviso = {avisado: owner, texto: texto, tam: menor, alfa: alfa, caja: caja};
+	}
 
 	/**
 	 * Texto de la pantalla final de una victoria alternativa: {titulo, detalle} o null si el motivo no lo es. El motivo es el de quien GANA:
