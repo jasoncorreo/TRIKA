@@ -1924,7 +1924,17 @@ function Game() {
 				newHand = false; init = true;   // las escenas se montan directamente: sin reparto animado
 			}
 		}
+		// CARTAS DE LAS PERSONAS (23-dic-2026): quien juega sin mazo propio recibe uno al azar de cartas con criatura; la IA, cualquiera de los 100
+		var personas = !options.catalog ? [] : (Game.modo === "red" || Game.modo === "local") ? ["player", "opponent"] :
+			(Game.modo === "cpu" || (leccion && leccion.real)) ? ["player"] : [], alAzar = {}, lado;
+		if (personas.length && Game.Mazos && Game.settings.RANDOM_DECKS) {
+			if (options.seed === undefined) options.seed = Math.floor(Math.random() * 4294967296) >>> 0;
+			var completos = options.mazosIds || {player: null, opponent: null};
+			alAzar = Game.Mazos.completarAzar(options.seed, completos, personas);
+			if (completos.player || completos.opponent) options.mazosIds = completos;
+		}
 		state = Engine.createGame(options);
+		for (lado in alAzar) { state.deckInfo[lado].fuente = "aleatorio"; state.deckInfo[lado].set = alAzar[lado] || undefined; }
 		if (Game.Historial) Game.Historial.empezar(state, Game.modo, options);
 		if (leccion && !leccion.real && !Game.Tutorial.montar(state, escena) && window.console && console.warn)
 			console.warn("TRIKA (Aprende): la escena no se pudo montar del todo: falta alguna carta en los mazos");

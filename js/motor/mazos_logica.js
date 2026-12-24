@@ -10,6 +10,7 @@
  * Un mazo es una lista de ids del catálogo (puede traer repetidas si se importó así: se avisa, no se oculta).
  * Reglas (las del motor): sin cartas repetidas, maná total <= Engine.DEFAULT_RULES.MAX_DECK_MANA (300; es un máximo, no una cantidad exacta)
  * y al menos Engine.DEFAULT_RULES.MIN_DECK_CARDS (33) cartas (21-dic-2026);
+ * con opciones.disponible(id) (el juego: Game.cartaDisponible) solo se ofrecen, añaden, rellenan y son legales esas cartas;
  * maná de una carta = Engine.manaCost = floor(suma de sus 4 valores / 4); el relleno usa Engine.randomDeck.
  */
 (function(raiz, fabrica) {
@@ -22,6 +23,7 @@
 	function crear(Engine, catalogo, opciones) {
 		opciones = opciones || {};
 		var maxMana = opciones.maxMana || (Engine.DEFAULT_RULES && Engine.DEFAULT_RULES.MAX_DECK_MANA) || 300;
+		var disponible = opciones.disponible || function() { return true; };
 		var elementos = Object.keys(Engine.ELEMENTS);   // NEUTRAL, FUEGO, AGUA...
 		/** Mínimo de cartas de un mazo legal con esas reglas (por defecto las del motor: MIN_DECK_CARDS, 33). */
 		function minimoDe(reglas) {
@@ -80,6 +82,9 @@
 			var datos = ids.filter(function(id) { return !!porId[id]; }).map(function(id) { return porId[id].datos; });
 			var v = Engine.validateDeck(datos, reglas || Engine.DEFAULT_RULES), errores = v.errors.slice();
 			if (desconocidas.length) errores.push("ids que no existen en el catálogo: " + desconocidas.join(", "));
+			var cerradas = ids.filter(function(id) { return !!porId[id] && !disponible(id); });
+			if (cerradas.length) errores.push(cerradas.length + (cerradas.length === 1 ? " carta aún no disponible" : " cartas aún no disponibles") + " (sin criatura): " +
+				cerradas.slice(0, 6).join(", ") + (cerradas.length > 6 ? "…" : ""));
 			return {valido: !errores.length, errores: errores, cartas: ids.length, mana: v.mana, maxMana: v.maxMana, minimo: minimoDe(reglas)};
 		}
 
@@ -93,10 +98,11 @@
 			return {ids: r, mensaje: msg};
 		}
 
-		/** ¿Se puede añadir la carta? {ok, razon: "repetida"|"excede"|"desconocida", mensaje} */
+		/** ¿Se puede añadir la carta? {ok, razon: "repetida"|"excede"|"desconocida"|"noDisponible", mensaje} */
 		function puedeAnadir(ids, id) {
 			var c = porId[id];
 			if (!c) return {ok: false, razon: "desconocida", mensaje: "La carta " + id + " no existe en el catálogo."};
+			if (!disponible(id)) return {ok: false, razon: "noDisponible", mensaje: "La carta " + id + " aún no está disponible: todavía no tiene criatura."};
 			if (ids.indexOf(id) >= 0) return {ok: false, razon: "repetida", mensaje: "La carta " + id + " ya está en el mazo: no se admiten repetidas."};
 			var mana = validar(ids).mana;
 			if (mana + c.mana > maxMana)
@@ -127,15 +133,15 @@
 		}
 
 		/**
-		 * Hace legal un mazo: quita los ids desconocidos y las repetidas y, si aún pasa del maná máximo, quita las últimas
+		 * Hace legal un mazo: quita los ids desconocidos, las cartas no disponibles y las repetidas y, si aún pasa del maná máximo, quita las últimas
 		 * cartas añadidas hasta que quepa. @return {{ids: number[], quitadas: number, mensaje: string}}
 		 */
 		function legalizar(ids) {
-			var r = quitarRepetidas(ids.filter(function(id) { return !!porId[id]; }));
+			var r = quitarRepetidas(ids.filter(function(id) { return !!porId[id] && disponible(id); }));
 			var mana = validar(r).mana, n = r.length;
 			while (mana > maxMana && r.length) mana -= porId[r.pop()].mana;
 			var quitadas = ids.length - r.length;
-			return {ids: r, quitadas: quitadas, mensaje: quitadas ? "Se quitaron " + quitadas + " cartas (" + (ids.length - n) + " repetidas o desconocidas y " +
+			return {ids: r, quitadas: quitadas, mensaje: quitadas ? "Se quitaron " + quitadas + " cartas (" + (ids.length - n) + " repetidas, desconocidas o no disponibles y " +
 				(n - r.length) + " por exceso de maná): " + r.length + " cartas, " + mana + " de " + maxMana + "." : "El mazo ya era legal."};
 		}
 
@@ -195,7 +201,7 @@
 			var usados = {};
 			for (var i = 0; i < ids.length; i++) usados[ids[i]] = true;
 			var libre = [];
-			for (var j = 0; j < catalogo.length; j++) if (!usados[catalogo[j].id]) libre.push(catalogo[j]);
+			for (var j = 0; j < catalogo.length; j++) if (!usados[catalogo[j].id] && disponible(catalogo[j].id)) libre.push(catalogo[j]);
 			var sem = (semilla === undefined) ? (Date.now() & 0x7fffffff) : semilla;
 			var extra = (v.restante > 0) ? Engine.randomDeck(libre, v.restante, sem) : [];
 			if (ids.length + extra.length < min) {
@@ -242,6 +248,7 @@
 			var out = [];
 			for (var i = 0; i < cartas.length; i++) {
 				var c = cartas[i];
+				if (!disponible(c.id)) continue;
 				if (f.idMin != null && c.id < f.idMin) continue;
 				if (f.idMax != null && c.id > f.idMax) continue;
 				if (f.manaMin != null && c.mana < f.manaMin) continue;

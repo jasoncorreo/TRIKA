@@ -222,11 +222,12 @@ prueba('integración con el juego completo (main.js): Contra la CPU y Dos jugado
 	const t = require('./entorno.js')(), G = t.sb.Game, M = G.Mazos, silencio = console.info;
 	const datos = {};
 	M._almacen = {getItem: k => (k in datos ? datos[k] : null), setItem: (k, v) => { datos[k] = String(v); }, removeItem: k => { delete datos[k]; }};
-	const ids = Engine.randomDeck(G.CARTAS, 300, 41).map(c => c.id), ids2 = Engine.randomDeck(G.CARTAS, 300, 42).map(c => c.id);
+	const libres = G.CARTAS.filter(c => G.cartaDisponible(c.id));
+	const ids = Engine.randomDeck(libres, 300, 41).map(c => c.id), ids2 = Engine.randomDeck(libres, 300, 42).map(c => c.id);
 	console.info = () => {};
 	try {
 		G.aplicarModo('cpu'); t.game.nuevaPartida();
-		eq(t.ev('state.deckInfo.player.fuente'), undefined, 'sin mazos guardados: nada cambia');
+		eq(t.ev('state.deckInfo.player.fuente'), 'aleatorio', 'sin mazos guardados: uno al azar');
 		M.guardar('Prueba', ids); eq(M.usar('Prueba').ok, true);
 		t.game.nuevaPartida();
 		eq(t.ev('state.deckInfo.player.fuente'), 'propio'); eq(t.ev('state.deckInfo.player.cards'), ids.length);
@@ -236,7 +237,39 @@ prueba('integración con el juego completo (main.js): Contra la CPU y Dos jugado
 		G.aplicarModo('local'); M.guardar('Rojo', ids2); M.rojoLocal = 'Rojo'; t.game.nuevaPartida();
 		eq(t.ev('state.deckInfo.opponent.fuente'), 'propio'); eq(t.ev('state.deckInfo.opponent.cards'), ids2.length);
 		M.rojoLocal = null; M.guardar('Prueba', ids.concat([ids[0]]), 'Prueba');   // el activo deja de ser legal
-		G.aplicarModo('cpu'); t.game.nuevaPartida(); eq(t.ev('state.deckInfo.player.fuente'), undefined, 'el ilegal cae a aleatorio de set como hoy'); eq(t.ev('state.deckInfo.player.set > 0'), true);
+		G.aplicarModo('cpu'); t.game.nuevaPartida(); eq(t.ev('state.deckInfo.player.fuente'), 'aleatorio', 'el ilegal cae a aleatorio de set como hoy'); eq(t.ev('state.deckInfo.player.set > 0'), true);
+	} finally { console.info = silencio; }
+});
+
+prueba('cartas de las personas: solo las que tienen criatura (editor, mazos hechos, relleno, mazo guardado, al azar en CPU, dos jugadores y red); la IA, todas', () => {
+	const t = require('./entorno.js')(), G = t.sb.Game, M = G.Mazos, silencio = console.info, datos = {}, L = M.logica();
+	M._almacen = {getItem: k => (k in datos ? datos[k] : null), setItem: (k, v) => { datos[k] = String(v); }, removeItem: k => { delete datos[k]; }};
+	const con = new Set(G.CRIATURAS.filter(k => k.carta).map(k => k.carta)), todas = a => a.every(id => con.has(id));
+	const lado = l => JSON.parse(t.ev('JSON.stringify(state.' + l + '.hand.concat(state.' + l + '.deck).map(function(c) { return c.id; }))'));
+	const cerrada = G.CARTAS.find(c => !con.has(c.id)).id, setCerrado = Engine.setsConMazo(G.CARTAS).find(s => !todas(Engine.mazoHecho(G.CARTAS, s).map(c => c.id)));
+	eq(L.filtrar({}).length, con.size, 'el catálogo del editor'); eq(L.puedeAnadir([], cerrada).razon, 'noDisponible');
+	for (let i = 1; i <= 20; i++) { const r = L.rellenarAlAzar([], i, G); cierto(todas(r.ids) && M.estado(r.ids).valido, 'relleno ' + i + ': ' + r.mensaje); }
+	cierto(M.setsHechos().length > 0 && M.setsHechos().every(s => todas(M.hecho('set:' + s).ids)) && M.setsHechos().indexOf(setCerrado) < 0, 'mazos hechos');
+	const viejo = Engine.mazoHecho(G.CARTAS, setCerrado).map(c => c.id), e = M.estado(viejo);
+	eq(e.valido, false); cierto(/no disponibles/.test(e.errores.join())); eq(M.usar('set:' + setCerrado).ok, false);
+	const h = L.hacerLegal(viejo, 3, G); cierto(todas(h.ids) && M.estado(h.ids).valido, 'Hacer legal lo arregla');
+	console.info = () => {};
+	try {
+		M.fijarActivoNombre('set:' + setCerrado); cierto(/ya no es legal/.test(M.seleccionPartida('cpu').avisos.join()), 'aviso con el mazo que ya tenía en uso'); M.quitarActivo();
+		let iaFuera = 0;
+		for (let s = 1; s <= 12; s++) {
+			G.settings.SEED = s;
+			G.aplicarModo('cpu'); t.game.nuevaPartida(); cierto(todas(lado('player')), 'CPU ' + s); if (!todas(lado('opponent'))) iaFuera++;
+			const antes = lado('player').join(); t.game.nuevaPartida(); eq(lado('player').join(), antes, 'la misma semilla repite el mazo');
+			const p = G.Historial.actual; cierto(p && todas(p.mazosIds.player), 'el historial guarda el mazo (se puede repetir)'); eq(p.azul.propio, false);
+			G.aplicarModo('local'); t.game.nuevaPartida(); cierto(todas(lado('player')) && todas(lado('opponent')), 'dos jugadores ' + s);
+			cierto(t.ev('state.deckInfo.player.set !== state.deckInfo.opponent.set'), 'sets distintos');
+		}
+		cierto(iaFuera > 0, 'la IA usa todas las cartas');
+		G.settings.SEED = undefined; G.aplicarModo('cpu'); t.game.nuevaPartida(); const a = t.ev('state.seed'); t.game.nuevaPartida(); cierto(a !== t.ev('state.seed'), 'sin semilla fija, partidas distintas');
+		const guardada = G.CRIATURA_DE; G.CRIATURA_DE = {}; let n = 0; for (const id of con) if (n++ % 3) G.CRIATURA_DE[id] = guardada[id];   // ningún set entero
+		const m = {player: null, opponent: null}; eq(M.setsHechos().length, 0); M.completarAzar(9, m, ['player', 'opponent']); cierto(M.estado(m.player).valido && M.estado(m.opponent).valido, 'sin mazos hechos enteros: al azar con las disponibles');
+		G.CRIATURA_DE = guardada; G.settings.SOLO_CARTAS_CON_CRIATURA = false; eq(M.setsHechos().length, 100); eq(L.filtrar({}).length, 10000, 'apagado: como antes');
 	} finally { console.info = silencio; }
 });
 

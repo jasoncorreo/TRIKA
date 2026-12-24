@@ -111,6 +111,14 @@ Game.CARD_IMAGES = Game.CARD_IMAGES || {};
 /** Creature of each linked card {card id: creature of Game.CRIATURAS}; filled by Vinculos.aplicarA (js/motor/vinculos.js). */
 Game.CRIATURA_DE = Game.CRIATURA_DE || {};
 
+/** ¿Hay cartas reservadas a la IA? (settings.SOLO_CARTAS_CON_CRIATURA y al menos una criatura con carta; sin criaturas cargadas no se limita nada) */
+Game.cartasLimitadas = function() {
+	for (var id in Game.CRIATURA_DE) return !!Game.settings.SOLO_CARTAS_CON_CRIATURA;
+	return false;
+};
+/** ¿Puede una persona usar esta carta en su mazo? Se abre sola en cuanto la base le da criatura (npm run base). */
+Game.cartaDisponible = function(id) { return !Game.cartasLimitadas() || !!Game.CRIATURA_DE[id]; };
+
 /** Path of a file of img/cards/ (the name is URL-encoded: spaces, accents, quotes...). */
 Game.cardImagePath = function(name) {
 	return "img/cards/" + encodeURIComponent(name).replace(/[!'()*]/g, function(c) { return "%" + c.charCodeAt(0).toString(16).toUpperCase(); });

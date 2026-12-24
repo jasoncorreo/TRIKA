@@ -47,7 +47,7 @@ Game.Mazos = {
 	logica: function() {
 		var M = Game.Mazos;
 		if (!M._logica && typeof CreadorMazos !== "undefined" && Game.CARTAS && Game.CARTAS.length)
-			M._logica = CreadorMazos.crear(Engine, Game.CARTAS);
+			M._logica = CreadorMazos.crear(Engine, Game.CARTAS, {disponible: Game.cartaDisponible});
 		return M._logica;
 	},
 
@@ -77,8 +77,12 @@ Game.Mazos = {
 
 	// ---------------------------------------------------------------- mazos hechos (uno por set)
 
-	/** Sets que traen su mazo hecho. */
-	setsHechos: function() { return (Game.CARTAS && Engine.setsConMazo) ? Engine.setsConMazo(Game.CARTAS) : []; },
+	/** Sets que traen su mazo hecho y que una persona puede usar (todas sus cartas disponibles: Game.cartaDisponible). */
+	setsHechos: function() {
+		var s = (Game.CARTAS && Engine.setsConMazo) ? Engine.setsConMazo(Game.CARTAS) : [];
+		if (!Game.cartasLimitadas || !Game.cartasLimitadas()) return s;
+		return s.filter(function(set) { return Engine.mazoHecho(Game.CARTAS, set).every(function(c) { return Game.cartaDisponible(c.id); }); });
+	},
 
 	/** Mazo hecho de la clave «set:N» ({nombre: clave, ids, creado, set}), o null. */
 	hecho: function(clave) {
@@ -306,6 +310,34 @@ Game.Mazos = {
 		return out;
 	},
 
+	/**
+	 * MAZO AL AZAR DE LAS PERSONAS (23-dic-2026): con cartas reservadas a la IA, cada lado sin mazo recibe uno de los mazos hechos disponibles (distintos
+	 * entre sí); si no hay ninguno entero, uno al azar con las cartas disponibles. Sale solo de la semilla: en red los dos clientes calculan lo mismo.
+	 * Sin cartas reservadas no toca nada (reparte el motor, DECK_MODE).
+	 * @param {number} semilla
+	 * @param {{player: ?number[], opponent: ?number[]}} mazos  se completan aquí
+	 * @param {string[]} lados  "player" / "opponent": los que juega una persona
+	 * @return {Object}  {lado: set del mazo (0 = sin set)} de los lados completados
+	 */
+	completarAzar: function(semilla, mazos, lados) {
+		var M = Game.Mazos, puestos = {}, sets, azar = {rngState: (semilla ^ 0x3C6EF372) >>> 0};
+		if (!Game.cartasLimitadas()) return puestos;
+		sets = M.setsHechos().filter(function(s) { return M.estado(M.hecho("set:" + s).ids).valido; });
+		lados.forEach(function(lado) {
+			var i, r;
+			if (mazos[lado]) return;
+			if (sets.length) {
+				i = Engine.randomInt(azar, sets.length);
+				puestos[lado] = sets[i]; mazos[lado] = M.hecho("set:" + sets[i]).ids;
+				if (sets.length > 1) sets.splice(i, 1);
+				return;
+			}
+			r = M.logica().rellenarAlAzar([], Engine.randomInt(azar, 0x7fffffff), Game).ids;
+			if (M.estado(r).valido) { puestos[lado] = 0; mazos[lado] = r; }
+		});
+		return puestos;
+	},
+
 	// ---------------------------------------------------------------- aviso discreto
 
 	avisar: function(texto) {
@@ -523,6 +555,7 @@ Game.Mazos = {
 		if (!l.length) h = '<div class="mz-vacio">Aún no tienes mazos. Crea uno con «Nuevo mazo»: o elige uno de los mazos hechos. Sin mazo en uso juegas con uno de ellos al azar.</div>';
 		return '<div class="mz-cab"><h2>Mis mazos</h2><button class="mz-x" data-acc="cerrar" title="Volver (Esc)">✕</button></div>' +
 			'<div class="mz-nota">Un mazo legal: sin cartas repetidas, hasta ' + (Game.MAX_DECK_MANA || 300) + ' de maná y al menos ' + (Game.MIN_DECK_CARDS || 33) + ' cartas. ' +
+			(Game.cartasLimitadas && Game.cartasLimitadas() ? 'Por ahora hay <b>' + M.logica().filtrar({}).length + ' cartas</b> disponibles: las que ya tienen criatura. ' : '') +
 			(act ? 'En uso: <b>' + M.esc(M.titulo(act)) + '</b>.' : 'Ningún mazo en uso (se juega con un mazo hecho al azar).') + '</div>' +
 			(M.msgLista ? '<div class="mz-msg' + (M.msgMal ? ' ilegal' : '') + '">' + M.esc(M.msgLista) + '</div>' : '') +
 			'<div class="mz-lista-mazos">' + h + '</div>' +

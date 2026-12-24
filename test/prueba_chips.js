@@ -53,6 +53,7 @@ prueba('pantalla: elegir, apoyar el chip, guardar y avisar si ya es de otra cart
 	U.cerrar(); eq(U.visible(), false);
 });
 prueba('juego: el chip vinculado manda sobre el número grabado', () => {
+	G.settings.SOLO_CARTAS_CON_CRIATURA = false;   // cartas cualesquiera
 	limpio(); C.vincular(A, 645); const M = G.Mazos; M.abrir(); M.nuevo();
 	eq([G.LectorUI.alLeer({tipo: 2, id: 0, chip: A}).codigo, M.ed.ids], [R.ANADIDA_AL_MAZO, [645]]);
 	G.LectorUI.alLeer({tipo: 1, id: 2, chip: A}); eq(M.ed.ids, [645]);

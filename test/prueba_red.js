@@ -199,6 +199,13 @@ prueba('RED (mazos): un mazo no legal (del invitado o del anfitrión) se descart
 	w.R.validarMazos(cfg, null); eq(cfg.avisos.length, 0, 'sin mazo = sin aviso');
 });
 
+prueba('RED (mazos): el anfitrión descarta el mazo del invitado con cartas reservadas a la IA (sin criatura)', () => {
+	const w = mundo(), G = w.t.Game, A = w.Engine.randomDeck(G.CARTAS, 300, 51).map(c => c.id), cfg = w.R.crearConfig(5, null);
+	G.cartaDisponible = id => id !== A[3];
+	try { w.R.validarMazos(cfg, A); eq(cfg.mazos.opponent, null); eq(/1 cartas aún no disponibles/.test(cfg.avisos[0].motivo), true); } finally { delete G.cartaDisponible; }
+	w.R.validarMazos(cfg, A); eq(cfg.avisos.length, 0);
+});
+
 prueba('RED (mazos): reconexión del invitado (sync) y partida sin mazos propios siguen como antes', () => {
 	const w0 = mundo(), E = w0.Engine, A = E.randomDeck(w0.t.Game.CARTAS, 300, 31).map(c => c.id), B = E.randomDeck(w0.t.Game.CARTAS, 300, 32).map(c => c.id);
 	const w = mundo(), {h, g} = w.par({mazoH: A, mazoG: B});
@@ -471,7 +478,10 @@ function pantallaEnRed(rolEntorno) {
 	const puro = {state: undefined, registros: []};
 	const caja = {}; sb.window.localStorage = {getItem: k => k in caja ? caja[k] : null, setItem: (k, v) => { caja[k] = String(v); }, removeItem: k => { delete caja[k]; }};
 	const derivar = x => { if (x.type === 'play') { if (puro.state.phase === 'placed') E.apply(puro.state, {type: 'resolve'}); if (puro.state.phase === 'resolved') E.apply(puro.state, {type: 'endTurn'}); } };
-	const crear = config => { puro.state = E.createGame({rules: sb.Game, seed: config.semilla, catalog: sb.Game.CARTAS}); };
+	const crear = config => {   // sin mazos propios: los dos lados reciben uno al azar de cartas con criatura, calculado de la semilla
+		const mazos = {player: null, opponent: null}; sb.Game.Mazos.completarAzar(config.semilla, mazos, ['player', 'opponent']);
+		puro.state = E.createGame({rules: sb.Game, seed: config.semilla, catalog: sb.Game.CARTAS, mazosIds: mazos});
+	};
 	puro.juego = {
 		crearPartida: crear,
 		aplicar: x => { const inv = E.apply(puro.state, x).events.find(v => v.type === 'invalid'); if (inv) return {ok: false, reason: inv.reason}; derivar(x); return {ok: true}; },

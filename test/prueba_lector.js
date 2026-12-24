@@ -10,6 +10,7 @@ async function asentar() { for (let i = 0; i < 6; i++) await new Promise(r => se
 
 const t = cargar(), G = t.global('Game'), L = G.Lector, U = G.LectorUI, R = L.R;
 G.instance = t.game;
+G.settings.SOLO_CARTAS_CON_CRIATURA = false;   // aquí se leen cartas cualesquiera; el límite tiene su caso
 const els = {};
 function nodo() {
 	const e = {style: {}, hidden: false, innerHTML: '', className: '', textContent: '', oyentes: {}, classList: {add() {}, remove() {}, toggle() {}, contains: () => false},
@@ -128,6 +129,8 @@ prueba('mazo: añade, reconoce la repetida, respeta el maná y dice cuántas fal
 	eq([P.escritos.map(b => b[1]), M.ed.ids.length <= n + 1, M.logica().validar(M.ed.ids).mana <= 300], [[R.ANADIDA_AL_MAZO, M.ed.ids.indexOf(9999) >= 0 ? R.ANADIDA_AL_MAZO : R.NO_TOCA], true, true]);
 	P.enviar([1, 2, 6, 0, 0, 0]); await asentar(); eq(P.escritos.pop()[1], R.CHIP_SIN_GRABAR);
 	P.carta(10001, 7); await asentar(); eq(P.escritos.pop()[1], R.NO_ESTA_EN_MAZO);
+	G.settings.SOLO_CARTAS_CON_CRIATURA = true; M.nuevo(); P.carta(645, 8); await asentar(); P.carta(1678, 9); await asentar(); G.settings.SOLO_CARTAS_CON_CRIATURA = false;
+	eq([P.escritos.slice(-2).map(b => b[1]), M.ed.ids], [[R.NO_TOCA, R.ANADIDA_AL_MAZO], [1678]], 'una carta sin criatura no entra en el mazo');
 	M.cerrar();
 });
 prueba('partida: elige la carta de la mano sin jugarla; mazo, usada, ajena y turno del rival', async () => {

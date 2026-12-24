@@ -187,6 +187,8 @@ Game.Red = (function() {
 			if (ids === null || ids === undefined) return;
 			if (!Array.isArray(ids) || ids.length > 500) { config.avisos.push({lado: lado, motivo: "lista de cartas no válida"}); return; }
 			var r = Engine.mazoDeIds(ids, Game.CARTAS, Game);
+			var cerradas = (r.valid && Game.cartaDisponible) ? ids.filter(function(id) { return !Game.cartaDisponible(id); }) : [];   // reservadas a la IA
+			if (cerradas.length) r = {valid: false, errors: [cerradas.length + " cartas aún no disponibles (sin criatura)"]};
 			if (r.valid) out[lado] = ids.slice();
 			else config.avisos.push({lado: lado, motivo: r.errors.join("; ")});
 		});

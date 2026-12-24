@@ -102,6 +102,9 @@ Game.settings = {
 	// partida, repetible con ?seed=N); false = los mazos fijos de js/datos/deck1.js y js/datos/deck2.js. El tamaño y el maná de cada mazo salen en la consola.
 	"CLAVE_PRUEBAS": "1234",   // contraseña del apartado Pruebas (Game.Clave, js/interfaz/estadisticas_ui.js): evita entradas sin querer, no es seguridad
 	"RANDOM_DECKS": true,
+	// CARTAS DE LAS PERSONAS (decisión del usuario, 23-dic-2026): true = en los mazos de una persona (propios, hechos, al azar y en red) solo valen
+	// las cartas que ya tienen criatura (Game.cartaDisponible); la IA usa todas. No afecta a Pruebas ni a las escenas de Aprender. false = todas para todos
+	"SOLO_CARTAS_CON_CRIATURA": true,
 
 	// semilla del azar (barajar, elementos, quién inicia): un número repite exactamente la misma partida
 	// (también con ?seed=N en la dirección); undefined = una semilla distinta cada partida
