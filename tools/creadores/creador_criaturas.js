@@ -4,7 +4,7 @@
  * `CreadorCriaturas`) y en Node (`require('../tools/creadores/creador_criaturas.js')`, ver test/prueba_criaturas.js).
  *
  * Una criatura: {id, nombre, descrip, tipo, elemento, lvl, idCarta}, igual que la tabla SQL CAR_Criaturas
- * (idCriatura, Nombre, Descrip, TipoCriatura, Elemento, Lvl, IDCarta).
+ * (idCriatura, Nombre, Descrip, TipoCriatura, Elemento, Lvl) más idCarta, que es solo informativo: el vínculo está en CAR_Deck.Criatura.
  *   id 1..10000 (único) · nombre no vacío y único (sin distinguir mayúsculas, tildes ni espacios de más) · descrip texto libre
  *   tipo 1..15 (15 = Otro: sin clasificar) · elemento 0..8 (0 = NEUTRAL) · lvl 1..5 · idCarta entero >= 0 (0 = sin vincular)
  * La ilustración de la criatura N es img/cards/N-Nombre.png (o ####-Nombre.png): el número antes del guion es el id.
@@ -148,8 +148,7 @@
 
 	/**
 	 * Script T-SQL (SQL Server) que INSERTA las criaturas nuevas y ACTUALIZA las existentes en CAR_Criaturas (MERGE por idCriatura),
-	 * en bloques de 1000 filas (límite de VALUES). IDCarta: si la criatura tiene 0 no se toca el valor que ya haya en la tabla
-	 * (lo vincula otro sistema); un valor distinto de 0 sí se escribe. Nunca borra filas.
+	 * en bloques de 1000 filas (límite de VALUES). No escribe la carta: el vínculo está en CAR_Deck.Criatura. Nunca borra filas.
 	 * @param {Array} lista
 	 * @param {{tabla?: string}} [opciones]
 	 */
@@ -158,21 +157,20 @@
 		var tabla = opciones.tabla || "CAR_Criaturas";
 		var orden = lista.slice().sort(function(a, b) { return a.id - b.id; });
 		var out = ["-- TRIKA: criaturas de tools/creadores/criaturas.js para la tabla " + tabla + " (" + orden.length + " filas).",
-			"-- Inserta las nuevas y actualiza las existentes por idCriatura; no borra nada. IDCarta = 0 no sobrescribe un vínculo existente.",
+			"-- Inserta las nuevas y actualiza las existentes por idCriatura; no borra nada. La carta de cada criatura está en CAR_Deck.Criatura y no se toca.",
 			"SET NOCOUNT ON;", "BEGIN TRANSACTION;"];
 		for (var i = 0; i < orden.length; i += 1000) {
 			var filas = orden.slice(i, i + 1000).map(function(c) {
-				return "\t(" + c.id + ", " + sqlTexto(c.nombre) + ", " + sqlTexto(c.descrip) + ", " + c.tipo + ", " + c.elemento + ", " + c.lvl + ", " + c.idCarta + ")";
+				return "\t(" + c.id + ", " + sqlTexto(c.nombre) + ", " + sqlTexto(c.descrip) + ", " + c.tipo + ", " + c.elemento + ", " + c.lvl + ")";
 			});
 			out.push("MERGE " + tabla + " AS t",
 				"USING (VALUES",
 				filas.join(",\n"),
-				") AS s (idCriatura, Nombre, Descrip, TipoCriatura, Elemento, Lvl, IDCarta)",
+				") AS s (idCriatura, Nombre, Descrip, TipoCriatura, Elemento, Lvl)",
 				"ON t.idCriatura = s.idCriatura",
-				"WHEN MATCHED THEN UPDATE SET t.Nombre = s.Nombre, t.Descrip = s.Descrip, t.TipoCriatura = s.TipoCriatura, t.Elemento = s.Elemento, t.Lvl = s.Lvl,",
-				"\tt.IDCarta = CASE WHEN s.IDCarta <> 0 THEN s.IDCarta ELSE t.IDCarta END",
-				"WHEN NOT MATCHED BY TARGET THEN INSERT (idCriatura, Nombre, Descrip, TipoCriatura, Elemento, Lvl, IDCarta)",
-				"\tVALUES (s.idCriatura, s.Nombre, s.Descrip, s.TipoCriatura, s.Elemento, s.Lvl, s.IDCarta);");
+				"WHEN MATCHED THEN UPDATE SET t.Nombre = s.Nombre, t.Descrip = s.Descrip, t.TipoCriatura = s.TipoCriatura, t.Elemento = s.Elemento, t.Lvl = s.Lvl",
+				"WHEN NOT MATCHED BY TARGET THEN INSERT (idCriatura, Nombre, Descrip, TipoCriatura, Elemento, Lvl)",
+				"\tVALUES (s.idCriatura, s.Nombre, s.Descrip, s.TipoCriatura, s.Elemento, s.Lvl);");
 		}
 		out.push("COMMIT TRANSACTION;", "");
 		return out.join("\n");
@@ -185,7 +183,7 @@
 			"/* CRIATURAS de TRIKA: copia de trabajo del creador de criaturas (creador_criaturas.html); la fuente es la base TRIKA (npm run base). Mismo formato que la tabla SQL CAR_Criaturas:\n" +
 			" * id = idCriatura (1..10000), nombre = Nombre (único), descrip = Descrip, tipo = TipoCriatura (1..15; 15 = Otro, sin clasificar),\n" +
 			" * elemento = Elemento (0 NEUTRAL, 1 FUEGO, 2 AGUA, 3 TIERRA, 4 RAYO, 5 HIELO, 6 VIENTO, 7 VENENO, 8 BOSQUE), lvl = Lvl (1..5),\n" +
-			" * idCarta = IDCarta (0 = sin vincular). La ilustración es img/cards/<id>-<Nombre>.png. El juego usa js/datos/criaturas.js.\n" +
+			" * idCarta = carta que la lleva según CAR_Deck.Criatura (0 = ninguna; solo informativo). La ilustración es img/cards/<id>-<Nombre>.png. El juego usa js/datos/criaturas.js.\n" +
 			" * (" + orden.length + " criaturas; formato de tools/creadores/creador_criaturas.js.)\n" +
 			" */\n" +
 			"var CRIATURAS = [\n" + orden.map(function(c) {
@@ -196,7 +194,7 @@
 
 	var COLUMNAS = {idcriatura: "id", id: "id", nombre: "nombre", descrip: "descrip", descripcion: "descrip", tipocriatura: "tipo", tipo: "tipo",
 		elemento: "elemento", lvl: "lvl", nivel: "lvl", idcarta: "idCarta"};
-	var ORDEN_SQL = ["id", "nombre", "descrip", "tipo", "elemento", "lvl", "idCarta"];
+	var ORDEN_SQL = ["id", "nombre", "descrip", "tipo", "elemento", "lvl"];
 
 	/** Divide una línea CSV/TSV respetando las comillas dobles. */
 	function partir(linea, sep) {
@@ -214,7 +212,7 @@
 
 	/**
 	 * Lee criaturas de texto: un tools/creadores/criaturas.js (o una lista JSON de criaturas), o filas copiadas de SQL Server Management Studio
-	 * (tabulaciones; con o sin la fila de títulos idCriatura, Nombre, Descrip, TipoCriatura, Elemento, Lvl, IDCarta; si no hay títulos,
+	 * (tabulaciones; con o sin la fila de títulos idCriatura, Nombre, Descrip, TipoCriatura, Elemento, Lvl; si no hay títulos,
 	 * en ese orden) o CSV con ; o ,. Los valores NULL cuentan como vacíos. @return {{criaturas: Array, avisos: string[]}}
 	 */
 	function importar(txt) {

@@ -48,12 +48,12 @@ prueba('imágenes: ####-Nombre.png da id y nombre; desdeImagenes solo crea las q
 	eq(n.map(x => [x.id, x.nombre, x.tipo]), [[7, 'Lobo gris', 15]]);
 	eq(K.siguienteId([c({id: 1}), c({id: 2, nombre: 'b'}), c({id: 4, nombre: 'd'})]), 3);
 });
-prueba('exportar SQL: MERGE sobre CAR_Criaturas, N\'...\' con comillas escapadas, bloques de 1000, IDCarta 0 no pisa', () => {
+prueba('exportar SQL: MERGE sobre CAR_Criaturas, N\'...\' con comillas escapadas, bloques de 1000, sin tocar la carta', () => {
 	const sql = K.exportarSQL([c({id: 2, nombre: "O'Neil", descrip: 'Dice "hola"'}), c({id: 1, nombre: 'Ñandú', idCarta: 57})]);
 	cierto(/MERGE CAR_Criaturas AS t/.test(sql) && /BEGIN TRANSACTION;/.test(sql) && /COMMIT TRANSACTION;/.test(sql));
-	cierto(sql.indexOf("(1, N'Ñandú', N'', 2, 1, 2, 57)") > 0 && sql.indexOf("(2, N'O''Neil', N'Dice \"hola\"', 2, 1, 2, 0)") > 0, 'filas');
+	cierto(sql.indexOf("(1, N'Ñandú', N'', 2, 1, 2)") > 0 && sql.indexOf("(2, N'O''Neil', N'Dice \"hola\"', 2, 1, 2)") > 0, 'filas');
 	cierto(sql.indexOf('(1, ') < sql.indexOf('(2, '), 'ordenadas por id');
-	cierto(/AS s \(idCriatura, Nombre, Descrip, TipoCriatura, Elemento, Lvl, IDCarta\)/.test(sql) && /CASE WHEN s\.IDCarta <> 0 THEN s\.IDCarta ELSE t\.IDCarta END/.test(sql));
+	cierto(/AS s \(idCriatura, Nombre, Descrip, TipoCriatura, Elemento, Lvl\)/.test(sql) && !/IDCarta/i.test(sql), 'sin IDCarta: ya no existe en la tabla');
 	cierto(!/DELETE/i.test(sql), 'no borra');
 	const mil = []; for (let i = 1; i <= 2500; i++) mil.push(c({id: i, nombre: 'n' + i}));
 	eq((K.exportarSQL(mil).match(/^MERGE /gm) || []).length, 3, '2500 filas = 3 bloques');
@@ -62,9 +62,9 @@ prueba('criaturas.js: exportar e importar de ida y vuelta; importar filas de SSM
 	const lista = [c({id: 3, nombre: 'Tres', descrip: 'línea "x"'}), c({id: 1, nombre: 'Uno'})];
 	const js = K.exportarJS(lista), sb = {module: {exports: {}}}; vm.runInNewContext(js, sb);
 	eq(sb.module.exports.map(x => x.id), [1, 3]); eq(K.importar(js).criaturas, lista.slice().sort((a, b) => a.id - b.id));
-	const tsv = 'idCriatura\tNombre\tDescrip\tTipoCriatura\tElemento\tLvl\tIDCarta\r\n5\tGrifo\tNULL\t2\t6\t4\t0\r\n6\tLimo verde\tUn limo\t11\t7\t1\t12\r\n';
+	const tsv = 'idCriatura\tNombre\tDescrip\tTipoCriatura\tElemento\tLvl\tidCarta\r\n5\tGrifo\tNULL\t2\t6\t4\t0\r\n6\tLimo verde\tUn limo\t11\t7\t1\t12\r\n';
 	const r = K.importar(tsv); eq(r.criaturas, [K.nueva({id: 5, nombre: 'Grifo', descrip: '', tipo: 2, elemento: 6, lvl: 4, idCarta: 0}), K.nueva({id: 6, nombre: 'Limo verde', descrip: 'Un limo', tipo: 11, elemento: 7, lvl: 1, idCarta: 12})]);
-	eq(K.importar('7\tSin títulos\t\t3\t0\t5\t0').criaturas[0].lvl, 5, 'sin títulos: orden de la tabla');
+	eq(K.importar('7\tSin títulos\t\t3\t0\t5\t44').criaturas[0], K.nueva({id: 7, nombre: 'Sin títulos', tipo: 3, elemento: 0, lvl: 5}), 'sin títulos: orden de la tabla');
 	eq(K.importar('id;nombre;tipo;elemento;lvl\n8;"Ogro; grande";8;3;2').criaturas[0].nombre, 'Ogro; grande', 'CSV con comillas');
 	const m = K.combinar(lista, [c({id: 3, nombre: 'Tres bis'}), c({id: 9, nombre: 'Nueve'})]);
 	eq([m.nuevas, m.cambiadas, m.lista.map(x => x.id).join()], [1, 1, '1,3,9']);

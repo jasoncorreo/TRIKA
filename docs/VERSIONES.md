@@ -4,6 +4,8 @@ Cada compilación queda aquí (la más nueva arriba). Se hace con `npm run compi
 
 | Versión | Fecha y hora (Costa Rica) | Qué cambió | Pruebas |
 |---|---|---|---|
+| 241226.1545 | 2026-12-24 15:45 | Los jugadores solo reciben y usan cartas con criatura e ilustración (755; mazos 1, 6, 8, 11 y 100); las demás se abren solas al añadir su imagen | reglas 344 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
+| 241226.1541 | 2026-12-24 15:41 | 2820 criaturas en la base, todas con carta (28 sets completos); el vínculo sale solo de CAR_Deck.Criatura; editor y Modo básico rápidos con muchas criaturas; la IA ya no se queda sin jugar con 2 de vida | reglas 344 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 231226.2336 | 2026-12-23 23:36 | Modo básico: ya se puede jugar en vertical (antes solo pedía girar y en la app instalada no servía) | reglas 344 · IA 47 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 231226.2323 | 2026-12-23 23:23 | Menú principal más corto: nuevo menú Opciones (Conectar teléfono, Pruebas, Modo básico, Mis estadísticas y Créditos) e Instalar TRIKA al final | reglas 344 · IA 47 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 231226.2222 | 2026-12-23 22:22 | App instalada: orientación vertical fija | reglas 344 · IA 47 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |

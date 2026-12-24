@@ -111,13 +111,27 @@ Game.CARD_IMAGES = Game.CARD_IMAGES || {};
 /** Creature of each linked card {card id: creature of Game.CRIATURAS}; filled by Vinculos.aplicarA (js/motor/vinculos.js). */
 Game.CRIATURA_DE = Game.CRIATURA_DE || {};
 
+/** Última Game.CRIATURA_DE que se vio con alguna criatura. */
+var listaConCriaturas = null;
+
 /** ¿Hay cartas reservadas a la IA? (settings.SOLO_CARTAS_CON_CRIATURA y al menos una criatura con carta; sin criaturas cargadas no se limita nada) */
 Game.cartasLimitadas = function() {
-	for (var id in Game.CRIATURA_DE) return !!Game.settings.SOLO_CARTAS_CON_CRIATURA;
-	return false;
+	// Se llama por cada carta: el for-in prepara la lista entera de criaturas, así que solo se hace una vez por lista.
+	if (listaConCriaturas !== Game.CRIATURA_DE) {
+		listaConCriaturas = null;
+		for (var id in Game.CRIATURA_DE) { listaConCriaturas = Game.CRIATURA_DE; break; }
+	}
+	return !!listaConCriaturas && !!Game.settings.SOLO_CARTAS_CON_CRIATURA;
 };
-/** ¿Puede una persona usar esta carta en su mazo? Se abre sola en cuanto la base le da criatura (npm run base). */
-Game.cartaDisponible = function(id) { return !Game.cartasLimitadas() || !!Game.CRIATURA_DE[id]; };
+/**
+ * ¿Puede una persona usar esta carta en su mazo? Necesita criatura y, con settings.SOLO_CARTAS_CON_IMAGEN, que su ilustración exista. Se abre
+ * sola al darle criatura en la base (npm run base) y poner su imagen en img/cards (npm run imagenes); compilar hace las dos cosas.
+ */
+Game.cartaDisponible = function(id) {
+	if (!Game.cartasLimitadas()) return true;
+	var k = Game.CRIATURA_DE[id];
+	return !!k && (!Game.settings.SOLO_CARTAS_CON_IMAGEN || !!Game.CARD_IMAGES[k.id]);
+};
 
 /** Path of a file of img/cards/ (the name is URL-encoded: spaces, accents, quotes...). */
 Game.cardImagePath = function(name) {

@@ -98,7 +98,7 @@
 </header>
 <section id="importar" hidden style="margin: 10px 18px 0">
 	<h2>Importar</h2>
-	<p class="sub" style="margin: 0 0 4px">Pega un <code>criaturas.js</code> o filas copiadas de SQL Server Management Studio (con o sin títulos: idCriatura, Nombre, Descrip, TipoCriatura, Elemento, Lvl, IDCarta). Las criaturas con el mismo id se sustituyen; las demás se añaden.</p>
+	<p class="sub" style="margin: 0 0 4px">Pega un <code>criaturas.js</code> o filas copiadas de SQL Server Management Studio (con o sin títulos: idCriatura, Nombre, Descrip, TipoCriatura, Elemento, Lvl). Las criaturas con el mismo id se sustituyen; las demás se añaden.</p>
 	<textarea id="t-importar" spellcheck="false"></textarea>
 	<div class="botones" style="margin-top: 6px"><input type="file" id="archivo" accept=".js,.txt,.csv,.tsv,.json"><button class="oro" id="b-cargar">Importar</button><button id="b-cerrar">Cerrar</button></div>
 </section>
@@ -127,7 +127,7 @@
 					<div id="ed-archivo"></div>
 					<div class="campo" style="display: flex; gap: 10px">
 						<div><label for="ed-id">Id (1-10000)</label><input id="ed-id" type="number" min="1" max="10000" style="width: 6em"></div>
-						<div><label for="ed-carta">IDCarta (0 = sin vincular)</label><input id="ed-carta" type="number" min="0" style="width: 6em"></div>
+						<div><label for="ed-carta">Carta (0 = ninguna; se asigna en CAR_Deck.Criatura)</label><input id="ed-carta" type="number" readonly style="width: 6em"></div>
 					</div>
 				</div>
 				<div>
@@ -160,7 +160,7 @@
 		<section>
 			<h2>Guardar y exportar</h2>
 			<p class="sub" style="font-size: .85em">Los datos son los de <code>tools/creadores/criaturas.js</code>: se leen al abrir esta página. Pulsa <b>Conectar criaturas.js…</b> y elige ese archivo (una vez; Chrome/Edge lo recuerdan): desde entonces cada <b>Guardar</b> lo escribe en el disco. Las imágenes de <code>img/cards</code> solo ilustran: el nombre es siempre el del archivo de datos.</p>
-			<p class="sub" style="font-size: .85em"><b>Exportar SQL</b> relee <code>criaturas.js</code> del disco y genera <code>CAR_Criaturas.sql</code> para SQL Server con <code>MERGE CAR_Criaturas</code>: inserta las criaturas nuevas y actualiza las existentes por <code>idCriatura</code>; no borra filas; IDCarta = 0 no pisa un vínculo existente. También sin navegador: <code>npm run criaturas:sql</code>.</p>
+			<p class="sub" style="font-size: .85em"><b>Exportar SQL</b> relee <code>criaturas.js</code> del disco y genera <code>CAR_Criaturas.sql</code> para SQL Server con <code>MERGE CAR_Criaturas</code>: inserta las criaturas nuevas y actualiza las existentes por <code>idCriatura</code>; no borra filas ni toca las cartas (el vínculo está en <code>CAR_Deck.Criatura</code>). También sin navegador: <code>npm run criaturas:sql</code>.</p>
 		</section>
 		</div>
 	</div>

@@ -107,6 +107,8 @@ Game.settings = {
 	// CARTAS DE LAS PERSONAS (decisión del usuario, 23-dic-2026): true = en los mazos de una persona (propios, hechos, al azar y en red) solo valen
 	// las cartas que ya tienen criatura (Game.cartaDisponible); la IA usa todas. No afecta a Pruebas ni a las escenas de Aprender. false = todas para todos
 	"SOLO_CARTAS_CON_CRIATURA": true,
+	// además, solo las que ya tienen su ilustración en img/cards (decisión del usuario, 24-dic-2026); false = basta con la criatura
+	"SOLO_CARTAS_CON_IMAGEN": true,
 
 	// semilla del azar (barajar, elementos, quién inicia): un número repite exactamente la misma partida
 	// (también con ?seed=N en la dirección); undefined = una semilla distinta cada partida

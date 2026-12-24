@@ -241,12 +241,12 @@ prueba('integración con el juego completo (main.js): Contra la CPU y Dos jugado
 	} finally { console.info = silencio; }
 });
 
-prueba('cartas de las personas: solo las que tienen criatura (editor, mazos hechos, relleno, mazo guardado, al azar en CPU, dos jugadores y red); la IA, todas', () => {
+prueba('cartas de las personas: solo las que tienen criatura e ilustración (editor, mazos hechos, relleno, mazo guardado, al azar en CPU, dos jugadores y red); la IA, todas', () => {
 	const t = require('./entorno.js')(), G = t.sb.Game, M = G.Mazos, silencio = console.info, datos = {}, L = M.logica();
 	M._almacen = {getItem: k => (k in datos ? datos[k] : null), setItem: (k, v) => { datos[k] = String(v); }, removeItem: k => { delete datos[k]; }};
-	const con = new Set(G.CRIATURAS.filter(k => k.carta).map(k => k.carta)), todas = a => a.every(id => con.has(id));
+	const con = new Set(G.CRIATURAS.filter(k => k.carta && G.CARD_IMAGES[k.id]).map(k => k.carta)), todas = a => a.every(id => con.has(id));
 	const lado = l => JSON.parse(t.ev('JSON.stringify(state.' + l + '.hand.concat(state.' + l + '.deck).map(function(c) { return c.id; }))'));
-	const cerrada = G.CARTAS.find(c => !con.has(c.id)).id, setCerrado = Engine.setsConMazo(G.CARTAS).find(s => !todas(Engine.mazoHecho(G.CARTAS, s).map(c => c.id)));
+	const sinImagen = G.CRIATURAS.find(k => k.carta && !G.CARD_IMAGES[k.id]), cerrada = sinImagen ? sinImagen.carta : G.CARTAS.find(c => !con.has(c.id)).id, setCerrado = Engine.setsConMazo(G.CARTAS).find(s => !todas(Engine.mazoHecho(G.CARTAS, s).map(c => c.id)));
 	eq(L.filtrar({}).length, con.size, 'el catálogo del editor'); eq(L.puedeAnadir([], cerrada).razon, 'noDisponible');
 	for (let i = 1; i <= 20; i++) { const r = L.rellenarAlAzar([], i, G); cierto(todas(r.ids) && M.estado(r.ids).valido, 'relleno ' + i + ': ' + r.mensaje); }
 	cierto(M.setsHechos().length > 0 && M.setsHechos().every(s => todas(M.hecho('set:' + s).ids)) && M.setsHechos().indexOf(setCerrado) < 0, 'mazos hechos');
@@ -269,7 +269,10 @@ prueba('cartas de las personas: solo las que tienen criatura (editor, mazos hech
 		G.settings.SEED = undefined; G.aplicarModo('cpu'); t.game.nuevaPartida(); const a = t.ev('state.seed'); t.game.nuevaPartida(); cierto(a !== t.ev('state.seed'), 'sin semilla fija, partidas distintas');
 		const guardada = G.CRIATURA_DE; G.CRIATURA_DE = {}; let n = 0; for (const id of con) if (n++ % 3) G.CRIATURA_DE[id] = guardada[id];   // ningún set entero
 		const m = {player: null, opponent: null}; eq(M.setsHechos().length, 0); M.completarAzar(9, m, ['player', 'opponent']); cierto(M.estado(m.player).valido && M.estado(m.opponent).valido, 'sin mazos hechos enteros: al azar con las disponibles');
-		G.CRIATURA_DE = guardada; G.settings.SOLO_CARTAS_CON_CRIATURA = false; eq(M.setsHechos().length, 100); eq(L.filtrar({}).length, 10000, 'apagado: como antes');
+		G.CRIATURA_DE = guardada; const id1 = G.CRIATURA_DE[Array.from(con)[0]].id, img1 = G.CARD_IMAGES[id1];
+		G.CARD_IMAGES[id1] = undefined; eq(G.cartaDisponible(Array.from(con)[0]), false, 'sin su imagen se cierra'); G.CARD_IMAGES[id1] = img1; eq(G.cartaDisponible(Array.from(con)[0]), true, 'con ella se abre sola');
+		G.settings.SOLO_CARTAS_CON_IMAGEN = false; eq(L.filtrar({}).length, G.CRIATURAS.filter(k => k.carta).length, 'sin exigir imagen: todas las que tienen criatura');
+		G.settings.SOLO_CARTAS_CON_CRIATURA = false; eq(M.setsHechos().length, 100); eq(L.filtrar({}).length, 10000, 'apagado: como antes');
 	} finally { console.info = silencio; }
 });
 

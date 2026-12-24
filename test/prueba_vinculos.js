@@ -74,11 +74,12 @@ prueba('en el juego: nombre, imagen, habilidad y ficha de la criatura; sin criat
 	eq(enJuego(), ['Prueba', 'Al colocar esta carta en el tablero; roba una carta.']);
 	eq(t.global('(function() { var c = Engine.makeCard(Engine.resolveDeck([' + a + '], Game.CARTAS)[0]); return [c.criatura, c.habilidad, c.activa]; })()'), [img, 7, 1]);
 });
-prueba('traer_base: los dos campos del vínculo deben coincidir; IDCarta 1 de relleno = sin asignar', () => {
-	const base = (cr, ca) => T.resolverCartas({criaturas: cr.map(([id, carta]) => ({id, nombre: 'n' + id, carta})), cartas: ca.map(([id, criatura]) => ({id, criatura}))});
-	let r = base([[1, 1], [2, 1], [3, 20], [4, 0]], [[1, 0], [20, 3]]); eq(r.errores, []); eq(r.criaturas.map(k => k.carta), [0, 0, 20, 0]);
-	r = base([[1, 1], [2, 1]], [[1, 2]]); eq(r.errores, []); eq(r.criaturas.map(k => k.carta), [0, 1], 'la carta 1 de verdad');
-	eq(base([[3, 20]], [[20, 0]]).errores.length, 1, 'solo IDCarta'); eq(base([[3, 0]], [[20, 3]]).errores.length, 1, 'solo CAR_Deck'); eq(base([], [[20, 3]]).errores.length, 1, 'criatura inexistente');
+prueba('traer_base: la carta de cada criatura sale de CAR_Deck.Criatura; una criatura, una carta; no usa IDCarta', () => {
+	const base = (cr, ca) => T.resolverCartas({criaturas: cr.map(id => ({id, nombre: 'n' + id, habilidad: 0})), cartas: ca.map(([id, criatura]) => ({id, criatura}))});
+	const r = base([1, 2, 3], [[1, 2], [5, 0], [20, 3]]); eq(r.errores, []); eq(r.criaturas.map(k => k.carta), [0, 1, 20]);
+	eq(Object.keys(r.criaturas[0]), ['id', 'nombre', 'carta', 'habilidad'], 'orden de los campos');
+	eq(base([3], [[20, 3], [21, 3]]).errores.length, 1, 'en dos cartas'); eq(base([], [[20, 3]]).errores.length, 1, 'criatura inexistente');
+	if (/ISNULL\(IDCarta/.test(fs.readFileSync(path.join(raiz, 'tools/creadores/traer_base.js'), 'utf8'))) throw new Error('IDCarta ya no existe en CAR_Criaturas');
 });
 prueba('traer_base: detecta cartas distintas de la base; los archivos generados se leen; la consulta es de solo lectura', () => {
 	const j = [{id: 1, ranks: [1, 1, 1, 1], element: 'FUEGO', level: 2, set: 3, rarity: 7}], b = {id: 1, a: 1, b: 1, c: 1, d: 1, elemento: 1, nivel: 2, set: 3, rareza: 7};

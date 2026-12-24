@@ -208,7 +208,7 @@ BASICO.prepararMazos = function() {
 		for (j = 0; j < lista[i].ids.length; j++) usadas[lista[i].ids[j]] = true;
 	for (i = 0; i < Game.CARTAS.length; i++) {
 		id = Game.CARTAS[i].id;
-		// cartaDisponible recorre CRIATURA_DE en cada llamada: con cartas reservadas solo se le pregunta por las que tienen criatura
+		// con cartas reservadas solo se pregunta por las que tienen criatura (cartaDisponible mira además que tengan ilustración)
 		if (usadas[id] || ((!limitadas || Game.CRIATURA_DE[id]) && Game.cartaDisponible(id))) cartas.push(Game.CARTAS[i]);
 	}
 	M._logica = CreadorMazos.crear(Engine, cartas, {disponible: Game.cartaDisponible});
@@ -216,7 +216,7 @@ BASICO.prepararMazos = function() {
 
 /**
  * Partida contra la CPU, como restart() de js/juego/main.js: la persona (azul) juega con su mazo activo o, sin él, con uno al azar de
- * cartas con criatura; la CPU, con uno de los 100 hechos. Deja los avisos del mazo en BASICO.avisos.
+ * cartas disponibles; la CPU, con uno de los 100 hechos. Deja los avisos del mazo en BASICO.avisos.
  * @param {{semilla: (number|undefined), nivel: (string|undefined), azar: (boolean|undefined)}=} opciones  azar: mazo al azar aunque haya uno activo
  * @return {Object} estado del motor (fase "auction" o "turn")
  */

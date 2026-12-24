@@ -48,12 +48,11 @@ CARTA  1 ── 1  CRIATURA  1 ── 1  HABILIDAD
 | Campo | Significado |
 |---|---|
 | idCriatura | Identificador único ▸ es también el número de su imagen, `img/cards/<id>-<Nombre>.png` |
-| Nombre | Nombre único |
+| Nombre | Nombre único (lo impide la propia tabla: `UQ_CAR_Criaturas_Nombre`; máximo 100 caracteres) |
 | Descrip | Descripción de la criatura |
 | TipoCriatura | Id de CAR_CriaturaTipo |
 | Elemento | Id de CAR_Elemento; igual al **elemento** de la carta asignada |
 | Lvl | Nivel; igual al nivel de la carta asignada |
-| IDCarta | Id de la carta asignada |
 | IDHabilidad | Id de la habilidad asignada; no se repite; vacío o 0 = pendiente |
 
 ### CAR_CriaturaTipo y CAR_CriaturaGrupo — clasificación de criaturas
@@ -128,13 +127,13 @@ CARTA  1 ── 1  CRIATURA  1 ── 1  HABILIDAD
 - **CAR_DeckAsignado:** experimental (sets de 100 cartas). `CodHabilidad` no debe usarse: la habilidad es de la criatura.
 - **TEMP_CAR_Deck:** EN USO en el juego desde el 22-dic-2026: los 100 mazos hechos (uno por set, 60 cartas, 300 de maná como máximo). `ID` = carta, `Mazo` = set. `npm run mazos` los marca en `js/datos/cartas.js` (`"mazo": 1`).
   ▸ En la base, `ID` es el id de la **carta** y `Mazo` el set del que sale el sub-mazo.
-- **CAR_Criaturas_2:** respaldo.
+- **CAR_Criaturas_2:** respaldo. Sus 2065 criaturas pasaron a `CAR_Criaturas` el 24-dic-2026.
 - **CAR_Log**, **CAR_Sensores** y **CAR_Set** (creación automatizada de cartas).
 
 ## 4. Diferencias entre la base y el juego (22-dic-2026)
 
-1. **Vínculos asignados:** desde el 22-dic-2026, 240 criaturas tienen carta (mazos de los sets 1, 6, 8 y 11; `ASIGNACION_4_MAZOS.md`), en `CAR_Criaturas.IDCarta` y `CAR_Deck.Criatura`. Las otras 515 tienen `IDCarta = 0` (sin asignar). Ninguna tiene habilidad (`IDHabilidad` vacío).
-2. **El vínculo carta-criatura está en dos campos:** `CAR_Deck.Criatura` y `CAR_Criaturas.IDCarta`. Deben coincidir.
+1. **Vínculos asignados:** desde el 24-dic-2026 las 2820 criaturas tienen carta: 28 sets completos de 100 y 20 cartas sueltas (`ASIGNACION_MAZOS.md`). Solo las criaturas 1-755 tienen imagen. Ninguna tiene habilidad (`IDHabilidad` vacío).
+2. **El vínculo carta-criatura está solo en `CAR_Deck.Criatura`** (0 = sin criatura). `CAR_Criaturas.IDCarta` se eliminó el 24-dic-2026.
 3. **Habilidades de prueba:** las cartas 1433, 3232 y 4112 tienen una habilidad sin criatura (las usa la lección 19 de Aprender).
 4. **`tools/creadores/criaturas.js`** (creador de criaturas) es una copia de la base que renueva `npm run base`. Antes de «Exportar SQL», ejecuta `npm run base` para no devolver a la base datos viejos.
 
@@ -142,7 +141,7 @@ CARTA  1 ── 1  CRIATURA  1 ── 1  HABILIDAD
 
 La base manda; nada de esto se escribe a mano.
 
-1. Cambia la base (criatura, `IDCarta` junto con `CAR_Deck.Criatura`, o `IDHabilidad`).
+1. Cambia la base (criatura, `CAR_Deck.Criatura` o `IDHabilidad`).
 2. `npm run base` lo trae al juego local: `js/datos/criaturas.js` y `js/datos/habilidades.js`. `npm run compilar` también lo hace.
 3. Se publica en GitHub.
 4. `npm run consistencia` dice si la base, el juego local y el publicado son iguales.

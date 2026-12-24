@@ -113,6 +113,15 @@ prueba('IA: no puede pagar ninguna carta: exhuma UNA carta (la de más maná) y 
 	eq(ai.exhume.length, 1, 'exhuma una sola'); eq(ai.exhume[0].mana, 3, 'la de más maná'); eq(ai.banish.length, 1, 'el cementerio no basta: sacrifica una carta');
 	eq(ai.nextCard !== undefined, true); eq('offering' in ai, false, 'la Ofrenda ya no existe');
 });
+prueba('IA: con 2 de vida exhuma si es la única forma de pagar una carta (antes se quedaba sin jugar); si puede pagar, conserva la vida', t => {
+	t.Game.EXHUMAR_LIFE_COST = 1; t.Game.EXHUMAR_PER_TURN = null;
+	const exhuma = (mana, vida, cem) => {
+		const {s, ai} = preparar(t, [[5, 5, 5, 5]], cem.map(m => [m, m, m, m]));
+		ai.update(0, 0, mana, 20, 20, {graveyard: s.player.graveyard, thisLife: vida, thatLife: 10}); return [ai.exhume.length, ai.nextCard !== undefined].join(); };
+	eq(exhuma(5, 2, [3, 4]), '1,true', 'última salida'); eq(exhuma(9, 2, [3, 4]), '0,true', 'puede pagar');
+	eq(exhuma(5, 1, [3, 4]), '0,false', 'con 1 de vida, exhumar es perder');
+	eq(exhuma(1, 3, [2, 3]), '2,true', 'baja de 3 a 1 si hace falta');
+});
 prueba('IA: si ya exhumó este turno (opts.exhumes) no vuelve a exhumar; EXHUMAR_PER_TURN mayor permite más', t => {
 	const {s, ai} = preparar(t, [[6, 6, 6, 6], [6, 6, 6, 6]], [[2, 2, 2, 2], [3, 3, 3, 3]]);
 	ai.update(0, 0, 2, 20, 20, {graveyard: s.player.graveyard, exhumes: 1});

@@ -79,6 +79,7 @@ prueba('catálogo, criaturas y habilidades tras Vinculos iguales que en el juego
 	for (let i = 0; i < P.CARTAS.length; i++) eq(t.Game.CARTAS[i], P.CARTAS[i], 'carta ' + (i + 1));
 	eq(Object.keys(t.Game.CRIATURA_DE), Object.keys(P.CRIATURA_DE));
 	cierto(Object.keys(t.Game.CRIATURA_DE).length > 0, 'sin criaturas');
+	eq(P.CARTAS.filter(c => t.Game.cartaDisponible(c.id)).map(c => c.id), P.CARTAS.filter(c => P.cartaDisponible(c.id)).map(c => c.id), 'cartas de las personas');
 });
 
 // ---------------------------------------------------------------- (b)(c) reglas y constantes
@@ -121,7 +122,7 @@ prueba('Card.RANK_*, Game.Element, Game.rules, constantes y textos de bono igual
 	['NEUTRAL', 'FUEGO', 'AGUA', 'TIERRA', 'RAYO', 'HIELO', 'VIENTO', 'VENENO', 'BOSQUE'].forEach(k => eq(t.Game.Element[k], P.Element[k], k));
 	eq(t.Game.rules, P.rules);
 	['CARDS_TO_WIN', 'BOARD_CELLS', 'CENTER_CELL', 'MAX_CARD_ID', 'modo'].forEach(k => eq(t.Game[k], P[k], k));
-	['RANDOM_DECKS', 'SOLO_CARTAS_CON_CRIATURA', 'OPPONENT_AI', 'GRAVEYARD_ACTIONS', 'AI_OPPONENT'].forEach(k => eq(t.Game.settings[k], P.settings[k], k));
+	['RANDOM_DECKS', 'SOLO_CARTAS_CON_CRIATURA', 'SOLO_CARTAS_CON_IMAGEN', 'OPPONENT_AI', 'GRAVEYARD_ACTIONS', 'AI_OPPONENT'].forEach(k => eq(t.Game.settings[k], P.settings[k], k));
 	Object.keys(P.BONUS_TEXT).forEach(k => eq(t.BASICO.textoBono({tipo: k, nivel: 2}), P.bonusText({tipo: k, nivel: 2}), k));
 });
 

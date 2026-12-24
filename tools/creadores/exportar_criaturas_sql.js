@@ -1,5 +1,5 @@
 // Exporta tools/creadores/criaturas.js a un script T-SQL para SQL Server (MERGE sobre CAR_Criaturas: inserta las nuevas y actualiza las
-// existentes por idCriatura; no borra; IDCarta = 0 no pisa un vínculo existente). Lo mismo que el botón «Exportar SQL» del
+// existentes por idCriatura; no borra ni toca las cartas: el vínculo está en CAR_Deck.Criatura). Lo mismo que el botón «Exportar SQL» del
 // creador de criaturas, sin navegador.
 // Uso: npm run criaturas:sql [-- ruta/salida.sql]     (por defecto tools/creadores/CAR_Criaturas.sql)
 'use strict';

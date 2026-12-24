@@ -4,7 +4,7 @@
 //   js/datos/habilidades.js          las habilidades asignadas a alguna criatura
 //   js/datos/cartas.js               solo la marca de los mazos hechos (traer_mazos.js)
 //   tools/creadores/criaturas.js     copia de trabajo del creador de criaturas (si no tiene cambios propios sin pasar a la base)
-// Si algo no cuadra (nivel, elemento, repetidos, los dos campos del vínculo...), explica qué es y no escribe nada.
+// Si algo no cuadra (nivel, elemento, repetidos, una criatura en dos cartas...), explica qué es y no escribe nada.
 // Uso: npm run base            (servidor .\SQLEXPRESS, autenticación de Windows; requiere sqlcmd; también lo corre npm run compilar)
 //      npm run base -- --creador     reemplaza también la copia del creador aunque tenga cambios propios
 // Salida: 0 bien; 1 datos no válidos; 2 no se pudo leer la base.
@@ -39,7 +39,7 @@ function consultar(select) {
 function leerBase() {
 	return {
 		criaturas: consultar('SELECT idCriatura AS id, Nombre AS nombre, Descrip AS descrip, TipoCriatura AS tipo, Elemento AS elemento, Lvl AS nivel, ' +
-			'ISNULL(IDCarta, 0) AS carta, ISNULL(IDHabilidad, 0) AS habilidad FROM dbo.CAR_Criaturas ORDER BY idCriatura'),
+			'ISNULL(IDHabilidad, 0) AS habilidad FROM dbo.CAR_Criaturas ORDER BY idCriatura'),
 		habilidades: consultar('SELECT ID AS id, Tipo AS tipo, Activa AS activa, Turnos AS turnos, LTRIM(RTRIM(Detalle)) AS detalle FROM dbo.CAR_Habilidad ' +
 			'WHERE ID IN (SELECT IDHabilidad FROM dbo.CAR_Criaturas) ORDER BY ID'),
 		cartas: consultar('SELECT ID AS id, ValA AS a, ValB AS b, ValC AS c, ValD AS d, Elemento AS elemento, Lvl AS nivel, NoSet AS [set], Rareza AS rareza, ' +
@@ -49,24 +49,19 @@ function leerBase() {
 }
 
 /**
- * Criaturas con su carta ya resuelta. El vínculo está en dos campos (CAR_Criaturas.IDCarta y CAR_Deck.Criatura) y deben coincidir.
- * IDCarta = 1 es también el relleno antiguo de «sin asignar»: solo cuenta si la carta 1 señala a esa criatura.
+ * Criaturas con su carta. El vínculo está solo en CAR_Deck.Criatura (CAR_Criaturas.IDCarta se eliminó el 24-dic-2026): 0 = carta sin
+ * criatura. Una criatura va como mucho en una carta.
  * @return {{criaturas: Array, errores: string[]}}
  */
 function resolverCartas(base) {
-	const errores = [], criaturaDe = {}, porId = {};
-	for (const c of base.cartas) if (c.criatura) criaturaDe[c.id] = c.criatura;
-	const criaturas = base.criaturas.map(k => Object.assign({}, k, {carta: (k.carta === 1 && criaturaDe[1] !== k.id) ? 0 : k.carta}));
-	for (const k of criaturas) {
-		porId[k.id] = k;
-		if (k.carta && criaturaDe[k.carta] !== k.id) errores.push('criatura ' + k.id + ' «' + k.nombre + '»: su IDCarta es ' + k.carta + ', pero en CAR_Deck la carta ' +
-			k.carta + ' tiene ' + (criaturaDe[k.carta] ? 'la criatura ' + criaturaDe[k.carta] : 'Criatura = 0'));
+	const errores = [], cartaDe = {}, existe = new Set(base.criaturas.map(k => k.id));
+	for (const c of base.cartas) {
+		if (!c.criatura) continue;
+		if (!existe.has(c.criatura)) errores.push('carta ' + c.id + ': su criatura ' + c.criatura + ' no existe');
+		else if (cartaDe[c.criatura]) errores.push('la criatura ' + c.criatura + ' está en dos cartas: ' + cartaDe[c.criatura] + ' y ' + c.id);
+		else cartaDe[c.criatura] = c.id;
 	}
-	for (const id in criaturaDe) {
-		const k = porId[criaturaDe[id]];
-		if (!k) errores.push('carta ' + id + ': su criatura ' + criaturaDe[id] + ' no existe');
-		else if (k.carta !== Number(id)) errores.push('carta ' + id + ': en CAR_Deck tiene la criatura ' + k.id + ' «' + k.nombre + '», cuyo IDCarta es ' + k.carta);
-	}
+	const criaturas = base.criaturas.map(({habilidad, ...k}) => Object.assign(k, {carta: cartaDe[k.id] || 0, habilidad}));
 	return {criaturas, errores};
 }
 

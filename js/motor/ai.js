@@ -667,9 +667,28 @@ AI.prototype = {
 		var left = this.exhumesLeft();
 		// EXHUMAR_LIFE_COST (24-nov-2026): each exhume costs life; never below EXHUME_LIFE_FLOOR
 		var lc = Engine.rule(Game, "EXHUMAR_LIFE_COST") || 0;
-		if (lc > 0)
+		var cards = this.graveyard.slice().sort(function(x, y) { return y.mana - x.mana; });
+		if (lc > 0) {
+			var ultimo = Math.max(0, Math.min(left, Math.ceil(this.info.thisLife / lc) - 1));   // lo más que se puede sin perder la partida
 			left = Math.max(0, Math.min(left, Math.floor((this.info.thisLife - this.EXHUME_LIFE_FLOOR) / lc)));
-		return this.graveyard.slice().sort(function(x, y) { return y.mana - x.mana; }).slice(0, left === Infinity ? undefined : left);
+			// último recurso (24-dic-2026): si así no puede pagar ninguna carta, exhuma por debajo del mínimo; si no, se quedaría sin jugar
+			if (ultimo > left && !this.puedePagar(cards.slice(0, left)))
+				left = ultimo;
+		}
+		return cards.slice(0, left === Infinity ? undefined : left);
+	},
+
+	/** ¿Puede pagar alguna carta de la mano (y quedar con 1 de maná) exhumando `exhumadas` y sacrificando las demás? */
+	puedePagar: function(exhumadas) {
+		var i, mana = this.info.thisMana;
+		for (i = 0; i < exhumadas.length; i++)
+			mana += this.exhumeMana(exhumadas[i]) + Engine.umbralMana(this.graveyard.length - i, Game);
+		for (i = 0; i < this.hand.length; i++)
+			mana += this.sacMana(this.hand[i]);
+		for (i = 0; i < this.hand.length; i++)
+			if (mana - this.sacMana(this.hand[i]) - this.payCost(this.hand[i]) >= 1)
+				return true;
+		return false;
 	},
 
 	/**

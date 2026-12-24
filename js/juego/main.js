@@ -1924,7 +1924,7 @@ function Game() {
 				newHand = false; init = true;   // las escenas se montan directamente: sin reparto animado
 			}
 		}
-		// CARTAS DE LAS PERSONAS (23-dic-2026): quien juega sin mazo propio recibe uno al azar de cartas con criatura; la IA, cualquiera de los 100
+		// CARTAS DE LAS PERSONAS (23-dic-2026): quien juega sin mazo propio recibe uno al azar de cartas con criatura e ilustración; la IA, cualquiera de los 100
 		var personas = !options.catalog ? [] : (Game.modo === "red" || Game.modo === "local") ? ["player", "opponent"] :
 			(Game.modo === "cpu" || (leccion && leccion.real)) ? ["player"] : [], alAzar = {}, lado;
 		if (personas.length && Game.Mazos && Game.settings.RANDOM_DECKS) {

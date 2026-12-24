@@ -555,7 +555,7 @@ Game.Mazos = {
 		if (!l.length) h = '<div class="mz-vacio">Aún no tienes mazos. Crea uno con «Nuevo mazo»: o elige uno de los mazos hechos. Sin mazo en uso juegas con uno de ellos al azar.</div>';
 		return '<div class="mz-cab"><h2>Mis mazos</h2><button class="mz-x" data-acc="cerrar" title="Volver (Esc)">✕</button></div>' +
 			'<div class="mz-nota">Un mazo legal: sin cartas repetidas, hasta ' + (Game.MAX_DECK_MANA || 300) + ' de maná y al menos ' + (Game.MIN_DECK_CARDS || 33) + ' cartas. ' +
-			(Game.cartasLimitadas && Game.cartasLimitadas() ? 'Por ahora hay <b>' + M.logica().filtrar({}).length + ' cartas</b> disponibles: las que ya tienen criatura. ' : '') +
+			(Game.cartasLimitadas && Game.cartasLimitadas() ? 'Por ahora hay <b>' + M.logica().filtrar({}).length + ' cartas</b> disponibles: las que ya tienen ilustración. ' : '') +
 			(act ? 'En uso: <b>' + M.esc(M.titulo(act)) + '</b>.' : 'Ningún mazo en uso (se juega con un mazo hecho al azar).') + '</div>' +
 			(M.msgLista ? '<div class="mz-msg' + (M.msgMal ? ' ilegal' : '') + '">' + M.esc(M.msgLista) + '</div>' : '') +
 			'<div class="mz-lista-mazos">' + h + '</div>' +

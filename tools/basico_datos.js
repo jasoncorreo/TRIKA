@@ -1,6 +1,7 @@
 // Genera los datos compactos del «Modo básico» (basico/datos/*.js) desde las fuentes del juego principal, sin copiar nada a mano:
 //   catalogo.js  <- js/datos/cartas.js (los 4 valores y el nombre «Carta N» se deducen del id; ver basico/js/catalogo.js)
-//   criaturas.js <- js/datos/criaturas.js y habilidades.js (solo las criaturas válidas con carta y sus habilidades)
+//   criaturas.js <- js/datos/criaturas.js y habilidades.js (solo las criaturas válidas con carta y sus habilidades), e imagenes_cartas.js
+//                   (qué criaturas tienen ilustración: decide las cartas de las personas, Game.cartaDisponible)
 //   ajustes.js   <- js/ajustes/settings.js (ejecutado en un vm; no se carga en el modo básico)
 // Determinista; lo generado es ES5 y ASCII. Uso: node tools/basico_datos.js [--comprobar]   (--comprobar: sale 1 si no están al día)
 'use strict';
@@ -68,7 +69,9 @@ function criaturas(sb) {
 		return {id: k.id, nombre: k.nombre, tipo: k.tipo, elemento: k.elemento, nivel: k.nivel, carta: k.carta, habilidad: k.habilidad};
 	});
 	const habs = r.validos.filter(v => v.habilidad).map(v => v.habilidad);
-	return cabecera('js/datos/criaturas.js y js/datos/habilidades.js') + 'Game.CRIATURAS = ' + js(lista) + ';\nGame.HABILIDADES = ' + js(habs) + ';\n';
+	const imagenes = {};   // solo si la tiene (1): aquí las ilustraciones son basico/img/c/ID.jpg, no los archivos de img/cards
+	lista.forEach(k => { if (sb.Game.CARD_IMAGES[k.id]) imagenes[k.id] = 1; });
+	return cabecera('js/datos/criaturas.js, habilidades.js e imagenes_cartas.js') + 'Game.CARD_IMAGES = ' + js(imagenes) + ';\nGame.CRIATURAS = ' + js(lista) + ';\nGame.HABILIDADES = ' + js(habs) + ';\n';
 }
 
 function ajustes() {
@@ -76,7 +79,8 @@ function ajustes() {
 	const G = sb.Game;
 	if (!G.settings.RANDOM_DECKS) throw new Error('settings.RANDOM_DECKS = false: el modo básico no carga deck1.js ni deck2.js');
 	const d = {
-		settings: {RANDOM_DECKS: G.settings.RANDOM_DECKS, SOLO_CARTAS_CON_CRIATURA: G.settings.SOLO_CARTAS_CON_CRIATURA},
+		settings: {RANDOM_DECKS: G.settings.RANDOM_DECKS, SOLO_CARTAS_CON_CRIATURA: G.settings.SOLO_CARTAS_CON_CRIATURA,
+			SOLO_CARTAS_CON_IMAGEN: G.settings.SOLO_CARTAS_CON_IMAGEN},
 		reglasBase: G.REGLAS_BASE,
 		bonos: G.BONUS_OPTIONS.map(o => {
 			const x = {on: o.on, off: o.off};
@@ -94,7 +98,7 @@ function ajustes() {
 
 /** @return {Object} {nombre de archivo de basico/datos: contenido} */
 function generar() {
-	const sb = ejecutar(['js/datos/cartas.js', 'js/datos/criaturas.js', 'js/datos/habilidades.js']);
+	const sb = ejecutar(['js/datos/cartas.js', 'js/datos/criaturas.js', 'js/datos/habilidades.js', 'js/datos/imagenes_cartas.js']);
 	return {'catalogo.js': catalogo(sb.Game.CARTAS), 'criaturas.js': criaturas(sb), 'ajustes.js': ajustes()};
 }
 

@@ -83,7 +83,7 @@
 			var v = Engine.validateDeck(datos, reglas || Engine.DEFAULT_RULES), errores = v.errors.slice();
 			if (desconocidas.length) errores.push("ids que no existen en el catálogo: " + desconocidas.join(", "));
 			var cerradas = ids.filter(function(id) { return !!porId[id] && !disponible(id); });
-			if (cerradas.length) errores.push(cerradas.length + (cerradas.length === 1 ? " carta aún no disponible" : " cartas aún no disponibles") + " (sin criatura): " +
+			if (cerradas.length) errores.push(cerradas.length + (cerradas.length === 1 ? " carta aún no disponible" : " cartas aún no disponibles") + " (sin criatura o sin ilustración): " +
 				cerradas.slice(0, 6).join(", ") + (cerradas.length > 6 ? "…" : ""));
 			return {valido: !errores.length, errores: errores, cartas: ids.length, mana: v.mana, maxMana: v.maxMana, minimo: minimoDe(reglas)};
 		}
