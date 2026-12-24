@@ -127,7 +127,7 @@ CARTA  1 ── 1  CRIATURA  1 ── 1  HABILIDAD
 - **CAR_DeckAsignado:** experimental (sets de 100 cartas). `CodHabilidad` no debe usarse: la habilidad es de la criatura.
 - **TEMP_CAR_Deck:** EN USO en el juego desde el 22-dic-2026: los 100 mazos hechos (uno por set, 60 cartas, 300 de maná como máximo). `ID` = carta, `Mazo` = set. `npm run mazos` los marca en `js/datos/cartas.js` (`"mazo": 1`).
   ▸ En la base, `ID` es el id de la **carta** y `Mazo` el set del que sale el sub-mazo.
-- **CAR_Criaturas_2:** respaldo. Sus 2065 criaturas pasaron a `CAR_Criaturas` el 24-dic-2026.
+- **CAR_Criaturas_2:** vacía desde el 24-dic-2026 (decisión del usuario). Sus 2065 criaturas pasaron a `CAR_Criaturas`, que desde ese día lleva los ids corridos, del 1 al 2820.
 - **CAR_Log**, **CAR_Sensores** y **CAR_Set** (creación automatizada de cartas).
 
 ## 4. Diferencias entre la base y el juego (22-dic-2026)
