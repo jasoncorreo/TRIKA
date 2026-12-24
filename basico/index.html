@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>TRIKA · Modo básico</title>
+<link rel="stylesheet" href="basico.css">
+</head>
+<body>
+<div id="app"><p class="cargando">Cargando TRIKA…</p></div>
+<div id="girar"><p>Gira la tablet</p></div>
+<div id="error"></div>
+<script>
+/* Los errores se ven en pantalla: nunca en blanco. */
+window.BASICO_T0 = Date.now();
+window.onerror = function(mensaje, fuente, linea) {
+	var e = document.getElementById("error");
+	e.style.display = "block";
+	e.appendChild(document.createTextNode("Error: " + mensaje + " (" + String(fuente || "").replace(/^.*\//, "") + ":" + linea + ")\n"));
+	return false;
+};
+</script>
+<script>
+/* Diagnóstico solo con ?diag=1: sin el parámetro no se descarga ni se ejecuta nada. */
+if (/[?&]diag=1(&|$)/.test(window.location.search))
+	document.write('<script src="js/diag.js"><\/script>');
+</script>
+<!-- mismo orden que BASICO.SCRIPTS (js/adaptador.js) -->
+<script src="js/adaptador.js"></script>
+<script src="../js/motor/engine.js"></script>
+<script src="../js/motor/vinculos.js"></script>
+<script src="../js/juego/reglas.js"></script>
+<script src="../js/ajustes/niveles_ia.js"></script>
+<script src="../js/ajustes/version.js"></script>
+<script src="../js/motor/ai.js"></script>
+<script src="../js/motor/ia_niveles.js"></script>
+<script src="../js/motor/mazos_logica.js"></script>
+<script src="../js/interfaz/mazos.js"></script>
+<script src="../js/juego/progreso.js"></script>
+<script src="datos/ajustes.js"></script>
+<script src="datos/catalogo.js"></script>
+<script src="datos/criaturas.js"></script>
+<script src="js/catalogo.js"></script>
+<!-- la partida; imagenes.js y sonido.js son opcionales (la vista los usa si existen) -->
+<script src="js/imagenes.js"></script>
+<script src="js/sonido.js"></script>
+<script src="js/ia.js"></script>
+<script src="js/cola.js"></script>
+<script src="js/partida.js"></script>
+<script src="js/vista.js"></script>
+<script src="js/inicio.js"></script>
+</body>
+</html>

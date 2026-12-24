@@ -1,0 +1,205 @@
+/* MODO BÁSICO: medidas fijas y porcentajes (Firefox 52). Sin gap, grid, min/max/clamp, sombras, filtros ni degradados.
+   Solo se animan transform y opacity (ver js/cola.js). Diseño base 1280x800 (vale a 1280x752); compacto para 1024x600. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+body { background-color: #12101a; color: #ece6d8; font-family: "Segoe UI", Roboto, "Droid Sans", sans-serif; font-size: 16px;
+	-webkit-user-select: none; -moz-user-select: none; user-select: none; -webkit-tap-highlight-color: rgba(0, 0, 0, 0); }
+#app { position: relative; width: 100%; height: 100%; }
+button, .celda, .carta, .hueco { touch-action: manipulation; cursor: pointer; }
+button { font-family: inherit; font-size: 16px; color: #ece6d8; background-color: #262334; border: 2px solid #4a4560; border-radius: 6px;
+	min-height: 48px; min-width: 48px; padding: 6px 14px; }
+button.oro { border-color: #c9a45c; color: #f3dfa6; }
+button:disabled { opacity: 0.4; }
+.oculta { display: none !important; }
+.cargando { padding: 40px; text-align: center; }
+#error { display: none; position: absolute; left: 0; right: 0; bottom: 0; z-index: 100; background-color: #5a1418; color: #fff; padding: 10px; white-space: pre-wrap; }
+#girar { display: none; position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 90; background-color: #12101a; text-align: center; }
+#girar p { padding-top: 45%; font-size: 28px; color: #f3dfa6; }
+
+.pantalla { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+h1, h2, h3 { font-family: Georgia, "Droid Serif", serif; font-weight: normal; color: #f3dfa6; }
+.botones { display: flex; justify-content: center; margin-top: 10px; }
+.botones button { margin: 0 6px; }
+.aviso { color: #ff8a86; margin: 8px 0; }
+
+/* inicio */
+.inicio { text-align: center; padding-top: 3vh; }
+.titulo { font-size: 56px; letter-spacing: 10px; }
+.lema { color: #c9a45c; font-style: italic; margin-bottom: 18px; }
+.niveles { display: flex; justify-content: center; margin-bottom: 14px; }
+.nivel { width: 230px; height: 150px; margin: 0 8px; white-space: normal; }
+.nivel b { display: block; font-size: 22px; font-family: Georgia, serif; font-weight: normal; }
+.nivel span { display: block; margin-top: 6px; font-size: 14px; }
+.nivel .estrellas { color: #c9a45c; }
+.nivel.elegido { border-color: #c9a45c; background-color: #3a3148; }
+.mazo { margin: 10px 20px; }
+.inicio .botones { margin-top: 14px; }
+.jugar { width: 260px; font-size: 22px; }
+.version { position: absolute; right: 8px; bottom: 4px; font-size: 11px; opacity: 0.5; }
+
+/* carta: 8 nodos; todo en porcentajes de la propia carta */
+.carta { position: absolute; background-color: #12101a; border: 3px solid #4f8dff; border-radius: 6px; overflow: hidden; }
+.carta.rojo { border-color: #e0484a; }
+.carta .arte { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background-color: #1d2a55; background-size: cover; background-position: center; }
+.carta.rojo .arte { background-color: #4a1a22; }
+.arte img { width: 100%; height: 100%; }
+.v { position: absolute; width: 26px; height: 24px; line-height: 24px; text-align: center; font-size: 18px; background-color: #12101a; color: #fff; border-radius: 4px; }
+.v0 { left: 50%; margin-left: -13px; top: 2px; }
+.v1 { right: 2px; top: 50%; margin-top: -12px; }
+.v2 { left: 50%; margin-left: -13px; bottom: 17px; }
+.v3 { left: 2px; top: 50%; margin-top: -12px; }
+.v.sube { color: #8fe39a; border: 1px solid #8fe39a; }
+.v.baja { color: #ff8a86; border: 1px solid #ff8a86; }
+.coste { position: absolute; left: 2px; top: 2px; width: 26px; height: 26px; line-height: 22px; text-align: center; font-style: normal; font-weight: bold;
+	border: 2px solid #c9a45c; border-radius: 13px; background-color: #12101a; color: #f3dfa6; }
+.carta.caro .coste { color: #ff5b57; border-color: #ff5b57; }
+.pie { position: absolute; left: 0; right: 0; bottom: 0; height: 17px; line-height: 17px; font-size: 11px; text-align: center; white-space: nowrap; overflow: hidden;
+	text-overflow: ellipsis; background-color: #12101a; padding: 0 3px; }
+.carta.sel { border-color: #f3dfa6; transform: translate(0, -6px); }
+
+/* partida */
+.lado { position: absolute; top: 4px; bottom: 192px; width: 300px; }
+.lado.izq { left: 16px; }
+.lado.der { right: 16px; }
+.panel { position: absolute; left: 0; width: 100%; padding: 8px 10px; background-color: #1c1a27; border-left: 4px solid #4f8dff; border-radius: 6px; }
+.panel.rojo { top: 0; border-left-color: #e0484a; }
+.panel.azul { bottom: 0; }
+.nombre { font-family: Georgia, serif; font-size: 19px; color: #f3dfa6; }
+.medida { position: relative; height: 50px; }
+.rotulo-medida { position: absolute; left: 0; top: 14px; font-size: 14px; opacity: 0.8; }
+.numero { position: absolute; right: 0; top: 0; font-size: 34px; line-height: 40px; }
+.barra { position: absolute; left: 0; bottom: 2px; width: 100%; height: 6px; background-color: #35304a; overflow: hidden; }
+.relleno { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background-color: #c4363c; transform-origin: 0 50%; }
+.mana .relleno { background-color: #2f6fe0; }
+.cuentas { font-size: 13px; margin: 6px 0 4px; }
+.triada, .nexos { font-size: 14px; }
+.marcador { display: inline-block; width: 22px; line-height: 20px; margin-left: 4px; text-align: center; border: 1px solid #4a4560; border-radius: 3px; opacity: 0.5; }
+.marcador.encendido { opacity: 1; background-color: #c9a45c; border-color: #f3dfa6; color: #12101a; }
+
+.tablero { position: absolute; left: 50%; margin-left: -280px; top: 4px; width: 560px; height: 560px; }
+.celda { position: absolute; width: 136px; height: 136px; margin: 2px; border: 2px solid #35304a; border-radius: 8px; background-color: #1c1a27; }
+.celda.e1 { background-color: #4a2116; }
+.celda.e2 { background-color: #132f4d; }
+.celda.e3 { background-color: #3d2e1c; }
+.celda.e4 { background-color: #473f14; }
+.celda.e5 { background-color: #1c3f4a; }
+.celda.e6 { background-color: #22402c; }
+.celda.e7 { background-color: #351f49; }
+.celda.e8 { background-color: #1a3a1c; }
+.celda.nexo { border-color: #c9a45c; border-style: double; border-width: 6px; }
+.celda.velada { opacity: 0.35; }
+.celda.legal { border-color: #f3dfa6; border-style: dashed; border-width: 3px; }
+.celda.peligro { border-color: #ff5b57; }
+.eti { position: absolute; left: 0; right: 0; top: 50%; margin-top: -10px; text-align: center; font-size: 14px; opacity: 0.85; }
+.pista { position: absolute; left: 2px; right: 2px; bottom: 4px; text-align: center; font-size: 12px; color: #f3dfa6; }
+.celda .carta { left: 1px; top: 1px; right: 1px; bottom: 1px; }
+.celda.nexo .carta { left: -1px; top: -1px; right: -1px; bottom: -1px; }
+.cartel { position: absolute; left: 20px; right: 20px; top: 50%; margin-top: -32px; padding: 12px; text-align: center; font-family: Georgia, serif; font-size: 24px;
+	color: #f3dfa6; background-color: #12101a; border: 2px solid #c9a45c; border-radius: 8px; z-index: 5; }
+
+.turno { height: 40px; line-height: 36px; text-align: center; font-size: 17px; border-bottom: 3px solid #4f8dff; margin-bottom: 6px; }
+.turno.rojo { border-bottom-color: #e0484a; }
+.accion { min-width: 110px; }
+.lado .accion { display: block; width: 100%; margin-bottom: 6px; }
+.registro { position: absolute; left: 0; right: 0; bottom: 0; top: 262px; overflow-y: auto; font-size: 12px; }
+.linea-reg { margin-bottom: 4px; padding-bottom: 3px; border-bottom: 1px solid #262334; opacity: 0.8; }
+
+.mano { position: absolute; left: 0; right: 0; bottom: 0; height: 184px; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; border-top: 1px solid #35304a; }
+.mano-ancho { position: relative; height: 170px; margin: 0 auto; }
+.mano .carta { top: 10px; width: 126px; height: 156px; }
+.mano .carta .arte { height: 138px; }
+.mano .v2 { bottom: 20px; }
+
+.tapa { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 20; }
+.capa { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 10; background-color: rgba(10, 8, 16, 0.82); text-align: center; overflow-y: auto; }
+.cuadro { width: 620px; margin: 5vh auto; padding: 18px; background-color: #1c1a27; border: 2px solid #c9a45c; border-radius: 10px; }
+.mensaje { font-size: 19px; margin: 6px 0; }
+.fila { display: block; width: 100%; margin-top: 6px; text-align: left; }
+.detalle { display: flex; text-align: left; margin-bottom: 12px; }
+.detalle .carta { position: relative; width: 200px; height: 200px; flex: 0 0 200px; margin-right: 16px; }
+.detalle .datos { flex: 1; }
+.detalle p { margin-top: 8px; }
+.habilidad { color: #c9a45c; }
+.final { font-size: 40px; }
+.final.pierde { color: #ff8a86; }
+.frase { font-style: italic; margin: 8px 0; }
+.logro { color: #f3dfa6; margin: 4px 0; }
+.record { opacity: 0.8; }
+
+/* subasta */
+.subasta { text-align: center; padding-top: 2vh; }
+.explica { width: 880px; margin: 8px auto; }
+.fila-subasta { display: flex; justify-content: center; margin: 14px 0; }
+.hueco { position: relative; width: 140px; height: 182px; margin: 0 6px; }
+.hueco .carta { left: 0; top: 0; width: 140px; height: 156px; }
+.orden { position: absolute; left: 50%; margin-left: -16px; bottom: 0; width: 32px; line-height: 24px; border-radius: 12px; background-color: #c9a45c; color: #12101a; }
+.resultado { min-height: 26px; font-size: 19px; color: #f3dfa6; }
+
+/* animaciones (js/cola.js): .a-X es el final; con .ini, el punto de partida */
+.anim { will-change: transform, opacity; transition: transform 0.12s ease-out, opacity 0.12s ease-out; }
+.anim.ini { transition: none; }
+.a-aparece.ini { opacity: 0; transform: scale(1.25); }
+.a-giro.ini { transform: scaleX(0.1); }
+.a-pulso.ini { transform: scale(1.14); opacity: 0.7; }
+.a-sale { opacity: 0; transform: scale(0.6); }
+.a-sale.ini { opacity: 1; transform: none; }
+
+@media (max-width: 1199px), (max-height: 747px) {
+	button { font-size: 15px; }
+	.titulo { font-size: 42px; }
+	.lema { margin-bottom: 10px; }
+	.niveles .nivel { width: 210px; height: 130px; margin: 0 5px; }
+	.lado { width: 266px; bottom: 150px; }
+	.lado.izq { left: 10px; }
+	.lado.der { right: 10px; }
+	.panel { padding: 4px 8px; }
+	.medida { height: 42px; }
+	.numero { font-size: 28px; line-height: 32px; }
+	.rotulo-medida { top: 10px; }
+	.cuentas { font-size: 12px; margin: 4px 0 2px; }
+	.tablero { margin-left: -224px; width: 448px; height: 448px; }
+	.celda { width: 108px; height: 108px; }
+	.v { width: 22px; height: 20px; line-height: 20px; font-size: 15px; }
+	.v0, .v2 { margin-left: -11px; }
+	.v1, .v3 { margin-top: -10px; }
+	.coste { width: 22px; height: 22px; line-height: 18px; font-size: 13px; }
+	.turno { height: 32px; line-height: 28px; margin-bottom: 4px; }
+	.lado .accion { margin-bottom: 4px; }
+	.registro { top: 246px; }
+	.mano { height: 148px; }
+	.mano-ancho { height: 136px; }
+	.mano .carta { top: 8px; width: 102px; height: 126px; }
+	.mano .carta .arte { height: 108px; }
+	.explica { width: 90%; }
+	.hueco { width: 112px; height: 156px; margin: 0 4px; }
+	.hueco .carta { width: 112px; height: 130px; }
+}
+
+@media (orientation: portrait) {
+	#girar { display: block; }
+}
+
+/* iconos de los elementos: en la casilla y, pequeños, en el pie de la carta */
+.celda { background-repeat: no-repeat; background-position: 50% 18%; }
+.pie { background-repeat: no-repeat; background-position: 2px 50%; background-size: 15px 15px; }
+.celda.e1 { background-image: url(img/e/1.png); }
+.carta.e1 .pie { background-image: url(img/e/1.png); padding-left: 18px; }
+.celda.e2 { background-image: url(img/e/2.png); }
+.carta.e2 .pie { background-image: url(img/e/2.png); padding-left: 18px; }
+.celda.e3 { background-image: url(img/e/3.png); }
+.carta.e3 .pie { background-image: url(img/e/3.png); padding-left: 18px; }
+.celda.e4 { background-image: url(img/e/4.png); }
+.carta.e4 .pie { background-image: url(img/e/4.png); padding-left: 18px; }
+.celda.e5 { background-image: url(img/e/5.png); }
+.carta.e5 .pie { background-image: url(img/e/5.png); padding-left: 18px; }
+.celda.e6 { background-image: url(img/e/6.png); }
+.carta.e6 .pie { background-image: url(img/e/6.png); padding-left: 18px; }
+.celda.e7 { background-image: url(img/e/7.png); }
+.carta.e7 .pie { background-image: url(img/e/7.png); padding-left: 18px; }
+.celda.e8 { background-image: url(img/e/8.png); }
+.carta.e8 .pie { background-image: url(img/e/8.png); padding-left: 18px; }
+.celda.e1 .eti, .celda.e2 .eti, .celda.e3 .eti, .celda.e4 .eti, .celda.e5 .eti, .celda.e6 .eti, .celda.e7 .eti, .celda.e8 .eti { margin-top: -4px; }
+
+/* esquina de inicio de la partida (orden de lectura): triángulo de oro, también con una carta encima */
+.celda.esquina:after { content: ""; position: absolute; left: -4px; top: -4px; z-index: 2; border-style: solid; border-width: 18px 18px 0 0; border-color: #ffd66e transparent transparent transparent; }
+.logo { display: block; width: 300px; height: 101px; margin: 0 auto; }
