@@ -502,6 +502,7 @@ function Game() {
 			Game.Consejos.alEventos(events, state);   // CONSEJOS DE TRIKA: los nuevos esperan a que acabe la animación
 		if (Game.Progreso)
 			Game.Progreso.alEventos(events, state);   // PROGRESIÓN (contra la CPU): sacrificios, vida más baja y, al terminar, récord y logros
+		if (Game.Album) Game.Album.alEventos(events, state);   // ÁLBUM: cartas vistas, obtenidas y sus estadísticas (solo observa)
 		if (newCombo !== undefined) {
 			// the summary appears when the first bonus of the queue does, and stays until the last one arrives
 			var plan = Game.FX.bonusPlan();
@@ -1942,6 +1943,7 @@ function Game() {
 		if (Game.Consejos) Game.Consejos.reiniciar();
 		if (Game.FinPartida) Game.FinPartida.ocultar();
 		if (Game.Progreso) { if (Game.modo === "cpu") Game.Progreso.empezar(Game.settings.AI_OPPONENT, state); else Game.Progreso.partida = null; }
+		if (Game.Album) Game.Album.empezar(state, Game.modo);
 		if (window.console && console.info) {
 			console.info("TRIKA: partida con semilla " + state.seed + " (añade ?seed=" + state.seed + " a la dirección para repetirla)");
 			var setTxt = function(info) { return info.fuente === "propio" ? " (mazo propio)" : (info.set ? " (set " + info.set + ")" : ""); };
@@ -3254,6 +3256,7 @@ function Game() {
 		var aplicar = function(accion) {   // sin animar, pero anotada en el historial
 			var previo = Game.Historial ? Game.Historial.antes(state, accion) : null, evs = Engine.apply(state, accion).events;
 			if (previo) Game.Historial.anotar(state, accion, evs, previo);
+			if (Game.Album) Game.Album.alEventos(evs, state);
 		};
 		for (var i = 0; i < acciones.length; i++) {
 			aplicar(acciones[i]);
@@ -3425,6 +3428,7 @@ function Game() {
 		var evs = Engine.apply(state, accion).events;
 		if (previo) Game.Historial.anotar(state, accion, evs, previo);
 		if (Game.modo === "tutorial") Game.Tutorial.alEventos(evs, state);   // Aprende TRIKA: «ganar la subasta» es un paso más
+		if (Game.Album) Game.Album.alEventos(evs, state);   // ÁLBUM: las cartas de la subasta, boca arriba
 		for (var i = 0; i < evs.length; i++)
 			if (evs[i].type === "auction") {
 				if (window.console && console.info)   // de la subasta de cartas solo las cantidades (las del perdedor no se revelan)

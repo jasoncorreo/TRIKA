@@ -420,6 +420,7 @@ Game.Mazos = {
 			'<button data-acc="vaciar"' + (ed.ids.length ? '' : ' disabled') + '>Vaciar</button>' +
 			'<button data-acc="guardar">Guardar</button>' +
 			'<button data-acc="guardarUsar"' + (e.valido ? '' : ' disabled') + ' title="' + (e.valido ? 'Guarda y lo usa en tus partidas' : 'Solo un mazo legal se puede usar') + '">Guardar y usar</button>' +
+			(Game.AlbumUI ? '<button data-acc="album">Álbum</button>' : '') +
 			'<button data-acc="volver">Volver</button></div>' +
 			'<div class="mz-lista">' + filas + '</div>';
 	},
@@ -561,6 +562,7 @@ Game.Mazos = {
 			'<div class="mz-lista-mazos">' + h + '</div>' +
 			'<div class="mz-botones">' + (M.setsHechos().length ? '<button data-acc="hechos">Mazos hechos (' + M.setsHechos().length + ')</button>' : '') + '<button data-acc="nuevo"' + (l.length >= M.MAX_MAZOS ? ' disabled' : '') + '>Nuevo mazo</button>' +
 			'<button data-acc="importar"' + (l.length >= M.MAX_MAZOS ? ' disabled title="Máximo ' + M.MAX_MAZOS + ' mazos guardados"' : '') + '>Importar</button>' +
+			(Game.AlbumUI ? '<button data-acc="album">Álbum</button>' : '') +
 			(act ? '<button data-acc="quitarActivo">Dejar de usar el mazo en uso</button>' : '') + '<button data-acc="cerrar">Volver</button></div>';
 	},
 
@@ -829,6 +831,7 @@ Game.Mazos = {
 		case "hacerLegal": M.hacerLegal(); break;
 		case "rellenar": M.rellenar(); break;
 		case "lector": Game.LectorUI.abrir(); break;
+		case "album": Game.AlbumUI.abrir(); break;   // encima de «Mazos»: al cerrarlo, el editor sigue como estaba
 		case "vaciar": if (M.ed) { M.ed.ids = []; M.ed.sucio = true; M.ed.msg = ""; M.pintarEditor(); } break;
 		case "guardar": M.guardarEditor(false); break;
 		case "guardarUsar": M.guardarEditor(true); break;
@@ -844,7 +847,7 @@ Game.Mazos = {
 		else if (acc === "guardar" || acc === "guardarUsar") s = (M.ed && M.ed.sucio) ? "INVALID" : "DECK_SAVE";
 		else if (acc === "usar") s = "DECK_SAVE";
 		else if (acc === "cerrar") s = "PANEL_CLOSE";
-		if (Game.Sound && acc !== "importarTexto") Game.Sound.play(s);   // (importar pone el suyo)
+		if (Game.Sound && acc !== "importarTexto" && acc !== "album") Game.Sound.play(s);   // (importar y el Álbum ponen el suyo)
 		return r;
 	},
 

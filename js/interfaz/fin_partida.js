@@ -21,6 +21,7 @@ Game.FinPartida = {
 			h.push("<p class=\"fin-nuevo\">🔓 Nuevo rival desbloqueado: <b>" + esc(Game.NIVELES_IA[r.desbloquea].nombre) + "</b></p>");
 		var rec = P ? P.record(nivel, P.leer()) : "";
 		if (rec) h.push("<p class=\"fin-record\">Récord contra " + esc(n.nombre) + ": " + esc(rec) + "</p>");
+		if (Game.AlbumUI) h.push(Game.AlbumUI.htmlFin());   // cartas nuevas del Álbum (Game.Album.ultimo)
 		h.push("<div class=\"fin-botones\"><button type=\"button\" class=\"oro\" data-fin=\"revancha\">Revancha</button>" +
 			"<button type=\"button\" data-fin=\"rival\">Cambiar rival</button><button type=\"button\" data-fin=\"menu\">Menú</button></div></div>");
 		return h.join("");
@@ -38,7 +39,7 @@ Game.FinPartida = {
 		else if (est === "ofrecida") { txt = pedida ? "Empieza la revancha…" : n + " quiere la revancha."; boton = "Aceptar revancha"; }
 		else if (est === "pedida") txt = "Esperando a que " + (rival ? n : "el rival") + " acepte la revancha…";
 		if (pedida && est !== "salio") boton = "Revancha pedida";
-		return "<div class=\"fin-caja\">" + (txt ? "<p class=\"fin-red\" role=\"status\">" + txt + "</p>" : "") + "<div class=\"fin-botones\">" +
+		return "<div class=\"fin-caja\">" + (txt ? "<p class=\"fin-red\" role=\"status\">" + txt + "</p>" : "") + (Game.AlbumUI ? Game.AlbumUI.htmlFin() : "") + "<div class=\"fin-botones\">" +
 			(boton ? "<button type=\"button\" class=\"oro\" data-fin=\"revancha\"" + (pedida ? " disabled" : "") + ">" + boton + "</button>" : "") +
 			"<button type=\"button\" data-fin=\"menu\">Menú principal</button></div></div>";
 	},
@@ -78,6 +79,7 @@ Game.FinPartida = {
 	/** Botones del recuadro. */
 	accion: function(que) {
 		var F = Game.FinPartida;
+		if (que === "album") { if (Game.AlbumUI) Game.AlbumUI.abrir(); return; }   // se abre encima: el recuadro de fin sigue debajo
 		if (Game.Sound && Game.Sound.play) Game.Sound.play("BUTTON");
 		if (que === "revancha" && Game.modo === "red") {   // el recuadro sigue hasta que acepten los dos (la partida nueva lo cierra)
 			if (Game.Red.sesion) Game.Red.sesion.pedirRevancha();

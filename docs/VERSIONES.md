@@ -4,6 +4,7 @@ Cada compilación queda aquí (la más nueva arriba). Se hace con `npm run compi
 
 | Versión | Fecha y hora (Costa Rica) | Qué cambió | Pruebas |
 |---|---|---|---|
+| 241226.2238 | 2026-12-24 22:38 | Álbum coleccionador (botón en creador de mazos) | reglas 344 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 241226.2226 | 2026-12-24 22:26 | «Borrar progreso» pasa de Mis estadísticas a las Opciones del menú principal | reglas 344 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 241226.1738 | 2026-12-24 17:38 | Números de las criaturas corridos del 1 al 2820, sin huecos; ninguna carta cambia de criatura | reglas 344 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 241226.1545 | 2026-12-24 15:45 | Los jugadores solo reciben y usan cartas con criatura e ilustración (755; mazos 1, 6, 8, 11 y 100); las demás se abren solas al añadir su imagen | reglas 344 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |

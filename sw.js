@@ -9,7 +9,7 @@
  */
 
 // <generado por tools/pwa.js (npm run pwa): no editar a mano>
-var VERSION = "241226.2226";
+var VERSION = "241226.2238";
 var HUELLA_MEDIOS = "6bc1945789a5";
 var PRECACHE = [
 	"basico/basico.css",
@@ -64,6 +64,7 @@ var PRECACHE = [
 	"js/ajustes/version.js",
 	"js/datos/cartas.js",
 	"js/datos/chips.js",
+	"js/datos/colecciones.js",
 	"js/datos/creditos.js",
 	"js/datos/criaturas.js",
 	"js/datos/deck1.js",
@@ -80,6 +81,7 @@ var PRECACHE = [
 	"js/grafica/pantalla.js",
 	"js/grafica/pila_mano.js",
 	"js/grafica/victorias.js",
+	"js/interfaz/album_ui.js",
 	"js/interfaz/ayuda_reglas.js",
 	"js/interfaz/chips_ui.js",
 	"js/interfaz/consejos.js",
@@ -94,6 +96,7 @@ var PRECACHE = [
 	"js/interfaz/titulo.js",
 	"js/interfaz/trika.js",
 	"js/interfaz/viewer.js",
+	"js/juego/album.js",
 	"js/juego/central.js",
 	"js/juego/estadisticas.js",
 	"js/juego/historial.js",

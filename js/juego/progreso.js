@@ -121,18 +121,19 @@ Game.Progreso = {
 		return true;
 	},
 
-	/** Borra el récord, los logros y el progreso de Aprende TRIKA (no el interruptor de Pruebas ni las opciones). */
+	/** Borra el récord, los logros, el progreso de Aprende TRIKA y el Álbum (no el interruptor de Pruebas ni las opciones). */
 	borrar: function() {
 		try {
 			window.localStorage.removeItem(Game.Progreso.CLAVE);
 			if (Game.Tutorial && Game.Tutorial.CLAVE) window.localStorage.removeItem(Game.Tutorial.CLAVE);
 		} catch (e) { /* nada */ }
+		if (Game.Album) Game.Album.borrar();
 		Game.Progreso.partida = null;
 	},
 	/** «Borrar progreso» de Opciones (pantalla de título): pide confirmación. */
 	pedirBorrar: function() {
 		if (typeof window === "undefined" || typeof window.confirm !== "function") return false;
-		if (!window.confirm("Se borrarán tu récord contra la CPU, los rivales desbloqueados, los logros y las lecciones de Aprende TRIKA.\n¿Borrar el progreso?")) return false;
+		if (!window.confirm("Se borrarán tu récord contra la CPU, los rivales desbloqueados, los logros, las lecciones de Aprende TRIKA y tu Álbum de cartas.\n¿Borrar el progreso?")) return false;
 		Game.Progreso.borrar();
 		if (Game.Titulo && Game.Titulo.rellenarNiveles) Game.Titulo.rellenarNiveles();
 		return true;
