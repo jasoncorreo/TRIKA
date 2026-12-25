@@ -1,4 +1,4 @@
-// «Mis estadísticas» (Fase 3): js/interfaz/mis_estadisticas.js (cálculos, pantalla sin clave, Borrar progreso que no toca el historial) y sus botones.
+// «Mis estadísticas» (Fase 3): js/interfaz/mis_estadisticas.js (cálculos, pantalla sin clave), «Borrar progreso» de las Opciones del título (no toca el historial) y sus botones.
 // Uso: node test/prueba_mis_estadisticas.js   (solo imprime el resumen y los fallos)
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -58,11 +58,11 @@ prueba('sin datos: mensaje amable; con datos no sale', () => {
 	cierto(/Aún no has jugado ninguna partida/.test(M.html(v)));
 	cierto(!M.calcular(pr({APRENDIZ: 1}), null, null, {}).vacio && !/Aún no has jugado/.test(M.html(M.calcular(pr({APRENDIZ: 1}), null, null, {}))));
 	const h = M.html(M.calcular(pr({APRENDIZ: 3}, {APRENDIZ: 1}, {}, {primera: 1}), {jugador: 'A', partidas: []}, {hechas: [1]}, {totalLecciones: 23}));
-	cierto(/Primera victoria/.test(h) && /75 %/.test(h) && /1 de 23/.test(h) && /Borrar progreso/.test(h) && !/NaN|undefined/.test(h), 'html: ' + h.slice(0, 200));
+	cierto(/Primera victoria/.test(h) && /75 %/.test(h) && /1 de 23/.test(h) && !/Borrar progreso/.test(h) && !/NaN|undefined/.test(h), 'html: ' + h.slice(0, 200));
 });
 
 prueba('pantalla: se abre sin contraseña desde el título y desde el menú; Borrar progreso no toca el historial', () => {
-	const caja = {hidden: true, innerHTML: '', boton: null, querySelector: sel => (sel === '.close' ? {addEventListener() {}} : (sel === 'button[data-borrar-progreso]' ? (caja.boton = {addEventListener(e, f) { caja.alBorrar = f; }}) : null)), querySelectorAll: () => [], addEventListener() {}};
+	const caja = {hidden: true, innerHTML: '', boton: null, querySelector: sel => (sel === '.close' ? {addEventListener() {}} : null), querySelectorAll: () => [], addEventListener() {}};
 	const resto = {};
 	t.sb.document.getElementById = id => (id === 'viewer' ? caja : (resto[id] = resto[id] || {hidden: true, style: {}, innerHTML: '', classList: {add() {}, remove() {}}, addEventListener() {}, querySelector: () => null, querySelectorAll: () => []}));
 	for (const k in almacen) delete almacen[k];
@@ -75,23 +75,26 @@ prueba('pantalla: se abre sin contraseña desde el título y desde el menú; Bor
 	cierto(!G.Clave.visible() && !G.Clave.abierta, 'sin pedir la contraseña');
 	caja.hidden = true; G.Viewer.close(); caja.hidden = true;
 	M.abrir(); cierto(caja.hidden === false, 'abre desde el menú');
-	cierto(typeof caja.alBorrar === 'function', 'el botón Borrar progreso está enganchado');
-	t.global('window.confirm = () => false'); caja.alBorrar();
-	cierto('trika.progreso' in almacen, 'cancelar no borra');
-	t.global('window.confirm = () => true'); caja.alBorrar();
+	const texto = {textContent: 'Borrar progreso'}, borrar = () => G.Titulo.accion({getAttribute: a => (a === 'data-borrar-progreso' ? '' : null), disabled: false});
+	resto['titulo-opciones'] = {hidden: false, querySelector: sel => (sel === 'button[data-borrar-progreso] span' ? texto : null), querySelectorAll: () => []};
+	t.global('window.confirm = () => false'); borrar();
+	cierto('trika.progreso' in almacen && texto.textContent === 'Borrar progreso', 'cancelar no borra');
+	t.global('window.confirm = () => true'); borrar();
 	cierto(!('trika.progreso' in almacen) && !('trika.aprende' in almacen), 'borra récord, logros y lecciones');
 	cierto('trika.historial' in almacen, 'el historial se queda');
-	cierto(/Aún no has jugado/.test(caja.innerHTML), 'se refresca sola');
+	cierto(texto.textContent === 'Progreso borrado', 'avisa de que se borró');
+	G.Titulo.irA('opciones'); cierto(texto.textContent === 'Borrar progreso', 'al volver a entrar, el texto de siempre');
+	M.abrir(); cierto(/Aún no has jugado/.test(caja.innerHTML), 'Mis estadísticas queda vacía');
 });
 
-prueba('botones: título (antes de Créditos) y menú normal (tras Reglas y bonos); ya no en Opciones; Estadísticas de equilibrio solo en Pruebas', () => {
+prueba('botones: título (antes de Créditos) y menú normal (tras Reglas y bonos); Borrar progreso solo en Opciones del título; Estadísticas de equilibrio solo en Pruebas', () => {
 	const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 	const principal = html.split('id="titulo-principal"')[1].split('id="titulo-pruebas"')[0];
 	cierto(principal.indexOf('data-mis-estadisticas') > 0 && principal.indexOf('data-mis-estadisticas') < principal.indexOf('data-creditos'), 'título');
 	const panel = html.split('id="menu-panel"')[1].split('id="fin-partida"')[0], antes = panel.split('id="menu-pruebas"')[0], pruebas = panel.split('id="menu-pruebas"')[1];
 	const i = antes.indexOf('id="reglas-btn"'), j = antes.indexOf('id="mis-estadisticas-btn"'), k = antes.indexOf('id="opciones-btn"');
 	cierto(i >= 0 && j > i && k > j, 'menú: tras Reglas y bonos');
-	cierto(html.indexOf('id="borrar-progreso"') < 0 && !/<span>Borrar progreso<\/span>/.test(html), 'Borrar progreso ya no está en Opciones');
+	cierto(html.split('data-borrar-progreso').length === 2 && principal.indexOf('data-borrar-progreso') > principal.indexOf('data-creditos') && panel.indexOf('Borrar progreso') < 0, 'Borrar progreso: una vez, tras Créditos en las Opciones del título');
 	cierto(pruebas.indexOf('id="historial-btn"') >= 0 && antes.indexOf('historial-btn') < 0, 'Estadísticas de equilibrio, solo en Pruebas');
 	cierto(html.split('id="titulo-pruebas"')[1].split('id="titulo-jugar"')[0].indexOf('data-estadisticas') > 0 && principal.indexOf('data-estadisticas>') < 0, '...y en el título solo dentro del panel Pruebas (con clave)');
 	cierto(html.indexOf('js/interfaz/mis_estadisticas.js') > html.indexOf('js/interfaz/viewer.js') && html.indexOf('js/interfaz/mis_estadisticas.js') > html.indexOf('js/juego/progreso.js'), 'orden de scripts');

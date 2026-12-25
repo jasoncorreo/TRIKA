@@ -2,7 +2,7 @@
 
 /**
  * Pantalla de título (fase C): superposición HTML (#titulo en index.html) con Jugar / Aprender / Mazos / Opciones / Instalar.
- * Paneles: "principal", "opciones" (Conectar teléfono, Pruebas, Modo básico, Mis estadísticas, Créditos), "jugar" (Contra la CPU, En red [próximamente], Dos jugadores) y "aprender" (las lecciones de Aprende TRIKA, generadas por Game.Tutorial.actualizarMarcas).
+ * Paneles: "principal", "opciones" (Conectar teléfono, Pruebas, Modo básico, Mis estadísticas, Créditos, Borrar progreso), "jugar" (Contra la CPU, En red [próximamente], Dos jugadores) y "aprender" (las lecciones de Aprende TRIKA, generadas por Game.Tutorial.actualizarMarcas).
  * Teclado: flechas arriba/abajo, Enter, Esc (vuelve al panel anterior). La partida se crea al elegir modo (Game.elegirModo).
  */
 Game.Titulo = {
@@ -44,6 +44,7 @@ Game.Titulo = {
 		T.indice = 0;
 		if (nombre === "cpu") T.rellenarNiveles();   // récord y candados al día
 		if (nombre === "pruebas") T.rellenarPruebas();
+		if (nombre === "opciones") T.textoBorrar("Borrar progreso");
 		if (nombre === "aprender" && Game.Tutorial && Game.Tutorial.actualizarMarcas) {   // lista de lecciones con ✓, progreso «n de N» y la primera sin hacer seleccionada
 			var primera = Game.Tutorial.actualizarMarcas();
 			if (typeof primera === "number" && primera >= 0) T.indice = primera;
@@ -75,6 +76,11 @@ Game.Titulo = {
 				"<small class=\"nv-frase\">" + (abierto ? "«" + esc(n.frase || "") + "»" : "🔒 " + esc(P.requisito(id))) + "</small>" +
 				(rec ? "<small class=\"nv-record\">Récord: " + esc(rec) + "</small>" : "");
 		});
+	},
+	/** Texto del botón «Borrar progreso» de Opciones: al borrar dice «Progreso borrado» hasta volver a entrar. */
+	textoBorrar: function(texto) {
+		var p = Game.Titulo.el("titulo-opciones"), s = p && p.querySelector ? p.querySelector("button[data-borrar-progreso] span") : null;
+		if (s) s.textContent = texto;
 	},
 	/** Menú Pruebas: estado de «Desbloquear todos los niveles» y botón «Leer carta (NFC)», que solo existe en el APK con NFC. */
 	rellenarPruebas: function() {
@@ -140,6 +146,9 @@ Game.Titulo = {
 			Game.Pwa.instalar();   // instala la aplicación (js/interfaz/pwa.js); el botón solo se ve si se puede
 		else if (btn.getAttribute("data-creditos") !== null)
 			Game.Viewer.open("credits");
+		else if (btn.getAttribute("data-borrar-progreso") !== null) {   // pide confirmación; no toca el historial (js/juego/progreso.js)
+			if (Game.Progreso.pedirBorrar()) T.textoBorrar("Progreso borrado");
+		}
 		else if (btn.getAttribute("data-basico") !== null)
 			window.location.href = "basico/index.html";   // versión ultraligera, en su propia página (basico/)
 		else if (btn.getAttribute("data-mis-estadisticas") !== null)

@@ -129,7 +129,7 @@ Game.Progreso = {
 		} catch (e) { /* nada */ }
 		Game.Progreso.partida = null;
 	},
-	/** «Borrar progreso» del menú de opciones: pide confirmación. */
+	/** «Borrar progreso» de Opciones (pantalla de título): pide confirmación. */
 	pedirBorrar: function() {
 		if (typeof window === "undefined" || typeof window.confirm !== "function") return false;
 		if (!window.confirm("Se borrarán tu récord contra la CPU, los rivales desbloqueados, los logros y las lecciones de Aprende TRIKA.\n¿Borrar el progreso?")) return false;

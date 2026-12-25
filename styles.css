@@ -492,9 +492,6 @@ body.sin-pruebas #menu-pruebas { display: none; }
 #viewer .me-logro { padding: 3px 0; opacity: 0.6; }
 #viewer .me-logro.ok { opacity: 1; color: #9fe0a8; }
 #viewer .me-logro small { display: block; color: #a9aec0; }
-#viewer .me-borrar { margin-top: 14px; text-align: center; }
-#viewer .me-borrar button { font: inherit; color: #d8d4c8; background: #262b3a; border: 1px solid #4b5266; border-radius: 4px; padding: 6px 14px; cursor: pointer; }
-#viewer .me-borrar button:hover { border-color: #c96a6a; color: #f2c4c4; }
 #opciones-sec { border-left: 2px solid #4b5266; margin: 2px 0 4px 6px; padding-left: 4px; }
 #opciones-sec .item.rule.bloqueada { opacity: 0.5; cursor: default; }
 /* PROGRESIÓN (Fase 3): tarjetas de nivel del panel «Contra la CPU» y recuadro de fin de partida */

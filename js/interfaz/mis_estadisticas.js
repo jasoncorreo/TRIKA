@@ -3,7 +3,7 @@
 /**
  * «MIS ESTADÍSTICAS» (Fase 3, 21-dic-2026): pantalla del jugador, sin contraseña. Solo lee resúmenes de lo que ya guarda el navegador:
  *   trika.progreso (Game.Progreso: récord por nivel y logros), trika.aprende (Game.Tutorial) y trika.historial (Game.Historial, solo
- *   el resultado de cada partida; nunca muestra jugadas ni lo exporta). «Borrar progreso» vive aquí; NO borra el historial.
+ *   el resultado de cada partida; nunca muestra jugadas ni lo exporta). «Borrar progreso» está en Opciones del título (titulo.js).
  * Las estadísticas de equilibrio (Game.EstadisticasUI) son solo del menú Pruebas, con contraseña.
  * `calcular` es puro (las pruebas le pasan datos de ejemplo); `html` lo pinta; `abrir` lo muestra en Game.Viewer (kind "misEstadisticas").
  */
@@ -89,17 +89,8 @@ Game.MisEstadisticas = {
 		h.push("<h3>Otras partidas</h3>");
 		h.push(fila("En red (jugadas)", d.red.jugadas) + (d.red.jugadas ? fila("En red: ganadas · perdidas · empates", d.red.ganadas + " · " + d.red.perdidas + " · " + d.red.empates) : "") +
 			fila("Dos jugadores en la misma pantalla", d.local));
-		h.push("<div class=\"me-borrar\"><button type=\"button\" data-borrar-progreso title=\"Borra tu récord contra la CPU, los rivales desbloqueados, los logros y las lecciones de Aprende TRIKA (pide confirmación)\">Borrar progreso</button></div>");
 		return h.join("");
 	},
 
-	abrir: function() { Game.Viewer.open("misEstadisticas"); },
-
-	/** Botón «Borrar progreso» de la pantalla: pide confirmación, borra (no toca el historial) y refresca. */
-	borrar: function() {
-		if (!Game.Progreso.pedirBorrar()) return false;
-		if (Game.Titulo && Game.Titulo.rellenarNiveles) Game.Titulo.rellenarNiveles();
-		if (Game.Viewer && Game.Viewer.kind === "misEstadisticas") Game.Viewer.render();
-		return true;
-	}
+	abrir: function() { Game.Viewer.open("misEstadisticas"); }
 };

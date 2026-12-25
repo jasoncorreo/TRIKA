@@ -395,9 +395,6 @@ Game.Viewer = {
 		box.innerHTML = '<div class="panel"><div class="head"><h2>' + V.esc(title) + '</h2>' +
 			'<button class="close" title="Cerrar (Esc)">&times;</button></div>' + body + '</div>';
 		box.querySelector(".close").addEventListener("click", V.close, false);
-		var borrarProg = box.querySelector("button[data-borrar-progreso]");   // «Borrar progreso» (Mis estadísticas)
-		if (borrarProg)
-			borrarProg.addEventListener("click", function() { if (Game.MisEstadisticas) Game.MisEstadisticas.borrar(); }, false);
 		var moves = box.querySelectorAll("button[data-move]");
 		for (var mb = 0; mb < moves.length; mb++)
 			moves[mb].addEventListener("click", V.onMove, false);

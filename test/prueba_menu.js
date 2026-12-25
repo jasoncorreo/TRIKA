@@ -74,7 +74,7 @@ prueba('index.html: pantalla de título con Jugar / Aprender / Pruebas / Crédit
 	for (const a of ['data-ir="jugar"', 'data-ir="aprender"', 'data-mazos', 'data-ir="pruebas"', 'data-mis-estadisticas', 'data-creditos']) if (principal.indexOf(a) < 0) throw new Error('falta ' + a);
 	const delante = principal.split('id="titulo-pruebas"')[0], [raiz, opciones] = delante.split('id="titulo-opciones"'), orden = s => s.match(/<button[^>]*>.*?<\/button>/g).map(b => b.match(/<span>(.*?)<\/span>/)[1]), pruebas = principal.split('id="titulo-pruebas"')[1], css = fs.readFileSync(path.join(__dirname, '..', 'styles.css'), 'utf8');
 	eq(orden(raiz), ['Jugar', 'Aprender', 'Mazos', 'Opciones', 'Instalar TRIKA'], 'menú principal');
-	eq(orden(opciones), ['Conectar teléfono', 'Pruebas', 'Modo básico', 'Mis estadísticas', 'Créditos', 'Volver'], 'menú Opciones');
+	eq(orden(opciones), ['Conectar teléfono', 'Pruebas', 'Modo básico', 'Mis estadísticas', 'Créditos', 'Borrar progreso', 'Volver'], 'menú Opciones');
 	for (const a of ['data-modo="pruebas"', 'data-estadisticas', 'data-bonos']) if (pruebas.indexOf(a) < 0 || delante.indexOf(a) >= 0) throw new Error(a + ' va solo en el menú de Pruebas');
 	if (!/id="historial-btn"/.test(html) || !/sin-pruebas #menu-pruebas/.test(css)) throw new Error('Estadísticas solo se abre desde el menú del modo Pruebas');
 	if (principal.indexOf('data-ir="aprender"') > principal.indexOf('data-mazos') || principal.indexOf('data-mazos') > principal.indexOf('data-ir="pruebas"')) throw new Error('«Mazos» va entre Aprender y Pruebas');
