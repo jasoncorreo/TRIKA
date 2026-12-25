@@ -212,7 +212,7 @@ function nodo() {
 function pagina(url, opc) {
 	opc = opc || {};
 	const u = new URL(url), elementos = {}, ventana = {}, doc = {}, res = {registros: [], mensajes: [], recargas: 0, enlaces: [], updates: 0};
-	for (const id of ['pwa-instalar', 'pwa-ios', 'pwa-aviso', 'gameCanvas', 'titulo']) elementos[id] = nodo();
+	for (const id of ['pwa-instalar', 'pwa-salir', 'pwa-ios', 'pwa-aviso', 'gameCanvas', 'titulo']) elementos[id] = nodo();
 	const sw = Object.assign(nodo(), {controller: opc.controlada ? {postMessage: m => res.mensajes.push(m)} : null});
 	const registro = {waiting: opc.esperando ? {postMessage: m => res.mensajes.push(m)} : null, installing: null, update: async () => { res.updates++; }, addEventListener() {}};
 	sw.register = async (s, o) => { res.registros.push([s, o]); return registro; };
@@ -226,7 +226,7 @@ function pagina(url, opc) {
 	const sb = {Game, window, document, Date, console};
 	vm.createContext(sb);
 	vm.runInContext(leer('js/interfaz/pwa.js'), sb, {filename: 'pwa.js'});
-	return Object.assign(res, {Game, elementos, ventana, sw, registro, cargar: async () => { if (ventana.load) ventana.load(); await respiro(); }});
+	return Object.assign(res, {window, Game, elementos, ventana, sw, registro, cargar: async () => { if (ventana.load) ventana.load(); await respiro(); }});
 }
 
 prueba('file:// no hace nada; localhost no registra; ?sw=1 sí; carga sin navigator', async () => {
@@ -304,6 +304,13 @@ prueba('instalar: botón con beforeinstallprompt, oculto si ya está instalada, 
 	cierto(!ipad.elementos['pwa-instalar'].hidden, 'iPad');
 	ipad.Game.Pwa.instalar();
 	igual([ipad.elementos['pwa-ios'].hidden, ipad.elementos['pwa-ios'].textContent], [false, 'Compartir → Agregar a inicio']);
+});
+
+prueba('salir: solo en la app instalada; cierra la ventana o explica cómo', async () => {
+	const w = pagina(BASE); await w.cargar(); cierto(w.elementos['pwa-salir'].hidden, 'en el navegador no se ve');
+	const p = pagina(BASE, {instalada: true}); await p.cargar(); cierto(!p.elementos['pwa-salir'].hidden, 'en la app sí');
+	p.window.close = () => { p.window.closed = true; }; p.Game.Pwa.salir(); p.luego(); cierto(p.elementos['pwa-ios'].hidden, 'cerrada: sin nota');
+	p.window.closed = false; p.window.close = () => {}; p.Game.Pwa.salir(); p.luego(); cierto(!p.elementos['pwa-ios'].hidden && /inicio/.test(p.elementos['pwa-ios'].textContent), 'no se pudo: nota');
 });
 
 (async () => {

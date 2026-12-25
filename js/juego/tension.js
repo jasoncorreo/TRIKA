@@ -50,7 +50,7 @@ Game.Tension = (function() {
 		var a = Engine.life(state, Engine.PLAYER), b = Engine.life(state, Engine.OPPONENT);
 		var vida = limitar(1 - Math.min(a, b) / inicial) + T.PESO_DIFERENCIA * Math.abs(a - b) / inicial;
 		var n = 0, t = 0;
-		if (regla(rules, "VICTORIA_NEXOS") && state.board)
+		if (state.board && rules && Engine.nexosAbiertosCon(rules, a, b))
 			n = Math.max(Engine.nexosDe(state.board, Engine.PLAYER, rules), Engine.nexosDe(state.board, Engine.OPPONENT, rules));
 		if (regla(rules, "VICTORIA_TRIADA")) t = Math.max(contarTriada(state.player), contarTriada(state.opponent));
 		var valor = limitar(Math.max(vida, T.RIESGO_NEXOS[Math.min(n, 4)] || 0, T.RIESGO_TRIADA[Math.min(t, 3)] || 0));

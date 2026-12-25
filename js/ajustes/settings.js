@@ -316,7 +316,7 @@ Game.BONUS_OPTIONS = (function() {
 			function() { return "maná de los bonos de esa jugada"; }),
 		bono("ULTRA", "¡ULTRA! ×2", function() { return "Una jugada con " + R("ULTRA_TIPOS") + " o más tipos distintos de bono (no cuentan Nexo ni Combo): los bonos de la jugada se multiplican"; }, function() { return "maná de los bonos de la jugada"; }),
 		// ---- victorias alternativas (16-dic-2026): terminan la partida sin quitar vida; cada una con su interruptor (no son bonos de maná)
-		{id: "VICTORIA_NEXOS", texto: "¡CONQUISTA DE NEXOS!", desc: function() { return "Ganas al terminar tu jugada si tienes cartas de tu color en las " + Engine.nexusCells(Game).length + " casillas Nexo (las esquinas); cuenta el dueño actual de cada carta"; },
+		{id: "VICTORIA_NEXOS", texto: "¡CONQUISTA DE NEXOS!", desc: function() { return "Ganas al terminar tu jugada si tienes cartas de tu color en las " + Engine.nexusCells(Game).length + " casillas Nexo (las esquinas); cuenta el dueño actual de cada carta" + (Game.NEXOS_VIDA_CIERRE > 0 ? ". Solo mientras los dos tengan más de " + Game.NEXOS_VIDA_CIERRE + " de vida" : ""); },
 			valor: function() { return "Victoria inmediata"; }, on: {VICTORIA_NEXOS: true}, off: {VICTORIA_NEXOS: false}},
 		{id: "VICTORIA_TRIADA", texto: "¡TRÍADA PERFECTA!", desc: function() { return "Cada línea que formas enciende el marcador de su dirección (─ horizontal, │ vertical, ╱ diagonal); si el rival forma una línea se te apagan los tres. Con los tres encendidos al terminar tu jugada, ganas"; },
 			valor: function() { return "Victoria inmediata"; }, on: {VICTORIA_TRIADA: true}, off: {VICTORIA_TRIADA: false}}

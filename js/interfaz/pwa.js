@@ -9,6 +9,7 @@ Game.Pwa = (function() {
 	var P = {};
 	var TEXTO_NUEVA = "Nueva versión disponible — tocar para actualizar";
 	var TEXTO_IOS = "Compartir → Agregar a inicio";
+	var TEXTO_SALIR = "Tu teléfono no deja cerrar la app desde aquí: vuelve al inicio o deslízala fuera de las apps recientes.";
 	var ENTRE_BUSQUEDAS_MS = 10 * 60 * 1000;
 
 	var registro = null, evInstalar = null, ultima = 0, controlada = false, pulsada = false, recargada = false, otraActivo = false, iniciado = false;
@@ -143,7 +144,8 @@ Game.Pwa = (function() {
 	// ---------------------------------------------------------------- instalar
 
 	function pintarInstalar() {
-		var b = el("pwa-instalar"), ios = el("pwa-ios");
+		var b = el("pwa-instalar"), ios = el("pwa-ios"), salir = el("pwa-salir");
+		if (salir) salir.hidden = !P.instalada();   // un navegador no deja cerrar sus pestañas: solo en la app
 		var ver = !P.instalada() && (!!evInstalar || P.esIOS(window.navigator));
 		if (b) b.hidden = !ver;
 		if (ios && !ver) ios.hidden = true;
@@ -161,6 +163,17 @@ Game.Pwa = (function() {
 			ios.textContent = TEXTO_IOS;
 			ios.hidden = !ios.hidden;
 		}
+	};
+
+	/** Botón «Salir» del menú principal: cierra la ventana de la app. Si el sistema no lo permite, dice cómo hacerlo. */
+	P.salir = function() {
+		window.close();
+		window.setTimeout(function() {
+			var nota = el("pwa-ios");
+			if (window.closed || !nota) return;
+			nota.textContent = TEXTO_SALIR;
+			nota.hidden = false;
+		}, 600);
 	};
 
 	// ---------------------------------------------------------------- arranque

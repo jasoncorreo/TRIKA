@@ -1136,6 +1136,19 @@ FX.onEvents = function(ev) {
 		if (a1 === a2) falla('el aura no late sin REDUCED_FX');
 		V.reloj = t0;
 
+		// 3b) CIERRE DE LOS NEXOS (24-dic-2026): se apagan todas las esquinas y su aviso; sale «¡Nexos apagados!» entero, en horizontal y vertical, y se va solo
+		nexo(0, 'true', 'true', 1); nexo(3, 'true', 'true', 2); nexo(12, 'true', 'true', 3); esperar(() => V.estado().nexos[12], 60);
+		evalJuego('handleEvents([{type: "nexosCerrados", vida: 10}])'); esperar(() => !V.estado().nexos[0], 60);
+		if (Object.keys(V.estado().nexos).length || V.avisoActivo(false)) falla('al cerrarse los Nexos sigue el brillo o el aviso de peligro');
+		for (const [w, h] of [[W0, H0], [390, 700]]) {
+			global('window.innerWidth = ' + w + '; window.innerHeight = ' + h); evalJuego('resize()');
+			const g = grabar(); J.context = g.cx; V.dibujarAviso(Hud.area(true), true, game.getState().rules); J.context = cxOriginal;
+			if (g.reg.textos.map(x => x.s).join(' ') !== V.TEXTO_CERRADOS) falla('aviso de Nexos apagados: ' + g.reg.textos.map(x => x.s).join('|'));
+		}
+		global('window.innerWidth = ' + W0 + '; window.innerHeight = ' + H0); evalJuego('resize()');
+		{ const r0 = V.reloj, fin = Date.now() + 9000; V.reloj = () => fin; const g = grabar(); J.context = g.cx; V.dibujarAviso(Hud.area(true), true, game.getState().rules); J.context = cxOriginal; V.reloj = r0;
+		  if (g.reg.textos.length) falla('el aviso de Nexos apagados no se va'); }
+
 		// 4) TRÍADA: cada marcador espera a que se vea su línea (brillo de ~520 ms) y suena al encender y al apagar
 		nuevaPartida();
 		sonidos();

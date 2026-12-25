@@ -180,7 +180,8 @@ Game.Viewer = {
 		var nota = function(on, html) { return '<p class="note' + (on ? '' : ' off') + '">' + html + (on ? '' : ' <i>(desactivada)</i>') + '</p>'; };
 		return nota(R("VICTORIA_NEXOS"), '<b>¡CONQUISTA DE NEXOS!</b> Ganas al terminar tu jugada si tienes cartas de tu color en las ' + Engine.nexusCells(Game).length +
 				' esquinas del tablero (las casillas Nexo), aunque el rival conserve toda su vida. Cada esquina tuya brilla con tu color y late más fuerte con 2 y con 3; ' +
-				'cuando tienes 3, tu rival ve el aviso «¡3 Nexos! Protege la cuarta esquina». Una esquina se pierde si te la capturan o sale en una línea.') +
+				'cuando tienes 3, tu rival ve el aviso «¡3 Nexos! Protege la cuarta esquina». Una esquina se pierde si te la capturan o sale en una línea.' +
+				(Game.NEXOS_VIDA_CIERRE > 0 ? ' Solo vale mientras los dos jugadores tengan más de ' + Game.NEXOS_VIDA_CIERRE + ' de vida: cuando uno baja a ' + Game.NEXOS_VIDA_CIERRE + ' o menos, las esquinas se apagan y ya no se gana por ellas.' : '')) +
 			nota(R("VICTORIA_TRIADA"), '<b>¡TRÍADA PERFECTA!</b> Junto a la placa de cada jugador hay tres marcadores: ─ horizontal, │ vertical y ╱ diagonal (las dos diagonales cuentan igual). ' +
 				'Cada línea que formas enciende el marcador de su dirección. Si el rival forma una línea, se te apagan los tres. ' +
 				'Ganas al terminar tu jugada con los tres encendidos.');

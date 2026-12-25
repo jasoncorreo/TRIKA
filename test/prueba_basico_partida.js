@@ -86,7 +86,7 @@ function comprobar(t) {
 		eq(p.uno('cuentas').textContent, 'Mano ' + lado.hand.length + ' · Mazo ' + lado.deck.length + ' · Cementerio ' + lado.graveyard.length + ' · Destierro ' + lado.exile.length);
 		eq(p.porClase('marcador').map(m => m.tiene('encendido')), ['horizontal', 'vertical', 'diagonal'].map(k => !!lado.triada[k]), 'Tríada:');
 		const mios = E.nexusCells(s.rules).filter(i => s.board[i] && s.board[i].owner === o).length;
-		eq(p.uno('nexos').textContent, 'Nexos ' + mios + ' de 4');
+		eq(p.uno('nexos').textContent, t.Engine.nexosAbiertos(s) ? 'Nexos ' + mios + ' de 4' : 'Nexos cerrados');
 	});
 	const turno = app.uno('turno');
 	eq(turno.textContent, E.isOver(s) ? 'Partida terminada' : s.turn ? 'Tu turno' : 'Turno del rival', 'turno:');

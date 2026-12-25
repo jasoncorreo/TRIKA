@@ -480,7 +480,7 @@ Game.LECCIONES = (function() {
 			pasos: [
 				{texto: "Quitar vida no es la única forma de ganar. Mira las 4 esquinas: los Nexos.", resaltar: {casillas: [1, 4, 13, 16]}},
 				{texto: "Si al terminar tu jugada las 4 son azules, ganas al instante."},
-				{texto: "Las capturadas también cuentan. Cuantos más Nexos, más rápido late su luz."},
+				{texto: "Las capturadas cuentan. Si alguien baja a 10 de vida, los Nexos se apagan."},
 				{texto: "Y al revés: si el rival tiene 3, ¡defiende la cuarta!", gesto: "duda"},
 				{texto: "Captura la última esquina.", resaltar: {carta: K(4, 4, 6, 4), casilla: 12},   // enlace: repite la meta
 					espera: {evento: "victoria", dueno: "jugador", motivo: "nexos"}}

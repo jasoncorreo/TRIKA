@@ -159,7 +159,7 @@ AI.prototype = {
 		this.info.ventaja = !!mods.ventaja;                // ¡VENTAJA! (turnModifiers): su primera línea dobla el maná de los bonos                 // RACHA (turnModifiers)
 		this.info.retorno = mods.retorno || 0;             // ¡RETORNO! pendiente: > 0 cartas mías por recuperar, < 0 del rival
 		// VICTORIAS ALTERNATIVAS (16-dic-2026): las 4 esquinas (VICTORIA_NEXOS) y los 3 marcadores (VICTORIA_TRIADA, vía turnModifiers); apagadas = null/false
-		this.info.vicNexos = !!Engine.rule(Game, "VICTORIA_NEXOS");
+		this.info.vicNexos = Engine.nexosAbiertosCon(Game, this.info.thisLife, this.info.thatLife);   // NEXOS_VIDA_CIERRE: cerrados, las esquinas ya no importan
 		this.info.triadaPropia = mods.triadaPropia || null;
 		this.info.triadaRival = mods.triadaRival || null;
 		// SOLO_PROTECTION: a card placed alone now would be protected (with SOLO_PROTECTION_FIRST_ONLY only the first card of the game)
@@ -445,6 +445,7 @@ AI.prototype = {
 				else if (q !== undefined) antesRival++;
 			}
 			var mio = this.contarNexos(own, cells, owner), rival = this.contarNexos(own, cells, !owner);
+			if (!Engine.nexosAbiertosCon(Game, inf.thisLife - sim.oppPoints, inf.thatLife - sim.points)) mio = rival = 0;   // esta jugada los cierra: nadie gana por ellos
 			if (mio === cells.length && vivo)
 				v.win = true;
 			v.nex = this.vicNivel(mio) - this.vicNivel(antesMio) - 0.8 * (this.vicNivel(rival) - this.vicNivel(antesRival));

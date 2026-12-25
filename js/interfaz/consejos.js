@@ -100,7 +100,7 @@ Game.Consejos = {
 			if (vida > 0 && vida <= 5) add("vidaBaja");
 			for (p = 0; p < state.board.length; p++) if (state.board[p] !== undefined) cartas++;
 			if (cartas >= 14) add("casiLleno");
-			if (E.rule(state.rules, "VICTORIA_NEXOS")) {
+			if (E.nexosAbiertos(state)) {
 				E.nexusCells(state.rules).forEach(function(c) { if (state.board[c] !== undefined && state.board[c].owner === E.OPPONENT) rojos++; });
 				if (rojos === 3) add("nexosRival");
 			}

@@ -142,6 +142,8 @@ Game.Titulo = {
 			Game.Tutorial.iniciar(Number(v));
 		else if (btn.getAttribute("data-volver") !== null)
 			T.atras();
+		else if (btn.getAttribute("data-salir") !== null)
+			Game.Pwa.salir();   // cierra la app instalada (js/interfaz/pwa.js); en el navegador el botón no se ve
 		else if (btn.getAttribute("data-instalar") !== null)
 			Game.Pwa.instalar();   // instala la aplicación (js/interfaz/pwa.js); el botón solo se ve si se puede
 		else if (btn.getAttribute("data-creditos") !== null)

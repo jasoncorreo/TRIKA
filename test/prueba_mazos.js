@@ -266,6 +266,16 @@ prueba('cartas de las personas: solo las que tienen criatura e ilustración (edi
 			cierto(t.ev('state.deckInfo.player.set !== state.deckInfo.opponent.set'), 'sets distintos');
 		}
 		cierto(iaFuera > 0, 'la IA usa todas las cartas');
+		{   // en red y dos jugadores: el segundo mazo al azar sale de la mitad más parecida al primero (o al mazo propio del otro)
+			const S = M.setsHechos(), ids = n => M.hecho('set:' + n).ids, vistos = {};
+			for (let s = 1; s <= 40; s++) {
+				const m = {player: null, opponent: null}, r = M.completarAzar(s, m, ['player', 'opponent']);
+				cierto(M.masParecidos(S.filter(x => x !== r.player), m.player).indexOf(r.opponent) >= 0, 'parecidos ' + s); vistos[r.player + '-' + r.opponent] = 1;
+				const o = {player: ids(S[0]), opponent: null}, q = M.completarAzar(s, o, ['player', 'opponent']);
+				cierto(q.player === undefined && M.masParecidos(S, o.player).indexOf(q.opponent) >= 0, 'parecido al propio ' + s);
+			}
+			cierto(Object.keys(vistos).length >= 5, 'sigue habiendo variedad'); eq(M.distancia(ids(S[0]), ids(S[0])), 0); eq(M.masParecidos(S, ids(S[1]))[0], S[1]);
+		}
 		G.settings.SEED = undefined; G.aplicarModo('cpu'); t.game.nuevaPartida(); const a = t.ev('state.seed'); t.game.nuevaPartida(); cierto(a !== t.ev('state.seed'), 'sin semilla fija, partidas distintas');
 		const guardada = G.CRIATURA_DE; G.CRIATURA_DE = {}; let n = 0; for (const id of con) if (n++ % 3) G.CRIATURA_DE[id] = guardada[id];   // ningún set entero
 		const m = {player: null, opponent: null}; eq(M.setsHechos().length, 0); M.completarAzar(9, m, ['player', 'opponent']); cierto(M.estado(m.player).valido && M.estado(m.opponent).valido, 'sin mazos hechos enteros: al azar con las disponibles');

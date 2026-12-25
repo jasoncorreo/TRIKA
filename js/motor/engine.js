@@ -370,6 +370,7 @@ var Engine = (function() {
 		// CONDICIONES DE VICTORIA ALTERNATIVAS (decisión del usuario, 16-dic-2026): se miran al terminar de resolverse la jugada de quien las logra,
 		// solo si nadie quedó a 0 de vida ni perdió ya (la vida manda; los dos a 0 = empate)
 		VICTORIA_NEXOS: true,             // gana quien, al terminar su jugada, tiene cartas de su color en las 4 casillas de NEXUS_CELLS (cuenta el dueño actual; aunque BONUS_NEXO esté apagado)
+		NEXOS_VIDA_CIERRE: 10,            // (24-dic-2026, decisión del usuario) la Conquista de Nexos solo vale mientras los DOS jugadores tengan más de esta vida; al bajar alguno, los Nexos se cierran (state.nexos vacío, evento "nexosCerrados"). 0 o ausente (partidas guardadas antiguas) = nunca
 		VICTORIA_TRIADA: true,            // gana quien, al terminar su jugada, tiene encendidos los 3 marcadores side.triada (horizontal, vertical, diagonal); la línea del rival los apaga todos
 		BONUS_COMBO: true,                // +1 por cada tipo de bono de jugada más allá del primero
 		COMBO_MAX: null,                  // tope del bono COMBO (null = sin tope)
@@ -495,6 +496,16 @@ var Engine = (function() {
 		if (Math.floor(a / n) === Math.floor(b / n)) return "horizontal";
 		if (a % n === b % n) return "vertical";
 		return "diagonal";
+	};
+
+	/** ¿Con estas vidas sigue abierta la Conquista de Nexos? (VICTORIA_NEXOS y las dos vidas por encima de NEXOS_VIDA_CIERRE) */
+	E.nexosAbiertosCon = function(rules, vidaA, vidaB) {
+		var cierre = rules.NEXOS_VIDA_CIERRE || 0;   // sin la clave (partidas guardadas antes del 24-dic-2026) no se cierran nunca
+		return !!E.rule(rules, "VICTORIA_NEXOS") && (cierre <= 0 || Math.min(vidaA, vidaB) > cierre);
+	};
+	/** ¿Se puede ganar ahora por Nexos? La vida nunca sube: una vez cerrados, no se vuelven a abrir. */
+	E.nexosAbiertos = function(state) {
+		return E.nexosAbiertosCon(state.rules, E.life(state, E.PLAYER), E.life(state, E.OPPONENT));
 	};
 
 	/** Cuántas casillas Nexo (NEXUS_CELLS) tienen una carta de `owner` ahora mismo. */
@@ -2394,9 +2405,10 @@ var Engine = (function() {
 		// 24-nov-2026 (decisión del usuario): cada carta exhumada cuesta EXHUMAR_LIFE_COST de vida (con vida <= 0, derrota por vida)
 		var lifeCost = R(rules, "EXHUMAR_LIFE_COST") || 0;
 		if (lifeCost > 0) {
-			var ex = E.side(state, state.turn);
+			var ex = E.side(state, state.turn), abiertos = E.nexosAbiertos(state);
 			ex.lifeLost = (ex.lifeLost || 0) + lifeCost;
 			events.push({type: "lifeLoss", owner: state.turn, amount: lifeCost, life: E.life(state, state.turn), reason: "exhumar"});
+			if (abiertos && !E.nexosAbiertos(state)) cerrarNexos(state, events);
 		}
 		return undefined;
 	}
@@ -2411,7 +2423,7 @@ var Engine = (function() {
 	function resolvePlay(state, events) {
 		var rules = state.rules;
 		var card = state.lastPlay.card, position = state.lastPlay.position;
-		var nexosAntes = R(rules, "VICTORIA_NEXOS") ? nexosDuenos(state, position) : undefined;   // dueños de las casillas Nexo antes de la jugada (sin la carta recién colocada)
+		var nexosAntes = E.nexosAbiertos(state) ? nexosDuenos(state, position) : undefined;   // dueños de las casillas Nexo antes de la jugada (sin la carta recién colocada)
 
 		// capturas: todas a la vez, solo ataca la carta colocada
 		var details = state.lastNoCapture ? [] : E.captureDetails(state.board, state.elements, card, position, rules);   // cada carta lleva su firstBonus
@@ -2488,8 +2500,10 @@ var Engine = (function() {
 		// CONDICIONES DE VICTORIA ALTERNATIVAS: marcadores y casillas Nexo (solo eventos y estado; quién gana lo decide "resolve")
 		if (R(rules, "VICTORIA_TRIADA"))
 			actualizarTriada(state, events, mover, lines);
-		if (R(rules, "VICTORIA_NEXOS"))
-			actualizarNexos(state, events, nexosAntes);
+		if (nexosAntes) {
+			if (E.nexosAbiertos(state)) actualizarNexos(state, events, nexosAntes);
+			else cerrarNexos(state, events);
+		}
 	}
 
 	/** ¡RETORNO! (BONUS_RETORNO): primera línea de la partida; si es de quien ganó la subasta, sus cartas vuelven del Destierro a la mano. */
@@ -2533,6 +2547,12 @@ var Engine = (function() {
 		}
 	}
 
+	/** NEXOS_VIDA_CIERRE: alguien acaba de bajar a esa vida; desde ahora las esquinas no tienen dueño para la victoria. */
+	function cerrarNexos(state, events) {
+		state.nexos = E.nexusCells(state.rules).map(function() { return undefined; });
+		events.push({type: "nexosCerrados", vida: state.rules.NEXOS_VIDA_CIERRE});
+	}
+
 	/** VICTORIA_NEXOS: compara los dueños de las casillas Nexo antes y después de la jugada y guarda state.nexos (array nuevo si cambió). */
 	function actualizarNexos(state, events, antes) {
 		var cells = E.nexusCells(state.rules), despues = nexosDuenos(state, -1), cuenta = {}, cambio = false;
@@ -2563,7 +2583,7 @@ var Engine = (function() {
 		var t = E.side(state, who).triada;
 		if (R(rules, "VICTORIA_TRIADA") && t.horizontal && t.vertical && t.diagonal)
 			motivo = "triada";
-		else if (R(rules, "VICTORIA_NEXOS") && E.nexosDe(state.board, who, rules) === E.nexusCells(rules).length)
+		else if (E.nexosAbiertos(state) && E.nexosDe(state.board, who, rules) === E.nexusCells(rules).length)
 			motivo = "nexos";
 		if (motivo === undefined)
 			return;

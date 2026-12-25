@@ -238,7 +238,7 @@ BASICO.Vista = (function() {
 		var casillas = Engine.nexusCells(s.rules);
 		for (k = 0; k < casillas.length; k++)
 			if (s.board[casillas[k]] && s.board[casillas[k]].owner === owner) mios++;
-		texto(p.nexos, "Nexos " + mios + " de " + casillas.length);
+		texto(p.nexos, Engine.nexosAbiertos(s) ? "Nexos " + mios + " de " + casillas.length : (Engine.rule(s.rules, "VICTORIA_NEXOS") ? "Nexos cerrados" : ""));
 	}
 	function barra(n, f) {
 		var t = "scaleX(" + Math.round(Math.max(0, Math.min(1, f)) * 100) / 100 + ")";
@@ -554,6 +554,11 @@ BASICO.Vista = (function() {
 					t = quien(e.jugador) + (e.gana ? " conquista" : " pierde") + " un Nexo (" + e.nexos + ")";
 					f.push(t);
 					if (e.gana) rotulo(t);
+					break;
+				case "nexosCerrados":
+					t = "Los Nexos se cierran";
+					f.push(t);
+					rotulo(t);
 					break;
 				case "triadaMarcador":
 					t = "Tríada " + e.direccion + (e.enciende ? " encendida" : " apagada") + " (" + quien(e.jugador) + ")";

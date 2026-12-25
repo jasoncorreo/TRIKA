@@ -25,6 +25,9 @@ Game.MAX_HAND = Engine.DEFAULT_RULES.MAX_HAND;
 /** Minimum cards of a legal deck (21-dic-2026; Engine.validateDeck). */
 Game.MIN_DECK_CARDS = Engine.DEFAULT_RULES.MIN_DECK_CARDS;
 
+// Vida a la que se cierra la Conquista de Nexos (24-dic-2026): vale solo mientras los dos tengan más
+Game.NEXOS_VIDA_CIERRE = Engine.DEFAULT_RULES.NEXOS_VIDA_CIERRE;
+
 /** Copies of each line of js/datos/deck1.js / js/datos/deck2.js in the player's deck (1: every line is one card). */
 Game.CARD_COPIES = Engine.DEFAULT_RULES.CARD_COPIES;
 

@@ -34,6 +34,7 @@ Game.Victorias = (function() {
 	var triada = {};        // "p"/"o" -> {horizontal, vertical, diagonal}
 	var cambios = {};       // "p.horizontal" -> instante del último cambio (pulso del símbolo)
 	var aviso = null;       // {avisado, en}
+	var avisoC = null;      // {en}: los Nexos se acaban de cerrar (NEXOS_VIDA_CIERRE)
 	var avisoT = null;      // «Tríada a un paso»: {dueno, falta, en}
 	var coronas = {};       // color -> lienzo con la corona de rayos (se dibuja una vez y luego solo se gira)
 	var desenlace = null;       // {motivo, jugador, en}: victoria alternativa que se acaba de ver
@@ -54,7 +55,7 @@ Game.Victorias = (function() {
 
 	function triadaVacia() { return {horizontal: false, vertical: false, diagonal: false}; }
 	function reiniciar() {
-		nexos = {}; apagados = []; cambios = {}; aviso = null; avisoT = null; desenlace = null;
+		nexos = {}; apagados = []; cambios = {}; aviso = null; avisoT = null; avisoC = null; desenlace = null;
 		triada = {p: triadaVacia(), o: triadaVacia()};
 	}
 	reiniciar();
@@ -105,13 +106,14 @@ Game.Victorias = (function() {
 		for (i = 0; i < events.length; i++) {
 			e = events[i];
 			if (e.type === "nexo" && activa(rules, "VICTORIA_NEXOS")) nexoCambia(e, e.gana ? giro + 1 : giro + brillo, total);
+			else if (e.type === "nexosCerrados") FX.despues(fin + 2, cerrarNexos);
 			else if (e.type === "triadaMarcador" && activa(rules, "VICTORIA_TRIADA")) marcadorCambia(e, fin);
 		}
 		if (victoria) {
 			var espera = fin + 200;   // lo último que se ve: el aura o el marcador que completa la victoria
 			FX.despues(espera, function() {
 				desenlace = {motivo: victoria.motivo, jugador: victoria.jugador, en: V.reloj()};
-				aviso = avisoT = null;
+				aviso = avisoT = avisoC = null;
 				if (victoria.motivo === "nexos") Game.Sound.play("VICTORIA_NEXOS"); else Game.Sound.play("VICTORIA_TRIADA");
 			});
 			FX.ocupar(espera + 1300);   // un instante para ver la conquista antes de la pantalla final
@@ -131,6 +133,14 @@ Game.Victorias = (function() {
 				if (aviso && cuenta(!aviso.avisado) < total - 1) aviso = null;   // ya no tiene 3
 			}
 		});
+	}
+
+	/** Alguien bajó a NEXOS_VIDA_CIERRE: se apaga la luz de todas las esquinas y se avisa a las personas. */
+	function cerrarNexos() {
+		var ahora = V.reloj(), k;
+		if (!reducido()) for (k in nexos) apagados.push({casilla: parseInt(k, 10), dueno: nexos[k].dueno, en: ahora});
+		nexos = {}; aviso = null;
+		avisoC = {en: ahora};
 	}
 
 	function marcadorCambia(e, delay) {
@@ -463,6 +473,7 @@ Game.Victorias = (function() {
 
 	/** Texto del aviso (exacto). */
 	V.TEXTO_AVISO = "¡3 Nexos! Protege la cuarta esquina";
+	V.TEXTO_CERRADOS = "¡Nexos apagados! Ya nadie gana por ellos";
 
 	/** Texto del aviso de Tríada a un paso, según la dirección que falta. */
 	V.textoAvisoTriada = function(falta) { return "¡Tríada a un paso! Te falta una línea " + falta; };
@@ -480,8 +491,10 @@ Game.Victorias = (function() {
 		var ahora = V.reloj();
 		if (aviso && ahora - aviso.en >= AVISO_MS) aviso = null;
 		if (avisoT && ahora - avisoT.en >= AVISO_MS) avisoT = null;
+		if (avisoC && ahora - avisoC.en >= AVISO_MS) avisoC = null;
 		if (activa(rules, "VICTORIA_NEXOS") && aviso && aviso.avisado === owner) pintarAviso(a, owner, V.TEXTO_AVISO, rgb(!owner), ahora, ahora - aviso.en);   // el de peligro va primero
 		else if (activa(rules, "VICTORIA_TRIADA") && avisoT && avisoT.dueno === owner) pintarAviso(a, owner, V.textoAvisoTriada(avisoT.falta), ORO, ahora, ahora - avisoT.en);
+		else if (avisoC && V.esPersona(owner)) pintarAviso(a, owner, V.TEXTO_CERRADOS, ORO, ahora, ahora - avisoC.en);
 	};
 
 	function pintarAviso(a, owner, texto, col, ahora, t) {

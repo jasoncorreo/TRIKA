@@ -28,7 +28,7 @@ Game.AyudaReglas = (function() {
 		if (R("VICTORIA_TRIADA"))
 			gana.push('<b>Tríada Perfecta</b>: cada línea que formas enciende el marcador de su dirección (horizontal, vertical, diagonal). Si el rival forma una línea, se te apagan los tres. Si al terminar tu jugada tienes los tres encendidos, ganas al instante.');
 		if (R("VICTORIA_NEXOS"))
-			gana.push('<b>Conquista de Nexos</b>: si al terminar tu jugada tienes una carta de tu color en cada una de las ' + Engine.nexusCells(Game).length + ' casillas Nexo (las esquinas), ganas al instante.');
+			gana.push('<b>Conquista de Nexos</b>: si al terminar tu jugada tienes una carta de tu color en cada una de las ' + Engine.nexusCells(Game).length + ' casillas Nexo (las esquinas), ganas al instante.' + (Game.NEXOS_VIDA_CIERRE > 0 ? ' Solo mientras los dos tengan más de ' + Game.NEXOS_VIDA_CIERRE + ' de vida: en cuanto alguien baja a ' + Game.NEXOS_VIDA_CIERRE + ' o menos, los Nexos se apagan.' : ''));
 		var pierde = [
 			'Te quedas sin vida (0 o menos).',
 			'Al colocar una carta, tu maná queda en 0 o menos: pierdes en el acto, aunque esa jugada fuera ganadora.'
@@ -83,7 +83,7 @@ Game.AyudaReglas = (function() {
 			'<b>Casillas con elemento.</b> Algunas casillas del tablero tienen un elemento. Si colocas allí una carta del <b>mismo elemento</b>, todos sus valores suben <b>+1</b> mientras esté en esa casilla; cualquier <b>otra</b> carta (incluida una neutral) tiene <b>−1</b>. Las casillas sin elemento no cambian nada. Cada partida sortea sus casillas con elemento.'
 		];
 		if (R("BONUS_NEXO"))
-			items.push('<b>Casillas Nexo.</b> Son las 4 esquinas del tablero (baldosa más clara). <b>Nunca tienen elemento.</b> Colocar en una da el bono ¡NEXO!' + (R("VICTORIA_NEXOS") ? ' y tener las cuatro de tu color gana la partida.' : '.'));
+			items.push('<b>Casillas Nexo.</b> Son las 4 esquinas del tablero (baldosa más clara). <b>Nunca tienen elemento.</b> Colocar en una da el bono ¡NEXO!' + (R("VICTORIA_NEXOS") ? ' y tener las cuatro de tu color gana la partida' + (Game.NEXOS_VIDA_CIERRE > 0 ? ' mientras los dos tengan más de ' + Game.NEXOS_VIDA_CIERRE + ' de vida.' : '.') : '.'));
 		else
 			items.push('<b>Casillas Nexo.</b> Son las 4 esquinas del tablero y nunca tienen elemento.');
 		return seccion("capturar", "Capturar", lista(items));

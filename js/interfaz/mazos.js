@@ -310,9 +310,37 @@ Game.Mazos = {
 		return out;
 	},
 
+	/** Fuerza de un mazo en números: cartas, maná, suma de los lados, lados de 8 o más y cartas con elemento. */
+	fuerzaMazo: function(ids) {
+		var L = Game.Mazos.logica(), f = [0, 0, 0, 0, 0];
+		ids.forEach(function(id) {
+			var c = L.porId[id];
+			if (!c) return;
+			f[0]++; f[1] += c.mana; f[2] += c.suma;
+			c.v.forEach(function(v) { if (Number(v) >= 8) f[3]++; });
+			if (c.elemento !== "NEUTRAL") f[4]++;
+		});
+		return f;
+	},
+
+	/** Diferencia de fuerza entre dos mazos (0 = iguales). */
+	distancia: function(a, b) {
+		var x = Game.Mazos.fuerzaMazo(a), y = Game.Mazos.fuerzaMazo(b), peso = [1, 1, 0.25, 1, 1], d = 0;
+		for (var i = 0; i < peso.length; i++) d += peso[i] * Math.abs(x[i] - y[i]);
+		return d;
+	},
+
+	/** La mitad de los sets con el mazo hecho más parecido a `ids` (24-dic-2026, decisión del usuario: mazos al azar equilibrados y parecidos). */
+	masParecidos: function(sets, ids) {
+		var M = Game.Mazos;
+		return sets.map(function(s) { return {s: s, d: M.distancia(M.hecho("set:" + s).ids, ids)}; })
+			.sort(function(a, b) { return a.d - b.d || a.s - b.s; })
+			.slice(0, Math.ceil(sets.length / 2)).map(function(x) { return x.s; });
+	},
+
 	/**
 	 * MAZO AL AZAR DE LAS PERSONAS (23-dic-2026): con cartas reservadas a la IA, cada lado sin mazo recibe uno de los mazos hechos disponibles (distintos
-	 * entre sí); si no hay ninguno entero, uno al azar con las cartas disponibles. Sale solo de la semilla: en red los dos clientes calculan lo mismo.
+	 * entre sí y, si el otro lado ya tiene mazo, de los más parecidos al suyo: masParecidos); si no hay ninguno entero, uno al azar con las cartas disponibles. Sale solo de la semilla: en red los dos clientes calculan lo mismo.
 	 * Sin cartas reservadas no toca nada (reparte el motor, DECK_MODE).
 	 * @param {number} semilla
 	 * @param {{player: ?number[], opponent: ?number[]}} mazos  se completan aquí
@@ -324,12 +352,14 @@ Game.Mazos = {
 		if (!Game.cartasLimitadas()) return puestos;
 		sets = M.setsHechos().filter(function(s) { return M.estado(M.hecho("set:" + s).ids).valido; });
 		lados.forEach(function(lado) {
-			var i, r;
+			var i, r, rival, cerca;
 			if (mazos[lado]) return;
 			if (sets.length) {
-				i = Engine.randomInt(azar, sets.length);
-				puestos[lado] = sets[i]; mazos[lado] = M.hecho("set:" + sets[i]).ids;
-				if (sets.length > 1) sets.splice(i, 1);
+				rival = mazos[lado === "player" ? "opponent" : "player"];
+				cerca = rival ? M.masParecidos(sets, rival) : sets;   // el otro lado ya tiene mazo: uno de fuerza parecida
+				i = cerca[Engine.randomInt(azar, cerca.length)];
+				puestos[lado] = i; mazos[lado] = M.hecho("set:" + i).ids;
+				if (sets.length > 1) sets.splice(sets.indexOf(i), 1);
 				return;
 			}
 			r = M.logica().rellenarAlAzar([], Engine.randomInt(azar, 0x7fffffff), Game).ids;

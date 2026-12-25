@@ -2856,6 +2856,23 @@ pruebaVic('nexos: gana con 4 cartas propias', true, false, t => {
 	eq(t.Engine.winner(s) > 0, true); eq(s.nexos.join(), 'true,true,true,true');
 	eq(tipoEv(r.events, 'nexo').length, 1, 'solo cambió la casilla 15'); eq(tipoEv(r.events, 'nexo')[0].nexos, 4);
 });
+pruebaVic('nexos: se cierran cuando alguien baja a NEXOS_VIDA_CIERRE (10) y ya nadie gana por ellos', true, false, t => {
+	const E = t.Engine; eq(E.DEFAULT_RULES.NEXOS_VIDA_CIERRE, 10);
+	const monta = (dP, dO) => { const s = t.nuevo(); for (const c of [0, 3, 12]) t.poner(s, c, P, U1); t.mano(s, P, U1); s.opponent.damage = dP; s.player.damage = dO; return s; };
+	let s = monta(9, 9), r = t.jugar(s, P, 15, 20); eq(s.loseReason, 'nexos', 'con 11 de vida los dos aún vale'); eq(tipoEv(r.events, 'nexosCerrados').length, 0);
+	for (const [a, b] of [[10, 0], [0, 10], [15, 12]]) {
+		s = monta(a, b); eq(E.nexosAbiertos(s), false); r = t.jugar(s, P, 15, 20);
+		eq(s.loser, undefined, 'sin victoria ' + a + '/' + b); eq(tipoEv(r.events, 'nexo').length, 0); eq(tipoEv(r.events, 'nexosCerrados').length, 0, 'ya estaban cerrados');
+	}
+	// la línea de la jugada baja al rival de 11 a 8: se cierran una vez
+	s = t.nuevo(); s.player.damage = 9; for (const c of [5, 6]) t.poner(s, c, P, U1); t.poner(s, 0, P, U1); t.mano(s, P, U1); s.nexos = [P, undefined, undefined, undefined];
+	r = t.jugar(s, P, 4, 20); eq(E.life(s, O), 8); eq(tipoEv(r.events, 'nexosCerrados').length, 1); eq(tipoEv(r.events, 'nexo').length, 0); eq(s.nexos.every(x => x === undefined), true);
+	// Exhumar también puede cerrarlos
+	s = t.nuevo(); s.opponent.damage = 9; s.player.graveyard.push(t.poner(s, 9, P, U1)); s.board[9] = undefined; t.Game.EXHUMAR_LIFE_COST = 1; t.Game.BONUS_EXHUMAR = true;
+	r = E.apply(s, {type: 'exhume', index: 0}); eq(E.life(s, P), 10); eq(tipoEv(r.events, 'nexosCerrados').length, 1);
+	// partidas guardadas sin la clave: como antes; 0 = nunca
+	eq(E.nexosAbiertosCon({VICTORIA_NEXOS: true}, 3, 3), true); eq(E.nexosAbiertosCon({VICTORIA_NEXOS: true, NEXOS_VIDA_CIERRE: 0}, 1, 1), true); eq(E.nexosAbiertosCon({VICTORIA_NEXOS: false, NEXOS_VIDA_CIERRE: 10}, 20, 20), false);
+});
 pruebaVic('nexos: cuenta el dueño actual, no quien colocó la carta', true, false, t => {
 	const s = t.nuevo(); for (const c of [0, 3, 12]) t.poner(s, c, P, U1);
 	const cap = t.poner(s, 15, P, U1); cap.originalOwner = cap.deckOwner = O;   // carta del rival capturada antes

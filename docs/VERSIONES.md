@@ -4,6 +4,7 @@ Cada compilación queda aquí (la más nueva arriba). Se hace con `npm run compi
 
 | Versión | Fecha y hora (Costa Rica) | Qué cambió | Pruebas |
 |---|---|---|---|
+| 241226.2324 | 2026-12-24 23:24 | Los Nexos se cierran cuando un jugador baja a 10 de vida o menos (sin victoria por esquinas ni brillo); en línea, los mazos al azar son parecidos entre sí; botón Salir en el menú de la app instalada | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 241226.2238 | 2026-12-24 22:38 | Álbum coleccionador (botón en creador de mazos) | reglas 344 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 241226.2226 | 2026-12-24 22:26 | «Borrar progreso» pasa de Mis estadísticas a las Opciones del menú principal | reglas 344 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 241226.1738 | 2026-12-24 17:38 | Números de las criaturas corridos del 1 al 2820, sin huecos; ninguna carta cambia de criatura | reglas 344 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |

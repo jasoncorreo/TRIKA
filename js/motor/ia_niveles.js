@@ -219,7 +219,7 @@
 		var a = pm.best + 0.5 * pm.second, b = pf.best + 0.5 * pf.second;
 		x += (s.turn === me) ? (V.potMueve * a - V.potOtro * b) : (V.potOtro * a - V.potMueve * b);
 		// victorias alternativas: niveles crecientes (0, 1, 3, 7) de esquinas y de marcadores de Tríada
-		if (E.rule(Game, "VICTORIA_NEXOS"))
+		if (E.nexosAbiertosCon(Game, vm, vf))
 			x += V.nexo * (ia.vicNivel(E.nexosDe(s.board, me, Game)) - ia.vicNivel(E.nexosDe(s.board, foe, Game)));
 		if (E.rule(Game, "VICTORIA_TRIADA"))
 			x += V.triada * (ia.vicNivel(ia.contarMarcadores(sm.triada)) - ia.vicNivel(ia.contarMarcadores(sf.triada)));
