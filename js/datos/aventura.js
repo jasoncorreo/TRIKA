@@ -42,7 +42,7 @@ Game.AVENTURA_REGIONES = {
 	umbra: {
 		nombre: "Umbra", ANCHO: 1536, ALTO: 1024, INICIO: "umbra/molen", mundo: "bosque", fin: "umbra/camino", musica: "umbra", IMAGEN: "img/aventura/mapas/umbra.webp",
 		NODOS: {
-			"umbra/molen": {nombre: "Molen", x: 230, y: 700, tipo: "pueblo", capitulo: 1, npc: "fia", escena: "t1_c1_convocatoria", tienda: "nell", practica: "novato_del_torneo", musica: "molen", texto: "Tu pueblo, y el viejo molino que cruje de noche."},
+			"umbra/molen": {nombre: "Molen", x: 230, y: 700, tipo: "pueblo", capitulo: 1, npc: "milo", escena: "t1_c1_convocatoria", tienda: "nell", practica: "novato_del_torneo", musica: "molen", texto: "Tu pueblo, y el viejo molino que cruje de noche."},
 			"umbra/faroles": {nombre: "Sendero de los faroles", x: 440, y: 480, tipo: "capitulo", capitulo: 2, npc: "tam", escena: "t1_c2_faroles", musica: "umbra", texto: "Alguien apaga los faroles. Su farolero ya tiene un sospechoso."},
 			"umbra/quemado": {nombre: "Claro quemado", x: 300, y: 220, tipo: "secreto", npc: "paso_curioso", escena: "t1_quemado", carta: "quemado", abre: "tam_contrarreloj", musica: "veneno", texto: "Troncos negros y hongos que brillan donde no deberían."},
 			"umbra/molino_greta": {nombre: "Molino de Greta", x: 680, y: 600, tipo: "capitulo", capitulo: 3, npc: "greta", escena: "t1_c3_molino_greta", musica: "molen", texto: "No se muele. Hay un jabalí dormido contra las aspas."},

@@ -9,8 +9,8 @@
  */
 
 // <generado por tools/pwa.js (npm run pwa): no editar a mano>
-var VERSION = "251226.2210";
-var HUELLA_MEDIOS = "6dc0ec1bced2";
+var VERSION = "261226.0249";
+var HUELLA_MEDIOS = "f8c6cafaaed7";
 var PRECACHE = [
 	"basico/basico.css",
 	"basico/datos/ajustes.js",
@@ -78,6 +78,7 @@ var PRECACHE = [
 	"js/datos/npcs.js",
 	"js/datos/personajes.js",
 	"js/datos/personajes_arte.js",
+	"js/datos/sonido_lugares.js",
 	"js/datos/tutorial.js",
 	"js/grafica/ambiente.js",
 	"js/grafica/card.js",
@@ -138,6 +139,7 @@ var PRECACHE = [
 	"js/red/red.js",
 	"js/red/red_ui.js",
 	"js/red/transporte_peerjs.js",
+	"js/sonido/ambiente_sonoro.js",
 	"js/sonido/sound.js",
 	"manifest.json",
 	"styles.css"

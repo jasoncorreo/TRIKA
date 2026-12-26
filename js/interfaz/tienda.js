@@ -61,6 +61,8 @@ Game.TiendaUI = {
 		e.hidden = false;
 		Game.MapaUI.sonar("PANEL_OPEN");
 		Game.MapaUI.musica("tienda");
+		if (Game.Sonoro) Game.Sonoro.poner("tienda");
+		if (Game.Gestos) Game.Gestos.hacer(npc, "risa");   // el saludo de quien atiende
 		T.pintar("[data-ti=cerrar]");
 		return true;
 	},

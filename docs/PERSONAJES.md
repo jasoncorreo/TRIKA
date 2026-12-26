@@ -11,7 +11,7 @@ Generada desde `aventura/npcs.json` y `aventura/extras.json`. **Escribe tus camb
 | Personaje | Región | Rango | Elemento afín | Mazo |
 | --- | --- | --- | --- | --- |
 | Ulu | Todas | no combate | sin definir | — |
-| Milo | Bosque | no combate | Bosque | — |
+| Milo | Bosque | Aprendiz | Bosque | 6 (60 cartas; elementos: Viento 4, Agua 4) |
 | Tam | Bosque | Aprendiz | Bosque | 89 (60 cartas; elementos: Fuego 4, Viento 3) |
 | Greta | Bosque | Guardián | Bosque | 30 (60 cartas; elementos: Rayo 5, Bosque 5) |
 | Bram Kessel | Bosque | Aprendiz | Bosque | 41 (60 cartas; elementos: Veneno 4, Viento 3) |
@@ -57,7 +57,7 @@ Generada desde `aventura/npcs.json` y `aventura/extras.json`. **Escribe tus camb
 - **Voz:** Atropellada y entusiasta, con muchas preguntas seguidas.
 - **Rasgos:** calidez 90, orgullo 30, astucia 35, humor 70, temple 30
 - **Edad:** 9 años · **Guía:** ninguno · **Prefiere:** mano abierta
-- **Estilo de juego:** No combate en la aventura; mira los duelos y los narra mal.
+- **Estilo de juego:** Coloca la carta que más le gusta, casi siempre en el centro, y narra la jugada mal y en voz alta.
 - **Espíritu emblemático:** sin definir
 - **Decisión de Yei** (rango, mazo, elemento, estilo): 
 

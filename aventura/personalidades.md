@@ -18,7 +18,7 @@ En Ulu, las claves de duelo se refieren a lo que le pasa a quien juega. En las t
 
 ## Milo
 
-- Id: `milo` · Rol: de_paso · Región: Bosque · Rango: sin rango · Edad: 9 años
+- Id: `milo` · Rol: rival · Región: Bosque · Rango: APRENDIZ · Edad: 9 años
 - Guía: ninguno
 - Espíritu emblemático: sin definir
 - Rasgos: 90 / 30 / 35 / 70 / 30
@@ -26,8 +26,8 @@ En Ulu, las claves de duelo se refieren a lo que le pasa a quien juega. En las t
 - Motivación: Que quien juega llegue lejos y vuelva a contarlo todo.
 - Voz: Atropellada y entusiasta, con muchas preguntas seguidas.
 - Muletillas: ¡Yo sabía!; ¿Y después?; Mi mamá dice
-- Juego: No combate en la aventura; mira los duelos y los narra mal.
-- Ejemplo: «Yo te echo porras. Bajito, para que no me regañen.»
+- Juego: Coloca la carta que más le gusta, casi siempre en el centro, y narra la jugada mal y en voz alta.
+- Ejemplo: «Mi mamá dice que comas antes. ¿Comiste?»
 
 ## Tam
 

@@ -75,7 +75,8 @@ prueba('datos: rutas entre lugares que existen, rivales con nivel, escenas, mús
 	for (const m in G.MUSICA_LUGARES) cierto(G.Sound.archivosMusica('lugar:' + m).length === G.MUSICA_LUGARES[m].length, 'pistas de ' + m);
 	eq(G.Sound.archivosMusica('lugar:nada'), G.MUSICA_ARCHIVOS.menu, 'sin pistas: la de menú');
 	for (const f in G.FONDOS) cierto(!G.FONDOS[f][4] || fs.existsSync(path.join(raiz, G.FONDOS[f][4])), 'fondo ' + f);
-	for (const q in G.PERSONAJES_ARTE) for (const c of G.PERSONAJES_ARTE[q].e) cierto(G.NPCS[q] && fs.existsSync(path.join(raiz, G.personajeArte(q, c))), 'retrato de ' + q);
+	cierto(/height:40%;margin-bottom:var\(--sobre\)/.test(G.NovelaUI.htmlFigura('pyra', 'neutral')) && !/--sobre/.test(G.NovelaUI.htmlFigura('tesa', 'neutral')), 'los personajes bajos se posan sobre el cuadro de texto');
+	for (const q in G.PERSONAJES_ARTE) for (const c of G.PERSONAJES_ARTE[q].e) cierto((G.NPCS[q] || G.VOCES[q] && !G.CARTAS_HISTORIA[q]) && fs.existsSync(path.join(raiz, G.personajeArte(q, c))), 'retrato de ' + q);   // un espíritu de carta no lleva retrato de personaje
 });
 
 prueba('escenas: todos los sonidos existen y el secreto de la saga no aparece en ningún texto', () => {
@@ -130,29 +131,36 @@ prueba('guardado: del formato antiguo se conserva lo ganado; lo dañado se ignor
 	G.Progreso.borrar(); cierto(!('trika.aventura' in almacen));
 });
 
+prueba('los espíritus de las cartas no juegan: ninguno es rival, tendero ni práctica, y todo rival es un invocador', () => {
+	const esp = Object.keys(G.CARTAS_HISTORIA).filter(k => G.CARTAS_HISTORIA[k][1]), mapas = [G.AVENTURA].concat(Object.values(G.AVENTURA_REGIONES)); let n = 0;
+	eq(esp.filter(k => G.NPCS[k]), [], 'un espíritu en la lista de invocadores');
+	mapas.forEach(g => Object.values(g.NODOS).forEach(o => [o.npc, o.practica].concat(o.duelos || [], Object.values(o.npcSegunMano || {}), typeof o.tienda === 'object' ? Object.values(o.tienda || {}) : o.tienda).filter(Boolean).forEach(q => { n++; cierto(q === 'paso_*' || G.NPCS[q], q + ' no es un invocador'); })));
+	cierto(n > 20, 'lugares revisados'); cierto(G.VOCES.fia === 'Fia' && /nv-medalla/.test(G.NovelaUI.htmlFigura('fia', 'neutral')), 'Fia se ve con el dibujo de su carta');
+});
+
 prueba('escena a medias: nada se guarda hasta el final; el repaso no cambia nada; lo ya contestado no se vuelve a preguntar', () => {
 	limpio(); contar('prologo', 'antes');
-	const S = N.crear('t1_c1_convocatoria', 'antes', A.leer(), {nodo: 'umbra/molen', npc: 'fia'}); let p; do p = N.avanzar(S); while (p.tipo !== 'elige');
+	const S = N.crear('t1_c1_convocatoria', 'antes', A.leer(), {nodo: 'umbra/molen', npc: 'milo'}); let p; do p = N.avanzar(S); while (p.tipo !== 'elige');
 	eq(N.avanzar(S).tipo, 'elige', 'espera la respuesta'); cierto(!N.elegir(S, 9)); N.elegir(S, 1); eq(A.leer().elecciones, {}, 'sin guardar');
-	const r = contar('t1_c1_convocatoria', 'antes', {nodo: 'umbra/molen', npc: 'fia'}, () => 1), v = A.leer(); eq([Object.values(v.elecciones), r.fin.duelo], [[1], 'fia']);
+	const r = contar('t1_c1_convocatoria', 'antes', {nodo: 'umbra/molen', npc: 'milo'}, () => 1), v = A.leer(); eq([Object.values(v.elecciones), r.fin.duelo], [[1], 'milo']);
 	const antes = almacen['trika.aventura'], rep = contar('t1_c1_convocatoria', 'antes', {nodo: 'umbra/molen', repaso: true}, () => { throw new Error('volvió a preguntar'); });
 	eq([almacen['trika.aventura'] === antes, rep.fin.duelo], [true, ''], 'repaso'); cierto(rep.dicho.some(x => /^tu: /.test(x)), 'enseña lo que se contestó');
 });
 
 prueba('combate: premio en nudos, escena de victoria una sola vez y con su carta; perder no quita nada; una victoria sin ver no se pierde', () => {
-	limpio(); contar('prologo', 'antes'); contar('t1_c1_convocatoria', 'antes', {nodo: 'umbra/molen', npc: 'fia'});
-	cierto(A.jugar('umbra/molen')); eq([A.actual, A.rival, G.modo, G.settings.AI_OPPONENT], ['umbra/molen', 'fia', 'cpu', 'APRENDIZ']);
-	let r = A.alTerminar(resumen('umbra/molen', 'fia', -1)); eq([r.premio.total, r.escena, r.primera, A.leer().superados], [G.ECONOMIA.derrota, true, false, []]);
-	contar('t1_c1_convocatoria', 'derrota', {nodo: 'umbra/molen', npc: 'fia'}); eq(A.escenaPendiente(A.leer()), null);
-	r = A.alTerminar(resumen('umbra/molen', 'fia', 1, {exhumaciones: 0, vidaFinal: 15})); eq([r.primera, r.escena, r.premio.total], [true, true, 20 * 3 + 10]); cierto(r.abre.indexOf('umbra/faroles') >= 0, 'abre Faroles');
-	A.alTerminar(resumen('umbra/molen', 'fia', -1)); eq(A.escenaPendiente(A.leer()).sec, 'victoria', 'la victoria sigue pendiente');
-	const c = contar('t1_c1_convocatoria', 'victoria', {nodo: 'umbra/molen', npc: 'fia'}); eq(c.dado.cartas.map(x => [x.clave, x.repetida]), [['fia', 0]]);
+	limpio(); contar('prologo', 'antes'); contar('t1_c1_convocatoria', 'antes', {nodo: 'umbra/molen', npc: 'milo'});
+	cierto(A.jugar('umbra/molen')); eq([A.actual, A.rival, G.modo, G.settings.AI_OPPONENT], ['umbra/molen', 'milo', 'cpu', 'APRENDIZ']);
+	let r = A.alTerminar(resumen('umbra/molen', 'milo', -1)); eq([r.premio.total, r.escena, r.primera, A.leer().superados], [G.ECONOMIA.derrota, true, false, []]);
+	contar('t1_c1_convocatoria', 'derrota', {nodo: 'umbra/molen', npc: 'milo'}); eq(A.escenaPendiente(A.leer()), null);
+	r = A.alTerminar(resumen('umbra/molen', 'milo', 1, {exhumaciones: 0, vidaFinal: 15})); eq([r.primera, r.escena, r.premio.total], [true, true, 20 * 3 + 10]); cierto(r.abre.indexOf('umbra/faroles') >= 0, 'abre Faroles');
+	A.alTerminar(resumen('umbra/molen', 'milo', -1)); eq(A.escenaPendiente(A.leer()).sec, 'victoria', 'la victoria sigue pendiente');
+	const c = contar('t1_c1_convocatoria', 'victoria', {nodo: 'umbra/molen', npc: 'milo'}); eq(c.dado.cartas.map(x => [x.clave, x.repetida]), [['fia', 0]]);
 	const a = G.Album.leer().cartas[A.cartaHistoria('fia')]; eq([a.e, a.o], ['o', 'Molen'], 'en el Álbum, con su origen'); eq(G.Album.ficha(A.cartaHistoria('fia')).origen, 'Molen');
 	const nudos = A.leer().nudos, otra = A.leer(); eq([A.darCarta('fia', otra, 'x').repetida, otra.nudos], [30, nudos + 30], 'repetida: nudos');
-	eq(A.alTerminar(resumen('umbra/molen', 'fia', 1)).escena, false, 'ya vista'); eq(A.alTerminar(resumen('umbra/molen', 'fia', 0)).premio.total, G.ECONOMIA.derrota, 'empate');
-	eq(A.alTerminar(resumen('umbra/molen', 'fia', -1, {motivo: 'rendicion'})).premio.total, 0, 'rendirse no da nada');
+	eq(A.alTerminar(resumen('umbra/molen', 'milo', 1)).escena, false, 'ya vista'); eq(A.alTerminar(resumen('umbra/molen', 'milo', 0)).premio.total, G.ECONOMIA.derrota, 'empate');
+	eq(A.alTerminar(resumen('umbra/molen', 'milo', -1, {motivo: 'rendicion'})).premio.total, 0, 'rendirse no da nada');
 	r = A.alTerminar(resumen('umbra/molen', 'novato_del_torneo', 1)); eq([r.primera, A.leer().contadores.porNodo['umbra/molen']], [false, 2], 'la práctica no cuenta para el lugar');
-	eq(A.alTerminar({nodo: 'zz', npc: 'fia', ganador: 1}), null);
+	eq(A.alTerminar({nodo: 'zz', npc: 'milo', ganador: 1}), null);
 });
 
 prueba('hazañas: abren su camino una sola vez, con las condiciones justas', () => {
@@ -211,10 +219,10 @@ prueba('mapa: lugares, estados y secretos sin delatar; ficha con rival, requisit
 	cierto(!/Isla|Claro quemado/.test(h) && /Bosque, disponible/.test(h) && /Arena de la Gran Voluntad, cerrado/.test(h) && !mal.test(h), 'mundo');
 	cierto(/Entrar en Umbra/.test(U.htmlPanel('bosque', v)) && /Supera antes/.test(U.htmlPanel('arena', v)) && !/Maren/.test(U.htmlPanel('arena', v)), 'fichas');
 	h = U.htmlMapa('umbra', v, 'umbra/molen'); cierto(/Molen, capítulo 1, disponible/.test(h) && !/Claro|Atajo/.test(h) && !mal.test(h), 'región');
-	eq(U.acciones('umbra/molen', v).map(a => a.k), ['historia']); contar('t1_c1_convocatoria', 'antes', {nodo: 'umbra/molen', npc: 'fia'}); A.alTerminar(resumen('umbra/molen', 'fia', 1)); contar('t1_c1_convocatoria', 'victoria', {nodo: 'umbra/molen', npc: 'fia'}); v = A.leer();
-	eq(U.acciones('umbra/molen', v).map(a => a.k + (a.npc ? ':' + a.npc : '')), ['combatir:fia', 'historia', 'tienda:nell', 'combatir:novato_del_torneo', 'recordar']); cierto(/1 ganado, 0 perdidos/.test(U.htmlPanel('umbra/molen', v)), 'récord');
+	eq(U.acciones('umbra/molen', v).map(a => a.k), ['historia']); contar('t1_c1_convocatoria', 'antes', {nodo: 'umbra/molen', npc: 'milo'}); A.alTerminar(resumen('umbra/molen', 'milo', 1)); contar('t1_c1_convocatoria', 'victoria', {nodo: 'umbra/molen', npc: 'milo'}); v = A.leer();
+	eq(U.acciones('umbra/molen', v).map(a => a.k + (a.npc ? ':' + a.npc : '')), ['combatir:milo', 'historia', 'tienda:nell', 'combatir:novato_del_torneo', 'recordar']); cierto(/1 ganado, 0 perdidos/.test(U.htmlPanel('umbra/molen', v)), 'récord');
 	eq([U.haciaDonde('bosque', 37, v), U.haciaDonde('umbra/molen', 39, v) !== null, U.haciaDonde('agua', 37, v)], ['nexoO', true, null]);
-	v.nudos = 90; v.npcs.tam = {visto: 1}; h = U.htmlDiario(v); cierto(/Fia/.test(h) && /Pedir una pista por 30 Cr/.test(h) && !/travesía/.test(h) && !mal.test(h), 'diario'); cierto(!/ de \d+/.test(h.replace(/<[^>]+>/g, '')), 'sin totales');
+	v.nudos = 90; v.npcs.tam = {visto: 1}; h = U.htmlDiario(v); cierto(/Milo/.test(h) && !/Fia/.test(h) && /Pedir una pista por 30 Cr/.test(h) && !/travesía/.test(h) && !mal.test(h), 'diario'); cierto(!/ de \d+/.test(h.replace(/<[^>]+>/g, '')), 'sin totales');
 	for (const id of A.todos()) for (const w of [A.vacio(), v]) if (A.estado(id, w) !== 'oculto') cierto(!mal.test(U.htmlPanel(id, w)), id);
 });
 
@@ -222,8 +230,8 @@ prueba('pantallas: el mapa cuenta la escena pendiente, la escena lleva al combat
 	limpio(); G.Titulo.mostrar(); cierto(U.abrir()); cierto(NU.abierta() && els.novela.hidden === false, 'prólogo'); const sigue = () => { for (let i = 0; i < 400 && NU.abierta(); i++) if (NU.paso.tipo === 'elige') NU.elegir(0); else NU.saltar(); };
 	NU.cerrar(); NU.abrir({escena: 't1_c5_candado', sec: 'victoria', nodo: 'umbra/camino', npc: 'rhea_vorn'}, () => {}); while (NU.paso.tipo !== 'elige') NU.saltar(); eq(NU.texto, 'Puedes romperlo o dejarlo. Tú decides.', 'saltar deja a la vista la pregunta'); NU.cerrar(); limpio(); U.cerrar(true); G.Titulo.mostrar(); U.abrir();
 	eq(NU.tecla(72), true); NU.S.historial.push({q: 'tu', t: '<b>'}); cierto(NU.htmlHistorial(NU.S.historial).indexOf('&lt;b&gt;') > 0, 'texto protegido'); sigue(); cierto(!NU.abierta() && U.abierto(), 'vuelve al mapa');
-	U.accion('entrar'); eq([U.region, U.elegido, A.leer().lugar], ['umbra', 'umbra/molen', 'umbra/molen']); U.accion('historia'); cierto(NU.abierta()); sigue(); eq([A.actual, A.rival, U.abierto(), G.enMenu], ['umbra/molen', 'fia', false, false], 'al combate');
-	eq(G.hudNombre(E.OPPONENT).nombre, 'FIA', 'nombre en el tablero'); const r = A.alTerminar(resumen('umbra/molen', 'fia', 1)), h = G.FinPartida.html(r, "APRENDIZ"); cierto(/Seguir la historia/.test(h) && !/Revancha/.test(h) && /Cr/.test(h) && !/undefined|NaN/.test(h), h);
+	U.accion('entrar'); eq([U.region, U.elegido, A.leer().lugar], ['umbra', 'umbra/molen', 'umbra/molen']); U.accion('historia'); cierto(NU.abierta()); sigue(); eq([A.actual, A.rival, U.abierto(), G.enMenu], ['umbra/molen', 'milo', false, false], 'al combate');
+	eq(G.hudNombre(E.OPPONENT).nombre, 'MILO', 'nombre en el tablero'); const r = A.alTerminar(resumen('umbra/molen', 'milo', 1)), h = G.FinPartida.html(r, "APRENDIZ"); cierto(/Seguir la historia/.test(h) && !/Revancha/.test(h) && /Cr/.test(h) && !/undefined|NaN/.test(h), h);
 	G.FinPartida.accion('mapa'); cierto(NU.abierta() && NU.S.sec === 'victoria', 'escena de victoria'); sigue(); cierto(U.abierto() && !NU.abierta()); U.volver(); eq(U.region, ''); U.volver(); cierto(!U.abierto());
 	for (const q in G.NPCS) for (const e of ['neutral', 'alegre', 'enojo', 'sorpresa', 'tristeza', 'duda']) cierto(!/undefined|NaN/.test(NU.htmlFigura(q, e)), 'figura ' + q);
 });
@@ -232,8 +240,8 @@ prueba('práctica: Rookie saluda antes, cada vez distinto; las respuestas enseñ
 	limpio(); const o = {nodo: 'umbra/molen', npc: 'novato_del_torneo'}, a = contar('practica_novato_del_torneo', 'antes', o), b = contar('practica_novato_del_torneo', 'antes', o);
 	eq([a.fin.duelo, a.dicho.join() === b.dicho.join(), A.leer().superados], ['novato_del_torneo', false, []]);
 	const h = NU.htmlOpciones(['x', 'y', 'z'], [{m: 'abierta'}, {m: 'cerrada'}, {}]); eq([h.split('<svg').length, /Mano abierta/.test(h), /Mano cerrada/.test(h), /undefined/.test(h)], [3, true, true, false]);
-	const p = G.Economia.premio(resumen('x', 'fia', 1, {vidaFinal: 12, exhumaciones: 0}), 'APRENDIZ', 0, false); eq([p.detalle.length, p.detalle.reduce((s, y) => s + y[1], 0)], [3, p.total]);
-	eq(G.Economia.premio(resumen('x', 'fia', 1, {motivo: 'triada', vidaFinal: 12, exhumaciones: 0}), 'APRENDIZ', 3, false).detalle.reduce((s, y) => s + y[1], 0), G.Economia.premio(resumen('x', 'fia', 1, {motivo: 'triada', vidaFinal: 12, exhumaciones: 0}), 'APRENDIZ', 3, false).total);
+	const p = G.Economia.premio(resumen('x', 'milo', 1, {vidaFinal: 12, exhumaciones: 0}), 'APRENDIZ', 0, false); eq([p.detalle.length, p.detalle.reduce((s, y) => s + y[1], 0)], [3, p.total]);
+	eq(G.Economia.premio(resumen('x', 'milo', 1, {motivo: 'triada', vidaFinal: 12, exhumaciones: 0}), 'APRENDIZ', 3, false).detalle.reduce((s, y) => s + y[1], 0), G.Economia.premio(resumen('x', 'milo', 1, {motivo: 'triada', vidaFinal: 12, exhumaciones: 0}), 'APRENDIZ', 3, false).total);
 });
 
 prueba('novela: el NPC cambia de cara con un fundido y la escena pide antes los retratos de su reparto', () => {
@@ -259,19 +267,19 @@ prueba('novela: el personaje aludido pone cara al oír la respuesta y nadie habl
 prueba('volver al mapa tras haber jugado: la guía saluda, comenta el lugar y despide cada final, en los cuatro niveles', () => {
 	const l = G.GUIA_LINEAS; for (const k of ['regreso', 'victoria', 'derrota', 'victoriaAprendiz', 'derrotaAprendiz']) cierto(l[k] && l[k].length >= 3 && l[k].every(x => typeof x === 'string' && x), 'faltan líneas: ' + k);
 	for (const id of A.ids('')) cierto(l.lugares[id], 'sin comentario del lugar: ' + id);
-	limpio(); contar('prologo', 'antes'); contar('t1_c1_convocatoria', 'antes', {nodo: 'umbra/molen', npc: 'fia'}); A.alTerminar(resumen('umbra/molen', 'fia', 1)); contar('t1_c1_convocatoria', 'victoria', {nodo: 'umbra/molen', npc: 'fia'});
+	limpio(); contar('prologo', 'antes'); contar('t1_c1_convocatoria', 'antes', {nodo: 'umbra/molen', npc: 'milo'}); A.alTerminar(resumen('umbra/molen', 'milo', 1)); contar('t1_c1_convocatoria', 'victoria', {nodo: 'umbra/molen', npc: 'milo'});
 	cierto(U.abrir() && !NU.abierta() && l.regreso.indexOf(U.saludo) >= 0, 'saludo al volver'); cierto(els['av-panel'].innerHTML.indexOf('av-guia') > 0, 'se ve en la ficha'); U.cerrar(true);
 	const vistos = {}; for (const q in G.NPCS) if (G.NPCS[q].rango) for (const g of [1, 0, -1]) { const h = G.FinPartida.htmlAventura(A.alTerminar(resumen('umbra/molen', q, g))); vistos[G.NPCS[q].rango] = 1; cierto(!/undefined|NaN/.test(h) && (!g || h.indexOf(G.GUIDE_NAME) > 0), q + ' ' + g); }
 	eq(Object.keys(vistos).length, 4, 'los cuatro niveles');
 });
 
 prueba('partida real de Aventura: se mide y se apunta una sola vez; la guía y el rival hablan sin parar el juego', () => {
-	limpio(); contar('prologo', 'antes'); contar('t1_c1_convocatoria', 'antes', {nodo: 'umbra/molen', npc: 'fia'}); cierto(A.jugar('umbra/molen'));
-	const p = G.Progreso.partida; eq([p.lugar, p.rival], ['umbra/molen', 'fia']);
+	limpio(); contar('prologo', 'antes'); contar('t1_c1_convocatoria', 'antes', {nodo: 'umbra/molen', npc: 'milo'}); cierto(A.jugar('umbra/molen'));
+	const p = G.Progreso.partida; eq([p.lugar, p.rival], ['umbra/molen', 'milo']);
 	const st = t.ev('state'); G.Progreso.alEventos([{type: 'place', owner: E.PLAYER}, {type: 'place', owner: E.OPPONENT}, {type: 'sacrifice', owner: E.PLAYER, exhume: true}], st); eq([p.turnos, p.exhumaciones], [1, 1]);
-	const fin = Object.assign({}, st, {loser: E.OPPONENT, loseReason: 'triada'}); G.Progreso.alEventos([], fin); G.Progreso.alEventos([], fin); const v = A.leer(); eq([v.contadores.jugadas, v.contadores.ganadas, v.npcs.fia.v], [1, 1, 1]);
+	const fin = Object.assign({}, st, {loser: E.OPPONENT, loseReason: 'triada'}); G.Progreso.alEventos([], fin); G.Progreso.alEventos([], fin); const v = A.leer(); eq([v.contadores.jugadas, v.contadores.ganadas, v.npcs.milo.v], [1, 1, 1]);
 	const g = G.Globos; g.reiniciar(); g.empezada = true; eq([g.momento([{type: 'lines', owner: E.OPPONENT}]), g.momento([{type: 'lines', owner: E.PLAYER}]), g.momento([{type: 'capture', owner: E.OPPONENT}]), g.momento([{type: 'capture', owner: E.OPPONENT}, {type: 'capture', owner: E.OPPONENT}])], ['al_dominar_zona', 'al_recibir_dano', '', 'al_capturar']);
-	G.enMenu = false; const viva = Object.assign({}, st, {phase: 'turn'}); g.alEventos([{type: 'lines', owner: E.OPPONENT}], viva); cierto(g.espera, 'espera'); g.tick(16, true); cierto(!g.visible, 'con animación, no'); g.tick(16, false); cierto(g.visible && /Fia/.test(els['globo-rival'].innerHTML), 'visible');
+	G.enMenu = false; const viva = Object.assign({}, st, {phase: 'turn'}); g.alEventos([{type: 'lines', owner: E.OPPONENT}], viva); cierto(g.espera, 'espera'); g.tick(16, true); cierto(!g.visible, 'con animación, no'); g.tick(16, false); cierto(g.visible && /Milo/.test(els['globo-rival'].innerHTML), 'visible');
 	g.alEventos([{type: 'lines', owner: E.OPPONENT}], viva); eq(g.espera, '', 'como mucho una cada dos turnos'); g.tick(5000, false); cierto(!g.visible, 'se va solo'); g.alternar(); cierto(!g.activos()); g.alternar();
 });
 

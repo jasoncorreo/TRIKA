@@ -48,7 +48,7 @@ Rhea: Tengo tiempo. Poco.
 
 1. Ficha en `aventura/npcs.json`: nombre, región, `rango` (nivel de la CPU; sin él no combate), rasgos y frases por momento del duelo.
 2. En `aventura/extras.json`: nombre corto del tablero, color y `mazo` (número del mazo hecho que lleva).
-3. Retratos en `img/aventura/personajes/<id>_<expresión>.webp` y `npm run personajes`. Sin retrato sale una figura en penumbra dibujada por código.
+3. Retratos en `img/aventura/personajes/<id>_<expresión>.webp` (las seis expresiones; se generan con `tools/arte/chatgpt/personajes.js`) y `npm run personajes`. Solo invocadores y bestias que acompañan: los espíritus de carta se ven con el dibujo de su carta. Sin retrato sale una figura en penumbra dibujada por código.
 
 ## Un lugar
 

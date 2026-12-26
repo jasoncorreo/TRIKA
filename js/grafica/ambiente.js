@@ -69,7 +69,9 @@ Game.Ambiente = (function() {
 	/** Partida nueva: fondo según el modo, la semilla y el lugar de la Aventura, y vuelta a la calma. */
 	A.partida = function(semilla) {
 		A.fase(0);
-		A.poner(A.elegir(Game.modo, semilla, (Game.modo === "cpu" && Game.Aventura) ? Game.Aventura.actual : null));
+		var lugar = (Game.modo === "cpu" && Game.Aventura) ? Game.Aventura.actual : null, id = A.elegir(Game.modo, semilla, lugar);
+		A.poner(id);
+		if (Game.Sonoro) Game.Sonoro.partida(id, lugar);   // el sonido del mismo lugar
 	};
 
 	/** Fase de la tensión (0, 1, 2; Game.Tension.fase()): el velo se oscurece y se tiñe de brasa. */
@@ -77,6 +79,7 @@ Game.Ambiente = (function() {
 	A.fase = function(n) {
 		if (n === faseVista) return;
 		faseVista = n;
+		if (Game.Sonoro) Game.Sonoro.fase(n);
 		var e = el();
 		clase(e, "fase1", n === 1);
 		clase(e, "fase2", n >= 2);
@@ -86,6 +89,7 @@ Game.Ambiente = (function() {
 	A.final = function(resultado) {
 		A.fase(0);
 		A.poner(resultado === "victoria" ? "victoria" : "derrota");
+		if (Game.Sonoro) Game.Sonoro.callar();   // queda la música del final
 	};
 
 	/** El tablero recortado mide lo mismo que el tapete (fitBoardMat, main.js). @param {number} px alto de la imagen; @param {number} alto de la pantalla */

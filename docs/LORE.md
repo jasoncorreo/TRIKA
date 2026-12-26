@@ -18,6 +18,17 @@ Si un texto contradice al código, manda el código.
 - En la arena todo espíritu vuelve a su dueño al terminar. Fuera de ella, una carta refinada queda en blanco para siempre.
 - **La Orden del Compás** administra el torneo y acuña las **coronas** (Cr), la moneda de la Aventura.
 
+## Invocadores y espíritus (regla de Yei, 25-dic-2026)
+
+**Los invocadores usan las cartas; no son cartas. Las cartas no son personajes: son espíritus sellados, algo místico y más grande que quien las juega.** Manda sobre el canon completo.
+
+- Un espíritu **nunca juega a las cartas**: no es rival, tendero ni gente de paso. Todos los rivales son invocadores, y ningún invocador aparece en una carta.
+- Van desde una criatura pequeña de nivel 1 hasta una invocación del nivel de un dios. El tono es **solemne** también en los pequeños: hablan poco, y casi siempre solo los oye quien juega.
+- Un espíritu no se gana jugando contra él: se le oye, se le libera o se le recibe de otro invocador, y acepta o no seguirte.
+- **Las bestias astrales** (Ulu, Pyra, Corax...) son espíritus que nunca fueron sellados. Acompañan y hablan, pero tampoco juegan.
+
+En el capítulo 1 el rival es **Milo**, que encontró una baraja en un saco de harina; Fia, sellada en una de sus cartas, te sigue porque la oyes.
+
 ## Las dos manos
 
 No se elige una etiqueta al empezar: las respuestas abren o cierran la mano, y se decide en el capítulo 8. **Ninguna es la buena** y ninguna cambia las reglas.

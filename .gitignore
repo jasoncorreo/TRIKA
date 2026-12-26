@@ -59,3 +59,6 @@ tools/sonido/propuesta_retorno/
 
 # Originales en grande de las ilustraciones y fondos hechos con ChatGPT (~3 MB cada uno; el juego usa los de img/)
 tools/arte/originales/
+
+# Propuesta «el mundo vivo» (25-dic-2026): música, lugares y voces pendientes de aprobar (tools/sonido/preparar_mundo.py)
+tools/sonido/propuesta_mundo/

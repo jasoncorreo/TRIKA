@@ -9,7 +9,7 @@
   },
   "milo": {
    "corto": "MILO",
-   "mazo": 0,
+   "mazo": 6,
    "prefiere": "abierta",
    "color": "#c98a4b"
   },
@@ -180,82 +180,9 @@
    "mazo": 9,
    "prefiere": "",
    "color": "#8a7a66"
-  },
-  "fia": {
-   "corto": "FIA",
-   "mazo": 6,
-   "prefiere": "abierta",
-   "color": "#6fae5c"
   }
  },
- "npcs_propios": [
-  {
-   "id": "fia",
-   "nombre": "Fia",
-   "rol": "espiritu",
-   "region": "Bosque",
-   "rango": "APRENDIZ",
-   "guia": null,
-   "espiritu_emblematico": null,
-   "edad_aprox": "Un espíritu no cuenta años",
-   "aspecto": "Hada diminuta del bosque, con alas de hoja y un resto de harina.",
-   "rasgos": {
-    "calidez": 85,
-    "orgullo": 40,
-    "astucia": 40,
-    "humor": 80,
-    "temple": 35
-   },
-   "motivacion": "Probar a quien la oye antes de seguirle.",
-   "voz": "Rápida, traviesa y mandona en miniatura.",
-   "muletillas": [
-    "¡Eh, aquí abajo!"
-   ],
-   "estilo_de_juego": "Juega por jugar y se distrae.",
-   "ante_la_mano": {
-    "abierta": "¡Me preguntaste! Nadie me pregunta.",
-    "cerrada": "Vale, vale, ya voy. Cuánta prisa."
-   },
-   "frases": {
-    "saludo": [
-     "¡Eh, aquí abajo! No, más abajo.",
-     "¿Otra partida? Tengo harina en las alas."
-    ],
-    "antes_del_duelo": [
-     "Si me ganas, te sigo. Si no, barres tú.",
-     "No vale soplar."
-    ],
-    "al_capturar": [
-     "¡Mía! Bueno, casi.",
-     "¡Le hice cosquillas!"
-    ],
-    "al_dominar_zona": [
-     "¡Tres en fila! ¿Lo viste?",
-     "¡Mira, mira, mira!"
-    ],
-    "al_recibir_dano": [
-     "¡Ay! Mi polen.",
-     "Eso no vale. ¿Vale?"
-    ],
-    "al_ganar": [
-     "¡Gané! ¿Quieres llorar en mi hoja?",
-     "¡Otra! ¡Otra!"
-    ],
-    "al_perder": [
-     "Oye, tú oyes bien.",
-     "Está bien. Me quedo. Pero yo elijo el bolsillo."
-    ],
-    "revancha": [
-     "¡Esta vez con las dos alas!",
-     "Me aburría. Juega."
-    ],
-    "hito": [
-     "¡Conozco un sitio! Creo.",
-     "Eres menos torpe que ayer."
-    ]
-   }
-  }
- ],
+ "npcs_propios": [],
  "cartas": {
   "fia": [
    236,
@@ -548,91 +475,91 @@
    "#3a3a4c",
    "#5a6a78",
    "#101116",
-   "img/fondos/isla.jpg"
+   "img/aventura/fondos/espiritu_candado.webp"
   ],
   "estatua_sin_rostro": [
    "La tercera estatua",
    "#1a2433",
    "#46505c",
    "#0a0d12",
-   "img/fondos/derrota.jpg"
+   "img/aventura/fondos/estatua_sin_rostro.webp"
   ],
   "final_mano_abierta": [
    "Amanece en Ferrum",
    "#e0a85a",
    "#6a86a0",
    "#26222a",
-   "img/fondos/victoria.jpg"
+   "img/aventura/fondos/final_mano_abierta.webp"
   ],
   "final_mano_cerrada": [
    "El reloj perfecto",
    "#4a3a78",
    "#7a7a90",
    "#15131f",
-   "img/fondos/isla.jpg"
+   "img/aventura/fondos/final_mano_cerrada.webp"
   ],
   "nexo": [
    "Santuario del Nexo",
    "#5a6a86",
    "#a89a78",
    "#1c1a18",
-   "img/fondos/nexo.jpg"
+   "img/aventura/fondos/nexo.webp"
   ],
   "costa": [
    "La costa de Maren",
    "#2c5a7a",
    "#6a7a6a",
    "#0f1a22",
-   "img/fondos/agua.jpg"
+   "img/aventura/fondos/costa.webp"
   ],
   "islas_cielo": [
    "Islas del cielo",
    "#6a9ac0",
    "#8aa07a",
    "#22303c",
-   "img/fondos/viento.jpg"
+   "img/aventura/fondos/islas_cielo.webp"
   ],
   "isla_niebla": [
    "Isla sin nombre",
    "#6a7080",
    "#4a4f58",
    "#16181d",
-   "img/fondos/isla.jpg"
+   "img/aventura/fondos/isla_niebla.webp"
   ],
   "glaciar": [
    "El glaciar de Vesna",
    "#8ab0c8",
    "#c8dce6",
    "#2a3a48",
-   "img/fondos/hielo.jpg"
+   "img/aventura/fondos/glaciar.webp"
   ],
   "crater": [
    "El hogar del cráter",
    "#5a1f18",
    "#c0562a",
    "#180c0a",
-   "img/fondos/fuego.jpg"
+   "img/aventura/fondos/crater.webp"
   ],
   "desierto": [
    "Los pozos del desierto",
    "#c08a4c",
    "#8a5a34",
    "#2a1a12",
-   "img/fondos/tierra.jpg"
+   "img/aventura/fondos/desierto.webp"
   ],
   "arena": [
    "Arena de la Gran Voluntad",
    "#5a5a78",
    "#c0a46a",
    "#1d1a18",
-   "img/fondos/arena.jpg"
+   "img/aventura/fondos/arena.webp"
   ],
   "zona_muerta": [
    "La zona muerta",
    "#3a2c50",
    "#4a5a3a",
    "#100e14",
-   "img/fondos/veneno.jpg"
+   "img/aventura/fondos/zona_muerta.webp"
   ]
  },
  "musica": {

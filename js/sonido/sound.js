@@ -19,8 +19,8 @@ var _tickIndex = 0, _tickLast = -1e9;
  * tipo: "" | "menu" | "partida" | "media" | "intensa" | "victoria" | "derrota"; url: pista pedida; puesta: pista cargada en el nodo (distinta
  * de url mientras la anterior se funde); token: sube con cada cambio; rampa: sube con cada cambio de volumen; baraja/ultima: por tipo.
  */
-/** Música y efectos por separado (Opciones → Sonido; guardado en trika.sonido). Variable propia: las pruebas sustituyen las propiedades de Game.Sound. */
-var _pref = {musica: true, efectos: true};
+/** Música, ambiente, efectos y voces por separado (Opciones → Sonido; guardado en trika.sonido). Variable propia: las pruebas sustituyen las propiedades de Game.Sound. */
+var _pref = {musica: true, ambiente: true, efectos: true, voces: true};
 var _musica = {tipo: "", url: "", puesta: "", nodo: null, token: 0, rampa: 0, fallos: 0, baraja: {}, ultima: {}, desde: 0};
 /** Duración del fundido al cambiar de pista (ms). */
 var MUSICA_FUNDIDO = 600;
@@ -532,6 +532,7 @@ Game.Sound = {
 		var unlock = function() {
 			Game.Sound.unlocked = true;
 			Game.Sound.startBgm();
+			if (Game.Sonoro) Game.Sonoro.aplicar();
 			setTimeout(function() {
 				if (!Game.Sound.bgmPaused()) {
 					window.removeEventListener("mousedown", unlock, false);
@@ -556,22 +557,24 @@ Game.Sound = {
 	/** Música y efectos por separado (Opciones → Sonido). La tecla M (Game.isMuted) lo silencia todo aparte. */
 	musicaActiva: function() { return _pref.musica; },
 	efectosActivos: function() { return _pref.efectos; },
+	ambienteActivo: function() { return _pref.ambiente; },
+	vocesActivas: function() { return _pref.voces; },
 
-	/** Recupera lo guardado ({musica, efectos}) y lo aplica. */
+	/** Recupera lo guardado ({musica, ambiente, efectos, voces}) y lo aplica. */
 	cargarPreferencias: function() {
 		try {
 			var p = JSON.parse(window.localStorage.getItem("trika.sonido") || "null");
 			if (p && typeof p === "object") {
-				if (typeof p.musica === "boolean") _pref.musica = p.musica;
-				if (typeof p.efectos === "boolean") _pref.efectos = p.efectos;
+				for (var k in _pref) if (typeof p[k] === "boolean") _pref[k] = p[k];
 			}
 		} catch (e) { /* sin almacenamiento o datos dañados: todo encendido */ }
 		Game.Sound.aplicarMusica();
+		if (Game.Sonoro) Game.Sonoro.aplicar();
 		Game.Sound.actualizarMenu();
 	},
 
 	guardarPreferencias: function() {
-		try { window.localStorage.setItem("trika.sonido", JSON.stringify({musica: _pref.musica, efectos: _pref.efectos})); } catch (e) { /* solo esta sesión */ }
+		try { window.localStorage.setItem("trika.sonido", JSON.stringify(_pref)); } catch (e) { /* solo esta sesión */ }
 	},
 
 	/** Pausa o reanuda la pista puesta según «Música» (sin tocar Howl: es el <audio> único). */
@@ -580,17 +583,19 @@ Game.Sound = {
 		else Game.Sound.startBgm();
 	},
 
-	/** Enciende o apaga la música ("musica") o los efectos ("efectos") y lo guarda. */
+	/** Enciende o apaga una parte del sonido ("musica", "ambiente", "efectos" o "voces") y lo guarda. */
 	alternar: function(que) {
 		var S = Game.Sound;
-		if (que === "musica") { _pref.musica = !_pref.musica; S.aplicarMusica(); }
-		else if (que === "efectos") _pref.efectos = !_pref.efectos;
-		else return;
+		if (typeof _pref[que] !== "boolean") return;
+		_pref[que] = !_pref[que];
+		if (que === "musica") S.aplicarMusica();
+		else if (que === "ambiente" && Game.Sonoro) Game.Sonoro.aplicar();
+		else if (que === "voces" && !_pref.voces && Game.Gestos) Game.Gestos.callar();
 		S.guardarPreferencias();
 		S.actualizarMenu();
 	},
 
-	/** Las dos filas de Opciones → Sonido (#sonido_popup). */
+	/** Las filas de Opciones → Sonido (#sonido_popup). */
 	actualizarMenu: function() {
 		var box = (typeof document !== "undefined") ? document.getElementById("sonido_popup") : null;
 		if (!box) return;
@@ -598,7 +603,10 @@ Game.Sound = {
 			return "<div class=\"item rule\" onclick=\"Game.Sound.alternar('" + que + "')\" title=\"" + ayuda + "\"><span>" + texto + "</span><b class=\"" +
 				(on ? "on" : "off") + "\">" + (on ? "Sí" : "No") + "</b></div>";
 		};
+		var L = Game.SONIDO_LUGARES || {}, hay = function(k) { return Object.keys(L[k] || {}).length > 0; };   // sin archivos, su interruptor no haría nada
 		box.innerHTML = fila("musica", "Música", "La música de fondo (la tecla M silencia todo)", _pref.musica) +
+			(hay("ambiente") ? fila("ambiente", "Ambiente", "El sonido de cada lugar: el molino, el bosque, el mar... (la tecla M silencia todo)", _pref.ambiente) : "") +
+			(hay("voces") ? fila("voces", "Voces", "Risas, suspiros y otros gestos de los personajes (la tecla M silencia todo)", _pref.voces) : "") +
 			fila("efectos", "Efectos", "Los sonidos de las jugadas y los bonos (la tecla M silencia todo)", _pref.efectos);
 	},
 
@@ -612,6 +620,8 @@ Game.Sound = {
 			Howler.unmute();
 			Game.Sound.startBgm();
 		}
+		if (Game.Sonoro) Game.Sonoro.aplicar();
+		if (Game.isMuted && Game.Gestos) Game.Gestos.callar();
 		Game.Sound.updateIcon();
 	},
 

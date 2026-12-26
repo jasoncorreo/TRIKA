@@ -171,6 +171,7 @@ Game.MapaUI = {
 		U.elegido = id;
 		U.pintar();
 		U.musica(Game.Aventura.segunMano(U.grafo().musica, U.v));
+		if (Game.Sonoro) Game.Sonoro.lugar(id);
 		b = U.boton(id);
 		if (b && b.scrollIntoView) b.scrollIntoView({block: "center", inline: "center"});
 		if (b && b.focus) b.focus({preventScroll: true});
@@ -182,7 +183,7 @@ Game.MapaUI = {
 		e.hidden = true;
 		e.inert = false;
 		e.innerHTML = "";
-		if (!callado) { U.sonar("PANEL_CLOSE"); if (Game.Sound && Game.Sound.musica) Game.Sound.musica("menu"); }
+		if (!callado) { U.sonar("PANEL_CLOSE"); if (Game.Sonoro) Game.Sonoro.callar(); if (Game.Sound && Game.Sound.musica) Game.Sound.musica("menu"); }
 		if (Game.Titulo && Game.Titulo.visible()) Game.Titulo.marcar();
 	},
 	/** «Volver» y Esc: de la región al mundo; del mundo, al menú. */
@@ -203,6 +204,7 @@ Game.MapaUI = {
 		if (id !== U.elegido) { U.noticias = []; U.saludo = !A.regionDe(id) && /abierto/.test(A.estado(id, U.v)) ? l[id] || "" : ""; }
 		U.elegido = id;
 		U.sonar("BUTTON");
+		if (Game.Sonoro && A.estado(id, U.v) !== "oculto") Game.Sonoro.lugar(id);   // se oye el lugar que se mira
 		c = A.camino(U.aqui(U.region, U.v), id, U.v);
 		U.pintar();
 		b = U.boton(id);

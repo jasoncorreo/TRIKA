@@ -8,7 +8,7 @@ const EXPR = ['neutral', 'alegre', 'enojo', 'sorpresa', 'tristeza', 'duda'], GES
 const POSTURAS = ['aliado', 'rival', 'neutral', 'desden', 'amenaza', 'enemigo'], FAMAS = ['novel', 'promesa', 'temible'];
 const MAX = {ulu: 90, dialogo: 170, narracion: 190, opcion: 60};
 // quien habla sin ser NPC: guías, espíritus y la Voluntad. El nombre corto de un NPC también vale (Bram, Dast, Hob...).
-const VOCES = {pyra: 'Pyra', tic: 'Tic', corax: 'Corax', zenit: 'Zenit', voluntad: 'La Voluntad', somna: 'Somna', gorm: 'Gorm', tobbin: 'Tobbin', lira: 'Lira', nocto: 'Nocto', nivi: 'Nivi', ebul: 'Ebul',
+const VOCES = {fia: 'Fia', pyra: 'Pyra', tic: 'Tic', corax: 'Corax', zenit: 'Zenit', voluntad: 'La Voluntad', somna: 'Somna', gorm: 'Gorm', tobbin: 'Tobbin', lira: 'Lira', nocto: 'Nocto', nivi: 'Nivi', ebul: 'Ebul',
 	septima: 'Septima', bolt: 'Bolt', huff: 'Huff', ember: 'Ember', wick: 'Wick', bryo: 'Bryo', dial: 'Dial', kaldra: 'Kaldra', holdfast: 'Holdfast', libra: 'Libra', rivet: 'Rivet'};
 const ALIAS = {bram: 'bram_kessel', rhea: 'rhea_vorn', dast: 'corvin_dast', odila: 'maestra_odila', hob: 'hob_calder', ivo: 'ivo_sarn', nell: 'nell', edda: 'edda_krell', lotte: 'lotte_brenn', lorne: 'lorne_vey',
 	novato: 'novato_del_torneo', oren: 'oren', voluntad: 'voluntad', caminante: 'paso_curioso', calculista: 'paso_calculista', veterano: 'paso_veterano'};

@@ -5,6 +5,8 @@ Game.settings = {
 	// volume [0, 1]
 	"MUSIC": 0.6,
 	"SOUND": 0.8,
+	"AMBIENT": 0.4,   // sonido de los lugares (js/sonido/ambiente_sonoro.js)
+	"VOICES": 0.6,    // gestos de voz de los personajes
 
 	// frame rate
 	"FPS": 60,

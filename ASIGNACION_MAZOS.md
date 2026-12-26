@@ -2,7 +2,7 @@
 
 Las 2820 criaturas de `CAR_Criaturas` tienen carta, con su mismo elemento y nivel. El vínculo está en `CAR_Deck.Criatura`. 28 sets están completos (100 de 100); las 20 criaturas restantes están en los sets 4, 62 y 3.
 
-Solo las criaturas 1-755 tienen imagen, y están juntas en los primeros mazos. Este orden sirve para hacer las que faltan: `img/cards/<id>-<Nombre>.png`.
+El 24-dic-2026 solo tenían imagen las criaturas 1-755, y las tablas de abajo son de ese día; el 26-dic-2026 ya la tienen 933 (al día en `js/datos/imagenes_cartas.js`). Este orden sirve para hacer las que faltan: `img/cards/<id>-<Nombre>.png`.
 
 | Set | Cartas con criatura | Con imagen | Mazo hecho de 60: con imagen |
 |---:|---:|---:|---:|

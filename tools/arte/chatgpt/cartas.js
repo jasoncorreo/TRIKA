@@ -49,7 +49,7 @@ async function hilo(k){while(cola.length&&!parar){while(Date.now()<pausa)await e
 	const im=dir&&fs.existsSync(dir)?fs.readdirSync(dir).filter(f=>/\.png$/i.test(f)).map(f=>path.join(dir,f)).sort((a,b)=>fs.statSync(b).mtimeMs-fs.statSync(a).mtimeMs):[];
 	const pct=u?u.primary.used_percent+'%/'+(u.secondary?u.secondary.used_percent:'?')+'%':'?';
 	if(!im.length){fallos[c.id]=(fallos[c.id]||0)+1;const lim=/usage limit|rate limit|limit reached|too many requests|\b429\b/i.test(r.o.slice(-3000));
-		if(lim){cola.unshift(c);fallos[c.id]--;const re=u&&u.primary.used_percent>=95&&u.primary.resets_at*1000+60000;pausa=re||Date.now()+900000;log('LIMITE de uso ('+pct+'): espero hasta '+new Date(pausa).toTimeString().slice(0,5));}
+		if(lim){cola.unshift(c);fallos[c.id]--;const re=u&&u.primary.used_percent>=95&&u.primary.resets_at*1000+60000;pausa=(r.o.slice(-9000).match(/resets_at\W+(\d{10})/)||[])[1]*1000+60000||re||Date.now()+900000;log('LIMITE de uso ('+pct+'): espero hasta '+new Date(pausa).toTimeString().slice(0,5));}
 		else{if(fallos[c.id]<2)cola.push(c);log('FALLO '+c.id+' '+c.nombre+' ('+pct+') '+r.o.trim().slice(-220).replace(/\s+/g,' '));}
 		continue;}
 	try{const ori=ORI+'/'+archivo(c);fs.copyFileSync(im[0],ori);const av=preparar(ori,S+'/revisar/'+archivo(c));hechas++;log('OK '+c.id+' '+c.nombre+' '+Math.round((Date.now()-t)/1000)+'s uso '+pct+(av.length?' AVISO '+av.join('; '):''));}

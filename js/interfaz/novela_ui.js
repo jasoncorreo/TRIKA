@@ -108,10 +108,10 @@ Game.NovelaUI = {
 			'" stop-opacity="0"/></radialGradient></defs><circle cx="100" cy="100" r="98" fill="url(#' + id + ')" opacity="0.5"/><circle cx="100" cy="100" r="54" fill="' + tono + '"/><circle cx="84" cy="82" r="20" fill="#fff" opacity="0.35"/>' +
 			'<g transform="translate(100 96) scale(0.95)" fill="#1a1420" stroke="#1a1420" stroke-width="3.6" stroke-linecap="round">' + U.cara(e).replace(/<path /g, '<path fill="none" ') + "</g></svg>";
 	},
-	/** Figura de un personaje: ilustración, medallón de su carta, luz o figura en penumbra. */
+	/** Figura de un personaje: ilustración, medallón de su carta, luz o figura en penumbra. Los muy bajos se posan sobre el cuadro de texto (--sobre), que si no los taparía. */
 	htmlFigura: function(q, e) {
-		var U = Game.NovelaUI, N = Game.NPCS[q], c = Game.CARTAS_HISTORIA[q], arte = Game.personajeArte(q, e), f;
-		if (arte) return '<img class="nv-retrato" src="' + arte + '" style="height:' + Math.round(100 * (Game.PERSONAJES_ARTE[q].alto || 1)) + '%" alt="" draggable="false">';
+		var U = Game.NovelaUI, N = Game.NPCS[q], c = Game.CARTAS_HISTORIA[q], arte = Game.personajeArte(q, e), alto = arte && Game.PERSONAJES_ARTE[q].alto || 1, f;
+		if (arte) return '<img class="nv-retrato" src="' + arte + '" style="height:' + Math.round(100 * alto) + '%' + (alto < 0.6 ? ';margin-bottom:var(--sobre)' : '') + '" alt="" draggable="false">';
 		if (c) {
 			f = Game.CARD_IMAGES[c[0]];
 			if (f) return '<div class="nv-medalla" style="border-color:' + ((N && N.color) || "#d4b05a") + '"><img src="' + Game.cardImagePath(f) + '" alt="" draggable="false"></div>';
@@ -166,6 +166,7 @@ Game.NovelaUI = {
 		U.S = S;
 		U.alFin = alFin || null;
 		U.ajustes = U.leerAjustes();
+		if (Game.Gestos) Game.Gestos.escena();
 		U.fondo = ""; U.musica = ""; U.foco = ""; U.capa = 0;
 		U.reparto(Game.ESCENAS[o.escena].s[o.sec]).forEach(U.precargar);
 		e.innerHTML = U.htmlBase(S.titulo, S.repaso);
@@ -200,7 +201,7 @@ Game.NovelaUI = {
 			setTimeout(function() { if (turno === U.turno) U.siguiente(); }, U.quieto() ? 250 : 900);
 			return;
 		}
-		if (p.tipo === "di") { U.decir(p, turno); return; }
+		if (p.tipo === "di") { if (Game.Gestos) Game.Gestos.habla(p.q, p.e); U.decir(p, turno); return; }
 		if (p.tipo === "elige") {
 			if (centro) centro.innerHTML = U.htmlOpciones(p.l, p.op.l);
 			if (caja) caja.className = caja.className.replace(/ ?eligiendo/, "") + " eligiendo";
@@ -237,6 +238,7 @@ Game.NovelaUI = {
 		var U = Game.NovelaUI, S = U.S, f = Game.FONDOS[S.fondo], e = U.el(), l, capa;
 		if (f && S.fondo !== U.fondo) {
 			U.fondo = S.fondo;
+			if (Game.Sonoro) Game.Sonoro.fondo(S.fondo);
 			l = e.querySelectorAll ? e.querySelectorAll(".nv-fondo") : [];
 			if (l.length === 2) {
 				U.capa = 1 - U.capa;

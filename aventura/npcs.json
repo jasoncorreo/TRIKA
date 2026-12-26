@@ -72,9 +72,9 @@
   {
    "id": "milo",
    "nombre": "Milo",
-   "rol": "de_paso",
+   "rol": "rival",
    "region": "Bosque",
-   "rango": null,
+   "rango": "APRENDIZ",
    "guia": null,
    "espiritu_emblematico": null,
    "edad_aprox": "9 años",
@@ -93,7 +93,7 @@
     "¿Y después?",
     "Mi mamá dice"
    ],
-   "estilo_de_juego": "No combate en la aventura; mira los duelos y los narra mal.",
+   "estilo_de_juego": "Coloca la carta que más le gusta, casi siempre en el centro, y narra la jugada mal y en voz alta.",
    "ante_la_mano": {
     "abierta": "¿Tus espíritus son tus amigos? ¡Yo quiero que sean mis amigos también!",
     "cerrada": "Ahora están muy calladitos... ¿Están bien? Tú los cuidas, ¿verdad?"
@@ -104,27 +104,27 @@
      "¡Hola! Yo sabía que hoy pasabas por aquí."
     ],
     "antes_del_duelo": [
-     "Yo te echo porras. Bajito, para que no me regañen.",
-     "Mi mamá dice que comas antes. ¿Comiste?"
+     "Mi mamá dice que comas antes. ¿Comiste?",
+     "Hoy no voy a mirar tus cartas. Bueno, poquito."
     ],
     "al_capturar": [
-     "¡Se cambió de color! ¿Eso duele?",
-     "¡Ohhh! ¿Me enseñas a hacer eso?"
+     "¡Se cambió de color! ¿Eso le duele?",
+     "¡Ohhh! ¿Eso lo hice yo?"
     ],
     "al_dominar_zona": [
-     "¡Tres juntas! ¡Yo las conté dos veces!",
+     "¡Tres juntas! ¡Las conté dos veces!",
      "¡Fiuuu! Se fueron todas de un solo."
     ],
     "al_recibir_dano": [
-     "No pasa nada. Te quedan... un montón de dedos de vida.",
-     "¡Cuidado! Bueno, ya fue. Cuidado para la otra."
+     "¡Ay! No pasa nada. Me quedan un montón de dedos.",
+     "Eso no lo vi venir. Estaba mirando el pan."
     ],
     "al_ganar": [
-     "¡Yo sabía! ¡Se lo voy a contar a todo Molen!",
-     "¡Ganaste! Ya puedo dejar de morderme la manga."
+     "¡Gané! ¡Se lo voy a contar a todo Molen!",
+     "¿Gané? ¿De verdad? ¡Cuéntalo tú, que a mí no me creen!"
     ],
     "al_perder": [
-     "Igual creo en ti. Lo decidí antes que nadie.",
+     "¡Casi! ¿Verdad que casi?",
      "Toma medio pan. Con pan se pierde menos."
     ],
     "revancha": [

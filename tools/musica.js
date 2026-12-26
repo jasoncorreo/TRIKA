@@ -31,12 +31,30 @@ function generar(listas) {
 		', victoria: ' + JSON.stringify(listas.victoria || []) + ', derrota: ' + JSON.stringify(listas.derrota || []) + '};\n';
 }
 
-module.exports = {clasificar, listar, generar};
+/**
+ * Sonido de los lugares y gestos de voz (js/sonido/ambiente_sonoro.js): sounds/ambiente/<lugar>.<ext> y sounds/voces/<timbre>-<gesto>-<n>.<ext>.
+ * @return {{ambiente: Object<string, string>, voces: Object<string, string[]>}} listas vacías si no hay carpetas (silencio)
+ */
+function listarMundo(sonidos) {
+	const leer = c => { try { return fs.readdirSync(path.join(sonidos, c)).sort(); } catch (e) { return []; } }, r = {ambiente: {}, voces: {}};
+	leer('ambiente').forEach(n => { const m = /^([a-z_]+)\.(mp3|ogg|wav)$/.exec(n); if (m) r.ambiente[m[1]] = 'sounds/ambiente/' + n; });
+	leer('voces').forEach(n => { const m = /^([a-z]+-[a-z]+)-\d+\.(mp3|ogg|wav)$/.exec(n); if (m) (r.voces[m[1]] = r.voces[m[1]] || []).push('sounds/voces/' + n); });
+	return r;
+}
+function generarMundo(l) {
+	return '// GENERADO por tools/musica.js (npm run musica) desde sounds/ambiente/ y sounds/voces/: no editar a mano. Vacío = silencio.\n' +
+		'Game.SONIDO_LUGARES = ' + JSON.stringify(l, null, '\t') + ';\n';
+}
+
+module.exports = {clasificar, listar, generar, listarMundo, generarMundo};
 
 if (require.main === module) {
 	const raiz = process.argv[2] ? path.resolve(process.argv[2]) : path.join(__dirname, '..');
 	const l = listar(path.join(raiz, 'sounds', 'musica'));
 	fs.mkdirSync(path.join(raiz, 'js', 'datos'), {recursive: true});
 	fs.writeFileSync(path.join(raiz, 'js', 'datos', 'musica.js'), generar(l), 'utf8');
+	const mundo = listarMundo(path.join(raiz, 'sounds'));
+	fs.writeFileSync(path.join(raiz, 'js', 'datos', 'sonido_lugares.js'), generarMundo(mundo), 'utf8');
+	console.log('Lugares y voces: js/datos/sonido_lugares.js generado (' + Object.keys(mundo.ambiente).length + ' lugares, ' + Object.keys(mundo.voces).length + ' grupos de gestos).');
 	console.log('Música: js/datos/musica.js generado (' + l.partida.length + ' moderadas, ' + l.calma.length + ' tranquilas de partida, ' + l.menu.length + ' de menú, ' + l.intensa.length + ' intensas, ' + l.victoria.length + ' de victoria, ' + l.derrota.length + ' de derrota).');
 }

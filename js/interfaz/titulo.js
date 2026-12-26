@@ -100,6 +100,7 @@ Game.Titulo = {
 		if (Game.FX && Game.FX.clear) Game.FX.clear();   // sin efectos a medias ni auras de la partida que se deja
 		if (Game.instance && Game.instance.cancelarIA) Game.instance.cancelarIA();   // la IA deja de pensar
 		if (Game.Sound && Game.Sound.musica) Game.Sound.musica("menu");   // música tranquila de menú (si ya suena una, sigue)
+		if (Game.Sonoro) Game.Sonoro.callar();
 		if (Game.Auction && Game.Auction.close) Game.Auction.close();
 		if (Game.Viewer) Game.Viewer.close();
 		if (Game.Menu) Game.Menu.close();

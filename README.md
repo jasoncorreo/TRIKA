@@ -173,6 +173,15 @@ endicion; terminada la partida es inválida con over); botón «Rendirse» en el
  * Sonido: usa audio HTML5, así funciona también abriendo `index.html` directo desde el disco.
 
 ## Sonidos
+
+### Sonido de los lugares y gestos de voz
+
+`js/sonido/ambiente_sonoro.js` (25-dic-2026). Se apagan aparte en Opciones → Sonido («Ambiente» y «Voces», `trika.sonido`) y con la tecla M; volúmenes `AMBIENT` y `VOICES` en `settings.js`.
+
+- **`Game.Sonoro`**: un sonido de fondo por lugar. Lo piden las escenas (`SONIDO_DE_FONDO`), el mapa (el lugar que se mira, `SONIDO_DE_LUGAR`), las tiendas y las partidas (según el fondo pintado; baja con la tensión). Los archivos duran 66 s y traen entrada y salida suaves de 3 s: el juego solapa dos vueltas y no se nota el corte.
+- **`Game.Gestos`**: risa, enojo, sorpresa, duda o suspiro cuando a un personaje le cambia la cara en una escena, o al capturar o recibir daño en un duelo de Aventura. Al menos 5 s entre dos; cada personaje tiene su timbre y su tono (`VOZ_DE`). Los espíritus de las cartas no llevan voz.
+- **Archivos**: `sounds/ambiente/<lugar>.mp3` y `sounds/voces/<timbre>-<gesto>-<n>.mp3`; `npm run musica` genera la lista `js/datos/sonido_lugares.js`. Sin archivos no suena nada.
+- **Contenido actual** (aprobado por el usuario el 26-dic-2026): 23 lugares y 47 gestos, más 23 pistas de FreePD (`calma8`-`13`, `bgm15`-`24`, `intensa14`-`20`). Para añadir más: `tools/sonido/preparar_mundo.py` (mezcla las fuentes CC0) → `tools/sonido/propuesta_mundo/` (fuera de git) → escuchar en `tools/sonido/escuchar_mundo.html` → aprobado, `node tools/sonido/integrar_mundo.js --sin "lo descartado o ya integrado"` y créditos. Prueba: `test/prueba_mundo.js`.
 **Pergamino (15-dic-2026, aprobados por el usuario).** Colocar una carta (`PLACE_1..3`) y elegirla (`PICK_1..3`; también al marcarla en la subasta o añadirla a un mazo) alternan variantes sin repetir la anterior (`SONIDO_VARIANTES` en `js/sonido/sound.js`); cinco son grabaciones CC0 de Kenney y el resto sale de `tools/sonido/pergamino.py`. Acciones que antes no sonaban: carta soltada fuera (`DRAG_BACK`), abrir cementerio o Destierro (`PILE_OPEN`), exhumar (`EXHUME`), abrir y cerrar paneles, botones del título y de Mazos (`BUTTON`, `HOVER`), quitar carta y guardar mazo, aviso de maná (`WARNING`), rendirse (`SURRENDER`), paso de lección (`LESSON_STEP`) y conexión en red (`NET_JOIN`, `NET_LOST`). `tools/sonido/integrar_propuesta.py` los copia al juego y deja la música con el volumen igualado.
 
 Efectos **propios, generados por código** con `tools/sonido/sounds.py` (síntesis: tambores, gongs, cuencos, cuerdas graves, ruido filtrado; nada tomado de otros juegos), en `sounds/sfx-*.wav` (mono, 44,1 kHz, 16 bits). Los originales (de Final Fantasy VIII, no publicables; `sounds/sound-*.wav`) los dejó de usar el juego y se retiraron del proyecto el 18-nov-2026 (`limpiar_proyecto.js` los mueve a `respaldos/limpieza_2026-11-18/`); `.gitignore` conserva su exclusión (`sounds/_original_ff8/`, `sounds/sound-*.wav`) por si vuelven a aparecer. La música de FF8 (`bgm.mp3`) se retiró el 10-dic-2026; la música son las pistas de `sounds/musica/` (ver «Música por pistas»). Se respetan el botón/tecla **M**, el volumen `SOUND` de `settings.js` y el desbloqueo con el primer clic o tecla; el mismo sonido dos veces en el mismo instante suena una sola vez.
@@ -743,7 +752,7 @@ Jugar → **Aventura**: novela gráfica sobre un mapa de dos niveles (el mundo y
 - **Rejugar**: la temporada acaba en un balance, no en un final; «Nueva travesía» conserva cartas, coronas, hazañas y récords, y vuelve a empezar la historia.
 - **Guardado** `trika.aventura`, formato 2 (convierte el anterior y descarta lo dañado).
 - **Economía**: números en `aventura/economia.json`, PROVISIONALES hasta que los confirme Yei. `npm run economia` simula tres perfiles con las funciones reales del juego (las probabilidades de ganar son supuestas, no medidas).
-- **Arte**: retratos en `img/aventura/personajes/<id>_<expresión>.webp` (`npm run personajes` genera el índice). Sin retrato sale una figura en penumbra dibujada por código.
+- **Arte**: retratos en `img/aventura/personajes/<id>_<expresión>.webp` (`npm run personajes` genera el índice), con seis expresiones por personaje: neutral, alegre, enojo, sorpresa, tristeza y duda. Sin retrato sale una figura en penumbra dibujada por código. Los de menos de 0,6 de altura (Pyra) se posan sobre el cuadro de texto (`--sobre` en styles.css). Los espíritus de carta no llevan retrato: se ven con el dibujo de su carta. Mapas en `img/aventura/mapas` y fondos en `img/aventura/fondos`; cómo se generan y revisan: `tools/arte/chatgpt/LEEME.md`. Prueba: `test/prueba_personajes_arte.js`.
 - Pruebas: `npm run test:aventura` (en `npm test`): juega la temporada entera con respuestas y órdenes distintos.
 
 ## Álbum Coleccionador (24-dic-2026)

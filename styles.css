@@ -1283,7 +1283,7 @@ input, textarea { -webkit-touch-callout: default; -webkit-user-select: text; use
 @media (prefers-reduced-motion: reduce) { #aventura .av-nodo.abierto span { animation: none; } }
 
 /* ---------- AVENTURA: novela (js/interfaz/novela_ui.js) ---------- */
-#novela { --letra: 1; position: fixed; inset: 0; z-index: 18; overflow: hidden; background: #0b0c14; color: #f3ecdc; font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif; font-size: 18px; line-height: 1.45; user-select: none; -webkit-user-select: none; cursor: pointer; }
+#novela { --letra: 1; --sobre: calc(2.6vh + 147px + 30px * (var(--letra) - 1) * 4 + env(safe-area-inset-bottom, 0px)); position: fixed; inset: 0; z-index: 18; overflow: hidden; background: #0b0c14; color: #f3ecdc; font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif; font-size: 18px; line-height: 1.45; user-select: none; -webkit-user-select: none; cursor: pointer; }
 #novela[hidden] { display: none; }
 #novela.letra1 { --letra: 1.2; }
 #novela.letra2 { --letra: 1.4; }
@@ -1361,6 +1361,7 @@ input, textarea { -webkit-touch-callout: default; -webkit-user-select: text; use
 #novela fieldset button { min-height: 44px; padding: 6px 16px; }
 #novela.quieto *, #novela.quieto { animation: none !important; transition: none !important; }
 @media (max-aspect-ratio: 1/1) {
+	#novela { --sobre: calc(min(204px + 60px * (var(--letra) - 1) * 4, 46vh) + 2.6vh - 193px + env(safe-area-inset-bottom, 0px)); }
 	#novela .nv-fig, #novela .nv-fig.i, #novela .nv-fig.c, #novela .nv-fig.d { left: 2%; right: auto; width: 96%; height: calc(100% - 300px - env(safe-area-inset-top, 0px)); bottom: 190px; }
 	#novela .nv-fig.esta:not(.foco) { opacity: 0; }
 	#novela .nv-medalla { margin-bottom: 9vh; }
@@ -1378,7 +1379,7 @@ input, textarea { -webkit-touch-callout: default; -webkit-user-select: text; use
 	#novela .nv-opciones button { font-size: calc(16px * var(--letra)); padding: 10px 14px; }
 }
 @media (max-height: 480px) and (min-aspect-ratio: 1/1) {
-	#novela { font-size: 15px; }
+	#novela { --sobre: calc(2.6vh + 105px + env(safe-area-inset-bottom, 0px)); font-size: 15px; }
 	#novela .nv-barra { padding: 4px 12px; }
 	#novela .nv-barra h1 { font-size: 15px; }
 	#novela .nv-caja { height: 108px; padding: 20px 44px 10px 26px; }

@@ -4,50 +4,63 @@
 [fondo: molino_interior]
 [música: molen]
 [sonido: PILE_OPEN]
-Un saco de harina se mueve. Luego estornuda.
-[entra: Fia (alegre) derecha]
-Fia (alegre): ¡Eh, aquí abajo! Eso es mi tejado. Más abajo.
-Ulu (celebra): ¡Fia! ¿Llevas ahí desde el otoño?
-Fia (enojo): Desde el verano. Nadie barre este molino.
-Fia (neutral): Así que tú oyes. A ver. ¿Qué estoy pensando?
+Entre los sacos hay un niño sentado, con una baraja vieja sobre las rodillas.
+[entra: Milo (sorpresa) derecha]
+Milo (sorpresa): ¡Ah! Eres tú. ¿Esa lechuza acaba de estornudar?
+Ulu (celebra): Dos veces. Y también saluda. ¡Hola!
+Milo (alegre): ¡Yo sabía que el molino tenía algo! Estas cartas estaban en un saco.
+Milo (neutral): Hay una que no sirve. La pongo y no hace nada. Mira.
+Te da una carta cubierta de harina. El dibujo casi no se ve.
+[sonido: CRYSTAL]
+Dentro, muy lejos, alguien respira.
+Ulu (duda): Esa no está rota. Está sellada. ¿La oyes?
 [elección: c1_fia_oido]
-> Escuchar en silencio antes de contestar (confianza fia +2)
-> Proponer que lo diga en el tablero (respeto fia +1)
+> Escuchar en silencio antes de contestar (confianza milo +2)
+> Decirle a Milo que ahí dentro hay alguien (respeto milo +1)
 [si: opción 1]
-Esperas. Las alas de hoja dejan de zumbar.
-Fia (sorpresa): ...Que tenía miedo de que nadie viniera. ¡Eso no lo digas!
+Esperas. Una voz pequeña, muy antigua, dice dos palabras.
+Fia (neutral): Sigo aquí.
+Milo (duda): ¿Por qué se quedó todo tan callado?
 [si no]
-Fia (alegre): ¡Uy! Directo al grano. Me gusta. Me asusta un poco.
+Milo (sorpresa): ¿Alguien? ¿Ahí? ¡Pero si es más flaca que una galleta!
+La carta pesa un poco más que hace un momento.
 [fin]
-Fia (alegre): Apostemos: yo de tu bolsillo, tú de mi escoba.
+Milo (alegre): ¡Juguemos! Si la oyes de verdad, es tuya. Yo solo la cuidaba.
 Ulu (habla): El orbe azul es tu maná. El rojo, tu vida. Ninguno vuelve porque sí.
 Ulu (habla): Colocar una carta te cuesta su maná. Míralo antes de soltarla.
 Ulu (habla): Si tu lado es mayor que el de la vecina, se voltea y pasa a ser tuya.
 Ulu (duda): Mayor, ¿eh? El empate no mueve a nadie. Ni con cara de pena.
 Ulu (habla): Y ojo: una carta solo ataca al llegar. Elige bien dónde aterriza.
 [si: fama temible]
-Fia (sorpresa): Oye. Las luciérnagas dicen que no pierdes nunca. ¿Vas a ser suave?
+Milo (sorpresa): En la panadería dicen que no pierdes nunca. ¿Puedes ir despacito?
 [si no]
 [si: travesía 2+]
-Fia (neutral): Me suenas. ¿Ya barriste esto en otra vida?
+Milo (duda): ¿Ya jugamos esto? Me acuerdo de tus cejas con harina.
 [si no]
-Fia (alegre): Tranqui. A quien empieza solo le hago trampa poquito. ¡Es broma!
+Milo (alegre): Yo casi nunca gano. Pero hoy desayuné dos veces.
 [fin]
 [fin]
-[duelo: fia]
+[duelo: milo]
 
 === victoria
 [fondo: molino_interior]
 [música: vn_tranquila]
-[entra: Fia (neutral) derecha]
-Fia se sienta en el borde de tu carta y no dice nada un rato.
-Fia (neutral): Me oíste hasta cuando hacía trampa.
-Fia (alegre): Bueno, me voy contigo. El bolsillo con migas es mío.
+[entra: Milo (sorpresa) derecha]
+Milo (sorpresa): ¡Ganaste! ¿Y la oíste? ¿Qué dice? ¿Dice algo de mí?
+La carta se enciende en tu mano sin que nadie la juegue. La harina cae al suelo.
+[sonido: RARE_REVEAL]
+[entra: Fia (neutral) centro]
+Una figura no más alta que tu pulgar abre los ojos. Las aspas dejan de crujir.
+Fia (neutral): Muchas manos me sostuvieron. Ninguna escuchó.
+Fia (neutral): Me llamo Fia. No voy contigo porque hayas ganado.
+Fia (neutral): Voy porque me oíste.
+Milo (sorpresa): Yo solo veo una lucecita. Es bonita. ¿Está contenta?
+Ulu (habla): Un espíritu no es un premio. Te presta su poder y espera que lo cuides.
 [carta: fia]
 [fondo: molen_noche]
 [música: molen]
 [entra: Milo (alegre) izquierda]
-Milo (alegre): ¡Yo sabía! Ganaste. ¿Sí ganaste? Tienes harina hasta en las cejas.
+Milo (alegre): ¡Espera! Te vas, ¿verdad? Tienes harina hasta en las cejas.
 Te pone en las manos un pan envuelto en un trapo.
 El trapo está tibio. Dentro del pan hay unas monedas pequeñas.
 Milo (alegre): Son cinco coronas. Juntaba para un trompo. Ya no lo quiero.
@@ -63,36 +76,36 @@ Milo (alegre): En la panadería dicen que vas a volver mañana. Yo les dije que 
 Milo (neutral): Ah, y anoche una señora de anteojos preguntó por tu casa.
 Milo (sorpresa): Antes de que se prendieran las luces. Ya sabía tu nombre.
 Ulu (duda): Uy, uy. Antes de las luces yo ni había despertado.
-[sale: Milo]
-Fia (alegre): Por el sendero de los faroles se llega a Umbra. ¡Conozco el camino! Creo.
+Milo (neutral): Por el sendero de los faroles se llega a Umbra. De noche no me dejan ir.
 
 === derrota
 [fondo: molino_interior]
 [música: vn_tranquila]
-[entra: Fia (alegre) derecha]
-Fia (alegre): ¡Gané! La escoba está detrás de la puerta.
+[entra: Milo (sorpresa) derecha]
+Milo (sorpresa): ¿Gané? ¿Yo? ¡Yo sabía! No, no sabía.
+Milo (alegre): La carta te espera en el saco. ¡Otra! ¡Otra!
 Ulu (habla): Mira el lado que toca al tuyo. Solo ese cuenta.
 Ulu (celebra): Un lado bajo pegado al borde no lo puede tocar nadie. Escóndelo ahí.
 
 === repetir
 [fondo: molino_interior]
 [música: molen]
-[entra: Fia (alegre) derecha]
+[entra: Milo (alegre) derecha]
 [varía]
-Fia (alegre): ¿Ya me extrañabas? Estaba haciendo nieve con la harina.
-Fia (neutral): Sacúdete tú también. Pareces un bollo.
+Milo (alegre): ¡Volviste! Estuve practicando contra la escoba. Le gané casi siempre.
+Milo (neutral): Es que la escoba no tiene cartas.
 [o]
-Fia (enojo): Milo me quiso dar miga de pan. ¡Como a una paloma!
-Fia (alegre): Me la comí. Ahora juega.
+Milo (neutral): Ahora les hablo a mis cartas antes de jugar. Por si acaso.
+Ulu (celebra): Haces bien. Que no las oigas no quiere decir que no te oigan.
 [o]
-Fia te espera de brazos cruzados, blanca de harina.
-Fia (alegre): ¿Otra vez tú? ¡Bien! Me estaba aburriendo de ganar.
+Milo te espera con medio pan en cada mano.
+Milo (alegre): Uno es tuyo. El otro también, si ganas.
 [o]
-[si: postura fia=aliado]
-Fia (alegre): Hoy juego contra ti, pero es de cariño.
+[si: postura milo=aliado]
+Milo (alegre): Juego contra ti, pero te echo porras a ti. ¿Se puede?
 [si no]
-Fia (neutral): Una araña me ganó a no moverse. Necesito ganar en algo.
+Milo (duda): ¿Y la lucecita? ¿La cuidas? ¿Duerme bien?
 [fin]
-Fia (alegre): ¡Practiqué contra una cuchara! Quedamos empatadas.
+Tu carta se entibia un momento, sin que Milo lo note.
 [fin]
-[duelo: fia]
+[duelo: milo]

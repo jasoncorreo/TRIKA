@@ -8,7 +8,7 @@ Game.Globos = {
 	CLAVE: "trika.globos",
 	TIEMPO_MS: 4200,
 	CADA_TURNOS: 4,      // turnos de los dos jugadores entre dos frases
-	espera: "", t: 0, visible: false, turnos: 0, ultima: -99, empezada: false,
+	espera: "", gesto: "", t: 0, visible: false, turnos: 0, ultima: -99, empezada: false,
 
 	activos: function() { try { return window.localStorage.getItem(Game.Globos.CLAVE) !== "0"; } catch (e) { return true; } },
 	alternar: function() {
@@ -37,6 +37,7 @@ Game.Globos = {
 		if (!G.empezada && state.phase !== "auction") { G.empezada = true; m = "antes_del_duelo"; }
 		else m = G.momento(eventos);
 		if (!m || G.espera || (m !== "antes_del_duelo" && G.turnos - G.ultima < G.CADA_TURNOS)) return;
+		G.gesto = m;
 		G.espera = Game.Aventura.frase(Game.Aventura.rival, m, Game.Aventura.jugadas + G.turnos);
 	},
 	/** Cada fotograma (main.js). `ocupado` = hay una animación en marcha: la frase espera. */
@@ -61,6 +62,7 @@ Game.Globos = {
 		e.hidden = false;
 		G.visible = true;
 		G.t = 0;
+		if (Game.Gestos) Game.Gestos.duelo(Game.Aventura.rival, G.gesto);
 	},
 	cerrar: function() {
 		var G = Game.Globos, e = G.el();

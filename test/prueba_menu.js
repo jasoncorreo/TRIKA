@@ -414,7 +414,7 @@ prueba('Opciones: la vista previa se muestra bloqueada («No disponible en este 
 	G1.vistaPreviaPermitida = () => true; G1.toggleHelp('HELP_PREVIEW'); eq(G1.helpGet('HELP_PREVIEW'), false);
 });
 
-prueba('Sonido: Música y Efectos por separado, guardados en trika.sonido y aplicados al cargar', () => {
+prueba('Sonido: Música, Ambiente, Voces y Efectos por separado, guardados en trika.sonido y aplicados al cargar', () => {
 	const t1 = cargar(), G1 = t1.global('Game'), almacen = conAlmacen(t1), S = G1.Sound;
 	t1.global("Game.__sonadas = 0; Game.__pausas = 0; Howl = function() { this.volume = function() {}; this.play = function() { Game.__sonadas++; }; };" +
 		"Audio = function() { this.paused = false; this.pause = function() { this.paused = true; Game.__pausas++; }; this.play = function() { this.paused = false; return null; }; this.addEventListener = function() {}; };");
@@ -422,13 +422,22 @@ prueba('Sonido: Música y Efectos por separado, guardados en trika.sonido y apli
 	S.cargarPreferencias(); eq(estado(), [true, true], 'por defecto, todo encendido'); eq('trika.sonido' in almacen, false);
 	t1.global('Game.isMuted = false'); G1.Sound.unlocked = true;
 	efecto.play(); eq(G1.__sonadas, 1, 'Efectos Sí: suena');
-	S.alternar('efectos'); eq(estado(), [true, false]); eq(JSON.parse(almacen['trika.sonido']), {musica: true, efectos: false});
+	S.alternar('efectos'); eq(estado(), [true, false]); eq(JSON.parse(almacen['trika.sonido']), {musica: true, ambiente: true, efectos: false, voces: true});
 	efecto.howl; const n = G1.__sonadas; efecto.play(); eq(G1.__sonadas, n, 'Efectos No: no suena');
-	t1.global('Game.Sound.nodoMusica().pause = function() { Game.__pausas++; }'); S.alternar('musica'); eq(estado(), [false, false]); eq(JSON.parse(almacen['trika.sonido']), {musica: false, efectos: false}); eq(G1.__pausas, 1, 'Música No pausa la pista');
+	t1.global('Game.Sound.nodoMusica().pause = function() { Game.__pausas++; }'); S.alternar('musica'); eq(estado(), [false, false]); eq(JSON.parse(almacen['trika.sonido']), {musica: false, ambiente: true, efectos: false, voces: true}); eq(G1.__pausas, 1, 'Música No pausa la pista');
 	S.alternar('nada'); eq(estado(), [false, false], 'clave desconocida: nada');
-	const t2 = cargar(), G2 = t2.global('Game'); conAlmacen(t2, almacen); G2.Sound.cargarPreferencias(); eq([G2.Sound.musicaActiva(), G2.Sound.efectosActivos()], [false, false], 'se respeta al volver a cargar');
+	S.alternar('ambiente'); S.alternar('voces'); eq([S.ambienteActivo(), S.vocesActivas()], [false, false]); eq(JSON.parse(almacen['trika.sonido']), {musica: false, ambiente: false, efectos: false, voces: false});
+	const t2 = cargar(), G2 = t2.global('Game'); conAlmacen(t2, almacen); G2.Sound.cargarPreferencias(); eq([G2.Sound.musicaActiva(), G2.Sound.efectosActivos()], [false, false], 'se respeta al volver a cargar'); eq([G2.Sound.ambienteActivo(), G2.Sound.vocesActivas()], [false, false]);
 	almacen['trika.sonido'] = '{{{'; const t3 = cargar(), G3 = t3.global('Game'), al3 = conAlmacen(t3, almacen); G3.Sound.cargarPreferencias(); eq([G3.Sound.musicaActiva(), G3.Sound.efectosActivos()], [true, true], 'datos dañados: se ignoran');
 	al3['trika.sonido'] = JSON.stringify({musica: 'no', efectos: false}); G3.Sound.cargarPreferencias(); eq([G3.Sound.musicaActiva(), G3.Sound.efectosActivos()], [true, false], 'solo valores booleanos');
+});
+
+prueba('Sonido: «Ambiente» y «Voces» solo salen en Opciones si hay archivos', () => {
+	const t1 = cargar(), G1 = t1.global('Game'), caja = {innerHTML: ''}, base = t1.sb.document.getElementById;
+	t1.sb.document.getElementById = id => id === 'sonido_popup' ? caja : base(id);
+	const filas = L => { G1.SONIDO_LUGARES = L; G1.Sound.actualizarMenu(); return [...caja.innerHTML.matchAll(/alternar\('(\w+)'\)/g)].map(m => m[1]); };
+	eq(filas({ambiente: {}, voces: {}}), ['musica', 'efectos']);
+	eq(filas({ambiente: {mar: 'x'}, voces: {'ulu-risa': ['y']}}), ['musica', 'ambiente', 'voces', 'efectos']);
 });
 
 prueba('Rendirse y Abandonar: preguntan antes, los dos cuentan como derrota (Progreso e Historial); Rendirse deja la Revancha y Abandonar va al título; F5 no reinicia fuera de Pruebas', () => {

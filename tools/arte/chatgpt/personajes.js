@@ -1,9 +1,9 @@
 // Personajes de la Aventura con ChatGPT (Codex): seis expresiones por personaje en dos hojas de tres. Solo si el usuario lo pide (regla de Codex).
 // Uso: node tools/arte/chatgpt/personajes.js [--ids tesa,milo] [--hilos 3] [--rehacer A|B|AB] [--cortar]   (--cortar: solo recorta las hojas que ya existen)
-// Indicaciones: indicaciones_personajes.txt (id|altura relativa|descripción). Hojas: ../originales/personajes. Salida: img/aventura/personajes/<id>_<expresión>.webp
+// Indicaciones: indicaciones_personajes.txt (id|altura relativa|descripción). Hojas: ../originales/personajes. Para revisar: ../originales/revisar_personajes/<id>_<expresión>.webp; los aprobados se copian a img/aventura/personajes (y npm run personajes)
 // Las seis salen con el mismo lienzo y alineadas con la neutral, para cambiar de cara en el sitio con un fundido.
 const fs=require('fs'),path=require('path'),cp=require('child_process'),os=require('os');
-const RAIZ=path.join(__dirname,'../../..').replace(/\\/g,'/'),S=RAIZ+'/tools/arte/originales',ORI=S+'/personajes',SAL=RAIZ+'/img/aventura/personajes';
+const RAIZ=path.join(__dirname,'../../..').replace(/\\/g,'/'),S=RAIZ+'/tools/arte/originales',ORI=S+'/personajes',SAL=S+'/revisar_personajes';
 [ORI,SAL,S+'/logs',S+'/trabajo'].forEach(d=>fs.mkdirSync(d,{recursive:true}));
 const arg=(k,d)=>{const i=process.argv.indexOf('--'+k);return i<0?d:(process.argv[i+1]||true);};
 const H=+arg('hilos',3),IDS=arg('ids','')&&String(arg('ids','')).split(','),REHACER=String(arg('rehacer','')),CORTAR=process.argv.includes('--cortar');
@@ -29,7 +29,9 @@ return `$imagegen Generate exactly ONE landscape image, 1536x1024, with a real t
 WHAT IT IS: a visual novel character sheet with THREE figures of THE SAME character side by side in one row, one per equal column, for in-place expression swapping in a game.
 REFERENCES: attached image 1 is the STYLE reference (an expression sheet): match its painting style exactly: semi-realistic hand-painted digital illustration with visible brushwork and fine dark contour lines, warm golden key light from the upper left, thin cool blue rim light on the right side, lively skin tones, large expressive readable eyes and eyebrows, slightly stylized but natural anatomy. Do not copy its paper background nor its bust crop.${f.id==='tesa'?' The character IS the young woman of image 1: keep her face, hair, goggles and clothes.':' Do not copy its character.'}${h==='A'&&aspecto(f.id)?' Attached image 2 shows this very character already approved: keep the same person, face, hair, build and clothes, painted in the style of image 1.':''}${h==='B'?' Attached image 2 is this same character already approved: keep exactly the same face, age, hair, body, clothes, colors, props, camera, scale and pose; only the expression and a slight shoulder or arm change.':''}
 CHARACTER: ${f.desc}.
+${entero?'':`FACE: clean skin; the soot smudge on the cheek in the style reference belongs only to that mechanic, so do not add dirt, soot or smudges to this face unless the character text asks for it. Give this character their own face shape, nose, eyes and age, clearly different from the woman in the style reference.`}
 FRAMING OF EACH FIGURE: ${entero?'full body, '+entero:'from the top of the head down to mid-thigh, cut by the lower edge of the image; three-quarter view facing slightly to the left'}; the whole head visible with a small margin above; the three figures have exactly the same size, camera, pose and vertical position; each figure stays inside its own column with a clearly EMPTY transparent gap between figures (nothing touches or overlaps, no shared props, no shadows).
+CONSISTENCY: every patch, stain, seam, buckle, tool and jewel stays in exactly the same place and size on the three figures (and as in the previous sheet, when attached); only the face, and slightly the shoulders and hands, change.
 EXPRESSIONS, left to right: 1) ${CARA[HOJAS[h][0]]}. 2) ${CARA[HOJAS[h][1]]}. 3) ${CARA[HOJAS[h][2]]}. They must be clearly different from each other at a glance and fit the character's temperament.
 BACKGROUND: real alpha transparency everywhere outside the figures, clean edges, no halo, no paper, no floor, no frame.
 AVOID: any text, letters, numbers or runes, labels, watermark, signature, speech bubbles; anime, chibi, flat cartoon, 3D render, photograph; revealing clothes (everyone is fully and modestly dressed); gore; modern objects; extra fingers or malformed hands; resemblance to real people or to characters of existing games, films or other franchises.`;}
@@ -45,14 +47,19 @@ function uso(sid){try{const base=os.homedir()+'/.codex/sessions',d=new Date();le
 /* ---- recorte ---- */
 function leer(f){const [w,h]=cp.execFileSync('ffprobe',['-v','error','-show_entries','stream=width,height','-of','csv=p=0',f],{encoding:'utf8'}).trim().split(',').map(Number);
 	return {w,h,b:cp.execFileSync('ffmpeg',['-v','error','-i',f,'-f','rawvideo','-pix_fmt','rgba','-'],{maxBuffer:1e9})};}
+/** Figuras que se rozan: abre un hueco fino por el camino vertical con menos dibujo cerca de cada tercio. */
+function separar({w,h,b}){for(const t of [1/3,2/3]){const x0=Math.round(w*(t-.07)),n=Math.round(w*.14),ant=[];let c=new Float64Array(n);
+	for(let y=0;y<h;y++){const d=new Float64Array(n),de=new Int8Array(n);for(let i=0;i<n;i++){let m=c[i],k=0;if(i&&c[i-1]+.05<m){m=c[i-1]+.05;k=-1;}if(i<n-1&&c[i+1]+.05<m){m=c[i+1]+.05;k=1;}d[i]=m+b[(y*w+x0+i)*4+3]/255;de[i]=k;}c=d;ant.push(de);}
+	let i=c.indexOf(Math.min(...c));if(c[i]>h*.45)throw new Error('dos figuras demasiado unidas');
+	for(let y=h-1;y>=0;y--){for(let q=-3;q<=3;q++)b[(y*w+x0+i+q)*4+3]=0;i=Math.max(0,Math.min(n-1,i+ant[y][i]));}}}
 /** Tres figuras: manchas unidas de alfa, repartidas por la columna de su centro. Las motas sueltas se borran. */
-function figuras(im){const {w,h,b}=im,P=2,W=Math.ceil(w/P),A=Math.ceil(h/P),m=new Int32Array(W*A),man=[];
+function figuras(im,cosida){const {w,h,b}=im,P=2,W=Math.ceil(w/P),A=Math.ceil(h/P),m=new Int32Array(W*A),man=[];
 	const op=(x,y)=>b[(Math.min(h-1,y*P)*w+Math.min(w-1,x*P))*4+3]>40;
 	for(let i=0;i<W*A;i++){if(m[i]||!op(i%W,(i/W)|0))continue;const n=man.length+1,pila=[i],r={n,area:0,x0:W,x1:0,y0:A,y1:0,sx:0};m[i]=n;
 		while(pila.length){const k=pila.pop(),x=k%W,y=(k/W)|0;r.area++;r.sx+=x;if(x<r.x0)r.x0=x;if(x>r.x1)r.x1=x;if(y<r.y0)r.y0=y;if(y>r.y1)r.y1=y;
 			for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=W||Y>=A)continue;const q=Y*W+X;if(!m[q]&&op(X,Y)){m[q]=n;pila.push(q);}}}
 		man.push(r);}
-	const gr=man.filter(r=>r.area>W*A*0.03).sort((a,c)=>a.sx/a.area-c.sx/c.area);if(gr.length!==3)throw new Error('se ven '+gr.length+' figuras, no 3');
+	const gr=man.filter(r=>r.area>W*A*0.03).sort((a,c)=>a.sx/a.area-c.sx/c.area);if(gr.length!==3){if(cosida||gr.length>3)throw new Error('se ven '+gr.length+' figuras, no 3');separar(im);return figuras(im,true);}
 	const de={};gr.forEach((g,i)=>de[g.n]=i);man.filter(r=>r.area<=W*A*0.03&&r.area>60).forEach(r=>{const c=r.sx/r.area;let i=0,d=1e9;gr.forEach((g,k)=>{const e=c<g.x0?g.x0-c:c>g.x1?c-g.x1:0;if(e<d){d=e;i=k;}});if(d<12)de[r.n]=i;});
 	return gr.map((g,i)=>{let x0=w,x1=0,y0=h,y1=0;const s=Buffer.alloc(w*h*4);
 		for(let y=0;y<h;y++)for(let x=0;x<w;x++){const k=(y*w+x)*4;if(!b[k+3])continue;let n=m[((y/P)|0)*W+((x/P)|0)];
@@ -86,7 +93,7 @@ async function hilo(){while(cola.length){while(Date.now()<pausa)await espera(100
 	const im=dir&&fs.existsSync(dir)?fs.readdirSync(dir).filter(x=>/\.png$/i.test(x)).map(x=>path.join(dir,x)).sort((a,b)=>fs.statSync(b).mtimeMs-fs.statSync(a).mtimeMs):[];
 	const pct=u?u.primary.used_percent+'%/'+(u.secondary?u.secondary.used_percent:'?')+'%':'?';
 	if(!im.length){const lim=/usage limit|rate limit|limit reached|too many requests|\b429\b/i.test(r.o.slice(-3000));
-		if(lim){cola.unshift(it);pausa=u&&u.primary.used_percent>=95?u.primary.resets_at*1000+60000:Date.now()+300000;log('LIMITE ('+pct+'): espero hasta '+new Date(pausa).toTimeString().slice(0,5));}
+		if(lim){cola.unshift(it);pausa=(r.o.slice(-9000).match(/resets_at\W+(\d{10})/)||[])[1]*1000+60000||(u&&u.primary.used_percent>=95?u.primary.resets_at*1000+60000:Date.now()+300000);log('LIMITE ('+pct+'): espero hasta '+new Date(pausa).toTimeString().slice(0,5));}
 		else{fallos[clave]=(fallos[clave]||0)+1;if(fallos[clave]<2)cola.push(it);log('FALLO '+clave+' ('+pct+') '+r.o.trim().slice(-200).replace(/\s+/g,' '));}
 		continue;}
 	fs.copyFileSync(im[0],hoja(f.id,h));if(h==='A'&&(REHACER.includes('B')||!fs.existsSync(hoja(f.id,'B'))))cola.unshift([f,'B']);

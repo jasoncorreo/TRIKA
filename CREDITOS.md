@@ -74,6 +74,29 @@ TRIKA es un juego de cartas de estrategia de Yei. El código de reglas, la IA, l
 | `sounds/musica/intensa11.mp3` | Final Battle II (hecha con IA) | mumarmds | Pixabay Content License | https://pixabay.com/music/main-title-final-battle-ii-epic-cinematic-battle-music-with-intense-orchestral-361155/ |
 | `sounds/musica/intensa12.mp3` | Final Battle (hecha con IA) | mumarmds | Pixabay Content License | https://pixabay.com/music/main-title-final-battle-epic-orchestral-action-background-music-361154/ |
 | `sounds/musica/intensa13.mp3` | When Titans Awaken (hecha con IA) | mcanden | Pixabay Content License | https://pixabay.com/music/epic-classical-when-titans-awaken-492276/ |
+| `sounds/musica/calma8.mp3` | The Britons | Kevin MacLeod | CC0 | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/calma9.mp3` | Ancient Rite | Kevin MacLeod | CC0 | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/calma10.mp3` | Nomadic Sunset | Alexander Nakarada | CC0 | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/calma11.mp3` | The Story | Alexander Nakarada | CC0 | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/calma12.mp3` | Cold Journey | Alexander Nakarada | CC0 | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/calma13.mp3` | Magic in the Garden | Rafael Krux | CC0 | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/bgm15.mp3` | Black Knight | Rafael Krux | CC0 | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/bgm16.mp3` | Rulers of Our Lands | Rafael Krux | CC0 | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/bgm17.mp3` | Travelers Notebook | Rafael Krux | CC0 | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/bgm18.mp3` | Lonely Mountain | Rafael Krux | CC0 | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/bgm19.mp3` | Desert Conflict | Rafael Krux | CC0 | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/bgm20.mp3` | Blacksmith | Alexander Nakarada | CC0 | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/bgm21.mp3` | The Vikings | Alexander Nakarada | CC0 | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/bgm22.mp3` | Behind the Sword | Alexander Nakarada | CC0 | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/bgm23.mp3` | The Crown | Alexander Nakarada | CC0 | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/bgm24.mp3` | Nordic Wist | Kevin MacLeod | CC0 | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/intensa14.mp3` | Epic Boss Battle | Rafael Krux | CC0 | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/intensa15.mp3` | Kings Trailer | Rafael Krux | CC0 | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/intensa16.mp3` | Night Attack | Rafael Krux | CC0 | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/intensa17.mp3` | Epic Blockbuster 2 | Rafael Krux | CC0 | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/intensa18.mp3` | Heroic Adventure | Rafael Krux | CC0 | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/intensa19.mp3` | Assassin | Rafael Krux | CC0 | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/intensa20.mp3` | Honor Bound | Bryan Teoh | CC0 | https://archive.org/details/freepd (FreePD) |
 
 Música por momentos: `menuN` en los menús, `calmaN` al empezar la partida, `bgmN` a media partida, `intensaN` al final, y `victoriaN` o `derrotaN` al terminar. Licencias CC0 comprobadas en cada ficha (11 y 14-dic-2026). A las pistas añadidas el 15-dic-2026 se les igualó el volumen y se recodificaron en mp3.
 
@@ -87,6 +110,15 @@ Todos los efectos `sounds/sfx-*.wav` son propios, generados con `tools/sonido/so
 | `tools/sonido/fuentes_cc0/bookPlace1-3.ogg`, `bookFlip2-3.ogg` | Kenney (www.kenney.nl) | CC0 | https://opengameart.org/content/50-rpg-sound-effects | Colocar una carta (`sfx-place-1` a `-3`) y elegirla (`sfx-pick-2`, `-3`) |
 | `tools/sonido/fuentes_usuario/trueno_cercano.wav` | Yei, autor del juego | Propia | Del autor del juego | Rayos de los bonos (`sfx-lightning.wav`) y elemento Rayo (`sfx-elem-thunder.wav`) |
 | «Necromancer spell 3» (mezclado con sonidos propios; la fuente no se reparte) | Yodguard | Pixabay Content License | https://pixabay.com/sound-effects/film-special-effects-necromancer-spell-3-533016/ | Exhumar una carta (`sfx-exhumar-1..4.wav`) y ¡RETORNO! (`sfx-retorno.wav`) |
+
+### Sonido de los lugares y voces
+
+Mezclas y recortes hechos con `tools/sonido/preparar_mundo.py` (26-dic-2026). Los gestos de la guía se generan por código.
+
+| Archivos | Autor | Licencia | Origen |
+|---|---|---|---|
+| `sounds/ambiente/*.mp3` y `sounds/voces/*.mp3` | USC Cinema / Sunset Editorial Collection | CC0 | https://archive.org/details/GOLD_TAPE_12_Animals · https://archive.org/details/GOLD_TAPE_16_17_18_Ambience · https://archive.org/details/GOLD_TAPE_19_20_Bells_Buzzers · https://archive.org/details/GOLD_TAPE_46_Thunderstorm_Rain · https://archive.org/details/GOLD_TAPE_53_54_Water · https://archive.org/details/GOLD_TAPE_55_56_Weather-Wind · https://archive.org/details/Red_Library_Ambience_3 · https://archive.org/details/Red_Library_Animals_Birds · https://archive.org/details/Red_Library_Fire · https://archive.org/details/Red_Library_Foley_Props_3 · https://archive.org/details/Red_Library_Nature_Rain · https://archive.org/details/Red_Library_Voices_Men_1 · https://archive.org/details/Red_Library_Voices_Men_2 · https://archive.org/details/Red_Library_Voices_Women · https://archive.org/details/Red_Library_Water_2 · https://archive.org/details/SSE_Library_AMBIENCE · https://archive.org/details/SSE_Library_CROWDS · https://archive.org/details/SSE_Library_FIRE · https://archive.org/details/SSE_Library_MACHINES · https://archive.org/details/SSE_Library_METAL · https://archive.org/details/SSE_Library_VOICES · https://archive.org/details/SSE_Library_WATER · https://archive.org/details/SSE_Library_WIND |
+| Reloj (`ambiente/reloj`, `tienda`) y respiraciones (`voces/*`) | The Designer's Choice (Nicholas Judy) | CC0 | https://archive.org/details/Designers-Choice-Collection-Clocks · https://archive.org/details/Designers-Choice-Collection-Human |
 
 ## Referencias de la novela gráfica
 

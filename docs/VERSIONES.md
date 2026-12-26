@@ -4,6 +4,7 @@ Cada compilación queda aquí (la más nueva arriba). Se hace con `npm run compi
 
 | Versión | Fecha y hora (Costa Rica) | Qué cambió | Pruebas |
 |---|---|---|---|
+| 261226.0249 | 2026-12-26 02:49 | Aventura con todo su arte: 30 personajes con seis expresiones y 38 mapas, fondos e ilustraciones; el rival del capítulo 1 es Milo; más música en las partidas, sonido propio en cada lugar y gestos de voz de los personajes; 40 ilustraciones de cartas más (933) | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 251226.2210 | 2026-12-25 22:10 | Aventura: retrato corregido de Ivo, retratos de Hob Calder, Nell y Oren, y quince fondos nuevos de Ferrum y otros lugares | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 251226.2200 | 2026-12-25 22:00 | Aventura: contenido de la demo de Umbra (respuestas, charlas, vista de Ferrum, práctica con Rookie), nombres nuevos, capítulos en orden, mapas de Umbra y Ferrum, ocho fondos y retratos de once personajes | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 251226.2148 | 2026-12-25 21:48 | Aventura: la moneda son las coronas (Cr), precios nuevos por rareza y la legendaria también se vende; las cartas de la historia solo se ganan | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
