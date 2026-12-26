@@ -119,8 +119,8 @@ CARTA  1 ── 1  CRIATURA  1 ── 1  HABILIDAD
 | 3 | Infrecuente | Horizontal / vertical | 1440 |
 | 4 | Rara | Triples | 360 |
 | 5 | Muy rara | Pares diagonales | 180 |
-| 6 | Híper rara | Cruz | 90 |
-| 7 | Legendaria | Simetría perfecta | 10 |
+
+El resto de las filas se consulta en la base.
 
 ## 3. Tablas sin uso
 

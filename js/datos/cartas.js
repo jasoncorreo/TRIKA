@@ -20,8 +20,8 @@
  *          10/20/40/20/10 cartas por nivel, 510-515 de maná, 4-6 de cada elemento, 3-4 triples, como máximo 1 perfecta, lados
  *          A/B/C/D parejos y 79-81 valores >= 9. Los mazos de prueba se arman desde un set (Engine.setDeck, regla DECK_MODE "set").
  * "rarity": 1 a 7, rareza por patrón de valores (tabla CAR_DeckRareza): 1 Común (todos distintos), 2 Poco común (un par en
- *          esquina), 3 Infrecuente (un par horizontal o vertical), 4 Rara (triples), 5 Muy rara (dos pares en diagonal),
- *          6 Hiper rara (cruz), 7 Legendaria (simetría perfecta). Datos de catálogo: hoy ninguna regla de partida los usa.
+ *          esquina), 3 Infrecuente (un par horizontal o vertical), 4 Rara (triples), 5 Muy rara (dos pares en diagonal).
+ *          Por encima, el juego enseña 5 (Game.rarezaVisible). Datos de catálogo: hoy ninguna regla de partida los usa.
  * "mazo":  1 = la carta está en el mazo hecho de su set (60 de sus 100 cartas; tabla TEMP_CAR_Deck). Lo pone `npm run mazos`; no
  *          se escribe a mano. Engine.mazoHecho da el mazo; con la regla DECK_MODE "mazo" se juega con uno de los 100 al azar.
  * "hability": texto. Es lo que muestra el cuadro de información (abajo a la izquierda) en lugar de "name".

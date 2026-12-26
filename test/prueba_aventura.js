@@ -233,8 +233,8 @@ prueba('tienda: cinco cartas a precio fijo de sus colecciones, sin las que da la
 	eq([G.Economia.cr(12500), G.Economia.cr(1400), G.Economia.cr(25)].map(x => x.replace(/\u00a0/g, ' ')), ['12 500 Cr', '1 400 Cr', '25 Cr']); T.v.nudos = 25; T.accion('renovar'); eq(T.v.nudos, 5); cierto(JSON.stringify(T.surtido().map(x => x.id)) !== JSON.stringify(l.map(x => x.id)), 'otras cartas'); T.cerrar(); cierto(!T.abierta());
 });
 
-prueba('las legendarias no se venden: ni con precio ni en ningún surtido', () => {
-	const l = G.CARTAS.filter(c => c.rarity === 7); cierto(l.length); cierto(l.every(c => !G.Economia.precio(c.rarity)), 'legendaria con precio'); cierto(!('7' in G.ECONOMIA.precio_por_rareza));
+prueba('la tienda vende hasta Rara: ni con precio ni en ningún surtido hay nada más', () => {
+	const l = G.CARTAS.filter(c => c.rarity === 7); cierto(l.length); cierto(l.every(c => !G.Economia.precio(c.rarity)), 'rareza 7 con precio'); cierto(!('7' in G.ECONOMIA.precio_por_rareza));
 	cierto([5, 6, 7].every(r => !G.Economia.precio(r)), 'se vende hasta Rara');
 	limpio(); const v = A.leer(); v.nudos = 9999; A.guardar(v); for (const q in G.Economia.SETS) { cierto(T.abrir(q)); for (let i = 0; i < 12; i++) { cierto(T.surtido().every(x => G.Album.carta(x.id).rarity <= 4 && x.precio > 0 && !Object.keys(G.CARTAS_HISTORIA).some(k => A.cartaHistoria(k) === x.id)), q); T.accion('renovar'); } T.cerrar(); }
 });
@@ -262,7 +262,7 @@ prueba('rarezas: ninguna pantalla pasa de Game.RAREZA_VISIBLE', () => {
 	const altas = G.CARTAS.filter(c => c.rarity === 7), seis = G.CARTAS.filter(c => c.rarity === 6 && G.cartaDisponible(c.id))[0]; cierto(altas.every(c => !G.cartaDisponible(c.id))); eq([5, 6, 7].map(G.rarezaVisible), [5, 5, 5]);
 	limpio(); G.Album.obtener(seis.id, 1); const f = G.Album.ficha(seis.id); eq([f.rareza, G.AlbumUI.rarezaNombre(f.rareza)], [5, 'Muy rara']); eq(G.ALBUM.RAREZAS.length, 6); eq(G.Mazos.RAREZAS.length, 6);
 	const fs = require('fs'); for (const q of ['js/juego/album.js', 'js/interfaz/album_ui.js', 'js/interfaz/mazos.js', 'js/interfaz/tienda.js', 'js/interfaz/novela_ui.js', 'js/ajustes/settings.js', 'js/datos/npcs.js', 'js/datos/escenas.js', 'js/interfaz/ayuda_reglas.js', 'js/datos/tutorial.js'])
-		cierto(!/"[^"]*(hiper ?rara|legendaria)[^"]*"/i.test(fs.readFileSync(require('path').join(__dirname, '..', q), 'utf8')), 'texto con una rareza secreta en ' + q);
+		cierto(!/"[^"]*(per ?rara|endaria)[^"]*"/i.test(fs.readFileSync(require('path').join(__dirname, '..', q), 'utf8')), 'texto con una rareza que no se enseña en ' + q);
 });
 
 prueba('mazos: en Aventura solo viaja un mazo legal con cartas obtenidas; si no, el inicial, con aviso; el rival lleva el suyo; se empieza siempre con el mismo', () => {

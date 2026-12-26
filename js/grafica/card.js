@@ -482,8 +482,7 @@ Card.prototype = {
 
 	/**
 	 * FOIL de rareza (estético, sobrio; escala revisada el 11-dic-2026): 2 Poco común = brillo plateado suave en el borde; 3 Infrecuente = borde + franja plateada tenue; 4 Rara = franja de luz diagonal que cruza despacio; 5 Muy rara = franja algo más intensa + tinte
-	 * iridiscente sutil; 6 Hiper rara = iridiscente + destello que recorre el marco; 7 Legendaria = iridiscente rico, destello del marco más vivo,
-	 * brasas doradas discretas en el borde y un destello ocasional. Solo gradientes con alpha baja ('lighter'/'overlay'), sin getImageData
+	 * iridiscente sutil. Es lo máximo que se ve (Game.rarezaVisible). Solo gradientes con alpha baja ('lighter'/'overlay'), sin getImageData
 	 * y sin caché (la cara cacheada no lleva foil). Con REDUCED_FX queda estático (sin brasas ni destellos). Se dibuja DENTRO del recorte de la cara.
 	 */
 	drawFoil: function(ctx, x, y, L, fx, fy, side, radius) {

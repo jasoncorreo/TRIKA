@@ -71,7 +71,7 @@ Consulta hecha el 25-dic-2026. Los hallazgos resumen la fuente enlazada. Las rec
 3. Como no hay cartas repetidas, la tienda no ofrece las que ya se tienen y no hace falta convertir duplicados.
 4. Pago decreciente por rival: primera victoria, carta fija más 40 nudos; revanchas, 15, luego 10 y después 5 fijos. Se cuenta por rival, sin reloj de calendario, y nunca llega a cero.
 5. Perder no quita nudos. Puede dar una pequeña suma (por ejemplo 3) solo en la primera derrota ante cada rival, para que no convenga rendirse.
-6. Precios de partida para simular: Común 60, Poco común 90, Infrecuente 140, Rara 220, Muy rara 350, Híper rara 550. Las Legendarias no se venden: se ganan con hitos.
+6. Precios de partida para simular: Común 60, Poco común 90, Infrecuente 140, Rara 220, Muy rara 350.
 7. Fuentes finitas (primeras victorias, hitos) como ingreso principal y revanchas como ingreso lento. Sumideros adicionales sin poder de juego: reversos, marcos, temas de tablero.
 8. Programar una simulación que recorra el mapa y compruebe que un jugador sin repetir duelos puede comprar varias cartas, y que repetir 30 veces un rival fácil no compra lo mejor.
 

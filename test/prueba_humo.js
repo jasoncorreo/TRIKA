@@ -244,7 +244,7 @@ const FX = global('Game.FX');
 	try {
 		const r = global(`(function() {
 			var out = {malos: []}, d = Engine.resolveDeck([4112], Game.CARTAS)[0], fx = Game.settings.FX;
-			// el stub del canvas acepta cualquier color: aquí se exige que cada color del foil sea válido (la Legendaria daba "undefined")
+			// el stub del canvas acepta cualquier color: aquí se exige que cada color del foil sea válido (una carta daba "undefined")
 			var base = jaws.context, grad = function() { return {addColorStop: function(o, col) { if (!isFinite(o) || /undefined|NaN/.test(String(col))) out.malos.push(String(col)); }}; };
 			jaws.context = new Proxy({}, {get: function(t, k) { return (k === 'createLinearGradient' || k === 'createRadialGradient') ? grad : base[k]; }, set: function() { return true; }});
 			var dibujar = function(rz, fijo) { var c = new Card(d); c.rareza = rz; c.position = -1; c.owner = Game.PLAYER; var n = Card.foilDibujos; if (fijo) c.draw(10, 10, 0.8); else c.draw(10, 10); return Card.foilDibujos - n; };
