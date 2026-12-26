@@ -22,6 +22,7 @@ window.onload = function() {
 
 	// options menu (with the rules) and the card lists of the piles
 	Game.loadHelp();
+	if (Game.Vida) Game.Vida.setup();   // efectos de los menús y la Aventura (js/grafica/vida.js)
 	if (Game.Ambiente) Game.Ambiente.setup();   // después de leer la opción «Fondos pintados»
 	Game.updateHelpDisplay();
 	Game.updateRuleDisplay();
