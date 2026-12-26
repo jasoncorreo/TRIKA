@@ -1,0 +1,269 @@
+// AVENTURA: lugares, guardado y combates (js/juego/aventura.js), escenas (js/juego/novela.js), posturas, hazañas y economía, y sus pantallas (mapa, novela,
+// tienda, frases del rival). Recorre la historia entera varias veces, con respuestas distintas. Uso: node test/prueba_aventura.js   (solo resumen y fallos)
+'use strict';
+const fs = require('fs'), path = require('path'), cargar = require('./entorno.js');
+let ok = 0, fallas = 0;
+function prueba(n, f) { try { f(); ok++; } catch (e) { fallas++; console.log('FALLA: ' + n + '\n   ' + (e.stack || e).toString().split('\n').slice(0, 4).join('\n   ')); } }
+function eq(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error((m || '') + ' esperado ' + JSON.stringify(b) + ', obtenido ' + JSON.stringify(a)); }
+function cierto(c, m) { if (!c) throw new Error(m || 'no se cumple'); }
+
+const raiz = path.join(__dirname, '..'), t = cargar(raiz), G = t.global('Game'), E = t.global('Engine'), game = t.game;
+const A = G.Aventura, N = G.Novela, P = G.Postura, H = G.Hitos, U = G.MapaUI, NU = G.NovelaUI, T = G.TiendaUI, els = {};
+const el = id => els[id] || (els[id] = {id, hidden: true, innerHTML: '', className: '', style: {}, textContent: '', getAttribute: () => null, setAttribute() {}, addEventListener() {}, querySelector: () => null, querySelectorAll: () => [], classList: {add() {}, remove() {}, toggle() {}, contains: () => false}, focus() {}});
+t.sb.document.getElementById = el;
+const almacen = {};
+G.__ls = {getItem: k => (k in almacen ? almacen[k] : null), setItem: (k, v) => { almacen[k] = String(v); }, removeItem: k => { delete almacen[k]; }};
+t.global('window.localStorage = Game.__ls');
+const limpio = () => { for (const k in almacen) delete almacen[k]; A.salir(); G.Progreso.partida = null; };
+const recorre = (l, f) => l.forEach(o => { f(o); if (o.o === 'si') { recorre(o.a, f); recorre(o.b, f); } if (o.o === 'varia') o.l.forEach(x => recorre(x, f)); });
+const resumen = (nodo, npc, ganador, mas) => Object.assign({nodo, npc, ganador, motivo: 'vida', turnosPropios: 14, segundosActivos: 900, vidaFinal: 6, exhumaciones: 1}, mas);
+
+/** Cuenta una escena hasta el final. elige(paso) → opción. Devuelve {fin, dicho, dado, S}. */
+function contar(escena, sec, o, elige) {
+	const S = N.crear(escena, sec, A.leer(), o), dicho = [];
+	cierto(S, 'no existe ' + escena + ':' + sec);
+	for (let i = 0; i < 2000; i++) {
+		const p = N.avanzar(S);
+		if (p.tipo === 'di') { cierto(p.t && !/undefined|\{|\}/.test(p.t), 'texto en ' + escena + ': ' + p.t); dicho.push(p.q + ': ' + p.t); }
+		else if (p.tipo === 'elige') { cierto(p.l.length >= 2 && p.l.length <= 3, 'opciones'); cierto(N.elegir(S, elige ? elige(p, S) : 0), 'elegir'); }
+		else if (p.tipo === 'fin') return {fin: p, dicho, S, dado: N.confirmar(S)};
+	}
+	throw new Error('escena sin fin: ' + escena + ':' + sec);
+}
+/** Recorre toda la temporada como lo haría una persona. */
+function temporada(elige, gana, orden) {
+	const dicho = [], visto = [];
+	const cuenta = o => { const r = contar(o.escena, o.sec, o, elige); dicho.push(...r.dicho); visto.push(o.escena + ':' + o.sec); return r.fin; };
+	const lucha = (id, npc) => {
+		cierto(A.jugar(id, npc), 'no se puede jugar ' + id + ' contra ' + npc);
+		const r = A.alTerminar(resumen(id, A.rival, gana(id, A.rival), {vidaFinal: 12}));
+		let p, fin = null;
+		while ((p = A.escenaPendiente(A.leer()))) { fin = cuenta(p); if (fin.duelo) return lucha(p.nodo, fin.duelo); }
+		return r;
+	};
+	let p;
+	while ((p = A.escenaPendiente(A.leer()))) cuenta(p);
+	for (let paso = 0; paso < 400; paso++) {
+		const v = A.leer(), l = A.todos().filter(id => A.estado(id, v) === 'abierto' && !A.nodo(id).region);
+		if (!l.length) return {v, dicho, visto, pasos: paso};
+		const id = orden(l, paso), sec = A.seccionDe(id, v);
+		if (sec) { const fin = cuenta({escena: A.nodo(id).escena, sec, nodo: id, npc: A.npcDe(id, v)}); if (fin.duelo) lucha(id, fin.duelo); }
+		else { cierto(A.npcDe(id, v), 'lugar abierto sin nada que hacer: ' + id); lucha(id); }
+	}
+	throw new Error('la historia no avanza: ' + JSON.stringify(A.todos().filter(id => A.estado(id, A.leer()) === 'abierto')));
+}
+
+prueba('datos: rutas entre lugares que existen, rivales con nivel, escenas, música, cartas y mapas que existen', () => {
+	for (const g of [G.AVENTURA].concat(Object.values(G.AVENTURA_REGIONES))) {
+		cierto(fs.existsSync(path.join(raiz, g.IMAGEN)), 'mapa ' + g.nombre + ': ' + g.IMAGEN);
+		cierto(g.NODOS[g.INICIO] && G.MUSICA_LUGARES[g.musica], g.nombre);
+		for (const r of g.RUTAS) { cierto(g.NODOS[r.de] && g.NODOS[r.a], 'ruta ' + r.de + '-' + r.a); if (r.abre && r.abre !== 'decision:mano') cierto(H.buscar(r.abre), 'ruta con hazaña ' + r.abre); }
+		for (const [id, n] of Object.entries(g.NODOS)) {
+			cierto(n.nombre && n.texto && n.x > 0 && n.x < g.ANCHO && n.y > 0 && n.y < g.ALTO, id);
+			(n.requiere || []).forEach(x => cierto(A.nodo(x), id + ' requiere ' + x));
+			if (n.region) { cierto(G.AVENTURA_REGIONES[n.region] && A.nodo(G.AVENTURA_REGIONES[n.region].fin), id); continue; }
+			cierto(G.ESCENAS[n.escena], id + ' sin escena');
+			[].concat(n.npc && n.npc !== 'paso_*' ? n.npc : [], n.duelos || [], n.practica || [], Object.values(n.npcSegunMano || {})).forEach(q => cierto(G.NPCS[q] && G.NIVELES_IA[G.NPCS[q].rango], id + ': rival ' + q));
+			[].concat(typeof n.tienda === 'object' ? Object.values(n.tienda) : n.tienda || []).forEach(q => cierto(G.NPCS[q].tienda && G.Economia.SETS[q], id + ': tienda ' + q));
+			[].concat(typeof n.musica === 'object' ? Object.values(n.musica) : n.musica || []).forEach(m => cierto(G.MUSICA_LUGARES[m], id + ': música ' + m));
+			if (n.carta) cierto(G.CARTAS_HISTORIA[n.carta], id + ': carta ' + n.carta);
+			if (n.abre) cierto(H.buscar(n.abre), id + ': hazaña ' + n.abre);
+		}
+	}
+	for (const k in G.CARTAS_HISTORIA) cierto(A.cartaHistoria(k) && G.cartaDisponible(A.cartaHistoria(k)), 'carta sin asignar o sin imagen: ' + k);
+	for (const k in H.CARTAS) cierto(H.buscar(k) && G.CARTAS_HISTORIA[H.CARTAS[k]], 'carta de hazaña ' + k);
+	for (const m in G.MUSICA_LUGARES) cierto(G.Sound.archivosMusica('lugar:' + m).length === G.MUSICA_LUGARES[m].length, 'pistas de ' + m);
+	eq(G.Sound.archivosMusica('lugar:nada'), G.MUSICA_ARCHIVOS.menu, 'sin pistas: la de menú');
+	for (const f in G.FONDOS) cierto(!G.FONDOS[f][4] || fs.existsSync(path.join(raiz, G.FONDOS[f][4])), 'fondo ' + f);
+	for (const q in G.PERSONAJES_ARTE) for (const c of G.PERSONAJES_ARTE[q].e) cierto(G.NPCS[q] && fs.existsSync(path.join(raiz, G.personajeArte(q, c))), 'retrato de ' + q);
+});
+
+prueba('escenas: todos los sonidos existen y el secreto de la saga no aparece en ningún texto', () => {
+	for (const e in G.ESCENAS) for (const s in G.ESCENAS[e].s) recorre(G.ESCENAS[e].s[s], o => {
+		if (o.o === 'sonido') cierto(G.Sound[o.v] || G.SONIDO_VARIANTES[o.v], e + ': sonido ' + o.v);
+		if (o.o === 'fondo') cierto(G.FONDOS[o.v], e + ': fondo ' + o.v);
+		if (o.o === 'musica') cierto(G.MUSICA_LUGARES[o.v], e + ': música ' + o.v);
+	});
+	{ const fs = require('fs'), l = require('path').join(__dirname, '../aventura/lore/prohibidos.txt'), todo = JSON.stringify([G.ESCENAS, G.NPCS, G.HITOS]).toLowerCase(); if (fs.existsSync(l)) for (const p of fs.readFileSync(l, 'utf8').split(/\r?\n/).filter(Boolean)) cierto(todo.indexOf(p.toLowerCase()) < 0, 'palabra reservada del lore'); }
+	eq(JSON.stringify([G.ESCENAS, G.NPCS]).indexOf('{guia}'), -1, 'nombre de la guía puesto');
+});
+
+prueba('inicio: solo se puede entrar en Umbra; lo secreto no se ve; un lugar cerrado dice qué falta', () => {
+	limpio(); const v = A.leer();
+	eq(A.todos().filter(id => A.estado(id, v) === 'abierto'), ['bosque', 'umbra/molen']);
+	eq(A.todos().filter(id => A.estado(id, v) === 'oculto').sort(), A.todos().filter(id => A.nodo(id).abre).sort(), 'ocultos');
+	eq(A.requisito('arena', v), 'Supera antes Nexo del Oeste, Nexo del Norte, Nexo del Este.');
+	eq([A.nodo('toString'), A.nodo('xyz'), A.nodo('umbra/xyz'), A.nodo('constructor/a')], [null, null, null, null]);
+	cierto(!A.jugar('arena') && A.actual === null, 'cerrado: no se juega');
+	eq(A.escenaPendiente(v).escena, 'prologo');
+});
+
+prueba('la temporada se puede terminar siempre, con cualquier mano y orden; las dos torres; todas las cartas de la historia llegan', () => {
+	const manos = {}, textos = [], cartas = new Set();
+	for (const [i, orden] of [l => l[0], l => l[l.length - 1], (l, n) => l[(n * 7) % l.length]].entries()) for (const op of [0, 1, 2]) {
+		limpio();
+		const r = temporada((p, S) => (op === 2 ? S.historial.length : op) % p.l.length, (id, q) => (op === 2 && (id.length + q.length + A.jugadas) % 3 === 0) ? -1 : 1, orden);
+		cierto(A.temporada(r.v) && A.vista('cierre_t1', 'antes', r.v), 'sin cierre: ' + i + op);
+		cierto(/abierta|cerrada/.test(r.v.mano), 'mano sin decidir');
+		(manos[r.v.mano] = manos[r.v.mano] || []).push(Object.keys(r.v.npcs).filter(q => /corvin_dast/.test(q) && r.v.npcs[q].v).join());
+		textos.push(r.dicho.join('\n'));
+		cierto(r.v.lugar && r.v.nudos > 0 && !r.v.pendiente, 'guardado');
+		const a = G.Album.leer(); for (const k in G.CARTAS_HISTORIA) if (a.cartas[A.cartaHistoria(k)] && a.cartas[A.cartaHistoria(k)].e === 'o') cartas.add(k);
+		for (const x of A.todos().filter(id => A.estado(id, r.v) === 'cerrado')) throw new Error('se queda cerrado: ' + x);
+	}
+	eq(Object.keys(manos).sort(), ['abierta', 'cerrada']);
+	eq(new Set(textos).size, textos.length, 'historias distintas');
+	const faltan = Object.keys(G.CARTAS_HISTORIA).filter(k => !cartas.has(k) && !/novato|coleccion|tejados|quemado|claro|galeria|isla/.test(k)); eq(faltan, [], 'cartas que no llegan');   // las exceptuadas piden una hazaña o una colección
+});
+
+prueba('guardado: del formato antiguo se conserva lo ganado; lo dañado se ignora; borrar progreso lo borra', () => {
+	limpio(); almacen['trika.aventura'] = JSON.stringify({vencidos: ['bosque', 'nexoO', 'agua', 'rayo'], lugar: 'agua', respuestas: {brann: [0, 1]}, cierre: true});
+	let v = A.leer(); eq([v.formato, v.superados, v.previos, v.lugar, v.travesia], [2, ['nexoO', 'agua'], ['bosque', 'rayo'], 'agua', 1]);
+	eq([A.estado('umbra/molen', v), A.estado('ferrum/plaza', v), v.npcs.brann.c, v.npcs.maren.v], ['abierto', 'abierto', 2, 1]);
+	cierto(!A.temporada(v) && A.camino('bosque', 'agua', v), 'puede volver a Umbra y moverse');
+	almacen['trika.aventura'] = '{mal'; eq(A.leer(), A.vacio());
+	almacen['trika.aventura'] = JSON.stringify({formato: 2, superados: ['umbra/molen', 'zz', 4, 'umbra/molen'], nudos: -4, lugar: 'arena', npcs: {tam: {c: 1e9, v: 2, x: 3}, zz: {v: 1}}, hitos: ['nada', 'isla_revelada'], contadores: {ganadas: 'x', porNodo: {zz: 1}}, vistas: {a: 1.5}, travesia: 0, mano: 'rota', tiendas: {nell: {s: 1, ids: [1, 'a']}}, pendiente: {nodo: 'zz', sec: 'x'}});
+	v = A.leer(); eq([v.superados, v.nudos, v.lugar, v.npcs, v.hitos, v.contadores.ganadas, v.contadores.porNodo, v.vistas, v.travesia, v.mano, v.tiendas.nell.ids, v.pendiente],
+		[['umbra/molen'], 0, 'bosque', {tam: {v: 2}}, ['isla_revelada'], 0, {}, {}, 1, '', [1], null]);
+	eq(A.limpiar(JSON.parse(JSON.stringify(v))), v, 'limpiar no cambia lo que ya es válido');
+	G.Progreso.borrar(); cierto(!('trika.aventura' in almacen));
+});
+
+prueba('escena a medias: nada se guarda hasta el final; el repaso no cambia nada; lo ya contestado no se vuelve a preguntar', () => {
+	limpio(); contar('prologo', 'antes');
+	const S = N.crear('t1_c1_convocatoria', 'antes', A.leer(), {nodo: 'umbra/molen', npc: 'fia'}); let p; do p = N.avanzar(S); while (p.tipo !== 'elige');
+	eq(N.avanzar(S).tipo, 'elige', 'espera la respuesta'); cierto(!N.elegir(S, 9)); N.elegir(S, 1); eq(A.leer().elecciones, {}, 'sin guardar');
+	const r = contar('t1_c1_convocatoria', 'antes', {nodo: 'umbra/molen', npc: 'fia'}, () => 1), v = A.leer(); eq([Object.values(v.elecciones), r.fin.duelo], [[1], 'fia']);
+	const antes = almacen['trika.aventura'], rep = contar('t1_c1_convocatoria', 'antes', {nodo: 'umbra/molen', repaso: true}, () => { throw new Error('volvió a preguntar'); });
+	eq([almacen['trika.aventura'] === antes, rep.fin.duelo], [true, ''], 'repaso'); cierto(rep.dicho.some(x => /^tu: /.test(x)), 'enseña lo que se contestó');
+});
+
+prueba('combate: premio en nudos, escena de victoria una sola vez y con su carta; perder no quita nada; una victoria sin ver no se pierde', () => {
+	limpio(); contar('prologo', 'antes'); contar('t1_c1_convocatoria', 'antes', {nodo: 'umbra/molen', npc: 'fia'});
+	cierto(A.jugar('umbra/molen')); eq([A.actual, A.rival, G.modo, G.settings.AI_OPPONENT], ['umbra/molen', 'fia', 'cpu', 'APRENDIZ']);
+	let r = A.alTerminar(resumen('umbra/molen', 'fia', -1)); eq([r.premio.total, r.escena, r.primera, A.leer().superados], [G.ECONOMIA.derrota, true, false, []]);
+	contar('t1_c1_convocatoria', 'derrota', {nodo: 'umbra/molen', npc: 'fia'}); eq(A.escenaPendiente(A.leer()), null);
+	r = A.alTerminar(resumen('umbra/molen', 'fia', 1, {exhumaciones: 0, vidaFinal: 15})); eq([r.primera, r.escena, r.premio.total], [true, true, 20 * 3 + 10]); cierto(r.abre.indexOf('umbra/faroles') >= 0, 'abre Faroles');
+	A.alTerminar(resumen('umbra/molen', 'fia', -1)); eq(A.escenaPendiente(A.leer()).sec, 'victoria', 'la victoria sigue pendiente');
+	const c = contar('t1_c1_convocatoria', 'victoria', {nodo: 'umbra/molen', npc: 'fia'}); eq(c.dado.cartas.map(x => [x.clave, x.repetida]), [['fia', 0]]);
+	const a = G.Album.leer().cartas[A.cartaHistoria('fia')]; eq([a.e, a.o], ['o', 'Molen'], 'en el Álbum, con su origen'); eq(G.Album.ficha(A.cartaHistoria('fia')).origen, 'Molen');
+	const nudos = A.leer().nudos, otra = A.leer(); eq([A.darCarta('fia', otra, 'x').repetida, otra.nudos], [30, nudos + 30], 'repetida: nudos');
+	eq(A.alTerminar(resumen('umbra/molen', 'fia', 1)).escena, false, 'ya vista'); eq(A.alTerminar(resumen('umbra/molen', 'fia', 0)).premio.total, G.ECONOMIA.derrota, 'empate');
+	eq(A.alTerminar(resumen('umbra/molen', 'fia', -1, {motivo: 'rendicion'})).premio.total, 0, 'rendirse no da nada');
+	r = A.alTerminar(resumen('umbra/molen', 'novato_del_torneo', 1)); eq([r.primera, A.leer().contadores.porNodo['umbra/molen']], [false, 2], 'la práctica no cuenta para el lugar');
+	eq(A.alTerminar({nodo: 'zz', npc: 'fia', ganador: 1}), null);
+});
+
+prueba('hazañas: abren su camino una sola vez, con las condiciones justas', () => {
+	limpio(); let v = A.leer(); v.superados = ['umbra/molen']; A.guardar(v);
+	const h = (q, nodo, mas, g) => { const r = A.alTerminar(resumen(nodo, q, g === undefined ? 1 : g, mas)); return r.hazanas.map(x => x.id); };
+	eq(h('tam', 'umbra/faroles', {turnosPropios: 10}), ['tam_contrarreloj']); eq(A.estado('umbra/quemado', A.leer()), 'abierto'); eq(h('tam', 'umbra/faroles', {turnosPropios: 5}), []);
+	eq(h('greta', 'umbra/molino_greta', {}), []); eq(h('greta', 'umbra/molino_greta', {motivo: 'nexos'}, -1), [], 'perder no cuenta'); eq(h('greta', 'umbra/molino_greta', {motivo: 'nexos'}), ['greta_nexos']);
+	eq([h('paso_curioso', 'umbra/pozas'), h('paso_curioso', 'umbra/pozas'), h('paso_curioso', 'umbra/pozas')], [[], [], ['pozas_tres']]); eq(A.estado('umbra/atajo_rio', A.leer()), 'abierto');
+	contar('t1_atajo_rio', 'antes', {nodo: 'umbra/atajo_rio'}); v = A.leer(); eq([A.estado('nexoO', v), A.estado('rayo', v)], ['abierto', 'cerrado'], 'el atajo lleva al Nexo, no a Ferrum');
+	v.superados.push('nexoO'); eq([A.estado('rayo', v), A.requisito('rayo', v)], ['cerrado', 'Supera antes Bosque.']);
+	v = A.vacio(); eq(A.rivales('ferrum/plaza', v), ['tesa']); v.superados = ['ferrum/plaza']; eq(A.rivales('ferrum/plaza', v), ['tesa', 'otto'], 'superada: se puede retar a los dos');
+});
+
+prueba('posturas: cambian con respuestas, mano, duelos y fama; siempre con un porqué', () => {
+	const v = A.vacio(), pon = (g, p) => { v.contadores.ganadas = g; v.contadores.perdidas = p; };
+	eq(P.fama(v), 'novel'); pon(7, 4); eq(P.fama(v), 'promesa'); pon(20, 3); eq(P.fama(v), 'temible'); pon(4, 20); eq(P.fama(v), 'novel');
+	pon(0, 0); eq(P.de('brann', v) === 'aliado', false); v.npcs.brann = {c: 3}; eq(P.de('brann', v), 'aliado'); v.npcs.brann = {c: -3}; eq(P.de('brann', v), 'enemigo');
+	const orgullo = Object.keys(G.NPCS).filter(q => G.NPCS[q].rasgos.orgullo >= 60 && G.NPCS[q].rango)[0]; pon(20, 2); v.npcs[orgullo] = {v: 3}; eq(P.de(orgullo, v), 'amenaza', orgullo); cierto(P.porque(orgullo, v).length, 'porqué');
+	for (const q in G.NPCS) { cierto(P.NOMBRE[P.de(q, v)], q); if (G.NPCS[q].rango) for (const m of ['antes_del_duelo', 'al_capturar', 'al_dominar_zona', 'al_recibir_dano', 'al_ganar', 'al_perder']) cierto(A.frase(q, m, 5), q + ' ' + m); }
+});
+
+prueba('tienda: cinco cartas a precio fijo de sus colecciones, sin las que da la historia; la compra va al Álbum; no se vende lo que ya se tiene', () => {
+	limpio(); const v = A.leer(); v.nudos = 400; A.guardar(v); cierto(T.abrir('nell')); const l = T.surtido();
+	eq(l.length, 5); for (const x of l) { const c = G.Album.carta(x.id); cierto(G.Economia.SETS.nell.indexOf(c.set) >= 0 && !G.Economia.soloSeGana(x.id) && x.precio === G.ECONOMIA.precio_por_rareza[c.rarity] && !T.tengo(x.id), 'carta ' + x.id); }
+	eq(T.surtido(), l, 'siempre el mismo'); T.elegir(l[0].id); const h = els.tienda.innerHTML; cierto(new RegExp('Comprar por ' + l[0].precio + '.Cr').test(h) && !/undefined|NaN/.test(h), h.slice(-400));
+	T.comprar(); eq([A.leer().nudos, G.Album.estado(l[0].id), G.Album.leer().cartas[l[0].id].o], [400 - l[0].precio, 'obtenida', 'Tienda de Nell la buhonera']);
+	cierto(T.surtido().filter(x => x.id === l[0].id)[0].vendida, 'queda como vendida'); T.elegir(l[0].id); T.comprar(); eq(A.leer().nudos, 400 - l[0].precio, 'no se cobra dos veces');
+	T.v.nudos = 3; T.elegir(l[1].id); T.comprar(); eq([T.v.nudos, G.Album.estado(l[1].id) === 'obtenida'], [3, false]); cierto(/Te faltan/.test(els.tienda.innerHTML), 'avisa');
+	eq([G.Economia.cr(12500), G.Economia.cr(1400), G.Economia.cr(25)].map(x => x.replace(/\u00a0/g, ' ')), ['12 500 Cr', '1 400 Cr', '25 Cr']); T.v.nudos = 25; T.accion('renovar'); eq(T.v.nudos, 5); cierto(JSON.stringify(T.surtido().map(x => x.id)) !== JSON.stringify(l.map(x => x.id)), 'otras cartas'); T.cerrar(); cierto(!T.abierta());
+});
+
+prueba('mazos: en Aventura solo viaja un mazo legal con cartas obtenidas; si no, el inicial, con aviso; el rival lleva el de su colección', () => {
+	limpio(); A.actual = 'umbra/faroles'; A.rival = 'tam'; const sel = () => G.Mazos.seleccionPartida('cpu');
+	let s = sel(); cierto(s.player && G.Mazos.estado(s.player).valido && G.Mazos.sinObtener(s.player) === 0, 'mazo inicial'); eq(s.avisos, []);
+	if (G.NPCS.tam.mazo) cierto(s.opponent.every(id => G.Album.carta(id).set === G.NPCS.tam.mazo), 'mazo del rival');
+	for (const q in G.NPCS) if (G.NPCS[q].mazo) { A.rival = q; cierto(A.mazoRival() && G.Mazos.estado(A.mazoRival()).total !== 0, 'mazo de ' + q); }
+	const otro = G.Mazos.setsHechos().filter(x => G.ALBUM.INICIALES.indexOf(x) < 0)[0]; almacen['trika.mazoActivo'] = 'set:' + otro; s = sel(); cierto(/En Aventura solo viajan/.test(s.avisos[0]) && G.Mazos.sinObtener(s.player) === 0, JSON.stringify(s.avisos));
+	A.salir(); eq(sel().avisos, [], 'Versus no cambia');
+});
+
+prueba('nueva travesía: se conserva lo ganado, la historia empieza otra vez y los personajes te recuerdan', () => {
+	limpio(); const r = temporada(p => p.l.length - 1, () => 1, l => l[0]), v = A.leer(), nudos = v.nudos, hitos = v.hitos.length;
+	cierto(!A.nuevaTravesia(A.vacio()), 'sin terminar la temporada no se ofrece'); cierto(A.nuevaTravesia(v)); const w = A.leer();
+	eq([w.travesia, w.superados, w.nudos, w.hitos.length, w.mano, w.manoPrevia], [2, [], nudos, hitos, '', v.manoPrevia]); cierto(w.npcs.tam.v && !w.npcs.tam.c, 'recuerda el duelo, no la respuesta');
+	eq([A.estado('hielo', w), A.estado('umbra/molen', w), A.estado('umbra/faroles', w)], ['abierto', 'abierto', 'cerrado'], 'el mundo sigue abierto');
+	eq(A.escenaPendiente(w).sec, 'otra_travesia'); const r2 = temporada(() => 0, () => 1, l => l[l.length - 1]); cierto(A.temporada(r2.v) && r2.v.travesia === 2 && r2.dicho.join() !== r.dicho.join(), 'segunda temporada');
+});
+
+prueba('mapa: lugares, estados y secretos sin delatar; ficha con rival, requisito y acciones; flechas; diario', () => {
+	limpio(); contar('prologo', 'antes'); let v = A.leer(), h = U.htmlMapa('', v, 'agua'); const mal = /undefined|NaN|\[object/;
+	cierto(!/Isla|Claro quemado/.test(h) && /Bosque, disponible/.test(h) && /Arena de la Gran Voluntad, cerrado/.test(h) && !mal.test(h), 'mundo');
+	cierto(/Entrar en Umbra/.test(U.htmlPanel('bosque', v)) && /Supera antes/.test(U.htmlPanel('arena', v)) && !/Maren/.test(U.htmlPanel('arena', v)), 'fichas');
+	h = U.htmlMapa('umbra', v, 'umbra/molen'); cierto(/Molen, capítulo 1, disponible/.test(h) && !/Claro|Atajo/.test(h) && !mal.test(h), 'región');
+	eq(U.acciones('umbra/molen', v).map(a => a.k), ['historia']); contar('t1_c1_convocatoria', 'antes', {nodo: 'umbra/molen', npc: 'fia'}); A.alTerminar(resumen('umbra/molen', 'fia', 1)); contar('t1_c1_convocatoria', 'victoria', {nodo: 'umbra/molen', npc: 'fia'}); v = A.leer();
+	eq(U.acciones('umbra/molen', v).map(a => a.k + (a.npc ? ':' + a.npc : '')), ['combatir:fia', 'historia', 'tienda:nell', 'combatir:novato_del_torneo', 'recordar']); cierto(/1 ganado, 0 perdidos/.test(U.htmlPanel('umbra/molen', v)), 'récord');
+	eq([U.haciaDonde('bosque', 37, v), U.haciaDonde('umbra/molen', 39, v) !== null, U.haciaDonde('agua', 37, v)], ['nexoO', true, null]);
+	v.nudos = 90; v.npcs.tam = {visto: 1}; h = U.htmlDiario(v); cierto(/Fia/.test(h) && /Pedir una pista por 30 Cr/.test(h) && !/travesía/.test(h) && !mal.test(h), 'diario'); cierto(!/ de \d+/.test(h.replace(/<[^>]+>/g, '')), 'sin totales');
+	for (const id of A.todos()) for (const w of [A.vacio(), v]) if (A.estado(id, w) !== 'oculto') cierto(!mal.test(U.htmlPanel(id, w)), id);
+});
+
+prueba('pantallas: el mapa cuenta la escena pendiente, la escena lleva al combate y el final ofrece seguir la historia', () => {
+	limpio(); G.Titulo.mostrar(); cierto(U.abrir()); cierto(NU.abierta() && els.novela.hidden === false, 'prólogo'); const sigue = () => { for (let i = 0; i < 400 && NU.abierta(); i++) if (NU.paso.tipo === 'elige') NU.elegir(0); else NU.saltar(); };
+	eq(NU.tecla(72), true); NU.S.historial.push({q: 'tu', t: '<b>'}); cierto(NU.htmlHistorial(NU.S.historial).indexOf('&lt;b&gt;') > 0, 'texto protegido'); sigue(); cierto(!NU.abierta() && U.abierto(), 'vuelve al mapa');
+	U.accion('entrar'); eq([U.region, U.elegido, A.leer().lugar], ['umbra', 'umbra/molen', 'umbra/molen']); U.accion('historia'); cierto(NU.abierta()); sigue(); eq([A.actual, A.rival, U.abierto(), G.enMenu], ['umbra/molen', 'fia', false, false], 'al combate');
+	eq(G.hudNombre(E.OPPONENT).nombre, 'FIA', 'nombre en el tablero'); const r = A.alTerminar(resumen('umbra/molen', 'fia', 1)), h = G.FinPartida.html(r, "APRENDIZ"); cierto(/Seguir la historia/.test(h) && !/Revancha/.test(h) && /Cr/.test(h) && !/undefined|NaN/.test(h), h);
+	G.FinPartida.accion('mapa'); cierto(NU.abierta() && NU.S.sec === 'victoria', 'escena de victoria'); sigue(); cierto(U.abierto() && !NU.abierta()); U.volver(); eq(U.region, ''); U.volver(); cierto(!U.abierto());
+	for (const q in G.NPCS) for (const e of ['neutral', 'alegre', 'enojo', 'sorpresa', 'tristeza', 'duda']) cierto(!/undefined|NaN/.test(NU.htmlFigura(q, e)), 'figura ' + q);
+});
+
+prueba('novela: el NPC cambia de cara con un fundido y la escena pide antes los retratos de su reparto', () => {
+	const antes = G.PERSONAJES_ARTE, creada = ruta => { const n = {className: 'nv-retrato', src: ruta, getAttribute: () => n.src, setAttribute: (k, v) => { n.src = v; }, cloneNode: () => creada(n.src)}; return n; };
+	const d = {hijos: [creada('img/aventura/personajes/tesa_neutral.webp')], querySelectorAll: () => d.hijos, appendChild: n => { n.parentNode = d; d.hijos.push(n); }, removeChild: n => { d.hijos = d.hijos.filter(x => x !== n); }}; d.hijos[0].parentNode = d;
+	const reducido = G.settings.REDUCED_FX; try {
+		G.settings.REDUCED_FX = false; G.PERSONAJES_ARTE = {tesa: {alto: 1, e: ['neutral', 'enojo']}};
+		if (!NU.quieto()) { cierto(NU.cambiarCara(d, 'tesa', 'enojo')); eq(d.hijos.map(x => x.src.slice(-11)), ['eutral.webp', '_enojo.webp'], 'la nueva encima'); eq(d.hijos[1].className, 'nv-retrato encima', 'invisible hasta cargar'); d.hijos[1].onload(); eq(d.hijos[1].className, 'nv-retrato encima ver', 'aparece'); cierto(NU.cambiarCara(d, 'tesa', 'enojo') && d.hijos.length === 2, 'la misma cara no se repite'); }
+		eq(NU.cambiarCara(d, 'milo', 'alegre'), false, 'sin ilustración se dibuja la figura'); G.settings.REDUCED_FX = true; eq(NU.cambiarCara(d, 'tesa', 'neutral'), false, 'con efectos reducidos, sin fundido');
+	} finally { G.PERSONAJES_ARTE = antes; G.settings.REDUCED_FX = reducido; }
+	const r = NU.reparto(G.ESCENAS.t1_c4_cruce.s.antes); cierto(r.indexOf('bram_kessel') >= 0 && r.length === new Set(r).size, 'reparto: ' + r);
+});
+
+prueba('novela: el personaje aludido pone cara al oír la respuesta y nadie habla tapado por otro', () => {
+	const S = {figuras: {i: {q: 'tesa', e: 'neutral'}, c: null, d: {q: 'otto', e: 'neutral'}}}, cara = (...e) => { S.figuras.i.e = 'neutral'; N.reaccion(S, {e}); return S.figuras.i.e; };
+	eq([cara(['confianza', 'tesa', 1]), cara(['respeto', 'tesa', -1]), cara(['confianza', 'tesa', -2]), cara(['confianza', 'tesa', -1], ['respeto', 'tesa', 1]), cara(['bandera', 'x', 'si'])], ['alegre', 'duda', 'enojo', 'neutral', 'neutral']);
+	eq(S.figuras.d.e, 'neutral', 'quien no va con él no cambia');
+	const T = require('../tools/escenas.js'), op = l => T.tapados(l, {i: '', c: '', d: ''}, {}, []), entra = (q, p) => ({o: 'entra', q, p, e: 'neutral'}), di = q => ({o: 'di', q, t: 'x'});
+	eq(op([entra('a', 'd'), entra('b', 'd'), di('a')]), [['a', 'b']]); eq(op([entra('a', 'd'), {o: 'sale', q: 'a'}, entra('b', 'd'), di('b')]), []); eq(op([entra('a', 'd'), entra('b', 'd'), entra('a', 'i'), di('a')]), [], 'vuelve a entrar');
+	eq(T.construir(null).err, [], 'las escenas compilan');
+});
+
+prueba('volver al mapa tras haber jugado: la guía saluda, comenta el lugar y despide cada final, en los cuatro niveles', () => {
+	const l = G.GUIA_LINEAS; for (const k of ['regreso', 'victoria', 'derrota', 'victoriaAprendiz', 'derrotaAprendiz']) cierto(l[k] && l[k].length >= 3 && l[k].every(x => typeof x === 'string' && x), 'faltan líneas: ' + k);
+	for (const id of A.ids('')) cierto(l.lugares[id], 'sin comentario del lugar: ' + id);
+	limpio(); contar('prologo', 'antes'); contar('t1_c1_convocatoria', 'antes', {nodo: 'umbra/molen', npc: 'fia'}); A.alTerminar(resumen('umbra/molen', 'fia', 1)); contar('t1_c1_convocatoria', 'victoria', {nodo: 'umbra/molen', npc: 'fia'});
+	cierto(U.abrir() && !NU.abierta() && l.regreso.indexOf(U.saludo) >= 0, 'saludo al volver'); cierto(els['av-panel'].innerHTML.indexOf('av-guia') > 0, 'se ve en la ficha'); U.cerrar(true);
+	const vistos = {}; for (const q in G.NPCS) if (G.NPCS[q].rango) for (const g of [1, 0, -1]) { const h = G.FinPartida.htmlAventura(A.alTerminar(resumen('umbra/molen', q, g))); vistos[G.NPCS[q].rango] = 1; cierto(!/undefined|NaN/.test(h) && (!g || h.indexOf(G.GUIDE_NAME) > 0), q + ' ' + g); }
+	eq(Object.keys(vistos).length, 4, 'los cuatro niveles');
+});
+
+prueba('partida real de Aventura: se mide y se apunta una sola vez; la guía y el rival hablan sin parar el juego', () => {
+	limpio(); contar('prologo', 'antes'); contar('t1_c1_convocatoria', 'antes', {nodo: 'umbra/molen', npc: 'fia'}); cierto(A.jugar('umbra/molen'));
+	const p = G.Progreso.partida; eq([p.lugar, p.rival], ['umbra/molen', 'fia']);
+	const st = t.ev('state'); G.Progreso.alEventos([{type: 'place', owner: E.PLAYER}, {type: 'place', owner: E.OPPONENT}, {type: 'sacrifice', owner: E.PLAYER, exhume: true}], st); eq([p.turnos, p.exhumaciones], [1, 1]);
+	const fin = Object.assign({}, st, {loser: E.OPPONENT, loseReason: 'triada'}); G.Progreso.alEventos([], fin); G.Progreso.alEventos([], fin); const v = A.leer(); eq([v.contadores.jugadas, v.contadores.ganadas, v.npcs.fia.v], [1, 1, 1]);
+	const g = G.Globos; g.reiniciar(); g.empezada = true; eq([g.momento([{type: 'lines', owner: E.OPPONENT}]), g.momento([{type: 'lines', owner: E.PLAYER}]), g.momento([{type: 'capture', owner: E.OPPONENT}]), g.momento([{type: 'capture', owner: E.OPPONENT}, {type: 'capture', owner: E.OPPONENT}])], ['al_dominar_zona', 'al_recibir_dano', '', 'al_capturar']);
+	G.enMenu = false; const viva = Object.assign({}, st, {phase: 'turn'}); g.alEventos([{type: 'lines', owner: E.OPPONENT}], viva); cierto(g.espera, 'espera'); g.tick(16, true); cierto(!g.visible, 'con animación, no'); g.tick(16, false); cierto(g.visible && /Fia/.test(els['globo-rival'].innerHTML), 'visible');
+	g.alEventos([{type: 'lines', owner: E.OPPONENT}], viva); eq(g.espera, '', 'como mucho una cada dos turnos'); g.tick(5000, false); cierto(!g.visible, 'se va solo'); g.alternar(); cierto(!g.activos()); g.alternar();
+});
+
+prueba('economía: el premio baja al repetir rival y no baja con los invocadores de paso', () => {
+	const X = G.Economia, r = resumen('a', 'b', 1), base = G.ECONOMIA.victoria_base.GUARDIAN; eq([0, 1, 3, 9].map(n => X.premio(r, 'GUARDIAN', n, false).total), [base * 3, base, Math.round(base * 0.5), Math.round(base * 0.25)]);
+	eq(X.premio(r, 'GUARDIAN', 20, true).total, Math.round(base * 0.8)); eq(X.premio(Object.assign({}, r, {motivo: 'triada', vidaFinal: 20, exhumaciones: 0}), 'GUARDIAN', 1, false).estilo, 25, 'tope de estilo');
+});
+
+console.log('Aventura: ' + ok + ' OK' + (fallas ? ', ' + fallas + ' FALLAS' : ''));
+process.exit(fallas ? 1 : 0);

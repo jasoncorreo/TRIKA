@@ -56,3 +56,6 @@ tools/sonido/propuesta_musica/
 tools/sonido/fuentes_pixabay/
 tools/sonido/propuesta_exhumar/
 tools/sonido/propuesta_retorno/
+
+# Originales en grande de las ilustraciones y fondos hechos con ChatGPT (~3 MB cada uno; el juego usa los de img/)
+tools/arte/originales/

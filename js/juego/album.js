@@ -7,7 +7,7 @@
  * Rareza (card.rarity 1-7) y nivel (card.level 1-5) son campos distintos del catálogo.
  *
  * Guardado en localStorage «trika.album»:
- *   {formato: 1, creado: ms, cartas: {"<id>": {e: "o"|"v"|"p", vista: ms, obtenida: ms, nueva: 1, n: {j,vi,do,ca,li,sa,ex,de,ne,co}}},
+ *   {formato: 1, creado: ms, cartas: {"<id>": {e: "o"|"v"|"p", vista: ms, obtenida: ms, o: de dónde salió, nueva: 1, n: {j,vi,do,ca,li,sa,ex,de,ne,co}}},
  *    contadas: [ids de las partidas en red ya sumadas]}   (solo se escriben los campos que no son nulos)
  * Está pensado para pasar a una cuenta: exportar() / importar() (fusiona y valida con `limpiar`).
  *
@@ -23,6 +23,7 @@ Game.ALBUM = {
 	INICIALES: [6, 11],   // sets cuyo mazo hecho se tiene desde el principio (provisional)
 	OBTENER: "ganar",     // "ganar": las cartas propias que colocaste en una partida ganada | "jugar": las colocadas en una partida terminada | "": ninguna
 	MODOS: ["cpu", "red"],
+	OBTENER_EN: ["red"],  // modos en los que se consiguen cartas: contra la CPU no (decisión del usuario, 25-dic-2026); en Aventura las dan la historia, las hazañas y las tiendas (obtener con origen)
 	// rareza 1-7 del catálogo: nombre y color en pantalla
 	RAREZAS: [null,
 		{nombre: "Común", color: "#9a958b"},
@@ -40,6 +41,7 @@ Game.Album = {
 	FORMATO: 1,
 	TIPO: "trika.album",
 	MAX_CONTADAS: 20,
+	MAX_ORIGEN: 80,
 	/** Nombre público de cada contador y su clave corta en el guardado (mejorCombo es un máximo, los demás suman). */
 	STATS: {jugadas: "j", victorias: "vi", dominadas: "do", capturada: "ca", lineas: "li", sacrificada: "sa", exhumada: "ex", desterrada: "de", nexos: "ne", mejorCombo: "co"},
 
@@ -65,6 +67,7 @@ Game.Album = {
 				if (entero(x.vista) && x.vista) c.vista = x.vista;
 				if (entero(x.obtenida) && x.obtenida) c.obtenida = x.obtenida;
 				if (x.nueva && x.e === "o") c.nueva = 1;
+				if (typeof x.o === "string" && x.o) c.o = x.o.slice(0, A.MAX_ORIGEN);
 				n = {};
 				for (s in A.STATS) {
 					v = x.n && x.n[A.STATS[s]];
@@ -115,6 +118,7 @@ Game.Album = {
 			if (!a) { d.cartas[id] = b; continue; }
 			if (orden[b.e] > orden[a.e]) { a.e = b.e; if (b.nueva) a.nueva = 1; }
 			if (a.e !== "o") delete a.nueva;
+			if (!a.o && b.o) a.o = b.o;
 			if (menor(a.vista, b.vista)) a.vista = menor(a.vista, b.vista);
 			if (menor(a.obtenida, b.obtenida)) a.obtenida = menor(a.obtenida, b.obtenida);
 			for (s in b.n || {}) {
@@ -169,7 +173,7 @@ Game.Album = {
 		var f = {id: card.id, estado: estado, set: card.set, coleccion: coleccion, rareza: rareza, rarezaNombre: r.nombre, color: r.color,
 			foil: rareza >= Game.ALBUM.FOIL_DESDE, criatura: criatura ? criatura.id : 0, vista: g.vista || null,
 			nombre: null, nivel: null, elemento: null, elementoId: null, valores: null, coste: null, lore: null, habilidad: null, nueva: false,
-			stats: null, obtenida: null, afinidad: null};
+			stats: null, obtenida: null, origen: "", afinidad: null};
 		if (estado === "vista") return f;
 		var s, stats = {}, elemento = String(card.element || "NEUTRAL").toUpperCase();
 		for (s in A.STATS) stats[s] = (g.n && g.n[A.STATS[s]]) || 0;
@@ -184,6 +188,7 @@ Game.Album = {
 		f.nueva = !!g.nueva;
 		f.stats = stats;
 		f.obtenida = g.obtenida || null;
+		f.origen = g.o || "";
 		f.afinidad = stats.jugadas && maximo ? Math.min(5, Math.ceil(5 * stats.jugadas / maximo)) : 0;
 		return f;
 	},
@@ -279,15 +284,17 @@ Game.Album = {
 			return true;
 		}
 	},
-	cambiar: function(que, id, ahora) {
+	cambiar: function(que, id, ahora, origen) {
 		var A = Game.Album;
 		if (!A.disponible(id)) return false;
 		var d = A.leer();
 		if (!A.poner[que](d, id, ahora || Date.now())) return false;
+		if (origen && que === "obtener") d.cartas[id].o = String(origen).slice(0, A.MAX_ORIGEN);
 		A.guardar(d);
 		return true;
 	},
-	obtener: function(id, ahora) { return Game.Album.cambiar("obtener", id, ahora); },
+	/** origen: de dónde salió (Aventura), para la ficha. */
+	obtener: function(id, ahora, origen) { return Game.Album.cambiar("obtener", id, ahora, origen); },
 	ver: function(id, ahora) { return Game.Album.cambiar("ver", id, ahora); },
 	perder: function(id, ahora) { return Game.Album.cambiar("perder", id, ahora); },
 
@@ -312,7 +319,7 @@ Game.Album = {
 		if (!state || Game.ALBUM.MODOS.indexOf(modo) < 0) return;
 		var local = modo === "red" ? Game.duenoLocal() : Engine.PLAYER, lado = Engine.side(state, local);
 		var sesion = modo === "red" && Game.Red && Game.Red.sesion;
-		var p = A.partida = {local: local, clave: sesion ? Game.Red.idPartida(sesion) : null, mias: {}, vistas: {}, colocadas: {}, n: {}, ultima: null};
+		var p = A.partida = {modo: modo, local: local, clave: sesion ? Game.Red.idPartida(sesion) : null, mias: {}, vistas: {}, colocadas: {}, n: {}, ultima: null};
 		lado.hand.concat(lado.deck).forEach(function(c) { p.mias[c.uid] = Number(c.id); });   // las cartas del mazo de quien juega aquí
 		A.mirar(state);
 	},
@@ -412,7 +419,7 @@ Game.Album = {
 			n = c.n || (c.n = {});
 			for (k in x) n[k] = k === "co" ? Math.max(n[k] || 0, x[k]) : (n[k] || 0) + x[k];
 		}
-		if (Game.ALBUM.OBTENER === "jugar" || (Game.ALBUM.OBTENER === "ganar" && gano))
+		if (Game.ALBUM.OBTENER_EN.indexOf(p.modo) >= 0 && (Game.ALBUM.OBTENER === "jugar" || (Game.ALBUM.OBTENER === "ganar" && gano)))
 			for (id in colocadas)
 				if (A.disponible(+id) && A.poner.obtener(d, +id, ahora)) A.ultimo.nuevas.push(+id);
 		A.guardar(d);

@@ -1,0 +1,18 @@
+bosque|Battle ambience. Ancient moonlit forest clearing: gigantic mossy trunks and roots on the left and right, hanging lanterns of fireflies, carved standing stones, soft green mist between the trees
+agua|Battle ambience. Drowned coastal temple at blue hour: tall wet columns and tide pools on both sides, waterfalls, moonlit sea beyond, teal glow in the water, strands of kelp
+fuego|Battle ambience. Vast volcanic forge hall: basalt pillars and chains on both sides, rivers of lava far below, embers drifting, dark smoke ceiling
+tierra|Battle ambience. Desert canyon at dusk with colossal carved stone gates and weathered statues without faces on both sides, warm dust in low light, layered cliffs
+rayo|Battle ambience. Stormy highland summit: broken towers with tall metal rods on both sides, violet-blue lightning in heavy clouds, wet black rock
+hielo|Battle ambience. Cathedral-like glacier cavern: huge ice columns and frozen arches on both sides, aurora light filtering through, frost mist on the floor
+viento|Battle ambience. Floating islands among tall clouds at pale dawn: ruined pale-stone arches and wind-bent trees on both sides, long ribbons of cloud, birds far away
+veneno|Battle ambience. Purple-green swamp at night: twisted dead trees and giant toxic flowers on both sides, bubbling pools with faint green glow, hanging moss, thick fog
+nexo|Battle ambience. Ancient neutral sanctuary: circular pale-stone hall with tall bone-colored columns on both sides, faint golden inlay lines on the floor, a diamond-shaped golden crystal floating high above, night sky through the open dome
+arena|Battle ambience. Monumental pale-stone amphitheater at night for the final of a great tournament: empty tiers curving on both sides, tall braziers and long plain banners, starry sky, golden haze
+isla|Battle ambience. Hidden islet in the sky at night: broken chains thicker than trees hanging on both sides, cracked monoliths, violet moonlight, sea of clouds below, uneasy silence
+victoria|Triumphant ambience. The clouds open at sunrise over a pale-stone summit: golden rays from above, laurel branches and long plain golden banners on both sides, drifting light particles, solemn and moving
+derrota|Defeat ambience. The same kind of pale-stone summit under cold rain and dusk: broken columns and torn plain dark banners on both sides, a single ember still glowing on the ground, melancholic but dignified
+titulo|Main menu key art, no characters. Night view from a high balcony of pale stone over a vast fantasy land where eight distant regions glow each in its own color (ice, storm, volcano, desert, swamp, forest, sea, sky islands), a great amphitheater far away in the middle, three golden diamond-shaped beacons in triangle, starry sky; dark calm area in the center for a menu
+biblioteca|Menu background. Summoner's vault: dark wooden library with tall shelves on both sides full of small round medallions, leather folders and brass instruments, a long table, warm oil lamps, deep shadows in the center
+album|Menu background. Collector's desk seen from above: dark walnut table with an empty open leather album in the center area left calm, loose round bronze medallion blanks, wax, brass magnifier, dried leaves and a candle at the edges
+estudio|Menu background. Cozy tower study of a wise owl: round window with moon, perches, small stone game table, scrolls without writing, star globe, plants, warm lamp light on both sides, calm dark center
+subasta|Menu background. Solemn auction chamber: dark hall with a heavy round stone table, two sealed plain envelopes at far ends, velvet curtains in deep blue on the left and deep red on the right, one hanging lamp above

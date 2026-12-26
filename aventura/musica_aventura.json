@@ -1,0 +1,385 @@
+[
+ {
+  "lugar": "Mapa del mundo",
+  "clave": "mapa",
+  "principal": {
+   "titulo": "Skye Cuillin",
+   "autor": "Kevin MacLeod",
+   "licencia": "CC-BY 4.0",
+   "pagina": "https://incompetech.com/music/royalty-free/pieces.json",
+   "descarga": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Skye%20Cuillin.mp3",
+   "archivo": "Skye Cuillin.mp3",
+   "isrc": "USUAN1100346",
+   "atribucion": "\"Skye Cuillin\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/"
+  },
+  "alternativa": {
+   "titulo": "World Map",
+   "autor": "Scrabbit (el aviso pide \"Scott Elliott\")",
+   "licencia": "CC-BY 4.0",
+   "pagina": "https://opengameart.org/content/world-map-1",
+   "descarga": null,
+   "archivo": "World Map.mp3",
+   "atribucion": "\"World Map\" by Scott Elliott\nLicencia CC BY 4.0, https://creativecommons.org/licenses/by/4.0/\nhttps://opengameart.org/content/world-map-1"
+  }
+ },
+ {
+  "lugar": "Molen",
+  "clave": "molen",
+  "principal": {
+   "titulo": "Thatched Villagers",
+   "autor": "Kevin MacLeod",
+   "licencia": "CC-BY 4.0",
+   "pagina": "https://incompetech.com/music/royalty-free/pieces.json",
+   "descarga": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Thatched%20Villagers.mp3",
+   "archivo": "Thatched Villagers.mp3",
+   "isrc": "USUAN1100720",
+   "atribucion": "\"Thatched Villagers\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/"
+  },
+  "alternativa": {
+   "titulo": "Village Consort",
+   "autor": "Kevin MacLeod",
+   "licencia": "CC-BY 4.0",
+   "pagina": "https://incompetech.com/music/royalty-free/pieces.json",
+   "descarga": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Village%20Consort.mp3",
+   "archivo": "Village Consort.mp3",
+   "isrc": "USUAN1700007",
+   "atribucion": "\"Village Consort\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/"
+  }
+ },
+ {
+  "lugar": "Umbra",
+  "clave": "umbra",
+  "principal": {
+   "titulo": "Willow and the Light",
+   "autor": "Kevin MacLeod",
+   "licencia": "CC-BY 4.0",
+   "pagina": "https://incompetech.com/music/royalty-free/pieces.json",
+   "descarga": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Willow%20and%20the%20Light.mp3",
+   "archivo": "Willow and the Light.mp3",
+   "isrc": "USUAN1100591",
+   "atribucion": "\"Willow and the Light\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/"
+  },
+  "alternativa": {
+   "titulo": "Suonatore di Liuto",
+   "autor": "Kevin MacLeod",
+   "licencia": "CC-BY 4.0",
+   "pagina": "https://incompetech.com/music/royalty-free/pieces.json",
+   "descarga": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Suonatore%20di%20Liuto.mp3",
+   "archivo": "Suonatore di Liuto.mp3",
+   "isrc": "USUAN1400023",
+   "atribucion": "\"Suonatore di Liuto\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/"
+  }
+ },
+ {
+  "lugar": "Claro de los Cuatro Santuarios",
+  "clave": "santuarios",
+  "principal": {
+   "titulo": "Cathedral in the forest (ambient loop)",
+   "autor": "congusbongus",
+   "licencia": "CC0",
+   "pagina": "https://opengameart.org/content/cathedral-in-the-forest-ambient-loop",
+   "descarga": null,
+   "archivo": "forest_2.ogg"
+  },
+  "alternativa": {
+   "titulo": "Virtutes Vocis",
+   "autor": "Kevin MacLeod",
+   "licencia": "CC-BY 4.0",
+   "pagina": "https://incompetech.com/music/royalty-free/pieces.json",
+   "descarga": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Virtutes%20Vocis.mp3",
+   "archivo": "Virtutes Vocis.mp3",
+   "isrc": "USUAN1100800",
+   "atribucion": "\"Virtutes Vocis\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/"
+  }
+ },
+ {
+  "lugar": "Ferrum",
+  "clave": "ferrum",
+  "principal": {
+   "titulo": "Gaslamp Funworks",
+   "autor": "Kevin MacLeod",
+   "licencia": "CC-BY 4.0",
+   "pagina": "https://incompetech.com/music/royalty-free/pieces.json",
+   "descarga": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Gaslamp%20Funworks.mp3",
+   "archivo": "Gaslamp Funworks.mp3",
+   "isrc": "USUAN1100826",
+   "atribucion": "\"Gaslamp Funworks\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/"
+  },
+  "alternativa": {
+   "titulo": "Industrial Revolution",
+   "autor": "Kevin MacLeod",
+   "licencia": "CC-BY 4.0",
+   "pagina": "https://incompetech.com/music/royalty-free/pieces.json",
+   "descarga": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Industrial%20Revolution.mp3",
+   "archivo": "Industrial Revolution.mp3",
+   "isrc": "USUAN1100811",
+   "atribucion": "\"Industrial Revolution\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/"
+  }
+ },
+ {
+  "lugar": "Talleres y canales de Ferrum",
+  "clave": "talleres",
+  "principal": {
+   "titulo": "Burnt Spirit",
+   "autor": "Kevin MacLeod",
+   "licencia": "CC-BY 4.0",
+   "pagina": "https://incompetech.com/music/royalty-free/pieces.json",
+   "descarga": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Burnt%20Spirit.mp3",
+   "archivo": "Burnt Spirit.mp3",
+   "isrc": "USUAN1700053",
+   "atribucion": "\"Burnt Spirit\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/"
+  },
+  "alternativa": {
+   "titulo": "Steampunk music",
+   "autor": "bertsz",
+   "licencia": "CC0",
+   "pagina": "https://opengameart.org/node/112314",
+   "descarga": null,
+   "archivo": "allin.flac"
+  }
+ },
+ {
+  "lugar": "Sótano del reloj",
+  "clave": "sotano",
+  "principal": {
+   "titulo": "Dark Cavern Ambient (002)",
+   "autor": "Paul Wortmann",
+   "licencia": "CC0",
+   "pagina": "https://opengameart.org/node/131394",
+   "descarga": null,
+   "archivo": "dark_cavern_ambient_002.ogg"
+  },
+  "alternativa": {
+   "titulo": "The Workshop",
+   "autor": "Croolbit Studios",
+   "licencia": "CC-BY 4.0",
+   "pagina": "https://opengameart.org/node/178484",
+   "descarga": null,
+   "archivo": "the_workshop_intro.wav + the_workshop_loop.wav",
+   "atribucion": "\"The Workshop\" - Music by Croolbit Studios (https://croolbitstudios.itch.io/)\nLicencia CC BY 4.0, https://creativecommons.org/licenses/by/4.0/"
+  }
+ },
+ {
+  "lugar": "Mercado nocturno",
+  "clave": "mercado",
+  "principal": {
+   "titulo": "Medieval: King's Feast",
+   "autor": "RandomMind",
+   "licencia": "CC0",
+   "pagina": "https://opengameart.org/content/medieval-kings-feast",
+   "descarga": null,
+   "archivo": "Loop_Kings_Feast.wav"
+  },
+  "alternativa": {
+   "titulo": "Master of the Feast",
+   "autor": "Kevin MacLeod",
+   "licencia": "CC-BY 4.0",
+   "pagina": "https://incompetech.com/music/royalty-free/pieces.json",
+   "descarga": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Master%20of%20the%20Feast.mp3",
+   "archivo": "Master of the Feast.mp3",
+   "isrc": "USUAN1400019",
+   "atribucion": "\"Master of the Feast\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/"
+  }
+ },
+ {
+  "lugar": "Tienda",
+  "clave": "tienda",
+  "principal": {
+   "titulo": "Morning Sky",
+   "autor": "Centurion_of_war",
+   "licencia": "CC0",
+   "pagina": "https://opengameart.org/node/179462",
+   "descarga": null,
+   "archivo": "morning_2d.2.ogg (o morning_2d.1_piano.flac)"
+  },
+  "alternativa": {
+   "titulo": "Errigal",
+   "autor": "Kevin MacLeod",
+   "licencia": "CC-BY 4.0",
+   "pagina": "https://incompetech.com/music/royalty-free/pieces.json",
+   "descarga": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Errigal.mp3",
+   "archivo": "Errigal.mp3",
+   "isrc": "USUAN1100239",
+   "atribucion": "\"Errigal\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/"
+  }
+ },
+ {
+  "lugar": "Novela visual tranquila",
+  "clave": "vn_calma",
+  "principal": {
+   "titulo": "JRPG Piano",
+   "autor": "Joth",
+   "licencia": "CC0",
+   "pagina": "https://opengameart.org/content/jrpg-piano",
+   "descarga": null,
+   "archivo": "JRPG Piano.mp3"
+  },
+  "alternativa": {
+   "titulo": "Teller of the Tales",
+   "autor": "Kevin MacLeod",
+   "licencia": "CC-BY 4.0",
+   "pagina": "https://incompetech.com/music/royalty-free/pieces.json",
+   "descarga": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Teller%20of%20the%20Tales.mp3",
+   "archivo": "Teller of the Tales.mp3",
+   "isrc": "USUAN1400020",
+   "atribucion": "\"Teller of the Tales\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/"
+  }
+ },
+ {
+  "lugar": "Novela visual tensa (Gremio del Cerrojo)",
+  "clave": "vn_tensa",
+  "principal": {
+   "titulo": "Mysterioso March",
+   "autor": "Kevin MacLeod",
+   "licencia": "CC-BY 4.0",
+   "pagina": "https://incompetech.com/music/royalty-free/pieces.json",
+   "descarga": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Mysterioso%20March.mp3",
+   "archivo": "Mysterioso March.mp3",
+   "isrc": "USUAN1100143",
+   "atribucion": "\"Mysterioso March\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/"
+  },
+  "alternativa": {
+   "titulo": "Malicious",
+   "autor": "Kevin MacLeod",
+   "licencia": "CC-BY 4.0",
+   "pagina": "https://incompetech.com/music/royalty-free/pieces.json",
+   "descarga": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Malicious.mp3",
+   "archivo": "Malicious.mp3",
+   "isrc": "USUAN1700045",
+   "atribucion": "\"Malicious\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/"
+  }
+ },
+ {
+  "lugar": "Torre del Reloj, final Mano Abierta",
+  "clave": "torre_abierta",
+  "principal": {
+   "titulo": "New Sunrise",
+   "autor": "nene",
+   "licencia": "CC0",
+   "pagina": "https://opengameart.org/node/69912",
+   "descarga": null,
+   "archivo": "new_sunrise_V2.wav"
+  },
+  "alternativa": {
+   "titulo": "Heroic Age",
+   "autor": "Kevin MacLeod",
+   "licencia": "CC-BY 4.0",
+   "pagina": "https://incompetech.com/music/royalty-free/pieces.json",
+   "descarga": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Heroic%20Age.mp3",
+   "archivo": "Heroic Age.mp3",
+   "isrc": "USUAN1100848",
+   "atribucion": "\"Heroic Age\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/"
+  }
+ },
+ {
+  "lugar": "Torre del Reloj, final Mano Cerrada",
+  "clave": "torre_cerrada",
+  "principal": {
+   "titulo": "Halls of the Undead",
+   "autor": "Kevin MacLeod",
+   "licencia": "CC-BY 4.0",
+   "pagina": "https://incompetech.com/music/royalty-free/pieces.json",
+   "descarga": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Halls%20of%20the%20Undead.mp3",
+   "archivo": "Halls of the Undead.mp3",
+   "isrc": "USUAN1100355",
+   "atribucion": "\"Halls of the Undead\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/"
+  },
+  "alternativa": {
+   "titulo": "Death of Kings",
+   "autor": "Kevin MacLeod",
+   "licencia": "CC-BY 4.0",
+   "pagina": "https://incompetech.com/music/royalty-free/pieces.json",
+   "descarga": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Death%20of%20Kings.mp3",
+   "archivo": "Death of Kings.mp3",
+   "isrc": "USUAN1100876",
+   "atribucion": "\"Death of Kings\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/"
+  }
+ },
+ {
+  "lugar": "Arena de la Gran Voluntad",
+  "clave": "arena",
+  "principal": {
+   "titulo": "The Rule",
+   "autor": "Kevin MacLeod",
+   "licencia": "CC-BY 4.0",
+   "pagina": "https://incompetech.com/music/royalty-free/pieces.json",
+   "descarga": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/The%20Rule.mp3",
+   "archivo": "The Rule.mp3",
+   "isrc": "USUAN1100465",
+   "atribucion": "\"The Rule\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/"
+  },
+  "alternativa": {
+   "titulo": "Triumphant",
+   "autor": "Emma_MA",
+   "licencia": "Dominio público (CC0)",
+   "pagina": "https://opengameart.org/node/69666",
+   "descarga": null,
+   "archivo": "triumphant.mp3"
+  }
+ },
+ {
+  "lugar": "Región de Hielo",
+  "clave": "hielo",
+  "principal": {
+   "titulo": "Through the Snow (Snow Theme)",
+   "autor": "Cleyton Kauffman",
+   "licencia": "CC0",
+   "pagina": "https://opengameart.org/content/snow-theme",
+   "descarga": null,
+   "archivo": "snow_theme.zip (WAV, OGG, FLAC)"
+  },
+  "alternativa": {
+   "titulo": "Icy Realm - (Seven and Eight)",
+   "autor": "The Cynic Project (cynicmusic)",
+   "licencia": "CC0",
+   "pagina": "https://opengameart.org/content/icy-realm-seven-and-eight",
+   "descarga": null,
+   "archivo": "019_seven_and_eight_7-8_combined.mp3"
+  }
+ },
+ {
+  "lugar": "Región de Fuego",
+  "clave": "fuego",
+  "principal": {
+   "titulo": "Ambience of a Fallen Age (entering the volcano)",
+   "autor": "Umplix",
+   "licencia": "CC0",
+   "pagina": "https://opengameart.org/content/ambience-of-a-fallen-age",
+   "descarga": null,
+   "archivo": "entering_the_volcano.wav"
+  },
+  "alternativa": {
+   "titulo": "Lava Area Theme",
+   "autor": "Wolfgang_",
+   "licencia": "CC-BY 4.0",
+   "pagina": "https://opengameart.org/content/lava-area-theme",
+   "descarga": null,
+   "archivo": "LavaLand - One Loop.ogg",
+   "atribucion": "\"Lava Area Theme\" by Wolfgang_\nLicencia CC BY 4.0, https://creativecommons.org/licenses/by/4.0/\nhttps://opengameart.org/content/lava-area-theme"
+  }
+ },
+ {
+  "lugar": "Región de Veneno",
+  "clave": "veneno",
+  "principal": {
+   "titulo": "Gagool",
+   "autor": "Kevin MacLeod",
+   "licencia": "CC-BY 4.0",
+   "pagina": "https://incompetech.com/music/royalty-free/pieces.json",
+   "descarga": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Gagool.mp3",
+   "archivo": "Gagool.mp3",
+   "isrc": "USUAN1100443",
+   "atribucion": "\"Gagool\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/"
+  },
+  "alternativa": {
+   "titulo": "Himalayan Atmosphere",
+   "autor": "Kevin MacLeod",
+   "licencia": "CC-BY 4.0",
+   "pagina": "https://incompetech.com/music/royalty-free/pieces.json",
+   "descarga": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Himalayan%20Atmosphere.mp3",
+   "archivo": "Himalayan Atmosphere.mp3",
+   "isrc": "USUAN1100204",
+   "atribucion": "\"Himalayan Atmosphere\" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0\nhttps://creativecommons.org/licenses/by/4.0/"
+  }
+ }
+]

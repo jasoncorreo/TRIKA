@@ -64,7 +64,7 @@ function limpio() { for (const k in almacen) delete almacen[k]; T.cerrar(); G.Au
 
 prueba('Trika: tres expresiones distintas, SVG propio con ids únicos; sello por bloque', () => {
 	const s = ['habla', 'celebra', 'duda'].map(g => G.Trika.svg(g));
-	for (const x of s) cierto(x.indexOf('<svg') === 0 && x.indexOf('</svg>') > 0 && /Trika/.test(x), 'svg mal formado');
+	for (const x of s) cierto(x.indexOf('<svg') === 0 && x.indexOf('</svg>') > 0 && x.indexOf(G.GUIDE_NAME + ', la lechuza') > 0, 'svg mal formado');
 	cierto(new Set(s).size === 3, 'las expresiones deben ser distintas');
 	cierto(/trika-duda/.test(s[2]) && /trika-celebra/.test(s[1]) && /trika-habla/.test(s[0]) && G.Trika.svg('nada').indexOf('trika-habla') > 0, 'clase por gesto, habla por defecto');
 	const a = G.Trika.svg('habla'), b = G.Trika.svg('habla'), ida = /id="(tk\d+)c"/.exec(a)[1], idb = /id="(tk\d+)c"/.exec(b)[1];
@@ -329,6 +329,27 @@ prueba('Consejos.detectar: eventos y estado de cada consejo', () => {
 	eq(C.detectar([{type: 'place', owner: P}], s), ['casiLleno']);
 });
 
+prueba('Consejos nuevos: primera exhumación, primer ¡NEXO! y primer marcador de Tríada del jugador, una sola vez', () => {
+	const C = G.Consejos;
+	eq(C.detectar([{type: 'sacrifice', owner: true, from: 'graveyard', exhume: true}], null), ['exhumar']);
+	eq(C.detectar([{type: 'sacrifice', owner: false, from: 'graveyard', exhume: true}], null), [], 'la del rival no');
+	eq(C.detectar([{type: 'sacrifice', owner: true, from: 'hand'}], null), [], 'sacrificar de la mano no es exhumar');
+	eq(C.detectar([{type: 'bonus', jugador: true, tipo: 'NEXO'}], null), ['bono', 'nexo']);
+	eq(C.detectar([{type: 'bonus', jugador: false, tipo: 'NEXO'}], null), []);
+	eq(C.detectar([{type: 'triadaMarcador', jugador: true, direccion: 'horizontal', enciende: true}], null), ['triada']);
+	eq(C.detectar([{type: 'triadaMarcador', jugador: true, direccion: 'horizontal', enciende: false}], null), [], 'al apagarse no');
+	eq(C.detectar([{type: 'triadaMarcador', jugador: false, direccion: 'vertical', enciende: true}], null), []);
+	limpio(); G.aplicarModo('cpu'); C.reiniciar();
+	almacen['trika.consejos'] = JSON.stringify({activos: true, vistos: ['bono']});
+	const s = estadoConsejos();
+	for (const [id, ev] of [['exhumar', {type: 'sacrifice', owner: true, exhume: true}], ['nexo', {type: 'bonus', jugador: true, tipo: 'NEXO'}],
+		['triada', {type: 'triadaMarcador', jugador: true, enciende: true}]]) {
+		C.alEventos([ev], s); C.tick(16, false);
+		eq(C.actual && C.actual.id, id); cierto(C.texto(id).length > 0 && C.texto(id) === C.RESPALDO[id], 'texto y respaldo de ' + id);
+		C.cerrar(); C.alEventos([ev], s); eq(C.cola, [], id + ' no se repite');
+	}
+});
+
 prueba('Consejos: solo en cpu y en la lección real; cada uno sale una vez, de uno en uno, esperan a la animación, cola de 2 y «No volver a mostrar»', () => {
 	limpio();
 	const C = G.Consejos;
@@ -357,9 +378,9 @@ prueba('Consejos: solo en cpu y en la lección real; cada uno sale una vez, de u
 	C.apagar();
 	eq(C.activos(), false); eq(JSON.parse(almacen['trika.consejos']).activos, false); cierto(el('consejo-trika').hidden && C.cola.length === 0 && C.actual === null, 'globo y cola fuera');
 	C.alEventos(ev('lineaRival'), s); eq(C.cola, [], 'apagados no se encolan');
-	cierto(/Consejos de Trika<\/span><b class="off">No/.test(el('help_popup').innerHTML), 'la opción del menú de ayudas refleja el estado');
+	cierto(new RegExp('Consejos de ' + G.GUIDE_NAME + '</span><b class="off">No').test(el('help_popup').innerHTML), 'la opción del menú de ayudas refleja el estado');
 	C.alternar();
-	cierto(C.activos() && /Consejos de Trika<\/span><b class="on">Sí/.test(el('help_popup').innerHTML), 'se vuelve a encender desde el menú');
+	cierto(C.activos() && new RegExp('Consejos de ' + G.GUIDE_NAME + '</span><b class="on">Sí').test(el('help_popup').innerHTML), 'se vuelve a encender desde el menú');
 	eq(JSON.parse(almacen['trika.consejos']).vistos.indexOf('captura') >= 0, true, 'lo ya visto se recuerda');
 	// el estado guardado se valida
 	almacen['trika.consejos'] = JSON.stringify({activos: 'sí', vistos: ['a', 3, null, 'a', 'b']});

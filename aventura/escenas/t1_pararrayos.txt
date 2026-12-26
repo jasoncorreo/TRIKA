@@ -1,0 +1,75 @@
+[título: Campo de pararrayos]
+
+=== antes
+[fondo: pararrayos]
+[música: arena]
+[sonido: LIGHTNING]
+Varas de cobre hasta donde alcanza la vista. Entre ellas, alguien ríe bajo la lluvia.
+[entra: Invocadora de las Tormentas (alegre) derecha]
+Invocadora de las Tormentas (alegre): ¡Ahí viene! Cuente tres. Uno, dos...
+[sonido: LIGHTNING]
+El rayo cae en una vara. Ella la toca con dos dedos, como a la frente de un niño.
+Invocadora de las Tormentas (neutral): Ese iba para la casa de la esquina. Cinco en la mesa.
+[si: fama temible]
+Invocadora de las Tormentas (neutral): Ganas mucho. Lo más alto atrae el rayo. No lo digo en broma.
+[fin]
+[si: fama novel]
+Invocadora de las Tormentas (alegre): Cara de charco. Tranqui: a lo bajito no le cae.
+[fin]
+Invocadora de las Tormentas (neutral): Vara siete: rota. Si me voy a dormir, entra a una cocina.
+[elección: t1_pararrayos_vara]
+> Ofrecerse a sujetar la vara (confianza invocadora_tormentas +1; bandera vara_siete=sujeta)
+> Retarla para que descanse (respeto invocadora_tormentas +1)
+[si: opción 1]
+Invocadora de las Tormentas (sorpresa): Nadie se ofrece. Todos preguntan si duele.
+[si no]
+Invocadora de las Tormentas (alegre): ¿Descansar? Gana y lo hablamos.
+[fin]
+Invocadora de las Tormentas (neutral): Espero dos turnos y descargo todo. Avisé.
+[duelo: invocadora_tormentas]
+
+=== victoria
+[fondo: pararrayos]
+[música: vn_tranquila]
+[entra: Invocadora de las Tormentas (sorpresa) derecha]
+Escampa. Ella mira arriba, sin saber qué hacer con las manos.
+Invocadora de las Tormentas (neutral): Silencio. Hacía mucho que no lo oía.
+[si: bandera vara_siete=sujeta]
+Invocadora de las Tormentas (alegre): Y la siete aguantó. Tienes buen pulso.
+[fin]
+Se sienta en un barril. Se le cierran los ojos a media frase.
+Invocadora de las Tormentas (tristeza): Si me duermo y cae uno... ¿quién cuenta hasta tres?
+[si: mano abierta]
+Tus espíritus se reparten entre las varas sin que nadie se lo pida.
+[si no]
+Ordenas guardia. Cada espíritu ocupa una vara y no se mueve de ella.
+[fin]
+Ella sonríe, ya casi dormida, y te pone una carta tibia en la palma.
+[carta: pararrayos]
+Invocadora de las Tormentas (neutral): Vino con un rayo que no venía de las nubes. Vino de arriba de las nubes.
+
+=== derrota
+[fondo: pararrayos]
+[música: arena]
+[entra: Invocadora de las Tormentas (alegre) derecha]
+Invocadora de las Tormentas (alegre): ¡Te cayó entera! Escurre el abrigo y vuelve.
+Invocadora de las Tormentas (neutral): No dejes muchas tuyas pegadas y flojas. Ahí descargo.
+Ulu (habla): Mira sus lados altos antes de arrimarte. Chispa avisada duele menos.
+
+=== repetir
+[fondo: pararrayos]
+[música: arena]
+[entra: Invocadora de las Tormentas (neutral) derecha]
+[varía]
+Invocadora de las Tormentas (alegre): ¡Tengo las nubes llenas!
+Invocadora de las Tormentas (neutral): Cuenta hasta tres.
+[o]
+[si: fama temible]
+Invocadora de las Tormentas (neutral): Cuando llegas, las varas zumban. Quédate lejos del metal.
+[si no]
+Invocadora de las Tormentas (alegre): Dormí una hora entera. No cayó nada raro. ¡Revancha!
+[fin]
+[o]
+Invocadora de las Tormentas (neutral): La vara siete pregunta por ti. Es broma. No tanto.
+[fin]
+[duelo: invocadora_tormentas]

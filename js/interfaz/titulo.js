@@ -1,13 +1,17 @@
 "use strict";
 
 /**
- * Pantalla de título (fase C): superposición HTML (#titulo en index.html) con Jugar / Aprender / Mazos / Opciones / Instalar.
- * Paneles: "principal", "opciones" (Conectar teléfono, Pruebas, Modo básico, Mis estadísticas, Créditos, Borrar progreso), "jugar" (Contra la CPU, En red [próximamente], Dos jugadores) y "aprender" (las lecciones de Aprende TRIKA, generadas por Game.Tutorial.actualizarMarcas).
+ * Pantalla de título (fase C; reorganizada el 25-dic-2026): superposición HTML (#titulo en index.html) con Jugar / Invocador / Opciones / Instalar.
+ * Paneles: "principal"; "jugar" (Aprender, Aventura → mapa de js/interfaz/mapa.js, Versus) → "aprender" (las lecciones, generadas por Game.Tutorial.actualizarMarcas) y "versus"
+ * (Contra la CPU → "cpu", En red → "red", Dos jugadores); "invocador" (Mazos, Álbum, Mis estadísticas, Borrar progreso) y "opciones"
+ * (Conectar teléfono, Pruebas → "pruebas", Modo básico, Créditos). De qué panel cuelga cada uno: Game.Titulo.PADRE.
  * Teclado: flechas arriba/abajo, Enter, Esc (vuelve al panel anterior). La partida se crea al elegir modo (Game.elegirModo).
  */
 Game.Titulo = {
 	panel: "principal",
 	indice: 0,
+	/** Panel al que vuelven «Volver» y Esc. */
+	PADRE: {jugar: "principal", invocador: "principal", opciones: "principal", aprender: "jugar", versus: "jugar", cpu: "versus", red: "versus", pruebas: "opciones"},
 
 	el: function(id) { return (typeof document !== "undefined") ? document.getElementById(id) : null; },
 
@@ -34,7 +38,7 @@ Game.Titulo = {
 
 	/** Muestra un panel y selecciona su primer botón (o el que tenga data-modo = pref). */
 	irA: function(nombre, pref) {
-		var T = Game.Titulo, paneles = ["principal", "opciones", "jugar", "cpu", "aprender", "red", "pruebas"], i;
+		var T = Game.Titulo, paneles = ["principal", "invocador", "opciones", "jugar", "versus", "cpu", "aprender", "red", "pruebas"], i;
 		if (nombre !== "pruebas" && Game.Clave) Game.Clave.abierta = false;   // al salir del menú de Pruebas hay que volver a poner la contraseña
 		T.panel = nombre;
 		for (i = 0; i < paneles.length; i++) {
@@ -44,7 +48,7 @@ Game.Titulo = {
 		T.indice = 0;
 		if (nombre === "cpu") T.rellenarNiveles();   // récord y candados al día
 		if (nombre === "pruebas") T.rellenarPruebas();
-		if (nombre === "opciones") T.textoBorrar("Borrar progreso");
+		if (nombre === "invocador") T.textoBorrar("Borrar progreso");
 		if (nombre === "aprender" && Game.Tutorial && Game.Tutorial.actualizarMarcas) {   // lista de lecciones con ✓, progreso «n de N» y la primera sin hacer seleccionada
 			var primera = Game.Tutorial.actualizarMarcas();
 			if (typeof primera === "number" && primera >= 0) T.indice = primera;
@@ -77,9 +81,9 @@ Game.Titulo = {
 				(rec ? "<small class=\"nv-record\">Récord: " + esc(rec) + "</small>" : "");
 		});
 	},
-	/** Texto del botón «Borrar progreso» de Opciones: al borrar dice «Progreso borrado» hasta volver a entrar. */
+	/** Texto del botón «Borrar progreso» de Invocador: al borrar dice «Progreso borrado» hasta volver a entrar. */
 	textoBorrar: function(texto) {
-		var p = Game.Titulo.el("titulo-opciones"), s = p && p.querySelector ? p.querySelector("button[data-borrar-progreso] span") : null;
+		var p = Game.Titulo.el("titulo-invocador"), s = p && p.querySelector ? p.querySelector("button[data-borrar-progreso] span") : null;
 		if (s) s.textContent = texto;
 	},
 	/** Menú Pruebas: estado de «Desbloquear todos los niveles» y botón «Leer carta (NFC)», que solo existe en el APK con NFC. */
@@ -100,14 +104,16 @@ Game.Titulo = {
 		if (Game.Viewer) Game.Viewer.close();
 		if (Game.Menu) Game.Menu.close();
 		if (Game.Tutorial && Game.Tutorial.cerrar) Game.Tutorial.cerrar();   // sale del modo Aprender (oculta el recuadro de guía)
+		if (Game.Globos) Game.Globos.reiniciar();
 		if (Game.Consejos) Game.Consejos.reiniciar();   // sin globo de consejo en el título
 		if (Game.FinPartida) Game.FinPartida.ocultar();
 		if (Game.Abandonar) Game.Abandonar.cerrar();
+		if (Game.Aventura) Game.Aventura.salir();   // la siguiente partida es de Versus, salvo que la empiece el mapa
 		if (t) t.hidden = false;
 		// preselecciona el último modo usado (solo preselecciona: no salta el menú)
 		var modo;
 		try { modo = window.localStorage.getItem(Game.MODO_KEY); } catch (e) { modo = null; }
-		T.irA("principal", modo === "pruebas" ? "opciones" : (modo === "tutorial" ? "aprender" : (modo ? "jugar" : null)));
+		T.irA("principal", modo === "pruebas" ? "opciones" : (modo ? "jugar" : null));
 	},
 
 	ocultar: function() {
@@ -120,13 +126,14 @@ Game.Titulo = {
 	accion: function(btn) {
 		var T = Game.Titulo, v;
 		if (!btn || btn.disabled) return;
-		if (btn.getAttribute("data-mazos") === null && btn.getAttribute("data-lector") === null && btn.getAttribute("data-creditos") === null && btn.getAttribute("data-mis-estadisticas") === null && btn.getAttribute("data-bonos") === null && btn.getAttribute("data-estadisticas") === null && btn.getAttribute("data-nfc") === null && btn.getAttribute("data-chips") === null && btn.getAttribute("data-album") === null)
+		if (btn.getAttribute("data-mazos") === null && btn.getAttribute("data-lector") === null && btn.getAttribute("data-creditos") === null && btn.getAttribute("data-mis-estadisticas") === null && btn.getAttribute("data-bonos") === null && btn.getAttribute("data-estadisticas") === null && btn.getAttribute("data-nfc") === null && btn.getAttribute("data-chips") === null && btn.getAttribute("data-album") === null && btn.getAttribute("data-ir") !== "aventura")
 			Game.Sound.play("BUTTON");   // esos abren un panel, que ya suena
 		if ((v = btn.getAttribute("data-ir"))) {
 			var modo;
 			if (v === "pruebas") { Game.Clave.entrar(); return; }   // pide la contraseña
+			if (v === "aventura") { Game.MapaUI.abrir(); return; }   // el mapa (js/interfaz/mapa.js)
 			try { modo = window.localStorage.getItem(Game.MODO_KEY); } catch (e) { modo = null; }
-			T.irA(v, v === "jugar" ? modo : (v === "cpu" ? Game.nivelGuardado() : null));
+			T.irA(v, v === "jugar" ? (modo === "tutorial" ? "aprender" : (modo && modo !== "pruebas" ? "versus" : null)) : (v === "versus" ? modo : (v === "cpu" ? Game.nivelGuardado() : null)));
 		} else if ((v = btn.getAttribute("data-nivel"))) {
 			Game.guardarNivel(v);   // contra la CPU: guarda el nivel y empieza
 			Game.elegirModo("cpu");
@@ -166,19 +173,18 @@ Game.Titulo = {
 		else if (btn.getAttribute("data-chips") !== null)
 			Game.ChipsUI.abrir();   // Pruebas: vincular chips NFC con cartas (js/interfaz/chips_ui.js)
 		else if (btn.getAttribute("data-album") !== null)
-			Game.AlbumUI.abrir({todo: true});   // Pruebas: Álbum con todo obtenido y estados simulados; no guarda nada (js/interfaz/album_ui.js)
+			Game.AlbumUI.abrir(btn.getAttribute("data-album") === "mio" ? undefined : {todo: true});   // «mio»: el de la persona (Invocador); si no, Pruebas: todo obtenido y estados simulados, no guarda nada (js/interfaz/album_ui.js)
 		else if (btn.getAttribute("data-desbloquear") !== null) {   // Pruebas: abre (o vuelve a cerrar) todos los niveles de la CPU
 			Game.Progreso.alternarTodo();
 			T.rellenarPruebas();
 		}
 	},
 
-	/** «Volver» y Esc: Pruebas cuelga de Opciones; los niveles de la CPU, de Jugar; lo demás, del menú principal. */
+	/** «Volver» y Esc: al panel del que cuelga este (PADRE), con su botón marcado. */
 	atras: function() {
-		var T = Game.Titulo;
-		if (T.panel === "pruebas") T.irA("opciones", "pruebas");
-		else if (T.panel === "opciones") T.irA("principal", "opciones");
-		else if (T.panel !== "principal") T.irA("principal");
+		var T = Game.Titulo, padre = T.PADRE[T.panel];
+		if (T.panel === "red" && Game.RedUI) Game.RedUI.accion("volver");   // cierra también la sala
+		else if (padre) T.irA(padre, T.panel);
 	},
 
 	/** Teclado del título: true si la tecla se usó. */
@@ -191,7 +197,7 @@ Game.Titulo = {
 			return true;
 		}
 		if (codigo === 13 || codigo === 32) { T.accion(b[T.indice]); return true; }
-		if (codigo === 27) { if (T.panel === "cpu") T.irA("jugar", "cpu"); else T.atras(); return true; }
+		if (codigo === 27) { T.atras(); return true; }
 		return false;
 	},
 

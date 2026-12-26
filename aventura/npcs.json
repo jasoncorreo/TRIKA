@@ -1,0 +1,2132 @@
+{
+ "version": 1,
+ "npcs": [
+  {
+   "id": "ulu",
+   "nombre": "Ulu",
+   "rol": "guia",
+   "region": "Todas",
+   "rango": null,
+   "guia": null,
+   "espiritu_emblematico": null,
+   "edad_aprox": "Siglos (no los cuenta)",
+   "aspecto": "Búho pequeño de cristal azul con bordes dorados, ojos redondos y brillantes; en la Mano Cerrada el cristal es violeta hondo con plata oscura. Se posa sobre la caja de diálogo, con gestos de hablar, celebrar y dudar.",
+   "rasgos": {
+    "calidez": 95,
+    "orgullo": 20,
+    "astucia": 60,
+    "humor": 80,
+    "temple": 75
+   },
+   "motivacion": "Acompañar a quien oye a los espíritus, sin decidir en su lugar.",
+   "voz": "Cálida y juguetona, en frases cortas; se ríe de sus chistes antes de terminarlos.",
+   "muletillas": [
+    "Yo veo hilos",
+    "¡Uy, uy!",
+    "Entre tú y yo"
+   ],
+   "estilo_de_juego": "No combate: aconseja, señala huecos y celebra.",
+   "ante_la_mano": {
+    "abierta": "Qué bonito suenan hoy. Creo que se sienten de visita, no encerrados.",
+    "cerrada": "Aquí sigo. Escucho a tus espíritus, aunque ahora hablen bajito."
+   },
+   "frases": {
+    "saludo": [
+     "¡Hola! Te guardé el lado cómodo del tablero. Mentira, no hay.",
+     "Uy, uy, volviste. Me estaba contando un chiste yo sola."
+    ],
+    "antes_del_duelo": [
+     "Mira sus lados antes de poner la tuya. Yo miro las plumas.",
+     "Respira. Una carta puede cambiarlo todo."
+    ],
+    "al_capturar": [
+     "¡Ahora juega contigo! Trátala bonito.",
+     "Ese lado alto tuyo llegó justo a tiempo."
+    ],
+    "al_dominar_zona": [
+     "¡Tres en línea! Yo aplaudiría, pero tengo alas.",
+     "¡Zona tuya! Las casillas quedan libres para pensar otra vez."
+    ],
+    "al_recibir_dano": [
+     "Auch. Seguimos aquí, y todavía hay hueco.",
+     "Eso dolió. La Voluntad sostiene a quien va abajo."
+    ],
+    "al_ganar": [
+     "¡Lo lograste! Mis bordes brillan solos.",
+     "¡Victoria! Fingiré que nunca dudé."
+    ],
+    "al_perder": [
+     "Perder enseña. A veces grita, pero enseña.",
+     "Hoy no salió. Tus espíritus no te han soltado."
+    ],
+    "revancha": [
+     "Otra vez, con calma. Yo pongo los ojos.",
+     "¿Revancha? Me encanta. Ya me aprendí su primera jugada. Creo."
+    ],
+    "hito": [
+     "¡Mira el mapa! Ese camino no estaba hace un momento.",
+     "Uy, algo se abrió. Yo no fui. Esta vez."
+    ]
+   }
+  },
+  {
+   "id": "milo",
+   "nombre": "Milo",
+   "rol": "de_paso",
+   "region": "Bosque",
+   "rango": null,
+   "guia": null,
+   "espiritu_emblematico": null,
+   "edad_aprox": "9 años",
+   "aspecto": "Niño de Molen con harina en la nariz, camisa remangada demasiado grande y un pan envuelto en un trapo. Mira hacia arriba con ojos enormes y le falta un diente.",
+   "rasgos": {
+    "calidez": 90,
+    "orgullo": 30,
+    "astucia": 35,
+    "humor": 70,
+    "temple": 30
+   },
+   "motivacion": "Que quien juega llegue lejos y vuelva a contarlo todo.",
+   "voz": "Atropellada y entusiasta, con muchas preguntas seguidas.",
+   "muletillas": [
+    "¡Yo sabía!",
+    "¿Y después?",
+    "Mi mamá dice"
+   ],
+   "estilo_de_juego": "No combate en la aventura; mira los duelos y los narra mal.",
+   "ante_la_mano": {
+    "abierta": "¿Tus espíritus son tus amigos? ¡Yo quiero que sean mis amigos también!",
+    "cerrada": "Ahora están muy calladitos... ¿Están bien? Tú los cuidas, ¿verdad?"
+   },
+   "frases": {
+    "saludo": [
+     "¡Volviste! ¿Trajiste cuentos? Traigo pan.",
+     "¡Hola! Yo sabía que hoy pasabas por aquí."
+    ],
+    "antes_del_duelo": [
+     "Yo te echo porras. Bajito, para que no me regañen.",
+     "Mi mamá dice que comas antes. ¿Comiste?"
+    ],
+    "al_capturar": [
+     "¡Se cambió de color! ¿Eso duele?",
+     "¡Ohhh! ¿Me enseñas a hacer eso?"
+    ],
+    "al_dominar_zona": [
+     "¡Tres juntas! ¡Yo las conté dos veces!",
+     "¡Fiuuu! Se fueron todas de un solo."
+    ],
+    "al_recibir_dano": [
+     "No pasa nada. Te quedan... un montón de dedos de vida.",
+     "¡Cuidado! Bueno, ya fue. Cuidado para la otra."
+    ],
+    "al_ganar": [
+     "¡Yo sabía! ¡Se lo voy a contar a todo Molen!",
+     "¡Ganaste! Ya puedo dejar de morderme la manga."
+    ],
+    "al_perder": [
+     "Igual creo en ti. Lo decidí antes que nadie.",
+     "Toma medio pan. Con pan se pierde menos."
+    ],
+    "revancha": [
+     "¿Otra? ¡Espérame, que traigo un banquito!",
+     "Esta vez sí. Lo presiento en la barriga."
+    ],
+    "hito": [
+     "¡Un camino nuevo! ¿Puedo ir? Bueno, me cuentas.",
+     "¡La gente ya habla de ti en la panadería!"
+    ]
+   }
+  },
+  {
+   "id": "tam",
+   "nombre": "Tam",
+   "rol": "mentor",
+   "region": "Bosque",
+   "rango": "APRENDIZ",
+   "guia": null,
+   "espiritu_emblematico": "Wick · Elemental · Fuego",
+   "edad_aprox": "11 años",
+   "aspecto": "Niño farolero de Umbra con una gorra ladeada, mejillas tiznadas y una vara con gancho para colgar faroles. Lleva a la espalda un farol viejo abollado que brilla en ámbar.",
+   "rasgos": {
+    "calidez": 75,
+    "orgullo": 55,
+    "astucia": 45,
+    "humor": 65,
+    "temple": 35
+   },
+   "motivacion": "Que ningún farol de Umbra se quede apagado durante su turno.",
+   "voz": "Seria de oficial en miniatura, que se quiebra en cuanto se emociona.",
+   "muletillas": [
+    "Es mi turno de guardia",
+    "Reglamento del farol",
+    "¡Sospechoso!"
+   ],
+   "estilo_de_juego": "Sencillo y directo: coloca pronto, busca su elemento y a veces se olvida de las esquinas.",
+   "ante_la_mano": {
+    "abierta": "¿Lo dejaste dormir a oscuras? Voy a anotarlo como farol con permiso.",
+    "cerrada": "Los faroles brillan parejitos. Pero el espíritu bosteza mucho, ¿no?"
+   },
+   "frases": {
+    "saludo": [
+     "Alto. Identifíquese. Ah, eres tú. Pase.",
+     "Buenas noches. Aquí se saluda antes de retar. Ya saludé."
+    ],
+    "antes_del_duelo": [
+     "Reglamento del farol: el que pierde limpia el vidrio.",
+     "Te voy a enseñar lugares. Mira dónde pisa tu carta."
+    ],
+    "al_capturar": [
+     "¡Sospechoso atrapado!",
+     "¡Esa es mía! Queda bajo custodia."
+    ],
+    "al_dominar_zona": [
+     "¡Tres faroles en fila! Digo, tres cartas.",
+     "¡Línea! Ni yo me la creo."
+    ],
+    "al_recibir_dano": [
+     "¡Oye! Estoy de guardia, no se vale.",
+     "Ay. Voy a tener que reportar eso."
+    ],
+    "al_ganar": [
+     "¡Gané! ¿Alguien vio? ¿Nadie? Qué cólera.",
+     "Turno cumplido. Los faroles y yo, sin novedad."
+    ],
+    "al_perder": [
+     "Bueno... perdí. Pero con reglamento.",
+     "No estaba llorando. Fue el humo del farol."
+    ],
+    "revancha": [
+     "Segunda ronda. Ya cambié la mecha.",
+     "Otra vez, y esta vez no parpadeo."
+    ],
+    "hito": [
+     "Te nombro ayudante de farolero. Sin paga.",
+     "Encontré un sendero detrás de mis faroles. No lo pises fuerte."
+    ]
+   }
+  },
+  {
+   "id": "greta",
+   "nombre": "Greta",
+   "rol": "mentor",
+   "region": "Bosque",
+   "rango": "GUARDIAN",
+   "guia": null,
+   "espiritu_emblematico": "Bryo · Planta · Tierra",
+   "edad_aprox": "62 años",
+   "aspecto": "Molinera robusta de Umbra con delantal enharinado, trenza gris gruesa y brazos de amasar. Sostiene una pala de madera y tiene una sonrisa de quien ya lo vio todo.",
+   "rasgos": {
+    "calidez": 85,
+    "orgullo": 45,
+    "astucia": 65,
+    "humor": 70,
+    "temple": 85
+   },
+   "motivacion": "Moler a tiempo sin despertar de mala manera al jabalí.",
+   "voz": "Pausada y maternal, con dichos de cocina y regaños cariñosos.",
+   "muletillas": [
+    "Criatura, con calma",
+    "El pan no se apura",
+    "A ver, a ver"
+   ],
+   "estilo_de_juego": "Paciente y defensivo: sostiene las esquinas, espera el hueco y arma líneas sin prisa.",
+   "ante_la_mano": {
+    "abierta": "Así me gusta: al que duerme se le pide permiso, no se le empuja.",
+    "cerrada": "Obedecen rapidito. En mi cocina, lo rapidito suele salir crudo."
+   },
+   "frases": {
+    "saludo": [
+     "Pase, pase. No pise al jabalí.",
+     "Criatura, qué cara de no haber desayunado."
+    ],
+    "antes_del_duelo": [
+     "A ver, a ver. Las esquinas primero, que no se enfrían solas.",
+     "Te enseño a alinear tres. Yo llevo años alineando panes."
+    ],
+    "al_capturar": [
+     "Eso va para mi canasta.",
+     "Te descuidaste un ladito, corazón."
+    ],
+    "al_dominar_zona": [
+     "Tres en hilera, como en la bandeja.",
+     "Y salió la hornada completa."
+    ],
+    "al_recibir_dano": [
+     "¡Ay! Se me movió la harina.",
+     "Bien jugado. No lo repitas."
+    ],
+    "al_ganar": [
+     "El pan no se apura. La victoria tampoco.",
+     "Otro día será. Llévate un bollo para el camino."
+    ],
+    "al_perder": [
+     "Vaya, vaya. Se me pasó el punto de la masa.",
+     "Ganaste bien. El jabalí roncó de aprobación."
+    ],
+    "revancha": [
+     "¿Otra? Espera, que meto la hornada y vuelvo.",
+     "Vuelves con ganas. Eso ya es media receta."
+    ],
+    "hito": [
+     "Consagraste los cuatro. Ven, hay una piedra que debes ver.",
+     "Tantas veces aquí... ya te guardo una silla junto al horno."
+    ]
+   }
+  },
+  {
+   "id": "bram_kessel",
+   "nombre": "Bram Kessel",
+   "rol": "rival",
+   "region": "Bosque",
+   "rango": "APRENDIZ",
+   "guia": "Pyra, salamandra de rescoldo que va sobre su hombro; sarcástica, habla en frases secas y no está segura de que él sea el elegido.",
+   "espiritu_emblematico": "Ember · Dragón · Fuego",
+   "edad_aprox": "19 años",
+   "aspecto": "Fundidor ancho de hombros con pelo alborotado, delantal de cuero chamuscado y un casco minero colgado al cinto. Sonríe enorme con el pecho inflado, con una salamandra de brasas sobre el hombro.",
+   "rasgos": {
+    "calidez": 80,
+    "orgullo": 85,
+    "astucia": 25,
+    "humor": 75,
+    "temple": 50
+   },
+   "motivacion": "El Trono, para que ninguna mina vuelva a derrumbarse.",
+   "voz": "Gritona y fanfarrona; cuando habla de Hollund baja la voz y se pone sincero.",
+   "muletillas": [
+    "¡Obvio que soy yo!",
+    "Te dejé ganar",
+    "¡Por las minas!"
+   ],
+   "estilo_de_juego": "Agresivo: ataca temprano, se lanza al centro y deja costados abiertos.",
+   "ante_la_mano": {
+    "abierta": "Tus espíritus te siguen porque quieren. Eso... eso pesa más que mi casco.",
+    "cerrada": "Ganas más, sí. Pero en la mina, al que no puede gritar no se le encuentra."
+   },
+   "frases": {
+    "saludo": [
+     "¡Llegó el elegido! Ah, y también tú.",
+     "¡Compa de viaje! Pyra dice que me extrañaste. Miento, dijo otra cosa."
+    ],
+    "antes_del_duelo": [
+     "¡Prepárate para la leyenda! La leyenda soy yo.",
+     "Sin piedad. Bueno, con poquita."
+    ],
+    "al_capturar": [
+     "¡Obvio! ¿Viste eso, Pyra?",
+     "¡Fundida y a mi molde!"
+    ],
+    "al_dominar_zona": [
+     "¡TRES! ¡Que lo anoten en las actas!",
+     "¡Derrumbe controlado!"
+    ],
+    "al_recibir_dano": [
+     "Eso no contó. Estornudé.",
+     "¡Ay! Está bien, ahora sí voy en serio."
+    ],
+    "al_ganar": [
+     "¡Obvio que soy yo! Te invito la sopa.",
+     "Gané. Tranqui, algún día te cuento cómo se hace."
+    ],
+    "al_perder": [
+     "Te dejé ganar. Por tercera vez, qué generoso soy.",
+     "Bueno... jugaste bien. No lo repitas donde Pyra oiga."
+    ],
+    "revancha": [
+     "¡Revancha! La anterior fue calentamiento.",
+     "Ajá, volviste por tu lección. O yo por la mía."
+    ],
+    "hito": [
+     "Cuando yo sea lo más grande, tú vas al lado. Ya lo decidí.",
+     "Me ganaste tantas veces que Pyra lleva la cuenta. Traidora."
+    ]
+   }
+  },
+  {
+   "id": "maestra_odila",
+   "nombre": "Maestra Odila",
+   "rol": "guia",
+   "region": "Todas",
+   "rango": null,
+   "guia": null,
+   "espiritu_emblematico": "Libra · Constructo · sin elemento",
+   "edad_aprox": "58 años",
+   "aspecto": "Mujer alta de porte recto, cabello plateado recogido y túnica de la Orden del Compás con un compás de bronce al pecho. Sostiene un libro de actas y sonríe sin que los ojos acompañen.",
+   "rasgos": {
+    "calidez": 50,
+    "orgullo": 60,
+    "astucia": 90,
+    "humor": 25,
+    "temple": 95
+   },
+   "motivacion": "Que la Orden elija al sucesor, para que ningún pueblo dependa de la suerte.",
+   "voz": "Cortés, pausada y exacta; corrige detalles sin subir el tono.",
+   "muletillas": [
+    "Que conste en actas",
+    "Con su debido orden",
+    "Permíteme precisar"
+   ],
+   "estilo_de_juego": "Muy paciente y ordenado: no arriesga, cubre cada lado y espera el error ajeno.",
+   "ante_la_mano": {
+    "abierta": "Confiar es admirable. Procura que quien vive aguas abajo también pueda hacerlo.",
+    "cerrada": "Orden y medida. Que conste que lo encuentro prudente."
+   },
+   "frases": {
+    "saludo": [
+     "Buen día. El té está a la temperatura exacta.",
+     "Tu nombre aún figura en blanco en las actas. Curioso."
+    ],
+    "antes_del_duelo": [
+     "La Orden arbitra. Hoy, además, observa.",
+     "Jugaremos sin prisa. La prisa deja borrones."
+    ],
+    "al_capturar": [
+     "Permíteme precisar: ahora es mía.",
+     "Queda asentado."
+    ],
+    "al_dominar_zona": [
+     "Tres en línea. Como corresponde.",
+     "El orden, cuando se cuida, rinde."
+    ],
+    "al_recibir_dano": [
+     "Una imprecisión de mi parte.",
+     "Tomo nota. Con letra pequeña."
+    ],
+    "al_ganar": [
+     "Ninguna carta debe cambiarlo todo. Ya lo ves.",
+     "No te aflijas. El azar no siempre es amable."
+    ],
+    "al_perder": [
+     "Interesante. Muy interesante.",
+     "Acta firmada. Ganaste conforme al reglamento."
+    ],
+    "revancha": [
+     "Con gusto. Repetir es una forma de comprobar.",
+     "Otra ronda. Esta vez sin cortesías de más."
+    ],
+    "hito": [
+     "Tu registro crece. La Orden sabe leer esas cosas.",
+     "Un sello más en tu expediente. Guárdalo bien."
+    ]
+   }
+  },
+  {
+   "id": "rhea_vorn",
+   "nombre": "Rhea Vorn",
+   "rol": "rival",
+   "region": "Bosque",
+   "rango": "GUARDIAN",
+   "guia": null,
+   "espiritu_emblematico": null,
+   "edad_aprox": "28 años",
+   "aspecto": "Cazadora del Gremio del Cerrojo con capa encerada, pañuelo al cuello y una red de malla colgada del hombro. Lleva un manojo de candados pequeños al cinto y gesto desconfiado.",
+   "rasgos": {
+    "calidez": 30,
+    "orgullo": 55,
+    "astucia": 60,
+    "humor": 40,
+    "temple": 55
+   },
+   "motivacion": "Cumplir su cuota y que ningún espíritu suelto cause otro desastre.",
+   "voz": "Cortante y práctica, como quien trabaja por encargo.",
+   "muletillas": [
+    "Trabajo es trabajo",
+    "Suelto es peligro",
+    "Ni modo"
+   ],
+   "estilo_de_juego": "De capturas: busca enseguida los lados débiles y deja poco armado para después.",
+   "ante_la_mano": {
+    "abierta": "Qué raro. Los tuyos no tiran a escaparse.",
+    "cerrada": "Por fin alguien que entiende para qué sirve un candado."
+   },
+   "frases": {
+    "saludo": [
+     "Gremio del Cerrojo. Circula o estorba.",
+     "Tú otra vez. Hoy no traigo paciencia."
+    ],
+    "antes_del_duelo": [
+     "¿Quieres el saco? Gánalo.",
+     "Si interrumpes mi cacería, pagas en el tablero."
+    ],
+    "al_capturar": [
+     "A la red.",
+     "Cayó. Ni modo."
+    ],
+    "al_dominar_zona": [
+     "Redada completa.",
+     "Tres al saco."
+    ],
+    "al_recibir_dano": [
+     "¡Eh! Que esa capa es nueva.",
+     "Me soltaste una buena."
+    ],
+    "al_ganar": [
+     "Trabajo cumplido. Apártate.",
+     "Suelto es peligro. Tú también, pero menos."
+    ],
+    "al_perder": [
+     "Quédate el saco. Igual me pagan tarde.",
+     "Ni modo. A explicarle esto a don Corvin."
+    ],
+    "revancha": [
+     "Traje una red más grande.",
+     "Revancha. Esta no va por la cuota."
+    ],
+    "hito": [
+     "Con tanta derrota me van a mandar a contar candados.",
+     "Mira... hay un sendero que el Gremio no vigila. No te lo dije."
+    ]
+   }
+  },
+  {
+   "id": "tesa",
+   "nombre": "Tesa",
+   "rol": "rival",
+   "region": "Rayo",
+   "rango": "GUARDIAN",
+   "guia": "Tic, grillo de bronce que marca el compás con las patas; paciente con ella, se comunica con chasquidos.",
+   "espiritu_emblematico": "Bolt · Constructo · Rayo",
+   "edad_aprox": "18 años",
+   "aspecto": "Mecánica joven con pelo corto sujeto por lentes de taller, grasa en las uñas y un cinturón lleno de llaves. Mira de lado, seria, con un grillo de bronce en la muñeca.",
+   "rasgos": {
+    "calidez": 45,
+    "orgullo": 55,
+    "astucia": 80,
+    "humor": 45,
+    "temple": 75
+   },
+   "motivacion": "Arreglar el gran reloj de Ferrum, detenido en las siete.",
+   "voz": "Seca y técnica, frases cortas; el humor se le escapa sin cambiar la cara.",
+   "muletillas": [
+    "Se revisa",
+    "Eso no está en el plano",
+    "Funciona o no"
+   ],
+   "estilo_de_juego": "De cálculo: encadena capturas y deja la línea preparada un turno antes.",
+   "ante_la_mano": {
+    "abierta": "Les pregunté y contestaron. No sé dónde anotar eso.",
+    "cerrada": "Con candado no vibran. Los engranajes tampoco se quejan. Creo."
+   },
+   "frases": {
+    "saludo": [
+     "No toques nada. Todo está calibrado, menos el reloj.",
+     "Llegas tarde. O temprano. Aquí siempre son las siete."
+    ],
+    "antes_del_duelo": [
+     "Duelo corto. Tengo una caldera abierta.",
+     "Si vas a estorbar, estorba bien."
+    ],
+    "al_capturar": [
+     "Encaja.",
+     "Pieza tomada. Quiero decir... espíritu."
+    ],
+    "al_dominar_zona": [
+     "Tres alineadas. Como dientes de engranaje.",
+     "Secuencia completa."
+    ],
+    "al_recibir_dano": [
+     "Falla menor. Se revisa.",
+     "Eso no estaba en el plano."
+    ],
+    "al_ganar": [
+     "Funcionó. Siguiente tarea.",
+     "Tu montaje tenía un tornillo flojo."
+    ],
+    "al_perder": [
+     "Reviso todo y no hallo el error. Jugaste mejor.",
+     "Bien. No le cuentes a Tic que sonreí."
+    ],
+    "revancha": [
+     "Ajusté el mazo. Ajusté yo.",
+     "Segunda prueba. Con las mismas condiciones, más o menos."
+    ],
+    "hito": [
+     "Hay una escotilla bajo la plaza. Te debo una, es esa.",
+     "Tantas pruebas contigo y el resultado mejora. Raro."
+    ]
+   }
+  },
+  {
+   "id": "otto",
+   "nombre": "Otto",
+   "rol": "mentor",
+   "region": "Rayo",
+   "rango": "HECHICERO",
+   "guia": null,
+   "espiritu_emblematico": "Dial · Constructo · Viento",
+   "edad_aprox": "70 años",
+   "aspecto": "Relojero menudo de barba blanca recortada, lentes de aumento superpuestos y chaleco lleno de cadenas de reloj. Tiene dedos finos y una mirada serena y algo triste.",
+   "rasgos": {
+    "calidez": 75,
+    "orgullo": 35,
+    "astucia": 85,
+    "humor": 50,
+    "temple": 90
+   },
+   "motivacion": "Que cada cosa tenga su hora, incluido el descanso de quienes cayeron.",
+   "voz": "Lenta y precisa, con imágenes de relojería; baja la voz al hablar del cementerio.",
+   "muletillas": [
+    "Todo a su hora",
+    "Tic, y luego tac",
+    "Anota esto"
+   ],
+   "estilo_de_juego": "Paciente y calculador: vigila el descanso de ambos y planea varias jugadas por delante.",
+   "ante_la_mano": {
+    "abierta": "Los dejas marchar a su paso. Un buen reloj también necesita holgura.",
+    "cerrada": "Exacto, sí. Pero cuida no dar tanta cuerda que se rompa el muelle."
+   },
+   "frases": {
+    "saludo": [
+     "Siéntate. Aquí sobra tiempo; es lo único que sobra.",
+     "Buenas siete. Otra vez."
+    ],
+    "antes_del_duelo": [
+     "Mira el descanso antes de mover. Los que yacen también cuentan.",
+     "Tic, y luego tac. Tu turno y el mío. Sin prisa."
+    ],
+    "al_capturar": [
+     "A su hora.",
+     "Ese lado llevaba rato atrasado."
+    ],
+    "al_dominar_zona": [
+     "Tres campanadas seguidas.",
+     "El mecanismo cierra."
+    ],
+    "al_recibir_dano": [
+     "Ah. Saltó un diente.",
+     "Bien medido. No lo vi venir."
+    ],
+    "al_ganar": [
+     "El que corre no oye el reloj.",
+     "Anota esto: perder a tiempo también enseña."
+    ],
+    "al_perder": [
+     "Me ganaste con buena cuerda.",
+     "Hacía mucho que nadie me adelantaba."
+    ],
+    "revancha": [
+     "Dale vuelta al reloj de arena. Empezamos.",
+     "Vuelves. Los buenos relojes siempre vuelven al doce."
+    ],
+    "hito": [
+     "Tan limpio... Hay una puerta bajo el péndulo. Baja con respeto.",
+     "Cuento tus visitas en mi libreta. Ya merecen otra página."
+    ]
+   }
+  },
+  {
+   "id": "hob_calder",
+   "nombre": "Hob Calder",
+   "rol": "rival",
+   "region": "Rayo",
+   "rango": "GUARDIAN",
+   "guia": null,
+   "espiritu_emblematico": "Huff · Constructo · Viento",
+   "edad_aprox": "50 años",
+   "aspecto": "Capataz de los caldereros, macizo, con bigote espeso entrecano, antebrazos tiznados y mandil de cuero remachado. Sostiene una taza abollada y tiene ojeras de quien lleva demasiados desayunos iguales.",
+   "rasgos": {
+    "calidez": 65,
+    "orgullo": 55,
+    "astucia": 40,
+    "humor": 60,
+    "temple": 70
+   },
+   "motivacion": "Que amanezca otro día: está harto de servir el mismo desayuno.",
+   "voz": "Voz ronca y directa, de jefe de turno; se queja mucho, pero escucha.",
+   "muletillas": [
+    "A ver, muchachada",
+    "Firme el recibo",
+    "¡Otra vez avena!"
+   ],
+   "estilo_de_juego": "Frontal y constante: empuja con cartas fuertes por el centro y aguanta los golpes.",
+   "ante_la_mano": {
+    "abierta": "Sin candados y con desfase... Con tal de que haya almuerzo, me apunto.",
+    "cerrada": "Puntualito todo. Muy bien. Aunque la caldera ya no me silba."
+   },
+   "frases": {
+    "saludo": [
+     "Turno del desayuno. Otra vez.",
+     "Toma asiento. Hay avena. Siempre hay avena."
+    ],
+    "antes_del_duelo": [
+     "Yo no quiero candados ni discursos. Quiero que mañana sea mañana.",
+     "A ver de qué lado estás. Se juega y se firma."
+    ],
+    "al_capturar": [
+     "A la caldera.",
+     "Esa queda en mi turno."
+    ],
+    "al_dominar_zona": [
+     "Cuadrilla completa.",
+     "Tres en fila, como en la cola del café."
+    ],
+    "al_recibir_dano": [
+     "¡Por mil calderas!",
+     "Ese golpe vino con recibo."
+    ],
+    "al_ganar": [
+     "Firme aquí: perdiste.",
+     "Gané. Y mañana sigue siendo hoy, qué gracia."
+    ],
+    "al_perder": [
+     "Está bien, está bien. Los muchachos te escuchan.",
+     "Me ganaste. Al menos fue algo nuevo en la mañana."
+    ],
+    "revancha": [
+     "Otra. Total, tiempo no me falta.",
+     "Revancha antes de que hierva la olla. O sea, nunca."
+    ],
+    "hito": [
+     "Ven por la puerta de las calderas. Atajo de la cuadrilla.",
+     "Ya la muchachada apuesta por ti. Con vales, eso sí."
+    ]
+   }
+  },
+  {
+   "id": "cirel",
+   "nombre": "Cirel",
+   "rol": "mentor",
+   "region": "Rayo",
+   "rango": "LEYENDA",
+   "guia": null,
+   "espiritu_emblematico": "Kaldra · Dragón · Hielo",
+   "edad_aprox": "Muy anciana; nadie sabe",
+   "aspecto": "Anciana encorvada y ágil, con capa gris azulada, escarcha en las pestañas y un bastón de madera retorcida. Aparece sentada, como si llevara horas esperando.",
+   "rasgos": {
+    "calidez": 60,
+    "orgullo": 30,
+    "astucia": 95,
+    "humor": 55,
+    "temple": 95
+   },
+   "motivacion": "Contar la versión oficial y ver quién se atreve a mirar más allá de ella.",
+   "voz": "Susurrada y enigmática, con pausas largas y bromas secas de abuela.",
+   "muletillas": [
+    "Eso cuentan",
+    "Sin prisa, sin prisa",
+    "Ya te vi"
+   ],
+   "estilo_de_juego": "Muy paciente: lee ambos cementerios, congela opciones y castiga cualquier descuido.",
+   "ante_la_mano": {
+    "abierta": "Los llamas y vienen contentos. Hacía tiempo que no veía eso.",
+    "cerrada": "Ordenado todo. Así empiezan muchas historias. Algunas terminan bien."
+   },
+   "frases": {
+    "saludo": [
+     "Ya te vi. Desde antes.",
+     "Siéntate. La piedra está fría, pero honesta."
+    ],
+    "antes_del_duelo": [
+     "El campeón entró al Centro y no volvió. Eso cuentan.",
+     "¿Duelo? A mi edad. Bueno, uno cortito."
+    ],
+    "al_capturar": [
+     "Escarcha.",
+     "Sin prisa, sin prisa. Ya es mía."
+    ],
+    "al_dominar_zona": [
+     "El invierno llega en fila.",
+     "Tres. Como las estatuas."
+    ],
+    "al_recibir_dano": [
+     "Mm. Se agrietó el hielo.",
+     "Vaya. Todavía me sorprendo."
+    ],
+    "al_ganar": [
+     "Lo que no miras también juega.",
+     "Vuelve cuando hayas mirado lo que descansa."
+    ],
+    "al_perder": [
+     "La escarcha cede. Te confío su frío.",
+     "Ganaste. Y yo que no me había quitado el chal."
+    ],
+    "revancha": [
+     "El hielo vuelve cada año. Yo también.",
+     "¿Otra? Qué gente tan terca. Me gusta."
+    ],
+    "hito": [
+     "Hay puertas que solo ven quienes vuelven. Ya la ves.",
+     "Me has vencido bastante. No se lo cuentes a mis rodillas."
+    ]
+   }
+  },
+  {
+   "id": "corvin_dast",
+   "nombre": "Corvin Dast",
+   "rol": "antagonista",
+   "region": "Rayo",
+   "rango": "HECHICERO",
+   "guia": "Corax, cuervo de hierro con un candado en el pico; no habla. Observa, ladea la cabeza y a veces golpea el candado contra la percha.",
+   "espiritu_emblematico": "Holdfast · Gigante · Agua",
+   "edad_aprox": "45 años",
+   "aspecto": "Hombre alto y sobrio de abrigo largo impermeable, sienes canosas y una llave colgada al cuello. En su brazo posa un cuervo de hierro con un candado en el pico.",
+   "rasgos": {
+    "calidez": 35,
+    "orgullo": 65,
+    "astucia": 85,
+    "humor": 15,
+    "temple": 90
+   },
+   "motivacion": "Que ningún espíritu suelto vuelva a romper un dique como en Fenmoor.",
+   "voz": "Grave, serena y persuasiva; habla como quien ya perdió algo y no piensa repetirlo.",
+   "muletillas": [
+    "La confianza no detiene el agua",
+    "Piénsalo bien",
+    "Con llave"
+   ],
+   "estilo_de_juego": "De contención: bloquea lados, cierra huecos y conquista terreno sin arriesgar.",
+   "ante_la_mano": {
+    "abierta": "Confías en ellos. Yo también confié, hasta que subió la marea.",
+    "cerrada": "Ya entiendes. No es crueldad; es un dique."
+   },
+   "frases": {
+    "saludo": [
+     "No vengo a pelear. Vengo a evitar que alguien se ahogue.",
+     "Siéntate. Corax no muerde. Ya no hace nada sin permiso."
+    ],
+    "antes_del_duelo": [
+     "La confianza no detiene el agua.",
+     "Muéstrame qué harías con la marea encima."
+    ],
+    "al_capturar": [
+     "Con llave.",
+     "Ahora obedece."
+    ],
+    "al_dominar_zona": [
+     "El dique está en pie.",
+     "Tres compuertas cerradas."
+    ],
+    "al_recibir_dano": [
+     "Una filtración. Se sella.",
+     "Cuidado. No sabes lo que sueltas."
+    ],
+    "al_ganar": [
+     "Te lo dije sin rencor: el agua no espera.",
+     "Cierra la mano antes de que otro pague por ti."
+    ],
+    "al_perder": [
+     "Puede que hoy... el agua aguante sin mí.",
+     "Corax, no me mires así."
+    ],
+    "revancha": [
+     "Volvamos a medir la marea.",
+     "Otra vez. Alguien tiene que estar seguro."
+    ],
+    "hito": [
+     "Encontraste un paso. Que sepas cerrarlo tras de ti.",
+     "Insistes como el agua. Eso no te lo digo como elogio. O sí."
+    ]
+   }
+  },
+  {
+   "id": "ivo_sarn",
+   "nombre": "Ivo Sarn",
+   "rol": "rival",
+   "region": "Rayo",
+   "rango": "HECHICERO",
+   "guia": "Zenit, halcón dorado que vuela más alto de lo que él alcanza a ver; chilla poco y mira mucho.",
+   "espiritu_emblematico": "Rivet · Constructo · Veneno",
+   "edad_aprox": "20 años",
+   "aspecto": "Aprendiz de forja esbelto, con chaqueta de bronce y cuero, guantes gruesos y mentón en alto. Sostiene una carta en blanco entre dos dedos; un halcón dorado vuela sobre él.",
+   "rasgos": {
+    "calidez": 20,
+    "orgullo": 95,
+    "astucia": 75,
+    "humor": 30,
+    "temple": 60
+   },
+   "motivacion": "Poder y gloria, aunque aún no se pregunta a qué precio.",
+   "voz": "Fría, pulida y altanera; nunca saluda primero.",
+   "muletillas": [
+    "Ganar no necesita presentaciones",
+    "Todo metal sirve",
+    "¿Eso es todo?"
+   ],
+   "estilo_de_juego": "De sacrificios: refina sin mirar, junta maná y descarga cartas fuertes.",
+   "ante_la_mano": {
+    "abierta": "Les pides permiso. Qué lento. ¿Y funciona?",
+    "cerrada": "Menos ceremonia, más filo. Quizá no eres una pérdida de tiempo."
+   },
+   "frases": {
+    "saludo": [
+     "Ganar no necesita presentaciones.",
+     "Te oí nombrar. Esperaba más altura."
+    ],
+    "antes_del_duelo": [
+     "Esto era un espíritu. En Aurea ya no se devuelven.",
+     "Juega. El horno no se calienta solo."
+    ],
+    "al_capturar": [
+     "Sirve.",
+     "Todo metal se dobla."
+    ],
+    "al_dominar_zona": [
+     "Forjado.",
+     "Tres eslabones. Cadena hecha."
+    ],
+    "al_recibir_dano": [
+     "Un rasguño.",
+     "¿Qué miras, Zenit? Aquí abajo se juega."
+    ],
+    "al_ganar": [
+     "¿Eso es todo?",
+     "Lo que no arde, estorba."
+    ],
+    "al_perder": [
+     "Fue la aleación. No yo.",
+     "... ¿Qué fue lo que Zenit vio y yo no?"
+    ],
+    "revancha": [
+     "Otra colada. Esta sin grumos.",
+     "No me gusta deber nada. Siéntate."
+    ],
+    "hito": [
+     "Un atajo. Úsalo; yo prefiero el camino que se ve.",
+     "Empiezo a recordar tu nombre. Qué molestia."
+    ]
+   }
+  },
+  {
+   "id": "nell",
+   "nombre": "Nell la buhonera",
+   "rol": "tienda",
+   "region": "Bosque",
+   "rango": null,
+   "guia": null,
+   "espiritu_emblematico": null,
+   "edad_aprox": "40 años",
+   "aspecto": "Buhonera de piel curtida y risa ancha, con sombrero de ala lleno de cintas y una mochila-mostrador más alta que ella. De la mochila cuelgan faroles, cucharas y estuches de cartas.",
+   "rasgos": {
+    "calidez": 85,
+    "orgullo": 40,
+    "astucia": 70,
+    "humor": 85,
+    "temple": 65
+   },
+   "motivacion": "Vender bien y que cada carta dormida caiga en buenas manos.",
+   "voz": "Alegre y parlanchina, de vendedora de camino que llama a todos «corazón».",
+   "muletillas": [
+    "Corazón",
+    "Precio de amiga",
+    "Se lo confío"
+   ],
+   "estilo_de_juego": "No combate en la aventura; regatea.",
+   "ante_la_mano": {
+    "abierta": "A ti te las confío con gusto. Se duermen tranquilas en tu bolso.",
+    "cerrada": "Vendo igual, corazón. Solo acuérdate de que respiran."
+   },
+   "frases": {
+    "saludo": [
+     "¡Corazón! Justo te estaba no esperando.",
+     "Pasa, que la mochila pesa menos si me la compran."
+    ],
+    "antes_del_duelo": [
+     "¿Duelo? Yo peleo con el precio.",
+     "Si me retas, te cobro la silla."
+    ],
+    "al_capturar": [
+     "Me llevo esa, a cuenta.",
+     "Uy, se vino conmigo."
+    ],
+    "al_dominar_zona": [
+     "¡Combo de tres, como las cucharas!",
+     "Liquidación de fila."
+    ],
+    "al_recibir_dano": [
+     "¡Eso no estaba en oferta!",
+     "Ay, mi margen."
+    ],
+    "al_ganar": [
+     "Gané. La mochila también celebra.",
+     "No llores, corazón. Hay descuento en ánimo."
+    ],
+    "al_perder": [
+     "Te lo ganaste. No en efectivo, claro.",
+     "Me ganaste. Y yo que no fío."
+    ],
+    "revancha": [
+     "Otra, pero rapidito, que se me enfría el camino.",
+     "Revancha con precio de amiga."
+    ],
+    "hito": [
+     "Conozco un trillo que no sale en mapas. Gratis, por esta vez.",
+     "Cliente fiel. Te anoto en la libreta buena."
+    ]
+   },
+   "tienda": {
+    "bienvenida": [
+     "Cartas dormidas. Háblales bajito.",
+     "¿Qué se le ofrece a quien viene con coronas?"
+    ],
+    "compra": [
+     "Se la confío. No la compre: cuídela.",
+     "Buen ojo. Esa lleva rato esperando."
+    ],
+    "sin_nudos": [
+     "Sin coronas no hay trato, corazón. Ni con esa carita.",
+     "Te faltan coronas. Gana un duelo y vuelve."
+    ],
+    "sin_existencias": [
+     "De esa ya no me queda. Mañana camino más.",
+     "El bolso amaneció vacío. Pasa después."
+    ]
+   }
+  },
+  {
+   "id": "edda_krell",
+   "nombre": "Edda Krell",
+   "rol": "tienda",
+   "region": "Rayo",
+   "rango": null,
+   "guia": null,
+   "espiritu_emblematico": null,
+   "edad_aprox": "66 años",
+   "aspecto": "Dueña de la Casa de Empeños, flaca y erguida, con visera verde, lupa colgante y manguitos negros. Detrás de ella hay cajones de cobre y una balanza de precisión.",
+   "rasgos": {
+    "calidez": 40,
+    "orgullo": 60,
+    "astucia": 90,
+    "humor": 55,
+    "temple": 85
+   },
+   "motivacion": "Que nada salga ni entre sin su recibo, y que lo empeñado no se maltrate.",
+   "voz": "Seca, formal y exacta; suelta ironías sin levantar la vista del libro.",
+   "muletillas": [
+    "Con su recibo",
+    "Tasado",
+    "No se fía"
+   ],
+   "estilo_de_juego": "No combate en la aventura; si jugara, contaría cada punto dos veces.",
+   "ante_la_mano": {
+    "abierta": "Las trata como huéspedes. Anotado: huéspedes, sin recargo.",
+    "cerrada": "Las trata como inventario. Yo también llevo inventario, pero les quito el polvo."
+   },
+   "frases": {
+    "saludo": [
+     "Buenas. Límpiese el hollín.",
+     "Pase. El turno de atención empezó a las siete. Sigue."
+    ],
+    "antes_del_duelo": [
+     "¿Un duelo? Se cobra por turno.",
+     "Firme que acepta perder."
+    ],
+    "al_capturar": [
+     "Retenido en prenda.",
+     "Tasado y archivado."
+    ],
+    "al_dominar_zona": [
+     "Tres asientos en el libro.",
+     "Cuenta cerrada."
+    ],
+    "al_recibir_dano": [
+     "Eso descuadra mi balance.",
+     "Recibo en disputa."
+    ],
+    "al_ganar": [
+     "Saldo a mi favor.",
+     "Conforme. No se admiten reclamos."
+    ],
+    "al_perder": [
+     "Saldo a su favor. Me duele en la tinta.",
+     "Le extiendo recibo de su victoria. Con copia."
+    ],
+    "revancha": [
+     "Nuevo turno, nuevo recibo.",
+     "Otra vez. Traigo pluma nueva."
+    ],
+    "hito": [
+     "Hay una bodega que no alquilo a cualquiera. Tiene salida.",
+     "Su ficha ya ocupa dos tarjetas. Raro en esta casa."
+    ]
+   },
+   "tienda": {
+    "bienvenida": [
+     "Casa de Empeños. Todo tasado, nada regalado.",
+     "Mire sin tocar. Toque con recibo."
+    ],
+    "compra": [
+     "Vendido. Aquí su recibo y su espíritu.",
+     "Tasado y entregado. No lo moje."
+    ],
+    "sin_nudos": [
+     "Sus coronas no alcanzan. No se fía.",
+     "Faltan coronas. Sobran intenciones."
+    ],
+    "sin_existencias": [
+     "Agotado. Queda el cajón, pero no se vende.",
+     "Sin existencias en este turno. Consulte en el siguiente."
+    ]
+   }
+  },
+  {
+   "id": "lotte_brenn",
+   "nombre": "Lotte Brenn",
+   "rol": "tienda",
+   "region": "Rayo",
+   "rango": null,
+   "guia": null,
+   "espiritu_emblematico": null,
+   "edad_aprox": "34 años",
+   "aspecto": "Calderera fornida y sonriente, con pañuelo rojo en la cabeza, guantes remendados y un cucharón al cinto. Atiende un puesto de ollas y vapor con banderines de retazos.",
+   "rasgos": {
+    "calidez": 90,
+    "orgullo": 35,
+    "astucia": 50,
+    "humor": 75,
+    "temple": 60
+   },
+   "motivacion": "Que la feria nocturna sea de todos y que cada espíritu salga sin candado.",
+   "voz": "Cantarina y popular, de pregonera que ofrece comida con cada venta.",
+   "muletillas": [
+    "¡Calientito!",
+    "Entre cuadrilla",
+    "Aquí no hay llave"
+   ],
+   "estilo_de_juego": "No combate en la aventura; reparte sopa.",
+   "ante_la_mano": {
+    "abierta": "¡Esa mano abierta se nota! Pase, que para usted hay sopa.",
+    "cerrada": "La feria es de quienes sueltan. Igual te sirvo: la sopa no pregunta."
+   },
+   "frases": {
+    "saludo": [
+     "¡Calientito, calientito!",
+     "¡Llegó la gente buena! Arrímese al vapor."
+    ],
+    "antes_del_duelo": [
+     "¿Partidita? Déjame bajar el fuego.",
+     "El que pierde lava la olla."
+    ],
+    "al_capturar": [
+     "¡Para mi puchero!",
+     "Se vino al caldo."
+    ],
+    "al_dominar_zona": [
+     "¡Tres ingredientes, sopa lista!",
+     "¡Ebul completo!"
+    ],
+    "al_recibir_dano": [
+     "¡Uy, me salpicó!",
+     "Se me bajó el fuego."
+    ],
+    "al_ganar": [
+     "Gané. Te toca la olla.",
+     "Otra ronda de sopa y se te pasa."
+    ],
+    "al_perder": [
+     "¡Bien jugado! Doble ración.",
+     "Me ganaste entre cuadrilla. No duele tanto."
+    ],
+    "revancha": [
+     "Ya lavé el cucharón. Vamos.",
+     "Revancha antes de que se pegue el arroz."
+    ],
+    "hito": [
+     "Sigue los faroles de la feria; hay un paso tras las ollas.",
+     "La cuadrilla ya te guarda banco."
+    ]
+   },
+   "tienda": {
+    "bienvenida": [
+     "Feria de los Caldereros. Aquí no hay llave.",
+     "Cartas dormidas junto al calorcito. Elija sin miedo."
+    ],
+    "compra": [
+     "Trátela bien y ella sola te cuenta su nombre.",
+     "¡Vendida! Va envuelta en trapo limpio."
+    ],
+    "sin_nudos": [
+     "No alcanzan las coronas. La sopa sí va por la casa.",
+     "Faltan coronas, amor. Vuelve con la suerte de tu lado."
+    ],
+    "sin_existencias": [
+     "Esa ya se fue con otra mano. Habrá más.",
+     "Puesto pelado por hoy. Queda caldo."
+    ]
+   }
+  },
+  {
+   "id": "lorne_vey",
+   "nombre": "Lorne Vey",
+   "rol": "tienda",
+   "region": "Rayo",
+   "rango": null,
+   "guia": null,
+   "espiritu_emblematico": null,
+   "edad_aprox": "55 años",
+   "aspecto": "Vendedor del Gremio del Cerrojo, pulcro, calvo y de anteojos redondos, con chaleco gris y un llavero enorme. Su puesto son estuches de hierro alineados con etiquetas idénticas.",
+   "rasgos": {
+    "calidez": 30,
+    "orgullo": 65,
+    "astucia": 75,
+    "humor": 35,
+    "temple": 80
+   },
+   "motivacion": "Vender con garantía y que ninguna carta salga del orden del Gremio.",
+   "voz": "Suave, ordenada y algo pomposa, de funcionario que adora las etiquetas.",
+   "muletillas": [
+    "Con garantía",
+    "Bien cerradito",
+    "Según el Gremio"
+   ],
+   "estilo_de_juego": "No combate en la aventura; lo suyo es el inventario.",
+   "ante_la_mano": {
+    "abierta": "Sueltos y felices, dice. Firme aquí que yo no respondo.",
+    "cerrada": "Qué gusto atender a alguien que aprecia un buen cierre."
+   },
+   "frases": {
+    "saludo": [
+     "Buenas noches. Favor no soplar los candados.",
+     "Puesto del Cerrojo. Orden, limpieza y garantía."
+    ],
+    "antes_del_duelo": [
+     "No acostumbro jugar sin formulario.",
+     "Muy bien, pero sin desordenar."
+    ],
+    "al_capturar": [
+     "Clasificado.",
+     "A su estuche."
+    ],
+    "al_dominar_zona": [
+     "Fila reglamentaria.",
+     "Tres etiquetas seguidas."
+    ],
+    "al_recibir_dano": [
+     "Esto requiere un informe.",
+     "Se me desacomodó el llavero."
+    ],
+    "al_ganar": [
+     "Según el Gremio, gané.",
+     "Nada personal. Es el procedimiento."
+    ],
+    "al_perder": [
+     "Impugnaré... no, no. Está en regla.",
+     "Perdí. Lo archivaré muy al fondo."
+    ],
+    "revancha": [
+     "Formulario de revancha, por favor. Ya lo llené.",
+     "De acuerdo. Cambié de estuche."
+    ],
+    "hito": [
+     "Acceso al depósito del Gremio. No mueva nada.",
+     "Cliente preferente. Le asigné etiqueta propia."
+    ]
+   },
+   "tienda": {
+    "bienvenida": [
+     "Mercancía bien cerradita. Obedece a la primera.",
+     "Cartas dormidas, clasificadas y con etiqueta."
+    ],
+    "compra": [
+     "Excelente elección. Sin ruidos ni sorpresas.",
+     "Entregada con garantía del Gremio."
+    ],
+    "sin_nudos": [
+     "Sus coronas no bastan. No hacemos excepciones.",
+     "Faltan coronas. La ventanilla sigue abierta."
+    ],
+    "sin_existencias": [
+     "Existencia agotada. Llene la lista de espera.",
+     "Cajón vacío, pero muy bien cerrado."
+    ]
+   }
+  },
+  {
+   "id": "novato_del_torneo",
+   "nombre": "Novato del torneo",
+   "rol": "jefe_region",
+   "region": "Bosque",
+   "rango": "APRENDIZ",
+   "guia": null,
+   "espiritu_emblematico": null,
+   "edad_aprox": "16 años",
+   "aspecto": "Muchacho flaco con capa nueva que le queda larga, mochila repleta y las cartas apretadas con las dos manos. Sonríe nervioso y lleva una hoja de apuntes asomando del bolsillo.",
+   "rasgos": {
+    "calidez": 70,
+    "orgullo": 40,
+    "astucia": 20,
+    "humor": 60,
+    "temple": 15
+   },
+   "motivacion": "Ganar al menos un duelo para escribirlo en una carta a su casa.",
+   "voz": "Nerviosa, con dudas a media frase y ánimo sincero.",
+   "muletillas": [
+    "Según mis apuntes",
+    "Ay, ay",
+    "¿Así se hace?"
+   ],
+   "estilo_de_juego": "Impulsivo: coloca donde primero ve y descuida los lados bajos.",
+   "ante_la_mano": {
+    "abierta": "Ellos te ayudan sin que les grites. Voy a apuntar eso.",
+    "cerrada": "Qué firmeza. A mí las cartas ni me miran cuando mando."
+   },
+   "frases": {
+    "saludo": [
+     "Aún me tiemblan las cartas, pero aprendo rápido.",
+     "¡Un rival! Digo... ho-hola."
+    ],
+    "antes_del_duelo": [
+     "Según mis apuntes, esto empieza con saludo. Saludo.",
+     "No me ganes muy rápido, porfa."
+    ],
+    "al_capturar": [
+     "¿Se volteó? ¡Se volteó!",
+     "Ay, funcionó."
+    ],
+    "al_dominar_zona": [
+     "¡Tres! ¿Eso cuenta? ¡Cuenta!",
+     "Lo vi en mis apuntes y salió."
+    ],
+    "al_recibir_dano": [
+     "Ay, ay, ay.",
+     "Eso no venía en los apuntes."
+    ],
+    "al_ganar": [
+     "¿Gané? ¿De verdad? ¿Me firmas algo?",
+     "Primera carta a casa: ¡gané!"
+    ],
+    "al_perder": [
+     "Bien. Apunto: no dejar el cuatro al aire.",
+     "Gracias por no reírte."
+    ],
+    "revancha": [
+     "Estudié toda la noche. Bueno, media.",
+     "¿Otra? Sí. Creo. Sí."
+    ],
+    "hito": [
+     "¡Te sabes un atajo y yo apenas el camino!",
+     "Cuando seas leyenda, diré que te conocí temprano."
+    ]
+   }
+  },
+  {
+   "id": "oren",
+   "nombre": "Oren, custodio de los Nexos",
+   "rol": "jefe_region",
+   "region": "Nexos",
+   "rango": "GUARDIAN",
+   "guia": null,
+   "espiritu_emblematico": null,
+   "edad_aprox": "48 años",
+   "aspecto": "Custodio de hombros anchos con túnica de piedra clara, bastón ferrado y barba corta con hebras blancas. Está de pie junto a un santuario, descalzo sobre las losas.",
+   "rasgos": {
+    "calidez": 55,
+    "orgullo": 50,
+    "astucia": 60,
+    "humor": 25,
+    "temple": 90
+   },
+   "motivacion": "Que los santuarios no se entreguen a quien llega sin respeto.",
+   "voz": "Sobria y ceremoniosa, de guardia veterano; dice lo justo.",
+   "muletillas": [
+    "La tierra sagrada no se regala",
+    "Quítate el polvo",
+    "Aquí me quedo"
+   ],
+   "estilo_de_juego": "De esquinas: asegura santuarios pronto y los defiende casilla por casilla.",
+   "ante_la_mano": {
+    "abierta": "Entraron a tu lado sin que los empujaras. Los santuarios lo notan.",
+    "cerrada": "Orden no es respeto. A veces se parecen; fíjate bien."
+   },
+   "frases": {
+    "saludo": [
+     "Saluda al santuario antes que a mí.",
+     "Defiendo cada casilla como si fuera mi casa."
+    ],
+    "antes_del_duelo": [
+     "Las esquinas no se regalan.",
+     "Mientras la batalla sea joven, mira los cuatro."
+    ],
+    "al_capturar": [
+     "Fuera de mi umbral.",
+     "Vuelve a su sitio."
+    ],
+    "al_dominar_zona": [
+     "La piedra responde.",
+     "Tres guardias en fila."
+    ],
+    "al_recibir_dano": [
+     "Bien golpeado.",
+     "Se movió una losa."
+    ],
+    "al_ganar": [
+     "Los santuarios siguen en paz.",
+     "Aún no. Camina más y regresa."
+    ],
+    "al_perder": [
+     "Pasa. La piedra te reconoce.",
+     "Hacía tiempo que nadie me movía de aquí."
+    ],
+    "revancha": [
+     "Barrí las losas. Cuando quieras.",
+     "El santuario recuerda tu último paso. Yo también."
+    ],
+    "hito": [
+     "Los Nexos te abren paso. No lo desperdicies.",
+     "Ya no te anuncio: la piedra lo hace por mí."
+    ]
+   }
+  },
+  {
+   "id": "maren",
+   "nombre": "Maren",
+   "rol": "jefe_region",
+   "region": "Agua",
+   "rango": "HECHICERO",
+   "guia": null,
+   "espiritu_emblematico": null,
+   "edad_aprox": "24 años",
+   "aspecto": "Joven de trenza larga mojada, capa azul de pescadora y botas altas, con un collar de conchas. Tiene la mirada franca y cansada de quien ha velado muchas noches.",
+   "rasgos": {
+    "calidez": 75,
+    "orgullo": 55,
+    "astucia": 70,
+    "humor": 45,
+    "temple": 80
+   },
+   "motivacion": "Saber por qué su pueblo está perdiendo a sus espíritus y traerlos de vuelta.",
+   "voz": "Franca, tranquila y directa; rival leal que dice lo bueno y lo malo de frente.",
+   "muletillas": [
+    "Te lo digo de frente",
+    "Como la marea",
+    "Sin trampas"
+   ],
+   "estilo_de_juego": "Fluido: espera, mueve la presión de un lado a otro y encadena capturas cuando hay hueco.",
+   "ante_la_mano": {
+    "abierta": "Los tuyos se quedan porque quieren. Ojalá los de mi pueblo vuelvan así.",
+    "cerrada": "Si un candado los retuviera en casa... No. Déjame pensarlo más."
+   },
+   "frases": {
+    "saludo": [
+     "El muelle está callado. Antes no era así.",
+     "Te esperaba. Jugamos limpio, como siempre."
+    ],
+    "antes_del_duelo": [
+     "Cada carta es un conjuro. Yo pienso varias jugadas por delante.",
+     "No me regales nada. Lo notaría."
+    ],
+    "al_capturar": [
+     "Me la llevó la corriente.",
+     "Te lo dije de frente: ese lado flaqueaba."
+    ],
+    "al_dominar_zona": [
+     "Sube la marea.",
+     "Tres olas seguidas."
+    ],
+    "al_recibir_dano": [
+     "Buena esa. En serio.",
+     "Me alcanzó la resaca."
+    ],
+    "al_ganar": [
+     "Ganó la paciencia. Vuelve; quiero verte mejorar.",
+     "Hoy fui yo. Mañana quién sabe."
+    ],
+    "al_perder": [
+     "Ganaste sin trampas. Con eso me basta.",
+     "Si alguien puede oír a los míos, quizá seas tú."
+    ],
+    "revancha": [
+     "Como la marea: vuelvo.",
+     "Revancha, rival. Esta palabra me gusta contigo."
+    ],
+    "hito": [
+     "Ven en bote. Sé de una cala donde aún se oyen voces.",
+     "Ya no sé si eres rival o compañía. Las dos sirven."
+    ]
+   }
+  },
+  {
+   "id": "invocador_viento",
+   "nombre": "Invocador del Viento",
+   "rol": "jefe_region",
+   "region": "Viento",
+   "rango": "GUARDIAN",
+   "guia": null,
+   "espiritu_emblematico": null,
+   "edad_aprox": "30 años",
+   "aspecto": "Hombre delgado y curtido por el sol, con bufandas largas que flotan, arnés de cuerdas y botas ligeras. Está parado en el borde de una isla del cielo, tranquilísimo.",
+   "rasgos": {
+    "calidez": 65,
+    "orgullo": 45,
+    "astucia": 55,
+    "humor": 80,
+    "temple": 70
+   },
+   "motivacion": "Mantener abiertas las rutas entre las islas del cielo.",
+   "voz": "Ligera y risueña, con bromas sobre alturas y corrientes.",
+   "muletillas": [
+    "Buen viento",
+    "No mires abajo",
+    "Sopla y va"
+   ],
+   "estilo_de_juego": "Móvil: salta de un costado a otro y ataca donde no se le espera.",
+   "ante_la_mano": {
+    "abierta": "Van sueltos y contigo. Así se vuela.",
+    "cerrada": "Atas bien las cuerdas. Solo ojalá no amarres también el aire."
+   },
+   "frases": {
+    "saludo": [
+     "¡Buen viento! Agárrate de algo.",
+     "Llegaste sin caerte. Ya vas mejor que el último cartero."
+    ],
+    "antes_del_duelo": [
+     "Aquí las cartas vuelan. Sujeta las tuyas.",
+     "No mires abajo. Mira mis lados."
+    ],
+    "al_capturar": [
+     "¡Se la llevó la brisa!",
+     "Sopla y va."
+    ],
+    "al_dominar_zona": [
+     "¡Ráfaga de tres!",
+     "Pasó el ventarrón."
+    ],
+    "al_recibir_dano": [
+     "¡Uf, turbulencia!",
+     "Me despeinaste."
+    ],
+    "al_ganar": [
+     "El viento cambió. A mi favor, por suerte.",
+     "Aterriza y vuelve. Hay red. Casi siempre."
+    ],
+    "al_perder": [
+     "Me soplaste con ganas. La ruta es tuya.",
+     "Caí con estilo, al menos."
+    ],
+    "revancha": [
+     "Cambió el aire. Probemos otra vez.",
+     "¿Otra vuelta? Aseguro los nudos de las cuerdas. Y ya."
+    ],
+    "hito": [
+     "Se tendió un puente de vela. Aprovéchalo.",
+     "Ya las gaviotas te saludan por tu nombre. No tienes aún."
+    ]
+   }
+  },
+  {
+   "id": "vesna",
+   "nombre": "Vesna",
+   "rol": "jefe_region",
+   "region": "Hielo",
+   "rango": "HECHICERO",
+   "guia": null,
+   "espiritu_emblematico": null,
+   "edad_aprox": "33 años",
+   "aspecto": "Mujer pálida de cabello claro recogido sin un solo mechón suelto, abrigo blanco de piel sintética y broche en forma de compás. Está de pie sobre el glaciar, con las manos a la espalda.",
+   "rasgos": {
+    "calidez": 35,
+    "orgullo": 70,
+    "astucia": 85,
+    "humor": 20,
+    "temple": 90
+   },
+   "motivacion": "Un orden que proteja; simpatiza con las ideas de la Orden del Compás.",
+   "voz": "Fría, precisa y educada; corrige más de lo que celebra.",
+   "muletillas": [
+    "Aquí todo tiene un orden",
+    "En su lugar",
+    "Nada al azar"
+   ],
+   "estilo_de_juego": "Metódico: ordena las cartas por filas, cierra huecos y no regala ningún lado.",
+   "ante_la_mano": {
+    "abierta": "Encantador y desordenado. La Orden preferiría que fuera repetible.",
+    "cerrada": "Disciplina. La Maestra Odila sabría apreciarla."
+   },
+   "frases": {
+    "saludo": [
+     "Límpiate la nieve. Aquí todo tiene un orden.",
+     "Puntualidad aceptable."
+    ],
+    "antes_del_duelo": [
+     "Nada al azar. Ni siquiera tú.",
+     "Coloca con cuidado; el hielo recuerda."
+    ],
+    "al_capturar": [
+     "En su lugar.",
+     "Corregido."
+    ],
+    "al_dominar_zona": [
+     "Tres, perfectamente alineadas.",
+     "Como debe ser."
+    ],
+    "al_recibir_dano": [
+     "Un descuido. No habrá otro.",
+     "Eso altera mi orden."
+    ],
+    "al_ganar": [
+     "El método se impone.",
+     "Revisa tu fila inferior. Te hará bien."
+    ],
+    "al_perder": [
+     "No estaba previsto. Tendré que preverlo.",
+     "Concedido. La nieve no discute hechos."
+    ],
+    "revancha": [
+     "He reordenado todo.",
+     "Repitamos. Las pruebas únicas no prueban nada."
+    ],
+    "hito": [
+     "Hay una grieta que lleva más allá. Camina donde yo diga.",
+     "Tu constancia es casi... ordenada."
+    ]
+   }
+  },
+  {
+   "id": "invocadora_tormentas",
+   "nombre": "Invocadora de las Tormentas",
+   "rol": "jefe_region",
+   "region": "Rayo",
+   "rango": "GUARDIAN",
+   "guia": null,
+   "espiritu_emblematico": null,
+   "edad_aprox": "27 años",
+   "aspecto": "Mujer de pelo erizado con mechón blanco, abrigo encerado con hebillas de cobre y un pararrayos corto como báculo de caminata. Ríe bajo la lluvia mientras caen relámpagos lejanos.",
+   "rasgos": {
+    "calidez": 55,
+    "orgullo": 65,
+    "astucia": 50,
+    "humor": 70,
+    "temple": 60
+   },
+   "motivacion": "Cuidar los pararrayos de la ciudad para que ninguna descarga pegue en una casa.",
+   "voz": "Intensa y veloz, habla como trueno: de golpe y luego calladita.",
+   "muletillas": [
+    "¡Ahí viene!",
+    "Cuente tres",
+    "Chispazo"
+   ],
+   "estilo_de_juego": "Explosivo: aguarda un par de turnos y descarga capturas en cadena.",
+   "ante_la_mano": {
+    "abierta": "Sin correa y sin miedo. Bonito trueno haces.",
+    "cerrada": "Encauzas la carga. Ojo: un cable muy apretado también revienta."
+   },
+   "frases": {
+    "saludo": [
+     "Huele a lluvia. O a problemas.",
+     "Párate lejos del metal. Es broma. No tanto."
+    ],
+    "antes_del_duelo": [
+     "Cuenta hasta tres. Después ya no prometo nada.",
+     "Defiendo mis torres. Sube si puedes."
+    ],
+    "al_capturar": [
+     "¡Chispazo!",
+     "Te cayó."
+    ],
+    "al_dominar_zona": [
+     "¡Relámpago de tres!",
+     "¡Retumbó!"
+    ],
+    "al_recibir_dano": [
+     "¡Auch! Corto circuito.",
+     "Buena descarga."
+    ],
+    "al_ganar": [
+     "Pasó la tormenta. La mía.",
+     "Sécate y vuelve. Aquí no escampa."
+    ],
+    "al_perder": [
+     "Me ganaste el trueno.",
+     "Calma chicha. Qué raro se siente."
+    ],
+    "revancha": [
+     "Ya cargué otra vez.",
+     "¡Revancha! Las nubes están de humor."
+    ],
+    "hito": [
+     "El rayo marcó un camino. Ve antes de que se enfríe.",
+     "Vienes tanto que ya no te cae agua. O eso parece."
+    ]
+   }
+  },
+  {
+   "id": "brann",
+   "nombre": "Brann",
+   "rol": "jefe_region",
+   "region": "Fuego",
+   "rango": "HECHICERO",
+   "guia": null,
+   "espiritu_emblematico": null,
+   "edad_aprox": "52 años",
+   "aspecto": "Hombre enorme de barba rojiza canosa, túnica de cuero oscuro y brazos con viejas marcas de hollín. Cuida un fogón encendido frente a la boca de un volcán, con mirada serena.",
+   "rasgos": {
+    "calidez": 80,
+    "orgullo": 60,
+    "astucia": 65,
+    "humor": 40,
+    "temple": 85
+   },
+   "motivacion": "Guardar viva la memoria del último campeón, que salió de su tierra.",
+   "voz": "Profunda y lenta, de narrador junto al fuego; orgulloso pero hospitalario.",
+   "muletillas": [
+    "En mi casa se recuerda",
+    "Arrima la silla",
+    "Con brasa lenta"
+   ],
+   "estilo_de_juego": "Fuerte y firme: cartas pesadas, avance parejo y sacrificios solo cuando valen la pena.",
+   "ante_la_mano": {
+    "abierta": "Los dejas arder a su gusto. Así cuentan que jugaba alguien de aquí.",
+    "cerrada": "Manejas el fuego con puño. Cuida que no te quite el calor."
+   },
+   "frases": {
+    "saludo": [
+     "Bienvenida la visita al hogar del último campeón.",
+     "Arrima la silla. El fuego ya te conoce."
+    ],
+    "antes_del_duelo": [
+     "Entró al Centro y no volvió. Aquí le dejamos la brasa encendida.",
+     "Honra este suelo: juega con todo."
+    ],
+    "al_capturar": [
+     "Al fogón.",
+     "La brasa la reclama."
+    ],
+    "al_dominar_zona": [
+     "Arde la fila.",
+     "Tres llamas, una hoguera."
+    ],
+    "al_recibir_dano": [
+     "Buen leñazo.",
+     "El volcán tose. Y yo."
+    ],
+    "al_ganar": [
+     "El fuego aguanta. Tú también aguantarás.",
+     "No hay vergüenza. Caliéntate y vuelve."
+    ],
+    "al_perder": [
+     "Así se enciende una historia.",
+     "Me venciste. Voy a contarlo como se debe."
+    ],
+    "revancha": [
+     "Eché más leña. Siéntate.",
+     "La memoria se repite para no perderse. El duelo también."
+    ],
+    "hito": [
+     "El sendero del cráter se abre. Los de aquí lo llaman memoria.",
+     "Tu nombre, cuando lo tengas claro, cabe junto a mi fuego."
+    ]
+   }
+  },
+  {
+   "id": "invocador_desierto",
+   "nombre": "Invocador del Desierto",
+   "rol": "jefe_region",
+   "region": "Tierra",
+   "rango": "GUARDIAN",
+   "guia": null,
+   "espiritu_emblematico": null,
+   "edad_aprox": "60 años",
+   "aspecto": "Anciano seco y erguido, con turbante color arena, manto de lana cruda y una cantimplora de barro. Está sentado sobre una roca, con arrugas de sonreír poco y mirar lejos.",
+   "rasgos": {
+    "calidez": 60,
+    "orgullo": 40,
+    "astucia": 75,
+    "humor": 55,
+    "temple": 95
+   },
+   "motivacion": "Cuidar los pozos y los pasos de montaña, donde nada se desperdicia.",
+   "voz": "Lacónica, con refranes de caminante y humor tan seco como el lugar.",
+   "muletillas": [
+    "Sin agua no hay prisa",
+    "Mmm",
+    "La piedra espera"
+   ],
+   "estilo_de_juego": "Muy defensivo: levanta un muro, gasta poco maná y aguanta a que te impacientes.",
+   "ante_la_mano": {
+    "abierta": "Caminan contigo sin cuerda. Buen camello. Es un elogio.",
+    "cerrada": "Todo medido. Aquí también medimos el agua. Luego la compartimos."
+   },
+   "frases": {
+    "saludo": [
+     "Mmm. Visita.",
+     "Siéntate. La sombra es poca; te doy la mitad."
+    ],
+    "antes_del_duelo": [
+     "La piedra espera. Yo también.",
+     "Gasta poco. Aquí nada sobra."
+    ],
+    "al_capturar": [
+     "Arena encima.",
+     "Quedó enterrada."
+    ],
+    "al_dominar_zona": [
+     "Cordillera.",
+     "Tres dunas."
+    ],
+    "al_recibir_dano": [
+     "Mmm. Grieta.",
+     "Picó el sol."
+    ],
+    "al_ganar": [
+     "La prisa da sed.",
+     "Bebe y vuelve."
+    ],
+    "al_perder": [
+     "Cruzaste. Pocos cruzan.",
+     "Bien. Hasta los montes ceden."
+    ],
+    "revancha": [
+     "El desierto no se mueve. Yo tampoco.",
+     "Otra vez. Hay tiempo y media cantimplora."
+    ],
+    "hito": [
+     "Sigue las piedras apiladas. Llevan a donde no hay mapa.",
+     "Ya la arena guarda tus huellas. Eso no lo hace con todos."
+    ]
+   }
+  },
+  {
+   "id": "varek",
+   "nombre": "Varek",
+   "rol": "jefe_region",
+   "region": "Veneno",
+   "rango": "LEYENDA",
+   "guia": null,
+   "espiritu_emblematico": null,
+   "edad_aprox": "Unos 40, aparenta más",
+   "aspecto": "Figura alta y enjuta con capa de hule verde oscuro, máscara de filtro colgada al cuello y un farol de luz turbia. Camina entre juncos muertos sin apuro, con ojos muy despiertos.",
+   "rasgos": {
+    "calidez": 35,
+    "orgullo": 55,
+    "astucia": 90,
+    "humor": 60,
+    "temple": 95
+   },
+   "motivacion": "Vigilar la zona muerta y comprobar quién merece pasar por ella sin empeorarla.",
+   "voz": "Baja, irónica y pensativa; le divierten las certezas ajenas.",
+   "muletillas": [
+    "Enséñame algo nuevo",
+    "Qué certeza tan limpia",
+    "Respira poco"
+   ],
+   "estilo_de_juego": "Trampas y sacrificios: deja cebos, voltea el tablero tarde y aprovecha cada carta.",
+   "ante_la_mano": {
+    "abierta": "Libres y leales. No creas que el pantano no ha visto eso fallar.",
+    "cerrada": "Puño cerrado. Útil. También así se mataron algunos pantanos."
+   },
+   "frases": {
+    "saludo": [
+     "Llegaste hasta aquí. Qué insistencia.",
+     "Mil partidas, ninguna igual. Enséñame algo nuevo."
+    ],
+    "antes_del_duelo": [
+     "La Arena era la parte fácil.",
+     "Respira poco y piensa mucho."
+    ],
+    "al_capturar": [
+     "Cebo mordido.",
+     "Te lo dejé servido."
+    ],
+    "al_dominar_zona": [
+     "El pantano se cierra.",
+     "Tres burbujas, un estallido."
+    ],
+    "al_recibir_dano": [
+     "Vaya. Algo nuevo.",
+     "Eso sí no lo había visto."
+    ],
+    "al_ganar": [
+     "Qué certeza tan limpia tenías.",
+     "Nada aquí se desperdicia, ni tu error."
+    ],
+    "al_perder": [
+     "Me enseñaste algo. Hacía años.",
+     "Pasa. Deja la zona como la hallaste, o mejor."
+    ],
+    "revancha": [
+     "Cambié de veneno. Metafórico, casi siempre.",
+     "Vuelve. Las repeticiones nunca se repiten."
+    ],
+    "hito": [
+     "Hay un paso entre los juncos que solo ven los tercos.",
+     "Ya te espero con gusto. No se lo digas a las ranas."
+    ]
+   }
+  },
+  {
+   "id": "encadenador",
+   "nombre": "Encadenador",
+   "rol": "jefe_region",
+   "region": "Isla sin nombre",
+   "rango": "HECHICERO",
+   "guia": null,
+   "espiritu_emblematico": null,
+   "edad_aprox": "38 años",
+   "aspecto": "Hombre del Gremio del Cerrojo con capucha gris, cadenas finas enrolladas en los antebrazos y un candado grande al pecho. Espera en una isla brumosa rodeada de estuches sellados.",
+   "rasgos": {
+    "calidez": 15,
+    "orgullo": 75,
+    "astucia": 80,
+    "humor": 30,
+    "temple": 70
+   },
+   "motivacion": "Guardar lejos de todos las cartas con candado que el Gremio prefiere que nadie encuentre.",
+   "voz": "Lenta, amable en la forma e inquietante; habla en condicionales.",
+   "muletillas": [
+    "Alguien no quería",
+    "Eslabón a eslabón",
+    "Shh"
+   ],
+   "estilo_de_juego": "De capturas en cadena: enlaza cartas y vuelve a amarrar lo que se le escapa.",
+   "ante_la_mano": {
+    "abierta": "Sueltos en mi isla. Qué ruidosos. Hacía mucho que no oía eso.",
+    "cerrada": "Tienes buena mano para la llave. El Gremio siempre busca gente."
+   },
+   "frases": {
+    "saludo": [
+     "Alguien no quería que me encontraras.",
+     "Shh. Aquí las cartas no hacen ruido."
+    ],
+    "antes_del_duelo": [
+     "Eslabón a eslabón.",
+     "Ya que viniste, no te irás sin jugar."
+    ],
+    "al_capturar": [
+     "Atada.",
+     "Un eslabón más."
+    ],
+    "al_dominar_zona": [
+     "La cadena se cierra.",
+     "Tres vueltas de llave."
+    ],
+    "al_recibir_dano": [
+     "Se soltó un eslabón.",
+     "No hagas tanto ruido."
+    ],
+    "al_ganar": [
+     "Silencio. Así está mejor.",
+     "Vuelve por donde viniste, si aún lo recuerdas."
+    ],
+    "al_perder": [
+     "Se abrió... No recordaba cómo sonaban.",
+     "Ganaste. El Gremio va a preguntar, y yo no sé mentir bien."
+    ],
+    "revancha": [
+     "Forjé eslabones nuevos.",
+     "La isla es paciente. Siéntate."
+    ],
+    "hito": [
+     "Un estuche quedó sin cerrar. Qué descuido el mío.",
+     "Me visitas demasiado. Empiezo a encender la luz."
+    ]
+   }
+  },
+  {
+   "id": "paso_curioso",
+   "nombre": "Invocador de paso: caminante curioso",
+   "rol": "de_paso",
+   "region": "Todas",
+   "rango": "APRENDIZ",
+   "guia": null,
+   "espiritu_emblematico": null,
+   "edad_aprox": "15 a 25 años",
+   "aspecto": "Viajero joven con mochila, ropa remendada según la región y un sombrero de ala ancha. Sonríe abierto y sujeta un mazo atado con un cordel.",
+   "rasgos": {
+    "calidez": 75,
+    "orgullo": 30,
+    "astucia": 25,
+    "humor": 60,
+    "temple": 35
+   },
+   "motivacion": "Practicar, conocer gente y llegar a la siguiente posada.",
+   "voz": "Sencilla y amistosa, de charla de camino.",
+   "muletillas": [
+    "¡Qué bonito!",
+    "Una rapidita",
+    "Voy de paso"
+   ],
+   "estilo_de_juego": "Sencillo: coloca sin mucho plan y favorece las casillas de su elemento.",
+   "ante_la_mano": {
+    "abierta": "Se te ven contentos los espíritus. Qué bonito.",
+    "cerrada": "Muy disciplinados los tuyos. Casi dan respeto."
+   },
+   "frases": {
+    "saludo": [
+     "¡Hola! ¿Una rapidita?",
+     "Voy de paso, pero tengo un ratito."
+    ],
+    "antes_del_duelo": [
+     "Sin presión, es práctica.",
+     "A ver qué sale."
+    ],
+    "al_capturar": [
+     "¡Uy, me salió!",
+     "Prestadita."
+    ],
+    "al_dominar_zona": [
+     "¡Mira, una fila!",
+     "¡Tres! Qué suerte la mía."
+    ],
+    "al_recibir_dano": [
+     "¡Ay!",
+     "Esa sí picó."
+    ],
+    "al_ganar": [
+     "Gané. Suerte de viajero.",
+     "Buena partida, igual."
+    ],
+    "al_perder": [
+     "Jugaste lindo. Me voy aprendiendo.",
+     "Te la ganaste. Sigo camino."
+    ],
+    "revancha": [
+     "¡Nos topamos otra vez!",
+     "¿Otra? Todavía no pasa mi carreta."
+    ],
+    "hito": [
+     "Oí que por allá se abrió un paso.",
+     "Ya en las posadas hablan de ti."
+    ]
+   },
+   "nombres_ejemplo": [
+    "Nela Brizal",
+    "Toño Sendero",
+    "Iria Cantero"
+   ]
+  },
+  {
+   "id": "paso_calculista",
+   "nombre": "Invocador de paso: calculista",
+   "rol": "de_paso",
+   "region": "Todas",
+   "rango": "GUARDIAN",
+   "guia": null,
+   "espiritu_emblematico": null,
+   "edad_aprox": "25 a 45 años",
+   "aspecto": "Persona de mirada atenta con chaleco de muchos bolsillos, libreta en mano y lápiz tras la oreja. Lleva sus cartas en un estuche ordenado.",
+   "rasgos": {
+    "calidez": 40,
+    "orgullo": 55,
+    "astucia": 75,
+    "humor": 35,
+    "temple": 75
+   },
+   "motivacion": "Probar combinaciones y afinar su mazo.",
+   "voz": "Medida y analítica, comenta las jugadas como cuentas.",
+   "muletillas": [
+    "Calculado",
+    "Por probabilidad",
+    "Interesante dato"
+   ],
+   "estilo_de_juego": "Ordenado: cuida sus lados bajos y arma líneas con un turno de anticipación.",
+   "ante_la_mano": {
+    "abierta": "Cooperan sin orden directa. Lo anoto como variable nueva.",
+    "cerrada": "Obediencia alta, margen de error bajo. Razonable."
+   },
+   "frases": {
+    "saludo": [
+     "Buenas. ¿Duelo de prueba?",
+     "Tengo una teoría y falta quien la sufra."
+    ],
+    "antes_del_duelo": [
+     "Según mis cuentas, hoy gano.",
+     "Empecemos. Ya anoté la hora."
+    ],
+    "al_capturar": [
+     "Calculado.",
+     "Lado bajo detectado."
+    ],
+    "al_dominar_zona": [
+     "Serie completa.",
+     "Tres, como predije."
+    ],
+    "al_recibir_dano": [
+     "Dato inesperado.",
+     "Error de cálculo."
+    ],
+    "al_ganar": [
+     "La teoría se sostiene.",
+     "Revisa tus lados. Hay un patrón."
+    ],
+    "al_perder": [
+     "Tendré que rehacer la libreta.",
+     "Resultado válido. Me duele, pero válido."
+    ],
+    "revancha": [
+     "Nueva muestra.",
+     "Ajusté una carta. Veamos."
+    ],
+    "hito": [
+     "Tus cifras ya no caben en mi margen.",
+     "Hay una ruta que mis notas no explican. Ve."
+    ]
+   },
+   "nombres_ejemplo": [
+    "Ramiro Cuentas",
+    "Selva Ortigosa",
+    "Hilario Vane"
+   ]
+  },
+  {
+   "id": "paso_veterano",
+   "nombre": "Invocador de paso: veterano de arenas",
+   "rol": "de_paso",
+   "region": "Todas",
+   "rango": "HECHICERO",
+   "guia": null,
+   "espiritu_emblematico": null,
+   "edad_aprox": "45 a 70 años",
+   "aspecto": "Persona curtida con capa remendada de muchos viajes, una cicatriz pequeña en la ceja y un estuche de cartas gastado. Se apoya en un bastón y mira con calma.",
+   "rasgos": {
+    "calidez": 65,
+    "orgullo": 45,
+    "astucia": 85,
+    "humor": 50,
+    "temple": 90
+   },
+   "motivacion": "Encontrar un duelo que todavía le sorprenda.",
+   "voz": "Calmada y socarrona, con historias que empiezan y no terminan.",
+   "muletillas": [
+    "En mis tiempos",
+    "Buen intento",
+    "Eso ya lo vi"
+   ],
+   "estilo_de_juego": "Experimentado: espera, lee el tablero y castiga las prisas.",
+   "ante_la_mano": {
+    "abierta": "Los tratas como gente. Así jugaban los mejores que conocí.",
+    "cerrada": "Mano firme. He visto ganar así, y también cansarse."
+   },
+   "frases": {
+    "saludo": [
+     "Siéntate, que de pie me canso.",
+     "En mis tiempos las arenas eran más chicas. Mentira."
+    ],
+    "antes_del_duelo": [
+     "Muéstrame algo que no haya visto.",
+     "Sin apuro, que la experiencia va lenta."
+    ],
+    "al_capturar": [
+     "Eso ya lo vi.",
+     "Buen intento el tuyo."
+    ],
+    "al_dominar_zona": [
+     "Fila vieja, pero funciona.",
+     "Tres. Todavía puedo."
+    ],
+    "al_recibir_dano": [
+     "Ah, caramba.",
+     "Me agarraste en curva."
+    ],
+    "al_ganar": [
+     "La prisa te ganó, no yo.",
+     "Vuelve. Vas por buen camino."
+    ],
+    "al_perder": [
+     "Me sorprendiste. Gracias.",
+     "Ganaste. Mi rodilla y yo lo reconocemos."
+    ],
+    "revancha": [
+     "Recordé un truco. Siéntate.",
+     "Otra, antes de que se me olvide lo aprendido."
+    ],
+    "hito": [
+     "Te cuento un atajo que usábamos antes.",
+     "Algún día yo diré que jugué contigo."
+    ]
+   },
+   "nombres_ejemplo": [
+    "Don Lauro Tejar",
+    "Ofelia Ribazo",
+    "Baltasar Niebla"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,181 @@
+[título: La Torre del Reloj]
+
+=== antes
+[fondo: cima_tormenta]
+[música: vn_tensa]
+[sonido: LIGHTNING]
+La escalera sube entre engranajes parados. Arriba, dormida como una campana, está Septima.
+Ulu (habla): Mira el nudo: tres trazos. Línea acostada, línea de pie y línea cruzada.
+Ulu (habla): Con los tres al terminar tu jugada, ganas. Una línea rival los apaga.
+[si: bandera farol_somna=descansa]
+Abajo, a lo lejos, hay un farol apagado a propósito. Alguien duerme tranquilo.
+[fin]
+[si: bandera farol_somna=enciende]
+Abajo, a lo lejos, los faroles brillan todos iguales. Uno parpadea como si bostezara.
+[fin]
+[entra: Bram (neutral) izquierda]
+[si: postura bram=aliado|rival]
+Bram (alegre): Yo sujeto el contrapeso. Si te caes, fue plan mío que no te cayeras.
+[si no]
+Bram (neutral): Vine a mirar. Solo a mirar. Bueno, traje una cuerda.
+[fin]
+[si: postura hob_calder=aliado]
+Desde la plaza, la cuadrilla golpea ollas. Hob grita tu apuesta entera.
+[fin]
+[sale: Bram]
+[si: mano abierta]
+[música: torre_abierta]
+[entra: Tesa (neutral) izquierda]
+[entra: Corvin Dast (neutral) derecha]
+[si: bandera candado_lira=puesto]
+Corvin Dast (neutral): Llevas uno con candado. Y vienes a quitar los míos. Piénsalo bien.
+[si no]
+Corvin Dast (neutral): Aún puedes bajar. Nadie tiene que ahogarse esta noche.
+[fin]
+[si: postura tesa=aliado]
+Tesa (alegre): Yo cuento los turnos. Tú juega. Funciona o no, pero contigo.
+[si no]
+Tesa (neutral): No somos amigos. Somos dos con la misma avería. Juega.
+[fin]
+Corvin Dast (neutral): La confianza no detiene el agua.
+[duelo: corvin_dast]
+[si no]
+[música: torre_cerrada]
+[entra: Corvin Dast (neutral) izquierda]
+[entra: Tesa (enojo) derecha]
+Corvin Dast (neutral): Cuando ella caiga, cierro los candados. Todos a la vez. Sin dolor.
+[si: bandera candado_lira=roto]
+Tesa (tristeza): Tú le rompiste el candado a Lira. Te oí contarlo. ¿Qué pasó con eso?
+[si no]
+Tesa (neutral): Desde el camino ya los dejabas puestos. Tardé en verlo.
+[fin]
+[si: postura tesa=enemigo|amenaza]
+Tesa (enojo): Me das miedo cuando ganas. Por eso tengo que ganarte hoy.
+[si no]
+Tesa (tristeza): No quiero jugar contra ti. Pero quiero menos quedarme mirando.
+[fin]
+Tic chasquea una sola vez.
+[duelo: tesa]
+[fin]
+
+=== victoria: corvin_dast
+[fondo: cima_tormenta]
+[música: torre_abierta]
+[entra: Tesa (neutral) izquierda]
+[entra: Corvin Dast (tristeza) derecha]
+[sonido: PILE_OPEN]
+Los candados caen uno tras otro. Suenan como monedas en la escalera.
+Corax abre el pico. El candado cae. Le dice a Dast una sola palabra, muy bajo.
+Corvin Dast (sorpresa): No. Esa palabra no. Tú no puedes...
+[elección: t1_c9_dast]
+> Llamarlo antes de que baje (confianza corvin_dast +1; bandera dast_llamado=si)
+> Dejarle el paso libre (respeto corvin_dast +1; confianza tesa +1)
+[si: opción 1]
+Se detiene en el primer peldaño. No se vuelve. Luego sigue bajando, más despacio.
+[si no]
+Corvin Dast (neutral): Gracias por no mirarme.
+[fin]
+[sale: Corvin Dast]
+[fondo: final_mano_abierta]
+[sonido: CRYSTAL]
+El reloj arranca. Se adelanta, duda, se atrasa. Cada espíritu empuja cuando quiere.
+Tesa (alegre): Va desfasado. Tres minutos. Es el peor trabajo de mi vida. Me encanta.
+[entra: Septima (alegre) derecha]
+Septima (alegre): ¿Ya es mañana?
+[carta: septima]
+Los caldereros izan el Estandarte de Ferrum y te lo ponen en las manos.
+La Voluntad: Uno de ustedes empieza a entender.
+Ulu (duda): ...
+Tesa (sorpresa): ¿«Uno»? ¿Cuál? Ulu, tú conoces esa voz.
+Ulu no dice nada. Se acurruca.
+[sale: Tesa]
+[sale: Septima]
+[entra: Ivo Sarn (neutral) derecha]
+Al pie de la torre, un aprendiz de forja sostiene una carta completamente en blanco.
+Ivo Sarn (neutral): Esto era un espíritu. En Aurea ya no se devuelven.
+
+=== victoria: tesa
+[fondo: cima_calma]
+[música: torre_cerrada]
+[entra: Corvin Dast (neutral) izquierda]
+[entra: Tesa (tristeza) derecha]
+[sonido: BANISH]
+Los candados se cierran a la vez. Un solo golpe, limpio. Después, nada.
+[fondo: final_mano_cerrada]
+El reloj anda. Ni un segundo de más. No se oye ni el vapor.
+Corvin Dast (neutral): Escucha. Nadie corre. Nadie se ahoga.
+Tesa (tristeza): Nadie hace nada. Tic no quiere marcar el compás.
+Tesa (enojo): Voy a detenerte. No hoy. Cuando sepa cómo devolverles la voz.
+[elección: t1_c9_tesa]
+> Ofrecerle quedarse a afinarlo (confianza tesa +1; bandera tesa_oferta=si)
+> Dejar que se marche (respeto tesa +1; confianza corvin_dast +1)
+[si: opción 1]
+Tesa (neutral): Se afina lo que suena.
+[si no]
+Te mira una vez más, por si cambias de idea. Luego baja.
+[fin]
+[sale: Tesa]
+[entra: Septima (neutral) derecha]
+Septima despierta y espera una orden. No pregunta qué día es.
+[carta: septima]
+El gremio iza el Estandarte de Ferrum. Aplauden a la hora exacta.
+La Voluntad: Uno de ustedes empieza a entender.
+Ulu (duda): ...
+Corvin Dast (sorpresa): ¿Uno? Búho, tú conoces esa voz.
+Ulu no dice nada.
+[sale: Corvin Dast]
+[sale: Septima]
+[entra: Ivo Sarn (neutral) derecha]
+Al pie de la torre, un aprendiz de forja sostiene una carta completamente en blanco.
+Ivo Sarn (neutral): Esto era un espíritu. En Aurea ya no se devuelven.
+
+=== derrota
+[fondo: cima_tormenta]
+[música: vn_tranquila]
+[si: mano abierta]
+[entra: Tesa (neutral) izquierda]
+Tesa (neutral): Algo falló. Se revisa. La torre no se va a ningún lado.
+[si no]
+[entra: Corvin Dast (neutral) izquierda]
+Corvin Dast (neutral): El dique aguanta otro intento. Respira.
+[fin]
+Ulu (habla): Una línea suya apaga tus trazos. Si tiene dos juntas, tápale el hueco.
+Ulu (celebra): Y si no sale el nudo, quitarle vida también vale. ¡Muchísimo!
+
+=== repetir
+[fondo: cima_calma]
+[música: vn_tranquila]
+[si: mano abierta]
+[entra: Corvin Dast (neutral) derecha]
+[varía]
+Corvin Dast (neutral): Volví a mirar el reloj. Sigue mal. Sigue andando.
+Corvin Dast (neutral): No lo entiendo. Juguemos.
+[o]
+Corax ladea la cabeza. Ya no lleva candado.
+Corvin Dast (tristeza): Desde aquella palabra me mira sin parar. Siéntate.
+[o]
+[si: fama temible]
+Corvin Dast (neutral): Has ganado mucho. Ten cuidado: así empecé a creer que no podía fallar.
+[si no]
+Corvin Dast (neutral): Perder te ha enseñado algo. A mí me costó una casa.
+[fin]
+Corvin Dast (neutral): Enséñame qué salvas cuando sube el agua.
+[fin]
+[duelo: corvin_dast]
+[si no]
+[entra: Tesa (neutral) derecha]
+[varía]
+Tesa (neutral): El reloj no ha fallado ni un segundo. Vengo a hacer que falle algo.
+[o]
+Tesa (tristeza): Traje a Bolt. Todavía habla. Quería que lo supieras.
+Tesa (neutral): Juega.
+[o]
+[si: fama temible]
+Tesa (neutral): Ya te tienen miedo en la plaza. Saludan más bajo.
+[si no]
+Tesa (neutral): Todavía fallas alguna jugada. Es lo más vivo que queda aquí.
+[fin]
+Tesa (neutral): Segunda prueba.
+[fin]
+[duelo: tesa]
+[fin]

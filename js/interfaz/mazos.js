@@ -295,6 +295,7 @@ Game.Mazos = {
 	seleccionPartida: function(modo) {
 		var M = Game.Mazos, out = {player: null, opponent: null, avisos: []};
 		if (modo !== "cpu" && modo !== "local") return out;
+		if (modo === "cpu" && Game.Aventura && Game.Aventura.actual) return M.seleccionAventura(out);
 		var act = M.activo(), m = act ? M.buscar(act) : null;
 		if (m) {
 			var e = M.estado(m.ids);
@@ -308,6 +309,28 @@ Game.Mazos = {
 			else out.avisos.push("El mazo rojo «" + M.titulo(M.rojoLocal) + "» no es legal: se usa uno aleatorio.");
 		}
 		return out;
+	},
+
+	/**
+	 * AVENTURA (25-dic-2026): solo se juega con cartas obtenidas (Game.Album). Con un mazo activo legal y todo tuyo, ese; si no, el mazo inicial.
+	 * El rival lleva el mazo hecho de su set (Game.Aventura.mazoRival) o uno al azar.
+	 */
+	seleccionAventura: function(out) {
+		var M = Game.Mazos, act = M.activo(), m = act ? M.buscar(act) : null, faltan, ini;
+		out.opponent = Game.Aventura.mazoRival();
+		if (m && M.estado(m.ids).valido) {
+			faltan = M.sinObtener(m.ids);
+			if (!faltan) { out.player = m.ids.slice(); return out; }
+			out.avisos.push("En Aventura solo viajan las cartas de tu Álbum. A «" + M.titulo(m.nombre) + "» le " + (faltan === 1 ? "falta 1" : "faltan " + faltan) + ": juegas con tu mazo inicial.");
+		}
+		ini = Game.ALBUM.INICIALES.map(function(s) { return M.hecho("set:" + s); }).filter(function(x) { return x && M.estado(x.ids).valido; })[0];
+		if (ini) out.player = ini.ids.slice();
+		return out;
+	},
+	/** Cuántas cartas de la lista no están obtenidas en el Álbum. */
+	sinObtener: function(ids) {
+		var d = Game.Album.leer();
+		return ids.filter(function(id) { return Game.Album.estado(id, d) !== "obtenida"; }).length;
 	},
 
 	/** Fuerza de un mazo en números: cartas, maná, suma de los lados, lados de 8 o más y cartas con elemento. */
@@ -412,7 +435,9 @@ Game.Mazos = {
 	htmlCatalogo: function() {
 		var M = Game.Mazos, ed = M.ed, L = M.logica();
 		if (!ed || !L) return "";
-		var res = L.filtrar(M.criterios()), paginas = Math.max(1, Math.ceil(res.length / M.PAGINA));
+		var res = L.filtrar(M.criterios()), album = M.ed.f.mias && Game.Album ? Game.Album.leer() : null;
+		if (album) res = res.filter(function(c) { return Game.Album.estado(c.id, album) === "obtenida"; });
+		var paginas = Math.max(1, Math.ceil(res.length / M.PAGINA));
 		if (ed.pagina >= paginas) ed.pagina = paginas - 1;
 		if (ed.pagina < 0) ed.pagina = 0;
 		var en = {}, i;
@@ -468,6 +493,7 @@ Game.Mazos = {
 			'<label>Coste ' + num("manaMin", "mín", f.manaMin) + '–' + num("manaMax", "máx", f.manaMax) + '</label>' +
 			'<label>Set ' + num("set", "1-100", f.set) + '</label>' +
 			'<label title="Valor mínimo de cada lado (1-10; A = 10): arriba, derecha, abajo, izquierda">Lado mín. ↑' + num("v0", "", f.lado[0]) + '→' + num("v1", "", f.lado[1]) + '↓' + num("v2", "", f.lado[2]) + '←' + num("v3", "", f.lado[3]) + '</label>' +
+			(Game.Album ? '<select data-f="mias" title="En Aventura solo se juega con cartas de tu Álbum">' + opt(0, "Cartas: todas", !f.mias) + opt(1, "Solo las que tengo", f.mias === 1) + '</select>' : '') +
 			'<label>Orden <select data-f="orden">' + opt("id", "id", f.orden === "id") + opt("mana", "coste", f.orden === "mana") + '</select>' +
 			'<select data-f="dir">' + opt(1, "↑ asc.", f.dir === 1) + opt(-1, "↓ desc.", f.dir === -1) + '</select></label>' +
 			'<button data-acc="limpiarFiltros">Limpiar filtros</button>';
@@ -702,7 +728,7 @@ Game.Mazos = {
 	},
 
 	filtrosNuevos: function() {
-		return {texto: "", nivel: 0, elemento: "", manaMin: null, manaMax: null, set: 0, lado: [null, null, null, null], orden: "id", dir: 1};
+		return {texto: "", nivel: 0, elemento: "", manaMin: null, manaMax: null, set: 0, mias: 0, lado: [null, null, null, null], orden: "id", dir: 1};
 	},
 
 	nuevo: function() {
@@ -819,6 +845,7 @@ Game.Mazos = {
 		else if (clave === "elemento") f.elemento = String(valor);
 		else if (clave === "set") f.set = n || 0;
 		else if (clave === "manaMin" || clave === "manaMax") f[clave] = n;
+		else if (clave === "mias") f.mias = n ? 1 : 0;
 		else if (/^v[0-3]$/.test(clave)) f.lado[+clave.charAt(1)] = n;
 		else if (clave === "orden") f.orden = (valor === "mana") ? "mana" : "id";
 		else if (clave === "dir") f.dir = (n === -1) ? -1 : 1;

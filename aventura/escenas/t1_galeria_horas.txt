@@ -1,0 +1,56 @@
+[título: Galería de las horas detenidas]
+
+=== antes
+[fondo: galeria_horas]
+[música: sotano]
+[sonido: PANEL_OPEN]
+Bajo el sótano, los relojes no se mueven. Cada uno marca una hora distinta.
+Ulu (habla): Arriba siempre son las siete. Aquí es siempre cuando quieren.
+En un atril esperan las actas del último torneo, amarillas y atadas con hilo.
+«Acta de la final. Comparecen tres. La Orden del Compás da fe».
+[sonido: HOVER]
+Ulu (duda): ...
+«Regla pedida por el público: silencio. Se concede».
+«Quien gane pasará al Centro. Los relojes de la sala se dan por buenos».
+«Un finalista pide un receso. Trae agua para todos. Se anota por inusual».
+«Fin del duelo. Aplausos. Hay campeón». El nombre es un borrón de tinta.
+«Se esperó su regreso hasta el cierre. Se cierra sin él».
+Falta la hoja siguiente. Alguien la cortó con mucho cuidado.
+[si: travesía 2+]
+La recordabas cortada. No recordabas que el hilo estuviera nuevo.
+[fin]
+[si: fama temible]
+Al margen: «El público que tema a un candidato guardará igualmente silencio».
+[si no]
+Al margen: «El público que se ría de un candidato guardará igualmente silencio».
+[fin]
+[elección: t1_galeria_acta]
+> Copiar el acta (bandera acta_copiada=si; confianza otto -1)
+> Atarla como estaba (bandera acta_copiada=no; confianza otto +1)
+[si: opción 1]
+La copia cabe en un bolsillo. Pesa más de lo que debería.
+[si no]
+Atas el hilo. Un reloj avanza un solo segundo y se vuelve a parar.
+[fin]
+Bajo el atril, entre polvo, hay una carta que nadie anotó.
+[sonido: RARE_REVEAL]
+[carta: galeria]
+[si: mano abierta]
+La carta está fría. Al rato, en tu mano, se templa.
+[si no]
+La carta está fría. La guardas en tu mazo sin que rechiste.
+[fin]
+Ulu (habla): Vámonos. Por favor.
+[superado]
+
+=== repetir
+[fondo: galeria_horas]
+[música: sotano]
+[varía]
+Las actas siguen en el atril. La hoja que falta sigue faltando.
+[o]
+Un reloj marca una hora distinta a la de la última visita. Nadie le dio cuerda.
+[o]
+Ulu (duda): Aquí hablo bajito. No sé por qué. Será el polvo.
+[fin]
+[superado]

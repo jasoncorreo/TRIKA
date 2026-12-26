@@ -1,0 +1,76 @@
+# Nexo del Norte: Oren. La lección de los santuarios que se apagan, y dos voces en el eco.
+[título: Lo que no dices]
+
+=== antes
+[fondo: nexo]
+[música: santuarios]
+Escarcha en el aire, piedra seca bajo los pies. Aquí cada susurro vuelve entero.
+[entra: Oren (neutral) derecha]
+[si: superado nexoO]
+Oren: Otra vez tú. El santuario del oeste habla bien de tus botas.
+[si no]
+Oren: Baja la voz. Este santuario repite lo que oye.
+[fin]
+[sonido: HOVER]
+El eco dice «vuelve». Tiene la voz de Oren. Él no ha abierto la boca.
+Ulu (duda): Eso no lo has dicho ahora.
+Oren (tristeza): Ahora, no.
+[elección: nexo_n_eco]
+> Preguntar a quién se lo dijo (confianza oren +1; mano abierta)
+> Hacer como que no se ha oído (respeto oren +1; mano cerrada)
+[si: opción 1]
+Oren: A alguien que barría mejor que yo. Se fue a buscar torneo. Hasta ahí llego.
+[si no]
+Oren (sorpresa): ...Gracias. Casi todo el que oye eso quiere abrirlo.
+[fin]
+[si: fama temible]
+Oren (enojo): Vienes ganando fuerte. Las esquinas no se asustan.
+[fin]
+[si: fama novel]
+Oren: Pierdes a menudo, me cuentan. Bien. Aún miras el suelo.
+[fin]
+Oren: Cuatro esquinas tuyas a la vez y se acabó. Mientras los dos sigan enteros.
+Ulu (habla): Si alguien baja a 10 de vida o menos, los santuarios se apagan. No vuelven.
+[duelo: oren]
+
+=== victoria
+[fondo: nexo]
+[música: santuarios]
+[entra: Oren (neutral) derecha]
+Oren: Aún estaba defendiendo una esquina cuando me di cuenta de que ya había perdido.
+[si: postura oren=aliado|rival]
+Oren (alegre): Te lo digo porque a ti te lo puedo decir. No lo grites, que repite.
+[si no]
+Oren: No lo celebres alto. Luego lo oigo toda la noche.
+[fin]
+Junto al muro hay dos escobas. Una tiene el mango gastado. La otra, escarcha.
+Un espíritu duerme apoyado en la segunda. Despierta, bosteza y te sigue.
+[carta: nexo_norte]
+Ulu (duda): Se ha llevado la escarcha con él.
+Oren (sorpresa): Llevaba ahí desde que ella se fue.
+Oren se calla. El eco, por una vez, también.
+
+=== derrota
+[fondo: nexo]
+[música: santuarios]
+[entra: Oren (neutral) derecha]
+Oren: El eco ya se está riendo. No le hagas caso, hace lo mismo conmigo.
+Ulu (habla): Las esquinas pronto, mientras los dos tengan más de 10. Luego ya no cuentan.
+
+=== repetir
+[fondo: nexo]
+[música: santuarios]
+[entra: Oren (neutral) derecha]
+[varía]
+Oren: He practicado el silencio. El santuario no ha notado diferencia.
+[o]
+Oren: Juguemos bajito.
+Ulu (celebra): ¡Bajito! Ji, ji... Perdón.
+[o]
+[si: tras derrota]
+Oren: El santuario recuerda cómo perdiste. Yo prefiero ver cómo vuelves.
+[si no]
+Oren (alegre): La última vez me dejaste sin excusas. He barrido unas nuevas.
+[fin]
+[fin]
+[duelo: oren]

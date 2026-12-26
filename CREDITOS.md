@@ -88,8 +88,18 @@ Todos los efectos `sounds/sfx-*.wav` son propios, generados con `tools/sonido/so
 | `tools/sonido/fuentes_usuario/trueno_cercano.wav` | Yei, autor del juego | Propia | Del autor del juego | Rayos de los bonos (`sfx-lightning.wav`) y elemento Rayo (`sfx-elem-thunder.wav`) |
 | «Necromancer spell 3» (mezclado con sonidos propios; la fuente no se reparte) | Yodguard | Pixabay Content License | https://pixabay.com/sound-effects/film-special-effects-necromancer-spell-3-533016/ | Exhumar una carta (`sfx-exhumar-1..4.wav`) y ¡RETORNO! (`sfx-retorno.wav`) |
 
+## Referencias de la novela gráfica
+
+La Aventura adapta la estructura y las técnicas de estos proyectos libres. No se copió texto, arte ni código.
+
+| Proyecto | Autor | Licencia | Origen |
+|---|---|---|---|
+| The Intercept (actitudes con contadores, ramas que se reúnen, texto que cambia al volver) | inkle | MIT | https://github.com/inkle/the-intercept |
+| ink (forma de escribir un guion con ramas) | inkle | MIT | https://github.com/inkle/ink |
+| Monogatari (historial, avance automático, saltar lo leído) | Monogatari | MIT | https://github.com/Monogatari/Monogatari |
+
 ## Material propio
 
-El logotipo (`img/logo.webp`) lo aportó el autor del juego. El cursor, el dorso de carta, la cara por defecto, el tablero, las animaciones de elementos, cristal, orbe y portal, el favicon, los textos de bonos y los efectos de sonido (salvo las grabaciones de la tabla anterior) se generan por código en `tools/`. El fondo, el marco por nivel, los valores, los iconos (SVG) y el texto de resultado se dibujan por código. La música de partida son las pistas de la tabla «Música» (CC0 y cuatro propias).
+El logotipo (`img/logo.webp`) lo aportó el autor del juego. Los fondos pintados (`img/fondos/`), el mapa y los personajes de la Aventura y las ilustraciones de cartas añadidas desde el 25-dic-2026 se generaron con ChatGPT a partir de indicaciones propias. El cursor, el dorso de carta, la cara por defecto, el tablero, las animaciones de elementos, cristal, orbe y portal, el favicon, los textos de bonos y los efectos de sonido (salvo las grabaciones de la tabla anterior) se generan por código en `tools/`. El fondo, el marco por nivel, los valores, los iconos (SVG) y el texto de resultado se dibujan por código. La música de partida son las pistas de la tabla «Música» (CC0 y cuatro propias).
 
 Final Fantasy y Triple Triad son marcas de Square Enix. TRIKA no está afiliado ni respaldado por Square Enix.

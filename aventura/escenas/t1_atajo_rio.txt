@@ -1,0 +1,18 @@
+[título: El atajo del río]
+
+=== antes
+[fondo: atajo_rio]
+[música: umbra]
+El río se estrecha entre árboles violetas. Las piedras de paso brillan.
+[sonido: ELEM_AGUA]
+Ulu (celebra): ¡El atajo! Yo sabía que existía. Desde hace un momento.
+Cada piedra cede un poco al pisarla, como si te reconociera.
+[si: fama temible]
+Los peces se esconden. Uno se queda a mirarte, por valiente o por distraído.
+[si no]
+Los peces te acompañan de piedra en piedra, sin ninguna prisa.
+[fin]
+Al fondo hay luz turquesa y el borde claro de un santuario.
+Ulu (duda): Del otro lado está el Nexo del Oeste. Quien lo guarda no regala el paso.
+Ulu (habla): Mira atrás una vez. Las pozas siguen ahí, con sus dos lunas.
+[superado]

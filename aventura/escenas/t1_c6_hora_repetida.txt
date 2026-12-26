@@ -1,0 +1,144 @@
+[título: La hora repetida]
+
+=== antes
+[fondo: plaza_reloj]
+[música: ferrum]
+[sonido: LESSON_STEP]
+El gran reloj marca las siete. Un panadero saca su pan, lo huele, lo mete y lo vuelve a sacar.
+[entra: Bram (alegre) izquierda]
+Bram (alegre): ¡Qué ciudad! Llevo tres desayunos y ninguno cuenta.
+[si: travesía 2+]
+Ulu (duda): Otra vez las siete. Y esta vez yo también me acuerdo.
+[si no]
+Ulu (duda): Ese panadero ya sacó ese pan. Lo vi. Y lo vi. Y lo... uy.
+[fin]
+[entra: Tesa (neutral) derecha]
+Una mecánica revisa engranajes. En su muñeca, un grillo de bronce marca el compás.
+Tesa (neutral): Cuidado con los pies. Ese engranaje estaba contado.
+Bram (alegre): ¡Tranquila! Llegó el elegido.
+Tesa (neutral): No está en el plano.
+[si: fama temible]
+Tesa (neutral): Y tú. Te conozco de oídas. Dicen que tus rivales recogen rápido.
+[fin]
+[si: fama novel]
+Tesa (neutral): ¿Juegas? No tienes callo de barajar.
+[fin]
+Tesa (neutral): Bolt, a tu sitio. Es mi mejor pieza.
+[elección: t1_c6_piezas]
+> Decir que tienen nombre (mano abierta; confianza tesa -1; respeto tesa +1)
+> Preguntar qué pieza falla (mano cerrada; confianza tesa +1)
+[si: opción 1]
+Tesa (enojo): Los tornillos no contestan si les pones nombre.
+[si no]
+Tesa (sorpresa): Alguien que pregunta antes de tocar. Fallan todas. Ninguna está rota.
+[fin]
+Tic chasquea dos veces. Tesa mira al grillo, luego te mira a ti.
+Tesa (neutral): Estorbas. Duelo. Tic mide: doce turnos tuyos, o seis minutos.
+Tesa (neutral): Gana dentro de eso y te digo dónde pasar el rato sin estorbar.
+Bram (alegre): ¡Obvio que puede! Lo entrené yo. Mirando.
+[duelo: tesa]
+
+=== victoria: tesa
+[fondo: plaza_reloj]
+[música: vn_tranquila]
+[entra: Tesa (neutral) derecha]
+A mitad del duelo, Tesa lanzó a Bolt al Vórtice. Maná por carta: una cuenta limpia.
+[sonido: CRYSTAL]
+[entra: Bolt (alegre) centro]
+El sello ya está rehecho. Bolt chisporrotea, la mira y hace una reverencia torcida.
+Bolt (alegre): Gracias.
+Tesa (sorpresa): ...¿Gracias de qué? Te gasté.
+Bolt (alegre): Sirvió.
+[sale: Bolt]
+Tesa (tristeza): ¿En qué plano se anota eso?
+[elección: t1_c6_gracias]
+> Decirle que lo anote aunque no quepa (confianza tesa +2)
+> Decirle que primero el reloj (respeto tesa +1)
+[si: opción 1]
+Saca una libreta. Escribe una palabra, la subraya y la tapa con el pulgar.
+[si no]
+Tesa (neutral): Correcto. Primero lo que está roto. Creo que sé cuál de las dos cosas es.
+[fin]
+[sale: Tesa]
+[fondo: casa_empenos]
+En la plaza, la puerta de la Casa de Empeños está abierta.
+[entra: Edda Krell (neutral) derecha]
+Edda Krell (neutral): Casa de Empeños. Hoy un señor con un cuervo compró todos mis candados. Con recibo.
+[sale: Edda Krell]
+[fondo: plaza_reloj]
+[entra: Otto (neutral) derecha]
+Un relojero menudo te acerca una silla. Sobre la mesa, tu taza ya está servida.
+Otto (neutral): Mi libreta dice: «Hoy viene alguien que oye». Es mi letra. No recuerdo haberlo escrito.
+Otto (neutral): Exhumar a un caído da maná. Su poder sigue dormido y a ti te cuesta 1 de vida.
+Otto (neutral): Cada profanación te acorta la vida. Anota esto.
+[elección: t1_c6_descanso]
+> Dejar descansar a los caídos (mano abierta; confianza otto +1)
+> Exhumar si hace falta (mano cerrada; respeto otto +1)
+[si: opción 1]
+Otto (alegre): Holgura. Un buen reloj también la necesita.
+[si no]
+Otto (neutral): Puede hacer falta. Solo mira la cuenta antes de pagarla.
+[fin]
+[si: fama temible]
+Otto (neutral): Dicen que ganas mucho. A mí nadie me gana sin despeinarse.
+[si no]
+Otto (alegre): Y te aviso, sin ofender: a mí nadie me gana sin despeinarse.
+[fin]
+Otto (neutral): Quien me gane con más de diez de vida, o con los tres trazos, verá mi puerta.
+[duelo: otto]
+
+=== victoria: otto
+[fondo: plaza_reloj]
+[música: vn_tranquila]
+[entra: Otto (neutral) derecha]
+Otto se quita una lente, luego otra. Debajo hay una más.
+Otto (alegre): Bien dada esa cuerda. Ni un diente suelto.
+[entra: Bram (alegre) izquierda]
+Bram (alegre): ¿Y mi té? Llevo media hora de siete esperando.
+Otto (neutral): Ya lo bebiste. Varias veces.
+[sale: Bram]
+Saca una carta del chaleco, entre dos cadenas. Una figura menuda con un farol parpadea.
+Otto (tristeza): Nocto. Velaba las horas. Sigue anunciándolas, aunque no cambien.
+[sonido: RARE_REVEAL]
+[entra: Nocto (neutral) centro]
+Nocto (neutral): Las siete.
+[si: mano abierta]
+Otto (neutral): Déjalo que anuncie. Un día dirá otra cosa y querrá que alguien lo oiga.
+[si no]
+Otto (neutral): Llévalo con cuidado. A quien se le exige la hora exacta, se le gasta la voz.
+[fin]
+[carta: nocto]
+Ulu (duda): Otto, ¿quién sirvió esa taza antes de que llegáramos?
+Otto (neutral): Yo. Lo que no sé es cuántas mañanas llevo sirviéndola.
+
+=== derrota
+[fondo: plaza_reloj]
+[música: vn_tranquila]
+El reloj marca las siete. Por una vez es buena noticia: hay tiempo para repetir.
+[varía]
+Ulu (habla): Cuando ibas por un lado, la trampa estaba en el otro. Pasa. A mí con los espejos.
+[o]
+Ulu (habla): Buen duelo. Ya le viste las costuras. Ahora tira del hilo.
+[fin]
+Ulu (habla): Antes de colocar, mira qué lados suyos son bajos. El empate no voltea nada.
+
+=== repetir
+[fondo: plaza_reloj]
+[música: ferrum]
+[entra: Tesa (neutral) derecha]
+[varía]
+Tic chasquea tres veces.
+Tesa (neutral): Dice que ya te esperaba. Exagera. Dos chasquidos habrían bastado.
+Tesa (neutral): Doce turnos o seis minutos. El reto sigue en pie.
+[o]
+Tesa (neutral): Bolt preguntó por ti. Con chispas. Se revisa.
+Tesa (neutral): Juega rápido: doce turnos tuyos o seis minutos.
+[o]
+[si: mano cerrada]
+Tesa (neutral): Los tuyos ya no vibran. Los miro y no sé si eso es bueno.
+[si no]
+Tesa (alegre): Tus espíritus hacen ruido al llegar. Es... soportable.
+[fin]
+Tesa (neutral): Otra medición.
+[fin]
+[duelo: tesa]

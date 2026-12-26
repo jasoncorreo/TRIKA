@@ -1,0 +1,74 @@
+[título: Tejados escarchados]
+
+=== antes
+[fondo: tejados]
+[música: hielo]
+[sonido: ELEM_HIELO]
+Entre chimeneas y escarcha, alguien barrió un cuadrado perfecto para poner un tablero.
+[entra: Tesa (neutral) derecha]
+[si: superado ferrum/torre y mano cerrada]
+Tesa (neutral): Prometí detenerte. Hoy no. Hoy solo hay hielo.
+[si no]
+Tesa (neutral): Desde aquí no se ve el reloj. Por eso subo.
+[fin]
+[si: postura tesa=aliado]
+Tesa (alegre): Traje dos tazas. Por cálculo. Una sobra si no subías.
+[fin]
+[si: postura tesa=desden|enemigo]
+Tesa (neutral): No es una invitación. Es una medición pendiente.
+[fin]
+Tic chasquea de frío. Tesa lo tapa con la manga sin mirar.
+Tesa (neutral): En casilla de hielo, los de hielo suman 1. Los demás restan 1.
+Tesa (neutral): No te encariñes con el sitio antes de mirarlo.
+[duelo: tesa]
+
+=== victoria
+[fondo: tejados]
+[música: vn_tranquila]
+[entra: Tesa (sorpresa) derecha]
+Tesa se sienta en la cornisa. Mira la ciudad, el tablero, la ciudad.
+Tesa (neutral): De niña subía aquí a no arreglar nada.
+[sonido: ELEM_VIENTO]
+Resbala en la escarcha, cae sentada y Tic chasquea como una matraca.
+Se le escapa una sonrisa. Dura lo justo para que la veas.
+[elección: t1_tejados_sonrisa]
+> Decir que la viste (confianza tesa +1; bandera sonrisa_tesa=vista)
+> Mirar para otro lado (respeto tesa +1)
+[si: opción 1]
+Tesa (neutral): No está en el plano. Y no la vas a anotar.
+[si no]
+Tesa (alegre): Buen reflejo. El de mirar a otra parte.
+[fin]
+Deja junto a tu mano una carta cubierta de escarcha.
+[carta: tejados]
+Tesa (neutral): La encontré aquí arriba. Nunca me ha dicho de quién era.
+
+=== derrota
+[fondo: tejados]
+[música: hielo]
+[entra: Tesa (neutral) derecha]
+Tesa (neutral): Funcionó. Baja con cuidado, resbala.
+Tesa (neutral): Mira dónde están las casillas de hielo antes de gastar tu carta fuerte.
+Ulu (habla): Ella prepara la línea un turno antes. Córtale el hueco.
+
+=== repetir
+[fondo: tejados]
+[música: hielo]
+[entra: Tesa (neutral) derecha]
+[varía]
+Tesa (neutral): Barrí el tejado. No por ti. Bueno, por el tablero.
+[o]
+[si: bandera sonrisa_tesa=vista]
+Tesa (neutral): No voy a sonreír. Ya revisé la posibilidad.
+[si no]
+Tesa (neutral): Hace frío. Juega rápido.
+[fin]
+Tic chasquea, muy poco convencido.
+[o]
+[si: fama temible]
+Tesa (neutral): Abajo dicen que no se te puede ganar. Vine a comprobar la medida.
+[si no]
+Tesa (neutral): Has perdido alguna. Bien. Las piezas sin desgaste no se han usado.
+[fin]
+[fin]
+[duelo: tesa]

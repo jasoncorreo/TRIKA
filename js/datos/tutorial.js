@@ -26,7 +26,7 @@ Game.LECCIONES = (function() {
 			mano: [K(7, 3, 4, 5), K(5, 6, 3, 4), K(4, 4, 6, 7)],
 			tablero: {6: A(6, 4, 5, 3), 11: R(4, 7, 3, 5)},
 			pasos: [
-				{texto: "¡Hola! Soy Trika, el espíritu de este tablero. Llevo siglos esperando visita."},
+				{texto: "Soy " + Game.GUIDE_NAME + ", tu lechuza astral. Las cartas son espíritus; el tablero, el mundo."},
 				{texto: "TRIKA va de capturar cartas y formar líneas para dejar al rival sin vida.", resaltar: {zona: "tablero"}},
 				{texto: "Tú juegas con las azules. Tu mano está aquí abajo.", resaltar: {zona: "mano"}},
 				{texto: "Las rojas son del rival. Su mano no se ve: sería hacer trampa.", resaltar: {casilla: 11}},
@@ -43,7 +43,7 @@ Game.LECCIONES = (function() {
 			mano: [K(5, 4, 6, 3), K(3, 7, 4, 5), K(6, 3, 5, 4)],
 			guion: [{carta: K(2, 2, 2, 2), casillas: [16]}],
 			pasos: [
-				{texto: "Elige una carta de tu mano y llévala a una casilla vacía.", resaltar: {carta: K(5, 4, 6, 3), casilla: 6}, espera: {evento: "place", dueno: "jugador"}},
+				{texto: "Elige una carta de tu mano y llévala a una casilla vacía. Con calma.", resaltar: {carta: K(5, 4, 6, 3), casilla: 6}, espera: {evento: "place", dueno: "jugador"}},
 				{texto: "¡Perfecto! Al colocar una carta termina tu turno. Es lo único que lo termina.", gesto: "celebra"},
 				{texto: "Ahora juega el rival… y te vuelve a tocar."},
 				{texto: "Tu turno otra vez: coloca la segunda carta.", resaltar: {carta: K(3, 7, 4, 5), casilla: 7}, espera: {evento: "place", dueno: "jugador"}}   // enlace
@@ -60,7 +60,7 @@ Game.LECCIONES = (function() {
 			tablero: {6: R(3, 5, 6, 4), 11: R(2, 4, 5, 3)},
 			guion: [{carta: K(2, 2, 2, 2), casillas: [15]}],
 			pasos: [
-				{texto: "Cada carta tiene 4 números, uno por lado. El más alto manda.", resaltar: {casilla: 6}},
+				{texto: "Cada espíritu tiene 4 números, uno por lado. El más alto manda.", resaltar: {casilla: 6}},
 				{texto: "Pon tu 7 junto a su 4. Se comparan los lados que se tocan.", resaltar: {carta: K(4, 7, 5, 2), casilla: 5}, espera: {evento: "capture", dueno: "jugador"}},
 				{texto: "¡Capturada! Tu 7 gana a su 4 y la carta se vuelve azul.", gesto: "celebra"},
 				{texto: "La X vale 10, lo máximo. Y el 6 y el 9 van subrayados para no confundirlos."},
@@ -95,7 +95,7 @@ Game.LECCIONES = (function() {
 			tablero: {6: A(3, 8, 4, 5), 7: R(3, 3, 2, 2)},
 			pasos: [
 				{texto: "Mira tu 8. El rival acaba de ponerle al lado un 2. ¿Lo captura?", resaltar: {casillas: [6, 7]}},
-				{texto: "Pues no. Una carta solo ataca en el turno en que la colocas.", gesto: "duda"},
+				{texto: "Pues no. Tu espíritu solo ataca en el turno en que colocas la carta.", gesto: "duda"},
 				{texto: "Después se queda quieta, y el rival puede capturarla. Si la quieres, ¡ataca tú!", resaltar: {carta: K(4, 2, 5, 6), casilla: 8}, espera: {evento: "capture", dueno: "jugador"}}
 			],
 			solucion: [{siguiente: true}, {siguiente: true}, {jugar: K(4, 2, 5, 6), casilla: 8}]
@@ -112,7 +112,7 @@ Game.LECCIONES = (function() {
 			tablero: {5: A(6, 5, 4, 3), 6: A(4, 6, 5, 5), 14: R(3, 3, 3, 3)},
 			pasos: [
 				{texto: "Tienes dos cartas azules seguidas. Pon la tercera y mira qué pasa.", resaltar: {carta: K(5, 4, 3, 6), casilla: 7}, espera: {evento: "lines", dueno: "jugador"}},
-				{texto: "¡Línea! Las 3 cartas salen del tablero y el rival pierde 3 de vida.", gesto: "celebra"}
+				{texto: "¡Línea! 3 cartas salen del tablero: el rival pierde 3 de vida. Bien visto.", gesto: "celebra"}
 			],
 			solucion: [{jugar: K(5, 4, 3, 6), casilla: 7}, {siguiente: true}]
 		}, {
@@ -133,7 +133,7 @@ Game.LECCIONES = (function() {
 			tablero: {2: A(6, 5, 4, 3), 7: A(4, 6, 5, 5), 14: R(3, 3, 3, 3)},
 			pasos: [
 				{texto: "Las diagonales también cuentan. Mira estas dos en escalera.", resaltar: {carta: K(5, 4, 3, 6), casilla: 12}, espera: {evento: "lines", dueno: "jugador"}},
-				{texto: "¡Directa a su vida! Ahora, algo más grande.", gesto: "celebra"}
+				{texto: "Directa a su vida. Bien. Ahora, algo más grande.", gesto: "celebra"}
 			],
 			solucion: [{jugar: K(5, 4, 3, 6), casilla: 12}, {siguiente: true}]
 		}, {
@@ -155,7 +155,7 @@ Game.LECCIONES = (function() {
 			tablero: {6: R(3, 3, 3, 2), 7: A(5, 6, 4, 4), 13: A(6, 4, 5, 3), 14: A(4, 5, 4, 6)},
 			guion: [{carta: K(2, 2, 2, 2), casillas: [12]}],
 			pasos: [
-				{texto: "El orbe rojo es la vida. Empieza en 20, y quien llega a 0 pierde.", resaltar: {zona: "vida"}},
+				{texto: "El orbe rojo es la vida. Empieza en 20; quien llega a 0 pierde. Cuídala.", resaltar: {zona: "vida"}},
 				{texto: "Hoy al rival solo le quedan 6. Dos líneas de 3 y es tuyo."},
 				{texto: "Una carta capturada también cuenta para tu línea: ya es azul.", resaltar: {carta: K(4, 5, 3, 3), casilla: 5}, espera: {evento: "lines", dueno: "jugador"}},
 				{texto: "Otra línea de 3 y el rival cae.", resaltar: {carta: K(5, 4, 5, 5), casilla: 15}, espera: {ganar: true}}   // enlace
@@ -173,9 +173,9 @@ Game.LECCIONES = (function() {
 			mano: [K(4, 4, 4, 4), K(8, 8, 8, 8)],
 			mana: 8,
 			pasos: [
-				{texto: "El orbe azul es el maná. Colocar una carta cuesta maná.", resaltar: {zona: "mana"}},
+				{texto: "El orbe azul es maná, tu esencia. Colocar una carta lo cuesta.", resaltar: {zona: "mana"}},
 				{texto: "El coste está aquí, en la esquina de la carta.", resaltar: {cartas: [K(4, 4, 4, 4), K(8, 8, 8, 8)]}},
-				{texto: "Si al pagar te quedas en 0, pierdes. Un coste en rojo significa «¡peligro!».", gesto: "duda", resaltar: {zona: "mano"},
+				{texto: "La esencia es limitada: si al pagar quedas en 0, pierdes. Coste en rojo: «¡peligro!».", gesto: "duda", resaltar: {zona: "mano"},
 					espera: {evento: "place", dueno: "jugador", carta: K(4, 4, 4, 4)}}
 			],
 			solucion: [{siguiente: true}, {siguiente: true}, {jugar: K(4, 4, 4, 4), casilla: 6}]
@@ -190,8 +190,8 @@ Game.LECCIONES = (function() {
 			mana: 5,
 			pasos: [
 				{texto: "Quieres la carta grande, pero no te alcanza. Cambiemos cartas por maná.", resaltar: {carta: K(7, 7, 7, 7)}},
-				{texto: "Lleva una carta al portal de Sacrificios. Te da lo que cuesta.", resaltar: {zona: "sacrificios"}},
-				{texto: "Puedes sacrificar varias antes de colocar, pero no vuelven: van al Destierro."},
+				{texto: "Lleva una carta al portal de Sacrificios: se refina y te da su coste.", resaltar: {zona: "sacrificios"}},
+				{texto: "Puedes sacrificar varias antes de colocar. Van al Destierro: las pierdes para siempre."},
 				{texto: "No te pases: si no te queda ninguna jugada posible, pierdes.", gesto: "duda"},
 				{texto: "Sacrifica hasta poder pagar la carta grande y colócala.", resaltar: {carta: K(7, 7, 7, 7), casilla: 6},   // enlace: repite la meta
 					espera: {evento: "place", dueno: "jugador", carta: K(7, 7, 7, 7)}}
@@ -202,7 +202,7 @@ Game.LECCIONES = (function() {
 
 	var L11 = {
 		bloque: 3, titulo: "Exhumar", insignia: "Pala de plata",
-		meta: "Exhuma una carta y coloca otra de tu mano.", pista: "Abre el cementerio y pulsa «Exhumar» en la carta más cara.", logro: "¡Un poco tétrico, pero muy útil!",
+		meta: "Exhuma una carta y coloca otra de tu mano.", pista: "Abre el cementerio y pulsa «Exhumar» en la carta más cara.", logro: "Útil, sí. Pero se paga con vida.",
 		reglas: {BONUS_EXHUMAR: true},
 		escenas: [{
 			mano: [K(5, 5, 5, 5), K(6, 5, 5, 6)],
@@ -210,9 +210,9 @@ Game.LECCIONES = (function() {
 			mana: 3, vida: 10,
 			pasos: [
 				{texto: "Las cartas que salen del tablero van a tu cementerio. Ábrelo.", resaltar: {zona: "cementerio"}},
-				{texto: "Exhumar una carta te da su coste en maná, pero te quita 1 de vida."},
+				{texto: "Exhumar es profanar: ganas su coste en maná y pierdes 1 de vida."},
 				{texto: "Puedes exhumar las que quieras antes de colocar. La carta va al Destierro."},
-				{texto: "Ojo: si tu vida llega a 0 al exhumar, pierdes tú solito.", gesto: "duda"},
+				{texto: "Con cuidado: si al exhumar tu vida llega a 0, pierdes.", gesto: "duda"},
 				{texto: "Exhuma una carta y coloca otra de tu mano.", resaltar: {zona: "cementerio", carta: K(5, 5, 5, 5)},   // enlace: repite la meta
 					espera: {secuencia: [{evento: "sacrifice", dueno: "jugador", origen: "graveyard"}, {evento: "place", dueno: "jugador"}]}}
 			],
@@ -231,7 +231,7 @@ Game.LECCIONES = (function() {
 			mano: [K(5, 5, 4, 4), K(4, 3, 5, 3)],
 			tablero: {11: R(3, 3, 3, 3)},
 			pasos: [
-				{texto: "Las buenas jugadas te devuelven maná. Se llaman bonos, y hay muchos."},
+				{texto: "Las buenas jugadas te devuelven esencia: maná. Se llaman bonos, y hay muchos."},
 				{texto: "¡NEXO!: coloca una carta en una esquina y ganas +1.", resaltar: {casillas: [1, 4, 13, 16], carta: K(5, 5, 4, 4)},
 					espera: {evento: "bonus", dueno: "jugador", tipo: "NEXO"}}
 			],
@@ -270,7 +270,7 @@ Game.LECCIONES = (function() {
 			tablero: {7: R(3, 3, 4, 5)},
 			elementos: {6: "FUEGO"},
 			pasos: [
-				{texto: "Esta casilla arde. Una carta de Fuego aquí gana +1 en sus 4 lados.", resaltar: {carta: 1423, casilla: 6}, espera: {evento: "capture", dueno: "jugador"}},
+				{texto: "Este lugar arde. Una carta de Fuego en esta casilla gana +1 en sus 4 lados.", resaltar: {carta: 1423, casilla: 6}, espera: {evento: "capture", dueno: "jugador"}},
 				{texto: "Cualquier otra carta pierde 1, aunque no tenga elemento.", gesto: "duda"}
 			],
 			solucion: [{jugar: 1423, casilla: 6}, {siguiente: true}]
@@ -295,7 +295,7 @@ Game.LECCIONES = (function() {
 		}]
 	};
 
-	// Una escena de «ejemplo» (Trika juega) y otra de «reto» (el alumno) por bono; `intro` son globos informativos que van antes del ejemplo.
+	// Una escena de «ejemplo» (la guía juega) y otra de «reto» (el alumno) por bono; `intro` son globos informativos que van antes del ejemplo.
 	function ejemplo(texto, esc, carta, casilla, despues) {
 		var pasos = (esc.intro || []).slice();
 		pasos.push({texto: texto, demo: {jugar: carta, casilla: casilla}, resaltar: {carta: carta, casilla: casilla}});
@@ -319,7 +319,7 @@ Game.LECCIONES = (function() {
 		escenas: [
 			// TRÍADA: tres cartas de coste 3 en línea (+1)
 			ejemplo("¡TRÍADA!: línea de cartas con el mismo coste. +1 con 3 cartas, +2 con 4.", {
-				intro: [{texto: "Cuatro bonos, cuatro retos rápidos. Primero miras y luego lo haces tú."}],
+				intro: [{texto: "Cuatro bonos, cuatro retos. Primero miras; luego lo haces tú."}],
 				reglas: {BONUS_TRIADA: true}, mano: [K(3, 3, 4, 4)],
 				tablero: {5: A(4, 3, 3, 3), 6: A(3, 4, 3, 4), 14: R(3, 3, 3, 3)}
 			}, K(3, 3, 4, 4), 7),
@@ -355,7 +355,7 @@ Game.LECCIONES = (function() {
 		escenas: [
 			// ASEDIO: capturar una esquina rodeada por tus cartas (+2)
 			ejemplo("¡ASEDIO!: captura una carta que quede rodeada por las tuyas. +2. El borde ayuda.", {
-				intro: [{texto: "Estos salen menos, pero se celebran más."}],
+				intro: [{texto: "Estos salen poco. Hasta yo los aplaudo."}],
 				reglas: {BONUS_ASEDIO: true}, mano: [K(4, 5, 3, 6)], tablero: {1: R(3, 3, 3, 2), 5: A(6, 5, 4, 3), 14: R(3, 3, 3, 3)}
 			}, K(4, 5, 3, 6), 2),
 			reto("Ahora tú: rodea otra carta rival.", {reglas: {BONUS_ASEDIO: true}, mano: [K(5, 4, 6, 4), K(3, 2, 3, 2)], tablero: {13: R(3, 3, 2, 2), 14: A(6, 5, 4, 3), 3: R(3, 3, 3, 3)}},
@@ -372,7 +372,7 @@ Game.LECCIONES = (function() {
 			}, K(3, 10, 4, 5), 6, [{texto: "¿Cómo se gana a una X? En una casilla con elemento baja a 9. ¡Ahí es tuya!", gesto: "duda"}]),
 			reto("Ahora tú: captura otra X.", {reglas: {BONUS_DOMINIO: true}, mano: [K(3, 4, 10, 5), K(4, 4, 4, 4)], elementos: {10: "FUEGO"}, tablero: {10: R(10, 4, 4, 4), 4: R(3, 3, 3, 3)}},
 				K(3, 4, 10, 5), 6, bono("DOMINIO")),
-			// UMBRAL: exhumar con 7 cartas o más en el cementerio (el alumno hace las dos escenas: Trika no puede exhumar por él)
+			// UMBRAL: exhumar con 7 cartas o más en el cementerio (el alumno hace las dos escenas: la guía no puede exhumar por él)
 			reto("¡UMBRAL!: exhuma con 7 cartas o más en tu cementerio. +1 de propina.", {reglas: {BONUS_EXHUMAR: true, BONUS_UMBRAL: true}, mano: [K(5, 5, 5, 5)],
 				cementerio: [K(4, 2, 2, 2), K(4, 3, 2, 2), K(4, 2, 3, 2), K(4, 2, 2, 3), K(4, 3, 3, 2), K(4, 3, 2, 3), K(4, 2, 3, 3)], mana: 3, vida: 10},
 				K(4, 3, 3, 2), 0, bono("UMBRAL"), {solucion: [{exhumar: K(4, 3, 3, 2)}]}),
@@ -388,7 +388,7 @@ Game.LECCIONES = (function() {
 		escenas: [{
 			reglas: {BONUS_RESILIENCIA: true, BONUS_SUPER: true}, vida: 5, mano: [K(3, 5, 5, 3), K(4, 3, 5, 3)], tablero: {7: R(3, 3, 3, 2), 10: R(2, 3, 4, 3)},
 			pasos: [
-				{texto: "Hay dos ayudas que multiplican el maná de tus bonos."},
+				{texto: "Dos ayudas multiplican el maná de tus bonos. Atiende."},
 				{texto: "¡RESILIENCIA!: con 5 de vida o menos, tus bonos valen el doble.", resaltar: {zona: "vida", carta: K(3, 5, 5, 3), casilla: 6},
 					espera: {evento: "multiplicador", dueno: "jugador", campo: {multiplicador: 2}}}
 			],
@@ -427,7 +427,7 @@ Game.LECCIONES = (function() {
 				{texto: "Queda un solo hueco y no hay línea. ¿Qué pasa si se llena el tablero?", resaltar: {casilla: 11}},
 				{texto: "Cada carta le quita 1 de vida al rival de su dueño. ¡También las rojas!"},
 				{texto: "Sin líneas siempre quedan 8 y 8: los dos pierden 8 de vida."},
-				{texto: "Si los dos siguen en pie, el tablero se limpia y se sigue jugando."},
+				{texto: "Si los dos siguen en pie, el tablero se limpia. El mundo sigue, y la partida también."},
 				{texto: "Tú tienes 12 y el rival 8. Haz la cuenta… y coloca.", gesto: "duda", resaltar: {carta: K(1, 1, 1, 1), casilla: 11}, espera: {ganar: true}}
 			],
 			solucion: [{siguiente: true}, {siguiente: true}, {siguiente: true}, {siguiente: true}, {jugar: K(1, 1, 1, 1), casilla: 11}]
@@ -442,7 +442,7 @@ Game.LECCIONES = (function() {
 			tablero: {5: A(6, 5, 4, 3), 6: A(4, 6, 5, 5), 7: A(5, 4, 4, 5), 14: R(3, 3, 3, 3)},   // la línea ya formada solo se señala: nadie juega en esta escena
 			pasos: [
 				{texto: "¿Ves el triángulo dorado? Marca dónde se empieza a leer.", resaltar: {zona: "esquina"}},
-				{texto: "Las cosas ocurren en orden, como al leer un libro desde esa esquina."},
+				{texto: "Todo ocurre en orden, como al leer un libro desde esa esquina. Paciencia."},
 				{texto: "La esquina se sortea en cada partida y vale para los dos."},
 				{texto: "Estas 3 cartas van a salir. ¿Cuál sale primero? Tócala.", gesto: "duda", resaltar: {casillas: [5, 6, 7]}, espera: {tocar: [7, 6, 5]}}
 			],
@@ -457,7 +457,7 @@ Game.LECCIONES = (function() {
 			mano: [3232, 1433, 4112],
 			tablero: {11: R(3, 3, 3, 3)},
 			pasos: [
-				{texto: "Algunas cartas tienen una habilidad. Toca esta para leerla.", leer: 3232, resaltar: {carta: 3232}},
+				{texto: "Algunos espíritus guardan una habilidad. Toca esta carta para leerla.", leer: 3232, resaltar: {carta: 3232}},
 				{texto: "Lo primero que dice es cuándo se activa. Por ejemplo, «Al colocar».", leer: 3232},
 				{texto: "Otras se activan al sacrificarlas, al salir del tablero o al revivir."},
 				{texto: "Y las auras duran mientras la carta siga en su sitio."},
@@ -478,7 +478,7 @@ Game.LECCIONES = (function() {
 			mano: [K(4, 4, 6, 4), K(3, 2, 3, 2)],
 			tablero: {1: A(5, 6, 4, 5), 4: A(6, 5, 5, 4), 13: A(5, 4, 6, 5), 16: R(3, 3, 3, 3), 6: R(3, 4, 3, 4)},
 			pasos: [
-				{texto: "Quitar vida no es la única forma de ganar. Mira las 4 esquinas: los Nexos.", resaltar: {casillas: [1, 4, 13, 16]}},
+				{texto: "También se gana sin quitar vida. Mira las 4 esquinas: Nexos, lugares sagrados.", resaltar: {casillas: [1, 4, 13, 16]}},
 				{texto: "Si al terminar tu jugada las 4 son azules, ganas al instante."},
 				{texto: "Las capturadas cuentan. Si alguien baja a 10 de vida, los Nexos se apagan."},
 				{texto: "Y al revés: si el rival tiene 3, ¡defiende la cuarta!", gesto: "duda"},
@@ -491,7 +491,7 @@ Game.LECCIONES = (function() {
 
 	var L21 = {
 		bloque: 5, titulo: "La Tríada Perfecta", insignia: "Tríada Perfecta",
-		meta: "Forma la diagonal y enciende el tercer símbolo.", pista: "Falta una carta en la diagonal que brilla.", logro: "¡Tríada Perfecta! Se me han erizado los cristales.",
+		meta: "Forma la diagonal y enciende el tercer símbolo.", pista: "Falta una carta en la diagonal que brilla.", logro: "¡Tríada Perfecta! Pocas veces se me erizan las plumas.",
 		reglas: {VICTORIA_TRIADA: true},
 		escenas: [{
 			mano: [K(5, 4, 3, 6), K(3, 2, 3, 2)],
@@ -517,7 +517,7 @@ Game.LECCIONES = (function() {
 			mano: [K(1, 1, 1, 1), K(1, 1, 1, 2), K(8, 7, 6, 8), K(7, 8, 7, 6), K(6, 7, 8, 7), K(8, 6, 7, 7), K(6, 8, 7, 6)],   // 7 cartas: se pueden ofrecer hasta 6
 			pasos: [
 				{texto: "Antes de jugar se decide quién empieza, con una subasta secreta."},
-				{texto: "Ofrece de 0 a 6 cartas de tu mano. Quien ofrece más empieza, pero las pierde."},
+				{texto: "Ofrece de 0 a 6 cartas, tus espíritus. Quien ofrece más empieza, pero las pierde."},
 				{texto: "Si no ganas, recuperas las tuyas. Si hay empate, se sortea."},
 				{texto: "Gana la subasta con 2 cartas que no te sirvan.", gesto: "duda", espera: {evento: "auction", dueno: "jugador", campoMin: {cost: 2}}}   // enlace: repite la meta
 			],
@@ -561,7 +561,7 @@ Game.LECCIONES = (function() {
 		escenas: [{
 			pasos: [
 				{texto: "Llegó el día. Una partida de verdad contra Aprendiz, con todas las reglas."},
-				{texto: "Yo estaré aquí, callando casi todo el rato. Casi.", gesto: "duda"},
+				{texto: "Yo miraré desde mi rama, callada casi siempre. Casi.", gesto: "duda"},
 				{texto: "Gana la partida.", espera: {ganar: true}, libre: true}   // enlace: repite la meta
 			],
 			solucion: []
@@ -581,7 +581,7 @@ Game.TEXTOS_APRENDER = {
 	bloqueCompleto: "¡Bloque completo! Cada vez me cuesta más enseñarte algo nuevo.", examenPerdido: "Nadie nace leyenda. ¿La revancha?"
 };
 
-/** Consejos de Trika durante las partidas (cada uno sale una sola vez). */
+/** Consejos de la guía durante las partidas (cada uno sale una sola vez). */
 Game.CONSEJOS_TRIKA = [
 	{id: "captura", texto: "¡Tuya! Una carta capturada ya cuenta para tus líneas."},
 	{id: "meCapturan", texto: "Te la han quitado. Puedes recuperarla si la capturas tú."},
@@ -589,13 +589,16 @@ Game.CONSEJOS_TRIKA = [
 	{id: "lineaRival", texto: "¡Ay! Intenta cortar sus líneas antes de que tenga 3."},
 	{id: "bono", texto: "¡Un bono! Es maná de regalo por jugar bien."},
 	{id: "combo", texto: "¡COMBO! Juntar bonos distintos da todavía más maná."},
-	{id: "manaBajo", texto: "Te queda poco maná. Puedes sacrificar o exhumar antes de colocar."},
-	{id: "manoCorta", texto: "Te quedan pocas cartas. Piénsalo antes de sacrificar."},
+	{id: "manaBajo", texto: "Poco maná, tu esencia. Puedes sacrificar o exhumar antes de colocar."},
+	{id: "manoCorta", texto: "Quedan pocas cartas. Sacrificar una es perderla: piénsalo."},
 	{id: "vidaBaja", texto: "Poca vida, pero ahora tus bonos valen el doble. ¡Resiste!"},
 	{id: "nexosRival", texto: "¡Cuidado! Si consigue la cuarta esquina, gana."},
 	{id: "triadaRival", texto: "Forma una línea tuya y le apagarás los símbolos."},
 	{id: "casiLleno", texto: "Tablero casi lleno. Si se llena sin líneas, los dos pierden 8 de vida."},
-	{id: "mazoCorto", texto: "Te queda poco mazo. Si no puedes robar, pierdes."}
+	{id: "mazoCorto", texto: "Poco mazo, poco poder. Si no puedes robar, pierdes."},
+	{id: "exhumar", texto: "Has profanado el cementerio. Ese maná se paga con vida: 1 por carta."},
+	{id: "nexo", texto: "¡NEXO! Las esquinas son lugares sagrados: colocar ahí da maná."},
+	{id: "triada", texto: "Un símbolo encendido. Con los 3 ganas; una línea rival los apaga."}
 ];
 
 /** Relleno de los mazos (cartas baratas y distintas, que no chocan con las de las escenas ni con la mano del rival): para que haya mazo que robar. */

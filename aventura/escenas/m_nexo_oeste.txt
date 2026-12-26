@@ -1,0 +1,77 @@
+# Nexo del Oeste: Oren. La piedra se enciende antes de tiempo.
+[título: La escoba del santuario]
+
+=== antes
+[fondo: nexo]
+[música: santuarios]
+Piedra clara, ni una brizna de hierba. Alguien barre una losa que ya está limpia.
+[entra: Oren (neutral) derecha]
+Oren: Quítate el polvo.
+Ulu (habla): Se refiere a las botas. Creo. Sacude todo, por si acaso.
+[si: superado nexoN]
+Oren: Tú ya estuviste en el norte. Allí enseñan a limpiarse peor.
+[si no]
+Oren: Antes que a mí, se saluda al santuario.
+[fin]
+[elección: nexo_o_saludo]
+> Saludar y esperar a que la piedra conteste (confianza oren +2; mano abierta)
+> Saludar como manda la costumbre, sin añadir nada (respeto oren +1; mano cerrada)
+[sonido: CRYSTAL]
+La losa se enciende antes de que termines.
+Oren deja de barrer.
+[si: opción 1]
+Oren (sorpresa): La gente saluda y se va. Casi nunca espera respuesta.
+[si no]
+Oren (sorpresa): Palabras justas. Aun así, hacía mucho que no se encendía antes del duelo.
+[fin]
+Ulu (duda): Yo no he hecho nada. Lo digo porque me está mirando a mí.
+[si: fama temible]
+Oren (enojo): Dicen que ganas mucho. Aquí eso no abre ninguna puerta.
+[fin]
+[si: fama novel]
+Oren: Traes pocas victorias y la piedra igual responde. No te lo creas demasiado.
+[fin]
+Oren: Aquí ningún elemento toma partido. Si pierdes, no culpes al paisaje.
+[duelo: oren]
+
+=== victoria
+[fondo: nexo]
+[música: santuarios]
+[entra: Oren (neutral) derecha]
+Oren: Me moviste. La piedra lo anota y yo disimulo.
+[si: mano abierta]
+Oren: Tus espíritus pisan esto sin que los empujes. Se nota en el suelo.
+[si no]
+Oren: Los tuyos entraron en fila. Orden y respeto se parecen. No siempre.
+[fin]
+Algo asoma entre las losas, mira la escoba y decide irse contigo.
+[carta: nexo_oeste]
+Oren (tristeza): Ese salía cada tarde a mirar el camino. Conmigo, no. Con la otra.
+Ulu (duda): ¿Qué otra?
+[sale: Oren]
+Oren ya se ha puesto a barrer. No contesta.
+
+=== derrota
+[fondo: nexo]
+[música: santuarios]
+[entra: Oren (neutral) derecha]
+Oren: Siéntate. La piedra no tiene prisa y yo barro despacio.
+Ulu (habla): En la esquina solo te atacan por dos lados. Guarda ahí los números altos.
+
+=== repetir
+[fondo: nexo]
+[música: santuarios]
+[entra: Oren (neutral) derecha]
+[varía]
+Oren: Barrí las losas. Procura no notarlo mucho.
+Ulu (celebra): ¡Yo lo noto! Brillan. Un poquito.
+[o]
+Oren: Vuelves. La piedra me avisó antes que tus pasos.
+[o]
+[si: postura oren=aliado|rival]
+Oren (alegre): Dejé la escoba apartada para que puedas sentarte.
+[si no]
+Oren: Saluda primero. Ya sabes a quién.
+[fin]
+[fin]
+[duelo: oren]

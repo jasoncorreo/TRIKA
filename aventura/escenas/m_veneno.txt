@@ -1,0 +1,95 @@
+# Veneno: Varek. La zona muerta no está muerta del todo.
+[título: Respira poco]
+
+=== antes
+[fondo: zona_muerta]
+[música: veneno]
+Juncos secos, agua sin reflejo. Un farol turbio avanza sin apuro.
+[entra: Varek (neutral) derecha]
+Varek: Respira poco. No por ti; el aire ya tiene bastante.
+Ulu (habla): Yo no respiro. Soy de cristal. Vengo a presumir.
+Varek (alegre): Qué certeza tan limpia. Aquí el cristal también se empaña.
+[si: fama temible]
+Varek: He oído de tus victorias. Quien pisa fuerte, hunde. Me preocupa.
+[fin]
+[si: fama novel]
+Varek: Llegas con pocas victorias. Mejor. Los seguros de sí no miran dónde ponen el pie.
+[fin]
+[si: postura varek=desden]
+Varek: Aún no sé para qué te dejaron venir.
+[fin]
+Delante, el fango se traga las piedras. No se ve el fondo.
+Varek: Muéstrame cómo cruzas. Todavía no juegues.
+[elección: veneno_paso]
+> Preguntar a tus espíritus dónde pisar (mano abierta; confianza varek +1)
+> Mandar a uno por delante a tantear (mano cerrada; respeto varek +1)
+[si: opción 1]
+Los tuyos discuten un buen rato. Al final señalan un rodeo larguísimo.
+Varek: Lento. Con opiniones. He visto morir pantanos esperando un acuerdo.
+[si no]
+El tuyo obedece, avanza y marca el paso. Vuelve embarrado hasta las cejas.
+Varek: Rápido y limpio. Solo que no le preguntaste qué había pisado.
+[fin]
+[sonido: ELEM_VENENO]
+A un palmo de tu bota hay un brote verde. Uno solo.
+Varek (enojo): Ahí no.
+[si: mano abierta]
+Ulu (celebra): ¿Algo vivo? ¿Aquí? Tus espíritus lo rodean sin que se lo pidas.
+[si no]
+Ulu (duda): ¿Algo vivo, aquí? Diles que no lo toquen. A ti te harán caso.
+[fin]
+Varek: Lo vigilo desde que asomó. Antes vigilaba... nada. Por costumbre.
+Varek: Juega. Lo que entregas en el tablero pasa a mi color y forma mis líneas.
+[duelo: varek]
+
+=== victoria
+[fondo: zona_muerta]
+[música: veneno]
+[entra: Varek (neutral) derecha]
+Varek: Me enseñaste algo. Ya puedo acostarme.
+[si: postura varek=aliado|rival]
+Varek (alegre): Y lo digo sin ironía. Me ha costado dos intentos pronunciarlo.
+[fin]
+[si: postura varek=amenaza]
+Varek (enojo): Ganas demasiado bien. Las zonas muertas las hizo gente así.
+[fin]
+Se sienta junto al brote. Deja el farol en el suelo, lejos de la hoja.
+Varek (tristeza): Yo crucé por aquí con mucha razón y mucha prisa. Entonces había ranas.
+Ulu guarda silencio. Ni un chiste.
+[elección: veneno_brote]
+> Dejar el brote como está (confianza varek +2; mano abierta)
+> Proponer cerrarle el paso a todo el mundo (respeto varek +1; mano cerrada)
+[si: opción 1]
+Varek: No hacer nada. Lo más difícil que se le puede pedir a alguien que acaba de ganar.
+[si no]
+Varek: Una cerca. ¿Y quién decide cuándo se abre? Yo no me fiaría de mí.
+[fin]
+Del agua turbia sube un espíritu. Se sacude junto a ti, con cuidado de la hoja.
+[carta: veneno]
+Varek: Pasa. Déjalo como lo hallaste.
+El brote tiene una hoja nueva. Varek no la había contado.
+
+=== derrota
+[fondo: zona_muerta]
+[música: veneno]
+[entra: Varek (neutral) derecha]
+Varek: No ha muerto nada. Para este sitio, es un buen resultado.
+Ulu (habla): Deja sus cebos. Si capturar te deja un lado flojo al aire, piensa otra casilla.
+
+=== repetir
+[fondo: zona_muerta]
+[música: veneno]
+[entra: Varek (neutral) derecha]
+[varía]
+Varek: El brote sigue. No preguntes mucho, que se crece.
+[o]
+Varek: Hoy huele casi a charco. Es una gran noticia, aunque no lo parezca.
+Ulu (celebra): ¡Enhorabuena por el charco! Lo digo en serio.
+[o]
+[si: postura varek=aliado]
+Varek (alegre): Ya puedes pisar donde quieras. Menos ahí. Y ahí.
+[si no]
+Varek: Las repeticiones no se repiten. Siéntate a comprobarlo.
+[fin]
+[fin]
+[duelo: varek]

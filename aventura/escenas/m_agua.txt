@@ -1,0 +1,76 @@
+# Agua: Maren. Las huellas de la orilla vienen del mar.
+[título: Huellas en la marea]
+
+=== antes
+[fondo: costa]
+[música: vn_tensa]
+Barcas en la arena, redes secas. Un banco de caracolas que nadie hace sonar.
+[entra: Maren (neutral) derecha]
+Maren: Chist. Estoy llamando a uno que antes contestaba al amanecer.
+Sopla una caracola. El mar hace lo suyo y nada más.
+Maren (tristeza): Cada marea vuelven menos. Y mira el suelo.
+Una hilera de huellas cruza la arena mojada. No son de bota ni de pie.
+[sonido: ELEM_AGUA]
+Ulu (duda): No vienen de tierra. Salen del agua... y regresan.
+Maren (sorpresa): Llevo noches vigilando el camino. El camino.
+[elección: agua_huellas]
+> Seguir las huellas hasta donde cubra (confianza maren +1; mano abierta)
+> Cercar la orilla para que nada entre ni salga (respeto maren +1; mano cerrada)
+[si: opción 1]
+Maren: Con la marea alta nos ahogamos. Con la baja voy contigo. Bien pensado, a medias.
+[si no]
+Maren: Una cerca también deja fuera a los que quieran volver. Pero yo dormiría algo.
+[fin]
+[si: fama novel]
+Maren (alegre): Me han dicho que pierdes bastante. Perfecto, me hacía falta subir el ánimo.
+[fin]
+[si: fama temible]
+Maren: Me han contado cómo ganas. Si eres tú quien se los lleva, te lo noto en las cartas.
+[fin]
+Maren: Quiero verte jugar antes de enseñarte nada más. Sin trampas.
+[duelo: maren]
+
+=== victoria
+[fondo: costa]
+[música: vn_tranquila]
+[entra: Maren (neutral) derecha]
+Maren: Empatamos un lado y esperé que la carta se viniera. No se vino.
+Ulu (habla): El empate no mueve a nadie. Ni la marea.
+[si: postura maren=aliado|rival]
+Maren (alegre): Me ganaste y no me ha dado ganas de tirarte al agua. Eso es mucho.
+[si no]
+[si: postura maren=amenaza]
+Maren: Juegas como una red de arrastre. Déjame acostumbrarme.
+[si no]
+Maren: Vale. Juegas. Aún no sé qué más haces.
+[fin]
+[fin]
+En la caracola que ella dejó caer se ha metido un espíritu. No suelta ni un sonido.
+[carta: agua]
+Maren (sorpresa): Ese no es de los míos. Ha salido del agua ahora mismo.
+Junto a las huellas viejas hay una nueva. Todavía se está llenando.
+
+=== derrota
+[fondo: costa]
+[música: vn_tranquila]
+[entra: Maren (neutral) derecha]
+Maren (alegre): Gané. Perdona. Llevaba demasiado sin que algo saliera bien.
+Ulu (habla): Solo voltea si tu lado es mayor. Con un empate, busca otra casilla.
+
+=== repetir
+[fondo: costa]
+[música: vn_tranquila]
+[entra: Maren (neutral) derecha]
+[varía]
+Maren: Marea baja. Tenemos hasta que me mojen los tobillos.
+[o]
+Maren: Anoche no dormí. Aprovéchate, es la única ventaja que regalo.
+Ulu (duda): No regala nada. Ni la mires así.
+[o]
+[si: postura maren=aliado]
+Maren (alegre): Te guardé pescado. Primero juegas, que se me olvida ser rival.
+[si no]
+Maren: Revancha. La arena ya borró el marcador, yo no.
+[fin]
+[fin]
+[duelo: maren]

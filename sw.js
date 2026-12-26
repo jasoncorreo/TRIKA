@@ -9,8 +9,8 @@
  */
 
 // <generado por tools/pwa.js (npm run pwa): no editar a mano>
-var VERSION = "241226.2324";
-var HUELLA_MEDIOS = "6bc1945789a5";
+var VERSION = "251226.2148";
+var HUELLA_MEDIOS = "26a299a9c894";
 var PRECACHE = [
 	"basico/basico.css",
 	"basico/datos/ajustes.js",
@@ -58,10 +58,12 @@ var PRECACHE = [
 	"img/logo.webp",
 	"img/portal.png",
 	"img/special.png",
+	"img/tablero.webp",
 	"index.html",
 	"js/ajustes/niveles_ia.js",
 	"js/ajustes/settings.js",
 	"js/ajustes/version.js",
+	"js/datos/aventura.js",
 	"js/datos/cartas.js",
 	"js/datos/chips.js",
 	"js/datos/colecciones.js",
@@ -69,10 +71,15 @@ var PRECACHE = [
 	"js/datos/criaturas.js",
 	"js/datos/deck1.js",
 	"js/datos/deck2.js",
+	"js/datos/escenas.js",
 	"js/datos/habilidades.js",
 	"js/datos/imagenes_cartas.js",
 	"js/datos/musica.js",
+	"js/datos/npcs.js",
+	"js/datos/personajes.js",
+	"js/datos/personajes_arte.js",
 	"js/datos/tutorial.js",
+	"js/grafica/ambiente.js",
 	"js/grafica/card.js",
 	"js/grafica/dibujo.js",
 	"js/grafica/fx.js",
@@ -87,21 +94,30 @@ var PRECACHE = [
 	"js/interfaz/consejos.js",
 	"js/interfaz/estadisticas_ui.js",
 	"js/interfaz/fin_partida.js",
+	"js/interfaz/globos.js",
 	"js/interfaz/lector_ui.js",
+	"js/interfaz/mapa.js",
 	"js/interfaz/mazos.js",
 	"js/interfaz/mis_estadisticas.js",
 	"js/interfaz/nfc_ui.js",
+	"js/interfaz/novela_ui.js",
 	"js/interfaz/pista.js",
 	"js/interfaz/pwa.js",
+	"js/interfaz/tienda.js",
 	"js/interfaz/titulo.js",
 	"js/interfaz/trika.js",
 	"js/interfaz/viewer.js",
 	"js/juego/album.js",
+	"js/juego/aventura.js",
 	"js/juego/central.js",
+	"js/juego/economia.js",
 	"js/juego/estadisticas.js",
 	"js/juego/historial.js",
+	"js/juego/hitos.js",
 	"js/juego/inicio.js",
 	"js/juego/main.js",
+	"js/juego/novela.js",
+	"js/juego/postura.js",
 	"js/juego/progreso.js",
 	"js/juego/reglas.js",
 	"js/juego/tension.js",
@@ -155,7 +171,7 @@ function tipoDe(url) {
 	if (r === null) return "fuera";
 	if (r === "sw.js") return "sw";
 	if (EN_ARMAZON[sinConsulta(url)]) return "armazon";
-	if (/^(img\/cards|sounds|basico\/img\/c)\//.test(r)) return "medio";
+	if (/^(img\/cards|img\/fondos|sounds|basico\/img\/c)\//.test(r)) return "medio";
 	return "otro";
 }
 

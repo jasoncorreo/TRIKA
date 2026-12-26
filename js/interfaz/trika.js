@@ -1,20 +1,20 @@
 "use strict";
 
 /**
- * TRIKA, el guía (17-dic-2026): un pequeño búho de cristal azul con bordes dorados, dibujado por código (SVG en línea, sin imágenes).
- * Lo usan el globo de Aprende TRIKA (js/juego/tutorial.js) y los Consejos de las partidas (js/interfaz/consejos.js).
- * Game.Trika.svg(gesto): "habla" (ojos abiertos) | "celebra" (alas arriba, brillo) | "duda" (cabeza ladeada).
+ * LA GUÍA (17-dic-2026; se llama Game.GUIDE_NAME): una pequeña lechuza astral de cristal azul con bordes dorados, dibujado por código (SVG en línea, sin imágenes).
+ * La usan el globo de Aprende TRIKA (js/juego/tutorial.js) y los Consejos de las partidas (js/interfaz/consejos.js).
+ * Game.Trika.svg(gesto, mano): mano "cerrada" = cristal violeta y bordes de plata (Aventura); gesto = "habla" (ojos abiertos) | "celebra" (alas arriba, brillo) | "duda" (cabeza ladeada).
  * Game.Trika.sello(bloque): insignia de lección superada (medallón dorado con una estrella de cristal; el color cambia con el bloque).
  */
 Game.Trika = {
 	GESTOS: ["habla", "celebra", "duda"],
 	_n: 0,
 
-	/** SVG del búho (viewBox 0 0 100 112). Cada llamada usa ids propios: dos figuras en la página no se pisan los degradados. */
-	svg: function(gesto) {
+	/** SVG de la lechuza (viewBox 0 0 100 112). Cada llamada usa ids propios: dos figuras en la página no se pisan los degradados. */
+	svg: function(gesto, mano) {
 		var G = Game.Trika, g = (gesto === "celebra" || gesto === "duda") ? gesto : "habla", id = "tk" + (++G._n), o = [];
 		var oro = "#e9c98a", oroOsc = "#b8903f", p = function(pts) { return pts.join(" "); };
-		o.push("<svg class=\"trika trika-" + g + "\" viewBox=\"0 0 100 112\" role=\"img\" aria-label=\"Trika, el búho de cristal\" focusable=\"false\">");
+		o.push("<svg class=\"trika trika-" + g + "\" viewBox=\"0 0 100 112\" role=\"img\" aria-label=\"" + Game.GUIDE_NAME + ", la lechuza\" focusable=\"false\">");
 		o.push("<defs>",
 			"<linearGradient id=\"" + id + "c\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#7cc0ff\"/><stop offset=\"0.55\" stop-color=\"#3f7fe0\"/><stop offset=\"1\" stop-color=\"#1b3a86\"/></linearGradient>",
 			"<linearGradient id=\"" + id + "o\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#f6e7b8\"/><stop offset=\"1\" stop-color=\"" + oroOsc + "\"/></linearGradient>",
@@ -66,8 +66,13 @@ Game.Trika = {
 			o.push(estrella(12, 14, 8), estrella(90, 12, 6), estrella(94, 62, 5), estrella(6, 58, 4));
 		}
 		o.push("</svg>");
-		return o.join("");
+		o = o.join("");
+		if (mano === "cerrada") for (var c in G.CERRADA) o = o.split(c).join(G.CERRADA[c]);
+		return o;
 	},
+	/** Azul y oro → violeta y plata. */
+	CERRADA: {"#7cc0ff": "#c79bff", "#3f7fe0": "#7443c4", "#1b3a86": "#361a66", "#2c5cbd": "#5a34a3", "#5ea6ff": "#a878f0", "#173a86": "#2f1660", "#3a73d6": "#6b40bd", "#a9d6ff": "#dcc4ff",
+		"#e9c98a": "#b9bfcc", "#b8903f": "#767d8e", "#f6e7b8": "#e2e6ee"},
 
 	/** Colores del sello por bloque (1-5): bronce, plata, oro, cobalto, carmesí. */
 	COLORES_SELLO: ["#b9763c", "#aab4c8", "#e9c98a", "#6fb0ff", "#d96a5a"],

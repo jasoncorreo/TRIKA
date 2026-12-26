@@ -1,0 +1,54 @@
+[título: El claro quemado]
+
+=== antes
+[fondo: claro_quemado]
+[música: veneno]
+Troncos negros. Hongos púrpura y verdes que brillan en la niebla.
+[entra: Caminante (alegre) derecha]
+Caminante (alegre): ¡Hola! No pises lo morado. Ni lo verde. Ni huelas mucho.
+Caminante (neutral): Llevo tres noches aquí. Algo vive bajo los hongos y no sale.
+Ulu (duda): Es un espíritu de Veneno. Y suena a que no quiere visitas.
+[si: fama temible]
+Caminante (sorpresa): ¡Eres tú! Perdona, me tiembla el cordel del mazo.
+[si no]
+Caminante (alegre): ¿Jugamos? A quien gane le toca intentar hablarle.
+[fin]
+Ulu (habla): En casilla de Veneno crecen las cartas de Veneno. Las demás encogen.
+[duelo: paso_curioso]
+
+=== victoria
+[fondo: claro_quemado]
+[música: vn_tranquila]
+[entra: Caminante (alegre) derecha]
+Caminante (alegre): Me ganaste. Pues te toca saludar a lo que sea que hay ahí.
+[sonido: ELEM_VENENO]
+Los hongos se apartan. Debajo asoma un brote verde, diminuto.
+Ulu (duda): No envenenaba el claro. Cuidaba que nadie pisara lo que está naciendo.
+El espíritu mira el brote. Deja uno de sus hongos de guardia y viene contigo.
+[carta: quemado]
+Caminante (neutral): Entonces, ¿quién quemó todo esto?
+Nadie contesta. La ceniza del fondo todavía está tibia.
+
+=== derrota
+[fondo: claro_quemado]
+[música: veneno]
+[entra: Caminante (alegre) derecha]
+Caminante (alegre): ¡Ay, gané! Ahora me toca a mí acercarme. No quiero.
+Ulu (habla): Suele buscar las casillas de su elemento. Quítale el sitio antes.
+Ulu (celebra): El de los hongos no se va a mover. Volvemos cuando quieras.
+
+=== repetir
+[fondo: claro_quemado]
+[música: veneno]
+[entra: Caminante (alegre) derecha]
+[varía]
+Caminante (alegre): ¡Volviste! Hablar con hongos cansa.
+Caminante (neutral): El brote ya tiene dos hojas. Las conté.
+[o]
+Caminante (alegre): Mi carreta no ha pasado.
+Caminante (neutral): Creo que no existe la carreta.
+[o]
+Caminante (neutral): Puse piedritas alrededor del brote.
+Caminante (alegre): Por si alguien camina distraído. Como yo.
+[fin]
+[duelo: paso_curioso]

@@ -1,0 +1,60 @@
+[título: Canales]
+
+=== antes
+[fondo: canales]
+[música: talleres]
+[sonido: ELEM_AGUA]
+El vapor sube de los canales. Sobre un barril volcado hay un tablero con marcas de taza.
+Aquí se juega entre turno y turno. Nadie pregunta de dónde vienes.
+Ulu (habla): Mesa libre. Bueno, barril libre.
+[si: fama temible]
+Dos jugadores te reconocen y recogen sus cosas. Queda una silueta, ya sentada.
+[fin]
+[si: fama novel]
+Alguien te acerca un cajón. Aquí a quien empieza se le guarda el asiento seco.
+[fin]
+Entre el vapor, una mano baraja y señala el otro lado del barril.
+[duelo: paso_*]
+
+=== victoria
+[fondo: canales]
+[música: vn_tranquila]
+Suena la sirena del turno. Las mismas tres notas de siempre.
+[si: superado ferrum/torre]
+Esta vez suena una cuarta, tarde. Nadie protesta: todos se quedan a oírla.
+[si no]
+En el agua flota un vale de turno sin fecha. La tinta sigue fresca.
+[fin]
+Sobre el barril queda una carta húmeda que nadie reclama.
+[carta: canales]
+Ulu (duda): ¿La olvidaron o la dejaron? Los hilos van hacia abajo.
+
+=== derrota
+[fondo: canales]
+[música: talleres]
+El vapor lo tapa todo un momento. Cuando se abre, el barril sigue libre.
+Ulu (habla): Aquí perder sale barato. Ni avena cobran.
+Ulu (habla): En la esquina tu carta solo enseña dos lados. Elige cuáles.
+
+=== repetir
+[fondo: canales]
+[música: talleres]
+[varía]
+Ulu (habla): Entre tú y yo, ese barril ha visto más duelos que yo. Y soy vieja.
+El canal borbotea, como si quisiera discutirlo.
+[o]
+Ulu (celebra): ¡Vapor! Me riza las plumas. No tengo plumas. ¡Me riza igual!
+[o]
+Una tubería silba dos veces. Turno corto: el justo para una partida.
+Ulu (habla): Si silba tres, corremos. No sé por qué. Todos corren.
+[o]
+[si: fama temible]
+En la pared, alguien anotó tus victorias con tiza. Debajo dice «no retarse en ayunas».
+[si no]
+En la pared, alguien dibujó una lechuza con tiza. Le puso bigote.
+Ulu (duda): No me hace gracia. Bueno, un poquito.
+[fin]
+[o]
+Ulu (habla): Mira el agua: cada cosa que flota, vuelve. Con paciencia y mal olor.
+[fin]
+[duelo: paso_*]

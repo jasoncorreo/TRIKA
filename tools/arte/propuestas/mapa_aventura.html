@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TRIKA: prototipo del mapa de Aventura</title>
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #12151f; color: #ece5d3; font: 16px/1.45 Georgia, "Times New Roman", serif; }
+body { display: flex; }
+#marco { flex: 1; overflow: auto; min-width: 0; display: flex; }
+#mapa { position: relative; margin: auto; flex: none; width: max(100%, 640px); aspect-ratio: 1672 / 941; }
+#mapa > img, #mapa > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+#mapa > svg { pointer-events: none; }
+.ruta { fill: none; stroke: #e0a92e; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+.ruta.abierta { stroke-dasharray: 2 20; }
+.ruta.cerrada { stroke: #5b6070; opacity: .55; }
+.nodo { position: absolute; width: 5.4%; aspect-ratio: 1; transform: translate(-50%, -50%); border: 0; border-radius: 50%; background: none; cursor: pointer; padding: 0; color: #fff; }
+.nodo.arena { width: 15%; }
+.nodo span { position: absolute; inset: 0; border-radius: 50%; display: grid; place-items: center; font-size: clamp(13px, 2vw, 28px); }
+.nodo.cerrado span { background: rgba(18, 21, 31, .72); }
+.nodo.abierto span { box-shadow: 0 0 0 4px #ffd766, 0 0 22px 8px rgba(255, 215, 102, .75); animation: pulso 1.8s ease-in-out infinite; }
+.nodo.vencido span { box-shadow: 0 0 0 4px #e0a92e; text-shadow: 0 1px 4px #000, 0 0 3px #000; }
+.nodo.secreto span { background: #2b2140; border: 3px solid #ffd766; }
+.nodo.elegido span { outline: 4px solid #fff; outline-offset: 5px; }
+.nodo:focus-visible { outline: 4px solid #fff; outline-offset: 6px; }
+@keyframes pulso { 50% { box-shadow: 0 0 0 4px #ffd766, 0 0 8px 2px rgba(255, 215, 102, .35); } }
+#ficha { position: absolute; width: 4.6%; transform: translate(-50%, -96%); pointer-events: none; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .7)); z-index: 3; }
+#ficha svg { width: 100%; height: auto; display: block; }
+#panel { width: 330px; flex: none; padding: 22px; overflow: auto; background: #1b2030; border-left: 1px solid #4a4433; }
+h1 { font-size: 24px; line-height: 1.2; margin: 0 0 4px; color: #f0cf7a; }
+#estado { color: #b9b19c; margin: 0 0 14px; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 16px 0; }
+dt { color: #b9b19c; } dd { margin: 0; }
+#panel button { width: 100%; min-height: 44px; margin-top: 10px; font: inherit; color: #ece5d3; background: #2a3044; border: 1px solid #6b6040; border-radius: 6px; cursor: pointer; }
+#panel button.principal { background: #7c5a16; border-color: #e0a92e; }
+#panel button:disabled { opacity: .5; cursor: default; }
+#aviso { min-height: 3em; color: #f0cf7a; }
+.nota { font-size: 14px; color: #b9b19c; border-top: 1px solid #3a3f52; margin-top: 20px; padding-top: 12px; }
+@media (orientation: portrait) {
+	body { flex-direction: column; }
+	#marco { flex: 0 0 52%; }
+	#mapa { width: auto; height: 100%; }
+	#panel { width: auto; flex: 1; border-left: 0; border-top: 1px solid #4a4433; padding: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .nodo.abierto span { animation: none; } }
+</style>
+</head>
+<body>
+<div id="marco"><div id="mapa"><img src="mapa_trika_original.png" alt="Mapa del mundo de TRIKA"><svg viewBox="0 0 1672 941" aria-hidden="true" id="rutas"><defs><mask id="sinEtiquetas" maskUnits="userSpaceOnUse" x="0" y="0" width="1672" height="941"><rect width="1672" height="941" fill="#fff"/><ellipse cx="837" cy="430" rx="140" ry="92"/><rect x="768" y="97" width="140" height="53" rx="26"/><rect x="407" y="197" width="140" height="52" rx="26"/><rect x="1129" y="197" width="135" height="52" rx="26"/><rect x="215" y="449" width="142" height="52" rx="26"/><rect x="1310" y="447" width="145" height="52" rx="26"/><rect x="341" y="735" width="159" height="52" rx="26"/><rect x="1175" y="735" width="152" height="52" rx="26"/><rect x="758" y="831" width="164" height="52" rx="26"/><rect x="711" y="511" width="252" height="80" rx="26"/></mask></defs><g id="trazos" mask="url(#sinEtiquetas)"></g></svg><div id="ficha" aria-hidden="true"><svg class="trika trika-habla" viewBox="0 0 100 112" role="img" aria-label="Guía" focusable="false"><defs><linearGradient id="tk1c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc0ff"/><stop offset="0.55" stop-color="#3f7fe0"/><stop offset="1" stop-color="#1b3a86"/></linearGradient><linearGradient id="tk1o" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e7b8"/><stop offset="1" stop-color="#b8903f"/></linearGradient><radialGradient id="tk1b" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffe9a8" stop-opacity="0.85"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient></defs><g><g transform="rotate(0)"><polygon points="24,48 9,66 13,86 27,78 31,60" fill="#2c5cbd" stroke="#e9c98a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="24,48 9,66 22,64" fill="#5ea6ff" opacity="0.75"/><polygon points="22,64 13,86 27,78" fill="#173a86" opacity="0.6"/></g><g transform="rotate(0)"><polygon points="76,48 91,66 87,86 73,78 69,60" fill="#2c5cbd" stroke="#e9c98a" stroke-width="1.6" stroke-linejoin="round"/><polygon points="76,48 91,66 78,64" fill="#5ea6ff" opacity="0.75"/><polygon points="78,64 87,86 73,78" fill="#173a86" opacity="0.6"/></g><polygon points="29,26 20,6 42,17" fill="#3a73d6" stroke="#e9c98a" stroke-width="1.8" stroke-linejoin="round"/><polygon points="71,26 80,6 58,17" fill="#3a73d6" stroke="#e9c98a" stroke-width="1.8" stroke-linejoin="round"/><polygon points="50,10 70,20 81,44 77,76 62,98 50,103 38,98 23,76 19,44 30,20" fill="url(#tk1c)" stroke="#e9c98a" stroke-width="2.4" stroke-linejoin="round"/><polygon points="50,10 30,20 50,42" fill="#fff" opacity="0.22"/><polygon points="50,10 70,20 50,42" fill="#fff" opacity="0.08"/><polygon points="30,20 19,44 50,42" fill="#fff" opacity="0.14"/><polygon points="70,20 81,44 50,42" fill="#000" opacity="0.10"/><polygon points="19,44 23,76 50,60" fill="#000" opacity="0.10"/><polygon points="81,44 77,76 50,60" fill="#000" opacity="0.22"/><polygon points="50,62 37,76 50,98 63,76" fill="#a9d6ff" opacity="0.8"/><polygon points="50,62 37,76 50,80" fill="#fff" opacity="0.35"/><path d="M40 82 L50 88 L60 82 M43 91 L50 96 L57 91" fill="none" stroke="#e9c98a" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="37" cy="42" r="11.5" fill="#0c1a3e" stroke="url(#tk1o)" stroke-width="2.6"/><circle cx="63" cy="42" r="11.5" fill="#0c1a3e" stroke="url(#tk1o)" stroke-width="2.6"/><circle cx="37" cy="42" r="6" fill="#cfe9ff"/><circle cx="63" cy="42" r="6.4" fill="#cfe9ff"/><circle cx="37" cy="42" r="2.8" fill="#0c1a3e"/><circle cx="63" cy="42" r="2.4" fill="#0c1a3e"/><circle cx="35" cy="39" r="1.6" fill="#fff"/><circle cx="61" cy="39" r="1.4" fill="#fff"/><polygon points="50,48 43,56 50,66 57,56" fill="url(#tk1o)" stroke="#b8903f" stroke-width="1" stroke-linejoin="round"/><path d="M36 103 l-3 6 M36 103 l3 6 M36 103 l0 6 M64 103 l3 6 M64 103 l-3 6 M64 103 l0 6" stroke="#e9c98a" stroke-width="2.2" stroke-linecap="round" fill="none"/></g></svg></div></div></div>
+<section id="panel" aria-live="polite">
+	<h1 id="nombre"></h1><p id="estado"></p><div id="texto"></div><dl id="datos"></dl>
+	<button class="principal" id="ganar">Simular victoria</button><button id="perder">Simular derrota</button>
+	<p id="aviso"></p>
+	<div class="nota">Prototipo: aquí no se juegan partidas todavía. Rivales, niveles y orden de apertura son una propuesta.<button id="reiniciar">Reiniciar recorrido</button></div>
+</section>
+<script id="logica">
+"use strict";
+var Mapa = {
+	INICIO: "bosque",
+	// x, y en píxeles de la imagen (1672 x 941). requiere: todos vencidos, además de tener un vecino vencido. secreto: no se ve hasta abrirse.
+	NODOS: {
+		bosque: {nombre: "Bosque", x: 417, y: 705, rival: "Novato del torneo", nivel: "Aprendiz", texto: "Bosques y praderas donde empiezan todos los invocadores."},
+		nexoO: {nombre: "Nexo del Oeste", x: 566, y: 568, rival: "Oren, custodio de los Nexos", nivel: "Guardián", texto: "Lugar sagrado y neutral. Quien lo cruza elige su camino."},
+		nexoN: {nombre: "Nexo del Norte", x: 838, y: 245, rival: "Oren, custodio de los Nexos", nivel: "Guardián", texto: "Lugar sagrado y neutral, a las puertas de la tundra."},
+		nexoE: {nombre: "Nexo del Este", x: 1104, y: 568, rival: "Oren, custodio de los Nexos", nivel: "Guardián", texto: "Lugar sagrado y neutral, entre el volcán y el desierto."},
+		agua: {nombre: "Agua", x: 286, y: 421, rival: "Maren", nivel: "Hechicero", texto: "Costa y ríos. Un pueblo que está perdiendo a sus espíritus."},
+		viento: {nombre: "Viento", x: 476, y: 170, rival: "Invocador del Viento", nivel: "Guardián", texto: "Islas del cielo. No todas aparecen en el mapa."},
+		hielo: {nombre: "Hielo", x: 838, y: 68, rival: "Vesna", nivel: "Hechicero", texto: "Glaciar y tundra. Aquí todo tiene un orden."},
+		rayo: {nombre: "Rayo", x: 1196, y: 166, rival: "Invocadora de las Tormentas", nivel: "Guardián", texto: "Tormentas que no descansan."},
+		fuego: {nombre: "Fuego", x: 1383, y: 417, rival: "Brann", nivel: "Hechicero", texto: "Volcán y lava. El hogar del último campeón."},
+		tierra: {nombre: "Tierra", x: 1249, y: 706, rival: "Invocador del Desierto", nivel: "Guardián", texto: "Montañas y desierto."},
+		arena: {nombre: "Arena de la Gran Voluntad", x: 837, y: 430, rival: "Maren, rival leal", nivel: "Hechicero", requiere: ["nexoO", "nexoN", "nexoE"], texto: "El centro del torneo. Se abre al vencer en los tres Nexos."},
+		veneno: {nombre: "Veneno", x: 839, y: 801, rival: "Varek", nivel: "Leyenda", requiere: ["arena"], texto: "Pantanos y zona muerta. Se abre tras la Arena."},
+		isla: {nombre: "Isla sin nombre", x: 180, y: 88, rival: "Desafío secreto", nivel: "Hechicero", secreto: true, texto: "Un camino secreto: no se ve hasta vencer en Viento."}
+	},
+	// [desde, hasta, puntos intermedios, true = línea quebrada (sin suavizar)]
+	RUTAS: [
+		["hielo", "viento", [[760, 80], [680, 115], [600, 145], [530, 162]]], ["viento", "agua", [[405, 210], [345, 275], [305, 345]]],
+		["agua", "bosque", [[287, 510], [305, 590], [350, 660]]], ["bosque", "veneno", [[475, 722], [545, 758], [635, 795], [735, 810]]],
+		["veneno", "tierra", [[945, 810], [1050, 785], [1140, 735], [1195, 718]]], ["tierra", "fuego", [[1310, 660], [1360, 590], [1383, 500]]],
+		["fuego", "rayo", [[1372, 350], [1340, 275], [1290, 212]]], ["rayo", "hielo", [[1130, 155], [1060, 122], [980, 88], [900, 74]]],
+		["hielo", "nexoN", []], ["nexoN", "arena", []], ["nexoO", "arena", []], ["nexoE", "arena", []], ["veneno", "arena", []],
+		["nexoN", "nexoO", [[785, 268], [680, 320], [618, 370], [588, 440], [574, 510]]], ["nexoN", "nexoE", [[891, 268], [996, 320], [1054, 370], [1084, 440], [1098, 510]]],
+		["nexoO", "agua", [[520, 530], [440, 476], [365, 440]]], ["nexoE", "fuego", [[1150, 530], [1230, 475], [1310, 435]]],
+		["nexoO", "bosque", []], ["nexoE", "tierra", []],
+		["nexoO", "veneno", [[838, 658]], true], ["nexoE", "veneno", [[838, 658]], true],
+		["viento", "isla", [[380, 150], [280, 150]]]
+	],
+	vecinos: function(id) {
+		return Mapa.RUTAS.filter(function(r) { return r[0] === id || r[1] === id; }).map(function(r) { return r[0] === id ? r[1] : r[0]; });
+	},
+	/** "vencido" | "abierto" | "cerrado" | "oculto", a partir de la lista de nodos vencidos. */
+	estado: function(id, vencidos) {
+		var n = Mapa.NODOS[id], v = function(x) { return vencidos.indexOf(x) >= 0; };
+		if (v(id)) return "vencido";
+		if (id === Mapa.INICIO || (Mapa.vecinos(id).some(v) && (n.requiere || []).every(v))) return "abierto";
+		return n.secreto ? "oculto" : "cerrado";
+	},
+	/** Camino más corto pasando solo por nodos vencidos (el destino puede estar solo abierto); null si no hay. */
+	camino: function(de, a, vencidos) {
+		var cola = [[de]], vistos = [de], c, i, k;
+		while ((c = cola.shift())) {
+			k = c[c.length - 1];
+			if (k === a) return c;
+			if (k !== de && vencidos.indexOf(k) < 0) continue;
+			var ve = Mapa.vecinos(k);
+			for (i = 0; i < ve.length; i++) if (vistos.indexOf(ve[i]) < 0 && /vencido|abierto/.test(Mapa.estado(ve[i], vencidos))) { vistos.push(ve[i]); cola.push(c.concat(ve[i])); }
+		}
+		return null;
+	},
+	/** Trazo SVG de una ruta (Catmull-Rom pasado a Bézier). */
+	trazo: function(r) {
+		var a = Mapa.NODOS[r[0]], b = Mapa.NODOS[r[1]], p = [[a.x, a.y]].concat(r[2], [[b.x, b.y]]), d = "M" + p[0].join(" "), i;
+		for (i = 0; i < p.length - 1; i++) {
+			if (r[3]) { d += "L" + p[i + 1].join(" "); continue; }
+			var p0 = p[i - 1] || p[i], p1 = p[i], p2 = p[i + 1], p3 = p[i + 2] || p2;
+			d += "C" + [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6, p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6, p2[0], p2[1]].join(" ");
+		}
+		return d;
+	}
+};
+</script>
+<script>
+"use strict";
+(function() {
+	var CLAVE = "trika.prototipo.mapa", $ = function(id) { return document.getElementById(id); };
+	var NS = "http://www.w3.org/2000/svg", quieto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+	var vencidos = [], lugar = Mapa.INICIO, elegido = Mapa.INICIO, botones = {}, trazos = [], andando = 0;
+	try { var g = JSON.parse(localStorage.getItem(CLAVE)); if (g && Array.isArray(g.vencidos)) { vencidos = g.vencidos.filter(function(x) { return Mapa.NODOS[x]; }); if (Mapa.NODOS[g.lugar]) lugar = elegido = g.lugar; } } catch (e) { /* empieza de cero */ }
+	function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify({vencidos: vencidos, lugar: lugar})); } catch (e) { /* solo esta visita */ } }
+	function ficha(x, y) { $("ficha").style.left = x / 16.72 + "%"; $("ficha").style.top = y / 9.41 + "%"; }
+
+	Mapa.RUTAS.forEach(function(r) { var p = document.createElementNS(NS, "path"); p.setAttribute("d", Mapa.trazo(r)); $("trazos").appendChild(p); trazos.push(p); });
+	Object.keys(Mapa.NODOS).forEach(function(id) {
+		var n = Mapa.NODOS[id], b = document.createElement("button");
+		b.style.left = n.x / 16.72 + "%"; b.style.top = n.y / 9.41 + "%";
+		b.appendChild(document.createElement("span"));
+		b.onclick = function() { elegir(id); };
+		$("mapa").appendChild(b); botones[id] = b;
+	});
+
+	function pintar() {
+		Object.keys(botones).forEach(function(id) {
+			var e = Mapa.estado(id, vencidos), b = botones[id], n = Mapa.NODOS[id];
+			b.hidden = e === "oculto";
+			b.className = "nodo " + e + (id === "arena" ? " arena" : "") + (n.secreto ? " secreto" : "") + (id === elegido ? " elegido" : "");
+			b.firstChild.textContent = e === "vencido" ? "✓" : e === "cerrado" ? "🔒" : n.secreto ? "?" : "";
+			b.setAttribute("aria-label", n.nombre + ", " + e);
+		});
+		Mapa.RUTAS.forEach(function(r, i) {
+			var a = Mapa.estado(r[0], vencidos), b = Mapa.estado(r[1], vencidos);
+			trazos[i].style.display = (a === "oculto" || b === "oculto") ? "none" : "";
+			trazos[i].setAttribute("class", "ruta " + (a === "vencido" && b === "vencido" ? "" : (a === "vencido" && b === "abierto") || (b === "vencido" && a === "abierto") ? "abierta" : "cerrada"));
+		});
+		var n = Mapa.NODOS[elegido], e = Mapa.estado(elegido, vencidos);
+		$("nombre").textContent = n.nombre;
+		$("estado").textContent = {vencido: "Superado", abierto: "Disponible", cerrado: "Cerrado"}[e];
+		$("texto").textContent = n.texto;
+		$("datos").innerHTML = "";
+		[["Rival", n.rival], ["Nivel", n.nivel]].concat(n.requiere && e === "cerrado" ? [["Requiere", n.requiere.map(function(x) { return Mapa.NODOS[x].nombre; }).join(", ")]] : []).forEach(function(f) {
+			var t = document.createElement("dt"), d = document.createElement("dd"); t.textContent = f[0]; d.textContent = f[1]; $("datos").appendChild(t); $("datos").appendChild(d);
+		});
+		$("ganar").disabled = e !== "abierto" || lugar !== elegido; $("perder").disabled = e === "cerrado" || lugar !== elegido;
+	}
+	function elegir(id) {
+		if (andando) return;
+		elegido = id; $("aviso").textContent = "";
+		var c = Mapa.estado(id, vencidos) === "cerrado" ? null : Mapa.camino(lugar, id, vencidos);
+		pintar();
+		if (c && c.length > 1) andar(c);
+	}
+	function andar(c) {
+		if (c.length < 2) { andando = 0; guardar(); pintar(); return; }
+		var i = Mapa.RUTAS.findIndex(function(r) { return (r[0] === c[0] && r[1] === c[1]) || (r[1] === c[0] && r[0] === c[1]); }), p = trazos[i], alReves = Mapa.RUTAS[i][0] !== c[0];
+		var largo = p.getTotalLength(), ms = quieto ? 1 : Math.max(250, largo * 1.4), t0 = performance.now();
+		andando = 1;
+		requestAnimationFrame(function paso(t) {
+			var k = Math.max(0, Math.min(1, (t - t0) / ms)), q = p.getPointAtLength(largo * (alReves ? 1 - k : k));
+			ficha(q.x, q.y);
+			if (k < 1) requestAnimationFrame(paso); else { lugar = c[1]; andar(c.slice(1)); }
+		});
+	}
+	$("ganar").onclick = function() {
+		var antes = Object.keys(Mapa.NODOS).filter(function(x) { return Mapa.estado(x, vencidos) === "abierto"; });
+		vencidos.push(elegido); guardar(); pintar();
+		var nuevos = Object.keys(Mapa.NODOS).filter(function(x) { return Mapa.estado(x, vencidos) === "abierto" && antes.indexOf(x) < 0; });
+		$("aviso").textContent = nuevos.length ? "Se abre: " + nuevos.map(function(x) { return Mapa.NODOS[x].nombre; }).join(", ") + "." : vencidos.length === Object.keys(Mapa.NODOS).length ? "Has recorrido todo el mapa." : "Lugar superado.";
+	};
+	$("perder").onclick = function() { $("aviso").textContent = "Derrota. No pierdes el lugar: puedes volver a intentarlo."; };
+	$("reiniciar").onclick = function() { if (andando) return; vencidos = []; lugar = elegido = Mapa.INICIO; ficha(Mapa.NODOS[lugar].x, Mapa.NODOS[lugar].y); $("aviso").textContent = ""; guardar(); pintar(); };
+	ficha(Mapa.NODOS[lugar].x, Mapa.NODOS[lugar].y); pintar();
+	botones[lugar].scrollIntoView({block: "center", inline: "center"});
+})();
+</script>
+</body>
+</html>

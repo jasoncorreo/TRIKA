@@ -1,0 +1,709 @@
+{
+ "nota": "Datos de enlace de la aventura. npcs: cinta del HUD, set del mazo hecho, mano que prefiere y color de la silueta. cartas: criatura del catálogo que representa a cada espíritu. fondos: tonos (cielo, medio, suelo) mientras no haya imagen. musica: pistas que ya están en el juego.",
+ "npcs": {
+  "ulu": {
+   "corto": "ULU",
+   "mazo": 0,
+   "prefiere": "",
+   "color": "#4f8fe6"
+  },
+  "milo": {
+   "corto": "MILO",
+   "mazo": 0,
+   "prefiere": "abierta",
+   "color": "#c98a4b"
+  },
+  "tam": {
+   "corto": "TAM",
+   "mazo": 89,
+   "prefiere": "abierta",
+   "color": "#d99a3a"
+  },
+  "greta": {
+   "corto": "GRETA",
+   "mazo": 30,
+   "prefiere": "abierta",
+   "color": "#7f9a56"
+  },
+  "bram_kessel": {
+   "corto": "BRAM",
+   "mazo": 41,
+   "prefiere": "abierta",
+   "color": "#b5482f"
+  },
+  "maestra_odila": {
+   "corto": "ODILA",
+   "mazo": 0,
+   "prefiere": "",
+   "color": "#8d8a7a"
+  },
+  "rhea_vorn": {
+   "corto": "RHEA",
+   "mazo": 62,
+   "prefiere": "cerrada",
+   "color": "#6d7a86"
+  },
+  "tesa": {
+   "corto": "TESA",
+   "mazo": 64,
+   "prefiere": "",
+   "color": "#4e8f97"
+  },
+  "otto": {
+   "corto": "OTTO",
+   "mazo": 15,
+   "prefiere": "abierta",
+   "color": "#b58a4a"
+  },
+  "hob_calder": {
+   "corto": "HOB",
+   "mazo": 31,
+   "prefiere": "",
+   "color": "#a4613a"
+  },
+  "cirel": {
+   "corto": "CIREL",
+   "mazo": 66,
+   "prefiere": "",
+   "color": "#8fb4cc"
+  },
+  "corvin_dast": {
+   "corto": "DAST",
+   "mazo": 40,
+   "prefiere": "cerrada",
+   "color": "#59627c"
+  },
+  "ivo_sarn": {
+   "corto": "IVO",
+   "mazo": 36,
+   "prefiere": "cerrada",
+   "color": "#b89a3e"
+  },
+  "nell": {
+   "corto": "NELL",
+   "mazo": 0,
+   "prefiere": "abierta",
+   "color": "#a8705c"
+  },
+  "edda_krell": {
+   "corto": "EDDA",
+   "mazo": 0,
+   "prefiere": "",
+   "color": "#5f8a5c"
+  },
+  "lotte_brenn": {
+   "corto": "LOTTE",
+   "mazo": 0,
+   "prefiere": "abierta",
+   "color": "#cf7d3c"
+  },
+  "lorne_vey": {
+   "corto": "LORNE",
+   "mazo": 0,
+   "prefiere": "cerrada",
+   "color": "#6b6480"
+  },
+  "novato_del_torneo": {
+   "corto": "NOVATO",
+   "mazo": 28,
+   "prefiere": "abierta",
+   "color": "#5f86b8"
+  },
+  "oren": {
+   "corto": "OREN",
+   "mazo": 46,
+   "prefiere": "",
+   "color": "#b9b19c"
+  },
+  "maren": {
+   "corto": "MAREN",
+   "mazo": 80,
+   "prefiere": "abierta",
+   "color": "#3f7fa6"
+  },
+  "invocador_viento": {
+   "corto": "VIENTO",
+   "mazo": 27,
+   "prefiere": "abierta",
+   "color": "#d58c74"
+  },
+  "vesna": {
+   "corto": "VESNA",
+   "mazo": 12,
+   "prefiere": "cerrada",
+   "color": "#b7cad6"
+  },
+  "invocadora_tormentas": {
+   "corto": "TORMENTAS",
+   "mazo": 68,
+   "prefiere": "",
+   "color": "#5a68b0"
+  },
+  "brann": {
+   "corto": "BRANN",
+   "mazo": 75,
+   "prefiere": "",
+   "color": "#a8432a"
+  },
+  "invocador_desierto": {
+   "corto": "DESIERTO",
+   "mazo": 20,
+   "prefiere": "",
+   "color": "#c2a067"
+  },
+  "varek": {
+   "corto": "VAREK",
+   "mazo": 48,
+   "prefiere": "",
+   "color": "#6d5a86"
+  },
+  "encadenador": {
+   "corto": "ENCADENADOR",
+   "mazo": 18,
+   "prefiere": "cerrada",
+   "color": "#6f7078"
+  },
+  "paso_curioso": {
+   "corto": "CAMINANTE",
+   "mazo": 11,
+   "prefiere": "abierta",
+   "color": "#8c9a6a"
+  },
+  "paso_calculista": {
+   "corto": "CALCULISTA",
+   "mazo": 55,
+   "prefiere": "",
+   "color": "#6f8c94"
+  },
+  "paso_veterano": {
+   "corto": "VETERANO",
+   "mazo": 9,
+   "prefiere": "",
+   "color": "#8a7a66"
+  },
+  "fia": {
+   "corto": "FIA",
+   "mazo": 6,
+   "prefiere": "abierta",
+   "color": "#6fae5c"
+  }
+ },
+ "npcs_propios": [
+  {
+   "id": "fia",
+   "nombre": "Fia",
+   "rol": "espiritu",
+   "region": "Bosque",
+   "rango": "APRENDIZ",
+   "guia": null,
+   "espiritu_emblematico": null,
+   "edad_aprox": "Un espíritu no cuenta años",
+   "aspecto": "Hada diminuta del bosque, con alas de hoja y un resto de harina.",
+   "rasgos": {
+    "calidez": 85,
+    "orgullo": 40,
+    "astucia": 40,
+    "humor": 80,
+    "temple": 35
+   },
+   "motivacion": "Probar a quien la oye antes de seguirle.",
+   "voz": "Rápida, traviesa y mandona en miniatura.",
+   "muletillas": [
+    "¡Eh, aquí abajo!"
+   ],
+   "estilo_de_juego": "Juega por jugar y se distrae.",
+   "ante_la_mano": {
+    "abierta": "¡Me preguntaste! Nadie me pregunta.",
+    "cerrada": "Vale, vale, ya voy. Cuánta prisa."
+   },
+   "frases": {
+    "saludo": [
+     "¡Eh, aquí abajo! No, más abajo.",
+     "¿Otra partida? Tengo harina en las alas."
+    ],
+    "antes_del_duelo": [
+     "Si me ganas, te sigo. Si no, barres tú.",
+     "No vale soplar."
+    ],
+    "al_capturar": [
+     "¡Mía! Bueno, casi.",
+     "¡Le hice cosquillas!"
+    ],
+    "al_dominar_zona": [
+     "¡Tres en fila! ¿Lo viste?",
+     "¡Mira, mira, mira!"
+    ],
+    "al_recibir_dano": [
+     "¡Ay! Mi polen.",
+     "Eso no vale. ¿Vale?"
+    ],
+    "al_ganar": [
+     "¡Gané! ¿Quieres llorar en mi hoja?",
+     "¡Otra! ¡Otra!"
+    ],
+    "al_perder": [
+     "Oye, tú oyes bien.",
+     "Está bien. Me quedo. Pero yo elijo el bolsillo."
+    ],
+    "revancha": [
+     "¡Esta vez con las dos alas!",
+     "Me aburría. Juega."
+    ],
+    "hito": [
+     "¡Conozco un sitio! Creo.",
+     "Eres menos torpe que ayer."
+    ]
+   }
+  }
+ ],
+ "cartas": {
+  "fia": [
+   236,
+   "Fia"
+  ],
+  "somna": [
+   672,
+   "Somna"
+  ],
+  "gorm": [
+   268,
+   "Gorm"
+  ],
+  "tobbin": [
+   243,
+   "Tobbin"
+  ],
+  "lira": [
+   314,
+   "Lira"
+  ],
+  "nocto": [
+   426,
+   "Nocto"
+  ],
+  "nivi": [
+   580,
+   "Nivi"
+  ],
+  "ebul": [
+   154,
+   "Ebul"
+  ],
+  "septima": [
+   638,
+   "Septima"
+  ],
+  "quemado": [
+   158,
+   ""
+  ],
+  "claro": [
+   285,
+   ""
+  ],
+  "pozas": [
+   465,
+   ""
+  ],
+  "galeria": [
+   102,
+   ""
+  ],
+  "tejados": [
+   698,
+   ""
+  ],
+  "canales": [
+   714,
+   ""
+  ],
+  "pararrayos": [
+   394,
+   ""
+  ],
+  "coleccion_umbra": [
+   382,
+   ""
+  ],
+  "novato": [
+   514,
+   ""
+  ],
+  "nexo_oeste": [
+   98,
+   ""
+  ],
+  "nexo_norte": [
+   729,
+   ""
+  ],
+  "nexo_este": [
+   660,
+   ""
+  ],
+  "agua": [
+   702,
+   ""
+  ],
+  "viento": [
+   130,
+   ""
+  ],
+  "isla": [
+   648,
+   ""
+  ],
+  "hielo": [
+   431,
+   ""
+  ],
+  "fuego": [
+   38,
+   ""
+  ],
+  "tierra": [
+   232,
+   ""
+  ],
+  "arena": [
+   20,
+   ""
+  ],
+  "veneno": [
+   117,
+   ""
+  ]
+ },
+ "fondos": {
+  "molino_interior": [
+   "Viejo molino de Molen",
+   "#1d2740",
+   "#4a3526",
+   "#15100d",
+   "img/aventura/fondos/molino_interior.jpg"
+  ],
+  "molen_noche": [
+   "Molen de noche",
+   "#1b1f45",
+   "#5a4a3a",
+   "#14131c",
+   "img/fondos/bosque.jpg"
+  ],
+  "sendero_faroles": [
+   "Sendero de los faroles",
+   "#2f2350",
+   "#3d3a2a",
+   "#120f18",
+   "img/fondos/bosque.jpg"
+  ],
+  "claro_quemado": [
+   "Claro quemado",
+   "#3a2b46",
+   "#2c3a2a",
+   "#0f0d10",
+   "img/fondos/veneno.jpg"
+  ],
+  "molino_greta": [
+   "Molino de Greta",
+   "#4a4f6a",
+   "#4c5a34",
+   "#171a12",
+   "img/fondos/bosque.jpg"
+  ],
+  "claro_santuarios": [
+   "Claro de los Cuatro Santuarios",
+   "#4a3a6a",
+   "#7a6a3e",
+   "#17151a",
+   "img/fondos/nexo.jpg"
+  ],
+  "pozas_luna": [
+   "Pozas de la luna",
+   "#1a2850",
+   "#2c5560",
+   "#0d1519",
+   "img/fondos/agua.jpg"
+  ],
+  "atajo_rio": [
+   "Atajo del río",
+   "#3b2d5c",
+   "#2a6a68",
+   "#0e1618",
+   "img/fondos/agua.jpg"
+  ],
+  "cruce_caminos": [
+   "Cruce de caminos",
+   "#3a3560",
+   "#5a4a2a",
+   "#15120f",
+   "img/fondos/bosque.jpg"
+  ],
+  "camino_ferrum": [
+   "Camino a Ferrum",
+   "#8a4a2c",
+   "#3b4458",
+   "#14131a",
+   "img/fondos/tierra.jpg"
+  ],
+  "plaza_reloj": [
+   "Plaza del reloj",
+   "#5a6a78",
+   "#8a5c34",
+   "#1b1613",
+   "img/fondos/rayo.jpg"
+  ],
+  "casa_empenos": [
+   "Casa de Empeños",
+   "#2a3a2c",
+   "#6a4f2c",
+   "#120f0b",
+   "img/fondos/biblioteca.jpg"
+  ],
+  "sotano_estatuas": [
+   "Sótano del reloj",
+   "#1b2a3c",
+   "#33404c",
+   "#0b0f14",
+   "img/fondos/nexo.jpg"
+  ],
+  "galeria_horas": [
+   "Galería de las horas detenidas",
+   "#2c2a22",
+   "#6a5a34",
+   "#100e0a",
+   "img/fondos/biblioteca.jpg"
+  ],
+  "tejados": [
+   "Tejados escarchados",
+   "#33506a",
+   "#7d93a0",
+   "#141a20",
+   "img/fondos/rayo.jpg"
+  ],
+  "canales": [
+   "Canales de Ferrum",
+   "#22303a",
+   "#6a4426",
+   "#0c1114",
+   "img/fondos/agua.jpg"
+  ],
+  "mercado_abierta": [
+   "Feria de los Caldereros",
+   "#33233a",
+   "#a85c26",
+   "#170f0f",
+   "img/fondos/subasta.jpg"
+  ],
+  "mercado_cerrada": [
+   "Puesto del Cerrojo",
+   "#221c34",
+   "#4a4a5c",
+   "#0d0b13",
+   "img/fondos/subasta.jpg"
+  ],
+  "talleres": [
+   "Talleres de Ferrum",
+   "#30404e",
+   "#a14e20",
+   "#140f0d",
+   "img/fondos/fuego.jpg"
+  ],
+  "pararrayos": [
+   "Campo de pararrayos",
+   "#1f2450",
+   "#8a7a34",
+   "#0f1018",
+   "img/fondos/rayo.jpg"
+  ],
+  "cima_tormenta": [
+   "Cima de la torre, tormenta",
+   "#2a3348",
+   "#9a5a2c",
+   "#101218",
+   "img/fondos/rayo.jpg"
+  ],
+  "cima_calma": [
+   "Cima de la torre, calma",
+   "#c08a4a",
+   "#5a6a86",
+   "#1a1a22",
+   "img/fondos/victoria.jpg"
+  ],
+  "convocatoria_luces": [
+   "Las cuatro luces",
+   "#141a40",
+   "#6a5a3a",
+   "#0c0d18",
+   "img/fondos/titulo.jpg"
+  ],
+  "despertar_tablero": [
+   "El tablero despierta",
+   "#16223f",
+   "#8a6a2c",
+   "#0e0d12",
+   "img/aventura/fondos/molino_interior.jpg"
+  ],
+  "espiritu_candado": [
+   "El candado",
+   "#3a3a4c",
+   "#5a6a78",
+   "#101116",
+   "img/fondos/isla.jpg"
+  ],
+  "estatua_sin_rostro": [
+   "La tercera estatua",
+   "#1a2433",
+   "#46505c",
+   "#0a0d12",
+   "img/fondos/derrota.jpg"
+  ],
+  "final_mano_abierta": [
+   "Amanece en Ferrum",
+   "#e0a85a",
+   "#6a86a0",
+   "#26222a",
+   "img/fondos/victoria.jpg"
+  ],
+  "final_mano_cerrada": [
+   "El reloj perfecto",
+   "#4a3a78",
+   "#7a7a90",
+   "#15131f",
+   "img/fondos/isla.jpg"
+  ],
+  "nexo": [
+   "Santuario del Nexo",
+   "#5a6a86",
+   "#a89a78",
+   "#1c1a18",
+   "img/fondos/nexo.jpg"
+  ],
+  "costa": [
+   "La costa de Maren",
+   "#2c5a7a",
+   "#6a7a6a",
+   "#0f1a22",
+   "img/fondos/agua.jpg"
+  ],
+  "islas_cielo": [
+   "Islas del cielo",
+   "#6a9ac0",
+   "#8aa07a",
+   "#22303c",
+   "img/fondos/viento.jpg"
+  ],
+  "isla_niebla": [
+   "Isla sin nombre",
+   "#6a7080",
+   "#4a4f58",
+   "#16181d",
+   "img/fondos/isla.jpg"
+  ],
+  "glaciar": [
+   "El glaciar de Vesna",
+   "#8ab0c8",
+   "#c8dce6",
+   "#2a3a48",
+   "img/fondos/hielo.jpg"
+  ],
+  "crater": [
+   "El hogar del cráter",
+   "#5a1f18",
+   "#c0562a",
+   "#180c0a",
+   "img/fondos/fuego.jpg"
+  ],
+  "desierto": [
+   "Los pozos del desierto",
+   "#c08a4c",
+   "#8a5a34",
+   "#2a1a12",
+   "img/fondos/tierra.jpg"
+  ],
+  "arena": [
+   "Arena de la Gran Voluntad",
+   "#5a5a78",
+   "#c0a46a",
+   "#1d1a18",
+   "img/fondos/arena.jpg"
+  ],
+  "zona_muerta": [
+   "La zona muerta",
+   "#3a2c50",
+   "#4a5a3a",
+   "#100e14",
+   "img/fondos/veneno.jpg"
+  ]
+ },
+ "musica": {
+  "mapa": [
+   "calma1",
+   "calma4",
+   "menu3"
+  ],
+  "molen": [
+   "menu1",
+   "menu4"
+  ],
+  "umbra": [
+   "calma2",
+   "calma5"
+  ],
+  "santuarios": [
+   "calma4",
+   "calma6"
+  ],
+  "ferrum": [
+   "menu2",
+   "bgm3"
+  ],
+  "talleres": [
+   "bgm9",
+   "bgm13"
+  ],
+  "sotano": [
+   "calma7",
+   "calma3"
+  ],
+  "mercado": [
+   "menu3",
+   "menu2"
+  ],
+  "tienda": [
+   "menu2",
+   "menu4"
+  ],
+  "vn_tranquila": [
+   "calma1",
+   "calma5"
+  ],
+  "vn_tensa": [
+   "calma3",
+   "bgm14"
+  ],
+  "torre_abierta": [
+   "bgm12",
+   "bgm7"
+  ],
+  "torre_cerrada": [
+   "bgm13",
+   "bgm11"
+  ],
+  "arena": [
+   "bgm12",
+   "bgm10"
+  ],
+  "hielo": [
+   "calma6",
+   "calma3"
+  ],
+  "fuego": [
+   "bgm11",
+   "bgm9"
+  ],
+  "veneno": [
+   "calma7",
+   "bgm14"
+  ]
+ }
+}

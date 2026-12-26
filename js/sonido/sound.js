@@ -193,7 +193,14 @@ Game.Sound = {
 
 	/** Rutas de la lista de un tipo; [] si no hay. "partida" = calmaN y "media" = bgmN; sin calmaN se reparten las bgmN; sin pistas propias, un nivel usa todas las bgmN. */
 	archivosMusica: function(tipo) {
-		var todas = Game.MUSICA_ARCHIVOS || {}, bgm = todas.partida || [];
+		var todas = Game.MUSICA_ARCHIVOS || {}, bgm = todas.partida || [], lugar = /^lugar:(.+)$/.exec(tipo);
+		if (lugar) {   // AVENTURA: pistas de un lugar o una escena, por su nombre ("calma4"); si faltan, la de menú
+			var pide = (Game.MUSICA_LUGARES || {})[lugar[1]] || [], hay = [];
+			["calma", "partida", "menu", "intensa"].forEach(function(k) {
+				(todas[k] || []).forEach(function(u) { if (pide.indexOf(u.replace(/^.*\//, "").replace(/\.[^.]+$/, "")) >= 0) hay.push(u); });
+			});
+			return hay.length ? hay : todas.menu || [];
+		}
 		if (todas.calma && todas.calma.length) {
 			if (tipo === "partida") return todas.calma;
 			if (tipo === "media" && bgm.length) return bgm;
@@ -250,12 +257,12 @@ Game.Sound = {
 	},
 
 	/**
-	 * Pone la música de un tipo. "menu": si ya está puesta no cambia; las demás: siempre otra pista. La anterior se funde antes.
-	 * @param {string} tipo "menu", "partida", "media", "intensa", "victoria" o "derrota"
+	 * Pone la música de un tipo. "menu" y "lugar:x" (Aventura): si ya está puesta no cambia; las demás: siempre otra pista. La anterior se funde antes.
+	 * @param {string} tipo "menu", "partida", "media", "intensa", "victoria", "derrota" o "lugar:" + clave de Game.MUSICA_LUGARES
 	 * @param {bool} [transicion] cambio lento (dentro de la partida) en vez del corto
 	 */
 	musica: function(tipo, transicion) {
-		if (tipo === "menu" && _musica.tipo === "menu" && _musica.url && !transicion) return;
+		if ((tipo === "menu" || /^lugar:/.test(tipo)) && _musica.tipo === tipo && _musica.url && !transicion) return;
 		var token = ++_musica.token;
 		var url = Game.Sound.elegirPista(tipo, _musica.url) || "";
 		_musica.tipo = tipo;

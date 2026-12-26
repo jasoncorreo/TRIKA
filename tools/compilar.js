@@ -38,6 +38,13 @@ const rc = spawnSync(process.execPath, [path.join(raiz, 'tools/creditos.js')], {
 console.log((rc.stdout || '').trim() || (rc.stderr || '').trim());
 if (rc.status !== 0) { console.error('No se pudo generar js/datos/creditos.js.'); process.exit(1); }
 
+// novela de la Aventura (aventura/ -> js/datos/escenas.js y npcs.js) y personajes pintados (img/aventura/personajes -> js/datos/personajes_arte.js)
+['escenas', 'personajes_arte'].forEach(n => {
+	const r = spawnSync(process.execPath, [path.join(raiz, 'tools/' + n + '.js')], {cwd: raiz, encoding: 'utf8'});
+	console.log((r.stdout || '').trim() || (r.stderr || '').trim());
+	if (r.status !== 0) { console.error('No se pudo ejecutar tools/' + n + '.js.'); process.exit(1); }
+});
+
 // lista de pistas de música (sounds/musica/ -> js/datos/musica.js) al día antes de probar
 const rm = spawnSync(process.execPath, [path.join(raiz, 'tools/musica.js')], {cwd: raiz, encoding: 'utf8'});
 console.log((rm.stdout || '').trim() || (rm.stderr || '').trim());

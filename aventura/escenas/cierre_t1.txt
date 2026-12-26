@@ -1,0 +1,140 @@
+# Balance de la temporada 1: después de la Torre del Reloj y de cruzar la zona muerta. No es un final.
+[título: Un fuego en el camino]
+
+=== antes
+[fondo: molen_noche]
+[música: vn_tranquila]
+Una hoguera a medio camino. El mapa, extendido, con las esquinas quemadas de tanto viaje.
+[si: travesía 2+]
+Ulu (duda): Este fuego me suena. Las caras alrededor, no tanto.
+[si no]
+Ulu (habla): Siéntate. Hoy no se camina. Se mira quién ha venido.
+[fin]
+[si: fama temible]
+El corro deja un hueco ancho a tu lado. Nadie lo comenta. Se nota.
+[fin]
+[si: fama novel]
+Alguien pregunta si de verdad subiste a la torre. Otro pide que no empiecen.
+[fin]
+[elección: cierre_silla]
+> Dejar un sitio libre para quien falta (bandera sitio_libre=si; confianza brann +1)
+> Cerrar el corro y arrimarse al calor (bandera sitio_libre=no; confianza greta +1)
+
+[si: postura bram_kessel=aliado|rival]
+[entra: Bram (alegre) izquierda]
+Bram: ¡Obvio que me guardaste el mejor tronco! ¿No? Me lo quedo igual.
+[si: fama temible]
+Bram (tristeza): En las minas preguntan si das miedo. Les digo que a ratos.
+[fin]
+[sale: Bram]
+[si no]
+Falta Bram. A lo lejos alguien grita que él no necesita fogatas. Varias veces.
+[fin]
+
+[si: mano abierta]
+[si: postura tesa=aliado|rival]
+[entra: Tesa (neutral) izquierda]
+Tesa: El reloj atrasa. Cada espíritu tira a su ritmo. No pienso corregirlo. Mucho.
+[sale: Tesa]
+[si no]
+Tesa mandó una nota. Dice que se revisa. No dice si se refiere al reloj o a ti.
+[fin]
+[si no]
+[si: postura tesa=aliado|rival]
+[entra: Tesa (enojo) derecha]
+Tesa: He venido a decirte que voy a abrir esos candados. Por las buenas, si quieres.
+[sale: Tesa]
+[si no]
+El sitio de Tesa está vacío. Junto al fuego aparece una llave inglesa. Es un aviso.
+[fin]
+[fin]
+
+[si: postura corvin_dast=aliado|rival]
+[entra: Corvin Dast (neutral) derecha]
+[si: mano cerrada]
+Corvin Dast: El agua está donde debe. Duermo. No mucho, pero duermo.
+[si no]
+Corvin Dast (tristeza): No vengo a sentarme. Vengo a saber si hubo crecida.
+[fin]
+[sale: Corvin Dast]
+[si no]
+[si: mano abierta]
+[si: bandera dast_llamado=si]
+Dast no está. Le llamaste en la torre, y alguien lo vio mirar este fuego desde lejos.
+[si no]
+Nadie ha visto a Dast. En el camino apareció un candado abierto, sin dueño.
+[fin]
+[si no]
+Dast no viene. Manda un estuche de hierro, vacío y sin cerrar.
+[fin]
+[fin]
+
+[si: postura greta=aliado|rival]
+[entra: Greta (alegre) izquierda]
+Greta: Criatura, estás en los huesos. Ganar no alimenta.
+[sale: Greta]
+[si no]
+Greta no vino, pero alguien trajo sus bollos. Fríos. Con ella eso es un recado.
+[fin]
+
+[si: bandera farol_somna=descansa]
+Somna ronca en un rincón que no alumbra nadie. Nadie tiene corazón para moverlo.
+[si no]
+Somna sostiene una lucecita encendida y cabecea. Nadie le ha dicho que puede apagarla.
+[fin]
+[si: bandera candado_lira=roto]
+Lira canta. Desafina en el mismo sitio de siempre, y ya se lo esperan.
+[si no]
+Lira se posa junto a ti, callada. Ulu ladea la cabeza, como quien aún escucha.
+[fin]
+
+[si: postura maren=aliado|rival]
+[entra: Maren (neutral) derecha]
+Maren: Las huellas siguen. Esta vez hay quien vigila conmigo. Aún me cuesta dejarle.
+[sale: Maren]
+[si no]
+De Maren llega una caracola. Si la soplas, no suena. Tal vez por eso la manda.
+[fin]
+
+[si: postura vesna=aliado|rival]
+[entra: Vesna (neutral) izquierda]
+Vesna: No había previsto estar aquí. He dejado de escribirlo antes.
+[sale: Vesna]
+[si no]
+Vesna envía una tarjeta. Declina con puntualidad y señala que el fuego está torcido.
+[fin]
+
+[si: postura brann=aliado|rival]
+[entra: Brann (neutral) derecha]
+[si: bandera sitio_libre=si]
+Brann mira el sitio libre. No pregunta. Echa un leño de ese lado.
+[si no]
+Brann: Corro cerrado. Está bien. En mi casa se deja sitio; en la tuya mandas tú.
+[fin]
+Brann: Ya tengo una estrofa sobre ti. No sé todavía cómo acaba.
+[sale: Brann]
+[si no]
+En el horizonte, el cráter sigue encendido. Brann no baja, pero deja verlo.
+[fin]
+
+[si: postura varek=aliado|rival]
+[entra: Varek (alegre) izquierda]
+Varek: Dos hojas. El brote. No es que haya venido a presumir.
+[sale: Varek]
+[si no]
+Un farol turbio pasa a lo lejos, no se acerca y sigue su ronda.
+[fin]
+
+[sonido: CRYSTAL]
+El fuego baja. Los que quedan miran el mapa, donde hay caminos sin terminar.
+[si: mano abierta]
+Ulu (habla): Tus espíritus han venido sin que los llames. Alguno ha robado pan.
+[si no]
+Ulu (habla): Tus espíritus esperan en orden. Ninguno se ha movido. ¿Lo has notado?
+[fin]
+[si: travesía 2+]
+Ulu (celebra): Otra vuelta y otro corro. Aún me sorprendes. Poquito. Mucho.
+[fin]
+El torneo sigue. Muy arriba, las luces de la Convocatoria no se han apagado.
+Ulu (duda): Cuando vuelvas a sentarte aquí, ¿a quién quieres tener al lado?
+[superado]

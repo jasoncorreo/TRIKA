@@ -22,6 +22,7 @@ window.onload = function() {
 
 	// options menu (with the rules) and the card lists of the piles
 	Game.loadHelp();
+	if (Game.Ambiente) Game.Ambiente.setup();   // después de leer la opción «Fondos pintados»
 	Game.updateHelpDisplay();
 	Game.updateRuleDisplay();
 	Game.updateAIStyleDisplay();
@@ -31,6 +32,7 @@ window.onload = function() {
 	Game.Tutorial.setup();
 	Game.Consejos.setup();
 	if (Game.FinPartida) Game.FinPartida.setup();
+	if (Game.MapaUI) { Game.MapaUI.setup(); Game.NovelaUI.setup(); Game.TiendaUI.setup(); Game.Globos.setup(); }
 	Game.Historial.setup();
 	Game.Central.setup();
 	Game.Clave.setup();

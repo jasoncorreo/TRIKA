@@ -73,7 +73,7 @@ Game.RedUI = {
 			Game.Red.cerrar();
 			U.mostrar("red-sala", false);
 			U.estado("");
-			Game.Titulo.irA("jugar", "red");
+			Game.Titulo.irA("versus", "red");
 			return;
 		}
 		if (!Game.Red.disponible()) {

@@ -1,0 +1,97 @@
+[título: El molino de Greta]
+
+=== antes
+[fondo: molino_greta]
+[música: molen]
+Las aspas no giran. Algo ronca como un trueno.
+[entra: Greta (neutral) derecha]
+Greta (alegre): Adelante. Por la izquierda, que a la derecha hay colmillo.
+[entra: Gorm (neutral) centro]
+Raíces y musgo en el lomo. Duerme atravesado contra las aspas.
+Ulu (duda): Es enorme. ¿No se le puede pedir que ronque un poquito a la izquierda?
+Greta (neutral): Al que duerme no se le empuja. Se amasa mientras tanto.
+[si: bandera farol_somna=descansa]
+Greta (alegre): El panadero dice que dejaste dormir a alguien. Te sirvo doble.
+[fin]
+[si: bandera farol_somna=enciende]
+Greta (neutral): El panadero dice que vio claro el camino. Y bostezos en los faroles.
+[fin]
+[si: fama temible]
+Greta (neutral): Dicen que arrasas. A ver, a ver. En mi mesa nadie corre.
+[si no]
+[si: fama novel]
+Greta (alegre): Ay, tan flaquito el mazo como quien lo trae. Come primero.
+[fin]
+[fin]
+[elección: c3_greta_espera]
+> Sentarse a amasar con ella (confianza greta +2)
+> Preguntar de inmediato por el tablero (respeto greta +1)
+[si: opción 1]
+Greta (alegre): Buenas manos. Demasiada fuerza, pero buenas.
+[si no]
+Greta (neutral): El pan no se apura. Pero las ganas se agradecen.
+[fin]
+Greta limpia la mesa de amasar. Debajo hay dieciséis casillas.
+Greta (neutral): Tres tuyas o más en línea salen del tablero, como panes de la bandeja.
+Greta (neutral): Y cada una le quita una vida al de enfrente.
+Greta (alegre): Las cuatro esquinas a la vez ganan de golpe. Si los dos pasan de diez de vida.
+Ulu (habla): Son los Nexos. Con alguien en diez o menos, se apagan.
+Greta (alegre): Quien me gane por los cuatro santuarios verá una piedra que guardo.
+[duelo: greta]
+
+=== victoria
+[fondo: molino_greta]
+[música: vn_tranquila]
+[entra: Greta (neutral) derecha]
+Greta (neutral): Mira tú. Me ganaron en mi propia mesa de amasar.
+El ronquido se corta.
+[sonido: ELEM_TIERRA]
+[entra: Gorm (neutral) centro]
+Gorm abre un ojo. No parece alguien que acabe de dormir bien.
+Entre las raíces del lomo lleva enredado un trozo de red con pesas de hierro.
+Greta (sorpresa): Esto no estaba anoche.
+Ulu (duda): Con razón roncaba así. Pasó la noche de guardia. Alguien vino.
+Gorm resopla, te huele el bolsillo del pan y se echa a tus pies.
+Greta (alegre): Ya eligió. Llévalo, que a mí me come la hornada.
+[carta: gorm]
+[si: bandera farol_somna=enciende]
+Greta (neutral): Te obedecerán. Pero pregúntales de vez en cuando si ya comieron.
+[si no]
+Greta (alegre): Así me gusta: al que duerme se le pide permiso.
+[fin]
+[si: hito greta_nexos]
+Greta (sorpresa): Y me ganaste por las esquinas. La piedra te espera detrás del musgo.
+[si no]
+Greta (neutral): La piedra sigue esperando a quien junte sus cuatro santuarios.
+[fin]
+Greta (neutral): Las pozas de la luna están abajo. Practica ahí. Y mira bien quién pasa.
+Las aspas vuelven a girar. Greta no deja de mirar el trozo de red.
+
+=== derrota
+[fondo: molino_greta]
+[música: vn_tranquila]
+[entra: Greta (alegre) derecha]
+Greta (alegre): Siéntate, que la masa descansa. Tú también.
+Ulu (habla): Cuando Greta junta dos en fila, ocupa la tercera casilla antes que ella.
+Ulu (celebra): Y una esquina tuya es una esquina que no es suya. Cuenta doble.
+
+=== repetir
+[fondo: molino_greta]
+[música: molen]
+[entra: Greta (alegre) derecha]
+[varía]
+Greta (alegre): Me alcanzas la sal y barajo. Así pagan las visitas.
+Greta (neutral): Ya está. A ver, a ver esas esquinas.
+[o]
+Greta (neutral): El jabalí se comió una bandeja entera. Con la bandeja.
+Greta (alegre): Juega, que necesito distraerme.
+[o]
+[si: no hito greta_nexos]
+Greta (neutral): La piedra del claro pregunta por ti. Bueno, no habla mucho.
+Greta (alegre): Cuatro santuarios, criatura. Con calma.
+[si no]
+Greta (alegre): Otra vez aquí. Con esas ganas se leva cualquier masa.
+Greta (neutral): Ahora falta no regalarme el centro.
+[fin]
+[fin]
+[duelo: greta]

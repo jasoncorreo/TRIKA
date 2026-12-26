@@ -1,0 +1,112 @@
+# Arena de la Gran Voluntad: Maren, con la Maestra Odila de heraldo.
+[título: Lo que consta en actas]
+
+=== antes
+[fondo: arena]
+[música: arena]
+Gradas de piedra en círculo. En el centro, un tablero que te esperaba encendido.
+[entra: Maestra Odila (neutral) centro]
+Maestra Odila: La Orden arbitra. Ruego silencio, también a las aves.
+Ulu (duda): Aves. En plural. Qué precisa, si solo estoy yo.
+[si: postura bram_kessel=aliado|rival]
+Desde arriba, Bram grita tu apoyo con tanta fuerza que se equivoca de grada.
+[fin]
+[si: postura tesa=aliado|rival]
+Tesa está en primera fila, midiendo el tablero con una llave. Tic marca el compás.
+[fin]
+[si: postura greta=aliado|rival]
+Greta ha traído pan. Se oye a alguien pedirle un trozo en plena ceremonia.
+[fin]
+[si: postura vesna=aliado|rival]
+Vesna ocupa un asiento exacto, con un sobre cerrado en el regazo.
+[fin]
+[si: postura brann=aliado|rival]
+Brann ha subido con su propia silla. Ha subido dos.
+[fin]
+[si: fama temible]
+En las gradas hay huecos alrededor de tu lado. Nadie quiere sentarse cerca.
+[fin]
+[si: fama novel]
+Media grada pregunta quién eres. La otra media aprovecha para comer.
+[fin]
+[entra: Maren (neutral) derecha]
+[si: superado agua]
+Maren: Aquí estamos. No mires mucho arriba, que se me nota que yo tampoco duermo.
+[si no]
+Maren: Soy Maren. Vengo de una costa donde los espíritus dejan de contestar.
+[fin]
+Maestra Odila: Consta en actas. Su aldea figura junto a otras, con la misma anotación.
+[sonido: HEARTBEAT]
+Maren (sorpresa): ¿Otras? ¿Cómo que otras?
+Maestra Odila: Permítame precisar después del duelo.
+[elección: arena_actas]
+> Pedir que lo lea ahora, en voz alta (confianza maren +2; respeto maestra_odila -1; mano abierta)
+> Pedir que guarde la página para leerla a solas (confianza maestra_odila +2; mano cerrada)
+[si: opción 1]
+Maestra Odila (enojo): Leer a medias asusta pueblos enteros. Yo he visto correr a uno.
+Maren: El mío ya está asustado. Solo que sin saber de qué.
+Odila acaricia el lomo del libro. Luego asiente: en voz alta, pero después del duelo.
+[si no]
+Maestra Odila: Prudente. La tendrá gane quien gane. La Orden cumple lo que anota.
+Maren (enojo): La tendremos. Las dos personas. No empieces a guardar cosas sin mí.
+[fin]
+Maren: Primero el duelo. Si me distraigo, pierdo, y no quiero regalarte nada.
+[duelo: maren]
+
+=== victoria
+[fondo: arena]
+[música: arena]
+[entra: Maestra Odila (neutral) centro]
+[entra: Maren (neutral) derecha]
+Maestra Odila: Victoria conforme al reglamento. Que conste.
+[si: postura maren=aliado]
+Maren (alegre): Ve tú más lejos. Y acuérdate de mi costa, que iré a cobrarlo.
+[si no]
+[si: postura maren=amenaza]
+Maren (tristeza): Nadie me había volteado así. No sé si quiero saber hasta dónde llegas.
+[si no]
+Maren: Ganaste limpio. Déjame un rato de rabia y luego te felicito.
+[fin]
+[fin]
+Odila abre el libro por una página sin número.
+[si: elección arena_actas=1]
+Maestra Odila: «Costas, pozos, faroles. Espíritus que no contestan». Sin causa conocida.
+La grada se queda muda. Un pescador se levanta y sale corriendo hacia el camino.
+[si no]
+Lee moviendo apenas los labios. Maren se pega a tu hombro.
+Maestra Odila: Costas, pozos, faroles. No contestan. No sabemos por qué.
+[fin]
+Maestra Odila (tristeza): En Salis nadie anotó nada hasta que el mar entró en las casas.
+[sale: Maestra Odila]
+El tablero apagado suelta un último destello, y de él sale un espíritu.
+[carta: arena]
+Maren: Sin causa conocida. O sin causa que se pueda escribir.
+Ulu (duda): Mira las gradas. Alguien acaba de dejar su asiento.
+
+=== derrota
+[fondo: arena]
+[música: arena]
+[entra: Maren (neutral) derecha]
+Maren: Gané. No celebro mucho, que la grada me pone nerviosa.
+[si: fama temible]
+Alguien en las gradas suspira de alivio. No hace falta mirar quién.
+[fin]
+Ulu (habla): Ella mueve la presión de lado a lado. Cierra un flanco antes de abrir otro.
+
+=== repetir
+[fondo: arena]
+[música: arena]
+[entra: Maren (neutral) derecha]
+[varía]
+Maren: La arena vacía impresiona menos. Mentira, impresiona igual.
+[o]
+Maren: He vuelto a leer la página. No mejora.
+Ulu (habla): Juega. Pensar entre carta y carta también cuenta.
+[o]
+[si: postura maren=aliado|rival]
+Maren (alegre): Sin grada, sin actas. Tú y yo. Así me gusta.
+[si no]
+Maren: Quiero la revancha mientras aún me acuerdo de tus trucos.
+[fin]
+[fin]
+[duelo: maren]

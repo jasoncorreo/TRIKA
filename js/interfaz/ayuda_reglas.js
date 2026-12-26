@@ -61,11 +61,12 @@ Game.AyudaReglas = (function() {
 		items.push('<b>Resolución.</b> Se pagan el coste, luego se hacen las capturas, después las líneas (o tablero lleno), los bonos y las habilidades, y por último se comprueba si alguien ganó.');
 		if (R("SOLO_PROTECTION") && R("SOLO_PROTECTION_FIRST_ONLY"))
 			items.push('<b>Protección de la primera carta.</b> La primera carta de la partida bloquea para el rival las casillas vacías de sus cuatro lados durante su primer turno: no puede colocar ahí. Se marca con un escudo azul.');
-		return seccion("turno", "El turno", lista(items));
+		return seccion("turno", "El turno", '<p>El maná es la esencia de la vida, y es limitada.</p>' + lista(items));
 	}
 
 	function cartas() {
 		return seccion("cartas", "Las cartas",
+			'<p>Cada carta es un espíritu; tu mazo, tu poder, que tiene fin.</p>' +
 			lista([
 				'Cada carta tiene <b>cuatro valores</b>, uno por lado: arriba, derecha, abajo, izquierda. Van del 1 al 10; el 10 se muestra como <b>X</b>.',
 				'El <b>coste en maná</b> es la suma de los cuatro valores dividida entre 4, sin decimales. Ese mismo número es lo que te da sacrificarla.',
@@ -86,7 +87,7 @@ Game.AyudaReglas = (function() {
 			items.push('<b>Casillas Nexo.</b> Son las 4 esquinas del tablero (baldosa más clara). <b>Nunca tienen elemento.</b> Colocar en una da el bono ¡NEXO!' + (R("VICTORIA_NEXOS") ? ' y tener las cuatro de tu color gana la partida' + (Game.NEXOS_VIDA_CIERRE > 0 ? ' mientras los dos tengan más de ' + Game.NEXOS_VIDA_CIERRE + ' de vida.' : '.') : '.'));
 		else
 			items.push('<b>Casillas Nexo.</b> Son las 4 esquinas del tablero y nunca tienen elemento.');
-		return seccion("capturar", "Capturar", lista(items));
+		return seccion("capturar", "Capturar", '<p>El tablero es el mundo y sus casillas, lugares.</p>' + lista(items));
 	}
 
 	function lineas() {

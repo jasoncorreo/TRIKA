@@ -1,0 +1,67 @@
+{
+ "moneda": {
+  "singular": "corona",
+  "plural": "coronas",
+  "simbolo": "Cr"
+ },
+ "victoria_base": {
+  "APRENDIZ": 20,
+  "GUARDIAN": 35,
+  "HECHICERO": 50,
+  "LEYENDA": 75
+ },
+ "primera_victoria_multiplicador": 3,
+ "repeticion": [
+  {
+   "desde_victoria": 1,
+   "factor": 1
+  },
+  {
+   "desde_victoria": 4,
+   "factor": 0.5
+  },
+  {
+   "desde_victoria": 10,
+   "factor": 0.25
+  }
+ ],
+ "de_paso": {
+  "factor": 0.8,
+  "decrece": false,
+  "rival_nuevo_cada_victorias": 3
+ },
+ "derrota": 5,
+ "rendicion": 0,
+ "estilo": {
+  "conquista_nexos": 10,
+  "triada_perfecta": 15,
+  "vida_mas_de_10": 5,
+  "sin_exhumar": 5,
+  "tope_por_partida": 25
+ },
+ "precio_por_rareza": {
+  "1": 25,
+  "2": 45,
+  "3": 90,
+  "4": 350,
+  "5": 700,
+  "6": 1400,
+  "7": 12500
+ },
+ "tienda": {
+  "huecos": 5,
+  "renovar_cada_victorias": 4,
+  "renovar_a_mano": 20,
+  "solo_no_obtenidas": true,
+  "origen": "sets de su region"
+ },
+ "pista_de_secreto": 30,
+ "carta_repetida": 30,
+ "aventura_solo_cartas_obtenidas": true,
+ "sin": [
+  "cajas o sobres aleatorios",
+  "dinero real",
+  "recompensas diarias",
+  "ofertas por tiempo limitado"
+ ]
+}

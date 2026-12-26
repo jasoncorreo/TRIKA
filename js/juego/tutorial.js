@@ -3,7 +3,7 @@
 /**
  * APRENDE TRIKA (fase 2, 17-dic-2026): controlador y pantalla de las 23 lecciones. La lógica pura (escenas, pasos, condiciones, seguimiento) está en
  * js/juego/tutorial_logica.js (Game.TutorialLogica; este objeto hereda sus funciones); los datos, en js/datos/tutorial.js (Game.LECCIONES,
- * Game.TEXTOS_APRENDER, Game.BLOQUES_APRENDER); la figura de Trika, en js/interfaz/trika.js.
+ * Game.TEXTOS_APRENDER, Game.BLOQUES_APRENDER); la figura de la guía, en js/interfaz/trika.js.
  *
  * main.js llama a: preparar / aplicarReglas / escenaActual / empezar (al montar la partida), alEventos (tras cada acción del motor), tick (cada
  * fotograma), puedeActuar / congelado / demo / subastaLista / ofertaRival (reglas de la lección), tocar y abrir (entrada) y resaltado (dibujo).
@@ -200,7 +200,7 @@ Game.Tutorial = (function() {
 		if (seg && seg.real) return seg.fallo || seg.superada || T.clase(seg) !== "jugar";
 		return TL.congelado(seg);
 	};
-	/** Paso «demo» en curso: {jugar: id, casilla} (Trika hace la jugada del alumno) o null. */
+	/** Paso «demo» en curso: {jugar: id, casilla} (la guía hace la jugada del alumno) o null. */
 	T.demo = function() {
 		var seg = T.seg, p = seg && !seg.real && !seg.fallo && T.vista === "paso" && TL.clase(seg) === "demo" ? TL.pasoActual(seg) : null;
 		return p ? p.demo : null;
@@ -375,7 +375,7 @@ Game.Tutorial = (function() {
 		if (b && b.classList) b.classList[on ? "add" : "remove"]("tg-brillo");
 	};
 
-	// ---------------------------------------------------------------- globo de Trika (#tutorial-guia)
+	// ---------------------------------------------------------------- globo de la guía (#tutorial-guia)
 
 	function boton(que, texto, clase) { return "<button type=\"button\" data-tg=\"" + que + "\"" + (clase ? " class=\"" + clase + "\"" : "") + ">" + T.esc(texto) + "</button>"; }
 

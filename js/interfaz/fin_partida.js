@@ -11,6 +11,7 @@ Game.FinPartida = {
 
 	/** HTML del recuadro (pura). r = {ganador: 1 | -1 | 0, nuevos: [ids de logro], desbloquea: nivel | null}; nivel = id del rival. */
 	html: function(r, nivel) {
+		if (r && r.lugar) return Game.FinPartida.htmlAventura(r);
 		var n = Game.NIVELES_IA[nivel] || {nombre: nivel, etiqueta: ""}, P = Game.Progreso, esc = Game.Tutorial ? Game.Tutorial.esc : String, h = [];
 		var g = r ? r.ganador : 0, frase = g > 0 ? n.alPerder : (g < 0 ? n.alGanar : "Tablas. Nos volveremos a ver.");
 		h.push("<div class=\"fin-caja " + (g > 0 ? "gana" : (g < 0 ? "pierde" : "empata")) + "\">");
@@ -25,6 +26,28 @@ Game.FinPartida = {
 		h.push("<div class=\"fin-botones\"><button type=\"button\" class=\"oro\" data-fin=\"revancha\">Revancha</button>" +
 			"<button type=\"button\" data-fin=\"rival\">Cambiar rival</button><button type=\"button\" data-fin=\"menu\">Menú</button></div></div>");
 		return h.join("");
+	},
+
+	/** HTML de una partida de Aventura (pura). r = Game.Aventura.alTerminar(). Con una escena por ver, lo primero es seguir la historia. */
+	htmlAventura: function(r) {
+		var A = Game.Aventura, G = Game.GUIA_LINEAS, n = A.nodo(r.lugar), N = A.npc(r.npc), esc = Game.Tutorial.esc, g = r.ganador, p = r.premio, l, h = [], nuevas = [];
+		var habla = function(quien, texto) { return texto ? "<p class=\"fin-frase\"><b>" + esc(quien) + ":</b> «" + esc(texto) + "»</p>" : ""; };
+		h.push("<div class=\"fin-caja " + (g > 0 ? "gana" : (g < 0 ? "pierde" : "empata")) + "\"><p class=\"fin-rival\"><b>" + esc(N.nombre) + "</b> <span>" + Game.Progreso.estrellasHtml(N.rango) + " " + esc(Game.NIVELES_IA[N.rango].nombre) + "</span></p>");
+		if (g) {
+			l = G[(g > 0 ? "victoria" : "derrota") + (N.rango === "APRENDIZ" ? "Aprendiz" : "")];
+			h.push(habla(N.nombre, A.frase(r.npc, g > 0 ? "al_perder" : "al_ganar", A.jugadas)) + habla(Game.GUIDE_NAME, l[A.jugadas % l.length]));
+		}
+		h.push("<p>" + (g > 0 ? (r.primera ? "Has superado " + esc(n.nombre) + "." : "Vences en " + esc(n.nombre) + ".") : "No pierdes tu lugar en el mapa: puedes volver a intentarlo.") + "</p>");
+		if (p && p.total) h.push("<p class=\"fin-nudos\">+" + p.total + " Cr" + (p.estilo ? " <small>(" + p.estilo + " por tu forma de jugar)</small>" : "") + "</p>");
+		r.hazanas.forEach(function(x) {
+			nuevas = nuevas.concat(x.abre);
+			h.push("<p class=\"fin-logro\">Hazaña: " + esc(x.nombre) + (x.nudos ? " · +" + x.nudos + " Cr" : "") + (x.titulo ? " · te llaman «" + esc(x.titulo) + "»" : "") + "</p>");
+		});
+		r.cartas.forEach(function(c) { h.push("<p class=\"fin-nuevo\">" + (c.repetida ? "Carta repetida: +" + c.repetida + " Cr" : "Carta nueva: <b>" + esc(Game.MapaUI.nombreCarta(c)) + "</b>") + "</p>"); });
+		nuevas = r.abre.concat(nuevas.filter(function(x) { return r.abre.indexOf(x) < 0 && A.nodo(x); }));
+		if (nuevas.length) h.push("<p class=\"fin-nuevo\">Se abre: <b>" + nuevas.map(function(x) { return esc(A.nodo(x).nombre); }).join(", ") + "</b></p>");
+		return h.join("") + "<div class=\"fin-botones\"><button type=\"button\"" + (g > 0 || r.escena ? " class=\"oro\"" : "") + " data-fin=\"mapa\">" + (r.escena ? "Seguir la historia" : "Volver al mapa") + "</button>" +
+			(r.escena && g > 0 ? "" : "<button type=\"button\"" + (g > 0 || r.escena ? "" : " class=\"oro\"") + " data-fin=\"revancha\">Revancha</button>") + "<button type=\"button\" data-fin=\"menu\">Menú</button></div></div>";
 	},
 
 	/**
@@ -89,6 +112,7 @@ Game.FinPartida = {
 		if (Game.modo === "red") { Game.irAlMenuPrincipal(true); return; }
 		if (que === "revancha") { if (Game.instance && Game.instance.nuevaPartida) Game.instance.nuevaPartida(); }
 		else if (que === "rival") { Game.Titulo.mostrar(); Game.Titulo.irA("cpu", Game.settings.AI_OPPONENT); }
+		else if (que === "mapa") { Game.Titulo.mostrar(); Game.Titulo.irA("jugar", "aventura"); Game.MapaUI.abrir(); }
 		else Game.Titulo.mostrar();
 	},
 

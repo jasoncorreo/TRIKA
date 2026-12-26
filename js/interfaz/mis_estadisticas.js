@@ -3,7 +3,7 @@
 /**
  * «MIS ESTADÍSTICAS» (Fase 3, 21-dic-2026): pantalla del jugador, sin contraseña. Solo lee resúmenes de lo que ya guarda el navegador:
  *   trika.progreso (Game.Progreso: récord por nivel y logros), trika.aprende (Game.Tutorial) y trika.historial (Game.Historial, solo
- *   el resultado de cada partida; nunca muestra jugadas ni lo exporta). «Borrar progreso» está en Opciones del título (titulo.js).
+ *   el resultado de cada partida; nunca muestra jugadas ni lo exporta). «Borrar progreso» está en Invocador, en el título (titulo.js).
  * Las estadísticas de equilibrio (Game.EstadisticasUI) son solo del menú Pruebas, con contraseña.
  * `calcular` es puro (las pruebas le pasan datos de ejemplo); `html` lo pinta; `abrir` lo muestra en Game.Viewer (kind "misEstadisticas").
  */

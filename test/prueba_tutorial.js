@@ -12,7 +12,7 @@ const raiz = path.join(__dirname, '..');
 
 // ---- motor puro (sin pantalla): Game mínimo + los datos y la lógica de Aprender
 const t = cargarMotor(), E = t.Engine, G = t.Game;
-for (const f of ['js/datos/tutorial.js', 'js/juego/tutorial_logica.js']) vm.runInContext(fs.readFileSync(path.join(raiz, f), 'utf8'), t.sb, {filename: f});
+for (const f of ['js/datos/personajes.js', 'js/datos/tutorial.js', 'js/juego/tutorial_logica.js']) vm.runInContext(fs.readFileSync(path.join(raiz, f), 'utf8'), t.sb, {filename: f});
 const T = G.TutorialLogica, L = G.LECCIONES;
 const porId = {}; G.CARTAS.forEach(c => { porId[c.id] = c; });
 
@@ -39,7 +39,7 @@ prueba('hay 23 lecciones con bloque, título, insignia, meta, pista, logro y esc
 	});
 	eq(G.BLOQUES_APRENDER.map(b => b.titulo), ['Lo esencial', 'Ganar', 'El maná', 'Bonos', 'Maestría']);
 	for (const k of ['siguiente', 'reintentar', 'saltar', 'salir', 'fallo1', 'fallo2', 'repetir', 'alSaltar', 'bloqueCompleto', 'examenPerdido']) afirma(G.TEXTOS_APRENDER[k], 'falta el texto común ' + k);
-	eq(G.CONSEJOS_TRIKA.map(c => c.id), ['captura', 'meCapturan', 'linea', 'lineaRival', 'bono', 'combo', 'manaBajo', 'manoCorta', 'vidaBaja', 'nexosRival', 'triadaRival', 'casiLleno', 'mazoCorto']);
+	eq(G.CONSEJOS_TRIKA.map(c => c.id), ['captura', 'meCapturan', 'linea', 'lineaRival', 'bono', 'combo', 'manaBajo', 'manoCorta', 'vidaBaja', 'nexosRival', 'triadaRival', 'casiLleno', 'mazoCorto', 'exhumar', 'nexo', 'triada']);
 	G.CONSEJOS_TRIKA.forEach(c => afirma(c.texto.trim() && c.texto.length <= 90, 'consejo ' + c.id));
 });
 
@@ -66,6 +66,29 @@ prueba('datos: los ids existen, no hay cartas repetidas en un mazo, el relleno n
 		(e.guion || []).forEach(g => afirma((e.manoRival || [1112, 1121, 1211]).indexOf(g.carta) >= 0, n + 'el guion usa una carta que no está en la mano del rival'));
 		(e.solucion || []).forEach(s => { if (s.jugar) afirma(mano.indexOf(s.jugar) >= 0, n + 'la solución juega ' + s.jugar + ' que no está en la mano'); });
 	}));
+});
+
+prueba('la guía: ningún texto la llama «Trika» y su nombre sale siempre de Game.GUIDE_NAME', () => {
+	const textos = [];
+	(function junta(v) { if (typeof v === 'string') textos.push(v); else if (v && typeof v === 'object') Object.keys(v).forEach(k => junta(v[k])); })(
+		[G.LECCIONES, G.BLOQUES_APRENDER, G.TEXTOS_APRENDER, G.CONSEJOS_TRIKA]);
+	afirma(textos.some(x => x.indexOf(G.GUIDE_NAME) >= 0), 'la guía no se presenta con su nombre');
+	textos.forEach(x => afirma(!/\bTrika\b|undefined/.test(x), 'texto visible: ' + x));
+	// código: en ninguna cadena de js/ sale «Trika» como nombre (TRIKA es el juego; Game.Trika es un identificador) ni el nombre de la guía escrito a mano
+	const nombreGuia = new RegExp('\\b' + G.GUIDE_NAME + '\\b');
+	const fichas = /\/\*[\s\S]*?\*\/|\/\/[^\n]*|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/g;
+	(function recorre(dir) {
+		for (const d of fs.readdirSync(dir, {withFileTypes: true})) {
+			const ruta = path.join(dir, d.name);
+			if (d.isDirectory()) { if (d.name !== 'lib') recorre(ruta); continue; }
+			if (!/\.js$/.test(d.name) || d.name === 'personajes.js') continue;
+			for (const x of fs.readFileSync(ruta, 'utf8').match(fichas) || []) {
+				if (x[0] === '/') continue;
+				afirma(!/(?<![.\w])Trika\b(?![-.])/.test(x), d.name + ': «Trika» en ' + x);
+				afirma(!nombreGuia.test(x), d.name + ': nombre de la guía escrito a mano en ' + x);
+			}
+		}
+	})(path.join(raiz, 'js'));
 });
 
 // ---------------------------------------------------------------- tablero montado

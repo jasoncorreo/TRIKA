@@ -1,0 +1,83 @@
+# Nexo del Este: Oren tiene el hatillo hecho.
+[título: El guardián que se iba]
+
+=== antes
+[fondo: nexo]
+[música: santuarios]
+La lava enrojece un lado del cielo. Las losas siguen frescas.
+[entra: Oren (neutral) derecha]
+Junto a su bastón hay un hatillo atado. Y unas sandalias.
+Ulu (duda): Oren... ¿eso son zapatos?
+Oren: Son una idea.
+[si: superado nexoN]
+Oren: Viste las dos escobas. Ya sabes por qué pesa.
+[si no]
+[si: superado nexoO]
+Oren: En el oeste se me escapó que alguien más miraba el camino. Llevo pensando desde entonces.
+[si no]
+Oren: Alguien salió por este camino a buscar poder. Algunos vuelven. Yo cuento los que no.
+[fin]
+[fin]
+[elección: nexo_e_hatillo]
+> Decirle que vaya a buscar (confianza oren +2; mano abierta)
+> Decirle que el santuario lo necesita (respeto oren +1; mano cerrada)
+[si: opción 1]
+Oren (sorpresa): ¿Y quién saluda primero mientras no estoy?
+Ulu (celebra): ¡La piedra se las apaña! Lleva más práctica que tú.
+[si no]
+Oren (tristeza): Eso me digo cada mañana. Con otra voz sonaba menos triste.
+[fin]
+[si: postura oren=aliado]
+Oren: Si me ganas, me lo pienso en serio. No se lo digas al eco.
+[si no]
+[si: fama temible]
+Oren (enojo): Y tú no decides por mí a base de victorias. Siéntate.
+[si no]
+Oren: Antes de pensar en caminos, se defiende la casa.
+[fin]
+[fin]
+[duelo: oren]
+
+=== victoria
+[fondo: nexo]
+[música: santuarios]
+[entra: Oren (neutral) derecha]
+Oren: Pasa. Este santuario ya no necesita que te anuncie.
+[si: elección nexo_e_hatillo=1]
+Oren se calza una sandalia. La mira largo rato. Se calza la otra.
+Oren (alegre): Aprietan. Buena señal o mala, ya veré.
+[si no]
+Oren deshace el nudo del hatillo. No lo vacía.
+Oren: Hoy me quedo. Mañana vuelvo a preguntármelo.
+[fin]
+Del farol del santuario baja un espíritu. Te mira a ti, luego al camino.
+[carta: nexo_este]
+[si: fama novel]
+Oren (alegre): Llegaste perdiendo a ratos. Se camina igual.
+[fin]
+Ulu (duda): Oren, ¿y si quien te falta no quiere volver?
+Oren (tristeza): Entonces quiero oírlo de su boca.
+
+=== derrota
+[fondo: nexo]
+[música: santuarios]
+[entra: Oren (neutral) derecha]
+Oren: Hoy gana la casa. El hatillo puede esperar.
+Ulu (habla): No ataques solo. Antes de colocar, mira qué lado dejas al aire.
+
+=== repetir
+[fondo: nexo]
+[música: santuarios]
+[entra: Oren (neutral) derecha]
+[varía]
+Oren: He atado el hatillo y lo he desatado. Juguemos, que así no pienso.
+[o]
+Oren: La losa se calienta por un borde. No es la única con dudas.
+[o]
+[si: elección nexo_e_hatillo=1]
+Oren (alegre): Estoy ablandando las sandalias. Duelo corto, que me rozan.
+[si no]
+Oren: Sigo aquí. Me lo pediste, más o menos.
+[fin]
+[fin]
+[duelo: oren]

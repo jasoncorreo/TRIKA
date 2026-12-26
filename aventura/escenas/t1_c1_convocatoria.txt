@@ -1,0 +1,89 @@
+[título: La Convocatoria]
+
+=== antes
+[fondo: molino_interior]
+[música: molen]
+[sonido: PILE_OPEN]
+Un saco de harina se mueve. Luego estornuda.
+[entra: Fia (alegre) derecha]
+Fia (alegre): ¡Eh, aquí abajo! Eso es mi tejado. Más abajo.
+Ulu (celebra): ¡Fia! ¿Llevas ahí desde el otoño?
+Fia (enojo): Desde el verano. Nadie barre este molino.
+Fia (neutral): Así que tú oyes. A ver. ¿Qué estoy pensando?
+[elección: c1_fia_oido]
+> Escuchar en silencio antes de contestar (confianza fia +2)
+> Proponer que lo diga en el tablero (respeto fia +1)
+[si: opción 1]
+Esperas. Las alas de hoja dejan de zumbar.
+Fia (sorpresa): ...Que tenía miedo de que nadie viniera. ¡Eso no lo digas!
+[si no]
+Fia (alegre): ¡Uy! Directo al grano. Me gusta. Me asusta un poco.
+[fin]
+Fia (alegre): Apostemos: yo de tu bolsillo, tú de mi escoba.
+Ulu (habla): Colocar una carta te cuesta su maná. Míralo antes de soltarla.
+Ulu (habla): Si tu lado es mayor que el de la vecina, se voltea y pasa a ser tuya.
+Ulu (duda): Mayor, ¿eh? El empate no mueve a nadie. Ni con cara de pena.
+[si: fama temible]
+Fia (sorpresa): Oye. Las luciérnagas dicen que no pierdes nunca. ¿Vas a ser suave?
+[si no]
+[si: travesía 2+]
+Fia (neutral): Me suenas. ¿Ya barriste esto en otra vida?
+[si no]
+Fia (alegre): Tranqui. A quien empieza solo le hago trampa poquito. ¡Es broma!
+[fin]
+[fin]
+[duelo: fia]
+
+=== victoria
+[fondo: molino_interior]
+[música: vn_tranquila]
+[entra: Fia (neutral) derecha]
+Fia se sienta en el borde de tu carta y no dice nada un rato.
+Fia (neutral): Me oíste hasta cuando hacía trampa.
+Fia (alegre): Bueno, me voy contigo. El bolsillo con migas es mío.
+[carta: fia]
+[fondo: molen_noche]
+[música: molen]
+[entra: Milo (alegre) izquierda]
+Milo (alegre): ¡Yo sabía! Ganaste. ¿Sí ganaste? Tienes harina hasta en las cejas.
+Te pone en las manos un pan envuelto en un trapo.
+Milo (neutral): Para el camino. Si tienes hambre, en la carreta de Nell hay de todo.
+Milo (alegre): Vende cartas, faroles, cucharas... Mi mamá dice que no le preguntes el precio.
+[si: fama temible]
+Milo (sorpresa): En la panadería dicen que das miedo jugando. Yo les dije que comes pan.
+[si no]
+Milo (alegre): En la panadería dicen que vas a volver mañana. Yo les dije que no.
+[fin]
+Milo (neutral): Ah, y anoche una señora de anteojos preguntó por tu casa.
+Milo (sorpresa): Antes de que se prendieran las luces. Ya sabía tu nombre.
+Ulu (duda): Uy, uy. Antes de las luces yo ni había despertado.
+[sale: Milo]
+Fia (alegre): Por el sendero de los faroles se llega a Umbra. ¡Conozco el camino! Creo.
+
+=== derrota
+[fondo: molino_interior]
+[música: vn_tranquila]
+[entra: Fia (alegre) derecha]
+Fia (alegre): ¡Gané! La escoba está detrás de la puerta.
+Ulu (habla): Mira el lado que toca al tuyo. Solo ese cuenta.
+Ulu (celebra): Un lado bajo pegado al borde no lo puede tocar nadie. Escóndelo ahí.
+
+=== repetir
+[fondo: molino_interior]
+[música: molen]
+[entra: Fia (alegre) derecha]
+[varía]
+Fia (alegre): ¿Ya me extrañabas? Estaba haciendo nieve con la harina.
+Fia (neutral): Sacúdete tú también. Pareces un bollo.
+[o]
+Fia (enojo): Milo me quiso dar miga de pan. ¡Como a una paloma!
+Fia (alegre): Me la comí. Ahora juega.
+[o]
+[si: postura fia=aliado]
+Fia (alegre): Hoy juego contra ti, pero es de cariño.
+[si no]
+Fia (neutral): Una araña me ganó a no moverse. Necesito ganar en algo.
+[fin]
+Fia (alegre): ¡Practiqué contra una cuchara! Quedamos empatadas.
+[fin]
+[duelo: fia]

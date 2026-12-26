@@ -1,0 +1,112 @@
+[título: El candado]
+
+=== antes
+[fondo: camino_ferrum]
+[música: vn_tensa]
+[entra: Bram (alegre) izquierda]
+[entra: Pyra (neutral) centro]
+Bram (alegre): ¡Obvio que ese humo es Ferrum! Huele a sopa de tornillos.
+Pyra (neutral): Huele a tus botas.
+Mojones oxidados. Redes rotas. La torre, todavía muy lejos.
+[entra: Rhea Vorn (neutral) derecha]
+Una red cuelga de su hombro. Algo pequeño tiembla dentro de un saco.
+Rhea Vorn (neutral): Gremio del Cerrojo. Un espíritu suelto es un dique roto.
+Bram (enojo): ¡Los espíritus no son pescado!
+Rhea Vorn (neutral): No. El pescado no inunda pueblos.
+[si: fama temible]
+Rhea Vorn (neutral): Sé quién eres. El Gremio ya pregunta cuánto pesas en una red.
+[si no]
+[si: fama novel]
+Rhea Vorn (neutral): Y tú ni estorbas todavía. Circula.
+[si no]
+Rhea Vorn (neutral): Me hablaron de ti. Los tuyos andan sueltos. Lo anoto.
+[fin]
+[fin]
+[elección: c5_rhea_trato]
+> Preguntarle qué le hizo un espíritu suelto (confianza rhea_vorn +2)
+> Plantarse delante del saco (respeto rhea_vorn +1)
+[si: opción 1]
+Rhea Vorn (tristeza): Llegué tarde a un pueblo. Una sola vez. Con eso alcanza.
+[si no]
+Rhea Vorn (neutral): Tienes pies firmes. Eso no abre sacos.
+[fin]
+Rhea Vorn (enojo): ¿Quieren el saco? Gánenlo.
+Ulu (duda): No me gusta esa red. Juega con calma, que yo miro los hilos.
+[duelo: rhea_vorn]
+
+=== victoria
+[fondo: camino_ferrum]
+[música: vn_tensa]
+[entra: Bram (tristeza) izquierda]
+[entra: Pyra (neutral) centro]
+[entra: Rhea Vorn (neutral) derecha]
+Rhea Vorn (neutral): Ahí tienen el saco. Ya inventaré algo para el informe.
+[sale: Rhea Vorn]
+[fondo: espiritu_candado]
+[música: vn_tranquila]
+[entra: Lira (tristeza) centro]
+Dentro del saco está Lira. Abre la boca, pero no suena nada.
+Bram (tristeza): Oye... ¿por qué no dice nada?
+Ulu (duda): El candado la hace obedecer. Pero ya no puede hablar contigo.
+[sonido: BANISH]
+Un remolino morado gira en el aire, pequeño como una taza.
+Ulu (habla): Ese es el Vórtice. Refinar una carta de tu mano te da maná.
+Ulu (habla): La carta va al Destierro. En ese combate ya no vuelve.
+Ulu (habla): En la arena, la Voluntad rehace el sello al terminar.
+Ulu (duda): Fuera de la arena, no. La carta queda en blanco para siempre.
+Pyra (neutral): Y nadie la está refinando hoy. Lo de hoy es un candado.
+[sale: Pyra]
+[entra: Rhea Vorn (neutral) derecha]
+Rhea ya se iba. Habla sin darse la vuelta.
+Rhea Vorn (neutral): Ese candado no es mío. Ya lo traía cuando la atrapé.
+[sale: Rhea Vorn]
+Bram (sorpresa): ¿Entonces quién...?
+Ulu (habla): Puedes romperlo o dejarlo. Tú decides.
+[elección: c5_candado]
+> Romper el candado (mano abierta; confianza bram_kessel +2; bandera candado_lira=roto)
+> Dejarlo puesto (mano cerrada; respeto rhea_vorn +1; bandera candado_lira=puesto)
+[si: mano abierta]
+[sonido: CRYSTAL]
+El hierro cede. Lira suelta una nota torpe y se posa en tu hombro.
+Ulu (celebra): ¡Escucha! Desafina un poquito. Me encanta.
+Bram se suena la nariz. Jura que es polvo del camino.
+[si no]
+El candado sigue en su sitio. Lira obedece y vuela a tu lado sin preguntar.
+Ulu (habla): Va contigo. Yo seguiré oyendo, por si un día quiere sonar.
+Bram abre la boca, mira a Lira y la vuelve a cerrar.
+[fin]
+[carta: lira]
+[si: postura bram_kessel=enemigo|desden]
+Bram (neutral): Camino contigo. No me pidas que sonría.
+[si no]
+Bram (neutral): Vamos. Ese reloj no se va a arreglar solo.
+[fin]
+
+=== derrota
+[fondo: camino_ferrum]
+[música: vn_tensa]
+[entra: Rhea Vorn (neutral) derecha]
+Rhea Vorn (neutral): El saco se queda conmigo. A un lado.
+Ulu (habla): Ella busca tus lados débiles. Ponlos contra el borde o junto a los tuyos.
+Ulu (celebra): El saco sigue temblando. Todavía llegamos.
+
+=== repetir
+[fondo: camino_ferrum]
+[música: vn_tensa]
+[entra: Rhea Vorn (neutral) derecha]
+[varía]
+Rhea Vorn (neutral): Otra vez tú. Estorbas con mucha puntualidad.
+Rhea Vorn (neutral): Me sobra una mañana y te sobra suerte.
+[o]
+[si: bandera candado_lira=roto]
+Rhea Vorn (neutral): Esa cosa tuya canta fatal. La oí desde el mojón.
+Rhea Vorn (enojo): Y no se ha ido. No me lo explico. Juega.
+[si no]
+Rhea Vorn (neutral): Le dejaste el candado. Y aun así me miras feo.
+Rhea Vorn (neutral): Juega.
+[fin]
+[o]
+Rhea Vorn (neutral): Juguemos. Esto no sale en ningún encargo.
+Rhea Vorn (enojo): Va porque contar candados aburre.
+[fin]
+[duelo: rhea_vorn]

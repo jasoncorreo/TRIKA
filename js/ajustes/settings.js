@@ -89,6 +89,8 @@ Game.settings = {
 		"FOIL": true,
 		// ILUSTRACIONES (23-dic-2026): dibujo de la criatura en las cartas; false = solo fondo, marco y números (opción del menú)
 		"ILUSTRACIONES": true,
+		// FONDOS (25-dic-2026): fondos pintados detrás del tablero y en los menús (js/grafica/ambiente.js); false = el tapete de siempre (opción del menú)
+		"FONDOS": true,
 		// ESTILO ADULTO (24-nov-2026, pedido del usuario: «tipo hack and slash, menos pastel»): "forja" = los textos de los bonos se dibujan
 		// en el canvas en serif metálico con contorno negro sobre una banda de humo, entran de golpe (sin rebote) con un tajo de luz;
 		// "imagen" = las imágenes de antes (img/bonus-text.png, estilo FF8 lila)
@@ -197,6 +199,7 @@ Game.helpNames = {
 	"HELP_ELEMENT": ["Aviso de elemento afín / no afín", "En una casilla con elemento: +1 a los valores si la carta es del mismo elemento, −1 si no"],
 	"SCREEN_SHAKE": ["Temblor de pantalla", "La pantalla tiembla en los golpes y da un zoom breve en las cadenas de bonos y en la jugada que gana"],
 	"FX.ILUSTRACIONES": ["Ilustraciones de las cartas", "El dibujo de la criatura en cada carta; apagadas, las cartas muestran solo el color, el marco y los números"],
+	"FX.FONDOS": ["Fondos pintados", "Un paisaje detrás del tablero y de los menús, que cambia con el lugar y con la partida; apagados, el fondo oscuro de siempre"],
 	"FX.FOIL": ["Brillo de rareza (foil)", "Las cartas Rara, Muy rara, Hiper rara y Legendaria brillan con un efecto sutil; es solo estético (con «Reducir efectos» queda estático)"],
 	"REDUCED_FX": ["Reducir efectos", "Menos partículas, sin rayos, sin destello de pantalla y sin temblor (accesibilidad y rendimiento); el sonido no cambia"]
 };
@@ -236,10 +239,14 @@ Game.updateHelpDisplay = function() {
 		str += "<div class=\"item rule\" onclick=\"Game.toggleHelp('" + k + "')\" title=\"" + Game.helpNames[k][1] + "\"><span>" +
 			Game.helpNames[k][0] + "</span><b class=\"" + (on ? "on" : "off") + "\">" + (on ? "Sí" : "No") + "</b></div>";
 	}
-	if (Game.Consejos) {   // CONSEJOS DE TRIKA (17-dic-2026): se guardan aparte (trika.consejos) y valen en todos los modos
+	if (Game.Consejos) {   // CONSEJOS DE LA GUÍA (17-dic-2026): se guardan aparte (trika.consejos) y valen en todos los modos
 		var cons = Game.Consejos.activos();
-		str += "<div class=\"item rule\" onclick=\"Game.Consejos.alternar()\" title=\"Trika te explica las cosas la primera vez que pasan (Contra la CPU y examen final de Aprender)\"><span>Consejos de Trika</span><b class=\"" +
+		str += "<div class=\"item rule\" onclick=\"Game.Consejos.alternar()\" title=\"" + Game.GUIDE_NAME + " te explica las cosas la primera vez que pasan (Contra la CPU y examen final de Aprender)\"><span>Consejos de " + Game.GUIDE_NAME + "</span><b class=\"" +
 			(cons ? "on" : "off") + "\">" + (cons ? "Sí" : "No") + "</b></div>";
+	}
+	if (Game.Globos) {   // AVENTURA (25-dic-2026): frases del rival durante el duelo
+		var glob = Game.Globos.activos();
+		str += "<div class=\"item rule\" onclick=\"Game.Globos.alternar()\" title=\"En Aventura, tu rival comenta la partida de vez en cuando\"><span>Frases del rival (Aventura)</span><b class=\"" + (glob ? "on" : "off") + "\">" + (glob ? "Sí" : "No") + "</b></div>";
 	}
 	var box = document.getElementById("help_popup");
 	if (box)
@@ -263,6 +270,7 @@ Game.toggleHelp = function(key) {
 			saved[k] = Game.helpGet(k);
 		window.localStorage.setItem("trika.ayudas", JSON.stringify(saved));
 	} catch (e) { /* sin almacenamiento: solo esta sesión */ }
+	if (key === "FX.FONDOS" && Game.Ambiente) Game.Ambiente.aplicar();
 	Game.updateHelpDisplay();
 	Game.needsRender = true;
 };
@@ -615,6 +623,7 @@ Game.aplicarModo = function(modo) {
 		return false;
 	if (modo !== "red" && Game.Red && Game.Red.sesion) Game.Red.cerrar();   // al salir del juego en red se cierra la sala
 	Game.vistaInvertida = false;   // solo el invitado de una partida en red ve el tablero girado (lo fija main.js al empezar)
+	if (modo !== "cpu" && Game.Aventura) Game.Aventura.salir();
 	if (modo !== "tutorial" && Game.Tutorial && Game.Tutorial.cerrar) Game.Tutorial.cerrar();   // Aprender: oculta el recuadro de guía
 	Game.modo = modo;
 	try { window.localStorage.setItem(Game.MODO_KEY, modo); } catch (e) { /* sin almacenamiento */ }
@@ -630,6 +639,7 @@ Game.aplicarModo = function(modo) {
 		Game.settings.AI_OPPONENT = Game.nivelGuardado();   // contra la CPU: el nivel guardado (trika.nivelIA; por defecto Aprendiz)
 		if (Game.Progreso && !Game.Progreso.desbloqueado(Game.settings.AI_OPPONENT, Game.Progreso.leer(), Game.Progreso.todo()))
 			Game.settings.AI_OPPONENT = "APRENDIZ";   // PROGRESIÓN: un nivel aún cerrado (p. ej. tras borrar el progreso) no se juega
+		if (Game.Aventura && Game.Aventura.actual) Game.settings.AI_OPPONENT = Game.Aventura.nivel();   // AVENTURA: el del rival, sin tocar el guardado
 	} else {
 		try {
 			var estilo = window.localStorage.getItem(Game.STYLE_KEY);

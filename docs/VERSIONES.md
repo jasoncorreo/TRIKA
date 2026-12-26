@@ -4,6 +4,17 @@ Cada compilación queda aquí (la más nueva arriba). Se hace con `npm run compi
 
 | Versión | Fecha y hora (Costa Rica) | Qué cambió | Pruebas |
 |---|---|---|---|
+| 251226.2148 | 2026-12-25 21:48 | Aventura: la moneda son las coronas (Cr), precios nuevos por rareza y la legendaria también se vende; las cartas de la historia solo se ganan | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
+| 251226.2117 | 2026-12-25 21:17 | Aventura: los personajes cambian de cara en cuanto eliges una respuesta, con un fundido suave; Bram ya no queda tapado por Pyra al hablar | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
+| 251226.2112 | 2026-12-25 21:12 | Aventura convertida en novela gráfica: mapa de dos niveles, 31 escenas con respuestas, personajes que cambian de trato según respuestas, victorias y fama, hazañas, caminos secretos, nudos y tiendas; fondos pintados e ilustraciones nuevas | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
+| 251226.1629 | 2026-12-25 16:29 | Aventura: escena final de la primera temporada al vencer a Varek, distinta según el bando de Brann y Vesna | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
+| 251226.1620 | 2026-12-25 16:20 | Aventura en el celular: la ficha se desliza hasta la pregunta para ver todas las respuestas | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
+| 251226.1619 | 2026-12-25 16:19 | Aventura: las respuestas del jugador deciden el bando de Brann y Vesna | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
+| 251226.1557 | 2026-12-25 15:57 | Aventura en el celular: el botón Combatir queda siempre a la vista | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
+| 251226.1556 | 2026-12-25 15:56 | Lore, etapa 1: la guía es Ulu, personajes y conversaciones en el mapa de Aventura, frases al terminar y tres consejos nuevos | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
+| 251226.1551 | 2026-12-25 15:51 | Modo Aventura: mapa navegable con 13 lugares, rivales de la CPU, camino secreto y progreso guardado; contra la CPU ya no se ganan cartas del Álbum | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
+| 251226.1545 | 2026-12-25 15:45 | Menús reorganizados: Jugar (Aprender y Versus), Invocador (Mazos, Álbum, Mis estadísticas y Borrar progreso con doble confirmación) y Opciones | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
+| 251226.1514 | 2026-12-25 15:14 | Ilustración de Aatxe (criatura 772): su carta ya está disponible en los mazos de los jugadores | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 241226.2324 | 2026-12-24 23:24 | Los Nexos se cierran cuando un jugador baja a 10 de vida o menos (sin victoria por esquinas ni brillo); en línea, los mazos al azar son parecidos entre sí; botón Salir en el menú de la app instalada | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 241226.2238 | 2026-12-24 22:38 | Álbum coleccionador (botón en creador de mazos) | reglas 344 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 241226.2226 | 2026-12-24 22:26 | «Borrar progreso» pasa de Mis estadísticas a las Opciones del menú principal | reglas 344 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |

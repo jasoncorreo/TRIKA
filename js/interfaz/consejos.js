@@ -1,7 +1,7 @@
 "use strict";
 
 /**
- * CONSEJOS DE TRIKA (17-dic-2026): globos pequeños que explican algo la primera vez que pasa en una partida. Solo en «Contra la CPU» y en la
+ * CONSEJOS DE LA GUÍA (17-dic-2026; Game.GUIDE_NAME): globos pequeños que explican algo la primera vez que pasa en una partida. Solo en «Contra la CPU» y en la
  * lección 23 de Aprende TRIKA (no en red, Pruebas, Dos jugadores ni en las demás lecciones). Cada consejo sale una sola vez y se cierra solo
  * (~6 s); de uno en uno, con una cola corta de 2 (los que no caben no se marcan como vistos). «No volver a mostrar» apaga la opción.
  * Textos: Game.CONSEJOS_TRIKA = [{id, texto}] (js/datos/tutorial.js; aquí hay respaldos). Estado: localStorage «trika.consejos» = {activos, vistos}.
@@ -21,13 +21,16 @@ Game.Consejos = {
 		lineaRival: "¡Ay! Intenta cortar sus líneas antes de que tenga 3.",
 		bono: "¡Un bono! Es maná de regalo por jugar bien.",
 		combo: "¡COMBO! Juntar bonos distintos da todavía más maná.",
-		manaBajo: "Te queda poco maná. Puedes sacrificar o exhumar antes de colocar.",
-		manoCorta: "Te quedan pocas cartas. Piénsalo antes de sacrificar.",
+		manaBajo: "Poco maná, tu esencia. Puedes sacrificar o exhumar antes de colocar.",
+		manoCorta: "Quedan pocas cartas. Sacrificar una es perderla: piénsalo.",
 		vidaBaja: "Poca vida, pero ahora tus bonos valen el doble. ¡Resiste!",
 		nexosRival: "¡Cuidado! Si consigue la cuarta esquina, gana.",
 		triadaRival: "Forma una línea tuya y le apagarás los símbolos.",
 		casiLleno: "Tablero casi lleno. Si se llena sin líneas, los dos pierden 8 de vida.",
-		mazoCorto: "Te queda poco mazo. Si no puedes robar, pierdes."
+		mazoCorto: "Poco mazo, poco poder. Si no puedes robar, pierdes.",
+		exhumar: "Has profanado el cementerio. Ese maná se paga con vida: 1 por carta.",
+		nexo: "¡NEXO! Las esquinas son lugares sagrados: colocar ahí da maná.",
+		triada: "Un símbolo encendido. Con los 3 ganas; una línea rival los apaga."
 	},
 
 	// ---------------------------------------------------------------- estado guardado
@@ -75,7 +78,7 @@ Game.Consejos = {
 
 	/**
 	 * Ids de consejos que piden los eventos de una acción y el estado de después (en orden, sin repetir). No mira lo ya visto.
-	 * Pasan a la partida en curso: captura, meCapturan, linea, lineaRival, bono, combo (eventos) y manaBajo, manoCorta, mazoCorto (al empezar tu
+	 * Pasan a la partida en curso: captura, meCapturan, linea, lineaRival, bono, combo, exhumar, nexo, triada (eventos) y manaBajo, manoCorta, mazoCorto (al empezar tu
 	 * turno), vidaBaja, casiLleno, nexosRival, triadaRival (al empezar tu turno o tras una colocación).
 	 */
 	detectar: function(eventos, state) {
@@ -85,7 +88,12 @@ Game.Consejos = {
 			e = eventos[i];
 			if (e.type === "capture") add(e.owner === E.PLAYER ? "captura" : "meCapturan");
 			else if (e.type === "lines") add(e.owner === E.PLAYER ? "linea" : "lineaRival");
-			else if (e.type === "bonus" && e.jugador === E.PLAYER) add(e.tipo === "COMBO" ? "combo" : "bono");
+			else if (e.type === "bonus" && e.jugador === E.PLAYER) {
+				add(e.tipo === "COMBO" ? "combo" : "bono");
+				if (e.tipo === "NEXO") add("nexo");
+			}
+			else if (e.type === "sacrifice" && e.exhume && e.owner === E.PLAYER) add("exhumar");
+			else if (e.type === "triadaMarcador" && e.enciende && e.jugador === E.PLAYER) add("triada");
 			else if (e.type === "turn" && e.owner === E.PLAYER) suyo = true;
 			else if (e.type === "place") jugada = true;
 		}

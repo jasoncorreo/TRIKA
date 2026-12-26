@@ -1,0 +1,87 @@
+# Fuego: Brann. Guarda la silla de alguien que no conoció.
+[título: La silla junto al fogón]
+
+=== antes
+[fondo: crater]
+[música: fuego]
+Un fogón a la boca del volcán. Dos sillas. Solo una tiene la madera gastada.
+[entra: Brann (neutral) derecha]
+Brann: Arrima la silla. Esa no. Esa está ocupada.
+Ulu (duda): Está vacía.
+Brann: Está ocupada desde antes de mi abuela. Del último campeón.
+[si: fama novel]
+Brann (alegre): Pierdes mucho, dicen. Come algo primero, que así nadie gana.
+[fin]
+[si: fama temible]
+Brann: Traes fama de arrasar. En mi casa se entra sin eso puesto.
+[fin]
+Brann: Antes de jugar pregunto. ¿Para qué quieres llegar al Centro?
+[elección: fuego_centro]
+> Para que cada espíritu pueda elegir (mano abierta; confianza brann +1)
+> Para que nadie vuelva a perder lo suyo (mano cerrada; confianza brann +1)
+[si: opción 1]
+Brann: Las canciones alegres dicen que aquel quería eso. Las tristes, que lo quiso tarde.
+[si no]
+Brann: Hay quien canta que aquel decía lo mismo. Y quien lo niega a gritos.
+[fin]
+[sonido: ELEM_FUEGO]
+Las llamas se inclinan, todas a la vez, hacia la lechuza.
+Brann (sorpresa): Eso no lo hace con las visitas.
+Ulu (duda): Será la corriente.
+No hay corriente. Brann lo sabe y no insiste.
+Brann: Juega. Tres en fila arden y queman vida. Enséñame tu lumbre.
+[duelo: brann]
+
+=== victoria
+[fondo: crater]
+[música: fuego]
+[entra: Brann (neutral) derecha]
+Brann: Tres llamas seguidas y mi fila salió del tablero. Con mi vida detrás.
+[elección: fuego_silla]
+> Preguntar por qué guarda la silla si nadie vuelve (confianza brann +1)
+> Echar leña al fuego sin preguntar (respeto brann +1)
+[si: opción 1]
+Brann: Entró al Centro y no salió. No sé más. Nadie sabe más.
+Brann (tristeza): Si la quito, es que ya lo he decidido yo. No me toca.
+[si no]
+Brann (alegre): Así se entra en una casa.
+[fin]
+[si: postura brann=aliado|rival]
+Brann: Otra, con confianza. Si un día no vuelves, ¿quién te guarda el sitio?
+[elección: fuego_sitio]
+> Alguien que viaja conmigo (confianza brann +2; mano abierta)
+> No hará falta: volveré con todo en su lugar (respeto brann +1; mano cerrada)
+[si: opción 1]
+Brann: Dile que es su turno de leña. Que no disimule.
+[si no]
+Brann: Eso suena a canción. A las del principio, que acaban a medias.
+[fin]
+[fin]
+De las cenizas asoma un espíritu tiznado y estornuda.
+[carta: fuego]
+Ulu no mira al espíritu. Mira la silla gastada, mucho rato.
+
+=== derrota
+[fondo: crater]
+[música: fuego]
+[entra: Brann (alegre) derecha]
+Brann: No hay vergüenza. Aquí se vuelve con las cejas chamuscadas.
+Ulu (habla): Corta sus filas. Voltea una de sus dos cartas antes de que llegue la tercera.
+
+=== repetir
+[fondo: crater]
+[música: fuego]
+[entra: Brann (neutral) derecha]
+[varía]
+Brann: Eché leña. La silla de siempre, no.
+Brann: Entre este fuego y el hielo hay ceniza fría. Quien pisa los dos, la encuentra.
+[o]
+Brann: Anoche canté la canción entera. Me sobró una estrofa y no sé de quién es.
+[o]
+[si: postura brann=aliado]
+Brann (alegre): Traje una tercera silla. La estrenas si me ganas. O si no.
+[si no]
+Brann: El fuego pregunta por tu lechuza. Yo solo transmito.
+[fin]
+[fin]
+[duelo: brann]

@@ -10,6 +10,7 @@
 Game.Progreso = {
 	CLAVE: "trika.progreso",
 	CLAVE_TODO: "trika.desbloquearTodo",
+	PAUSA_MAX: 45,   // segundos entre dos acciones que cuentan como juego (retos con tiempo de Aventura)
 	ABIERTOS: 2,   // niveles abiertos desde el principio
 
 	LOGROS: [
@@ -121,19 +122,21 @@ Game.Progreso = {
 		return true;
 	},
 
-	/** Borra el récord, los logros, el progreso de Aprende TRIKA y el Álbum (no el interruptor de Pruebas ni las opciones). */
+	/** Borra el récord, los logros, el progreso de Aprende TRIKA, el recorrido de Aventura y el Álbum (no el interruptor de Pruebas ni las opciones). */
 	borrar: function() {
 		try {
 			window.localStorage.removeItem(Game.Progreso.CLAVE);
 			if (Game.Tutorial && Game.Tutorial.CLAVE) window.localStorage.removeItem(Game.Tutorial.CLAVE);
 		} catch (e) { /* nada */ }
+		if (Game.Aventura) Game.Aventura.borrar();
 		if (Game.Album) Game.Album.borrar();
 		Game.Progreso.partida = null;
 	},
-	/** «Borrar progreso» de Opciones (pantalla de título): pide confirmación. */
+	/** «Borrar progreso» de Invocador (pantalla de título): pide confirmación DOS veces (decisión del usuario, 25-dic-2026). */
 	pedirBorrar: function() {
 		if (typeof window === "undefined" || typeof window.confirm !== "function") return false;
-		if (!window.confirm("Se borrarán tu récord contra la CPU, los rivales desbloqueados, los logros, las lecciones de Aprende TRIKA y tu Álbum de cartas.\n¿Borrar el progreso?")) return false;
+		if (!window.confirm("Se borrarán tu récord contra la CPU, los rivales desbloqueados, los logros, las lecciones de Aprende TRIKA, tu recorrido de Aventura y tu Álbum de cartas.\nSe conservan tus mazos y tus opciones.\n¿Borrar el progreso?")) return false;
+		if (!window.confirm("Última comprobación: esto NO se puede deshacer.\n¿Borrar todo tu progreso para siempre?")) return false;
 		Game.Progreso.borrar();
 		if (Game.Titulo && Game.Titulo.rellenarNiveles) Game.Titulo.rellenarNiveles();
 		return true;
@@ -141,19 +144,27 @@ Game.Progreso = {
 
 	// ---------------------------------------------------------------- partida en curso (main.js)
 
-	/** main.js, al crear una partida contra la CPU. */
+	/** main.js, al crear una partida contra la CPU. `lugar` = el del mapa de Aventura: esa partida no cuenta para el récord de Versus. */
 	empezar: function(nivel, state) {
-		Game.Progreso.partida = {nivel: nivel, sacrificios: 0, vidaMin: state ? Engine.life(state, Engine.PLAYER) : 20, resultado: null};
+		Game.Progreso.partida = {nivel: nivel, sacrificios: 0, exhumaciones: 0, turnos: 0, activos: 0, ultimo: 0, vidaMin: state ? Engine.life(state, Engine.PLAYER) : 20, resultado: null,
+			lugar: (Game.Aventura && Game.Aventura.actual) || null, rival: (Game.Aventura && Game.Aventura.rival) || ""};
 	},
 	/** main.js, tras cada acción: cuenta sacrificios y la vida más baja del jugador; al terminar, apunta la partida una vez. */
 	alEventos: function(eventos, state) {
-		var P = Game.Progreso, p = P.partida, i;
+		var P = Game.Progreso, p = P.partida, ahora = Date.now(), i;
 		if (!p || p.resultado || Game.modo !== "cpu") return null;
-		for (i = 0; i < eventos.length; i++)
-			if (eventos[i].type === "sacrifice" && eventos[i].owner === Engine.PLAYER) p.sacrificios++;
+		if (p.ultimo) p.activos += Math.max(0, Math.min(P.PAUSA_MAX, (ahora - p.ultimo) / 1000));   // segundos de juego: dejar la partida abierta no cuenta
+		p.ultimo = ahora;
+		for (i = 0; i < eventos.length; i++) {
+			if (eventos[i].owner !== Engine.PLAYER) continue;
+			if (eventos[i].type === "sacrifice") { p.sacrificios++; if (eventos[i].exhume) p.exhumaciones++; }
+			else if (eventos[i].type === "place") p.turnos++;
+		}
 		p.vidaMin = Math.min(p.vidaMin, Engine.life(state, Engine.PLAYER));
 		if (!Engine.isOver(state)) return null;
 		var v = P.leer(), ganador = Engine.winner(state);
+		if (p.lugar) return (p.resultado = Game.Aventura.alTerminar({nodo: p.lugar, npc: p.rival, ganador: ganador, motivo: state.loseReason || "vida", turnosPropios: p.turnos,
+			segundosActivos: Math.round(p.activos), vidaFinal: Engine.life(state, Engine.PLAYER), exhumaciones: p.exhumaciones}));
 		p.resultado = P.registrar(v, {nivel: p.nivel, ganador: ganador, sacrificios: p.sacrificios, vidaMin: p.vidaMin}, Date.now());
 		p.resultado.ganador = ganador;
 		P.guardar(v);

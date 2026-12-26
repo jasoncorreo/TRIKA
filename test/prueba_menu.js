@@ -71,16 +71,20 @@ prueba('index.html: pantalla de título con Jugar / Aprender / Pruebas / Crédit
 	const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 	if (!/id="titulo"/.test(html)) throw new Error('sin #titulo');
 	const principal = html.split('id="titulo-principal"')[1].split('id="titulo-jugar"')[0];
-	for (const a of ['data-ir="jugar"', 'data-ir="aprender"', 'data-mazos', 'data-ir="pruebas"', 'data-mis-estadisticas', 'data-creditos']) if (principal.indexOf(a) < 0) throw new Error('falta ' + a);
-	const delante = principal.split('id="titulo-pruebas"')[0], [raiz, opciones] = delante.split('id="titulo-opciones"'), orden = s => s.match(/<button[^>]*>.*?<\/button>/g).map(b => b.match(/<span>(.*?)<\/span>/)[1]), pruebas = principal.split('id="titulo-pruebas"')[1], css = fs.readFileSync(path.join(__dirname, '..', 'styles.css'), 'utf8');
-	eq(orden(raiz), ['Jugar', 'Aprender', 'Mazos', 'Opciones', 'Salir', 'Instalar TRIKA'], 'menú principal');
-	eq(orden(opciones), ['Conectar teléfono', 'Pruebas', 'Modo básico', 'Mis estadísticas', 'Créditos', 'Borrar progreso', 'Volver'], 'menú Opciones');
+	for (const a of ['data-ir="jugar"', 'data-ir="invocador"', 'data-mazos', 'data-ir="pruebas"', 'data-mis-estadisticas', 'data-creditos']) if (principal.indexOf(a) < 0) throw new Error('falta ' + a);
+	const delante = principal.split('id="titulo-pruebas"')[0], [ini, opciones] = delante.split('id="titulo-opciones"'), [raiz, invocador] = ini.split('id="titulo-invocador"'), orden = s => s.match(/<button[^>]*>.*?<\/button>/g).map(b => b.match(/<span>(.*?)<\/span>/)[1]), pruebas = principal.split('id="titulo-pruebas"')[1], css = fs.readFileSync(path.join(__dirname, '..', 'styles.css'), 'utf8');
+	eq(orden(raiz), ['Jugar', 'Invocador', 'Opciones', 'Salir', 'Instalar TRIKA'], 'menú principal');
+	eq(orden(invocador), ['Mazos', 'Álbum', 'Mis estadísticas', 'Borrar progreso', 'Volver'], 'menú Invocador: Borrar progreso, al final');
+	eq(orden(opciones), ['Conectar teléfono', 'Pruebas', 'Modo básico', 'Créditos', 'Volver'], 'menú Opciones');
 	for (const a of ['data-modo="pruebas"', 'data-estadisticas', 'data-bonos']) if (pruebas.indexOf(a) < 0 || delante.indexOf(a) >= 0) throw new Error(a + ' va solo en el menú de Pruebas');
 	if (!/id="historial-btn"/.test(html) || !/sin-pruebas #menu-pruebas/.test(css)) throw new Error('Estadísticas solo se abre desde el menú del modo Pruebas');
-	if (principal.indexOf('data-ir="aprender"') > principal.indexOf('data-mazos') || principal.indexOf('data-mazos') > principal.indexOf('data-ir="pruebas"')) throw new Error('«Mazos» va entre Aprender y Pruebas');
 	for (const f of ['js/motor/mazos_logica.js', 'js/interfaz/mazos.js']) if (html.indexOf(f) < 0) throw new Error('index.html sin ' + f);
 	if (html.indexOf('id="mazos"') < 0 || html.indexOf('id="mazos-aviso"') < 0) throw new Error('sin #mazos / #mazos-aviso');
 	const jugar = html.split('id="titulo-jugar"')[1].split('id="titulo-aprender"')[0];
+	const [enJugar, resto] = jugar.split('id="titulo-versus"');
+	eq(orden(enJugar), ['Aprender', 'Aventura', 'Versus', 'Volver'], 'menú Jugar'); eq(orden(resto.split('id="titulo-cpu"')[0]), ['Contra la CPU', 'En red', 'Dos jugadores en la misma pantalla', 'Volver'], 'menú Versus');
+	const T = G.Titulo, ir = [['cpu', 'versus'], ['red', 'versus'], ['versus', 'jugar'], ['aprender', 'jugar'], ['jugar', 'principal'], ['invocador', 'principal'], ['pruebas', 'opciones'], ['opciones', 'principal'], ['principal', 'principal']];
+	for (const [de, a] of ir) { T.panel = de; T.tecla(27); eq(T.panel, a, 'Esc desde ' + de); }
 	if (jugar.indexOf('data-ir="cpu"') < 0) throw new Error('falta el panel de Contra la CPU');   // abre el panel de niveles (titulo-cpu)
 	if (jugar.indexOf('data-modo="local"') < 0) throw new Error('falta modo local');
 	if (!/data-ir="red"/.test(jugar) || jugar.indexOf('Próximamente') >= 0 || html.indexOf('id="titulo-red"') < 0 || html.indexOf('js/red/red.js') < 0) throw new Error('«En red» debe abrir su panel (data-ir=red, titulo-red) y cargar js/red/red.js');

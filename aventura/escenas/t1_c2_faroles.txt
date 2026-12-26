@@ -1,0 +1,99 @@
+[título: Los faroles apagados]
+
+=== antes
+[fondo: sendero_faroles]
+[música: umbra]
+Un sendero de faroles torcidos. Casi todos están a oscuras.
+[entra: Tam (enojo) derecha]
+Tam (enojo): ¡Alto! Identifíquese. Es mi turno de guardia.
+Tam (neutral): Seis faroles apagados. Y aparece alguien con un hada. ¡Sospechoso!
+[si: fama temible]
+Tam (sorpresa): Además, ya me contaron cómo juegas. Voy a anotar que no tengo miedo.
+Lo anota. Le tiembla la letra.
+[si no]
+[si: fama novel]
+Tam (neutral): Tienes cara de primera semana. Los saboteadores buenos disimulan así.
+[si no]
+Tam (neutral): He oído tu nombre. Eso es una prueba más.
+[fin]
+[fin]
+[elección: c2_tam_sospecha]
+> Ofrecer los bolsillos para que los revise (confianza tam +2)
+> Exigir pruebas antes de acusar (respeto tam +1)
+[si: opción 1]
+Tam (sorpresa): Ah. Nunca cooperan. No sé qué sigue después.
+Encuentra medio pan. Lo confisca y luego lo devuelve.
+[si no]
+Tam (neutral): Reglamento del farol: artículo primero... Bueno, pruebas. Está bien.
+[fin]
+Tam (neutral): Se resuelve en el tablero. El que pierde limpia el vidrio.
+Ulu (habla): Mira el suelo. Algunas casillas tienen elemento.
+Ulu (habla): Ahí, una carta del mismo elemento gana 1 en cada lado.
+Ulu (duda): Cualquier otra pierde 1, aun sin elemento. Las esquinas nunca tienen.
+Tam (alegre): Y aviso: nadie me gana antes de que se consuma un farol.
+Tam (neutral): Un farol dura diez turnos tuyos. Está comprobado. Por mí.
+[duelo: tam]
+
+=== victoria
+[fondo: sendero_faroles]
+[música: vn_tranquila]
+[entra: Tam (tristeza) derecha]
+Tam (tristeza): Voy a anotar empate. No. El reglamento no me deja.
+Su farol viejo, el de la espalda, bosteza.
+[sonido: HOVER]
+[entra: Somna (neutral) centro]
+Del vidrio abollado asoma una cabeza azul, redonda, con los ojos a medio abrir.
+Ulu (celebra): ¡Ahí está tu sabotaje! Apaga faroles para poder dormir.
+Tam (sorpresa): ¿Ha estado en mi farol? ¿Todo este tiempo? ¿Lo encerré yo?
+Tam baja la vista. Era el primer farol que le dieron.
+Tam (neutral): Llévate a Somna. No sé en qué casilla del parte se anota esto.
+[carta: somna]
+[si: hito tam_contrarreloj]
+Tam (sorpresa): Y ganaste antes de que se consumiera un farol. Eso no lo anoto.
+[fin]
+Tam (neutral): El panadero vuelve por aquí antes del alba. Sin luz no ve las raíces.
+Somna te mira, se enrosca y espera.
+[elección: c2_farol_somna]
+> Darle un rincón oscuro (mano abierta; confianza tam +1; bandera farol_somna=descansa)
+> Pedirle que encienda los faroles (mano cerrada; respeto tam +1; bandera farol_somna=enciende)
+[si: mano abierta]
+Somna se mete bajo una raíz y suspira. Tam deja su gorra encima, de cortina.
+Tam (neutral): Farol con permiso. Y yo acompaño al panadero con mi vara.
+[si no]
+Uno a uno, los faroles prenden parejos. Somna bosteza entre cada uno.
+Tam (alegre): ¡Sendero completo! El panadero llega con todos los dedos del pie.
+[fin]
+Tam (neutral): Otra cosa. Ayer alguien me ofreció un candado para este farol.
+Tam (tristeza): Traía una red al hombro. Le dije que lo iba a pensar.
+
+=== derrota
+[fondo: sendero_faroles]
+[música: vn_tranquila]
+[entra: Tam (alegre) derecha]
+Tam (alegre): ¡Faroles uno, sospechoso cero! Ahí está el trapo del vidrio.
+Ulu (habla): Antes de colocar, mira de qué elemento es la casilla y de cuál tu carta.
+Ulu (celebra): Si no coinciden, busca una casilla sin elemento. Las esquinas sirven.
+
+=== repetir
+[fondo: sendero_faroles]
+[música: umbra]
+[entra: Tam (neutral) derecha]
+[varía]
+Tam (neutral): Alto. Contraseña. No hay contraseña, pero quería preguntar.
+Tam (alegre): Pase al tablero.
+[o]
+[si: bandera farol_somna=descansa]
+Tam (neutral): Habla bajo. El farol con permiso está en su hora.
+[si no]
+Tam (neutral): Tu espíritu dejó esto muy brillante. Y ronca de pie.
+[fin]
+Tam (alegre): Revancha en susurros.
+[o]
+[si: no hito tam_contrarreloj]
+Tam (alegre): Cambié la mecha. Diez turnos tuyos y sigo en pie, ya verás.
+[si no]
+Tam (neutral): Cambié la mecha. La anterior se rindió muy fácil.
+[fin]
+Tam (enojo): Esta vez no parpadeo.
+[fin]
+[duelo: tam]

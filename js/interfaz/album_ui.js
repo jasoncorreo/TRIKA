@@ -255,7 +255,7 @@ Game.AlbumUI = {
 		h += '<h3 class="al-sec">Crónica</h3><div class="al-afinidad"><span>Afinidad</span><span class="al-pips" role="img" aria-label="Afinidad ' +
 			(f.afinidad ? "marcada " + ["", "muy baja", "baja", "media", "alta", "muy alta"][f.afinidad] : "sin despertar") + '">' + pips + '</span></div>' +
 			'<dl class="al-stats">' + stats + '</dl><dl class="al-stats al-fechas"><div><dt>Primera vez vista</dt><dd>' + U.fecha(f.vista || f.obtenida) + '</dd></div>' +
-			'<div><dt>Obtenida</dt><dd>' + U.fecha(f.obtenida) + '</dd></div></dl>';
+			'<div><dt>Obtenida</dt><dd>' + U.fecha(f.obtenida) + '</dd></div>' + (f.origen ? '<div><dt>Dónde</dt><dd>' + U.esc(f.origen) + '</dd></div>' : '') + '</dl>';
 		return h + (todo ? U.htmlSimular(est) : '') + '</div></div>' + U.htmlNavegacion() + '</div>';
 	},
 

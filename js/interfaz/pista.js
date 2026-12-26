@@ -34,9 +34,9 @@ Game.Pista = (function() {
 	P.crear = function(state, plan) {
 		var clave = state.history.length + "|" + state.turn, p;
 		if (plan.exhume > 0)
-			p = {tipo: "exhumar", indice: -1, posicion: -1, frases: ["Primero exhuma una carta de tu cementerio.", "Ábrelo y pulsa «Exhumar»: ganas maná."]};
+			p = {tipo: "exhumar", indice: -1, posicion: -1, frases: ["Primero exhuma una carta de tu cementerio.", "Ábrelo y pulsa «Exhumar»: ganas maná, pero cuesta vida."]};
 		else if (plan.banish >= 0)
-			p = {tipo: "sacrificar", indice: plan.banish, posicion: -1, frases: ["Primero sacrifica esta carta.", "Arrástrala al portal: ganas maná."]};
+			p = {tipo: "sacrificar", indice: plan.banish, posicion: -1, frases: ["Primero sacrifica esta carta.", "Arrástrala al portal: ganas maná y la pierdes."]};
 		else if (plan.index >= 0 && plan.position >= 0)
 			p = {tipo: "jugar", indice: plan.index, posicion: plan.position, frases: ["Pon esta carta aquí."].concat(P.frasesResultado(Engine.preview(state, plan.index, plan.position)))};
 		else

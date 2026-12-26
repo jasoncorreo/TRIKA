@@ -1,0 +1,27 @@
+// Personajes pintados de la Aventura: índice al día y seis expresiones con el mismo lienzo. Uso: node test/prueba_personajes_arte.js
+'use strict';
+const fs = require('fs'), path = require('path'), vm = require('vm'), P = require('../tools/personajes_arte.js');
+let ok = 0, mal = 0; const prueba = (n, f) => { try { f(); ok++; } catch (e) { mal++; console.log('FALLA: ' + n + ' · ' + e.message); } };
+const afirma = (c, m) => { if (!c) throw new Error(m); };
+/** Ancho y alto de un WebP (VP8X, VP8L o VP8) sin decodificarlo. */
+function medida(f) {
+	const b = fs.readFileSync(f), t = b.toString('latin1', 12, 16);
+	if (t === 'VP8X') return [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3), !!(b[20] & 16)];
+	if (t === 'VP8L') { const n = b.readUInt32LE(21); return [1 + (n & 16383), 1 + (n >> 14 & 16383), !!(n >> 28 & 1)]; }
+	return [b.readUInt16LE(26) & 16383, b.readUInt16LE(28) & 16383, false];
+}
+const { datos, malos } = P.indice(), caja = {}; vm.runInNewContext(fs.readFileSync(P.SALIDA, 'utf8'), caja);
+const npcs = JSON.parse(fs.readFileSync(path.join(__dirname, '../aventura/npcs.json'), 'utf8')), ids = (Array.isArray(npcs) ? npcs : npcs.npcs || Object.keys(npcs).map(id => ({ id }))).map(n => n.id).concat('fia', 'pyra', 'bolt');
+prueba('el índice está al día (npm run personajes)', () => afirma(fs.readFileSync(P.SALIDA, 'utf8') === P.texto(datos), 'js/datos/personajes_arte.js no coincide con la carpeta'));
+prueba('nombres de archivo válidos', () => afirma(!malos.length, malos.join(', ')));
+prueba('cada imagen es de un NPC que existe', () => { const s = Object.keys(datos).filter(i => ids.indexOf(i) < 0); afirma(!s.length, s.join(', ')); });
+prueba('las seis expresiones, transparentes y con el mismo lienzo', () => {
+	const m = []; Object.keys(datos).forEach(id => { if (datos[id].e.length !== 6) { m.push(id + ' tiene ' + datos[id].e.length); return; }
+		const t = datos[id].e.map(e => medida(path.join(P.DIR, id + '_' + e + '.webp'))); if (t.some(x => x[0] !== t[0][0] || x[1] !== t[0][1] || !x[2])) m.push(id + ' con lienzos distintos o sin transparencia'); });
+	afirma(!m.length, m.join('; '));
+});
+prueba('si falta una expresión se usa la neutral; sin imágenes, nada', () => {
+	const G = caja.Game; G.PERSONAJES_ARTE = { x: { alto: 1, e: ['neutral', 'alegre'] } };
+	afirma(/x_alegre\.webp$/.test(G.personajeArte('x', 'alegre')) && /x_neutral\.webp$/.test(G.personajeArte('x', 'duda')) && G.personajeArte('nadie', 'neutral') === '', 'respaldo incorrecto');
+});
+console.log('Personajes (arte): ' + ok + ' OK, ' + mal + ' fallidas'); process.exit(mal ? 1 : 0);

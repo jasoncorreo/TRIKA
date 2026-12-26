@@ -6,7 +6,7 @@ const fs = require('fs'), path = require('path'), crypto = require('crypto');
 
 const RAIZ = path.join(__dirname, '..');
 const INICIO = '// <generado por tools/pwa.js', FIN = '// </generado>';
-const MEDIOS = ['img/cards', 'sounds', 'basico/img/c'];
+const MEDIOS = ['img/cards', 'img/fondos', 'img/aventura', 'sounds', 'basico/img/c'];
 
 const leer = (raiz, r) => fs.readFileSync(path.join(raiz, r), 'utf8');
 const existe = (raiz, r) => fs.existsSync(path.join(raiz, r));
@@ -29,7 +29,7 @@ function listar(raiz, carpeta) {
 /** Lista ordenada de rutas del armazón (tal como van en la dirección). */
 function precache(raiz) {
 	const s = new Set(), css = [];
-	const poner = r => s.add(r);
+	const poner = r => { if (!/^img\/fondos\//.test(r)) s.add(r); };   // los fondos pintados se bajan al usarlos (caché de medios)
 	const html = sinComentariosHtml(leer(raiz, 'index.html'));
 	const scripts = [];
 	for (const m of html.matchAll(/\s(src|href)="([^"]*)"/g)) {

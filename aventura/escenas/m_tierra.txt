@@ -1,0 +1,74 @@
+# Tierra: Invocador del Desierto. Te da la mitad de un agua que no tiene.
+[título: Media cantimplora]
+
+=== antes
+[fondo: desierto]
+[música: mapa]
+Un pozo, una roca, un viejo sentado como si la roca le debiera algo.
+[entra: Invocador del Desierto (neutral) derecha]
+Invocador del Desierto: Mmm. Visita. Siéntate, te doy la mitad.
+Te tiende la cantimplora.
+[elección: tierra_agua]
+> Beber y devolverle su parte (confianza invocador_desierto +1; mano abierta)
+> Guardarla por si el camino aprieta (respeto invocador_desierto +1; mano cerrada)
+[si: opción 1]
+No sale ni una gota. Él sonríe con medio bigote.
+[si no]
+Pesa muy poco. No suena nada dentro.
+[fin]
+Ulu (duda): Está vacía.
+Invocador del Desierto: La mitad de lo que hay. Nadie dijo que hubiera.
+[si: fama novel]
+Invocador del Desierto: Pierdes a menudo. El que camina despacio también llega.
+[fin]
+[si: fama temible]
+Invocador del Desierto: Ganas como tormenta de arena. Luego alguien tiene que barrer.
+[fin]
+Invocador del Desierto: Aquí se gasta poco. Cada carta cobra su maná al tocar la piedra.
+Ulu (habla): Si pagas y te quedas sin maná, pierdes. Aunque la jugada fuera buena.
+[duelo: invocador_desierto]
+
+=== victoria
+[fondo: desierto]
+[música: mapa]
+[entra: Invocador del Desierto (neutral) derecha]
+Invocador del Desierto: Mmm. Cruzaste, y con maná en el bolsillo.
+[sonido: ELEM_TIERRA]
+Deja caer una piedra al pozo. Tarda demasiado en sonar.
+Invocador del Desierto (tristeza): Antes sonaba enseguida. Nadie saca agua. Y baja.
+[si: mano abierta]
+Ulu (habla): Algo bebe por abajo. Tus espíritus se han asomado a mirar.
+[si no]
+Ulu (habla): Tapa el pozo, mide cada día. Algo está bebiendo por abajo.
+[fin]
+[si: postura invocador_desierto=aliado|rival]
+Invocador del Desierto: Si oyes de otro sitio que se seca, vuelve a decírmelo.
+[fin]
+Desde el borde del pozo trepa un espíritu cubierto de polvo.
+[carta: tierra]
+Invocador del Desierto (alegre): Ese sí traía agua. Poca. No la tires.
+
+=== derrota
+[fondo: desierto]
+[música: mapa]
+[entra: Invocador del Desierto (neutral) derecha]
+Invocador del Desierto: La prisa da sed.
+Ulu (habla): No vacíes el orbe azul. Entre dos cartas que sirven, paga la barata.
+
+=== repetir
+[fondo: desierto]
+[música: mapa]
+[entra: Invocador del Desierto (neutral) derecha]
+[varía]
+Invocador del Desierto: Mmm. La sombra se ha movido. Tú también.
+[o]
+Invocador del Desierto: Hoy hay agua en la cantimplora. Una gota.
+Ulu (celebra): ¡Una fiesta! Me pido mirarla.
+[o]
+[si: tras derrota]
+Invocador del Desierto: Volviste. El que vuelve sin correr aprendió algo.
+[si no]
+Invocador del Desierto (alegre): La piedra espera revancha. Yo finjo que me da igual.
+[fin]
+[fin]
+[duelo: invocador_desierto]

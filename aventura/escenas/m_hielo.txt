@@ -1,0 +1,85 @@
+# Hielo: Vesna. Escribe tu respuesta antes de que la des, y falla.
+[título: La respuesta del sobre]
+
+=== antes
+[fondo: glaciar]
+[música: hielo]
+Hielo liso, piedras alineadas por tamaño. Ni una fuera de sitio.
+[entra: Vesna (neutral) derecha]
+Vesna: Las botas, por favor. La nieve de fuera se queda fuera.
+[si: fama novel]
+Vesna: Su historial es breve y poco favorable. Seré paciente. Una vez.
+[fin]
+[si: fama temible]
+Vesna: Gana usted demasiado para alguien sin método. Eso es un riesgo.
+[fin]
+Escribe algo en un papel, lo dobla y lo deja bajo una piedra.
+Vesna: Hay una grieta junto a un camino. ¿Qué se hace con ella?
+[elección: hielo_grieta]
+> Marcarla y cerrar el paso (mano cerrada; confianza vesna +1)
+> Marcarla y enseñar a cruzarla (mano abierta; respeto vesna +1)
+Ella desdobla el papel.
+[si: opción 1]
+El papel dice que enseñarías a cruzar.
+Vesna (sorpresa): Me he equivocado. Anótelo quien quiera, yo ya lo hago.
+[si no]
+El papel dice que cerrarías el paso.
+Vesna (enojo): No era lo que escribí. Juzgo mal a la gente que no conozco.
+[fin]
+Ulu (habla): En una casilla con elemento, el suyo gana 1. Los demás pierden 1.
+Vesna: Incluidas las cartas sin elemento. El hielo no hace excepciones.
+[duelo: vesna]
+
+=== victoria
+[fondo: glaciar]
+[música: hielo]
+[entra: Vesna (neutral) derecha]
+Vesna: He revisado cada fila. No encuentro mi error, y eso es el error.
+[elección: hielo_jugada]
+> Decir que tampoco estaba planeada (confianza vesna +2; mano abierta)
+> Explicar la jugada paso a paso (respeto vesna +1; mano cerrada)
+[si: opción 1]
+Vesna: Improvisó. Y no se ha hundido nada. Necesito un momento.
+[si no]
+Vesna (alegre): Repetible. Con eso puedo dormir.
+[fin]
+[si: postura vesna=aliado|rival]
+Vesna: Una última pregunta. No la traigo escrita.
+Vesna (tristeza): Una vez dejé una grieta sin marcar. ¿Se deja de pensar en eso?
+[elección: hielo_descuido]
+> Decir que quizá no, y que se puede seguir (confianza vesna +2; mano abierta)
+> Decir que un buen sistema lo evitará otra vez (confianza vesna +1; mano cerrada)
+[si: opción 1]
+Vesna: No me ha ofrecido un arreglo. Qué extraño alivio.
+[si no]
+Vesna: La Orden dice lo mismo. Ojalá me bastara oírlo una vez más.
+[fin]
+[fin]
+Un espíritu sale de la única grieta del glaciar. Vesna no la había visto.
+[carta: hielo]
+Vesna (sorpresa): Esa grieta no estaba esta mañana.
+
+=== derrota
+[fondo: glaciar]
+[música: hielo]
+[entra: Vesna (neutral) derecha]
+Vesna: Era previsible. No es un insulto; casi todo lo es.
+Ulu (habla): Mira el elemento de la casilla antes del número. Un 1 de menos decide.
+
+=== repetir
+[fondo: glaciar]
+[música: hielo]
+[entra: Vesna (neutral) derecha]
+[varía]
+Vesna: He vuelto a ordenar las piedras. Por usted. No pregunte.
+[o]
+Vesna: Traigo un sobre nuevo. Esta vez no se abre hasta el final.
+Ulu (celebra): ¡Me muero de ganas! De abrirlo yo, claro.
+[o]
+[si: postura vesna=aliado]
+Vesna: Puede pisar la nieve como quiera. Solo hoy.
+[si no]
+Vesna: Las pruebas únicas no prueban nada. Repitamos.
+[fin]
+[fin]
+[duelo: vesna]

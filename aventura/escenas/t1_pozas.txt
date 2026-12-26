@@ -1,0 +1,65 @@
+[título: Las pozas de la luna]
+
+=== antes
+[fondo: pozas_luna]
+[música: umbra]
+El agua está quieta y guarda la luna entera.
+Ulu (celebra): ¡Dos lunas! Yo saludo a la de abajo, que es más tímida.
+Alguien baraja en la orilla. Por aquí siempre pasa gente con ganas de jugar.
+[si: fama temible]
+Al verte, las luciérnagas se apagan. Quien esperaba traga saliva, pero no se va.
+[si no]
+[si: fama novel]
+Quien espera te hace sitio en la piedra seca, como a quien recién llega.
+[si no]
+Quien espera levanta la vista: algo de ti ya le han contado.
+[fin]
+[fin]
+Ulu (habla): Aquí se practica. Ganes o pierdas, el agua no lleva actas.
+[duelo: paso_*]
+
+=== victoria
+[fondo: pozas_luna]
+[música: vn_tranquila]
+La partida termina y quien jugaba se despide con la mano.
+[sonido: ELEM_AGUA]
+Algo croa. Entre los hongos de la orilla, un sapito te mira fijo.
+Ulu (celebra): Lleva toda la partida opinando. Creo que le gustaste.
+Salta a tu zapato y se niega a bajar.
+[carta: pozas]
+En la otra orilla, unas piedras asoman del río. Antes no las habías visto.
+Ulu (duda): Uy. Esas salen para quien ya se sabe el agua. Tres victorias, diría yo.
+Ulu (habla): O me lo estoy inventando. Suele pasar con la segunda luna.
+
+=== derrota
+[fondo: pozas_luna]
+[música: vn_tranquila]
+El agua se rompe en círculos y luego vuelve a juntar la luna.
+Ulu (habla): Antes de colocar, mira qué lado dejas mirando a un hueco.
+Ulu (celebra): Ese es el que te van a buscar. Que sea alto.
+
+=== repetir
+[fondo: pozas_luna]
+[música: umbra]
+[varía]
+Ulu (celebra): La luna volvió. Nunca falta, la muy puntual.
+En la orilla ya hay alguien barajando.
+[o]
+El agua repite tu cara y, un instante después, una mano de cartas.
+Ulu (duda): Entre tú y yo, a veces espía.
+[o]
+Una rana salta y deshace la luna. Al otro lado esperan para jugar.
+Ulu (habla): Ella empezó.
+[o]
+El agua susurra: otra, otra.
+Ulu (celebra): Yo no fui. Bueno, la segunda vez sí.
+[o]
+[si: fama temible]
+Las pozas se quedan muy quietas al verte llegar.
+Ulu (duda): Hasta el agua quiere ver cómo lo haces.
+[si no]
+Las luciérnagas hacen corro sobre la piedra de jugar.
+Ulu (habla): Tenemos público. Saluda.
+[fin]
+[fin]
+[duelo: paso_*]

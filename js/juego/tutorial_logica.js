@@ -16,7 +16,7 @@
  *  - pasos: [{texto, gesto: "habla"|"celebra"|"duda", resaltar, espera, demo, libre}]
  *      resaltar: {casilla | casillas, carta | cartas (ids de la mano), zona: "mano"|"tablero"|"vida"|"mana"|"sacrificios"|"cementerio"|"triada"|"esquina"|"historial"}
  *      sin `espera` ni `demo`: globo informativo, avanza con «Siguiente» (y mientras tanto nadie juega)
- *      demo: {jugar: id, casilla}: Trika hace la jugada por ti; el paso acaba con el turno
+ *      demo: {jugar: id, casilla}: la guía hace la jugada por ti; el paso acaba con el turno
  *      espera: condición (abajo). Si el alumno coloca una carta y al acabar su turno el paso sigue sin cumplirse = FALLO (salvo libre: true)
  *  - solucion: [{siguiente: true} | {demo: true} | {tocar: casilla} | {abrir: "historial"} | {sacrificar: id} | {exhumar: id} |
  *               {jugar: id, casilla} | {ofrecer: [ids]}] lo que haría el alumno ideal (la prueba la juega)

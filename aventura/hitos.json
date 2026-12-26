@@ -1,0 +1,215 @@
+[
+ {
+  "id": "rumbo_a_ferrum",
+  "nombre": "Rumbo a Ferrum",
+  "condicion": {
+   "tipo": "victoria",
+   "nodo": "umbra/camino"
+  },
+  "efecto": [
+   {
+    "abrir_ruta": "mundo:bosque-rayo"
+   }
+  ]
+ },
+ {
+  "id": "tam_contrarreloj",
+  "nombre": "Faroles a tiempo",
+  "condicion": {
+   "tipo": "victoria_con",
+   "npc": "tam",
+   "turnos_propios_max": 10
+  },
+  "efecto": [
+   {
+    "abrir_nodo": "umbra/quemado"
+   },
+   {
+    "nudos": 40
+   }
+  ],
+  "pista": "Tam dice que nadie le gana antes de que se consuma un farol."
+ },
+ {
+  "id": "greta_nexos",
+  "nombre": "Los cuatro santuarios",
+  "condicion": {
+   "tipo": "victoria_con",
+   "npc": "greta",
+   "motivo": "nexos"
+  },
+  "efecto": [
+   {
+    "abrir_nodo": "umbra/claro"
+   },
+   {
+    "nudos": 40
+   }
+  ]
+ },
+ {
+  "id": "pozas_tres",
+  "nombre": "Habitual de las pozas",
+  "condicion": {
+   "tipo": "victorias",
+   "nodo": "umbra/pozas",
+   "n": 3
+  },
+  "efecto": [
+   {
+    "abrir_nodo": "umbra/atajo_rio"
+   }
+  ]
+ },
+ {
+  "id": "otto_maestria",
+  "nombre": "Ni un minuto perdido",
+  "condicion": {
+   "tipo": "victoria_con",
+   "npc": "otto",
+   "cualquiera": [
+    {
+     "vida_min": 11
+    },
+    {
+     "motivo": "triada"
+    }
+   ]
+  },
+  "efecto": [
+   {
+    "abrir_nodo": "ferrum/galeria"
+   },
+   {
+    "nudos": 50
+   }
+  ],
+  "pista": "Otto presume que nadie le gana sin despeinarse: con más de 10 de vida o con una Tríada."
+ },
+ {
+  "id": "tesa_contrarreloj",
+  "nombre": "Más rápido que el reloj",
+  "condicion": {
+   "tipo": "victoria_con",
+   "npc": "tesa",
+   "turnos_propios_max": 12,
+   "o_minutos_max": 6
+  },
+  "efecto": [
+   {
+    "abrir_nodo": "ferrum/tejados"
+   },
+   {
+    "nudos": 60
+   }
+  ]
+ },
+ {
+  "id": "canales_cinco",
+  "nombre": "Conocido en los canales",
+  "condicion": {
+   "tipo": "victorias",
+   "nodo": "ferrum/canales",
+   "n": 5
+  },
+  "efecto": [
+   {
+    "abrir_nodo": "ferrum/mercado"
+   }
+  ]
+ },
+ {
+  "id": "tormentas",
+  "nombre": "Pararrayos humano",
+  "condicion": {
+   "tipo": "victoria",
+   "nodo": "ferrum/pararrayos"
+  },
+  "efecto": [
+   {
+    "abrir_ruta": "mundo:rayo-nexoE"
+   },
+   {
+    "carta": "exclusiva de Rayo"
+   }
+  ]
+ },
+ {
+  "id": "viento_tres",
+  "nombre": "Hijo del viento",
+  "condicion": {
+   "tipo": "victorias",
+   "nodo": "mundo:viento",
+   "n": 3
+  },
+  "efecto": [
+   {
+    "abrir_ruta": "mundo:viento-hielo"
+   }
+  ]
+ },
+ {
+  "id": "isla_revelada",
+  "nombre": "Lo que nadie debía ver",
+  "condicion": {
+   "tipo": "victoria_con",
+   "nodo": "mundo:viento",
+   "sin_exhumar": true
+  },
+  "efecto": [
+   {
+    "revelar_nodo": "mundo:isla"
+   }
+  ]
+ },
+ {
+  "id": "ceniza_helada",
+  "nombre": "Fuego y escarcha",
+  "condicion": {
+   "tipo": "todos",
+   "hitos_o_nodos": [
+    "mundo:hielo",
+    "mundo:fuego"
+   ]
+  },
+  "efecto": [
+   {
+    "abrir_ruta": "mundo:fuego-hielo"
+   }
+  ]
+ },
+ {
+  "id": "coleccion_umbra",
+  "nombre": "Lo que el bosque confía",
+  "condicion": {
+   "tipo": "coleccion",
+   "region": "umbra",
+   "obtenidas_min": 25
+  },
+  "efecto": [
+   {
+    "carta": "exclusiva de Umbra"
+   },
+   {
+    "titulo": "Amigo del bosque"
+   }
+  ]
+ },
+ {
+  "id": "mano_limpia",
+  "nombre": "Mano limpia",
+  "condicion": {
+   "tipo": "contador",
+   "clave": "victorias_sin_exhumar",
+   "n": 10
+  },
+  "efecto": [
+   {
+    "titulo": "Mano limpia"
+   },
+   {
+    "nudos": 80
+   }
+  ]
+ }
+]

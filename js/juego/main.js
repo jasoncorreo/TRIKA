@@ -152,7 +152,7 @@ function Game() {
 	/** Pila de mano: último punto del cursor sobre la pila ({o: dueño, v: coordenada en su eje}) para recorrerla con el cursor; y si el dedo está tocando. */
 	var pilaUlt = null, toqueActual = false;
 
-	/** APRENDE TRIKA, paso «demo»: ms de calma antes de que Trika juegue la carta indicada, y el tiempo acumulado. */
+	/** APRENDE TRIKA, paso «demo»: ms de calma antes de que la guía juegue la carta indicada, y el tiempo acumulado. */
 	var DEMO_MS = 1200, demoTimer = 0;
 
 	/** The last card that went to the "Destierro" zone. */
@@ -286,7 +286,7 @@ function Game() {
 			(Game.modo !== "red" || (Game.Red.sesion !== null && Game.Red.sesion.puedeActuar())) &&   // red: pausa o propuesta sin confirmar = nadie actúa
 			(Game.modo !== "tutorial" || Game.Tutorial.puedeActuar());   // Aprende TRIKA: solo en los pasos de jugar (no en los globos informativos ni tras un fallo)
 	}
-	/** Hay algo animándose o por leer (jugada, subasta, mensaje, habilidad): el globo de Trika y los consejos esperan a que acabe. */
+	/** Hay algo animándose o por leer (jugada, subasta, mensaje, habilidad): el globo de la guía y los consejos esperan a que acabe. */
 	function animacionEnCurso() {
 		return !init || auctionBusy() || anim !== undefined || abilityQueue.length > 0 || swallows.length > 0 || Game.FX.blocking() || Card.isColorChange ||
 			(message !== undefined && !isGameOver());
@@ -499,7 +499,8 @@ function Game() {
 		if (Game.modo === "tutorial")
 			Game.Tutorial.alEventos(events, state);   // APRENDER: avanza los pasos y la meta
 		if (Game.Consejos)
-			Game.Consejos.alEventos(events, state);   // CONSEJOS DE TRIKA: los nuevos esperan a que acabe la animación
+			Game.Consejos.alEventos(events, state);   // CONSEJOS DE LA GUÍA: los nuevos esperan a que acabe la animación
+		if (Game.Globos) Game.Globos.alEventos(events, state);   // AVENTURA: frases del rival
 		if (Game.Progreso)
 			Game.Progreso.alEventos(events, state);   // PROGRESIÓN (contra la CPU): sacrificios, vida más baja y, al terminar, récord y logros
 		if (Game.Album) Game.Album.alEventos(events, state);   // ÁLBUM: cartas vistas, obtenidas y sus estadísticas (solo observa)
@@ -964,6 +965,7 @@ function Game() {
 		if (tension && !isGameOver()) {
 			Game.Tension.actualizar(state, delta);
 			if (Game.Sound && Game.Sound.pulsoMusica) Game.Sound.pulsoMusica(Game.Tension.fase());
+			if (Game.Ambiente) Game.Ambiente.fase(Game.Tension.fase());
 		} else if (Game.Tension && !tension) Game.Tension.reiniciar();
 		// "Sacrificios" portal, cards being swallowed and messages
 		Game.Portal.update(delta);
@@ -1006,11 +1008,12 @@ function Game() {
 			}
 		}
 
-		// APRENDE TRIKA y CONSEJOS: el globo de Trika actúa cuando no hay animación en marcha
+		// APRENDE TRIKA y CONSEJOS: el globo de la guía actúa cuando no hay animación en marcha
 		if (Game.modo === "tutorial")
 			Game.Tutorial.tick(delta, animacionEnCurso());
 		if (Game.Consejos)
 			Game.Consejos.tick(delta, animacionEnCurso());
+		if (Game.Globos) Game.Globos.tick(delta, animacionEnCurso());
 
 		// hability of a clicked board card: stop showing it after INFO_TIME ms
 		if (pinnedTimer > 0) {
@@ -1092,7 +1095,7 @@ function Game() {
 		if (auctionBusy()) {
 			if (!Game.Auction.isBusy()) {
 				if (Game.modo === "tutorial" && !Game.Tutorial.subastaLista())
-					return;   // Aprende TRIKA: primero se lee el globo de Trika, luego se abre la subasta
+					return;   // Aprende TRIKA: primero se lee el globo de la guía, luego se abre la subasta
 				Game.Auction.open();
 			}
 			Game.Auction.update(delta);
@@ -1131,8 +1134,10 @@ function Game() {
 				if (Game.modo === "red" && Game.duenoLocal() === Game.OPPONENT) w = -w;   // red: el invitado (rojo) oye su propio resultado
 				Game.Sound.play(w === 0 ? "TIE" : (w > 0 || (!Game.settings.OPPONENT_AI && Game.modo !== "red")) ? "WIN" : "LOSE");
 				// música del final (en Aprender sigue la de menú; en empate, la de derrota: nadie ganó)
+				var fin = (w > 0 || (w !== 0 && !Game.settings.OPPONENT_AI && Game.modo !== "red")) ? "victoria" : "derrota";
 				if (Game.Sound.musica && Game.modo !== "tutorial")
-					Game.Sound.musica((w > 0 || (w !== 0 && !Game.settings.OPPONENT_AI && Game.modo !== "red")) ? "victoria" : "derrota");
+					Game.Sound.musica(fin);
+				if (Game.Ambiente && Game.modo !== "tutorial") Game.Ambiente.final(fin);   // el fondo también
 			}
 			if (textAlpha < 1) {
 				textAlpha += (delta / 750);
@@ -1151,7 +1156,7 @@ function Game() {
 		if (abilityQueue.length > 0)
 			return;
 
-		// APRENDE TRIKA: paso «demo» (Trika juega la carta del alumno) y rival quieto mientras hay un globo por leer, un fallo o la escena ya terminó
+		// APRENDE TRIKA: paso «demo» (la guía juega la carta del alumno) y rival quieto mientras hay un globo por leer, un fallo o la escena ya terminó
 		if (Game.modo === "tutorial") {
 			var demo = Game.Tutorial.demo();
 			if (demo && state.turn == Game.PLAYER && anim === undefined) {
@@ -1540,7 +1545,7 @@ function Game() {
 		}
 		if (Game.FinPartida && Game.FinPartida.visible() && !porTecla)
 			return;
-		if (Game.FinPartida) Game.FinPartida.ocultar();   // APRENDE TRIKA: sin «clic para reiniciar»; se sigue desde el globo de Trika (Reintentar, Siguiente, Salir)
+		if (Game.FinPartida) Game.FinPartida.ocultar();   // APRENDE TRIKA: sin «clic para reiniciar»; se sigue desde el globo de la guía (Reintentar, Siguiente, Salir)
 		restart(true);
 	}
 
@@ -1798,7 +1803,9 @@ function Game() {
 	 * takes 80 % of the height of the picture.
 	 */
 	function fitBoardMat() {
-		document.body.style.backgroundSize = "auto " + Math.round(Game.CARD_LENGTH * Game.BOARD_SIZE / 0.8) + "px";
+		var px = Math.round(Game.CARD_LENGTH * Game.BOARD_SIZE / 0.8);
+		document.body.style.backgroundSize = "auto " + px + "px";
+		if (Game.Ambiente) Game.Ambiente.ajustar(px, jaws.height);   // el tablero recortado de los fondos pintados, igual
 	}
 
 	/**
@@ -1941,9 +1948,11 @@ function Game() {
 			console.warn("TRIKA (Aprende): la escena no se pudo montar del todo: falta alguna carta en los mazos");
 		if (leccion) Game.Tutorial.empezar(state);
 		if (Game.Consejos) Game.Consejos.reiniciar();
+		if (Game.Globos) Game.Globos.reiniciar();
 		if (Game.FinPartida) Game.FinPartida.ocultar();
 		if (Game.Progreso) { if (Game.modo === "cpu") Game.Progreso.empezar(Game.settings.AI_OPPONENT, state); else Game.Progreso.partida = null; }
 		if (Game.Album) Game.Album.empezar(state, Game.modo);
+		if (Game.Ambiente) Game.Ambiente.partida(state.seed);   // fondo pintado según el lugar o la semilla
 		if (window.console && console.info) {
 			console.info("TRIKA: partida con semilla " + state.seed + " (añade ?seed=" + state.seed + " a la dirección para repetirla)");
 			var setTxt = function(info) { return info.fuente === "propio" ? " (mazo propio)" : (info.set ? " (set " + info.set + ")" : ""); };

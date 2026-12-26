@@ -1,0 +1,206 @@
+// Aventura: valida aventura/ (escenas, NPC, hazañas, economía) y genera js/datos/escenas.js y js/datos/npcs.js. Uso: npm run escenas   (también en compilar)
+//   node tools/escenas.js --comprobar [archivo.txt ...]   valida sin escribir (solo esos archivos, si se dan)
+// Formato de las escenas: docs/AVENTURA_PLAN.md. Cualquier referencia a algo que no existe es un error y no se genera nada.
+'use strict';
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const RAIZ = path.join(__dirname, '..');
+const EXPR = ['neutral', 'alegre', 'enojo', 'sorpresa', 'tristeza'], GESTOS = ['habla', 'celebra', 'duda'], LADOS = {izquierda: 'i', centro: 'c', derecha: 'd'};
+const POSTURAS = ['aliado', 'rival', 'neutral', 'desden', 'amenaza', 'enemigo'], FAMAS = ['novel', 'promesa', 'temible'];
+const MAX = {ulu: 90, dialogo: 170, narracion: 190, opcion: 60};
+// quien habla sin ser NPC: guías, espíritus y la Voluntad. El nombre corto de un NPC también vale (Bram, Dast, Hob...).
+const VOCES = {pyra: 'Pyra', tic: 'Tic', corax: 'Corax', zenit: 'Zenit', voluntad: 'La Voluntad', somna: 'Somna', gorm: 'Gorm', tobbin: 'Tobbin', lira: 'Lira', nocto: 'Nocto', nivi: 'Nivi', ebul: 'Ebul',
+	septima: 'Septima', bolt: 'Bolt', huff: 'Huff', ember: 'Ember', wick: 'Wick', bryo: 'Bryo', dial: 'Dial', kaldra: 'Kaldra', holdfast: 'Holdfast', libra: 'Libra', rivet: 'Rivet'};
+const ALIAS = {bram: 'bram_kessel', rhea: 'rhea_vorn', dast: 'corvin_dast', odila: 'maestra_odila', hob: 'hob_calder', ivo: 'ivo_sarn', nell: 'nell', edda: 'edda_krell', lotte: 'lotte_brenn', lorne: 'lorne_vey',
+	novato: 'novato_del_torneo', oren: 'oren', voluntad: 'voluntad', caminante: 'paso_curioso', calculista: 'paso_calculista', veterano: 'paso_veterano'};
+// nombres retirados
+// aventura/lore/prohibidos.txt (fuera de git, opcional): una palabra por línea que ninguna escena puede decir
+const RESERVADAS = fs.existsSync(path.join(__dirname, '..', 'aventura/lore/prohibidos.txt')) ? fs.readFileSync(path.join(__dirname, '..', 'aventura/lore/prohibidos.txt'), 'utf8').split(/\r?\n/).filter(Boolean) : [];
+const PROHIBIDO = /\b(Trika|Grajo|Brasa|Tuerca|Mirta|Gaspar|Benita|Umbr[ií]a|Ferrumbre|Molinar|Bruno|Pipo|Lalo|Berta|elfo|Final Fantasy)\b/;
+
+const leer = f => fs.readFileSync(path.join(RAIZ, f), 'utf8').replace(/^\uFEFF/, '');
+const json = f => JSON.parse(leer(f));
+const simple = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+
+/** Todo lo que una escena puede nombrar. */
+function contexto() {
+	const extras = json('aventura/extras.json'), npcs = json('aventura/npcs.json').npcs.concat(extras.npcs_propios), hitos = json('aventura/hitos.json');
+	const sb = {Game: {}}; vm.createContext(sb); vm.runInContext(leer('js/datos/aventura.js'), sb);
+	const G = sb.Game, nodos = Object.assign({}, G.AVENTURA.NODOS);
+	Object.keys(G.AVENTURA_REGIONES).forEach(r => Object.assign(nodos, G.AVENTURA_REGIONES[r].NODOS));
+	const quien = {ulu: 'ulu'};
+	npcs.forEach(n => { quien[simple(n.nombre)] = n.id; quien[n.id] = n.id; });
+	Object.keys(VOCES).forEach(k => { if (!quien[k]) quien[k] = k; quien[simple(VOCES[k])] = quien[simple(VOCES[k])] || k; });
+	Object.keys(ALIAS).forEach(k => { quien[k] = ALIAS[k]; });
+	const sonidos = new Set(); leer('js/sonido/sound.js').replace(/^\t([A-Z][A-Z0-9_]*): \[/gm, (m, k) => { sonidos.add(k); sonidos.add(k.replace(/_\d$/, '')); return m; });
+	return {G, extras, npcs, hitos, nodos, quien, sonidos, npcIds: new Set(npcs.map(n => n.id)), hitoIds: new Set(hitos.map(h => h.id))};
+}
+
+/** Compila una escena. @return {{titulo, sec: {nombre: ops}}}; los errores van a `err`. */
+function compilar(texto, id, C, err, elecciones) {
+	const E = {t: '', s: {}}, lineas = texto.replace(/\r\n?/g, '\n').split('\n');
+	let sec = null, pila = [], n = 0, ult = null;
+	const mal = m => err.push(id + '.txt:' + n + ': ' + m);
+	const pon = op => { if (!sec) { mal('texto fuera de una sección (falta === antes)'); return op; } pila[pila.length - 1].ops.push(op); return op; };
+	const quien = s => { const k = C.quien[simple(s)]; if (!k) mal('no existe el personaje «' + s + '»'); return k || simple(s); };
+	const npc = s => { const k = quien(s); if (!C.npcIds.has(k)) mal('«' + s + '» no es un NPC'); return k; };
+	const gesto = (q, e) => { if (e && (q === 'ulu' ? GESTOS : EXPR).indexOf(e) < 0) mal('expresión «' + e + '» no válida para ' + q); return e || (q === 'ulu' ? 'habla' : 'neutral'); };
+	const nodo = s => { s = s.replace(/^mundo:/, ''); if (!C.nodos[s]) mal('no existe el lugar «' + s + '»'); return s; };
+	const hito = s => { if (!C.hitoIds.has(s)) mal('no existe la hazaña «' + s + '»'); return s; };
+	const condiciones = s => s.split(/\s+y\s+/).map(c => {
+		let no = 0, m; c = c.trim(); if (/^no /.test(c)) { no = 1; c = c.slice(3).trim(); }
+		const r = a => no ? ['no'].concat(a) : a;
+		if ((m = /^mano (abierta|cerrada)$/.exec(c))) return r(['mano', m[1]]);
+		if ((m = /^opci[oó]n (\d)$/.exec(c))) return r(['opcion', +m[1]]);
+		if ((m = /^elecci[oó]n (\S+?)=(\d)$/.exec(c))) { usos.push([m[1], n]); return r(['eleccion', m[1], +m[2]]); }
+		if ((m = /^bandera ([a-z_0-9]+)(?:=(\S+))?$/.exec(c))) return r(['bandera', m[1], m[2] || '']);
+		if ((m = /^hito (\S+)$/.exec(c))) return r(['hito', hito(m[1])]);
+		if ((m = /^postura (\S+?)=(\S+)$/.exec(c))) { const p = m[2].split('|'); p.forEach(x => { if (POSTURAS.indexOf(x) < 0) mal('postura «' + x + '» no existe'); }); return r(['postura', npc(m[1]), p]); }
+		if ((m = /^fama (\S+)$/.exec(c))) { const p = m[1].split('|'); p.forEach(x => { if (FAMAS.indexOf(x) < 0) mal('fama «' + x + '» no existe'); }); return r(['fama', p]); }
+		if ((m = /^visita (\d+)(\+?)$/.exec(c))) return r(['visita', +m[1], m[2] ? 1 : 0]);
+		if ((m = /^traves[ií]a (\d+)(\+?)$/.exec(c))) return r(['travesia', +m[1], m[2] ? 1 : 0]);
+		if ((m = /^venci[oó] (.+)$/.exec(c))) return r(['vencio', npc(m[1])]);
+		if (/^tras derrota$/.test(c)) return r(['trasDerrota']);
+		if ((m = /^superado (\S+)$/.exec(c))) return r(['superado', nodo(m[1])]);
+		mal('condición desconocida: «' + c + '»'); return ['nunca'];
+	});
+	const usos = compilar.usos;
+	for (const cruda of lineas) {
+		n++;
+		const l = cruda.trim(); let m;
+		if (!l || l[0] === '#') continue;
+		if (RESERVADAS.some(p => l.toLowerCase().indexOf(p.toLowerCase()) >= 0)) mal('palabra reservada del lore');
+		if (PROHIBIDO.test(l)) mal('nombre que no puede salir: «' + PROHIBIDO.exec(l)[0] + '»');
+		if ((m = /^===\s*(antes|victoria|derrota|repetir|otra_travesia)(?::\s*(\S+))?\s*$/.exec(l))) {
+			if (pila.length > 1) mal('sección nueva con un bloque sin [fin]');
+			sec = m[1] + (m[2] ? ':' + npc(m[2]) : ''); if (E.s[sec]) mal('sección repetida: ' + sec);
+			E.s[sec] = []; pila = [{ops: E.s[sec], tipo: 'sec'}]; ult = null; continue;
+		}
+		if (l[0] === '=') { mal('sección desconocida: ' + l); continue; }
+		if (l[0] === '>') {
+			if (!ult) { mal('opción fuera de [elección]'); continue; }
+			m = /^>\s*(.*?)\s*(?:\(([^()]*)\))?$/.exec(l); const o = {t: m[1], e: []};
+			if (!o.t || o.t.length > MAX.opcion) mal('opción vacía o de más de ' + MAX.opcion + ' letras');
+			(m[2] || '').split(';').map(x => x.trim()).filter(Boolean).forEach(x => {
+				let q;
+				if ((q = /^mano (abierta|cerrada)$/.exec(x))) o.m = q[1];
+				else if ((q = /^(confianza|respeto) (\S+) ([+-]\d)$/.exec(x))) o.e.push([q[1], npc(q[2]), +q[3]]);
+				else if ((q = /^bandera ([a-z_0-9]+)=(\S+)$/.exec(x))) o.e.push(['bandera', q[1], q[2]]);
+				else mal('efecto desconocido: «' + x + '»');
+			});
+			ult.l.push(o); continue;
+		}
+		if (ult && (ult.l.length < 2 || ult.l.length > 3)) mal('la elección «' + ult.id + '» debe tener 2 o 3 opciones');
+		ult = null;
+		if (l[0] === '[') {
+			if (!(m = /^\[([^:\]]+)(?::\s*(.*?))?\]$/.exec(l))) { mal('marca mal escrita: ' + l); continue; }
+			const k = simple(m[1]), v = (m[2] || '').trim(); let q;
+			if (k === 'titulo') { E.t = v; continue; }
+			if (k === 'si') { const op = pon({o: 'si', c: condiciones(v), a: [], b: []}); pila.push({ops: op.a, op, tipo: 'si'}); continue; }
+			if (k === 'si no') { const p = pila[pila.length - 1]; if (p.tipo !== 'si') mal('[si no] sin [si: …]'); else { p.ops = p.op.b; p.tipo = 'sino'; } continue; }
+			if (k === 'varia') { const op = pon({o: 'varia', l: [[]]}); pila.push({ops: op.l[0], op, tipo: 'varia'}); continue; }
+			if (k === 'o') { const p = pila[pila.length - 1]; if (p.tipo !== 'varia') mal('[o] fuera de [varía]'); else { p.op.l.push([]); p.ops = p.op.l[p.op.l.length - 1]; } continue; }
+			if (k === 'fin') { if (pila.length < 2) mal('[fin] de más'); else { const p = pila.pop(); if (p.tipo === 'varia' && p.op.l.some(x => !x.length)) mal('variante vacía'); } continue; }
+			if (k === 'fondo') { if (!C.extras.fondos[v]) mal('no existe el fondo «' + v + '»'); pon({o: 'fondo', v}); continue; }
+			if (k === 'musica') { if (!C.extras.musica[v]) mal('no existe la música «' + v + '»'); pon({o: 'musica', v}); continue; }
+			if (k === 'sonido') { if (!C.sonidos.has(v)) mal('no existe el sonido «' + v + '»'); pon({o: 'sonido', v}); continue; }
+			if (k === 'entra') {
+				if (!(q = /^(.+?)(?:\s*\((\S+)\))?\s+(izquierda|centro|derecha)$/.exec(v))) { mal('falta la posición: ' + l); continue; }
+				const p = quien(q[1]); if (p === 'ulu') mal('Ulu no entra: siempre está sobre la caja'); pon({o: 'entra', q: p, e: gesto(p, q[2]), p: LADOS[q[3]]}); continue;
+			}
+			if (k === 'sale') { pon({o: 'sale', q: quien(v)}); continue; }
+			if (k === 'eleccion') {
+				if (!/^[a-z0-9_]+$/.test(v)) mal('la elección necesita un id: [elección: algo]'); if (elecciones[v] && elecciones[v] !== id) mal('elección repetida en ' + elecciones[v]);
+				elecciones[v] = id; ult = pon({o: 'elige', id: v, l: []}); continue;
+			}
+			if (k === 'duelo') { pon({o: 'duelo', q: v === 'paso_*' ? v : npc(v)}); continue; }
+			if (k === 'carta') { if (!C.extras.cartas[v]) mal('no existe la carta de la historia «' + v + '»'); pon({o: 'carta', v}); continue; }
+			if (k === 'nudos') { if (!(+v > 0 && +v <= 100)) mal('nudos fuera de 1-100'); pon({o: 'nudos', v: +v}); continue; }
+			if (k === 'hito') { pon({o: 'hito', v: hito(v)}); continue; }
+			if (k === 'bandera') { if (!(q = /^([a-z_0-9]+)=(\S+)$/.exec(v))) mal('[bandera: x=y]'); else pon({o: 'bandera', k: q[1], v: q[2]}); continue; }
+			if (k === 'confianza' || k === 'respeto') { if (!(q = /^(\S+) ([+-]\d)$/.exec(v))) mal('[' + k + ': npc +1]'); else pon({o: k, q: npc(q[1]), n: +q[2]}); continue; }
+			if (k === 'decision') { if (v !== 'mano') mal('solo existe [decisión: mano]'); pon({o: 'decision'}); continue; }
+			if (k === 'tienda') { const t = npc(v); if (!(C.npcs.find(x => x.id === t) || {}).tienda) mal(v + ' no tiene tienda'); pon({o: 'tienda', q: t}); continue; }
+			if (k === 'ir') { pon({o: 'ir', v: nodo(v)}); continue; }
+			if (k === 'superado' || k === 'pausa') { pon({o: k}); continue; }
+			mal('marca desconocida: ' + l); continue;
+		}
+		if ((m = /^([A-ZÁÉÍÓÚÑ][^:().!?¿¡«»,]{1,38}?)(?: \(([^)]+)\))?: (.+)$/.exec(l)) && (m[2] || C.quien[simple(m[1])])) {
+			const q = quien(m[1]), e = gesto(q, m[2]), max = q === 'ulu' ? MAX.ulu : MAX.dialogo;
+			if (m[3].length > max) mal('línea de ' + m[1] + ' con ' + m[3].length + ' letras (máximo ' + max + ')');
+			pon({o: 'di', q, e, t: m[3]}); continue;
+		}
+		if (l.length > MAX.narracion) mal('narración de ' + l.length + ' letras (máximo ' + MAX.narracion + ')');
+		pon({o: 'di', t: l});
+	}
+	if (pila.length > 1) mal('falta [fin]');
+	if (!E.t) mal('falta [título: …]');
+	if (!E.s.antes) mal('falta la sección === antes');
+	return E;
+}
+compilar.usos = [];
+
+/** Recorre las operaciones, también dentro de los bloques. */
+function recorrer(ops, f) { ops.forEach(op => { f(op); if (op.o === 'si') { recorrer(op.a, f); recorrer(op.b, f); } if (op.o === 'varia') op.l.forEach(x => recorrer(x, f)); }); }
+
+function construir(soloArchivos) {
+	const C = contexto(), err = [], esc = {}, elecciones = {}, dir = path.join(RAIZ, 'aventura/escenas');
+	compilar.usos = [];
+	const archivos = (soloArchivos && soloArchivos.length) ? soloArchivos.map(f => path.basename(f)) : fs.readdirSync(dir).filter(f => /\.txt$/.test(f)).sort();
+	archivos.forEach(f => { const id = f.replace(/\.txt$/, ''); esc[id] = compilar(leer('aventura/escenas/' + f), id, C, err, elecciones); });
+	Object.keys(esc).forEach(id => Object.keys(esc[id].s).forEach(k => tapados(esc[id].s[k], {i: '', c: '', d: ''}, {}, []).slice(0, 1).forEach(x => err.push(id + ' (' + k + '): ' + x[0] + ' habla, pero ' + x[1] + ' ocupa su sitio'))));
+	const todo = !(soloArchivos && soloArchivos.length);
+	if (todo) {
+		compilar.usos.forEach(u => { if (!elecciones[u[0]]) err.push('condición con una elección que no existe: ' + u[0]); });
+		Object.keys(C.nodos).forEach(id => {
+			const nd = C.nodos[id]; if (nd.region) return;
+			if (!esc[nd.escena]) { err.push('falta la escena ' + nd.escena + ' (' + id + ')'); return; }
+			const s = esc[nd.escena].s, rivales = nd.duelos || (nd.npcSegunMano ? [nd.npcSegunMano.abierta, nd.npcSegunMano.cerrada] : nd.npc ? [nd.npc] : []), hay = [];
+			Object.keys(s).forEach(k => recorrer(s[k], op => { if (op.o === 'duelo') hay.push(op.q); if (op.o === 'superado') hay.push('superado'); }));
+			rivales.forEach(r => { if (hay.indexOf(r) < 0) err.push(nd.escena + ': falta [duelo: ' + r + ']'); });
+			if (rivales.length) { if (!s.derrota) err.push(nd.escena + ': falta === derrota'); if (!s.victoria && !rivales.every(r => s['victoria:' + r])) err.push(nd.escena + ': falta === victoria'); }
+			else if (hay.indexOf('superado') < 0) err.push(nd.escena + ': sin duelo, falta [superado]');
+		});
+		Object.keys(C.extras.fondos).forEach(k => { const f = C.extras.fondos[k][4]; if (f && !fs.existsSync(path.join(RAIZ, f))) err.push('extras.json: falta la imagen ' + f); });
+		C.npcs.forEach(x => { if (!C.extras.npcs[x.id]) err.push('extras.json: falta el NPC ' + x.id); });
+		C.hitos.forEach(h => h.efecto.forEach(e => { if (e.abrir_nodo && !C.nodos[e.abrir_nodo]) err.push('hazaña ' + h.id + ': no existe ' + e.abrir_nodo); }));
+	}
+	return {err, esc, C};
+}
+
+/** Quien habla después de que otro personaje ocupara su sitio en pantalla: [[quién, por quién]]. */
+function tapados(ops, p, sin, out) {
+	ops.forEach(o => {
+		if (o.o === 'fondo') { p.i = p.c = p.d = ''; Object.keys(sin).forEach(q => delete sin[q]); }
+		else if (o.o === 'entra' || o.o === 'sale') {
+			['i', 'c', 'd'].forEach(k => { if (p[k] === o.q) p[k] = ''; });
+			delete sin[o.q];
+			if (o.o === 'entra') { if (p[o.p]) sin[p[o.p]] = o.q; p[o.p] = o.q; }
+		} else if (o.o === 'di' && sin[o.q]) out.push([o.q, sin[o.q]]);
+		[o.a, o.b].concat(o.o === 'varia' ? o.l : []).forEach(l => { if (l) tapados(l, Object.assign({}, p), Object.assign({}, sin), out); });
+	});
+	return out;
+}
+
+const CAB = '// GENERADO por tools/escenas.js (npm run escenas) desde aventura/: no editar a mano. «{guia}» = Game.GUIDE_NAME (Game.conGuia).\n"use strict";\n';
+/** El nombre de la guía va como ficha: su única fuente es Game.GUIDE_NAME (js/datos/personajes.js). */
+const sinNombre = s => s.replace(/\bUlu\b/g, '{guia}').replace(/\bULU\b/g, '{GUIA}');
+function escribir(r) {
+	const C = r.C, npcs = {}, x = C.extras;
+	C.npcs.forEach(n => {
+		const e = x.npcs[n.id], o = {nombre: n.nombre.replace(/^Invocador de paso: (.)/, (m, a) => a.toUpperCase()), region: n.region, rango: n.rango, guia: n.guia ? n.guia.split(',')[0] : '', quien: n.motivacion, rasgos: n.rasgos, mano: n.ante_la_mano, f: n.frases};
+		if (n.tienda) o.tienda = n.tienda;
+		npcs[n.id] = Object.assign(o, {corto: e.corto, mazo: e.mazo, prefiere: e.prefiere, color: e.color});
+	});
+	const J = o => sinNombre(JSON.stringify(o)), lista = (n, o) => n + ' = {\n' + Object.keys(o).map(k => '\t' + J(k) + ': ' + J(o[k])).join(',\n') + '\n};\n';
+	fs.writeFileSync(path.join(RAIZ, 'js/datos/npcs.js'), CAB + lista('Game.NPCS', npcs) + lista('Game.VOCES', VOCES) + lista('Game.CARTAS_HISTORIA', x.cartas) + lista('Game.FONDOS', x.fondos) + lista('Game.MUSICA_LUGARES', x.musica) +
+		'Game.HITOS = ' + J(C.hitos) + ';\nGame.ECONOMIA = ' + J(json('aventura/economia.json')) + ';\nGame.conGuia(Game.NPCS); Game.conGuia(Game.HITOS); Game.conGuia(Game.VOCES);\n', 'utf8');
+	fs.writeFileSync(path.join(RAIZ, 'js/datos/escenas.js'), CAB + lista('Game.ESCENAS', r.esc) + 'Game.conGuia(Game.ESCENAS);\n', 'utf8');
+}
+module.exports = {construir, compilar, contexto, recorrer, tapados};
+
+if (require.main === module) {
+	const arg = process.argv.slice(2), comprobar = arg[0] === '--comprobar', r = construir(comprobar ? arg.slice(1) : null);
+	if (r.err.length) { console.log(r.err.slice(0, 60).join('\n') + '\n' + r.err.length + ' errores: no se generó nada'); process.exit(1); }
+	if (!comprobar) escribir(r);
+	console.log('Escenas: ' + Object.keys(r.esc).length + ' correctas' + (comprobar ? ' (sin escribir)' : '; js/datos/escenas.js y js/datos/npcs.js generados'));
+}

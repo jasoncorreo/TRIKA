@@ -193,7 +193,7 @@ Game.textoTurno = function(owner) {
 
 /**
  * Texto de la cinta del HUD de un jugador: {nombre, letra, colorPunto, colorLetra}. Red y Aprender: TÚ / RIVAL (con su color en letra pequeña);
- * contra la CPU (y pruebas con la IA rival): TÚ / CPU; misma PC (Dos jugadores, o pruebas sin IA): AZUL / ROJO sin repetir el color.
+ * contra la CPU (y pruebas con la IA rival): TÚ / CPU (en Aventura, el nombre del rival); misma PC (Dos jugadores, o pruebas sin IA): AZUL / ROJO sin repetir el color.
  */
 Game.hudNombre = function(owner) {
 	var azul = (owner === Game.PLAYER), c = azul ? "AZUL" : "ROJO", col = Game.Hud ? Game.Hud.COLOR[c] : {punto: "#fff", letra: "#fff"};
@@ -203,6 +203,8 @@ Game.hudNombre = function(owner) {
 		var apodo = Game.Red ? Game.Red.apodoDe(owner) : "";
 		return {nombre: apodo || c, letra: apodo && apodo.length <= 8 ? c : "", colorPunto: col.punto, colorLetra: col.letra};
 	}
+	var lugar = (modo === "cpu" && !local && Game.Aventura && Game.Aventura.actual) ? Game.Aventura.npc(Game.Aventura.rival) : null;
+	if (lugar) return {nombre: lugar.corto, letra: lugar.corto.length <= 8 ? c : "", colorPunto: col.punto, colorLetra: col.letra};   // AVENTURA: el nombre del rival
 	var nombre = mismaPC ? c : (local ? "TÚ" : (modo === "tutorial" ? "RIVAL" : "CPU"));
 	return {nombre: nombre, letra: mismaPC ? "" : c, colorPunto: col.punto, colorLetra: col.letra};
 };

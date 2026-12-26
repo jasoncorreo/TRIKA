@@ -1,0 +1,27 @@
+[título: El claro de los Cuatro Santuarios]
+
+=== antes
+[fondo: claro_santuarios]
+[música: santuarios]
+Cuatro santuarios de piedra clara. En el centro, una piedra tallada.
+Ulu (habla): Aquí no manda ningún elemento. Se oye el silencio entero.
+[sonido: CRYSTAL]
+Apoyas la mano. La piedra no habla: te hace ver.
+Hubo una Era Salvaje. Los espíritus libres bebían del Flujo, y el Flujo tiene fondo.
+Mundos enteros quedaron secos. Ríos sin agua, hornos fríos, campos callados.
+La Voluntad selló a los espíritus en cartas y las puso en manos mortales.
+La primera mano que llamó a uno temblaba. Esa persona fue quien invocó primero.
+[pausa]
+Ulu (duda): Algunos preguntan si eran peligrosos, o si estaban desesperados.
+[si: mano cerrada]
+Ulu (habla): La piedra diría que el sello salvó mundos. Y hay mundos que siguen ahí.
+[si no]
+Ulu (habla): La piedra diría que el sello salvó mundos. No dice qué opinó quien entró.
+[fin]
+Bajo el relieve hubo otra línea. Alguien la raspó a golpes.
+Miras a Ulu. Ulu mira el musgo.
+[sonido: ELEM_BOSQUE]
+Un espíritu pequeño y blanco asoma tras la piedra y ladea la cabeza.
+Sin decir nada, se sube a tu manga.
+[carta: claro]
+[superado]

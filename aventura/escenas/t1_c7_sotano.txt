@@ -1,0 +1,108 @@
+[título: El sótano del reloj]
+
+=== antes
+[fondo: sotano_estatuas]
+[música: sotano]
+[sonido: DRAG_BACK]
+La escalera del contrapeso baja mucho más de lo que sube la torre.
+[entra: Bram (alegre) izquierda]
+Bram (alegre): ¡Estatuas! Alguna mía tiene que haber. En adelanto.
+[entra: Tesa (neutral) izquierda]
+Tesa (neutral): Tres pedestales. Tres finalistas. La cuenta cierra.
+[fondo: estatua_sin_rostro]
+La tercera no tiene rostro. Sobre su hombro, tallada con cuidado, descansa una lechuza.
+[sonido: HEARTBEAT]
+Ulu (duda): ...
+Bram (sorpresa): Oye, lechuza, ¿esa es prima tuya?
+Ulu no contesta. No hay chiste, ni medio.
+[fondo: sotano_estatuas]
+[sale: Bram]
+[entra: Cirel (neutral) derecha]
+Una anciana está sentada entre las sombras. Tiene escarcha en las pestañas, como si llevara horas.
+[si: travesía 2+]
+Cirel (neutral): Ya te vi. Y antes también. Bajas más despacio que la otra vez.
+[si no]
+Cirel (neutral): Ya te vi. Mucho antes de que bajaras.
+[fin]
+Cirel (alegre): Y a ti, Tesa. De pequeña escondías tornillos bajo ese pedestal.
+Tesa (sorpresa): Nadie me vio bajar. Nunca.
+Cirel (neutral): Hubo un campeón. Entró al Centro y no ha salido. Eso cuentan.
+[elección: t1_c7_version]
+> Preguntar qué vio ella (confianza cirel +1; bandera cirel_pregunta=si)
+> Aceptar la historia y seguir (respeto cirel +1; confianza tesa +1)
+[si: opción 1]
+Cirel (neutral): Vi una puerta cerrarse. Desde este lado. Las puertas no cuentan el resto.
+[si no]
+Cirel (neutral): Prudente. Las historias cortas caben mejor en el bolsillo.
+[fin]
+Cirel (neutral): Antes de mover, mira lo que descansa. Lo del otro y lo tuyo.
+Cirel (neutral): Allí ves qué gastó. Y qué podría exhumar para pagarse algo grande.
+[si: fama temible]
+Cirel (neutral): Ganas mucho. Quien gana mucho mira el tablero y se olvida de la tierra.
+[fin]
+[si: fama novel]
+Cirel (alegre): Todavía pierdes. Qué suerte. Aún miras todo.
+[fin]
+Cirel (neutral): ¿El duelo? Puede esperar. Yo he esperado cosas más largas.
+Cirel (neutral): Sigue a los talleres cuando quieras. O siéntate, si te pica la curiosidad.
+[superado]
+[duelo: cirel]
+
+=== victoria
+[fondo: sotano_estatuas]
+[música: vn_tranquila]
+[entra: Cirel (neutral) derecha]
+[sonido: ELEM_HIELO]
+Cirel tarda en levantar la vista. Su bastón tiene escarcha nueva.
+Cirel (neutral): Vaya. Me has hecho quitar el chal.
+[si: postura cirel=amenaza]
+Cirel (tristeza): Juegas como quien no piensa parar. Eso asusta a mis rodillas. Y a mí.
+[si no]
+Cirel (alegre): Mirabas. Se notaba. Casi me das ternura.
+[fin]
+Te tiende una carta fría. Un elemental pequeño con cabello de cristales abre un ojo.
+[entra: Nivi (neutral) izquierda]
+Nivi (neutral): ¿Ya es primavera?
+Cirel (neutral): No, cielo. Vas de viaje.
+[si: mano abierta]
+Cirel (alegre): Le preguntarás si quiere. Te dirá que tiene frío. Es su forma de decir que sí.
+[si no]
+Cirel (neutral): Obedecerá. El hielo obedece muy bien. Ojo, también se quiebra sin avisar.
+[fin]
+[carta: nivi]
+Antes de subir, Ulu mira atrás, hacia el pedestal. Solo un momento.
+Nadie dice nada. Cirel se ajusta el chal y mira a otra parte.
+
+=== derrota
+[fondo: sotano_estatuas]
+[música: sotano]
+[entra: Cirel (neutral) derecha]
+Cirel (neutral): Te ganó algo que estaba a la vista, boca arriba.
+Cirel (alegre): No pongas cara de funeral. Los de abajo ya tienen uno cada uno.
+Cirel (neutral): Abre los dos cementerios antes de colocar. Si le falta maná, mira de dónde lo sacaría.
+
+=== repetir
+[fondo: sotano_estatuas]
+[música: sotano]
+[entra: Cirel (neutral) derecha]
+[varía]
+Cirel (neutral): Siéntate. La piedra ya se acostumbró a mí.
+[si: fama temible]
+Cirel (neutral): Arriba hablan de ti en voz baja. Aquí abajo se oye todo.
+[si no]
+Cirel (neutral): Arriba siguen las siete. Aquí abajo ni eso.
+[fin]
+[o]
+Cirel (alegre): Has vuelto. La tercera estatua no ha preguntado. Yo sí.
+[si: bandera cirel_pregunta=si]
+Cirel (neutral): Y tú también preguntas. Cuidado: es contagioso.
+[fin]
+[o]
+[si: venció cirel]
+Cirel (alegre): ¿Otra? Me caen bien los tercos. Duran.
+[si no]
+Cirel (neutral): El duelo seguía aquí. Le puse una manta.
+[fin]
+Cirel (neutral): Mira lo que descansa. Luego mueve.
+[fin]
+[duelo: cirel]

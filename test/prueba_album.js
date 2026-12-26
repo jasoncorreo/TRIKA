@@ -100,7 +100,7 @@ function falsa(propias, rivales) {
 prueba('qué se cuenta: jugadas, dominadas, capturada, líneas, sacrificios, destierro, Nexos, combo, victoria y vistas', () => {
 	limpio();
 	const m = ajenas.slice(0, 4).map(carta), r = ajenas.slice(4, 8).map(carta), s = falsa(m, r);
-	A.empezar(s, 'cpu');
+	A.empezar(s, 'red');   // las cartas solo se consiguen en red (ALBUM.OBTENER_EN)
 	const [a, b, c, d] = m, [x, y, z] = r;
 	const paso = evs => A.alEventos(evs, s);
 	s.board[0] = a; eq(paso([{type: 'place', owner: true, card: a}]), null);
@@ -122,6 +122,13 @@ prueba('qué se cuenta: jugadas, dominadas, capturada, líneas, sacrificios, des
 	eq([st(x.id), st(y.id), st(z.id)], [undefined, ['v', {}], ['v', {}]], 'rival: vistas solo las del tablero y la subasta');
 	eq(st(r[3].id), undefined, 'nunca la mano ni el mazo del rival');
 	eq(A.ficha(a.id).afinidad, 5);
+});
+
+prueba('contra la CPU: la victoria cuenta en las estadísticas, pero no da cartas', () => {
+	limpio();
+	const a = carta(ajenas[0]), s = falsa([a], []);
+	A.empezar(s, 'cpu'); A.alEventos([{type: 'place', owner: true, card: a}], s); s.loser = false;
+	eq(A.alEventos([], s), {nuevas: []}); eq([A.estado(a.id), A.leer().cartas[a.id].n.vi], ['vista', 1]);
 });
 
 prueba('derrota: nada obtenido; anulada y abandono: nada; fuera de cpu y red: nada', () => {

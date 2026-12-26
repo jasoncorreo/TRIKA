@@ -1,0 +1,77 @@
+[título: Mercado nocturno]
+
+=== antes
+[si: mano cerrada]
+[fondo: mercado_cerrada]
+[música: tienda]
+Estuches de hierro en fila, todos con etiqueta. Aquí ni las moscas se salen del renglón.
+[entra: Lorne Vey (neutral) derecha]
+Lorne Vey (neutral): Puesto del Cerrojo. Los pies detrás de la raya, por favor.
+[si: fama temible]
+Lorne Vey (alegre): He oído de usted. Le guardé la silla sin astillas.
+[si no]
+Lorne Vey (neutral): Cliente sin ficha. No importa: abrimos una.
+[fin]
+Un estuche pequeño tiembla. Lorne lo alinea sin mirarlo.
+[elección: t1_mercado_estuche]
+> Preguntar por qué tiembla (confianza lorne_vey -1; bandera estuche_visto=si)
+> Ayudar a enderezar la fila (confianza lorne_vey +1)
+[si: opción 1]
+Lorne Vey (tristeza): Temblaba más cuando andaba suelto. Lo encontré bajo un puente, solo.
+Lorne Vey (neutral): Dentro no llueve. Según el Gremio, eso es cuidar.
+[si no]
+Lorne Vey (alegre): Qué gusto. Casi nadie respeta el milímetro.
+El estuche deja de temblar. O ya no se nota.
+[fin]
+Lorne Vey (neutral): Pase al mostrador. Con garantía.
+[superado]
+[tienda: lorne_vey]
+[si no]
+[fondo: mercado_abierta]
+[música: mercado]
+Ollas, faroles de retazos y vapor. La feria abre cuando la plaza cree que duerme.
+[entra: Lotte Brenn (alegre) derecha]
+Lotte Brenn (alegre): ¡Calientito! Arrímese al vapor, que hay sopa.
+[si: fama temible]
+Lotte Brenn (alegre): Media feria dice que no toque su mazo. La otra media pide verlo.
+[si no]
+Lotte Brenn (alegre): Cara de no haber cenado. A esa la conozco.
+[fin]
+Sobre una olla duerme un espíritu diminuto. Nadie le ha puesto etiqueta.
+Lotte Brenn (neutral): Ese no se vende. Viene por el calor y se va cuando quiere.
+[elección: t1_mercado_sopa]
+> Aceptar la sopa (confianza lotte_brenn +1)
+> Insistir en pagarla (confianza lotte_brenn -1; bandera sopa_pagada=si)
+[si: opción 1]
+Lotte Brenn (alegre): ¡Eso! Entre cuadrilla no se cuentan cucharadas.
+[si no]
+Lotte Brenn (neutral): Pague, pues. Pero la feria se levantó fiando. Alguien nos fió primero.
+[fin]
+El espíritu dormido abre un ojo, mira tu mazo y se muda a otra olla.
+Lotte Brenn (alegre): ¡Al puesto, que se enfría!
+[superado]
+[tienda: lotte_brenn]
+[fin]
+
+=== repetir
+[si: mano cerrada]
+[fondo: mercado_cerrada]
+[música: tienda]
+[entra: Lorne Vey (neutral) derecha]
+[varía]
+Lorne Vey (neutral): Buenas noches. Todo sigue donde lo dejó. Todo.
+[o]
+Lorne Vey (neutral): Hoy perdí una etiqueta. No he dormido. Adelante.
+[fin]
+[tienda: lorne_vey]
+[si no]
+[fondo: mercado_abierta]
+[música: mercado]
+[entra: Lotte Brenn (alegre) derecha]
+[varía]
+Lotte Brenn (alegre): ¡Volvió la gente buena! Hay banco junto al fuego.
+[o]
+Lotte Brenn (alegre): Hoy la sopa salió rara. Pruébela y mienta con cariño.
+[fin]
+[tienda: lotte_brenn]
+[fin]

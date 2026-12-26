@@ -1,0 +1,103 @@
+[título: El que se cree elegido]
+
+=== antes
+[fondo: cruce_caminos]
+[música: umbra]
+Un árbol enorme y un poste sin letras. Alguien grita antes de llegar.
+[entra: Bram (alegre) derecha]
+[entra: Pyra (neutral) centro]
+Bram (alegre): ¡Abran paso! ¡Que aquí viene el elegido!
+Pyra (neutral): Nadie está estorbando. Es un cruce vacío.
+Bram (sorpresa): Ah. Hay alguien. Con una lechuza. ¿Tú también vas por el Trono?
+[si: fama temible]
+Bram (neutral): Espera. Yo te conozco. De ti hablan bajito en las posadas.
+Pyra (neutral): Tú no sabes hablar bajito. Por eso te preocupa.
+[si no]
+[si: fama novel]
+Bram (alegre): Tranqui, te enseño gratis. Lo primero: perder con dignidad.
+[si no]
+Bram (alegre): ¡Ya oí de ti! Dicen que eres casi tan increíble como yo. Casi.
+[fin]
+[fin]
+[elección: c4_bram_reto]
+> Reírse y seguirle el juego (confianza bram_kessel +2)
+> Retarlo sin rodeos (respeto bram_kessel +1)
+[si: opción 1]
+Bram (alegre): ¡Se ríe! Pyra, anota: tengo público.
+[si no]
+Bram (sorpresa): Directo al horno. Me gusta. Me asusta un pelín.
+[fin]
+Ulu (habla): Antes de jugar hay tributo: cada quien aparta en secreto cartas de su mano.
+Ulu (habla): Solo se ve cuántas. Quien aparta más, empieza.
+Ulu (duda): Y esas cartas suyas se van al Destierro. El otro recupera las suyas.
+Ulu (habla): Si empatan, decide el sorteo. Empezar cuesta. Piensa si lo vale.
+Bram (alegre): ¡Yo aparto todo!
+Pyra (neutral): No puedes. Siempre te queda una en la mano.
+Bram (enojo): ¡Obvio! ¡Ya lo sabía! ¡Por las minas!
+[duelo: bram_kessel]
+
+=== victoria
+[fondo: cruce_caminos]
+[música: vn_tranquila]
+[entra: Bram (neutral) izquierda]
+[entra: Pyra (neutral) centro]
+Bram (alegre): Te dejé ganar. Qué generoso soy.
+Pyra (neutral): Sudaste hasta las cejas.
+[entra: Maestra Odila (neutral) derecha]
+Odila (alegre): Buenas tardes. Vengo a asentar dos candidaturas.
+Abre el libro de actas. No te pregunta nada.
+Tu nombre ya está escrito. La tinta está seca.
+Ulu (duda): Entre tú y yo: esa letra no es de hoy.
+[si: travesía 2+]
+Odila (neutral): Curioso. Juraría que ya pasé a limpio esta página.
+[fin]
+Odila (neutral): Que conste en actas. Tienen guía, por tanto son candidatos.
+[sale: Maestra Odila]
+[sale: Pyra]
+Bram mira el humo de cobre a lo lejos. Cuando vuelve a hablar, casi no se oye.
+Bram (tristeza): En Hollund las minas se caen. Por eso quiero esa silla.
+[elección: c4_bram_hollund]
+> Preguntar por Hollund (confianza bram_kessel +2)
+> Decirle que la gane en la mesa (respeto bram_kessel +1)
+[si: opción 1]
+Bram (tristeza): Mi casco era más grande que yo cuando aprendí a escuchar golpes bajo tierra.
+[si no]
+Bram (neutral): Eso pienso hacer. Aunque me toque ganarte a ti.
+[fin]
+[entra: Tobbin (neutral) derecha]
+Bram (neutral): Toma. Tobbin, de piedra y barro, y de mal humor. Solo prestado, ¿eh?
+[carta: tobbin]
+Bram (alegre): ¡Y voy contigo! Para vigilar mi préstamo.
+[si: postura bram_kessel=amenaza|desden]
+Pyra (neutral): Va contigo porque prefiere no tenerte enfrente.
+[si no]
+Pyra (neutral): Va contigo porque no sabe leer el mapa.
+[fin]
+
+=== derrota
+[fondo: cruce_caminos]
+[música: vn_tranquila]
+[entra: Bram (alegre) derecha]
+Bram (alegre): ¡La leyenda sigue en pie! Te guardé sopa de consuelo.
+Ulu (habla): Bram se lanza al centro y deja costados abiertos. Espéralo ahí.
+Ulu (celebra): Y no apartes para el tributo más de lo que puedas perder. Yo veo hilos.
+
+=== repetir
+[fondo: cruce_caminos]
+[música: umbra]
+[entra: Bram (alegre) derecha]
+[varía]
+Bram (alegre): ¡Otra! Esta vez traigo el casco puesto.
+Bram (neutral): El casco no juega cartas.
+[o]
+[si: postura bram_kessel=aliado]
+Bram (alegre): ¡Compa de viaje! Una partida y luego comemos.
+[si no]
+Bram (enojo): Hoy no dejo ganar a nadie. Se me acabó la caridad.
+[fin]
+Bram (alegre): ¡Por las minas!
+[o]
+Bram (alegre): Pyra preguntó por ti.
+Bram (neutral): La verdad, preguntó si ya te cansaste de mí. Juega.
+[fin]
+[duelo: bram_kessel]
