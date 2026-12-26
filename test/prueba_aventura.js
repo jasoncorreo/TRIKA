@@ -115,7 +115,7 @@ prueba('la temporada se puede terminar siempre, con cualquier mano y orden; las 
 	}
 	eq(Object.keys(manos).sort(), ['abierta', 'cerrada']);
 	eq(new Set(textos).size, textos.length, 'historias distintas');
-	const faltan = Object.keys(G.CARTAS_HISTORIA).filter(k => !cartas.has(k) && !/novato|coleccion|tejados|quemado|claro|galeria|isla/.test(k)); eq(faltan, [], 'cartas que no llegan');   // las exceptuadas piden una hazaña o una colección
+	const faltan = Object.keys(G.CARTAS_HISTORIA).filter(k => !cartas.has(k) && k !== 'bolt' && !/novato|coleccion|tejados|quemado|claro|galeria|isla/.test(k)); eq(faltan, [], 'cartas que no llegan');   // las exceptuadas piden una hazaña o una colección; Bolt sirve a Tesa
 });
 
 prueba('guardado: del formato antiguo se conserva lo ganado; lo dañado se ignora; borrar progreso lo borra', () => {
@@ -135,7 +135,30 @@ prueba('los espíritus de las cartas no juegan: ninguno es rival, tendero ni pr�
 	const esp = Object.keys(G.CARTAS_HISTORIA).filter(k => G.CARTAS_HISTORIA[k][1]), mapas = [G.AVENTURA].concat(Object.values(G.AVENTURA_REGIONES)); let n = 0;
 	eq(esp.filter(k => G.NPCS[k]), [], 'un espíritu en la lista de invocadores');
 	mapas.forEach(g => Object.values(g.NODOS).forEach(o => [o.npc, o.practica].concat(o.duelos || [], Object.values(o.npcSegunMano || {}), typeof o.tienda === 'object' ? Object.values(o.tienda || {}) : o.tienda).filter(Boolean).forEach(q => { n++; cierto(q === 'paso_*' || G.NPCS[q], q + ' no es un invocador'); })));
-	cierto(n > 20, 'lugares revisados'); cierto(G.VOCES.fia === 'Fia' && /nv-medalla/.test(G.NovelaUI.htmlFigura('fia', 'neutral')), 'Fia se ve con el dibujo de su carta');
+	cierto(n > 20, 'lugares revisados'); cierto(/nv-espiritu/.test(G.NovelaUI.htmlFigura('fia', 'neutral')) && !/nv-candado/.test(G.NovelaUI.htmlFigura('fia', 'neutral')) && /nv-candado/.test(G.NovelaUI.htmlFigura('lira', 'candado')), 'una carta se ve como carta, y con candado se nota');
+});
+
+prueba('las cartas no hablan: ninguna línea de diálogo es de un espíritu, no tienen voz ni retrato, y el generador rechaza la que se escriba', () => {
+	const gen = require('../tools/escenas.js'), esp = Object.keys(gen.ESPIRITUS); let visto = 0;
+	eq(esp.filter(k => G.VOCES[k] || G.PERSONAJES_ARTE[k]), []); eq(esp.filter(k => !G.CARTAS_HISTORIA[k]), []);
+	for (const e in G.ESCENAS) for (const s in G.ESCENAS[e].s) recorre(G.ESCENAS[e].s[s], o => {
+		if (o.t && o.q) cierto(!gen.ESPIRITUS[o.q], e + ': habla la carta ' + o.q); else if (gen.ESPIRITUS[o.q]) visto++;
+		if (o.t) cierto(!/\b(oyes?|oír|escuchas?) a (los|las) (espíritus|cartas)\b/i.test(o.t), e + ': ' + o.t);
+	});
+	cierto(visto > 8, 'cartas en escena: ' + visto);
+	const err = []; gen.compilar('# t1_c1_convocatoria\n=== antes\nFia: Hola.\n', 't1_c1_convocatoria', gen.contexto(), err, {}); cierto(err.some(x => /las cartas no hablan/.test(x)), JSON.stringify(err));
+});
+
+prueba('rivales: la mitad del mazo es de su elemento, el mazo es legal, y su manera de jugar no cambia el nivel de los demás', () => {
+	const antes = JSON.stringify(G.NIVELES_IA); let con = 0;
+	for (const q in G.NPCS) {
+		const n = G.NPCS[q]; if (!n.mazo || !n.rango) continue;
+		const l = A.mazoDe(n), base = E.mazoHecho(G.CARTAS, n.mazo), r = G.Mazos.estado(l); cierto(r.valido, q + ': mazo ilegal'); eq(l.length, base.length, q); eq(A.mazoDe(n), l, q + ': siempre el mismo');
+		if (n.elemento) { con++; cierto(l.filter(id => A.elementoDe(G.Album.carta(id)) === n.elemento).length >= Math.round(l.length / 2), q + ': no se nota su elemento'); } else eq(l, base.map(c => c.id), q);
+		const ia = {nivel: G.NIVELES_IA[n.rango]}; A.darEstilo(ia, n);
+		if (n.ia) cierto(ia.nivel !== G.NIVELES_IA[n.rango] && Object.keys(n.ia.pesos || {}).every(k => ia.nivel.pesos[k] >= 0), q + ': sin estilo'); else cierto(ia.nivel === G.NIVELES_IA[n.rango], q);
+	}
+	cierto(con >= 18, 'con elemento: ' + con); eq(JSON.stringify(G.NIVELES_IA), antes, 'los niveles no se tocan'); eq(A.darEstilo({}, G.NPCS.tam), {}, 'una IA sin nivel queda igual');
 });
 
 prueba('escena a medias: nada se guarda hasta el final; el repaso no cambia nada; lo ya contestado no se vuelve a preguntar', () => {
@@ -192,10 +215,15 @@ prueba('tienda: cinco cartas a precio fijo de sus colecciones, sin las que da la
 	eq([G.Economia.cr(12500), G.Economia.cr(1400), G.Economia.cr(25)].map(x => x.replace(/\u00a0/g, ' ')), ['12 500 Cr', '1 400 Cr', '25 Cr']); T.v.nudos = 25; T.accion('renovar'); eq(T.v.nudos, 5); cierto(JSON.stringify(T.surtido().map(x => x.id)) !== JSON.stringify(l.map(x => x.id)), 'otras cartas'); T.cerrar(); cierto(!T.abierta());
 });
 
-prueba('mazos: en Aventura solo viaja un mazo legal con cartas obtenidas; si no, el inicial, con aviso; el rival lleva el de su colección', () => {
+prueba('las legendarias no se venden: ni con precio ni en ningún surtido', () => {
+	const l = G.CARTAS.filter(c => c.rarity === 7); cierto(l.length); cierto(l.every(c => !G.Economia.precio(c.rarity)), 'legendaria con precio'); cierto(!('7' in G.ECONOMIA.precio_por_rareza));
+	limpio(); const v = A.leer(); v.nudos = 9999; A.guardar(v); for (const q in G.Economia.SETS) { cierto(T.abrir(q)); for (let i = 0; i < 12; i++) { cierto(T.surtido().every(x => G.Album.carta(x.id).rarity < 7 && x.precio > 0), q); T.accion('renovar'); } T.cerrar(); }
+});
+
+prueba('mazos: en Aventura solo viaja un mazo legal con cartas obtenidas; si no, el inicial, con aviso; el rival lleva el suyo; se empieza siempre con el mismo', () => {
 	limpio(); A.actual = 'umbra/faroles'; A.rival = 'tam'; const sel = () => G.Mazos.seleccionPartida('cpu');
 	let s = sel(); cierto(s.player && G.Mazos.estado(s.player).valido && G.Mazos.sinObtener(s.player) === 0, 'mazo inicial'); eq(s.avisos, []);
-	if (G.NPCS.tam.mazo) cierto(s.opponent.every(id => G.Album.carta(id).set === G.NPCS.tam.mazo), 'mazo del rival');
+	eq(s.opponent, A.mazoDe(G.NPCS.tam), 'mazo del rival'); eq(G.ALBUM.INICIALES, [6], 'un solo mazo inicial');
 	for (const q in G.NPCS) if (G.NPCS[q].mazo) { A.rival = q; cierto(A.mazoRival() && G.Mazos.estado(A.mazoRival()).total !== 0, 'mazo de ' + q); }
 	const otro = G.Mazos.setsHechos().filter(x => G.ALBUM.INICIALES.indexOf(x) < 0)[0]; almacen['trika.mazoActivo'] = 'set:' + otro; s = sel(); cierto(/En Aventura solo viajan/.test(s.avisos[0]) && G.Mazos.sinObtener(s.player) === 0, JSON.stringify(s.avisos));
 	A.salir(); eq(sel().avisos, [], 'Versus no cambia');

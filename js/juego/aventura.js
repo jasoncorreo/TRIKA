@@ -269,10 +269,57 @@ Game.Aventura = {
 		return Game.elegirModo("cpu");
 	},
 	nivel: function() { var n = Game.Aventura.npc(Game.Aventura.rival); return n && Game.NIVELES_IA[n.rango] ? n.rango : "APRENDIZ"; },
-	/** Mazo del rival en curso: el hecho de su set, o null (uno al azar). */
+	/** Parte del mazo de un rival que es de su elemento. */
+	PARTE_ELEMENTO: 0.5,
+	/** Mazo del rival en curso, o null (uno al azar). */
 	mazoRival: function() {
-		var n = Game.Aventura.npc(Game.Aventura.rival), l = n && n.mazo ? Engine.mazoHecho(Game.CARTAS || [], n.mazo) : [];
-		return l.length ? l.map(function(c) { return c.id; }) : null;
+		var n = Game.Aventura.npc(Game.Aventura.rival), l = n && n.mazo ? Game.Aventura.mazoDe(n) : [];
+		return l.length ? l : null;
+	},
+	/**
+	 * Mazo de un personaje: el hecho de su set con la mitad de las cartas cambiadas por otras de su elemento (n.elemento), del mismo maná (±1) y el nivel más
+	 * parecido, para que se note quién es sin cambiar su fuerza. Primero salen las cartas sin ilustración. Siempre el mismo. @return {Array<number>} ids
+	 */
+	mazoDe: function(n) {
+		var cat = Game.CARTAS || [], l = Engine.mazoHecho(cat, n.mazo).slice(), tope = Engine.rule(Game, "MAX_DECK_MANA"), dentro = {}, total = 0, propias = 0, meta, mana, es;
+		mana = function(c) { return Math.floor((c.ranks[0] + c.ranks[1] + c.ranks[2] + c.ranks[3]) / 4); };
+		es = function(c) { return Game.Aventura.elementoDe(c) === n.elemento; };
+		if (!n.elemento) return l.map(function(c) { return c.id; });
+		l.forEach(function(c) { dentro[c.id] = 1; total += mana(c); if (es(c)) propias++; });
+		meta = Math.round(l.length * Game.Aventura.PARTE_ELEMENTO);
+		cat.filter(function(c) { return es(c) && !dentro[c.id] && Game.cartaDisponible(c.id); }).forEach(function(c) {
+			var i, mejor = -1, nota = 1e9, d, x;
+			if (propias >= meta) return;
+			for (i = 0; i < l.length; i++) {
+				d = mana(c) - mana(l[i]);
+				if (es(l[i]) || Math.abs(d) > 1 || total + d > tope) continue;
+				x = Math.abs(d) * 4 + Math.abs(c.level - l[i].level) * 2 + (Game.cartaDisponible(l[i].id) ? 1 : 0);
+				if (x < nota) { nota = x; mejor = i; }
+			}
+			if (mejor < 0) return;
+			total += mana(c) - mana(l[mejor]);
+			l[mejor] = c;
+			propias++;
+		});
+		return l.map(function(c) { return c.id; });
+	},
+	/** Número del elemento de una carta del catálogo (0 = sin elemento). */
+	elementoDe: function(c) { return typeof c.element === "string" ? Engine.ELEMENTS[c.element] || 0 : c.element || 0; },
+	/**
+	 * Manera de jugar del rival en curso (n.ia: {ofensivo, pesos}), encima de su nivel: cambia lo que valora, no lo lista que es. Los pesos multiplican a los del
+	 * nivel. Los pesos de cada quien se miden con test/medir_rivales.js. @param {object} ia la recién creada con createAI
+	 */
+	darEstilo: function(ia, n) {
+		var b = ia && ia.nivel, e = n && n.ia, r, k;
+		if (!b || !e) return ia;
+		r = {};
+		for (k in b) r[k] = b[k];
+		if (e.ofensivo) r.ofensivo = Math.max(b.ofensivo || 0, e.ofensivo);
+		r.pesos = {};
+		for (k in b.pesos || {}) r.pesos[k] = b.pesos[k];
+		for (k in e.pesos || {}) r.pesos[k] = (r.pesos[k] === undefined ? 1 : r.pesos[k]) * e.pesos[k];
+		ia.nivel = r;
+		return ia;
 	},
 
 	/** Frase de un personaje para un momento del combate; rota con `n`. */

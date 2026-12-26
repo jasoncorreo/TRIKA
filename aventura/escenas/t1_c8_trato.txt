@@ -45,8 +45,8 @@ Hob Calder (sorpresa): Perdí. Es lo primero distinto que me pasa en muchos desa
 Hob Calder (alegre): La cuadrilla ya te fía. Yo todavía pido recibo.
 [fin]
 Silba hacia las calderas. Un capataz joven trae una carta envuelta en un trapo.
-[entra: Ebul (alegre) izquierda]
-Ebul suelta una burbuja enorme que huele a caldo.
+[entra: Ebul izquierda]
+Del sello sube un vapor espeso que huele a caldo.
 Hob Calder (neutral): Nos calentó el café todos estos años. Todos estos hoy. Cuídalo.
 [carta: ebul]
 [sale: Ebul]
@@ -55,15 +55,15 @@ Hob Calder (neutral): Nos calentó el café todos estos años. Todos estos hoy. 
 Corvin Dast (neutral): Hob. ¿Cuántas veces has servido ese desayuno?
 Hob Calder (tristeza): Dejé de contar cuando la cuadrilla dejó de preguntar qué día era.
 Corvin Dast (neutral): Con llave, despierta mañana. No quizá. Mañana.
-Tesa (enojo): Bolt me dio las gracias. Con hierro en la boca no habría podido.
-Corvin Dast (neutral): ¿Y si alguno te dice que no? ¿Se lo explicas tú a Hob?
+Tesa (enojo): Gasté a Bolt y volvió brillando más. Con un candado no habría brillado nada.
+Corvin Dast (neutral): ¿Y si alguno no quiere servir? ¿Se lo explicas tú a Hob?
 Tesa tarda en contestar. Aprieta la libreta.
 Tesa (tristeza): Sí. Se lo explico. Y sirve avena otra semana. O muchas. No tengo garantía.
 Corvin Dast (tristeza): En Fenmoor tampoco la había. Por eso vine a traer una.
-Hob Calder (neutral): A mí no me miren. Que hable quien los oye.
+Hob Calder (neutral): A mí no me miren. Que decida quien los siente.
 Ulu (duda): Yo veo hilos, pero este nudo lo atas tú.
 [elección: trato_mano]
-> Ir con Tesa y preguntarles (mano abierta; confianza tesa +2; confianza corvin_dast -1)
+> Ir con Tesa y llamarlos sin candado (mano abierta; confianza tesa +2; confianza corvin_dast -1)
 > Ir con Dast y poner candados (mano cerrada; confianza corvin_dast +2; confianza tesa -1)
 [decisión: mano]
 [si: mano abierta]
@@ -77,13 +77,14 @@ Corvin Dast (neutral): Cuando suba el agua, acuérdate de que te ofrecí un diqu
 [sale: Corvin Dast]
 [sonido: WARNING]
 Corax no se va enseguida. Golpea el candado tres veces y te mira. Dast tiene que llamarlo de nuevo.
-Tesa (neutral): Voy a preguntarles uno por uno. Empiezo por el más pequeño.
-[entra: Bolt (neutral) derecha]
-Tesa (neutral): ¿Me ayudas? Puedes decir que no.
-Bolt chisporrotea un buen rato, como si lo pensara de verdad.
-Bolt (alegre): Hoy sí.
-Tesa (sorpresa): ¿Hoy? ¿Y mañana?
-Bolt (neutral): Pregunta mañana.
+Tesa (neutral): Voy a llamarlos uno por uno. Empiezo por el más pequeño.
+[entra: Bolt (apagada) derecha]
+Tesa (neutral): Préstame tu poder. Sin candado. Si no quieres, no brilles.
+La carta sigue a oscuras un buen rato. Tesa no la aprieta.
+[sonido: ELEM_RAYO]
+[entra: Bolt derecha]
+Tesa (sorpresa): Prendió. ¿Y mañana?
+Ulu (habla): Mañana lo llamas otra vez. Así funciona.
 [fin]
 [si: mano cerrada]
 Te pones junto a Dast. Hob suelta el aire como una caldera que por fin descarga.
@@ -91,14 +92,14 @@ Hob Calder (alegre): Mañana. Voy a comprar pan de mañana.
 [sale: Hob Calder]
 Corvin Dast (neutral): No es gratis. Ellos dejan de opinar para que esa gente duerma.
 Corvin Dast (neutral): Yo cargo con eso. Ahora lo cargamos entre dos.
-Tesa (enojo): Creí que los oías.
+Tesa (enojo): Creí que los sentías.
 [sonido: DRAG_BACK]
 Tesa (tristeza): ¿Oyes a Tic? Yo tampoco.
 [si: bandera candado_lira=puesto]
-Lira vuela a tu lado, muda. Tesa ve el candado y entiende que no es el primero.
+La carta de Lira asoma en tu mazo, apagada. Tesa ve el candado y entiende que no es el primero.
 [fin]
 [si: bandera candado_lira=roto]
-Lira, que ya no lleva candado, deja de tararear.
+La carta de Lira, que ya no lleva candado, baja su luz.
 [fin]
 Tesa (neutral): Te espero en la torre. No para ayudarte.
 [sale: Tesa]

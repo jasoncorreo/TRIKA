@@ -50,7 +50,7 @@ Oren (alegre): Aprietan. Buena señal o mala, ya veré.
 Oren deshace el nudo del hatillo. No lo vacía.
 Oren: Hoy me quedo. Mañana vuelvo a preguntármelo.
 [fin]
-Del farol del santuario baja un espíritu. Te mira a ti, luego al camino.
+Del farol del santuario baja una luz. Se detiene ante ti, luego ante el camino, y se hace carta.
 [carta: nexo_este]
 [si: fama novel]
 Oren (alegre): Llegaste perdiendo a ratos. Se camina igual.

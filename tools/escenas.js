@@ -7,9 +7,11 @@ const RAIZ = path.join(__dirname, '..');
 const EXPR = ['neutral', 'alegre', 'enojo', 'sorpresa', 'tristeza', 'duda'], GESTOS = ['habla', 'celebra', 'duda'], LADOS = {izquierda: 'i', centro: 'c', derecha: 'd'};
 const POSTURAS = ['aliado', 'rival', 'neutral', 'desden', 'amenaza', 'enemigo'], FAMAS = ['novel', 'promesa', 'temible'];
 const MAX = {ulu: 90, dialogo: 170, narracion: 190, opcion: 60};
-// quien habla sin ser NPC: guías, espíritus y la Voluntad. El nombre corto de un NPC también vale (Bram, Dast, Hob...).
-const VOCES = {fia: 'Fia', pyra: 'Pyra', tic: 'Tic', corax: 'Corax', zenit: 'Zenit', voluntad: 'La Voluntad', somna: 'Somna', gorm: 'Gorm', tobbin: 'Tobbin', lira: 'Lira', nocto: 'Nocto', nivi: 'Nivi', ebul: 'Ebul',
-	septima: 'Septima', bolt: 'Bolt', huff: 'Huff', ember: 'Ember', wick: 'Wick', bryo: 'Bryo', dial: 'Dial', kaldra: 'Kaldra', holdfast: 'Holdfast', libra: 'Libra', rivet: 'Rivet'};
+// quien habla sin ser NPC: las bestias astrales y la Voluntad. El nombre corto de un NPC también vale (Bram, Dast, Hob...).
+const VOCES = {pyra: 'Pyra', tic: 'Tic', corax: 'Corax', zenit: 'Zenit', voluntad: 'La Voluntad'};
+// LAS CARTAS NO HABLAN (regla de Yei, 26-dic-2026): los espíritus sellados entran en escena como carta (su clave en extras.json, «cartas») y nunca dicen nada.
+// Se muestran con su luz, «apagada» o con «candado»; lo que sienten lo cuentan Ulu o la narración.
+const ESPIRITUS = {fia: 'Fia', somna: 'Somna', gorm: 'Gorm', tobbin: 'Tobbin', lira: 'Lira', nocto: 'Nocto', nivi: 'Nivi', ebul: 'Ebul', septima: 'Septima', bolt: 'Bolt'}, LUCES = ['apagada', 'candado'];
 const ALIAS = {bram: 'bram_kessel', rhea: 'rhea_vorn', dast: 'corvin_dast', odila: 'maestra_odila', hob: 'hob_calder', ivo: 'ivo_sarn', nell: 'nell', edda: 'edda_krell', lotte: 'lotte_brenn', lorne: 'lorne_vey',
 	novato: 'novato_del_torneo', oren: 'oren', voluntad: 'voluntad', caminante: 'paso_curioso', calculista: 'paso_calculista', veterano: 'paso_veterano'};
 // nombres retirados
@@ -29,7 +31,7 @@ function contexto() {
 	Object.keys(G.AVENTURA_REGIONES).forEach(r => Object.assign(nodos, G.AVENTURA_REGIONES[r].NODOS));
 	const quien = {ulu: 'ulu'};
 	npcs.forEach(n => { quien[simple(n.nombre)] = n.id; quien[n.id] = n.id; });
-	Object.keys(VOCES).forEach(k => { if (!quien[k]) quien[k] = k; quien[simple(VOCES[k])] = quien[simple(VOCES[k])] || k; });
+	[VOCES, ESPIRITUS].forEach(l => Object.keys(l).forEach(k => { if (!quien[k]) quien[k] = k; quien[simple(l[k])] = quien[simple(l[k])] || k; }));
 	Object.keys(ALIAS).forEach(k => { quien[k] = ALIAS[k]; });
 	const sonidos = new Set(); leer('js/sonido/sound.js').replace(/^\t([A-Z][A-Z0-9_]*): \[/gm, (m, k) => { sonidos.add(k); sonidos.add(k.replace(/_\d$/, '')); return m; });
 	return {G, extras, npcs, hitos, nodos, quien, sonidos, npcIds: new Set(npcs.map(n => n.id)), hitoIds: new Set(hitos.map(h => h.id))};
@@ -43,7 +45,7 @@ function compilar(texto, id, C, err, elecciones) {
 	const pon = op => { if (!sec) { mal('texto fuera de una sección (falta === antes)'); return op; } pila[pila.length - 1].ops.push(op); return op; };
 	const quien = s => { const k = C.quien[simple(s)]; if (!k) mal('no existe el personaje «' + s + '»'); return k || simple(s); };
 	const npc = s => { const k = quien(s); if (!C.npcIds.has(k)) mal('«' + s + '» no es un NPC'); return k; };
-	const gesto = (q, e) => { if (e && (q === 'ulu' ? GESTOS : EXPR).indexOf(e) < 0) mal('expresión «' + e + '» no válida para ' + q); return e || (q === 'ulu' ? 'habla' : 'neutral'); };
+	const gesto = (q, e) => { if (ESPIRITUS[q]) { if (e && LUCES.indexOf(e) < 0) mal('una carta solo puede estar «apagada» o con «candado», no «' + e + '»'); return e || 'neutral'; } if (e && (q === 'ulu' ? GESTOS : EXPR).indexOf(e) < 0) mal('expresión «' + e + '» no válida para ' + q); return e || (q === 'ulu' ? 'habla' : 'neutral'); };
 	const nodo = s => { s = s.replace(/^mundo:/, ''); if (!C.nodos[s]) mal('no existe el lugar «' + s + '»'); return s; };
 	const hito = s => { if (!C.hitoIds.has(s)) mal('no existe la hazaña «' + s + '»'); return s; };
 	const condiciones = s => s.split(/\s+y\s+/).map(c => {
@@ -106,7 +108,7 @@ function compilar(texto, id, C, err, elecciones) {
 			if (k === 'sonido') { if (!C.sonidos.has(v)) mal('no existe el sonido «' + v + '»'); pon({o: 'sonido', v}); continue; }
 			if (k === 'entra') {
 				if (!(q = /^(.+?)(?:\s*\((\S+)\))?\s+(izquierda|centro|derecha)$/.exec(v))) { mal('falta la posición: ' + l); continue; }
-				const p = quien(q[1]); if (p === 'ulu') mal('Ulu no entra: siempre está sobre la caja'); pon({o: 'entra', q: p, e: gesto(p, q[2]), p: LADOS[q[3]]}); continue;
+				const p = quien(q[1]); if (p === 'ulu') mal('Ulu no entra: siempre está sobre la caja'); if (ESPIRITUS[p] && !C.extras.cartas[p]) mal('la carta «' + p + '» no está en extras.json'); pon({o: 'entra', q: p, e: gesto(p, q[2]), p: LADOS[q[3]]}); continue;
 			}
 			if (k === 'sale') { pon({o: 'sale', q: quien(v)}); continue; }
 			if (k === 'eleccion') {
@@ -126,7 +128,8 @@ function compilar(texto, id, C, err, elecciones) {
 			mal('marca desconocida: ' + l); continue;
 		}
 		if ((m = /^([A-ZÁÉÍÓÚÑ][^:().!?¿¡«»,]{1,38}?)(?: \(([^)]+)\))?: (.+)$/.exec(l)) && (m[2] || C.quien[simple(m[1])])) {
-			const q = quien(m[1]), e = gesto(q, m[2]), max = q === 'ulu' ? MAX.ulu : MAX.dialogo;
+			const q = quien(m[1]); if (ESPIRITUS[q]) { mal('las cartas no hablan: lo que siente ' + m[1] + ' lo cuentan Ulu o la narración'); continue; }
+			const e = gesto(q, m[2]), max = q === 'ulu' ? MAX.ulu : MAX.dialogo;
 			if (m[3].length > max) mal('línea de ' + m[1] + ' con ' + m[3].length + ' letras (máximo ' + max + ')');
 			pon({o: 'di', q, e, t: m[3]}); continue;
 		}
@@ -162,7 +165,9 @@ function construir(soloArchivos) {
 			else if (hay.indexOf('superado') < 0) err.push(nd.escena + ': sin duelo, falta [superado]');
 		});
 		Object.keys(C.extras.fondos).forEach(k => { const f = C.extras.fondos[k][4]; if (f && !fs.existsSync(path.join(RAIZ, f))) err.push('extras.json: falta la imagen ' + f); });
+		C.npcs.forEach(x => { if (ESPIRITUS[x.id] || C.extras.cartas[x.id]) err.push('npcs.json: ' + x.id + ' es una carta, y las cartas no son personajes'); });
 		C.npcs.forEach(x => { if (!C.extras.npcs[x.id]) err.push('extras.json: falta el NPC ' + x.id); });
+		C.npcs.forEach(x => { const e = C.extras.npcs[x.id], ia = e && e.ia; if (ia && !(Object.keys(ia).every(k => k === 'ofensivo' || k === 'pesos') && Object.values(ia.pesos || {}).every(v => v >= 0 && v <= 10))) err.push('extras.json: estilo de juego mal escrito en ' + x.id); });
 		C.hitos.forEach(h => h.efecto.forEach(e => { if (e.abrir_nodo && !C.nodos[e.abrir_nodo]) err.push('hazaña ' + h.id + ': no existe ' + e.abrir_nodo); }));
 	}
 	return {err, esc, C};
@@ -190,14 +195,14 @@ function escribir(r) {
 	C.npcs.forEach(n => {
 		const e = x.npcs[n.id], o = {nombre: n.nombre.replace(/^Invocador de paso: (.)/, (m, a) => a.toUpperCase()), region: n.region, rango: n.rango, guia: n.guia ? n.guia.split(',')[0] : '', quien: n.motivacion, rasgos: n.rasgos, mano: n.ante_la_mano, f: n.frases};
 		if (n.tienda) o.tienda = n.tienda;
-		npcs[n.id] = Object.assign(o, {corto: e.corto, mazo: e.mazo, prefiere: e.prefiere, color: e.color});
+		npcs[n.id] = Object.assign(o, {corto: e.corto, mazo: e.mazo, prefiere: e.prefiere, color: e.color}, e.elemento ? {elemento: e.elemento} : {}, e.ia ? {ia: e.ia} : {});
 	});
 	const J = o => sinNombre(JSON.stringify(o)), lista = (n, o) => n + ' = {\n' + Object.keys(o).map(k => '\t' + J(k) + ': ' + J(o[k])).join(',\n') + '\n};\n';
 	fs.writeFileSync(path.join(RAIZ, 'js/datos/npcs.js'), CAB + lista('Game.NPCS', npcs) + lista('Game.VOCES', VOCES) + lista('Game.CARTAS_HISTORIA', x.cartas) + lista('Game.FONDOS', x.fondos) + lista('Game.MUSICA_LUGARES', x.musica) +
 		'Game.HITOS = ' + J(C.hitos) + ';\nGame.ECONOMIA = ' + J(json('aventura/economia.json')) + ';\nGame.conGuia(Game.NPCS); Game.conGuia(Game.HITOS); Game.conGuia(Game.VOCES);\n', 'utf8');
 	fs.writeFileSync(path.join(RAIZ, 'js/datos/escenas.js'), CAB + lista('Game.ESCENAS', r.esc) + 'Game.conGuia(Game.ESCENAS);\n', 'utf8');
 }
-module.exports = {construir, compilar, contexto, recorrer, tapados};
+module.exports = {construir, compilar, contexto, recorrer, tapados, ESPIRITUS};
 
 if (require.main === module) {
 	const arg = process.argv.slice(2), comprobar = arg[0] === '--comprobar', r = construir(comprobar ? arg.slice(1) : null);

@@ -10,7 +10,7 @@ En Ulu, las claves de duelo se refieren a lo que le pasa a quien juega. En las t
 - Espíritu emblemático: sin definir
 - Rasgos: 95 / 20 / 60 / 80 / 75
 - Aspecto: Búho pequeño de cristal azul con bordes dorados, ojos redondos y brillantes; en la Mano Cerrada el cristal es violeta hondo con plata oscura. Se posa sobre la caja de diálogo, con gestos de hablar, celebrar y dudar.
-- Motivación: Acompañar a quien oye a los espíritus, sin decidir en su lugar.
+- Motivación: Acompañar a quien siente a los espíritus, sin decidir en su lugar.
 - Voz: Cálida y juguetona, en frases cortas; se ríe de sus chistes antes de terminarlos.
 - Muletillas: Yo veo hilos; ¡Uy, uy!; Entre tú y yo
 - Juego: No combate: aconseja, señala huecos y celebra.

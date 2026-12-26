@@ -23,11 +23,14 @@ Si un texto contradice al código, manda el código.
 **Los invocadores usan las cartas; no son cartas. Las cartas no son personajes: son espíritus sellados, algo místico y más grande que quien las juega.** Manda sobre el canon completo.
 
 - Un espíritu **nunca juega a las cartas**: no es rival, tendero ni gente de paso. Todos los rivales son invocadores, y ningún invocador aparece en una carta.
-- Van desde una criatura pequeña de nivel 1 hasta una invocación del nivel de un dios. El tono es **solemne** también en los pequeños: hablan poco, y casi siempre solo los oye quien juega.
-- Un espíritu no se gana jugando contra él: se le oye, se le libera o se le recibe de otro invocador, y acepta o no seguirte.
+- Van desde una criatura pequeña de nivel 1 hasta una invocación del nivel de un dios. El tono es **solemne** también en los pequeños.
+- **Nunca hablan** (Yei, 26-dic-2026). Son poder puro que se presta a un maestro, como las cartas de Sakura Card Captors o un Pokémon con quien lo entrena. Se encienden, tiemblan o se apagan; lo que sienten lo cuenta Ulu.
+- **Los personajes son maestros de cartas**, y la historia es de ellos. Una carta no es protagonista.
+- Un espíritu suelto es un poder sin dueño: un fenómeno que apaga faroles o detiene un molino. Al vencer se pliega en luz y vuelve a ser carta. Las demás cartas se despiertan, se liberan de un candado o las cede otro invocador.
+- El **candado** obliga a la carta: obedece, pero su sello deja de brillar.
 - **Las bestias astrales** (Ulu, Pyra, Corax...) son espíritus que nunca fueron sellados. Acompañan y hablan, pero tampoco juegan.
 
-En el capítulo 1 el rival es **Milo**, que encontró una baraja en un saco de harina; Fia, sellada en una de sus cartas, te sigue porque la oyes.
+En el capítulo 1 el rival es **Milo**, que encontró una baraja en un saco de harina; la carta de Fia no se enciende para él, pero sí en tu mano.
 
 ## Las dos manos
 
@@ -36,14 +39,14 @@ No se elige una etiqueta al empezar: las respuestas abren o cierran la mano, y s
 | | Mano abierta | Mano cerrada |
 | --- | --- | --- |
 | Camino | Libertador | Supremo |
-| Trato a los espíritus | Compañeros | Les da órdenes |
+| Trato a los espíritus | Prestan su poder | Se les exige |
 | Color de Ulu | Azul claro con oro | Violeta con plata oscura |
 
 ## Personajes de la temporada 1
 
 | Quién | Qué busca | Dónde |
 | --- | --- | --- |
-| **Ulu**, lechuza de cristal, guía de quien juega | Acompañar a quien oye a los espíritus, sin decidir en su lugar | Toda la historia |
+| **Ulu**, lechuza de cristal, guía de quien juega | Acompañar a quien despierta a las cartas, sin decidir en su lugar | Toda la historia |
 | **Bram Kessel** (guía: Pyra, salamandra) | El Trono, para que ninguna mina vuelva a derrumbarse | Capítulo 4 en adelante |
 | **Tesa** (guía: Tic, grillo de bronce) | Arreglar el reloj de Ferrum, detenido en las siete | Capítulos 6, 8 y 9 |
 | **Corvin Dast** (guía: Corax, cuervo con candado) | Que ningún espíritu suelto vuelva a romper un dique | Capítulos 8 y 9 |

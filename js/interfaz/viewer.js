@@ -663,6 +663,8 @@ Game.Viewer = {
  */
 Game.Auction = {
 	stage: null, t: 0, bids: {}, result: null, ai: false, max: 19, mana: 20, plan: null, done: {},
+	mas: false,   // «Cómo funciona» desplegado
+	turnoPintar: 0,
 
 	isBusy: function() { return Game.Auction.stage !== null; },
 
@@ -793,12 +795,13 @@ Game.Auction = {
 			if (k >= 1) { A.done.counted = true; Game.Sound.play("TALLY_3"); }
 		}
 		once("compare", function() {
-			if (r.tie) { cls("auction-reveal", "empate", true); txt("auction-verdict", "¡EMPATE! Se sortea…"); Game.Sound.play("CRYSTAL"); }
+			if (r.tie) { cls("auction-reveal", "empate", true); txt("auction-verdict", "¡Empate! Se sortea…"); Game.Sound.play("CRYSTAL"); }
 		});
 		once("winner", function() {
 			var w = (r.winner === Game.PLAYER) ? "player" : "opponent";
 			cls("auction-reveal", "fin", true); cls("auction-reveal", "gana-" + w, true);
-			txt("auction-verdict", (r.winner === Game.PLAYER ? "¡AZUL" : "¡ROJO") + " EMPIEZA!");
+			var nombre = A.quien(r.winner);
+			txt("auction-verdict", nombre === "Tú" ? "¡Empiezas tú!" : "¡Empieza " + nombre + "!");
 			Game.Sound.play("TALLY_TOTAL");
 			if (r.mode === "cartas") {
 				txt("auction-cost", r.cost > 0 ? r.cost + (r.cost === 1 ? " carta" : " cartas") + " al Destierro, boca arriba" : "sin coste");
@@ -806,6 +809,7 @@ Game.Auction = {
 				var gana = document.getElementById("auction-d-" + w), pierde = document.getElementById("auction-d-" + (w === "player" ? "opponent" : "player"));
 				if (gana) gana.innerHTML = (r.exiled || []).map(function(c) { return A.miniHtml(c, "vuela"); }).join("");
 				if (pierde && pierde.classList) pierde.classList.add("vuelve");
+				A.pintar();
 				if (r.cost > 0) Game.Sound.play("BANISH");
 			} else {
 				txt("auction-cost", r.cost > 0 ? "−" + r.cost + " de maná" : "sin coste");
@@ -834,19 +838,41 @@ Game.Auction = {
 		var html = hand.map(function(c, i) {
 			total += c.mana || 0;
 			var orden = cartas ? A.sel.indexOf(i) + 1 : 0, sel = orden > 0;
-			return A.miniHtml(c, (cartas ? 'elegible' : '') + (sel ? ' sel' : ''), cartas ? ' data-i="' + i + '"' : '', sel && A.conRetorno() ? orden : 0);
+			var lado = i - (hand.length - 1) / 2;   // abanico: las de los extremos, más giradas y más bajas
+			return A.miniHtml(c, (cartas ? 'elegible' : '') + (sel ? ' sel' : ''), (cartas ? ' data-i="' + i + '" role="button" tabindex="0" aria-pressed="' + sel + '"' : '') +
+				' style="--giro:' + (lado * 2.6).toFixed(1) + 'deg;--baja:' + (lado * lado * 1.8).toFixed(1) + 'px"', sel && A.conRetorno() ? orden : 0);
 		}).join('');
-		return '<div class="auction-hand-title">Tu mano (' + hand.length + ' cartas, ' + total + ' de maná en total)' + (cartas ? ' — pulsa las cartas que ofreces' : '') + '</div>' +
-			'<div class="auction-hand">' + html + '</div>' +
-			'<p class="note small">¿Te conviene empezar (pones la primera carta con el tablero vacío) o responder (juegas viendo la del rival)?</p>';
+		return '<div class="auction-hand-title">Tu mano · ' + hand.length + ' cartas · ' + total + ' de maná' + (cartas ? '<b>Pulsa las que ofreces</b>' : '') + '</div>' +
+			'<div class="auction-hand">' + html + '</div>';
 	},
 
-	/** Una carta en miniatura (cuatro lados, 10 = «X», coste y borde del elemento); `cls` = clases extra, `attrs` = atributos extra. */
+	/** Cómo se llama a un jugador en la subasta: «Tú» para quien mira su propia pantalla; si no, su nombre (el rival de la Aventura, el apodo de la red o el color). */
+	quien: function(owner) {
+		if (!Game.mismaPC() && owner === Game.duenoLocal()) return "Tú";
+		var n = Game.hudNombre(owner).nombre;
+		return n === n.toUpperCase() ? n.charAt(0) + n.slice(1).toLowerCase() : n;
+	},
+	/** Pinta las cartas del recuadro con su dibujo de la partida. Sin recursos o en las pruebas quedan los números de miniHtml. */
+	pintar: function() {
+		var A = Game.Auction, box = document.getElementById("auction"), turno = ++A.turnoPintar, l;
+		if (!box || !box.querySelectorAll || typeof Card === "undefined") return;
+		l = box.querySelectorAll("canvas[data-carta]");
+		var pinta = function() {
+			for (var i = 0; i < l.length && turno === A.turnoPintar && A.stage; i++) try {
+				Card.dibujarVistaPrevia(l[i].getContext("2d"), Game.Album.carta(+l[i].getAttribute("data-carta")), 208, 16);
+				l[i].parentNode.classList.add("pintada");
+			} catch (e) { /* ilustración sin cargar: se reintenta */ }
+		};
+		pinta();
+		[200, 700, 1600, 3000].forEach(function(ms) { setTimeout(pinta, ms); });   // las ilustraciones llegan bajo demanda
+	},
+
+	/** Una carta (su dibujo; debajo, sus cuatro lados, 10 = «X», y el coste por si aún no hay dibujo); `cls` = clases extra, `attrs` = atributos extra. */
 	miniHtml: function(c, cls, attrs, orden) {
 		var E = Game.Auction.esc, v = function(n) { return n === 10 ? 'X' : (n === 6 || n === 9) ? '<u>' + n + '</u>' : String(n); };   // 6 y 9 subrayados
 		var ELEM = ['', 'Fuego', 'Agua', 'Tierra', 'Rayo', 'Hielo', 'Viento', 'Veneno', 'Bosque'];
-		var el = ELEM[c.element] || '';
-		return '<div class="mini' + (el ? ' el-' + c.element : '') + (cls ? ' ' + cls : '') + '"' + (attrs || '') + ' title="' + E((el ? el + ', ' : 'Sin elemento, ') + 'coste ' + c.mana + ' de maná') + '">' +
+		var el = ELEM[c.element] || '', dicho = E((el ? el + ', ' : 'Sin elemento, ') + 'coste ' + c.mana + ' de maná');
+		return '<div class="mini' + (el ? ' el-' + c.element : '') + (cls ? ' ' + cls : '') + '"' + (attrs || '') + ' title="' + dicho + '" aria-label="' + dicho + '">' + (c.id ? '<canvas width="240" height="240" data-carta="' + c.id + '" aria-hidden="true"></canvas>' : '') +
 			'<span class="t">' + v(c.ranks[0]) + '</span><span class="r">' + v(c.ranks[1]) + '</span><span class="b">' + v(c.ranks[2]) + '</span><span class="l">' + v(c.ranks[3]) + '</span>' +
 			'<span class="m">' + c.mana + '</span>' + (orden ? '<span class="n">' + orden + '</span>' : '') + '</div>';
 	},
@@ -864,42 +890,53 @@ Game.Auction = {
 		A.render();
 	},
 
+	/** Quién ofrece ahora: en una misma pantalla avisa de que el otro no mire; si no, basta el color. */
+	rotulo: function(owner) { return (owner === Game.PLAYER ? 'Juegas con el azul' : 'Juegas con el rojo') + (!Game.Auction.ai && !Game.Auction.red ? ' — que el rival no mire' : ''); },
+	/** Un lado de la revelación: dorsos (o maná) y su número. */
+	ladoHtml: function(owner, dentro, unidad) {
+		var A = Game.Auction, k = owner === Game.PLAYER ? 'player' : 'opponent', npc = Game.modo === 'cpu' && Game.Aventura && Game.Aventura.actual && owner !== Game.duenoLocal() ? Game.personajeArte(Game.Aventura.rival, 'neutral') : '';
+		return '<div class="lado-subasta ' + (owner === Game.PLAYER ? 'blue' : 'red') + '">' + (npc ? '<img class="rostro" src="' + npc + '" alt="">' : '') + '<div class="sobre ' + (owner === Game.PLAYER ? 'blue' : 'red') + '"><div class="cara tapa"><span>?</span></div>' +
+			'<div class="cara abre">' + (dentro === null ? '' : '<div class="dorsos" id="auction-d-' + k + '">' + dentro + '</div>') + '<span class="num" id="auction-n-' + k + '">0</span><small>' + unidad + '</small></div></div><div class="quien">' + A.esc(A.quien(owner)) + '</div></div>';
+	},
+
 	/** Dibuja la etapa actual en el recuadro #auction. */
 	render: function() {
 		var A = Game.Auction, box = document.getElementById("auction");
 		if (!box) return;
-		var cab = '<h2>Subasta de inicio</h2>';
+		var cab = '<div class="auction-sobre">Subasta de inicio</div><h2>¿Quién empieza?</h2>';
+		var mas = function(s) { return '<details class="auction-mas"' + (A.mas ? ' open' : '') + '><summary>Cómo funciona</summary><p>' + s + '</p></details>'; };
+		var conviene = 'Quien empieza pone la primera carta con el tablero vacío; quien responde juega viendo la del rival.';
 		var regla = '<p class="note">Cada jugador ofrece en secreto maná por empezar. <b>Empieza quien ofrece más</b> y paga su oferta de sus ' + A.mana +
-			' de maná; el otro no paga nada. Si empatan, se sortea. Máximo <b>' + A.max + '</b> (con 0 de maná perderías).</p>';
+			' de maná; el otro no paga nada. Si empatan, se sortea. Máximo <b>' + A.max + '</b> (con 0 de maná perderías).</p>' + mas(conviene);
 		var html;
 		if (A.mode === "cartas") {
-			regla = '<p class="note">Cada jugador elige en secreto de 0 a <b>' + A.maxCards + '</b> cartas de su mano; solo se revela cuántas. <b>Empieza quien ofrece más</b>: ' +
-				'sus cartas van al Destierro boca arriba, sin maná ni habilidades. Quien pierde las recupera sin enseñarlas. Empate (también 0 y 0): sorteo, y solo el ganador destierra las suyas.</p>' +
-				(A.conRetorno() ? '<p class="note"><b>¡RETORNO!</b> Si empiezas y formas la primera línea de la partida, recuperas 1 carta (2 con una línea de 4, 3 con una de 5…), en el orden en que las marcas.</p>' : '');
+			regla = '<p class="note">Ofrece en secreto de 0 a <b>' + A.maxCards + '</b> cartas. <b>Empieza quien ofrece más</b>, y sus cartas van al Destierro. El otro recupera las suyas.</p>' +
+				mas(conviene + '</p><p>Al revelar solo se ve cuántas cartas ofreció cada uno. Las de quien gana van al Destierro boca arriba, sin maná ni habilidades; las de quien pierde vuelven a su mano sin enseñarse. ' +
+				'Si empatan (también 0 y 0), se sortea, y solo quien sale elegido destierra las suyas.' +
+				(A.conRetorno() ? '</p><p><b>¡RETORNO!</b> Si empiezas y formas la primera línea de la partida, recuperas 1 carta (2 con una línea de 4, 3 con una de 5…), en el orden en que las marcas.' : ''));
 		}
 		if (A.mode === "cartas" && (A.stage === "azul" || A.stage === "rojo")) {
 			var azul2 = A.stage === "azul", n = A.sel.length, enMano = Game.instance.auctionHand(azul2 ? Game.PLAYER : Game.OPPONENT).length;
 			html = cab + regla +
-				'<div class="auction-who ' + (azul2 ? 'blue' : 'red') + '">' + (azul2 ? 'Jugador AZUL' : 'Jugador ROJO') + (A.red ? ' (tú)' : (!A.ai ? ' — que el rival no mire' : '')) + '</div>' +
+				'<div class="auction-who ' + (azul2 ? 'blue' : 'red') + '">' + A.rotulo(azul2 ? Game.PLAYER : Game.OPPONENT) + '</div>' +
 				A.handHtml(azul2 ? Game.PLAYER : Game.OPPONENT) +
-				'<p class="auction-left" id="auction-left">' + (n === 0 ? 'No ofreces ninguna carta.' : 'Ofreces ' + n + (n === 1 ? ' carta' : ' cartas') + ' (boca abajo).') +
-				' Si ganas, empiezas con ' + (enMano - n) + ' cartas en la mano; si pierdes, las recuperas.</p><p class="auction-err" id="auction-err"></p>' +
-				'<div class="auction-actions"><button class="oro" id="auction-ok">Ofrecer ' + n + (n === 1 ? ' carta' : ' cartas') + ' en secreto</button>' + (A.red || !Game.esPruebas() ? '' : '<button id="auction-ai" title="F1">Que elija la IA (F1)</button>') + '</div>';
+				'<p class="auction-left" id="auction-left">' + (n === 0 ? 'Sin ofrecer nada solo empiezas si hay empate y te toca en el sorteo.' : 'Si ganas, empiezas con ' + (enMano - n) + (enMano - n === 1 ? ' carta' : ' cartas') + ' en la mano. Si pierdes, las recuperas.') + '</p><p class="auction-err" id="auction-err"></p>' +
+				'<div class="auction-actions"><button class="oro" id="auction-ok">' + (n ? 'Ofrecer ' + n + (n === 1 ? ' carta' : ' cartas') : 'No ofrecer nada') + '</button>' + (A.red || !Game.esPruebas() ? '' : '<button id="auction-ai" title="F1">Que elija la IA (F1)</button>') + '</div>';
 		} else if (A.stage === "espera") {   // RED: mi oferta ya está enviada
 			html = cab + '<p class="note">Tu oferta está enviada en secreto. Esperando la oferta del otro jugador…</p>';
 		} else if (A.mode === "cartas" && A.stage === "revela") {
 			var rc = A.result, dorsos = function(k) { var s = ''; for (var d = 0; d < k; d++) s += '<div class="dorso"></div>'; return s; };
 			html = cab + '<div class="auction-reveal cartas" id="auction-reveal">' +
-				'<div class="sobre blue"><div class="cara tapa">?</div><div class="cara abre"><div class="dorsos" id="auction-d-player">' + dorsos(rc.bids.player) + '</div><span class="num" id="auction-n-player">0</span><small>cartas</small></div><div class="quien">Azul</div></div>' +
-				'<div class="vs">VS</div>' +
-				'<div class="sobre red"><div class="cara tapa">?</div><div class="cara abre"><div class="dorsos" id="auction-d-opponent">' + dorsos(rc.bids.opponent) + '</div><span class="num" id="auction-n-opponent">0</span><small>cartas</small></div><div class="quien">Rojo</div></div>' +
+				A.ladoHtml(Game.PLAYER, dorsos(rc.bids.player), rc.bids.player === 1 ? 'carta' : 'cartas') +
+				'<div class="vs" aria-hidden="true">✦</div>' +
+				A.ladoHtml(Game.OPPONENT, dorsos(rc.bids.opponent), rc.bids.opponent === 1 ? 'carta' : 'cartas') +
 				'<div class="moneda ' + (rc.winner === Game.PLAYER ? 'cae-azul' : 'cae-rojo') + '"><div class="lado azul"></div><div class="lado rojo"></div></div>' +
 				'</div><div class="auction-verdict" id="auction-verdict"></div><div class="auction-cost" id="auction-cost"></div>' +
 				'<div class="auction-actions"><button id="auction-go">Comenzar</button></div>';
 		} else if (A.stage === "azul" || A.stage === "rojo") {
 			var azul = A.stage === "azul", secreto = !A.ai && !A.red;
 			html = cab + regla +
-				'<div class="auction-who ' + (azul ? 'blue' : 'red') + '">' + (azul ? 'Jugador AZUL' : 'Jugador ROJO') + (A.red ? ' (tú)' : (secreto ? ' — que el rival no mire' : '')) + '</div>' +
+				'<div class="auction-who ' + (azul ? 'blue' : 'red') + '">' + A.rotulo(azul ? Game.PLAYER : Game.OPPONENT) + '</div>' +
 				A.handHtml(azul ? Game.PLAYER : Game.OPPONENT) +
 				'<div class="auction-row"><button data-d="-1" title="Menos">−</button>' +
 				'<input id="auction-bid" ' + (secreto ? 'type="password" inputmode="numeric"' : 'type="number" min="0" max="' + A.max + '"') + ' value="0" autocomplete="off">' +
@@ -913,15 +950,16 @@ Game.Auction = {
 		} else if (A.stage === "revela") {
 			var r = A.result;
 			html = cab + '<div class="auction-reveal" id="auction-reveal">' +
-				'<div class="sobre blue"><div class="cara tapa">?</div><div class="cara abre"><span class="num" id="auction-n-player">0</span><small>maná</small></div><div class="quien">Azul</div></div>' +
-				'<div class="vs">VS</div>' +
-				'<div class="sobre red"><div class="cara tapa">?</div><div class="cara abre"><span class="num" id="auction-n-opponent">0</span><small>maná</small></div><div class="quien">Rojo</div></div>' +
+				A.ladoHtml(Game.PLAYER, null, 'maná') +
+				'<div class="vs" aria-hidden="true">✦</div>' +
+				A.ladoHtml(Game.OPPONENT, null, 'maná') +
 				'<div class="moneda ' + (r.winner === Game.PLAYER ? 'cae-azul' : 'cae-rojo') + '"><div class="lado azul"></div><div class="lado rojo"></div></div>' +
 				'</div><div class="auction-verdict" id="auction-verdict"></div><div class="auction-cost" id="auction-cost"></div>' +
 				'<div class="auction-actions"><button id="auction-go">Comenzar</button></div>';
 		} else return;
-		box.innerHTML = '<div class="panel auction-panel' + (A.stage === "revela" ? ' revela' : '') + '">' + html + '</div>';
+		box.innerHTML = '<div class="panel auction-panel' + (A.stage === "revela" ? ' revela' : '') + (Game.NovelaUI && Game.NovelaUI.quieto() ? ' quieto' : '') + '">' + html + '</div>';
 		A.bind();
+		A.pintar();
 	},
 
 	bind: function() {
@@ -932,7 +970,17 @@ Game.Auction = {
 		on("#auction-ai", function() { A.submit(true); });
 		on("#auction-next", function() { A.stage = "rojo"; A.render(); });
 		on("#auction-go", function() { A.finish(); });
-		var ms = box.querySelectorAll ? box.querySelectorAll("[data-i]") : [];   // SUBASTA DE CARTAS: marcar / desmarcar cartas
+		var det = box.querySelector(".auction-mas");
+		if (det) det.addEventListener("toggle", function() { A.mas = det.open; }, false);
+		var ms = box.querySelectorAll ? box.querySelectorAll("[data-i]") : [], tecla = function(e) {
+			if (e.key !== "Enter" && e.key !== " ") return;
+			var i = e.currentTarget.getAttribute("data-i");
+			e.preventDefault(); e.stopPropagation();
+			A.toggleCard(Number(i));
+			i = box.querySelector('[data-i="' + i + '"]');
+			if (i) i.focus();
+		};
+		for (var q = 0; q < ms.length; q++) ms[q].addEventListener("keydown", tecla, false);   // SUBASTA DE CARTAS: marcar / desmarcar cartas
 		for (var m = 0; m < ms.length; m++) ms[m].addEventListener("click", function(e) { A.toggleCard(Number(e.currentTarget.getAttribute("data-i"))); }, false);
 		var inp = box.querySelector("#auction-bid");
 		var refresh = function() {

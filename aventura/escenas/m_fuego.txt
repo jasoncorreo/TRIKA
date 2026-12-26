@@ -57,9 +57,9 @@ Brann: Dile que es su turno de leña. Que no disimule.
 Brann: Eso suena a canción. A las del principio, que acaban a medias.
 [fin]
 [fin]
-De las cenizas asoma un espíritu tiznado y estornuda.
+Las cenizas se levantan solas. En medio del remolino queda una carta, al rojo.
 [carta: fuego]
-Ulu no mira al espíritu. Mira la silla gastada, mucho rato.
+Ulu no mira la carta. Mira la silla gastada, mucho rato.
 
 === derrota
 [fondo: crater]

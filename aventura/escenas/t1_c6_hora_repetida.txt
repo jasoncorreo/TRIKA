@@ -44,11 +44,11 @@ Bram (alegre): ¡Obvio que puede! Lo entrené yo. Mirando.
 [entra: Tesa (neutral) derecha]
 A mitad del duelo, Tesa lanzó a Bolt al Vórtice. Maná por carta: una cuenta limpia.
 [sonido: CRYSTAL]
-[entra: Bolt (alegre) centro]
-El sello ya está rehecho. Bolt chisporrotea, la mira y hace una reverencia torcida.
-Bolt (alegre): Gracias.
-Tesa (sorpresa): ...¿Gracias de qué? Te gasté.
-Bolt (alegre): Sirvió.
+[entra: Bolt centro]
+El sello ya está rehecho. La carta vuelve a su mano y chisporrotea entera.
+Tesa (sorpresa): ...Te gasté. ¿Por qué brillas más que antes?
+Ulu (habla): Porque sirvió. Para eso te presta su poder.
+Ulu (duda): Y porque alguien se fijó.
 [sale: Bolt]
 Tesa (tristeza): ¿En qué plano se anota eso?
 [elección: t1_c6_gracias]
@@ -68,7 +68,7 @@ Edda Krell (neutral): Casa de Empeños. Hoy un señor con un cuervo compró todo
 [fondo: plaza_reloj]
 [entra: Otto (neutral) derecha]
 Un relojero menudo te acerca una silla. Sobre la mesa, tu taza ya está servida.
-Otto (neutral): Mi libreta dice: «Hoy viene alguien que oye». Es mi letra. No recuerdo haberlo escrito.
+Otto (neutral): Mi libreta dice: «Hoy viene alguien que las despierta». Es mi letra. No recuerdo haberlo escrito.
 Otto (neutral): Exhumar a un caído da maná. Su poder sigue dormido y a ti te cuesta 1 de vida.
 Otto (neutral): Cada profanación te acorta la vida. Anota esto.
 [elección: t1_c6_descanso]
@@ -98,14 +98,14 @@ Bram (alegre): ¿Y mi té? Llevo media hora de siete esperando.
 Otto (neutral): Ya lo bebiste. Varias veces.
 [sale: Bram]
 Saca una carta del chaleco, entre dos cadenas. Una figura menuda con un farol parpadea.
-Otto (tristeza): Nocto. Velaba las horas. Sigue anunciándolas, aunque no cambien.
+Otto (tristeza): Nocto. Velaba las horas. Se enciende con cada una, aunque no cambien.
 [sonido: RARE_REVEAL]
-[entra: Nocto (neutral) centro]
-Nocto (neutral): Las siete.
+[entra: Nocto centro]
+El sello late siete veces, con la misma calma de siempre.
 [si: mano abierta]
-Otto (neutral): Déjalo que anuncie. Un día dirá otra cosa y querrá que alguien lo oiga.
+Otto (neutral): Déjalo que marque. Un día latirá ocho y querrá que alguien lo vea.
 [si no]
-Otto (neutral): Llévalo con cuidado. A quien se le exige la hora exacta, se le gasta la voz.
+Otto (neutral): Llévalo con cuidado. A quien se le exige la hora exacta, se le gasta la luz.
 [fin]
 [carta: nocto]
 Ulu (duda): Otto, ¿quién sirvió esa taza antes de que llegáramos?
@@ -131,13 +131,13 @@ Tic chasquea tres veces.
 Tesa (neutral): Dice que ya te esperaba. Exagera. Dos chasquidos habrían bastado.
 Tesa (neutral): Doce turnos o seis minutos. El reto sigue en pie.
 [o]
-Tesa (neutral): Bolt preguntó por ti. Con chispas. Se revisa.
+Tesa (neutral): Bolt chispea cuando te acercas. Se revisa.
 Tesa (neutral): Juega rápido: doce turnos tuyos o seis minutos.
 [o]
 [si: mano cerrada]
-Tesa (neutral): Los tuyos ya no vibran. Los miro y no sé si eso es bueno.
+Tesa (neutral): Tus cartas ya no vibran. Los miro y no sé si eso es bueno.
 [si no]
-Tesa (alegre): Tus espíritus hacen ruido al llegar. Es... soportable.
+Tesa (alegre): Tus cartas sueltan chispas al llegar. Es... soportable.
 [fin]
 Tesa (neutral): Otra medición.
 [fin]

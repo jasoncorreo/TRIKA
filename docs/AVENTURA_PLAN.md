@@ -93,7 +93,7 @@ Fondos de escena provisionales salvo el molino; mapas de Umbra y Ferrum con fond
 
 ### Simulador (`npm run economia`; probabilidades de ganar supuestas)
 
-Con los precios de Yei del 25-dic-2026 (25, 45, 90, 350, 700, 1 400 y 12 500 Cr):
+Con los precios de Yei del 25-dic-2026 (25, 45, 90, 350, 700, 1 400 y 12 500 Cr). Desde el 26-dic-2026 las legendarias ya no se venden:
 
 | Perfil | Primera compra | Fin de temporada | Cartas compradas |
 | --- | --- | --- | --- |

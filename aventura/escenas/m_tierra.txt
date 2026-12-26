@@ -37,16 +37,16 @@ Dunecaller: Mmm. Cruzaste, y con maná en el bolsillo.
 Deja caer una piedra al pozo. Tarda demasiado en sonar.
 Dunecaller (tristeza): Antes sonaba enseguida. Nadie saca agua. Y baja.
 [si: mano abierta]
-Ulu (habla): Algo bebe por abajo. Tus espíritus se han asomado a mirar.
+Ulu (habla): Algo bebe por abajo. Tus cartas se han entibiado las tres a la vez.
 [si no]
 Ulu (habla): Tapa el pozo, mide cada día. Algo está bebiendo por abajo.
 [fin]
 [si: postura invocador_desierto=aliado|rival]
 Dunecaller: Si oyes de otro sitio que se seca, vuelve a decírmelo.
 [fin]
-Desde el borde del pozo trepa un espíritu cubierto de polvo.
+Del pozo sube una columna de polvo, firme como un pilar. Cuando cae, deja una carta.
 [carta: tierra]
-Dunecaller (alegre): Ese sí traía agua. Poca. No la tires.
+Dunecaller (alegre): Esa sí traía agua. Poca. No la tires.
 
 === derrota
 [fondo: desierto]

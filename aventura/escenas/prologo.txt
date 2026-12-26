@@ -13,7 +13,7 @@ Ulu (habla): La Gran Voluntad busca a quien pueda sostener la magia en su lugar.
 Ulu (duda): Algunos ya juran que el Trono es suyo.
 [sonido: CRYSTAL]
 Cartas boca abajo. En cada reverso brilla un nudo de tres arcos.
-Ulu (habla): Dentro de cada carta duerme un alma. Presta su poder y sigue a quien la llama.
+Ulu (habla): En cada carta hay un espíritu sellado. Presta su poder a quien lo llama.
 Ulu (habla): El maná es vida que corre. Cuando lo gastas, no vuelve sin más.
 Un remolino morado gira un instante y se apaga.
 Ulu (duda): Puedes apretar el puño y ordenarlo todo. Puedes abrir la mano.
@@ -24,7 +24,7 @@ La puerta del viejo molino se abre.
 [sonido: RARE_REVEAL]
 Bajo la harina hay un tablero de piedra y oro. Dos ojos azules parpadean.
 Ulu (duda): ¡Achís! Perdón. Cuánta harina.
-Ulu (habla): Tú oyes a las cartas, ¿verdad? Entonces llevo un buen rato hablándote.
+Ulu (habla): Tú sientes a las cartas, ¿verdad? Llevo un buen rato esperándote.
 La lechuza sacude las alas y hace una reverencia.
 Ulu (celebra): ¡Hola! Soy Ulu, el espíritu de este tablero. Llevo siglos esperando visita.
 [superado]

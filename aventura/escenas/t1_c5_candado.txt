@@ -42,12 +42,12 @@ Ulu (duda): No me gusta esa red. Juega con calma, que yo miro los hilos.
 [entra: Rhea Vorn (neutral) derecha]
 Rhea Vorn (neutral): Ahí tienen el saco. Ya inventaré algo para el informe.
 [sale: Rhea Vorn]
-[fondo: espiritu_candado]
+[fondo: camino_ferrum]
 [música: vn_tranquila]
-[entra: Lira (tristeza) centro]
-Dentro del saco está Lira. Abre la boca, pero no suena nada.
-Bram (tristeza): Oye... ¿por qué no dice nada?
-Ulu (duda): El candado la hace obedecer. Pero ya no puede hablar contigo.
+[entra: Lira (candado) centro]
+Dentro del saco hay una carta con un candado de hierro. El sello no brilla.
+Bram (tristeza): Oye... ¿por qué está tan apagada?
+Ulu (duda): Es Lira. El candado la hace obedecer. Pero yo ya no la siento.
 [sonido: BANISH]
 Un remolino morado gira en el aire, pequeño como una taza.
 Ulu (habla): Ese es el Vórtice. Refinar una carta de tu mano te da maná.
@@ -67,13 +67,14 @@ Ulu (habla): Puedes romperlo o dejarlo. Tú decides.
 > Dejarlo puesto (mano cerrada; respeto rhea_vorn +1; bandera candado_lira=puesto)
 [si: mano abierta]
 [sonido: CRYSTAL]
-El hierro cede. Lira suelta una nota torpe y se posa en tu hombro.
-Ulu (celebra): ¡Escucha! Desafina un poquito. Me encanta.
+[entra: Lira centro]
+El hierro cede. El sello prende de golpe y levanta viento en toda la loma.
+Ulu (celebra): ¡Ahí está! La siento otra vez. ¡Y vaya si sopla!
 Bram se suena la nariz. Jura que es polvo del camino.
 [si no]
-El candado sigue en su sitio. Lira obedece y vuela a tu lado sin preguntar.
-Ulu (habla): Va contigo. Yo seguiré oyendo, por si un día quiere sonar.
-Bram abre la boca, mira a Lira y la vuelve a cerrar.
+El candado sigue en su sitio. La carta obedece al primer gesto, sin una chispa.
+Ulu (habla): Va contigo. Yo seguiré atenta, por si un día la siento.
+Bram abre la boca, mira la carta y la vuelve a cerrar.
 [fin]
 [carta: lira]
 [si: postura bram_kessel=enemigo|desden]
@@ -94,11 +95,11 @@ Desde abajo sube una voz cansada: «Buenos días. Hay avena. Otra vez».
 Pyra (neutral): Está atardeciendo.
 Bram (tristeza): ¿Cuántas veces habrán desayunado lo mismo?
 [si: bandera candado_lira=roto]
-Lira, en tu hombro, prueba una nota. Abajo, una campana le contesta.
+La carta de Lira tiembla con el viento. Abajo, sola, se mueve una campana.
 Ulu (duda): Alguien ahí dentro sigue despierto.
 [si no]
-Lira mira la torre y abre la boca. No sale nada.
-Ulu (duda): Oyó algo. No puede contarlo.
+La carta de Lira tiembla una sola vez contra el hierro. Luego, nada.
+Ulu (duda): Ha notado algo. Con el candado puesto no sé qué es.
 [fin]
 Ulu gira la cabeza hacia la torre y, por un instante, deja de ser graciosa.
 [elección: c5_ulu_torre]
@@ -130,8 +131,8 @@ Rhea Vorn (neutral): Otra vez tú. Estorbas con mucha puntualidad.
 Rhea Vorn (neutral): Me sobra una mañana y te sobra suerte.
 [o]
 [si: bandera candado_lira=roto]
-Rhea Vorn (neutral): Esa cosa tuya canta fatal. La oí desde el mojón.
-Rhea Vorn (enojo): Y no se ha ido. No me lo explico. Juega.
+Rhea Vorn (neutral): Esa carta tuya levanta un viento horrible. Lo noté desde el mojón.
+Rhea Vorn (enojo): Sin candado, y te obedece. No me lo explico. Juega.
 [si no]
 Rhea Vorn (neutral): Le dejaste el candado. Y aun así me miras feo.
 Rhea Vorn (neutral): Juega.

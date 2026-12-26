@@ -18,7 +18,7 @@
     "humor": 80,
     "temple": 75
    },
-   "motivacion": "Acompañar a quien oye a los espíritus, sin decidir en su lugar.",
+   "motivacion": "Acompañar a quien siente a los espíritus, sin decidir en su lugar.",
    "voz": "Cálida y juguetona, en frases cortas; se ríe de sus chistes antes de terminarlos.",
    "muletillas": [
     "Yo veo hilos",
@@ -1424,14 +1424,14 @@
     ],
     "al_perder": [
      "Ganaste sin trampas. Con eso me basta.",
-     "Si alguien puede oír a los míos, quizá seas tú."
+     "Si alguien puede despertar a los míos, quizá seas tú."
     ],
     "revancha": [
      "Como la marea: vuelvo.",
      "Revancha, rival. Esta palabra me gusta contigo."
     ],
     "hito": [
-     "Ven en bote. Sé de una cala donde aún se oyen voces.",
+     "Ven en bote. Sé de una cala donde aún se ven luces.",
      "Ya no sé si eres rival o compañía. Las dos sirven."
     ]
    }

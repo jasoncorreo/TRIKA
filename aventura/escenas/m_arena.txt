@@ -78,7 +78,7 @@ Maestra Odila: Costas, pozos, faroles. No contestan. No sabemos por qué.
 [fin]
 Maestra Odila (tristeza): En Salis nadie anotó nada hasta que el mar entró en las casas.
 [sale: Maestra Odila]
-El tablero apagado suelta un último destello, y de él sale un espíritu.
+El tablero apagado suelta un último destello. Donde había piedra queda una carta.
 [carta: arena]
 Maren: Sin causa conocida. O sin causa que se pueda escribir.
 Ulu (duda): Mira las gradas. Alguien acaba de dejar su asiento.

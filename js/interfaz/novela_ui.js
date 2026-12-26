@@ -101,21 +101,31 @@ Game.NovelaUI = {
 		return o.join("");
 	},
 	_n: 0,
-	/** Espíritu pequeño sin carta: una luz con cara. */
+	/** Bestia astral sin ilustración: una luz con cara. */
 	chispa: function(q, e) {
-		var U = Game.NovelaUI, id = "ch" + (++U._n), tono = {pyra: "#ff8a4a", tic: "#d9a04a", corax: "#8b93b8", zenit: "#f0c95a", voluntad: "#f6e7c4", bolt: "#f3e36a", huff: "#9fd0c0", ember: "#ff7a4a", wick: "#ffc46a", bryo: "#8fc46a"}[q] || "#a9c8ff";
+		var U = Game.NovelaUI, id = "ch" + (++U._n), tono = {pyra: "#ff8a4a", tic: "#d9a04a", corax: "#8b93b8", zenit: "#f0c95a", voluntad: "#f6e7c4"}[q] || "#a9c8ff";
 		return '<svg class="nv-chispa" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><defs><radialGradient id="' + id + '"><stop offset="0" stop-color="#fff8e0"/><stop offset="0.35" stop-color="' + tono + '"/><stop offset="1" stop-color="' + tono +
 			'" stop-opacity="0"/></radialGradient></defs><circle cx="100" cy="100" r="98" fill="url(#' + id + ')" opacity="0.5"/><circle cx="100" cy="100" r="54" fill="' + tono + '"/><circle cx="84" cy="82" r="20" fill="#fff" opacity="0.35"/>' +
 			'<g transform="translate(100 96) scale(0.95)" fill="#1a1420" stroke="#1a1420" stroke-width="3.6" stroke-linecap="round">' + U.cara(e).replace(/<path /g, '<path fill="none" ') + "</g></svg>";
 	},
-	/** Figura de un personaje: ilustración, medallón de su carta, luz o figura en penumbra. Los muy bajos se posan sobre el cuadro de texto (--sobre), que si no los taparía. */
+	/** Luz de cada elemento (0 = sin elemento). */
+	LUZ: ["#f6e7c4", "#ff8a4a", "#5aa9ff", "#d0a05a", "#f3e36a", "#a8ecff", "#bdf0c8", "#b77ae8", "#7fd06a"],
+	CANDADO: '<svg class="nv-candado" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><g fill="none" stroke="#0d0c12" stroke-width="15"><path d="M4 30L196 170M196 30L4 170"/></g><g fill="none" stroke="#767b88" stroke-width="8" stroke-dasharray="15 7"><path d="M4 30L196 170M196 30L4 170"/></g>' +
+		'<path d="M80 96V78a20 20 0 0 1 40 0V96" fill="none" stroke="#a9aebb" stroke-width="10"/><rect x="66" y="94" width="68" height="54" rx="9" fill="#4a4e5a" stroke="#c3c8d4" stroke-width="4"/><circle cx="100" cy="116" r="8" fill="#12121a"/><path d="M100 118V134" stroke="#12121a" stroke-width="7" stroke-linecap="round"/></svg>',
+	/**
+	 * Un espíritu en escena es su CARTA, nunca un personaje: no habla ni gesticula. Flota con la luz de su elemento, más viva cuanto mayor es su nivel; e = "apagada" o
+	 * "candado" se la quitan. La carta la pinta pintarEspiritu.
+	 */
+	htmlEspiritu: function(q, e) {
+		var id = Game.Aventura.cartaHistoria(q), c = id && Game.Album.carta(id), U = Game.NovelaUI, n = Game.CARTAS_HISTORIA[q][1];
+		if (!c) return "";
+		return '<div class="nv-espiritu' + (e === "apagada" || e === "candado" ? " " + e : "") + '" style="--luz:' + U.LUZ[Game.Aventura.elementoDe(c)] + ";--fuerza:" + (0.55 + 0.17 * (c.level || 1)).toFixed(2) + '" role="img" aria-label="Carta' + (n ? " de " + U.esc(n) : "") + '"><canvas width="360" height="360" data-carta="' + id + '"></canvas>' + (e === "candado" ? U.CANDADO : "") + "</div>";
+	},
+	/** Figura de un personaje: ilustración, carta (los espíritus), luz o figura en penumbra. Los muy bajos se posan sobre el cuadro de texto (--sobre), que si no los taparía. */
 	htmlFigura: function(q, e) {
-		var U = Game.NovelaUI, N = Game.NPCS[q], c = Game.CARTAS_HISTORIA[q], arte = Game.personajeArte(q, e), alto = arte && Game.PERSONAJES_ARTE[q].alto || 1, f;
+		var U = Game.NovelaUI, N = Game.NPCS[q], c = Game.CARTAS_HISTORIA[q], arte = Game.personajeArte(q, e), alto = arte && Game.PERSONAJES_ARTE[q].alto || 1;
 		if (arte) return '<img class="nv-retrato" src="' + arte + '" style="height:' + Math.round(100 * alto) + '%' + (alto < 0.6 ? ';margin-bottom:var(--sobre)' : '') + '" alt="" draggable="false">';
-		if (c) {
-			f = Game.CARD_IMAGES[c[0]];
-			if (f) return '<div class="nv-medalla" style="border-color:' + ((N && N.color) || "#d4b05a") + '"><img src="' + Game.cardImagePath(f) + '" alt="" draggable="false"></div>';
-		}
+		if (c && !N) return U.htmlEspiritu(q, e);
 		return N ? U.silueta(q, e) : U.chispa(q, e);
 	},
 
@@ -225,10 +235,12 @@ Game.NovelaUI = {
 		if (b && b.focus) b.focus({preventScroll: true});
 	},
 	/** Dibuja la carta (y otra vez cuando su ilustración haya llegado). */
-	pintarCarta: function(id, turno) {
-		var U = Game.NovelaUI, c = U.uno(".nv-carta canvas"), datos = Game.Album.carta(id);
+	pintarCarta: function(id, turno) { var U = Game.NovelaUI; U.pintarEn(U.uno(".nv-carta canvas"), id, function() { return turno === U.turno; }); },
+	pintarEspiritu: function(d) { var c = d.querySelector && d.querySelector("canvas[data-carta]"); if (c) Game.NovelaUI.pintarEn(c, +c.getAttribute("data-carta"), function() { return c.parentNode && c.parentNode.parentNode === d; }); },
+	pintarEn: function(c, id, sigue) {
+		var datos = Game.Album.carta(id);
 		if (!c || !c.getContext || !datos || typeof Card === "undefined") return;
-		var pinta = function() { if (turno === U.turno) try { Card.dibujarVistaPrevia(c.getContext("2d"), datos, 312, 24); } catch (e) { /* recursos sin cargar: se reintenta */ } };
+		var pinta = function() { if (sigue()) try { Card.dibujarVistaPrevia(c.getContext("2d"), datos, 312, 24); } catch (e) { /* recursos sin cargar: se reintenta */ } };
 		pinta();
 		[150, 500, 1200, 2500].forEach(function(ms) { setTimeout(pinta, ms); });
 	},
@@ -291,6 +303,7 @@ Game.NovelaUI = {
 		var U = Game.NovelaUI, S = U.S, alguna = false, foco = "";
 		["i", "c", "d"].forEach(function(p) { if (S.figuras[p] && S.figuras[p].q === habla) alguna = true; });
 		["c", "d", "i"].forEach(function(p) { if (S.figuras[p] && (!foco || S.figuras[p].q === U.foco)) foco = S.figuras[p].q; });
+		if (!alguna) ["i", "d", "c"].forEach(function(p) { if (S.figuras[p] && Game.CARTAS_HISTORIA[S.figuras[p].q]) foco = S.figuras[p].q; });   // al narrar, la carta en escena manda
 		U.foco = alguna ? habla : foco;   // de pie, en el celular, solo se ve a uno: quien habla o el último que habló
 		["i", "c", "d"].forEach(function(p) {
 			var d = U.uno(".nv-fig." + p), f = S.figuras[p], clave;
@@ -298,10 +311,10 @@ Game.NovelaUI = {
 			clave = f ? f.q + ":" + f.e : "";
 			if (d.getAttribute("data-clave") !== clave) {
 				d.setAttribute("data-clave", clave);
-				if (!f || d.getAttribute("data-quien") !== f.q || !U.cambiarCara(d, f.q, f.e)) d.innerHTML = f ? U.htmlFigura(f.q, f.e) : "";
+				if (!f || d.getAttribute("data-quien") !== f.q || !U.cambiarCara(d, f.q, f.e)) { d.innerHTML = f ? U.htmlFigura(f.q, f.e) : ""; U.pintarEspiritu(d); }
 				d.setAttribute("data-quien", f ? f.q : "");
 			}
-			d.className = "nv-fig " + p + (f ? " esta" : "") + (f && f.q === habla ? " habla" : "") + (f && f.q === U.foco ? " foco" : "") + (f && alguna && f.q !== habla ? " calla" : "");
+			d.className = "nv-fig " + p + (f ? " esta" : "") + (f && f.q === habla ? " habla" : "") + (f && f.q === U.foco ? " foco" : "") + (f && alguna && f.q !== habla && !Game.CARTAS_HISTORIA[f.q] ? " calla" : "");
 		});
 	},
 

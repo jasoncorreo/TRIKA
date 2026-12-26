@@ -40,13 +40,13 @@ Oren: Aquí ningún elemento toma partido. Si pierdes, no culpes al paisaje.
 [entra: Oren (neutral) derecha]
 Oren: Me moviste. La piedra lo anota y yo disimulo.
 [si: mano abierta]
-Oren: Tus espíritus pisan esto sin que los empujes. Se nota en el suelo.
+Oren: Tus espíritus sirven sin que los empujes. Se nota en el suelo.
 [si no]
 Oren: Los tuyos entraron en fila. Orden y respeto se parecen. No siempre.
 [fin]
-Algo asoma entre las losas, mira la escoba y decide irse contigo.
+Entre las losas se enciende una línea de luz. Rodea la escoba y sube a tu mano, ya carta.
 [carta: nexo_oeste]
-Oren (tristeza): Ese salía cada tarde a mirar el camino. Conmigo, no. Con la otra.
+Oren (tristeza): Esa luz salía cada tarde hacia el camino. Conmigo, no. Con la otra.
 Ulu (duda): ¿Qué otra?
 [sale: Oren]
 Oren ya se ha puesto a barrer. No contesta.

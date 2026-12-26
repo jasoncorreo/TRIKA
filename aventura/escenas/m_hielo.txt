@@ -55,7 +55,7 @@ Vesna: No me ha ofrecido un arreglo. Qué extraño alivio.
 Vesna: La Orden dice lo mismo. Ojalá me bastara oírlo una vez más.
 [fin]
 [fin]
-Un espíritu sale de la única grieta del glaciar. Vesna no la había visto.
+De la única grieta del glaciar sube una luz blanca. Se cierra sobre sí misma: es una carta.
 [carta: hielo]
 Vesna (sorpresa): Esa grieta no estaba esta mañana.
 

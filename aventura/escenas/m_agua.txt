@@ -6,7 +6,7 @@
 [música: vn_tensa]
 Barcas en la arena, redes secas. Un banco de caracolas que nadie hace sonar.
 [entra: Maren (neutral) derecha]
-Maren: Chist. Estoy llamando a uno que antes contestaba al amanecer.
+Maren: Chist. Estoy llamando a uno que antes se encendía al amanecer.
 Sopla una caracola. El mar hace lo suyo y nada más.
 Maren (tristeza): Cada marea vuelven menos. Y mira el suelo.
 Una hilera de huellas cruza la arena mojada. No son de bota ni de pie.
@@ -45,9 +45,9 @@ Maren: Juegas como una red de arrastre. Déjame acostumbrarme.
 Maren: Vale. Juegas. Aún no sé qué más haces.
 [fin]
 [fin]
-En la caracola que ella dejó caer se ha metido un espíritu. No suelta ni un sonido.
+La caracola que ella dejó caer se llena de luz. Dentro, sin un sonido, hay una carta.
 [carta: agua]
-Maren (sorpresa): Ese no es de los míos. Ha salido del agua ahora mismo.
+Maren (sorpresa): Esa no es de las mías. Ha salido del agua ahora mismo.
 Junto a las huellas viejas hay una nueva. Todavía se está llenando.
 
 === derrota

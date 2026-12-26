@@ -36,7 +36,7 @@ Windcaller: Juguemos. Si hablo de islas con el estómago vacío, invento.
 [música: mapa]
 [entra: Windcaller (neutral) derecha]
 Windcaller: Me ganaste sin soplar. Eso duele en el oficio.
-Un espíritu baja planeando por la cuerda tensa y se queda a tu lado.
+Un espíritu baja por la cuerda tensa como una ráfaga. Al tocar tu mano, ya es carta.
 [carta: viento]
 [si: postura invocador_viento=aliado|rival]
 Windcaller: A ti te lo cuento. Allí arriba hay una isla que casi nunca se deja ver.

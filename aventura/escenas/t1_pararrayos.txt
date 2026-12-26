@@ -40,9 +40,9 @@ Stormcaller (alegre): Y la siete aguantó. Tienes buen pulso.
 Se sienta en un barril. Se le cierran los ojos a media frase.
 Stormcaller (tristeza): Si me duermo y cae uno... ¿quién cuenta hasta tres?
 [si: mano abierta]
-Tus espíritus se reparten entre las varas sin que nadie se lo pida.
+Tus cartas se encienden y cada espíritu toma una vara. Basta con que abras la mano.
 [si no]
-Ordenas guardia. Cada espíritu ocupa una vara y no se mueve de ella.
+Ordenas guardia. Cada espíritu toma una vara y no se mueve de ella.
 [fin]
 Ella sonríe, ya casi dormida, y te pone una carta tibia en la palma.
 [carta: pararrayos]

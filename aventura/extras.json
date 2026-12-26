@@ -9,27 +9,59 @@
   },
   "milo": {
    "corto": "MILO",
-   "mazo": 6,
+   "mazo": 11,
    "prefiere": "abierta",
-   "color": "#c98a4b"
+   "color": "#c98a4b",
+   "elemento": 8,
+   "ia": {
+    "ofensivo": 0.3,
+    "pesos": {
+     "capture": 1.2
+    }
+   }
   },
   "tam": {
    "corto": "TAM",
-   "mazo": 89,
+   "mazo": 84,
    "prefiere": "abierta",
-   "color": "#d99a3a"
+   "color": "#d99a3a",
+   "elemento": 1,
+   "ia": {
+    "pesos": {
+     "nexo": 0.3,
+     "nexo3": 0.3,
+     "gain": 1.3
+    }
+   }
   },
   "greta": {
    "corto": "GRETA",
-   "mazo": 30,
+   "mazo": 8,
    "prefiere": "abierta",
-   "color": "#7f9a56"
+   "color": "#7f9a56",
+   "elemento": 3,
+   "ia": {
+    "pesos": {
+     "nexo": 3,
+     "nexo3": 1.5,
+     "exposure": 1.6,
+     "potMe": 1.2
+    }
+   }
   },
   "bram_kessel": {
    "corto": "BRAM",
-   "mazo": 41,
+   "mazo": 1,
    "prefiere": "abierta",
-   "color": "#b5482f"
+   "color": "#b5482f",
+   "elemento": 1,
+   "ia": {
+    "ofensivo": 0.9,
+    "pesos": {
+     "exposure": 0.3,
+     "threat": 0.7
+    }
+   }
   },
   "maestra_odila": {
    "corto": "ODILA",
@@ -39,45 +71,101 @@
   },
   "rhea_vorn": {
    "corto": "RHEA",
-   "mazo": 62,
+   "mazo": 47,
    "prefiere": "cerrada",
-   "color": "#6d7a86"
+   "color": "#6d7a86",
+   "elemento": 8,
+   "ia": {
+    "pesos": {
+     "capture": 2.2,
+     "potMe": 0.6
+    }
+   }
   },
   "tesa": {
    "corto": "TESA",
    "mazo": 64,
    "prefiere": "",
-   "color": "#4e8f97"
+   "color": "#4e8f97",
+   "elemento": 4,
+   "ia": {
+    "pesos": {
+     "potMe": 1.7,
+     "capture": 1.4
+    }
+   }
   },
   "otto": {
    "corto": "OTTO",
-   "mazo": 15,
+   "mazo": 100,
    "prefiere": "abierta",
-   "color": "#b58a4a"
+   "color": "#b58a4a",
+   "elemento": 6,
+   "ia": {
+    "pesos": {
+     "exhumeLife": 3,
+     "spend": 1.3,
+     "threat": 1.2
+    }
+   }
   },
   "hob_calder": {
    "corto": "HOB",
-   "mazo": 31,
+   "mazo": 47,
    "prefiere": "",
-   "color": "#a4613a"
+   "color": "#a4613a",
+   "elemento": 6,
+   "ia": {
+    "ofensivo": 0.7,
+    "pesos": {
+     "exposure": 0.5,
+     "nexo": 0.5
+    }
+   }
   },
   "cirel": {
    "corto": "CIREL",
-   "mazo": 66,
+   "mazo": 70,
    "prefiere": "",
-   "color": "#8fb4cc"
+   "color": "#8fb4cc",
+   "elemento": 5,
+   "ia": {
+    "pesos": {
+     "exposure": 1.5,
+     "threat": 1.2,
+     "exhumeLife": 0.5
+    }
+   }
   },
   "corvin_dast": {
    "corto": "DAST",
-   "mazo": 40,
+   "mazo": 100,
    "prefiere": "cerrada",
-   "color": "#59627c"
+   "color": "#59627c",
+   "elemento": 2,
+   "ia": {
+    "pesos": {
+     "threat": 1.6,
+     "exposure": 1.6,
+     "nexo": 1.5,
+     "capture": 0.8
+    }
+   }
   },
   "ivo_sarn": {
    "corto": "IVO",
-   "mazo": 36,
+   "mazo": 84,
    "prefiere": "cerrada",
-   "color": "#b89a3e"
+   "color": "#b89a3e",
+   "elemento": 7,
+   "ia": {
+    "ofensivo": 0.3,
+    "pesos": {
+     "keep": 0.6,
+     "keepPower": 0.6,
+     "stress": 1.3
+    }
+   }
   },
   "nell": {
    "corto": "NELL",
@@ -105,81 +193,176 @@
   },
   "novato_del_torneo": {
    "corto": "ROOKIE",
-   "mazo": 28,
+   "mazo": 11,
    "prefiere": "abierta",
-   "color": "#5f86b8"
+   "color": "#5f86b8",
+   "elemento": 8,
+   "ia": {
+    "ofensivo": 0.3,
+    "pesos": {
+     "exposure": 0,
+     "nexo": 0.5
+    }
+   }
   },
   "oren": {
    "corto": "OREN",
-   "mazo": 46,
+   "mazo": 1,
    "prefiere": "",
-   "color": "#b9b19c"
+   "color": "#b9b19c",
+   "elemento": 0,
+   "ia": {
+    "pesos": {
+     "nexo": 3,
+     "nexo3": 1.5,
+     "nexoBlock": 1.5,
+     "exposure": 1.25,
+     "threat": 1.2
+    }
+   }
   },
   "maren": {
    "corto": "MAREN",
-   "mazo": 80,
+   "mazo": 8,
    "prefiere": "abierta",
-   "color": "#3f7fa6"
+   "color": "#3f7fa6",
+   "elemento": 2,
+   "ia": {
+    "pesos": {
+     "potMe": 1.3,
+     "capture": 1.4
+    }
+   }
   },
   "invocador_viento": {
    "corto": "WINDCALLER",
-   "mazo": 27,
+   "mazo": 64,
    "prefiere": "abierta",
-   "color": "#d58c74"
+   "color": "#d58c74",
+   "elemento": 6,
+   "ia": {
+    "ofensivo": 0.5,
+    "pesos": {
+     "capture": 1.6,
+     "exposure": 0.6
+    }
+   }
   },
   "vesna": {
    "corto": "VESNA",
-   "mazo": 12,
+   "mazo": 47,
    "prefiere": "cerrada",
-   "color": "#b7cad6"
+   "color": "#b7cad6",
+   "elemento": 5,
+   "ia": {
+    "pesos": {
+     "exposure": 1.8,
+     "threat": 1.4,
+     "triada": 1.5
+    }
+   }
   },
   "invocadora_tormentas": {
    "corto": "STORMCALLER",
-   "mazo": 68,
+   "mazo": 100,
    "prefiere": "",
-   "color": "#5a68b0"
+   "color": "#5a68b0",
+   "elemento": 4,
+   "ia": {
+    "pesos": {
+     "potMe": 1.8,
+     "gain": 1.6,
+     "triada": 2
+    }
+   }
   },
   "brann": {
    "corto": "BRANN",
-   "mazo": 75,
+   "mazo": 70,
    "prefiere": "",
-   "color": "#a8432a"
+   "color": "#a8432a",
+   "elemento": 1,
+   "ia": {
+    "ofensivo": 0.35,
+    "pesos": {
+     "power": 0.4,
+     "keep": 1.2
+    }
+   }
   },
   "invocador_desierto": {
    "corto": "DUNECALLER",
-   "mazo": 20,
+   "mazo": 1,
    "prefiere": "",
-   "color": "#c2a067"
+   "color": "#c2a067",
+   "elemento": 3,
+   "ia": {
+    "pesos": {
+     "threat": 1.5,
+     "exposure": 2,
+     "spend": 1.8,
+     "capture": 0.8
+    }
+   }
   },
   "varek": {
    "corto": "VAREK",
-   "mazo": 48,
+   "mazo": 84,
    "prefiere": "",
-   "color": "#6d5a86"
+   "color": "#6d5a86",
+   "elemento": 7,
+   "ia": {
+    "pesos": {
+     "exhumeLife": 0.75,
+     "gain": 1.25,
+     "keep": 0.9
+    }
+   }
   },
   "encadenador": {
    "corto": "CHAINBINDER",
-   "mazo": 18,
+   "mazo": 8,
    "prefiere": "cerrada",
-   "color": "#6f7078"
+   "color": "#6f7078",
+   "elemento": 0,
+   "ia": {
+    "pesos": {
+     "capture": 2.4
+    }
+   }
   },
   "paso_curioso": {
    "corto": "CAMINANTE",
-   "mazo": 11,
+   "mazo": 70,
    "prefiere": "abierta",
-   "color": "#8c9a6a"
+   "color": "#8c9a6a",
+   "elemento": 0
   },
   "paso_calculista": {
    "corto": "CALCULISTA",
-   "mazo": 55,
+   "mazo": 64,
    "prefiere": "",
-   "color": "#6f8c94"
+   "color": "#6f8c94",
+   "elemento": 0,
+   "ia": {
+    "pesos": {
+     "potMe": 1.6,
+     "exposure": 1.4
+    }
+   }
   },
   "paso_veterano": {
    "corto": "VETERANO",
-   "mazo": 9,
+   "mazo": 100,
    "prefiere": "",
-   "color": "#8a7a66"
+   "color": "#8a7a66",
+   "elemento": 0,
+   "ia": {
+    "pesos": {
+     "threat": 1.3,
+     "capture": 1.2
+    }
+   }
   }
  },
  "npcs_propios": [],
@@ -189,7 +372,7 @@
    "Fia"
   ],
   "somna": [
-   672,
+   548,
    "Somna"
   ],
   "gorm": [
@@ -201,7 +384,7 @@
    "Tobbin"
   ],
   "lira": [
-   314,
+   2661,
    "Lira"
   ],
   "nocto": [
@@ -219,6 +402,10 @@
   "septima": [
    638,
    "Septima"
+  ],
+  "bolt": [
+   437,
+   "Bolt"
   ],
   "quemado": [
    158,

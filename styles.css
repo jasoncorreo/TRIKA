@@ -46,7 +46,7 @@ html { height: 100%; overflow: hidden; }
 .con-fondos #titulo { background: radial-gradient(ellipse at 50% 50%, rgba(8, 9, 16, 0.74) 0%, rgba(8, 9, 16, 0.42) 55%, rgba(6, 6, 12, 0.72) 100%), #0b0c14 url("img/fondos/titulo.jpg") center / cover no-repeat; }
 .con-fondos #mazos { background: linear-gradient(rgba(6, 6, 11, 0.62), rgba(6, 6, 11, 0.62)), #0b0c14 url("img/fondos/biblioteca.jpg") center / cover no-repeat; }
 /* la subasta deja entrever la mesa (z-index -1: encima de su velo y debajo del panel) */
-.con-fondos #auction::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0.82; background: linear-gradient(rgba(6, 5, 12, 0.45), rgba(6, 5, 12, 0.45)), url("img/fondos/subasta.jpg") center / cover no-repeat; }
+.con-fondos #auction::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgba(6, 5, 12, 0.18), rgba(6, 5, 12, 0.34)), url("img/fondos/subasta.jpg") center / cover no-repeat; }
 .con-fondos #album { background: linear-gradient(rgba(10, 8, 8, 0.8), rgba(10, 8, 8, 0.86)), #0d0b0e url("img/fondos/album.jpg") center / cover no-repeat; }
 @media (prefers-reduced-motion: reduce) { #ambiente .am-capa, #ambiente .am-velo { transition: none; } }
 
@@ -319,19 +319,30 @@ html { height: 100%; overflow: hidden; }
 /* ------------------------------------------------------------ SUBASTA DE INICIO (Game.Auction en js/interfaz/viewer.js) */
 #auction { position: fixed; inset: 0; z-index: 25; background: radial-gradient(circle at 50% 45%, rgba(20, 16, 40, 0.55), rgba(0, 0, 0, 0.78)); display: flex; align-items: center; justify-content: center; }
 #auction[hidden] { display: none; }
-#auction .auction-panel { width: min(92vw, 560px); background: linear-gradient(#1c1f33, #12141f); color: #fff; border: 1px solid rgba(233, 201, 138, 0.45);
-	border-radius: 14px; padding: 18px 22px 20px; box-sizing: border-box; text-align: center; box-shadow: 0 0 40px rgba(233, 201, 138, 0.18); animation: subasta-entra .35s ease-out; }
-#auction h2 { margin: 0 0 6px; font-size: 1.5em; color: #e9c98a; letter-spacing: .06em; text-transform: uppercase; }
-#auction .note { opacity: .8; font-size: .92em; margin: 4px 0 12px; }
-#auction button { font: inherit; color: #fff; background: #2a2f58; border: 1px solid #4a5290; border-radius: 7px; padding: 6px 14px; cursor: pointer; }
-#auction button:hover { background: #384080; }
-#auction button.oro { background: linear-gradient(#5a4720, #3d2f12); border-color: #b8903f; color: #e9c98a; font-weight: 600; }
-#auction .auction-who { font-weight: 700; margin: 6px 0 10px; font-size: 1.1em; }
-#auction .auction-who.blue { color: #7fc0ff; } #auction .auction-who.red { color: #ff8a80; }
+#auction .auction-panel { --carta: min(13vw, 25vh, 150px); position: relative; width: min(97vw, 1090px); padding: 20px 26px 22px; box-sizing: border-box; text-align: center; color: #efe6d0; font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+	background: linear-gradient(rgba(16, 13, 24, 0.86), rgba(8, 7, 13, 0.93)); border: 1px solid #b8903f; border-radius: 6px; box-shadow: inset 0 0 0 5px rgba(10, 8, 15, 0.9), inset 0 0 0 6px rgba(212, 176, 90, 0.42), 0 18px 70px rgba(0, 0, 0, 0.75); animation: subasta-entra .35s ease-out; }
+#auction .auction-sobre { font-size: .82em; letter-spacing: .22em; text-transform: uppercase; color: #b9a274; }
+#auction h2 { margin: 2px 0 8px; font-size: 2em; font-weight: 400; color: #f3d891; text-shadow: 0 2px 10px rgba(0, 0, 0, .8); }
+#auction h2::after { content: ""; display: block; width: min(320px, 60%); height: 1px; margin: 8px auto 0; background: linear-gradient(90deg, transparent, #d4b05a, transparent); }
+#auction .note { margin: 4px auto 6px; max-width: 640px; line-height: 1.4; color: #d9cfb8; }
+#auction .auction-mas { margin: 0 auto 8px; max-width: 640px; font-size: .92em; color: #cbbf9f; }
+#auction .auction-mas summary { display: inline-block; padding: 6px 10px; cursor: pointer; color: #e2c67e; text-decoration: underline; text-underline-offset: 3px; }
+#auction .auction-mas p { margin: 4px 0 6px; line-height: 1.4; text-align: left; }
+#auction button { font: inherit; min-height: 44px; color: #efe6d0; background: rgba(38, 33, 50, 0.95); border: 1px solid #7d6a3f; border-radius: 4px; padding: 6px 20px; cursor: pointer; }
+#auction button:hover { background: #3a3249; }
+#auction button.oro { background: linear-gradient(#6d5522, #41310f); border-color: #d4b05a; color: #ffe9b8; }
+#auction button.oro:hover { background: linear-gradient(#83682c, #513d14); }
+#auction .auction-who { margin: 4px 0 8px; font-size: 1.05em; }
+#auction .auction-who.blue { color: #8fc8ff; } #auction .auction-who.red { color: #ff9a8e; }
 /* mano inicial en la subasta (se puja después de verla) */
-#auction .auction-hand-title { font-size: .9em; color: #e9c98a; margin: 2px 0 6px; }
-#auction .auction-hand { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0 0 4px; }
-#auction .mini { position: relative; width: 54px; height: 54px; border-radius: 7px; background: linear-gradient(160deg, #3a3f5c, #1e2135); border: 1px solid rgba(233, 201, 138, .45); font-weight: 800; font-size: .95em; color: #fff; }
+#auction .auction-hand-title { margin: 2px 0 4px; font-size: .95em; color: #cbbf9f; }
+#auction .auction-hand-title b { display: block; margin-top: 2px; font-weight: 400; font-size: 1.1em; color: #f3d891; }
+#auction .auction-hand { display: flex; flex-wrap: wrap; justify-content: center; margin: 14px 0 12px; }
+#auction .mini { position: relative; width: var(--carta); height: var(--carta); margin: 0 calc(var(--carta) * -0.035); border-radius: 8%; background: linear-gradient(160deg, #3a3f5c, #1e2135); border: 1px solid rgba(233, 201, 138, .45); box-sizing: border-box; font-weight: 800; font-size: .95em; color: #fff; transform: translateY(var(--baja, 0)) rotate(var(--giro, 0deg)); transition: transform .16s ease-out; }
+#auction .mini canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+#auction .mini.pintada { background: none; border-color: transparent !important; }
+#auction .mini.pintada canvas { opacity: 1; }
+#auction .mini.pintada span { visibility: hidden; }
 #auction .mini span { position: absolute; line-height: 1; }
 #auction .mini .t { top: 4px; left: 50%; transform: translateX(-50%); }
 #auction .mini .b { bottom: 4px; left: 50%; transform: translateX(-50%); }
@@ -340,32 +351,34 @@ html { height: 100%; overflow: hidden; }
 #auction .mini .m { top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: .72em; color: #9fd8ff; font-weight: 700; }
 #auction .mini.el-1 { border-color: #e0663c; } #auction .mini.el-2 { border-color: #4c8fe0; } #auction .mini.el-3 { border-color: #a8834a; } #auction .mini.el-4 { border-color: #e8d24a; }
 #auction .mini.el-5 { border-color: #9be6f0; } #auction .mini.el-6 { border-color: #b6e0b0; } #auction .mini.el-7 { border-color: #a35fd0; } #auction .mini.el-8 { border-color: #4fa860; }
-#auction .note.small { font-size: .82em; margin: 4px 0 10px; }
 #auction .auction-row { display: flex; justify-content: center; align-items: center; gap: 10px; }
 #auction .auction-row button { width: 44px; height: 44px; font-size: 1.4em; padding: 0; }
-#auction #auction-bid { width: 92px; height: 56px; font-size: 2em; text-align: center; color: #e9c98a; background: #0b0c18; border: 2px solid #b8903f; border-radius: 10px; }
+#auction #auction-bid { width: 92px; height: 56px; font-size: 2em; text-align: center; color: #e9c98a; background: #0b0a12; border: 1px solid #b8903f; border-radius: 4px; }
 #auction .auction-chips { display: flex; justify-content: center; gap: 6px; margin: 10px 0 4px; }
 #auction .auction-chips button { padding: 2px 12px; border-radius: 99px; }
-#auction .auction-left { min-height: 1.3em; margin: 6px 0 0; color: #9fd8ff; font-size: .92em; }
+#auction .auction-left { min-height: 1.3em; margin: 6px 0 0; color: #d9cfb8; }
 #auction .auction-err { min-height: 1.2em; margin: 2px 0; color: #ff8a80; font-size: .9em; }
 #auction .auction-actions { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
-/* revelado: dos sobres que tiemblan, se abren (giro 3D) y cuentan; el ganador crece y brilla; empate: una moneda gira */
-#auction .auction-reveal { position: relative; display: flex; align-items: center; justify-content: center; gap: 26px; margin: 14px 0 38px; perspective: 700px; min-height: 170px; }
-#auction .sobre { position: relative; width: 120px; height: 150px; transition: transform .5s cubic-bezier(.2, .8, .3, 1.2), filter .4s, opacity .4s; animation: subasta-tiembla .18s ease-in-out infinite alternate; }
-#auction .sobre .cara { position: absolute; inset: 0; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2px solid rgba(255, 255, 255, .35); }
-#auction .sobre .tapa { font-size: 3.2em; font-weight: 700; color: rgba(255, 255, 255, .85); }
-#auction .sobre.blue .cara { background: linear-gradient(160deg, #2d5fae, #142c5c); }
-#auction .sobre.red .cara { background: linear-gradient(160deg, #b23a3a, #561616); }
+/* revelado: el dorso de cada uno tiembla, se vuelve y cuenta; quien gana crece y brilla; empate: una moneda gira */
+#auction .auction-reveal { position: relative; display: flex; align-items: center; justify-content: center; gap: clamp(8px, 3vw, 34px); margin: 22px 0 14px; perspective: 700px; min-height: 236px; }
+#auction .lado-subasta { position: relative; width: min(42%, 330px); --luz: rgba(90, 160, 255, .5); }
+#auction .lado-subasta.red { --luz: rgba(255, 96, 78, .5); }
+#auction .rostro { position: absolute; z-index: 0; right: -34%; bottom: 0; height: 300px; opacity: .92; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .8)); -webkit-mask-image: linear-gradient(#000 62%, transparent); mask-image: linear-gradient(#000 62%, transparent); pointer-events: none; }
+#auction .sobre { position: relative; z-index: 1; width: 100%; height: 190px; transition: transform .5s cubic-bezier(.2, .8, .3, 1.2), filter .4s, opacity .4s; animation: subasta-tiembla .18s ease-in-out infinite alternate; }
+#auction .sobre .cara { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+#auction .sobre .tapa { left: 50%; right: auto; width: 150px; margin-left: -75px; inset-block: 20px; border-radius: 12px; background: url("img/card-back.png") center / cover no-repeat; box-shadow: 0 0 34px 6px var(--luz); }
+#auction .sobre .tapa span { font-size: 3.4em; color: #ffe9b8; text-shadow: 0 0 12px #000, 0 2px 4px #000; }
 /* giro plano (sin 3D: nunca se ve al revés ni en espejo): el sobre se estrecha con el «?», cambia de cara y se ensancha con el número */
 #auction .sobre .abre { display: none; }
 #auction .cerrando .sobre { animation: subasta-cierra .22s ease-in forwards; }
 #auction .abierto .sobre { animation: subasta-abre .3s ease-out forwards; }
 #auction .abierto .sobre .tapa { display: none; }
 #auction .abierto .sobre .abre { display: flex; }
-#auction .sobre .num { font-size: 3.4em; font-weight: 800; color: #ffe7a8; text-shadow: 0 0 12px rgba(255, 210, 120, .7); line-height: 1; }
-#auction .sobre small { opacity: .8; }
-#auction .sobre .quien { position: absolute; bottom: -24px; left: 0; right: 0; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .85em; }
-#auction .vs { font-weight: 800; color: #e9c98a; font-size: 1.4em; opacity: .8; }
+#auction .sobre .num { font-size: 3.4em; color: #ffe7a8; text-shadow: 0 0 14px var(--luz), 0 2px 6px #000; line-height: 1; }
+#auction .sobre small { font-size: 1em; color: #d9cfb8; }
+#auction .lado-subasta .quien { position: relative; z-index: 2; margin-top: 4px; font-size: 1.15em; color: #8fc8ff; text-shadow: 0 1px 4px #000; }
+#auction .lado-subasta.red .quien { color: #ff9a8e; }
+#auction .vs { color: #d4b05a; font-size: 1.6em; }
 #auction .fin.gana-player .sobre.blue, #auction .fin.gana-opponent .sobre.red { animation: none; transform: scale(1.16); filter: drop-shadow(0 0 18px rgba(255, 215, 120, .95)); z-index: 2; }
 #auction .fin.gana-player .sobre.red, #auction .fin.gana-opponent .sobre.blue { animation: none; opacity: .45; filter: grayscale(.6); transform: scale(.9); }
 #auction .moneda { position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; transform-style: preserve-3d; opacity: 0; pointer-events: none; z-index: 3; }
@@ -375,20 +388,23 @@ html { height: 100%; overflow: hidden; }
 #auction .empate .moneda { opacity: 1; animation: subasta-moneda-azul 1.45s cubic-bezier(.25, .7, .3, 1) forwards; }
 #auction .empate .moneda.cae-rojo { animation-name: subasta-moneda-rojo; }
 #auction .fin .moneda { animation-play-state: paused; opacity: 0; transition: opacity .4s; }
-#auction .auction-verdict { min-height: 1.6em; margin-top: 0; font-size: 1.7em; font-weight: 800; letter-spacing: .05em; color: #ffe7a8; text-shadow: 0 0 14px rgba(255, 200, 90, .8); }
+#auction .auction-verdict { min-height: 1.5em; margin-top: 0; font-size: 2em; color: #ffe7a8; text-shadow: 0 0 14px rgba(255, 200, 90, .55), 0 2px 6px #000; }
 #auction .auction-reveal.fin ~ .auction-verdict { animation: subasta-golpe .5s cubic-bezier(.2, .9, .3, 1.4); }
-#auction .auction-cost { min-height: 1.3em; font-size: 1.1em; font-weight: 700; color: #ffb35c; }
+#auction .auction-cost { min-height: 1.3em; font-size: 1.1em; color: #f0b878; }
 #auction .auction-reveal.fin ~ .auction-cost { animation: subasta-entra .4s ease-out; }
 /* SUBASTA DE CARTAS (27-nov-2026): cartas marcadas boca abajo; en la revelación, dorsos; las del ganador vuelan al Destierro boca arriba */
-#auction .mini.elegible { cursor: pointer; transition: transform .12s; }
-#auction .mini.elegible:hover { transform: translateY(-3px); }
-#auction .mini.sel { background: repeating-linear-gradient(45deg, #3d2f12 0 6px, #5a4720 6px 12px); border: 2px solid #e9c98a; transform: translateY(-6px); }
+#auction .mini.elegible { cursor: pointer; }
+#auction .mini.elegible:hover, #auction .mini.elegible:focus-visible { transform: translateY(calc(var(--baja, 0px) - 10px)) rotate(var(--giro, 0deg)) scale(1.06); z-index: 3; }
+#auction .mini.elegible:focus-visible { outline: 2px solid #ffe9b8; outline-offset: 2px; }
+#auction .mini.sel { transform: translateY(calc(var(--baja, 0px) - 16px)) rotate(var(--giro, 0deg)); }
+#auction .mini.sel canvas { opacity: 0; }
+#auction .mini.sel::before, #auction .dorso { background: url("img/card-back.png") center / cover no-repeat; border-radius: 8%; }
+#auction .mini.sel::before { content: ""; position: absolute; inset: 6.5%; box-shadow: 0 0 20px rgba(255, 214, 120, .55); }
 #auction .mini.sel span { visibility: hidden; }
-#auction .mini.sel span.n { visibility: visible; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 1.5em; color: #ffe9b8; }
-#auction .cartas .sobre { width: 170px; }
-#auction .dorsos { display: flex; justify-content: center; gap: 4px; min-height: 46px; margin-bottom: 4px; }
-#auction .dorso { width: 34px; height: 46px; border-radius: 5px; border: 1px solid #e9c98a; background: repeating-linear-gradient(45deg, #3d2f12 0 5px, #5a4720 5px 10px); animation: subasta-entra .3s ease-out both; }
-#auction .dorsos .mini { width: 40px; height: 46px; font-size: .7em; }
+#auction .mini.sel span.n { visibility: visible; top: 50%; left: 50%; width: 1.7em; line-height: 1.7em; transform: translate(-50%, -50%); font-size: 1.3em; color: #2a1c05; background: radial-gradient(circle at 35% 30%, #ffe9b0, #c0933c); border-radius: 50%; box-shadow: 0 2px 8px rgba(0, 0, 0, .7); }
+#auction .dorsos { display: flex; justify-content: center; min-height: 92px; margin-bottom: 6px; }
+#auction .dorso { width: 74px; height: 74px; margin: 0 -13px; box-shadow: 0 4px 12px rgba(0, 0, 0, .6); animation: subasta-entra .3s ease-out both; }
+#auction .dorsos .mini { width: 90px; height: 90px; margin: 0 -14px; font-size: .8em; }
 #auction .dorsos .mini.vuela { animation: subasta-al-destierro 1.4s ease-in .6s forwards; }
 #auction .dorsos.vuelve .dorso { animation: subasta-a-la-mano .7s ease-in forwards; }
 @keyframes subasta-al-destierro { 0% { transform: none; opacity: 1; } 30% { transform: translateY(-8px) scale(1.1); opacity: 1; } 100% { transform: translate(60px, -90px) scale(.3) rotate(240deg); opacity: 0; } }
@@ -400,7 +416,9 @@ html { height: 100%; overflow: hidden; }
 @keyframes subasta-golpe { 0% { transform: scale(2.2); opacity: 0; } 60% { transform: scale(.92); opacity: 1; } 100% { transform: scale(1); } }
 @keyframes subasta-moneda-azul { from { transform: translateY(-40px) rotateY(0deg); } to { transform: translateY(0) rotateY(1800deg); } }
 @keyframes subasta-moneda-rojo { from { transform: translateY(-40px) rotateY(0deg); } to { transform: translateY(0) rotateY(1980deg); } }
-@media (prefers-reduced-motion: reduce) { #auction .sobre, #auction .moneda, #auction .auction-panel { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { #auction .sobre, #auction .moneda, #auction .auction-panel, #auction .mini { animation: none !important; transition: none !important; } }
+#auction .quieto, #auction .quieto .sobre, #auction .quieto .moneda, #auction .quieto .mini { animation: none !important; transition: none !important; }
+@media (max-height: 520px) { #auction .auction-panel { padding: 8px 18px 10px; } #auction .note { max-width: none; margin: 0; } #auction .auction-mas { margin: 0; max-width: none; } #auction .auction-mas summary { padding: 2px 10px; } #auction .auction-hand-title b { display: inline; margin-left: 10px; } #auction .auction-left, #auction .auction-err { min-height: 0; margin: 0; } #auction .auction-actions { margin-top: 4px; } #auction h2 { font-size: 1.3em; margin: 0 0 2px; } #auction .auction-sobre, #auction .auction-who { display: none; } #auction .auction-hand { margin: 8px 0 4px; } #auction .auction-reveal { min-height: 0; margin: 4px 0; } #auction .sobre { height: 150px; } #auction .rostro { height: 210px; } }
 
 /* 6 y 9 subrayados en los valores de las cartas (ORIENTACION_POR_DUENO: boca abajo se confunden) */
 #viewer .rk u, #auction .mini u { text-decoration: underline; text-underline-offset: 2px; }
@@ -844,6 +862,16 @@ button, .item { touch-action: manipulation; }
 #auction .auction-panel.revela { overflow: visible; }   /* resultado: las animaciones se salen del recuadro y no deben sacar barras de desplazamiento */
 /* pantalla de pie */
 @media (max-aspect-ratio: 1/1) {
+	#auction .auction-panel { --carta: min(22vw, 15vh, 150px); width: min(97vw, 680px); padding: 14px 12px 16px; }
+	#auction h2 { font-size: 1.6em; }
+	#auction .mini { --giro: 0deg !important; --baja: 0px !important; margin: 0; }
+	#auction .auction-reveal { min-height: 210px; }
+	#auction .sobre { height: 176px; }
+	#auction .sobre .tapa { width: 112px; margin-left: -56px; inset-block: 32px; }
+	#auction .dorso { width: 52px; height: 52px; margin: 0 -13px; }
+	#auction .dorsos { min-height: 74px; }
+	#auction .dorsos .mini { width: 68px; height: 68px; margin: 0 -15px; }
+	#auction .rostro { display: none; }
 	#menu-btn svg { height: max(3vh, 24px); width: max(3vh, 24px); }
 	#corner-btns { top: calc(1% + 2px); right: calc(1% + max(3vh, 24px) + 13px); gap: 8px; }
 	#corner-btns button { width: max(3vh, 27px); height: max(3vh, 27px); }
@@ -893,15 +921,6 @@ button, .item { touch-action: manipulation; }
 	#tutorial-guia { max-height: 58vh; font-size: 0.72em; }
 	#titulo #titulo-aprender .ap-lista, #titulo #titulo-aprender .ap-progreso, #titulo #titulo-aprender button[data-volver] { grid-column: 1 / -1; }
 	#titulo #aprender-lista { max-height: 46vh; }
-	#auction .auction-panel { width: min(96vw, 680px); padding: 8px 14px; font-size: 13px; }
-	#auction h2 { font-size: 1.2em; margin-bottom: 2px; }
-	#auction .note { margin: 2px 0 4px; line-height: 1.25; }
-	#auction .auction-who { margin: 2px 0; }
-	#auction .auction-left { margin: 2px 0 0; }
-	#auction .auction-actions { margin-top: 4px; }
-	#auction .auction-reveal { min-height: 120px; margin: 14px 0 34px; }
-	#auction .sobre { height: 120px; }
-	#auction .auction-verdict { margin-top: 0; }
 }
 
 /* Ayuda de reglas y bonos (borrador) */
@@ -1302,10 +1321,16 @@ input, textarea { -webkit-touch-callout: default; -webkit-user-select: text; use
 #novela .nv-retrato.encima { position: absolute; left: 0; right: 0; bottom: 0; margin: 0 auto; opacity: 0; transition: opacity 0.25s; }
 #novela .nv-retrato.encima.ver { opacity: 1; }
 #novela .nv-silueta { display: block; height: 92%; max-width: 100%; }
-#novela .nv-medalla { width: min(74%, 40vh); aspect-ratio: 1; margin-bottom: 24vh; border: 5px solid #d4b05a; border-radius: 50%; overflow: hidden; background: #15172a; box-shadow: 0 0 0 3px rgba(10, 9, 16, 0.8), 0 0 44px 8px rgba(255, 226, 160, 0.32); }
-#novela .nv-medalla img { display: block; width: 100%; height: 100%; object-fit: cover; }
+#novela .nv-espiritu { position: relative; width: min(84%, 44vh); aspect-ratio: 1; margin-bottom: 23vh; animation: nvEspiritu 0.9s ease-out, nvFlota 4.2s ease-in-out 0.9s infinite; }
+#novela .nv-espiritu::before { content: ""; position: absolute; inset: -34%; border-radius: 50%; background: radial-gradient(circle, var(--luz) 0%, transparent 66%); opacity: calc(var(--fuerza) * 0.5); animation: nvLuz 3.4s ease-in-out infinite; }
+#novela .nv-espiritu canvas { position: relative; display: block; width: 100%; height: 100%; }
+#novela .nv-espiritu.apagada canvas, #novela .nv-espiritu.candado canvas { filter: grayscale(0.8) brightness(0.52); }
+#novela .nv-espiritu.apagada::before, #novela .nv-espiritu.candado::before { display: none; }
+#novela .nv-espiritu .nv-candado { position: absolute; inset: 6%; width: 88%; height: 88%; }
+@keyframes nvEspiritu { from { opacity: 0; transform: scale(0.72) rotate(-5deg); filter: brightness(2.4); } }
+@keyframes nvLuz { 50% { transform: scale(1.09); opacity: calc(var(--fuerza) * 0.34); } }
 #novela .nv-chispa { width: min(60%, 30vh); margin-bottom: 30vh; }
-#novela .nv-fig.habla .nv-medalla, #novela .nv-fig.habla .nv-chispa { animation: nvFlota 2.6s ease-in-out infinite; }
+#novela .nv-fig.habla .nv-chispa { animation: nvFlota 2.6s ease-in-out infinite; }
 @keyframes nvFlota { 50% { transform: translateY(-8px); } }
 #novela .nv-barra { position: absolute; z-index: 4; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 12px; padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px; cursor: default; }
 #novela .nv-barra h1 { flex: 1; margin: 0; font-size: 18px; font-weight: 400; color: #f0d48c; text-shadow: 0 1px 4px #000; }
@@ -1364,7 +1389,7 @@ input, textarea { -webkit-touch-callout: default; -webkit-user-select: text; use
 	#novela { --sobre: calc(min(204px + 60px * (var(--letra) - 1) * 4, 46vh) + 2.6vh - 193px + env(safe-area-inset-bottom, 0px)); }
 	#novela .nv-fig, #novela .nv-fig.i, #novela .nv-fig.c, #novela .nv-fig.d { left: 2%; right: auto; width: 96%; height: calc(100% - 300px - env(safe-area-inset-top, 0px)); bottom: 190px; }
 	#novela .nv-fig.esta:not(.foco) { opacity: 0; }
-	#novela .nv-medalla { margin-bottom: 9vh; }
+	#novela .nv-espiritu { margin-bottom: 11vh; }
 	#novela .nv-chispa { margin-bottom: 14vh; }
 	#novela .nv-barra { flex-wrap: wrap; gap: 6px; }
 	#novela .nv-barra h1 { flex: 1 0 100%; font-size: 16px; }

@@ -4,14 +4,14 @@
 [fondo: cima_tormenta]
 [música: vn_tensa]
 [sonido: LIGHTNING]
-La escalera sube entre engranajes parados. Arriba, dormida como una campana, está Septima.
+La escalera sube entre engranajes parados. Arriba, en un sello del tamaño de una campana, duerme Septima.
 Ulu (habla): Mira el nudo: tres trazos. Línea acostada, línea de pie y línea cruzada.
 Ulu (habla): Con los tres al terminar tu jugada, ganas. Una línea rival los apaga.
 [si: bandera farol_somna=descansa]
-Abajo, a lo lejos, hay un farol apagado a propósito. Alguien duerme tranquilo.
+Abajo, a lo lejos, hay un farol apagado a propósito. Bajo una gorra, una carta descansa.
 [fin]
 [si: bandera farol_somna=enciende]
-Abajo, a lo lejos, los faroles brillan todos iguales. Uno parpadea como si bostezara.
+Abajo, a lo lejos, los faroles brillan todos iguales. Uno parpadea, a punto de dormirse.
 [fin]
 [entra: Bram (neutral) izquierda]
 [si: postura bram=aliado|rival]
@@ -80,8 +80,8 @@ Corvin Dast (neutral): Gracias por no mirarme.
 [sonido: CRYSTAL]
 El reloj arranca. Se adelanta, duda, se atrasa. Cada espíritu empuja cuando quiere.
 Tesa (alegre): Va desfasado. Tres minutos. Es el peor trabajo de mi vida. Me encanta.
-[entra: Septima (alegre) derecha]
-Septima (alegre): ¿Ya es mañana?
+[entra: Septima derecha]
+El sello de la torre se enciende entero y cae en tus manos, ya carta. Por fin es mañana.
 [carta: septima]
 Los caldereros izan el Estandarte de Ferrum y te lo ponen en las manos.
 La Voluntad: Uno de ustedes empieza a entender.
@@ -105,7 +105,7 @@ Los candados se cierran a la vez. Un solo golpe, limpio. Después, nada.
 El reloj anda. Ni un segundo de más. No se oye ni el vapor.
 Corvin Dast (neutral): Escucha. Nadie corre. Nadie se ahoga.
 Tesa (tristeza): Nadie hace nada. Tic no quiere marcar el compás.
-Tesa (enojo): Voy a detenerte. No hoy. Cuando sepa cómo devolverles la voz.
+Tesa (enojo): Voy a detenerte. No hoy. Cuando sepa cómo devolverles la luz.
 [elección: t1_c9_tesa]
 > Ofrecerle quedarse a afinarlo (confianza tesa +1; bandera tesa_oferta=si)
 > Dejar que se marche (respeto tesa +1; confianza corvin_dast +1)
@@ -115,8 +115,8 @@ Tesa (neutral): Se afina lo que suena.
 Te mira una vez más, por si cambias de idea. Luego baja.
 [fin]
 [sale: Tesa]
-[entra: Septima (neutral) derecha]
-Septima despierta y espera una orden. No pregunta qué día es.
+[entra: Septima (candado) derecha]
+La carta de Septima baja hasta tu mano a la hora exacta. Obedece. No brilla.
 [carta: septima]
 El gremio iza el Estandarte de Ferrum. Aplauden a la hora exacta.
 La Voluntad: Uno de ustedes empieza a entender.
@@ -167,7 +167,7 @@ Corvin Dast (neutral): Enséñame qué salvas cuando sube el agua.
 [varía]
 Tesa (neutral): El reloj no ha fallado ni un segundo. Vengo a hacer que falle algo.
 [o]
-Tesa (tristeza): Traje a Bolt. Todavía habla. Quería que lo supieras.
+Tesa (tristeza): Traje a Bolt. Todavía brilla. Quería que lo supieras.
 Tesa (neutral): Juega.
 [o]
 [si: fama temible]

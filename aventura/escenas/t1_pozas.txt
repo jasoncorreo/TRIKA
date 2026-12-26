@@ -23,9 +23,9 @@ Ulu (habla): Aquí se practica. Ganes o pierdas, el agua no lleva actas.
 [música: vn_tranquila]
 La partida termina y quien jugaba se despide con la mano.
 [sonido: ELEM_AGUA]
-Algo croa. Entre los hongos de la orilla, un sapito te mira fijo.
-Ulu (celebra): Lleva toda la partida opinando. Creo que le gustaste.
-Salta a tu zapato y se niega a bajar.
+Algo croa entre los hongos de la orilla. Una luz verde da tres saltos hacia ti.
+Ulu (celebra): Lleva toda la partida mirando. Creo que ya eligió mano.
+El último salto termina en tu palma. Ya es una carta, y está húmeda.
 [carta: pozas]
 En la otra orilla, unas piedras asoman del río. Antes no las habías visto.
 Ulu (duda): Uy. Esas salen para quien ya se sabe el agua. Tres victorias, diría yo.

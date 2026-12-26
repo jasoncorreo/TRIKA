@@ -11,7 +11,7 @@ Ulu (duda): Es un espíritu de Veneno. Y suena a que no quiere visitas.
 [si: fama temible]
 Caminante (sorpresa): ¡Eres tú! Perdona, me tiembla el cordel del mazo.
 [si no]
-Caminante (alegre): ¿Jugamos? A quien gane le toca intentar hablarle.
+Caminante (alegre): ¿Jugamos? A quien gane le toca intentar llamarlo.
 [fin]
 Ulu (habla): En casilla de Veneno crecen las cartas de Veneno. Las demás encogen.
 [duelo: paso_curioso]
@@ -24,7 +24,7 @@ Caminante (alegre): Me ganaste. Pues te toca saludar a lo que sea que hay ahí.
 [sonido: ELEM_VENENO]
 Los hongos se apartan. Debajo asoma un brote verde, diminuto.
 Ulu (duda): No envenenaba el claro. Cuidaba que nadie pisara lo que está naciendo.
-El espíritu mira el brote. Deja uno de sus hongos de guardia y viene contigo.
+El espíritu deja un hongo de guardia junto al brote. Luego se pliega en luz, y la luz en carta.
 [carta: quemado]
 Caminante (neutral): Entonces, ¿quién quemó todo esto?
 Nadie contesta. La ceniza del fondo todavía está tibia.

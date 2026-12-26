@@ -47,8 +47,18 @@ Rhea: Tengo tiempo. Poco.
 ## Un personaje
 
 1. Ficha en `aventura/npcs.json`: nombre, región, `rango` (nivel de la CPU; sin él no combate), rasgos y frases por momento del duelo.
-2. En `aventura/extras.json`: nombre corto del tablero, color y `mazo` (número del mazo hecho que lleva).
+2. En `aventura/extras.json`: nombre corto del tablero, color, `mazo` (número del mazo hecho del que parte; uno con todas sus ilustraciones), `elemento` (1-8; la mitad de sus cartas serán de ese elemento) e `ia` (su manera de jugar: `ofensivo` de 0 a 1 y `pesos`, que multiplican a los de su nivel). Después de tocarlos: `node test/medir_rivales.js --rivales <id>`; debe ganar entre el 35 % y el 65 %.
 3. Retratos en `img/aventura/personajes/<id>_<expresión>.webp` (las seis expresiones; se generan con `tools/arte/chatgpt/personajes.js`) y `npm run personajes`. Solo invocadores y bestias que acompañan: los espíritus de carta se ven con el dibujo de su carta. Sin retrato sale una figura en penumbra dibujada por código.
+
+## Una carta en escena
+
+Las cartas son espíritus sellados que prestan su poder a un maestro. **Nunca hablan ni gesticulan**, y no son personajes.
+
+- `[entra: Fia centro]` muestra su carta encendida; `(apagada)`, sin luz; `(candado)`, sellada a la fuerza.
+- Lo que siente lo cuentan Ulu, en una frase corta, o la narración: brilla, tiembla, se apaga, tira hacia algún sitio.
+- Un espíritu suelto es un poder sin dueño, un fenómeno. Al vencer se pliega en luz y vuelve a ser carta.
+- Vocabulario: sentir, despertar, llamar, brillar. No: oír, hablar, preguntar.
+- Cada carta con nombre está en `cartas` de `extras.json` (criatura con ilustración).
 
 ## Un lugar
 
@@ -62,7 +72,7 @@ Un lugar con `practica: "<npc>"` ofrece un duelo suelto. Si existe `aventura/esc
 
 - **Hazañas:** `aventura/hitos.json`. Cada una tiene una condición y abre un camino, da coronas, una carta o un título.
 - **Números:** `aventura/economia.json`. Después de cambiarlos, `npm run escenas` y `npm run economia` (simulador; supone probabilidades de ganar, no las mide).
-- **Colecciones de cada tienda:** `Game.Economia.SETS`.
+- **Colecciones de cada tienda:** `Game.Economia.SETS`. Las legendarias no tienen precio: no se venden.
 - Sin azar comprado, dinero real, premios diarios ni ofertas con prisa.
 
 ## Posturas
@@ -71,7 +81,7 @@ Un lugar con `practica: "<npc>"` ofrece un duelo suelto. Si existe `aventura/esc
 
 - **Fama:** con pocas victorias eres *novel* y algunos te miran por encima del hombro; con muchas eres *temible* y los orgullosos te ven como una **amenaza**.
 - **Postura:** aliado, rival, neutral, desdén, amenaza o enemigo. La ficha del mapa y el diario dicen siempre **por qué**.
-- Solo cambia textos y escenas. No toca la IA ni las reglas.
+- Solo cambia textos y escenas. No toca la IA ni las reglas (la manera de jugar de cada quien es fija: `ia` en `extras.json`).
 
 ## Guardado
 

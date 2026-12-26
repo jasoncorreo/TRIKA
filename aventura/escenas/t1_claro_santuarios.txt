@@ -22,19 +22,20 @@ Bajo el relieve hubo otra línea. Alguien la raspó a golpes.
 Miras a Ulu. Ulu mira el musgo.
 [elección: claro_piedra]
 > Preguntarle quién raspó la piedra
-> Escuchar a tus espíritus
+> Apoyar tus cartas en la piedra
 [si: opción 1]
 Ulu abre el pico. Lo cierra. Mira a otro santuario.
 Ulu (duda): Entre tú y yo... hoy no.
 [si no]
 [si: bandera farol_somna=descansa]
-Somna, a medio dormir, murmura: «Teníamos sed». Y se vuelve a dormir.
+La carta de Somna se humedece, como una piedra al alba.
+Ulu (duda): Recuerda la sed. Todos la recuerdan.
 [si no]
-Somna abre los ojos. Parece querer decir algo, pero espera tu permiso.
+La carta de Somna tiembla y se queda quieta. Espera tu permiso.
 [fin]
 [fin]
 [sonido: ELEM_BOSQUE]
-Un espíritu pequeño y blanco asoma tras la piedra y ladea la cabeza.
-Sin decir nada, se sube a tu manga.
+Tras la piedra despierta una luz pequeña y blanca. Da una vuelta al claro, sin prisa.
+Baja a tu mano y se queda quieta: ya es carta.
 [carta: claro]
 [superado]

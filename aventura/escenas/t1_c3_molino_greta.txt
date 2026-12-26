@@ -6,8 +6,7 @@
 Las aspas no giran. Algo ronca como un trueno.
 [entra: Greta (neutral) derecha]
 Greta (alegre): Adelante. Por la izquierda, que a la derecha hay colmillo.
-[entra: Gorm (neutral) centro]
-Raíces y musgo en el lomo. Duerme atravesado contra las aspas.
+Un lomo de raíces y musgo, grande como la cocina, duerme contra las aspas. Es un espíritu suelto.
 Ulu (duda): Es enorme. ¿No se le puede pedir que ronque un poquito a la izquierda?
 Greta (neutral): Al que duerme no se le empuja. Se amasa mientras tanto.
 [si: bandera farol_somna=descansa]
@@ -46,16 +45,16 @@ Greta (alegre): Quien me gane por los cuatro santuarios verá una piedra que gua
 Greta (neutral): Mira tú. Me ganaron en mi propia mesa de amasar.
 El ronquido se corta.
 [sonido: ELEM_TIERRA]
-[entra: Gorm (neutral) centro]
-Gorm abre un ojo. No parece alguien que acabe de dormir bien.
-Entre las raíces del lomo lleva enredado un trozo de red con pesas de hierro.
+El lomo se levanta. Entre las raíces lleva enredado un trozo de red con pesas de hierro.
 Greta (sorpresa): Esto no estaba anoche.
 Ulu (duda): Con razón roncaba así. Pasó la noche de guardia. Alguien vino.
-Gorm resopla, te huele el bolsillo del pan y se echa a tus pies.
-Greta (alegre): Ya eligió. Llévalo, que a mí me come la hornada.
+Te huele el bolsillo del pan. Después el lomo se vuelve luz, y la luz, carta.
+[entra: Gorm centro]
+Ulu (habla): Se llama Gorm. Ya tiene a quién seguir.
+Greta (alegre): Pues llévalo, que a mí me come la hornada.
 [carta: gorm]
 [si: bandera farol_somna=enciende]
-Greta (neutral): Te obedecerán. Pero pregúntales de vez en cuando si ya comieron.
+Greta (neutral): Te obedecerán. Por eso mismo hay que cuidarlos.
 [si no]
 Greta (alegre): Así me gusta: al que duerme se le pide permiso.
 [fin]

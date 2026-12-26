@@ -20,7 +20,7 @@
 
 // ---- configuración (se puede cambiar sin tocar el resto)
 Game.ALBUM = {
-	INICIALES: [6, 11],   // sets cuyo mazo hecho se tiene desde el principio (provisional)
+	INICIALES: [6],       // set cuyo mazo hecho se tiene desde el principio: uno fijo, igual para todos (decisión del usuario, 26-dic-2026)
 	OBTENER: "ganar",     // "ganar": las cartas propias que colocaste en una partida ganada | "jugar": las colocadas en una partida terminada | "": ninguna
 	MODOS: ["cpu", "red"],
 	OBTENER_EN: ["red"],  // modos en los que se consiguen cartas: contra la CPU no (decisión del usuario, 25-dic-2026); en Aventura las dan la historia, las hazañas y las tiendas (obtener con origen)

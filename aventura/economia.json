@@ -45,9 +45,9 @@
   "3": 90,
   "4": 350,
   "5": 700,
-  "6": 1400,
-  "7": 12500
+  "6": 1400
  },
+ "legendarias": "no se venden: solo en eventos especiales (decision de Yei, 26-dic-2026)",
  "tienda": {
   "huecos": 5,
   "renovar_cada_victorias": 4,

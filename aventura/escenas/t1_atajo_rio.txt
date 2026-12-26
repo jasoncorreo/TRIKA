@@ -12,7 +12,7 @@ Los peces se esconden. Uno se queda a mirarte, por valiente o por distraído.
 [si no]
 Los peces te acompañan de piedra en piedra, sin ninguna prisa.
 [fin]
-Fia salta de una en una. Gorm no salta: es la piedra que faltaba.
+Falta una piedra. Alzas la carta de Gorm y sube una del fondo, con musgo y todo.
 [elección: atajo_reflejo]
 > Mirar el reflejo del agua
 > Seguir caminando

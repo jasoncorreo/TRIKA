@@ -64,7 +64,7 @@ Bram (tristeza): Mi casco era más grande que yo cuando aprendí a escuchar golp
 [si no]
 Bram (neutral): Eso pienso hacer. Aunque me toque ganarte a ti.
 [fin]
-[entra: Tobbin (neutral) derecha]
+[entra: Tobbin derecha]
 Bram (neutral): Toma. Tobbin, de piedra y barro, y de mal humor. Solo prestado, ¿eh?
 [carta: tobbin]
 Bram (alegre): ¡Y voy contigo! Para vigilar mi préstamo.

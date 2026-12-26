@@ -60,12 +60,12 @@ Cirel (tristeza): Juegas como quien no piensa parar. Eso asusta a mis rodillas. 
 [si no]
 Cirel (alegre): Mirabas. Se notaba. Casi me das ternura.
 [fin]
-Te tiende una carta fría. Un elemental pequeño con cabello de cristales abre un ojo.
-[entra: Nivi (neutral) izquierda]
-Nivi (neutral): ¿Ya es primavera?
-Cirel (neutral): No, cielo. Vas de viaje.
+Te tiende una carta fría. Dentro hay un elemental pequeño, con cabello de cristales.
+[entra: Nivi izquierda]
+El sello se empaña por dentro, como una ventana.
+Cirel (neutral): Todavía no es primavera, cielo. Vas de viaje.
 [si: mano abierta]
-Cirel (alegre): Le preguntarás si quiere. Te dirá que tiene frío. Es su forma de decir que sí.
+Cirel (alegre): Trátalo bien y escarchará los bordes. Es su forma de decir que sí.
 [si no]
 Cirel (neutral): Obedecerá. El hielo obedece muy bien. Ojo, también se quiebra sin avisar.
 [fin]

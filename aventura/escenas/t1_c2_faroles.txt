@@ -6,7 +6,7 @@
 Un sendero de faroles torcidos. Casi todos están a oscuras.
 [entra: Tam (enojo) derecha]
 Tam (enojo): ¡Alto! Identifíquese. Es mi turno de guardia.
-Tam (neutral): Seis faroles apagados. Y aparece alguien con un hada. ¡Sospechoso!
+Tam (neutral): Seis faroles apagados. Y aparece alguien con una carta que brilla sola. ¡Sospechoso!
 [si: fama temible]
 Tam (sorpresa): Además, ya me contaron cómo juegas. Voy a anotar que no tengo miedo.
 Lo anota. Le tiembla la letra.
@@ -26,14 +26,14 @@ Encuentra medio pan. Lo confisca y luego lo devuelve.
 [si no]
 Tam (neutral): Reglamento del farol: artículo primero... Bueno, pruebas. Está bien.
 [fin]
-El farol viejo que lleva a la espalda bosteza. Los faroles no bostezan.
+El farol viejo que lleva a la espalda echa niebla. Los faroles no echan niebla.
 [elección: c2_farol_bosteza]
 > Preguntar por ese farol (respeto tam +1)
-> Escuchar en silencio (confianza tam +1)
+> Acercar la mano al vidrio (confianza tam +1)
 [si: opción 1]
 Tam (enojo): Ese es mi mejor farol. No se toca. Reglamento.
 [si no]
-Una voz espesa de sueño murmura: «Cinco minutos más. Cinco años más».
+El vidrio está helado. Por un momento te pesan los párpados, como si fueran las cuatro.
 [fin]
 Ulu (duda): Entre tú y yo, ese niño lleva al culpable de mochila.
 Tam (neutral): Se resuelve en el tablero. El que pierde limpia el vidrio.
@@ -49,28 +49,31 @@ Tam (neutral): Un farol dura diez turnos tuyos. Está comprobado. Por mí.
 [música: vn_tranquila]
 [entra: Tam (tristeza) derecha]
 Tam (tristeza): Voy a anotar empate. No. El reglamento no me deja.
-Su farol viejo, el de la espalda, bosteza.
+Su farol viejo, el de la espalda, se apaga solo.
 [sonido: HOVER]
-[entra: Somna (neutral) centro]
-Del vidrio abollado asoma una cabeza azul, redonda, con los ojos a medio abrir.
-Ulu (celebra): ¡Ahí está tu sabotaje! Apaga faroles para poder dormir.
+Del vidrio abollado sale una niebla azul, lenta. Farol que toca, farol que se duerme.
+Ulu (celebra): ¡Ahí está tu sabotaje! Un espíritu suelto: poder sin dueño.
 Tam (sorpresa): ¿Ha estado en mi farol? ¿Todo este tiempo? ¿Lo encerré yo?
 Tam baja la vista. Era el primer farol que le dieron.
-Tam (neutral): Llévate a Somna. No sé en qué casilla del parte se anota esto.
+[sonido: CRYSTAL]
+[entra: Somna centro]
+Levantas la mano. La niebla se pliega, borde con borde, hasta volver a ser una carta.
+Ulu (habla): Se llama Somna. Suelta apagaba caminos. Contigo, tú dirás.
+Tam (neutral): Llévatela. No sé en qué casilla del parte se anota esto.
 [carta: somna]
 [si: hito tam_contrarreloj]
 Tam (sorpresa): Y ganaste antes de que se consumiera un farol. Eso no lo anoto.
 [fin]
 Tam (neutral): El panadero vuelve por aquí antes del alba. Sin luz no ve las raíces.
-Somna te mira, se enrosca y espera.
+La carta de Somna se enfría en tu mano. Espera una orden.
 [elección: c2_farol_somna]
-> Darle un rincón oscuro (mano abierta; confianza tam +1; bandera farol_somna=descansa)
-> Pedirle que encienda los faroles (mano cerrada; respeto tam +1; bandera farol_somna=enciende)
+> Dejarla descansar esta noche (mano abierta; confianza tam +1; bandera farol_somna=descansa)
+> Ordenarle que devuelva las llamas (mano cerrada; respeto tam +1; bandera farol_somna=enciende)
 [si: mano abierta]
-Somna se mete bajo una raíz y suspira. Tam deja su gorra encima, de cortina.
-Tam (neutral): Farol con permiso. Y yo acompaño al panadero con mi vara.
+El sello baja su luz, en paz. Tam deja la gorra encima, de cortina.
+Tam (neutral): Carta con permiso. Y yo acompaño al panadero con mi vara.
 [si no]
-Uno a uno, los faroles prenden parejos. Somna bosteza entre cada uno.
+Alzas la carta. Uno a uno, los faroles prenden parejos. El último tiembla un poco.
 Tam (alegre): ¡Sendero completo! El panadero llega con todos los dedos del pie.
 [fin]
 Tam (neutral): Otra cosa. Ayer alguien me ofreció un candado para este farol.
@@ -96,9 +99,9 @@ Tam (neutral): Reincidencia anotada. Adelante, que mi guardia no dura todo el a�
 Tam (alegre): La última derrota la archivé muy al fondo.
 [o]
 [si: bandera farol_somna=descansa]
-Tam (neutral): Habla bajo. El farol con permiso está en su hora.
+Tam (neutral): Habla bajo. La carta con permiso está en su hora.
 [si no]
-Tam (neutral): Tu espíritu dejó esto muy brillante. Y ronca de pie.
+Tam (neutral): Tu carta dejó esto muy brillante. Ya no sé dónde bostezar.
 [fin]
 Tam (alegre): Revancha en susurros.
 [o]

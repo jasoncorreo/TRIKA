@@ -38,7 +38,7 @@ La llave está en el suelo, junto a tu pie.
 > Guardar la luz sin abrirlo (mano cerrada; confianza encadenador +2)
 [si: opción 1]
 [sonido: CRYSTAL]
-La cadena cae. La luz podría irse por cualquier lado. Se queda a mirarte.
+La cadena cae. La luz podría irse por cualquier lado. Se queda en tu mano.
 Chainbinder (sorpresa): Si yo hubiera sabido que alguno se quedaría...
 [si no]
 La luz deja de golpear. Se acomoda en tu mano, con su candado y todo.

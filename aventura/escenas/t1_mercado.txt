@@ -37,8 +37,8 @@ Lotte Brenn (alegre): Media feria dice que no toque su mazo. La otra media pide 
 [si no]
 Lotte Brenn (alegre): Cara de no haber cenado. A esa la conozco.
 [fin]
-Sobre una olla duerme un espíritu diminuto. Nadie le ha puesto etiqueta.
-Lotte Brenn (neutral): Ese no se vende. Viene por el calor y se va cuando quiere.
+Junto a una olla hay una carta sin etiqueta. El sello late despacio, al calor.
+Lotte Brenn (neutral): Esa no se vende. Espera a alguien, y conmigo no quiso.
 [elección: t1_mercado_sopa]
 > Aceptar la sopa (confianza lotte_brenn +1)
 > Insistir en pagarla (confianza lotte_brenn -1; bandera sopa_pagada=si)
@@ -47,7 +47,7 @@ Lotte Brenn (alegre): ¡Eso! Entre cuadrilla no se cuentan cucharadas.
 [si no]
 Lotte Brenn (neutral): Pague, pues. Pero la feria se levantó fiando. Alguien nos fió primero.
 [fin]
-El espíritu dormido abre un ojo, mira tu mazo y se muda a otra olla.
+La carta sin etiqueta se enciende un momento hacia tu mazo y vuelve a dormirse.
 Lotte Brenn (alegre): ¡Al puesto, que se enfría!
 [superado]
 [tienda: lotte_brenn]

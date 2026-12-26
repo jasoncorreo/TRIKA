@@ -21,22 +21,22 @@ Varek: Aún no sé para qué te dejaron venir.
 Delante, el fango se traga las piedras. No se ve el fondo.
 Varek: Muéstrame cómo cruzas. Todavía no juegues.
 [elección: veneno_paso]
-> Preguntar a tus espíritus dónde pisar (mano abierta; confianza varek +1)
+> Alzar tus cartas y ver cuál brilla (mano abierta; confianza varek +1)
 > Mandar a uno por delante a tantear (mano cerrada; respeto varek +1)
 [si: opción 1]
-Los tuyos discuten un buen rato. Al final señalan un rodeo larguísimo.
-Varek: Lento. Con opiniones. He visto morir pantanos esperando un acuerdo.
+Una brilla aquí, otra más allá. Al final marcan un rodeo larguísimo.
+Varek: Lento. Dejas que elijan. He visto morir pantanos esperando un acuerdo.
 [si no]
-El tuyo obedece, avanza y marca el paso. Vuelve embarrado hasta las cejas.
-Varek: Rápido y limpio. Solo que no le preguntaste qué había pisado.
+El espíritu obedece, avanza y marca el paso. Vuelve a su carta con el sello embarrado.
+Varek: Rápido y limpio. Solo que no miraste qué había pisado.
 [fin]
 [sonido: ELEM_VENENO]
 A un palmo de tu bota hay un brote verde. Uno solo.
 Varek (enojo): Ahí no.
 [si: mano abierta]
-Ulu (celebra): ¿Algo vivo? ¿Aquí? Tus espíritus lo rodean sin que se lo pidas.
+Ulu (celebra): ¿Algo vivo? ¿Aquí? Tus cartas se encendieron solas.
 [si no]
-Ulu (duda): ¿Algo vivo, aquí? Diles que no lo toquen. A ti te harán caso.
+Ulu (duda): ¿Algo vivo, aquí? Que tus cartas no lo toquen. A ti te harán caso.
 [fin]
 Varek: Lo vigilo desde que asomó. Antes vigilaba... nada. Por costumbre.
 Varek: Juega. Lo que entregas en el tablero pasa a mi color y forma mis líneas.
@@ -64,7 +64,7 @@ Varek: No hacer nada. Lo más difícil que se le puede pedir a alguien que acaba
 [si no]
 Varek: Una cerca. ¿Y quién decide cuándo se abre? Yo no me fiaría de mí.
 [fin]
-Del agua turbia sube un espíritu. Se sacude junto a ti, con cuidado de la hoja.
+Del agua turbia sube un espíritu enorme. Rodea la hoja sin rozarla y se pliega en una carta.
 [carta: veneno]
 Varek: Pasa. Déjalo como lo hallaste.
 El brote tiene una hoja nueva. Varek no la había contado.

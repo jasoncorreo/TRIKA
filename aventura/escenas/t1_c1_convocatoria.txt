@@ -13,19 +13,19 @@ Milo (neutral): Hay una que no sirve. La pongo y no hace nada. Mira.
 Te da una carta cubierta de harina. El dibujo casi no se ve.
 [sonido: CRYSTAL]
 Dentro, muy lejos, alguien respira.
-Ulu (duda): Esa no está rota. Está sellada. ¿La oyes?
+Ulu (duda): Esa no está rota. Está sellada. ¿La sientes?
 [elección: c1_fia_oido]
-> Escuchar en silencio antes de contestar (confianza milo +2)
-> Decirle a Milo que ahí dentro hay alguien (respeto milo +1)
+> Sostenerla en silencio (confianza milo +2)
+> Decirle a Milo que no está vacía (respeto milo +1)
 [si: opción 1]
-Esperas. Una voz pequeña, muy antigua, dice dos palabras.
-Fia (neutral): Sigo aquí.
+Esperas. La carta se entibia en tu palma, despacio, como una brasa bajo la harina.
+Ulu (habla): Las cartas no hablan. Yo las siento. Esta dice: «sigo aquí».
 Milo (duda): ¿Por qué se quedó todo tan callado?
 [si no]
-Milo (sorpresa): ¿Alguien? ¿Ahí? ¡Pero si es más flaca que una galleta!
+Milo (sorpresa): ¿Hay algo ahí? ¡Pero si es más flaca que una galleta!
 La carta pesa un poco más que hace un momento.
 [fin]
-Milo (alegre): ¡Juguemos! Si la oyes de verdad, es tuya. Yo solo la cuidaba.
+Milo (alegre): ¡Juguemos! Si despierta contigo, es tuya. Yo solo la cuidaba.
 Ulu (habla): El orbe azul es tu maná. El rojo, tu vida. Ninguno vuelve porque sí.
 Ulu (habla): Colocar una carta te cuesta su maná. Míralo antes de soltarla.
 Ulu (habla): Si tu lado es mayor que el de la vecina, se voltea y pasa a ser tuya.
@@ -46,16 +46,15 @@ Milo (alegre): Yo casi nunca gano. Pero hoy desayuné dos veces.
 [fondo: molino_interior]
 [música: vn_tranquila]
 [entra: Milo (sorpresa) derecha]
-Milo (sorpresa): ¡Ganaste! ¿Y la oíste? ¿Qué dice? ¿Dice algo de mí?
+Milo (sorpresa): ¡Ganaste! ¿Y despertó? ¿Qué hace? ¿Muerde?
 La carta se enciende en tu mano sin que nadie la juegue. La harina cae al suelo.
 [sonido: RARE_REVEAL]
-[entra: Fia (neutral) centro]
-Una figura no más alta que tu pulgar abre los ojos. Las aspas dejan de crujir.
-Fia (neutral): Muchas manos me sostuvieron. Ninguna escuchó.
-Fia (neutral): Me llamo Fia. No voy contigo porque hayas ganado.
-Fia (neutral): Voy porque me oíste.
+[entra: Fia centro]
+El sello brilla entero. Las aspas dejan de crujir. La carta flota sobre tu mano, a la espera.
+Ulu (habla): Se llama Fia. Pasó por muchas manos. Ninguna supo despertarla.
+Ulu (duda): Ahora sirve a la tuya. Pesa más que una carta, ¿verdad?
 Milo (sorpresa): Yo solo veo una lucecita. Es bonita. ¿Está contenta?
-Ulu (habla): Un espíritu no es un premio. Te presta su poder y espera que lo cuides.
+Ulu (habla): Ella pone el poder. Tú decides para qué. Eso es invocar.
 [carta: fia]
 [fondo: molen_noche]
 [música: molen]
@@ -96,7 +95,7 @@ Milo (alegre): ¡Volviste! Estuve practicando contra la escoba. Le gané casi si
 Milo (neutral): Es que la escoba no tiene cartas.
 [o]
 Milo (neutral): Ahora les hablo a mis cartas antes de jugar. Por si acaso.
-Ulu (celebra): Haces bien. Que no las oigas no quiere decir que no te oigan.
+Ulu (celebra): Haces bien. Que no contesten no quiere decir que no sientan.
 [o]
 Milo te espera con medio pan en cada mano.
 Milo (alegre): Uno es tuyo. El otro también, si ganas.
@@ -104,7 +103,7 @@ Milo (alegre): Uno es tuyo. El otro también, si ganas.
 [si: postura milo=aliado]
 Milo (alegre): Juego contra ti, pero te echo porras a ti. ¿Se puede?
 [si no]
-Milo (duda): ¿Y la lucecita? ¿La cuidas? ¿Duerme bien?
+Milo (duda): ¿Y la carta de la lucecita? ¿La cuidas? ¿Todavía brilla?
 [fin]
 Tu carta se entibia un momento, sin que Milo lo note.
 [fin]

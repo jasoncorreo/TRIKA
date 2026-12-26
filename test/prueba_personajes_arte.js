@@ -11,7 +11,7 @@ function medida(f) {
 	return [b.readUInt16LE(26) & 16383, b.readUInt16LE(28) & 16383, false];
 }
 const { datos, malos } = P.indice(), caja = {}; vm.runInNewContext(fs.readFileSync(P.SALIDA, 'utf8'), caja);
-const npcs = JSON.parse(fs.readFileSync(path.join(__dirname, '../aventura/npcs.json'), 'utf8')), ids = (Array.isArray(npcs) ? npcs : npcs.npcs || Object.keys(npcs).map(id => ({ id }))).map(n => n.id).concat('fia', 'pyra', 'bolt');
+const npcs = JSON.parse(fs.readFileSync(path.join(__dirname, '../aventura/npcs.json'), 'utf8')), ids = (Array.isArray(npcs) ? npcs : npcs.npcs || Object.keys(npcs).map(id => ({ id }))).map(n => n.id).concat('pyra');
 prueba('el índice está al día (npm run personajes)', () => afirma(fs.readFileSync(P.SALIDA, 'utf8') === P.texto(datos), 'js/datos/personajes_arte.js no coincide con la carpeta'));
 prueba('nombres de archivo válidos', () => afirma(!malos.length, malos.join(', ')));
 prueba('cada imagen es de un NPC que existe', () => { const s = Object.keys(datos).filter(i => ids.indexOf(i) < 0); afirma(!s.length, s.join(', ')); });

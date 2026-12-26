@@ -1967,6 +1967,7 @@ function Game() {
 		// estilos de IA: createAI / AI_STYLES (js/motor/ai.js); el rival se elige en el menú (Game.settings.AI_OPPONENT)
 		cancelarIA();
 		opponentAI = createAI(Game.settings.AI_OPPONENT, state.opponent.hand, board, elements);
+		if (Game.modo === "cpu" && Game.Aventura && Game.Aventura.actual) Game.Aventura.darEstilo(opponentAI, Game.Aventura.npc(Game.Aventura.rival));   // cada rival de la Aventura juega a su manera
 		playerAI = createAI(Game.settings.AI_PLAYER, state.player.hand, board, elements);
 		// azar PROPIO de las IA (derivado de la semilla, como test/partida_ia.js): no consume el del motor
 		var azarIA = {rngState: (state.seed ^ 0x5bd1e995) | 0};
@@ -3428,7 +3429,7 @@ function Game() {
 	/** Oferta de la IA de un jugador (la del rival, o la de F1 para quien escribe). */
 	/** Mano inicial de un jugador para el recuadro de la subasta (se puja después de verla): valores, coste y elemento de cada carta. */
 	this.auctionHand = function(owner) {
-		return side(owner).hand.map(function(c) { return {ranks: c.ranks.slice(), mana: c.mana, element: c.element || 0, level: c.level}; });
+		return side(owner).hand.map(function(c) { return {id: c.id, ranks: c.ranks.slice(), mana: c.mana, element: c.element || 0, level: c.level}; });
 	};
 	this.aiAuctionBid = function(owner) { return (owner === Game.PLAYER ? playerAI : opponentAI).auctionBid(Engine.auctionMaxBid(Game)); };
 	/** Aplica la subasta en el motor; devuelve su evento ({bids, winner, tie, cost}) o null si no es válida. */

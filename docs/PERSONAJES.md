@@ -1,49 +1,49 @@
 # Personajes de la Aventura: lista para definir
 
-Generada desde `aventura/npcs.json` y `aventura/extras.json`. **Escribe tus cambios en «Decisión de Yei»** y se pasan al juego.
+Generada desde `aventura/npcs.json` y `aventura/extras.json`. La forma cómoda de decidir es la página `tools/aventura/revisar_aventura.html`; también puedes escribir en «Decisión de Yei».
 
-- **Rango** = nivel de la CPU. **Estilo** describe al personaje: hoy no cambia cómo juega la CPU, que solo depende del rango.
-- **Elemento afín** es una propuesta sacada de su región; «sin definir» si no tiene una. **Mazo** es el mazo hecho que lleva, con sus dos elementos más frecuentes.
+- **Rango** = nivel de la CPU. **Estilo** describe al personaje; desde el 26-dic-2026 también juega así (`ia` en `extras.json`).
+- **Elemento afín**: la mitad de su mazo es de ese elemento. **Mazo** es el mazo hecho del que parte.
 - **Rasgos** (0 a 100): calidez, orgullo, astucia, humor y temple. Deciden cómo se toma tus victorias y respuestas.
 
 ## Resumen
 
 | Personaje | Región | Rango | Elemento afín | Mazo |
 | --- | --- | --- | --- | --- |
-| Ulu | Todas | no combate | sin definir | — |
-| Milo | Bosque | Aprendiz | Bosque | 6 (60 cartas; elementos: Viento 4, Agua 4) |
-| Tam | Bosque | Aprendiz | Bosque | 89 (60 cartas; elementos: Fuego 4, Viento 3) |
-| Greta | Bosque | Guardián | Bosque | 30 (60 cartas; elementos: Rayo 5, Bosque 5) |
-| Bram Kessel | Bosque | Aprendiz | Bosque | 41 (60 cartas; elementos: Veneno 4, Viento 3) |
-| Maestra Odila | Todas | no combate | sin definir | — |
-| Rhea Vorn | Bosque | Guardián | Bosque | 62 (60 cartas; elementos: Fuego 4, Rayo 4) |
-| Tesa | Rayo | Guardián | Rayo | 64 (60 cartas; elementos: Rayo 4, Fuego 4) |
-| Otto | Rayo | Hechicero | Rayo | 15 (60 cartas; elementos: Fuego 5, Viento 5) |
-| Hob Calder | Rayo | Guardián | Rayo | 31 (60 cartas; elementos: Agua 6, Hielo 5) |
-| Cirel | Rayo | Leyenda | Rayo | 66 (60 cartas; elementos: Hielo 5, Tierra 4) |
-| Corvin Dast | Rayo | Hechicero | Rayo | 40 (60 cartas; elementos: Tierra 4, Bosque 4) |
-| Ivo Sarn | Rayo | Hechicero | Rayo | 36 (60 cartas; elementos: Veneno 6, Fuego 4) |
-| Nell la buhonera | Bosque | no combate | Bosque | — |
-| Edda Krell | Rayo | no combate | Rayo | — |
-| Lotte Brenn | Rayo | no combate | Rayo | — |
-| Lorne Vey | Rayo | no combate | Rayo | — |
-| Rookie | Bosque | Aprendiz | Bosque | 28 (60 cartas; elementos: Agua 5, Rayo 5) |
-| Oren, custodio de los Nexos | Nexos | Guardián | sin definir | 46 (60 cartas; elementos: Bosque 5, Rayo 4) |
-| Maren | Agua | Hechicero | Agua | 80 (60 cartas; elementos: Bosque 4, Agua 3) |
-| Windcaller | Viento | Guardián | Viento | 27 (60 cartas; elementos: Agua 5, Fuego 3) |
-| Vesna | Hielo | Hechicero | Hielo | 12 (60 cartas; elementos: Rayo 5, Viento 4) |
-| Stormcaller | Rayo | Guardián | Rayo | 68 (60 cartas; elementos: Hielo 6, Bosque 4) |
-| Brann | Fuego | Hechicero | Fuego | 75 (60 cartas; elementos: Agua 4, Tierra 4) |
-| Dunecaller | Tierra | Guardián | Tierra | 20 (60 cartas; elementos: Rayo 5, Tierra 3) |
-| Varek | Veneno | Leyenda | Veneno | 48 (60 cartas; elementos: Fuego 5, Viento 4) |
-| Chainbinder | Isla sin nombre | Hechicero | sin definir | 18 (60 cartas; elementos: Rayo 5, Agua 4) |
-| Invocador de paso: caminante curioso | Todas | Aprendiz | sin definir | 11 (60 cartas; elementos: Hielo 5, Bosque 5) |
-| Invocador de paso: calculista | Todas | Guardián | sin definir | 55 (60 cartas; elementos: Agua 4, Veneno 4) |
-| Invocador de paso: veterano de arenas | Todas | Hechicero | sin definir | 9 (60 cartas; elementos: Hielo 5, Tierra 4) |
+| Ulu | Todas | no combate | ninguno | — |
+| Milo | Bosque | Aprendiz | Bosque | 11 (mitad de Bosque) |
+| Tam | Bosque | Aprendiz | Fuego | 84 (mitad de Fuego) |
+| Greta | Bosque | Guardián | Tierra | 8 (mitad de Tierra) |
+| Bram Kessel | Bosque | Aprendiz | Fuego | 1 (mitad de Fuego) |
+| Maestra Odila | Todas | no combate | ninguno | — |
+| Rhea Vorn | Bosque | Guardián | Bosque | 47 (mitad de Bosque) |
+| Tesa | Rayo | Guardián | Rayo | 64 (mitad de Rayo) |
+| Otto | Rayo | Hechicero | Viento | 100 (mitad de Viento) |
+| Hob Calder | Rayo | Guardián | Viento | 47 (mitad de Viento) |
+| Cirel | Rayo | Leyenda | Hielo | 70 (mitad de Hielo) |
+| Corvin Dast | Rayo | Hechicero | Agua | 100 (mitad de Agua) |
+| Ivo Sarn | Rayo | Hechicero | Veneno | 84 (mitad de Veneno) |
+| Nell la buhonera | Bosque | no combate | ninguno | — |
+| Edda Krell | Rayo | no combate | ninguno | — |
+| Lotte Brenn | Rayo | no combate | ninguno | — |
+| Lorne Vey | Rayo | no combate | ninguno | — |
+| Rookie | Bosque | Aprendiz | Bosque | 11 (mitad de Bosque) |
+| Oren, custodio de los Nexos | Nexos | Guardián | ninguno | 1 |
+| Maren | Agua | Hechicero | Agua | 8 (mitad de Agua) |
+| Windcaller | Viento | Guardián | Viento | 64 (mitad de Viento) |
+| Vesna | Hielo | Hechicero | Hielo | 47 (mitad de Hielo) |
+| Stormcaller | Rayo | Guardián | Rayo | 100 (mitad de Rayo) |
+| Brann | Fuego | Hechicero | Fuego | 70 (mitad de Fuego) |
+| Dunecaller | Tierra | Guardián | Tierra | 1 (mitad de Tierra) |
+| Varek | Veneno | Leyenda | Veneno | 84 (mitad de Veneno) |
+| Chainbinder | Isla sin nombre | Hechicero | ninguno | 8 |
+| Invocador de paso: caminante curioso | Todas | Aprendiz | ninguno | 70 |
+| Invocador de paso: calculista | Todas | Guardián | ninguno | 64 |
+| Invocador de paso: veterano de arenas | Todas | Hechicero | ninguno | 100 |
 
 ## Ulu
 
-- **Quiere:** Acompañar a quien oye a los espíritus, sin decidir en su lugar.
+- **Quiere:** Acompañar a quien despierta a las cartas, sin decidir en su lugar.
 - **Voz:** Cálida y juguetona, en frases cortas; se ríe de sus chistes antes de terminarlos.
 - **Rasgos:** calidez 95, orgullo 20, astucia 60, humor 80, temple 75
 - **Edad:** Siglos (no los cuenta) · **Guía:** ninguno · **Prefiere:** mano (indiferente)
