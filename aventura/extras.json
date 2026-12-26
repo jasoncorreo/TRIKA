@@ -104,7 +104,7 @@
    "color": "#6b6480"
   },
   "novato_del_torneo": {
-   "corto": "NOVATO",
+   "corto": "ROOKIE",
    "mazo": 28,
    "prefiere": "abierta",
    "color": "#5f86b8"
@@ -122,7 +122,7 @@
    "color": "#3f7fa6"
   },
   "invocador_viento": {
-   "corto": "VIENTO",
+   "corto": "WINDCALLER",
    "mazo": 27,
    "prefiere": "abierta",
    "color": "#d58c74"
@@ -134,7 +134,7 @@
    "color": "#b7cad6"
   },
   "invocadora_tormentas": {
-   "corto": "TORMENTAS",
+   "corto": "STORMCALLER",
    "mazo": 68,
    "prefiere": "",
    "color": "#5a68b0"
@@ -146,7 +146,7 @@
    "color": "#a8432a"
   },
   "invocador_desierto": {
-   "corto": "DESIERTO",
+   "corto": "DUNECALLER",
    "mazo": 20,
    "prefiere": "",
    "color": "#c2a067"
@@ -158,7 +158,7 @@
    "color": "#6d5a86"
   },
   "encadenador": {
-   "corto": "ENCADENADOR",
+   "corto": "CHAINBINDER",
    "mazo": 18,
    "prefiere": "cerrada",
    "color": "#6f7078"
@@ -387,112 +387,112 @@
    "#1b1f45",
    "#5a4a3a",
    "#14131c",
-   "img/fondos/bosque.jpg"
+   "img/aventura/fondos/molen_noche.webp"
   ],
   "sendero_faroles": [
    "Sendero de los faroles",
    "#2f2350",
    "#3d3a2a",
    "#120f18",
-   "img/fondos/bosque.jpg"
+   "img/aventura/fondos/sendero_faroles.webp"
   ],
   "claro_quemado": [
    "Claro quemado",
    "#3a2b46",
    "#2c3a2a",
    "#0f0d10",
-   "img/fondos/veneno.jpg"
+   "img/aventura/fondos/claro_quemado.webp"
   ],
   "molino_greta": [
    "Molino de Greta",
    "#4a4f6a",
    "#4c5a34",
    "#171a12",
-   "img/fondos/bosque.jpg"
+   "img/aventura/fondos/molino_greta.webp"
   ],
   "claro_santuarios": [
    "Claro de los Cuatro Santuarios",
    "#4a3a6a",
    "#7a6a3e",
    "#17151a",
-   "img/fondos/nexo.jpg"
+   "img/aventura/fondos/claro_santuarios.webp"
   ],
   "pozas_luna": [
    "Pozas de la luna",
    "#1a2850",
    "#2c5560",
    "#0d1519",
-   "img/fondos/agua.jpg"
+   "img/aventura/fondos/pozas_luna.webp"
   ],
   "atajo_rio": [
    "Atajo del río",
    "#3b2d5c",
    "#2a6a68",
    "#0e1618",
-   "img/fondos/agua.jpg"
+   "img/aventura/fondos/atajo_rio.webp"
   ],
   "cruce_caminos": [
    "Cruce de caminos",
    "#3a3560",
    "#5a4a2a",
    "#15120f",
-   "img/fondos/bosque.jpg"
+   "img/aventura/fondos/cruce_caminos.webp"
   ],
   "camino_ferrum": [
    "Camino a Ferrum",
    "#8a4a2c",
    "#3b4458",
    "#14131a",
-   "img/fondos/tierra.jpg"
+   "img/aventura/fondos/camino_ferrum.webp"
   ],
   "plaza_reloj": [
    "Plaza del reloj",
    "#5a6a78",
    "#8a5c34",
    "#1b1613",
-   "img/fondos/rayo.jpg"
+   "img/aventura/fondos/plaza_reloj.webp"
   ],
   "casa_empenos": [
    "Casa de Empeños",
    "#2a3a2c",
    "#6a4f2c",
    "#120f0b",
-   "img/fondos/biblioteca.jpg"
+   "img/aventura/fondos/casa_empenos.webp"
   ],
   "sotano_estatuas": [
    "Sótano del reloj",
    "#1b2a3c",
    "#33404c",
    "#0b0f14",
-   "img/fondos/nexo.jpg"
+   "img/aventura/fondos/sotano_estatuas.webp"
   ],
   "galeria_horas": [
    "Galería de las horas detenidas",
    "#2c2a22",
    "#6a5a34",
    "#100e0a",
-   "img/fondos/biblioteca.jpg"
+   "img/aventura/fondos/galeria_horas.webp"
   ],
   "tejados": [
    "Tejados escarchados",
    "#33506a",
    "#7d93a0",
    "#141a20",
-   "img/fondos/rayo.jpg"
+   "img/aventura/fondos/tejados.webp"
   ],
   "canales": [
    "Canales de Ferrum",
    "#22303a",
    "#6a4426",
    "#0c1114",
-   "img/fondos/agua.jpg"
+   "img/aventura/fondos/canales.webp"
   ],
   "mercado_abierta": [
    "Feria de los Caldereros",
    "#33233a",
    "#a85c26",
    "#170f0f",
-   "img/fondos/subasta.jpg"
+   "img/aventura/fondos/mercado_abierta.webp"
   ],
   "mercado_cerrada": [
    "Puesto del Cerrojo",
@@ -506,7 +506,7 @@
    "#30404e",
    "#a14e20",
    "#140f0d",
-   "img/fondos/fuego.jpg"
+   "img/aventura/fondos/talleres.webp"
   ],
   "pararrayos": [
    "Campo de pararrayos",

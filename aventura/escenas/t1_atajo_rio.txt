@@ -12,6 +12,17 @@ Los peces se esconden. Uno se queda a mirarte, por valiente o por distraído.
 [si no]
 Los peces te acompañan de piedra en piedra, sin ninguna prisa.
 [fin]
+Fia salta de una en una. Gorm no salta: es la piedra que faltaba.
+[elección: atajo_reflejo]
+> Mirar el reflejo del agua
+> Seguir caminando
+[si: opción 1]
+En el agua se reflejan cuatro luces. Arriba, en el cielo, no queda ninguna.
+Ulu chapotea encima antes de que puedas preguntar.
+Ulu (duda): Uy. Se me resbaló un ala.
+[si no]
+El agua canta algo sin letra. Ulu la acompaña, medio tono arriba.
+[fin]
 Al fondo hay luz turquesa y el borde claro de un santuario.
 Ulu (duda): Del otro lado está el Nexo del Oeste. Quien lo guarda no regala el paso.
 Ulu (habla): Mira atrás una vez. Las pozas siguen ahí, con sus dos lunas.

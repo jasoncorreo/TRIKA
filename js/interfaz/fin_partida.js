@@ -38,7 +38,7 @@ Game.FinPartida = {
 			h.push(habla(N.nombre, A.frase(r.npc, g > 0 ? "al_perder" : "al_ganar", A.jugadas)) + habla(Game.GUIDE_NAME, l[A.jugadas % l.length]));
 		}
 		h.push("<p>" + (g > 0 ? (r.primera ? "Has superado " + esc(n.nombre) + "." : "Vences en " + esc(n.nombre) + ".") : "No pierdes tu lugar en el mapa: puedes volver a intentarlo.") + "</p>");
-		if (p && p.total) h.push("<p class=\"fin-nudos\">+" + p.total + " Cr" + (p.estilo ? " <small>(" + p.estilo + " por tu forma de jugar)</small>" : "") + "</p>");
+		if (p && p.total) h.push("<p class=\"fin-nudos\">+" + p.total + " Cr" + (p.detalle.length > 1 ? " <small>(" + p.detalle.map(function(x) { return x[0] + " " + x[1]; }).join(" · ") + ")</small>" : "") + "</p>");
 		r.hazanas.forEach(function(x) {
 			nuevas = nuevas.concat(x.abre);
 			h.push("<p class=\"fin-logro\">Hazaña: " + esc(x.nombre) + (x.nudos ? " · +" + x.nudos + " Cr" : "") + (x.titulo ? " · te llaman «" + esc(x.titulo) + "»" : "") + "</p>");

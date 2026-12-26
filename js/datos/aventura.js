@@ -40,7 +40,7 @@ Game.AVENTURA = {
 
 Game.AVENTURA_REGIONES = {
 	umbra: {
-		nombre: "Umbra", ANCHO: 1536, ALTO: 1024, INICIO: "umbra/molen", mundo: "bosque", fin: "umbra/camino", musica: "umbra", IMAGEN: "img/fondos/bosque.jpg",
+		nombre: "Umbra", ANCHO: 1536, ALTO: 1024, INICIO: "umbra/molen", mundo: "bosque", fin: "umbra/camino", musica: "umbra", IMAGEN: "img/aventura/mapas/umbra.webp",
 		NODOS: {
 			"umbra/molen": {nombre: "Molen", x: 230, y: 700, tipo: "pueblo", capitulo: 1, npc: "fia", escena: "t1_c1_convocatoria", tienda: "nell", practica: "novato_del_torneo", musica: "molen", texto: "Tu pueblo, y el viejo molino que cruje de noche."},
 			"umbra/faroles": {nombre: "Sendero de los faroles", x: 440, y: 480, tipo: "capitulo", capitulo: 2, npc: "tam", escena: "t1_c2_faroles", musica: "umbra", texto: "Alguien apaga los faroles. Su farolero ya tiene un sospechoso."},
@@ -49,7 +49,7 @@ Game.AVENTURA_REGIONES = {
 			"umbra/claro": {nombre: "Claro de los Cuatro Santuarios", x: 760, y: 230, tipo: "secreto", escena: "t1_claro_santuarios", abre: "greta_nexos", musica: "santuarios", texto: "Una piedra clara que recuerda antes de los sellos."},
 			"umbra/pozas": {nombre: "Pozas de la luna", x: 1000, y: 380, tipo: "opcional", npc: "paso_*", escena: "t1_pozas", carta: "pozas", musica: "umbra", texto: "Siempre hay invocadores de paso junto al agua."},
 			"umbra/atajo_rio": {nombre: "Atajo del río", x: 1330, y: 220, tipo: "salida", escena: "t1_atajo_rio", abre: "pozas_tres", lleva: "nexoO", musica: "umbra", texto: "Un sendero de agua hacia el Nexo del Oeste."},
-			"umbra/cruce": {nombre: "Cruce de caminos", x: 880, y: 800, tipo: "capitulo", capitulo: 4, npc: "bram_kessel", escena: "t1_c4_cruce", musica: "umbra", texto: "Un poste sin letras, y alguien que grita que es el elegido."},
+			"umbra/cruce": {nombre: "Cruce de caminos", x: 880, y: 800, tipo: "capitulo", capitulo: 4, requiere: ["umbra/molino_greta"], npc: "bram_kessel", escena: "t1_c4_cruce", musica: "umbra", texto: "Un poste sin letras, y alguien que grita que es el elegido."},
 			"umbra/camino": {nombre: "Camino a Ferrum", x: 1290, y: 700, tipo: "salida", capitulo: 5, npc: "rhea_vorn", escena: "t1_c5_candado", musica: "vn_tensa", texto: "Atardece. Una cazadora carga un saco que se mueve."}
 		},
 		RUTAS: [
@@ -59,7 +59,7 @@ Game.AVENTURA_REGIONES = {
 		]
 	},
 	ferrum: {
-		nombre: "Ferrum", ANCHO: 1536, ALTO: 1024, INICIO: "ferrum/plaza", mundo: "rayo", fin: "ferrum/torre", musica: "ferrum", IMAGEN: "img/fondos/rayo.jpg",
+		nombre: "Ferrum", ANCHO: 1536, ALTO: 1024, INICIO: "ferrum/plaza", mundo: "rayo", fin: "ferrum/torre", musica: "ferrum", IMAGEN: "img/aventura/mapas/ferrum.webp",
 		NODOS: {
 			"ferrum/plaza": {nombre: "Plaza del reloj", x: 300, y: 620, tipo: "pueblo", capitulo: 6, duelos: ["tesa", "otto"], escena: "t1_c6_hora_repetida", tienda: "edda_krell", musica: "ferrum", texto: "Son las siete. Llevan mucho siendo las siete."},
 			"ferrum/sotano": {nombre: "Sótano del reloj", x: 470, y: 330, tipo: "capitulo", capitulo: 7, npc: "cirel", escena: "t1_c7_sotano", carta: "nivi", musica: "sotano", texto: "Tres estatuas y alguien que parece haber esperado siempre."},

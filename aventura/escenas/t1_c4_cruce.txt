@@ -97,6 +97,10 @@ Bram (enojo): Hoy no dejo ganar a nadie. Se me acabó la caridad.
 [fin]
 Bram (alegre): ¡Por las minas!
 [o]
+Bram sigue en medio del cruce, en la misma pose que ayer.
+Bram (alegre): ¿Vienes por la revancha? ¡Obvio! Nadie se resiste a la leyenda.
+Bram (neutral): Rápido, que se me duermen los brazos.
+[o]
 Bram (alegre): Pyra preguntó por ti.
 Bram (neutral): La verdad, preguntó si ya te cansaste de mí. Juega.
 [fin]

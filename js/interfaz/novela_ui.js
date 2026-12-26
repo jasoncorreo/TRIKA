@@ -129,8 +129,14 @@ Game.NovelaUI = {
 			'<div class="nv-centro"></div><div class="nv-caja" data-nv="seguir"><div class="nv-guia" aria-hidden="true"></div><div class="nv-nombre"></div><p class="nv-texto"></p><span class="nv-sigue" aria-hidden="true"></span></div>' +
 			'<p class="nv-lector" aria-live="polite"></p><div class="nv-hoja" hidden></div>';
 	},
-	htmlOpciones: function(l) {
-		return '<div class="nv-opciones" role="group" aria-label="Elige qué hacer">' + l.map(function(t, i) { return '<button type="button" data-opcion="' + i + '"><i>' + (i + 1) + "</i>" + Game.NovelaUI.esc(t) + "</button>"; }).join("") + "</div>";
+	/** Mano que marca una respuesta: abierta o cerrada. */
+	MANOS: {abierta: '<path d="M9 17 V7.5 a1.5 1.5 0 0 1 3 0 V15 M12 14 V5 a1.5 1.5 0 0 1 3 0 V15 M15 14.5 V6.5 a1.5 1.5 0 0 1 3 0 V16 M18 15 V10 a1.5 1.5 0 0 1 3 0 V19 C21 24 18.500 27 15 27 C11.500 27 10 25.500 8 22.500 L4.500 17.500 C3.500 15.500 6 14 7.500 15.800 L9 17.500"/>', cerrada: '<path d="M7 13 a2 2 0 0 1 4 0 V11.500 a2 2 0 0 1 4 0 v0.500 a2 2 0 0 1 4 0 v1 a2 2 0 0 1 4 0 V19 C23 24 20 27 15.500 27 C10.500 27 7 24 7 19 Z M11 13 V17 M15 12 V17 M19 13 V17 M7 17.500 C10 16 14 17 15 20"/>'},
+	htmlMano: function(m) {
+		return !m ? "" : '<svg class="nv-mano ' + m + '" viewBox="0 0 28 30" role="img" aria-label="Mano ' + m + '" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + Game.NovelaUI.MANOS[m] + "</svg>";
+	},
+	/** l: textos; op: las opciones de la escena, para saber qué mano marca cada una. */
+	htmlOpciones: function(l, op) {
+		return '<div class="nv-opciones" role="group" aria-label="Elige qué hacer">' + l.map(function(t, i) { return '<button type="button" data-opcion="' + i + '"><i>' + (i + 1) + "</i><span>" + Game.NovelaUI.esc(t) + "</span>" + Game.NovelaUI.htmlMano(op && op[i].m) + "</button>"; }).join("") + "</div>";
 	},
 	/** Carta que entrega la historia: el canvas lo pinta `pintarCarta`. */
 	htmlCarta: function(p, tengo) {
@@ -196,7 +202,7 @@ Game.NovelaUI = {
 		}
 		if (p.tipo === "di") { U.decir(p, turno); return; }
 		if (p.tipo === "elige") {
-			if (centro) centro.innerHTML = U.htmlOpciones(p.l);
+			if (centro) centro.innerHTML = U.htmlOpciones(p.l, p.op.l);
 			if (caja) caja.className = caja.className.replace(/ ?eligiendo/, "") + " eligiendo";
 			b = U.uno(".nv-opciones button");
 			if (b && b.focus) b.focus({preventScroll: true});
@@ -345,9 +351,14 @@ Game.NovelaUI = {
 	},
 	/** Salta hasta la siguiente elección, una carta o el final. */
 	saltar: function() {
-		var U = Game.NovelaUI, p;
+		var U = Game.NovelaUI, p, d = null;
 		if (!U.S || !U.paso || U.paso.tipo === "elige") return;
-		do p = Game.Novela.avanzar(U.S); while (p.tipo === "di" || p.tipo === "pausa" || p.tipo === "nudos");
+		do { p = Game.Novela.avanzar(U.S); if (p.tipo === "di") d = p; } while (p.tipo === "di" || p.tipo === "pausa" || p.tipo === "nudos");
+		if (p.tipo === "elige") {   // la última frase se queda a la vista: sin ella no se sabe qué se está contestando
+			if (d) U.decir(d, 0);
+			U.letras = U.texto.length;
+			U.pintarTexto();
+		}
 		U.mostrar(p);
 	},
 	acabar: function(fin) {

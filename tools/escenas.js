@@ -15,7 +15,7 @@ const ALIAS = {bram: 'bram_kessel', rhea: 'rhea_vorn', dast: 'corvin_dast', odil
 // nombres retirados
 // aventura/lore/prohibidos.txt (fuera de git, opcional): una palabra por línea que ninguna escena puede decir
 const RESERVADAS = fs.existsSync(path.join(__dirname, '..', 'aventura/lore/prohibidos.txt')) ? fs.readFileSync(path.join(__dirname, '..', 'aventura/lore/prohibidos.txt'), 'utf8').split(/\r?\n/).filter(Boolean) : [];
-const PROHIBIDO = /\b(Trika|Grajo|Brasa|Tuerca|Mirta|Gaspar|Benita|Umbr[ií]a|Ferrumbre|Molinar|Bruno|Pipo|Lalo|Berta|elfo|Final Fantasy)\b/;
+const PROHIBIDO = /\b(Trika|Grajo|Brasa|Tuerca|Mirta|Gaspar|Benita|Umbr[ií]a|Ferrumbre|Molinar|Bruno|Pipo|Lalo|Berta|elfo|Final Fantasy|Novato del torneo|Encadenador)\b/;
 
 const leer = f => fs.readFileSync(path.join(RAIZ, f), 'utf8').replace(/^\uFEFF/, '');
 const json = f => JSON.parse(leer(f));
@@ -69,6 +69,7 @@ function compilar(texto, id, C, err, elecciones) {
 		const l = cruda.trim(); let m;
 		if (!l || l[0] === '#') continue;
 		if (RESERVADAS.some(p => l.toLowerCase().indexOf(p.toLowerCase()) >= 0)) mal('palabra reservada del lore');
+		if (l[0] !== '[' && /\bnudos\b/i.test(l)) mal('la moneda son las coronas');
 		if (PROHIBIDO.test(l)) mal('nombre que no puede salir: «' + PROHIBIDO.exec(l)[0] + '»');
 		if ((m = /^===\s*(antes|victoria|derrota|repetir|otra_travesia)(?::\s*(\S+))?\s*$/.exec(l))) {
 			if (pila.length > 1) mal('sección nueva con un bloque sin [fin]');
@@ -114,7 +115,7 @@ function compilar(texto, id, C, err, elecciones) {
 			}
 			if (k === 'duelo') { pon({o: 'duelo', q: v === 'paso_*' ? v : npc(v)}); continue; }
 			if (k === 'carta') { if (!C.extras.cartas[v]) mal('no existe la carta de la historia «' + v + '»'); pon({o: 'carta', v}); continue; }
-			if (k === 'nudos') { if (!(+v > 0 && +v <= 100)) mal('nudos fuera de 1-100'); pon({o: 'nudos', v: +v}); continue; }
+			if (k === 'nudos' || k === 'coronas') { if (!(+v > 0 && +v <= 100)) mal('coronas fuera de 1-100'); pon({o: 'nudos', v: +v}); continue; }
 			if (k === 'hito') { pon({o: 'hito', v: hito(v)}); continue; }
 			if (k === 'bandera') { if (!(q = /^([a-z_0-9]+)=(\S+)$/.exec(v))) mal('[bandera: x=y]'); else pon({o: 'bandera', k: q[1], v: q[2]}); continue; }
 			if (k === 'confianza' || k === 'respeto') { if (!(q = /^(\S+) ([+-]\d)$/.exec(v))) mal('[' + k + ': npc +1]'); else pon({o: k, q: npc(q[1]), n: +q[2]}); continue; }

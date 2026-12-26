@@ -1,16 +1,16 @@
-# Viento: Invocador del Viento. La cuerda atada a ninguna parte.
+# Viento: Windcaller. La cuerda atada a ninguna parte.
 [título: La cuerda tirante]
 
 === antes
 [fondo: islas_cielo]
 [música: mapa]
 Islas sueltas, puentes de cuerda. Un hombre cuelga de una, tan tranquilo.
-[entra: Invocador del Viento (alegre) derecha]
-Invocador del Viento: ¡Visita que no se ha caído! Eso ya es medio trámite.
+[entra: Windcaller (alegre) derecha]
+Windcaller: ¡Visita que no se ha caído! Eso ya es medio trámite.
 Ulu (celebra): ¡Yo vuelo! No tiene mérito. Bueno, un poco.
 Una de sus cuerdas sube en diagonal hacia una nube. Está tensa.
 Ulu (duda): ¿Qué sujeta esa?
-Invocador del Viento: Ni idea. La lancé un día con la niebla y alguien la agarró.
+Windcaller: Ni idea. La lancé un día con la niebla y alguien la agarró.
 [sonido: ELEM_VIENTO]
 La cuerda da dos tirones.
 [elección: viento_cuerda]
@@ -18,57 +18,57 @@ La cuerda da dos tirones.
 > Hacer un nudo más para que no se suelte (respeto invocador_viento +1; mano cerrada)
 [si: opción 1]
 La cuerda contesta con uno solo, largo. Él deja de sonreír un momento.
-Invocador del Viento: Nunca me había contestado a mí.
+Windcaller: Nunca me había contestado a mí.
 [si no]
-Invocador del Viento (alegre): Buen nudo. Si hay alguien al otro lado, ahora no se escapa ni él ni yo.
+Windcaller (alegre): Buen nudo. Si hay alguien al otro lado, ahora no se escapa ni él ni yo.
 [fin]
 [si: fama novel]
-Invocador del Viento: Traes cara de haber perdido mucho. Aquí se pierde primero el sombrero.
+Windcaller: Traes cara de haber perdido mucho. Aquí se pierde primero el sombrero.
 [fin]
 [si: fama temible]
-Invocador del Viento: Me avisaron de ti. He atado mis cosas dos veces.
+Windcaller: Me avisaron de ti. He atado mis cosas dos veces.
 [fin]
-Invocador del Viento: Juguemos. Si hablo de islas con el estómago vacío, invento.
+Windcaller: Juguemos. Si hablo de islas con el estómago vacío, invento.
 [duelo: invocador_viento]
 
 === victoria
 [fondo: islas_cielo]
 [música: mapa]
-[entra: Invocador del Viento (neutral) derecha]
-Invocador del Viento: Me ganaste sin soplar. Eso duele en el oficio.
+[entra: Windcaller (neutral) derecha]
+Windcaller: Me ganaste sin soplar. Eso duele en el oficio.
 Un espíritu baja planeando por la cuerda tensa y se queda a tu lado.
 [carta: viento]
 [si: postura invocador_viento=aliado|rival]
-Invocador del Viento: A ti te lo cuento. Allí arriba hay una isla que casi nunca se deja ver.
+Windcaller: A ti te lo cuento. Allí arriba hay una isla que casi nunca se deja ver.
 [si no]
-Invocador del Viento: Un consejo de cartero. No toda isla sale en el mapa.
+Windcaller: Un consejo de cartero. No toda isla sale en el mapa.
 [fin]
-Invocador del Viento: Se asoma cuando alguien gana aquí sin molestar a los que descansan.
+Windcaller: Se asoma cuando alguien gana aquí sin molestar a los que descansan.
 Ulu (habla): Sin exhumar. El cementerio da maná, pero cuesta 1 de vida.
-Invocador del Viento (tristeza): Yo los desperté una vez, con prisa. La isla no ha vuelto a salirme.
+Windcaller (tristeza): Yo los desperté una vez, con prisa. La isla no ha vuelto a salirme.
 
 === derrota
 [fondo: islas_cielo]
 [música: mapa]
-[entra: Invocador del Viento (alegre) derecha]
-Invocador del Viento: Se te fue la partida ladera abajo. Hay red. Casi siempre.
+[entra: Windcaller (alegre) derecha]
+Windcaller: Se te fue la partida ladera abajo. Hay red. Casi siempre.
 Ulu (habla): Ataca por donde no te espera. Mira su lado más bajo antes de elegir casilla.
 
 === repetir
 [fondo: islas_cielo]
 [música: mapa]
-[entra: Invocador del Viento (alegre) derecha]
+[entra: Windcaller (alegre) derecha]
 [varía]
-Invocador del Viento: La cuerda ha tirado esta mañana. Creo que pregunta por ti.
-Invocador del Viento (alegre): Gáname unas cuantas veces y la corriente alta te llevará al hielo.
+Windcaller: La cuerda ha tirado esta mañana. Creo que pregunta por ti.
+Windcaller (alegre): Gáname unas cuantas veces y la corriente alta te llevará al hielo.
 [o]
-Invocador del Viento: Sopla cruzado. Si tus cartas vuelan, son mías por ley del viento.
+Windcaller: Sopla cruzado. Si tus cartas vuelan, son mías por ley del viento.
 Ulu (duda): Esa ley te la acabas de inventar.
 [o]
 [si: superado isla]
-Invocador del Viento (sorpresa): La cuerda está floja. ¿Qué has hecho allí arriba?
+Windcaller (sorpresa): La cuerda está floja. ¿Qué has hecho allí arriba?
 [si no]
-Invocador del Viento: Hay niebla limpia. De la que enseña cosas, si los muertos duermen.
+Windcaller: Hay niebla limpia. De la que enseña cosas, si los muertos duermen.
 [fin]
 [fin]
 [duelo: invocador_viento]

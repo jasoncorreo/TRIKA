@@ -1,4 +1,4 @@
-# Isla sin nombre (secreto): el Encadenador. Los candados esconden de algo peor.
+# Isla sin nombre (secreto): el Chainbinder. Los candados esconden de algo peor.
 [título: La luz con candado]
 
 === antes
@@ -6,32 +6,32 @@
 [música: vn_tensa]
 Niebla quieta. Estuches de hierro en filas, y una cuerda atada a un poste.
 En el centro, una luz encadenada late despacio.
-[entra: Encadenador (neutral) derecha]
-Encadenador: Si alguien hubiera querido visitas, habría puesto un camino.
+[entra: Chainbinder (neutral) derecha]
+Chainbinder: Si alguien hubiera querido visitas, habría puesto un camino.
 Ulu (duda): Has puesto muchos candados para alguien tan educado.
 [si: mano abierta]
-Encadenador: Vienes rompiendo hierro, se diría. Si fuera así, mira primero qué sale.
+Chainbinder: Vienes rompiendo hierro, se diría. Si fuera así, mira primero qué sale.
 [si no]
-Encadenador: Si supieras cerrar, y creo que sabes, me entenderías antes.
+Chainbinder: Si supieras cerrar, y creo que sabes, me entenderías antes.
 [fin]
 [si: fama temible]
-Encadenador: Con tu nombre corriendo así, preferiría que no supieran dónde estoy.
+Chainbinder: Con tu nombre corriendo así, preferiría que no supieran dónde estoy.
 [fin]
 [si: fama novel]
-Encadenador: Si has llegado perdiendo tanto, la niebla se ha descuidado mucho.
+Chainbinder: Si has llegado perdiendo tanto, la niebla se ha descuidado mucho.
 [fin]
 [sonido: WARNING]
 La luz golpea la cadena hacia tu lado. Una vez. Otra.
-Encadenador: Eslabón a eslabón se guarda. Si quieres abrir, gánatelo.
+Chainbinder: Eslabón a eslabón se guarda. Si quieres abrir, gánatelo.
 [duelo: encadenador]
 
 === victoria
 [fondo: isla_niebla]
 [música: vn_tensa]
-[entra: Encadenador (tristeza) derecha]
-Encadenador: Si quedan aquí, nadie los refina. Fuera, habrían acabado en blanco.
+[entra: Chainbinder (tristeza) derecha]
+Chainbinder: Si quedan aquí, nadie los refina. Fuera, habrían acabado en blanco.
 Ulu (duda): ¿Los escondes del Vórtice?
-Encadenador: De quienes traían cuota. Con candado, al menos siguen teniendo nombre.
+Chainbinder: De quienes traían cuota. Con candado, al menos siguen teniendo nombre.
 La llave está en el suelo, junto a tu pie.
 [elección: isla_llave]
 > Abrir el candado de la luz (mano abierta; confianza encadenador -1)
@@ -39,10 +39,10 @@ La llave está en el suelo, junto a tu pie.
 [si: opción 1]
 [sonido: CRYSTAL]
 La cadena cae. La luz podría irse por cualquier lado. Se queda a mirarte.
-Encadenador (sorpresa): Si yo hubiera sabido que alguno se quedaría...
+Chainbinder (sorpresa): Si yo hubiera sabido que alguno se quedaría...
 [si no]
 La luz deja de golpear. Se acomoda en tu mano, con su candado y todo.
-Encadenador (alegre): Cuídalo del frío. Y de la gente con buenas intenciones.
+Chainbinder (alegre): Cuídalo del frío. Y de la gente con buenas intenciones.
 [fin]
 [carta: isla]
 Entre los estuches hay uno vacío, abierto desde dentro. Él también lo mira.
@@ -50,24 +50,24 @@ Entre los estuches hay uno vacío, abierto desde dentro. Él también lo mira.
 === derrota
 [fondo: isla_niebla]
 [música: vn_tensa]
-[entra: Encadenador (neutral) derecha]
-Encadenador: Si vuelves, que sea sin prisa. La niebla no se mueve.
+[entra: Chainbinder (neutral) derecha]
+Chainbinder: Si vuelves, que sea sin prisa. La niebla no se mueve.
 Ulu (habla): Lo que te voltea se puede voltear de vuelta. Guarda un número alto para eso.
 
 === repetir
 [fondo: isla_niebla]
 [música: vn_tensa]
-[entra: Encadenador (neutral) derecha]
+[entra: Chainbinder (neutral) derecha]
 [varía]
-Encadenador: Si has venido a contar estuches, te pediría que no.
+Chainbinder: Si has venido a contar estuches, te pediría que no.
 [o]
-Encadenador: Shh. Uno acaba de dormirse. Juega flojito.
+Chainbinder: Shh. Uno acaba de dormirse. Juega flojito.
 Ulu (duda): ¿Cómo se juega flojito?
 [o]
 [si: elección isla_llave=1]
-Encadenador: Desde que abriste, los otros hacen ruido. No sé si quejarme.
+Chainbinder: Desde que abriste, los otros hacen ruido. No sé si quejarme.
 [si no]
-Encadenador (alegre): Si la luz sigue contigo, dile que su sitio no se ha ocupado.
+Chainbinder (alegre): Si la luz sigue contigo, dile que su sitio no se ha ocupado.
 [fin]
 [fin]
 [duelo: encadenador]

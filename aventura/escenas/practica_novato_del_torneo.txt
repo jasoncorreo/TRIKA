@@ -1,0 +1,29 @@
+# Práctica en Molen: Rookie, antes del duelo (Game.MapaUI la busca por el nombre del archivo: practica_<npc>)
+[título: Práctica junto a la fuente]
+
+=== antes
+[fondo: molen_noche]
+[música: molen]
+[entra: Rookie (sorpresa) derecha]
+[varía]
+Rookie (sorpresa): ¡Alguien quiere jugar! Digo... ho-hola.
+Rookie (neutral): Según mis apuntes, esto empieza con un saludo. Saludo.
+Ulu (celebra): Práctica sin apuro. Prueba cosas raras. Yo no le cuento a nadie.
+[o]
+Rookie (alegre): Estudié toda la noche. Bueno, media. Bueno, abrí el cuaderno.
+Rookie (neutral): No me ganes muy rápido, porfa. Quiero escribir una carta larga.
+[o]
+Rookie (neutral): Hoy probé una estrategia nueva: no soltar las cartas.
+Rookie (sorpresa): Ah. Para jugar hay que soltarlas. Ay, ay.
+[o]
+Rookie (alegre): ¡La última vez aprendí algo! No sé qué, pero lo subrayé.
+[si: fama temible]
+Rookie (sorpresa): Espera. ¿Tú eres esa persona de la que hablan? ¿Me firmas algo?
+[si no]
+Ulu (habla): Ya va por el segundo cuaderno. Yo diría que promete.
+[fin]
+[o]
+Rookie (neutral): Apunté: no dejar el lado bajo mirando hacia fuera. O hacia dentro.
+Rookie (alegre): Apunté las dos, por si acaso.
+[fin]
+[duelo: novato_del_torneo]

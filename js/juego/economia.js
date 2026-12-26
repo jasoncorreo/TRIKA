@@ -12,20 +12,21 @@ Game.Economia = {
 	REGION: {umbra: [84, 1, 8], ferrum: [64, 47]},
 
 	/**
-	 * Nudos de una partida: {base, factor, estilo, total}. `ganadas` = victorias que ya tenía contra ese rival; `paso` = invocador de paso (no decrece).
+	 * Nudos de una partida: {base, factor, estilo, total, detalle: [[concepto, coronas]]}. `ganadas` = victorias que ya tenía contra ese rival; `paso` = invocador de paso (no decrece).
 	 */
 	premio: function(r, rango, ganadas, paso) {
-		var E = Game.ECONOMIA, p = {base: 0, factor: 1, estilo: 0, total: 0};
+		var E = Game.ECONOMIA, p = {base: 0, factor: 1, estilo: 0, total: 0, detalle: []}, suma = function(si, n, t) { if (si && n) { p.estilo += n; p.detalle.push([t, n]); } };
 		if (r.ganador <= 0) { p.total = r.motivo === "rendicion" ? E.rendicion : E.derrota; return p; }
 		p.base = E.victoria_base[rango];
 		if (paso) p.factor = E.de_paso.factor;
 		else if (!ganadas) p.factor = E.primera_victoria_multiplicador;
 		else E.repeticion.forEach(function(x) { if (ganadas + 1 >= x.desde_victoria) p.factor = x.factor; });
-		if (r.motivo === "nexos") p.estilo += E.estilo.conquista_nexos;
-		if (r.motivo === "triada") p.estilo += E.estilo.triada_perfecta;
-		if (r.vidaFinal > 10) p.estilo += E.estilo.vida_mas_de_10;
-		if (!r.exhumaciones) p.estilo += E.estilo.sin_exhumar;
-		p.estilo = Math.min(p.estilo, E.estilo.tope_por_partida);
+		suma(r.motivo === "nexos", E.estilo.conquista_nexos, "por los Nexos");
+		suma(r.motivo === "triada", E.estilo.triada_perfecta, "por la Tríada");
+		suma(r.vidaFinal > 10, E.estilo.vida_mas_de_10, "con vida de sobra");
+		suma(!r.exhumaciones, E.estilo.sin_exhumar, "sin exhumar");
+		if (p.estilo > E.estilo.tope_por_partida) { p.estilo = E.estilo.tope_por_partida; p.detalle = [["por tu forma de jugar", p.estilo]]; }
+		p.detalle.unshift([!ganadas && !paso ? "primera victoria" : "victoria", Math.round(p.base * p.factor)]);
 		p.total = Math.round(p.base * p.factor) + p.estilo;
 		return p;
 	},

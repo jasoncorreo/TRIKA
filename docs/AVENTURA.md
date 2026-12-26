@@ -54,6 +54,10 @@ Rhea: Tengo tiempo. Poco.
 
 Un nodo y una ruta en `js/datos/aventura.js` (los campos están en su cabecera) y su fondo en `Game.Ambiente.LUGARES`. Un lugar secreto necesita una hazaña que lo abra.
 
+## Práctica
+
+Un lugar con `practica: "<npc>"` ofrece un duelo suelto. Si existe `aventura/escenas/practica_<npc>.txt`, ese personaje saluda antes (sección `antes`, con `[varía]` para que cambie cada vez).
+
 ## Hazañas, coronas y tiendas
 
 - **Hazañas:** `aventura/hitos.json`. Cada una tiene una condición y abre un camino, da coronas, una carta o un título.

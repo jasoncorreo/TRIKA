@@ -955,11 +955,14 @@
    "tienda": {
     "bienvenida": [
      "Cartas dormidas. Háblales bajito.",
+     "Oigo tintinear coronas. Tengo un oído finísimo para eso.",
+     "Escoge con calma. La que te guiñe el ojo, esa.",
      "¿Qué se le ofrece a quien viene con coronas?"
     ],
     "compra": [
      "Se la confío. No la compre: cuídela.",
-     "Buen ojo. Esa lleva rato esperando."
+     "Buen ojo. Esa lleva rato esperando.",
+     "Buena compra es la que quieres hasta cuando no te sirve."
     ],
     "sin_nudos": [
      "Sin coronas no hay trato, corazón. Ni con esa carita.",
@@ -1231,7 +1234,7 @@
   },
   {
    "id": "novato_del_torneo",
-   "nombre": "Novato del torneo",
+   "nombre": "Rookie",
    "rol": "jefe_region",
    "region": "Bosque",
    "rango": "APRENDIZ",
@@ -1435,7 +1438,7 @@
   },
   {
    "id": "invocador_viento",
-   "nombre": "Invocador del Viento",
+   "nombre": "Windcaller",
    "rol": "jefe_region",
    "region": "Viento",
    "rango": "GUARDIAN",
@@ -1571,7 +1574,7 @@
   },
   {
    "id": "invocadora_tormentas",
-   "nombre": "Invocadora de las Tormentas",
+   "nombre": "Stormcaller",
    "rol": "jefe_region",
    "region": "Rayo",
    "rango": "GUARDIAN",
@@ -1707,7 +1710,7 @@
   },
   {
    "id": "invocador_desierto",
-   "nombre": "Invocador del Desierto",
+   "nombre": "Dunecaller",
    "rol": "jefe_region",
    "region": "Tierra",
    "rango": "GUARDIAN",
@@ -1843,7 +1846,7 @@
   },
   {
    "id": "encadenador",
-   "nombre": "Encadenador",
+   "nombre": "Chainbinder",
    "rol": "jefe_region",
    "region": "Isla sin nombre",
    "rango": "HECHICERO",

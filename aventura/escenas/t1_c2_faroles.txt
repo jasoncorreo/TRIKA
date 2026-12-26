@@ -26,6 +26,16 @@ Encuentra medio pan. Lo confisca y luego lo devuelve.
 [si no]
 Tam (neutral): Reglamento del farol: artículo primero... Bueno, pruebas. Está bien.
 [fin]
+El farol viejo que lleva a la espalda bosteza. Los faroles no bostezan.
+[elección: c2_farol_bosteza]
+> Preguntar por ese farol (respeto tam +1)
+> Escuchar en silencio (confianza tam +1)
+[si: opción 1]
+Tam (enojo): Ese es mi mejor farol. No se toca. Reglamento.
+[si no]
+Una voz espesa de sueño murmura: «Cinco minutos más. Cinco años más».
+[fin]
+Ulu (duda): Entre tú y yo, ese niño lleva al culpable de mochila.
 Tam (neutral): Se resuelve en el tablero. El que pierde limpia el vidrio.
 Ulu (habla): Mira el suelo. Algunas casillas tienen elemento.
 Ulu (habla): Ahí, una carta del mismo elemento gana 1 en cada lado.
@@ -81,6 +91,9 @@ Ulu (celebra): Si no coinciden, busca una casilla sin elemento. Las esquinas sir
 [varía]
 Tam (neutral): Alto. Contraseña. No hay contraseña, pero quería preguntar.
 Tam (alegre): Pase al tablero.
+[o]
+Tam (neutral): Reincidencia anotada. Adelante, que mi guardia no dura todo el año.
+Tam (alegre): La última derrota la archivé muy al fondo.
 [o]
 [si: bandera farol_somna=descansa]
 Tam (neutral): Habla bajo. El farol con permiso está en su hora.

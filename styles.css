@@ -1205,7 +1205,7 @@ input, textarea { -webkit-touch-callout: default; -webkit-user-select: text; use
 #aventura .av-marco { flex: 1; min-width: 0; overflow: auto; display: flex; }
 #av-mapa { position: relative; flex: none; margin: auto; width: min(100%, calc((100vh - 60px) * 1.5)); min-width: 640px; aspect-ratio: 3 / 2; overflow: hidden; }
 #av-mapa > img, #av-mapa > svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-#av-mapa > img.region { filter: brightness(0.62) saturate(0.85); }
+#av-mapa > img.region { filter: brightness(0.9); }
 #av-mapa > svg { pointer-events: none; }
 #av-mapa path { fill: none; stroke: #f0c75a; stroke-width: 7; stroke-linecap: round; }
 #av-mapa path.sombra { stroke: rgba(12, 10, 18, 0.62); stroke-width: 14; }
@@ -1336,6 +1336,9 @@ input, textarea { -webkit-touch-callout: default; -webkit-user-select: text; use
 #novela .nv-opciones button { display: flex; align-items: center; gap: 14px; min-height: 54px; padding: 10px 20px; text-align: left; font-size: calc(18px * var(--letra)); line-height: 1.3; background: rgba(22, 20, 40, 0.94); border: 2px solid #cdb372; }
 #novela .nv-opciones button:hover, #novela .nv-opciones button:focus-visible { background: #4a3a78; }
 #novela .nv-opciones i { flex: none; width: 26px; height: 26px; border-radius: 50%; background: #cdb372; color: #16142a; font-style: normal; font-size: 15px; line-height: 26px; text-align: center; }
+#novela .nv-opciones span { flex: 1; }
+#novela .nv-mano { flex: none; width: 26px; height: 28px; color: #9fd0ff; }
+#novela .nv-mano.cerrada { color: #c3a5f0; }
 #novela .nv-carta { text-align: center; }
 #novela .nv-carta canvas { display: block; width: min(300px, 44vh); height: min(300px, 44vh); margin: 0 auto; filter: drop-shadow(0 0 26px rgba(255, 220, 140, 0.6)); animation: nvCarta 0.7s ease-out; }
 @keyframes nvCarta { from { transform: scale(0.6) rotate(-6deg); opacity: 0; } }

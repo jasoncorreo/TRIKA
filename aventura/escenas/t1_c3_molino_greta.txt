@@ -86,6 +86,9 @@ Greta (neutral): Ya está. A ver, a ver esas esquinas.
 Greta (neutral): El jabalí se comió una bandeja entera. Con la bandeja.
 Greta (alegre): Juega, que necesito distraerme.
 [o]
+Greta te pone un bollo en la mano sin preguntar.
+Greta (alegre): Vuelves con ganas. Eso ya es media receta.
+[o]
 [si: no hito greta_nexos]
 Greta (neutral): La piedra del claro pregunta por ti. Bueno, no habla mucho.
 Greta (alegre): Cuatro santuarios, criatura. Con calma.

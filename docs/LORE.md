@@ -46,9 +46,9 @@ No se elige una etiqueta al empezar: las respuestas abren o cierran la mano, y s
 | **Vesna** | Un orden que proteja | Hielo |
 | **Varek** | Vigilar la zona muerta y ver quién merece cruzarla | Veneno |
 | **Oren** | Que los santuarios no se entreguen sin respeto | Nexos |
-| **Encadenador** | Esconder las cartas que el Gremio no quiere enseñar | Isla sin nombre |
+| **Chainbinder** | Esconder las cartas que el Gremio no quiere enseñar | Isla sin nombre |
 
-También: Invocadores del Viento, de las Tormentas y del Desierto; Novato del torneo; tres invocadores de paso; y quienes atienden las tiendas (Edda Krell, Lotte Brenn, Lorne Vey).
+También: Windcaller (Viento), Stormcaller (Rayo) y Dunecaller (Tierra); Rookie; tres invocadores de paso; y quienes atienden las tiendas (Edda Krell, Lotte Brenn, Lorne Vey).
 
 **Bandos.** Nadie tiene bando fijo: lo mueven las respuestas, la mano, los duelos contra esa persona y la fama de quien juega (`docs/AVENTURA.md`, «Posturas»).
 

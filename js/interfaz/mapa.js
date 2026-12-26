@@ -279,6 +279,12 @@ Game.MapaUI = {
 		U.anunciar(dado, []);
 		U.ver(U.elegido);
 	},
+	/** Combate pedido desde la ficha: quien practica contigo saluda antes (escena practica_<npc>). */
+	retar: function(id, npc) {
+		var e = "practica_" + npc;
+		if (npc && npc === Game.Aventura.nodo(id).practica && Game.ESCENAS[e] && Game.MapaUI.contar({escena: e, sec: "antes", nodo: id, npc: npc})) return;
+		Game.MapaUI.combatir(id, npc);
+	},
 	combatir: function(id, npc) {
 		var U = Game.MapaUI;
 		if (!/superado|abierto/.test(Game.Aventura.estado(id, U.v))) return;
@@ -300,7 +306,7 @@ Game.MapaUI = {
 	accion: function(k, npc) {
 		var U = Game.MapaUI, id = U.elegido, n = Game.Aventura.nodo(id), r;
 		if (k === "volver") U.volver();
-		else if (k === "combatir") U.combatir(id, npc);
+		else if (k === "combatir") U.retar(id, npc);
 		else if (k === "entrar") {
 			U.sonar("BUTTON");
 			r = Game.AVENTURA_REGIONES[n.region];

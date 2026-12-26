@@ -224,7 +224,7 @@ En Ulu, las claves de duelo se refieren a lo que le pasa a quien juega. En las t
 - Juego: No combate en la aventura; lo suyo es el inventario.
 - Ejemplo: «No acostumbro jugar sin formulario.»
 
-## Novato del torneo
+## Rookie
 
 - Id: `novato_del_torneo` · Rol: jefe_region · Región: Bosque · Rango: APRENDIZ · Edad: 16 años
 - Guía: ninguno
@@ -263,7 +263,7 @@ En Ulu, las claves de duelo se refieren a lo que le pasa a quien juega. En las t
 - Juego: Fluido: espera, mueve la presión de un lado a otro y encadena capturas cuando hay hueco.
 - Ejemplo: «Cada carta es un conjuro. Yo pienso varias jugadas por delante.»
 
-## Invocador del Viento
+## Windcaller
 
 - Id: `invocador_viento` · Rol: jefe_region · Región: Viento · Rango: GUARDIAN · Edad: 30 años
 - Guía: ninguno
@@ -289,7 +289,7 @@ En Ulu, las claves de duelo se refieren a lo que le pasa a quien juega. En las t
 - Juego: Metódico: ordena las cartas por filas, cierra huecos y no regala ningún lado.
 - Ejemplo: «Nada al azar. Ni siquiera tú.»
 
-## Invocadora de las Tormentas
+## Stormcaller
 
 - Id: `invocadora_tormentas` · Rol: jefe_region · Región: Rayo · Rango: GUARDIAN · Edad: 27 años
 - Guía: ninguno
@@ -315,7 +315,7 @@ En Ulu, las claves de duelo se refieren a lo que le pasa a quien juega. En las t
 - Juego: Fuerte y firme: cartas pesadas, avance parejo y sacrificios solo cuando valen la pena.
 - Ejemplo: «Entró al Centro y no volvió. Aquí le dejamos la brasa encendida.»
 
-## Invocador del Desierto
+## Dunecaller
 
 - Id: `invocador_desierto` · Rol: jefe_region · Región: Tierra · Rango: GUARDIAN · Edad: 60 años
 - Guía: ninguno
@@ -341,7 +341,7 @@ En Ulu, las claves de duelo se refieren a lo que le pasa a quien juega. En las t
 - Juego: Trampas y sacrificios: deja cebos, voltea el tablero tarde y aprovecha cada carta.
 - Ejemplo: «La Arena era la parte fácil.»
 
-## Encadenador
+## Chainbinder
 
 - Id: `encadenador` · Rol: jefe_region · Región: Isla sin nombre · Rango: HECHICERO · Edad: 38 años
 - Guía: ninguno

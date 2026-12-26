@@ -2,7 +2,17 @@
 // {id del NPC: {alto: altura relativa en pantalla, e: expresiones con imagen}}; archivo: img/aventura/personajes/<id>_<expresión>.webp
 var Game = Game || {};
 Game.PERSONAJES_ARTE = {
-	bram_kessel: {"alto":1,"e":["neutral"]}
+	bram_kessel: {"alto":1,"e":["neutral","alegre","enojo","sorpresa","tristeza","duda"]},
+	cirel: {"alto":0.86,"e":["neutral","alegre","enojo"]},
+	corvin_dast: {"alto":1.06,"e":["neutral","alegre","enojo","sorpresa","tristeza","duda"]},
+	greta: {"alto":0.97,"e":["neutral","alegre","enojo"]},
+	ivo_sarn: {"alto":1,"e":["neutral","alegre","enojo"]},
+	maestra_odila: {"alto":1.02,"e":["neutral","alegre","enojo","sorpresa","tristeza","duda"]},
+	milo: {"alto":0.74,"e":["neutral","alegre","enojo","sorpresa","tristeza","duda"]},
+	otto: {"alto":0.92,"e":["neutral","alegre","enojo","sorpresa","tristeza","duda"]},
+	rhea_vorn: {"alto":0.98,"e":["neutral","alegre","enojo"]},
+	tam: {"alto":0.8,"e":["neutral","alegre","enojo","sorpresa","tristeza","duda"]},
+	tesa: {"alto":0.95,"e":["neutral","alegre","enojo","sorpresa","tristeza","duda"]}
 };
 /** Imagen de un NPC con esa expresión; si falta, la neutral; si no tiene ninguna, "". */
 Game.personajeArte = function (id, expresion) {

@@ -27,16 +27,16 @@ Generada desde `aventura/npcs.json` y `aventura/extras.json`. **Escribe tus camb
 | Edda Krell | Rayo | no combate | Rayo | — |
 | Lotte Brenn | Rayo | no combate | Rayo | — |
 | Lorne Vey | Rayo | no combate | Rayo | — |
-| Novato del torneo | Bosque | Aprendiz | Bosque | 28 (60 cartas; elementos: Agua 5, Rayo 5) |
+| Rookie | Bosque | Aprendiz | Bosque | 28 (60 cartas; elementos: Agua 5, Rayo 5) |
 | Oren, custodio de los Nexos | Nexos | Guardián | sin definir | 46 (60 cartas; elementos: Bosque 5, Rayo 4) |
 | Maren | Agua | Hechicero | Agua | 80 (60 cartas; elementos: Bosque 4, Agua 3) |
-| Invocador del Viento | Viento | Guardián | Viento | 27 (60 cartas; elementos: Agua 5, Fuego 3) |
+| Windcaller | Viento | Guardián | Viento | 27 (60 cartas; elementos: Agua 5, Fuego 3) |
 | Vesna | Hielo | Hechicero | Hielo | 12 (60 cartas; elementos: Rayo 5, Viento 4) |
-| Invocadora de las Tormentas | Rayo | Guardián | Rayo | 68 (60 cartas; elementos: Hielo 6, Bosque 4) |
+| Stormcaller | Rayo | Guardián | Rayo | 68 (60 cartas; elementos: Hielo 6, Bosque 4) |
 | Brann | Fuego | Hechicero | Fuego | 75 (60 cartas; elementos: Agua 4, Tierra 4) |
-| Invocador del Desierto | Tierra | Guardián | Tierra | 20 (60 cartas; elementos: Rayo 5, Tierra 3) |
+| Dunecaller | Tierra | Guardián | Tierra | 20 (60 cartas; elementos: Rayo 5, Tierra 3) |
 | Varek | Veneno | Leyenda | Veneno | 48 (60 cartas; elementos: Fuego 5, Viento 4) |
-| Encadenador | Isla sin nombre | Hechicero | sin definir | 18 (60 cartas; elementos: Rayo 5, Agua 4) |
+| Chainbinder | Isla sin nombre | Hechicero | sin definir | 18 (60 cartas; elementos: Rayo 5, Agua 4) |
 | Invocador de paso: caminante curioso | Todas | Aprendiz | sin definir | 11 (60 cartas; elementos: Hielo 5, Bosque 5) |
 | Invocador de paso: calculista | Todas | Guardián | sin definir | 55 (60 cartas; elementos: Agua 4, Veneno 4) |
 | Invocador de paso: veterano de arenas | Todas | Hechicero | sin definir | 9 (60 cartas; elementos: Hielo 5, Tierra 4) |
@@ -211,7 +211,7 @@ Generada desde `aventura/npcs.json` y `aventura/extras.json`. **Escribe tus camb
 - **Espíritu emblemático:** sin definir
 - **Decisión de Yei** (rango, mazo, elemento, estilo): 
 
-## Novato del torneo
+## Rookie
 
 - **Quiere:** Ganar al menos un duelo para escribirlo en una carta a su casa.
 - **Voz:** Nerviosa, con dudas a media frase y ánimo sincero.
@@ -241,7 +241,7 @@ Generada desde `aventura/npcs.json` y `aventura/extras.json`. **Escribe tus camb
 - **Espíritu emblemático:** sin definir
 - **Decisión de Yei** (rango, mazo, elemento, estilo): 
 
-## Invocador del Viento
+## Windcaller
 
 - **Quiere:** Mantener abiertas las rutas entre las islas del cielo.
 - **Voz:** Ligera y risueña, con bromas sobre alturas y corrientes.
@@ -261,7 +261,7 @@ Generada desde `aventura/npcs.json` y `aventura/extras.json`. **Escribe tus camb
 - **Espíritu emblemático:** sin definir
 - **Decisión de Yei** (rango, mazo, elemento, estilo): 
 
-## Invocadora de las Tormentas
+## Stormcaller
 
 - **Quiere:** Cuidar los pararrayos de la ciudad para que ninguna descarga pegue en una casa.
 - **Voz:** Intensa y veloz, habla como trueno: de golpe y luego calladita.
@@ -281,7 +281,7 @@ Generada desde `aventura/npcs.json` y `aventura/extras.json`. **Escribe tus camb
 - **Espíritu emblemático:** sin definir
 - **Decisión de Yei** (rango, mazo, elemento, estilo): 
 
-## Invocador del Desierto
+## Dunecaller
 
 - **Quiere:** Cuidar los pozos y los pasos de montaña, donde nada se desperdicia.
 - **Voz:** Lacónica, con refranes de caminante y humor tan seco como el lugar.
@@ -301,7 +301,7 @@ Generada desde `aventura/npcs.json` y `aventura/extras.json`. **Escribe tus camb
 - **Espíritu emblemático:** sin definir
 - **Decisión de Yei** (rango, mazo, elemento, estilo): 
 
-## Encadenador
+## Chainbinder
 
 - **Quiere:** Guardar lejos de todos las cartas con candado que el Gremio prefiere que nadie encuentre.
 - **Voz:** Lenta, amable en la forma e inquietante; habla en condicionales.

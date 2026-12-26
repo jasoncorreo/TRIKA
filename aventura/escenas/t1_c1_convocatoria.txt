@@ -20,9 +20,11 @@ Fia (sorpresa): ...Que tenía miedo de que nadie viniera. ¡Eso no lo digas!
 Fia (alegre): ¡Uy! Directo al grano. Me gusta. Me asusta un poco.
 [fin]
 Fia (alegre): Apostemos: yo de tu bolsillo, tú de mi escoba.
+Ulu (habla): El orbe azul es tu maná. El rojo, tu vida. Ninguno vuelve porque sí.
 Ulu (habla): Colocar una carta te cuesta su maná. Míralo antes de soltarla.
 Ulu (habla): Si tu lado es mayor que el de la vecina, se voltea y pasa a ser tuya.
 Ulu (duda): Mayor, ¿eh? El empate no mueve a nadie. Ni con cara de pena.
+Ulu (habla): Y ojo: una carta solo ataca al llegar. Elige bien dónde aterriza.
 [si: fama temible]
 Fia (sorpresa): Oye. Las luciérnagas dicen que no pierdes nunca. ¿Vas a ser suave?
 [si no]
@@ -47,7 +49,11 @@ Fia (alegre): Bueno, me voy contigo. El bolsillo con migas es mío.
 [entra: Milo (alegre) izquierda]
 Milo (alegre): ¡Yo sabía! Ganaste. ¿Sí ganaste? Tienes harina hasta en las cejas.
 Te pone en las manos un pan envuelto en un trapo.
-Milo (neutral): Para el camino. Si tienes hambre, en la carreta de Nell hay de todo.
+El trapo está tibio. Dentro del pan hay unas monedas pequeñas.
+Milo (alegre): Son cinco coronas. Juntaba para un trompo. Ya no lo quiero.
+[coronas: 5]
+Ulu (habla): Las coronas se ganan jugando. Estas, además, se cuidan.
+Milo (neutral): En la carreta de Nell hay de todo. Si tienes hambre, también.
 Milo (alegre): Vende cartas, faroles, cucharas... Mi mamá dice que no le preguntes el precio.
 [si: fama temible]
 Milo (sorpresa): En la panadería dicen que das miedo jugando. Yo les dije que comes pan.
@@ -78,6 +84,9 @@ Fia (neutral): Sacúdete tú también. Pareces un bollo.
 [o]
 Fia (enojo): Milo me quiso dar miga de pan. ¡Como a una paloma!
 Fia (alegre): Me la comí. Ahora juega.
+[o]
+Fia te espera de brazos cruzados, blanca de harina.
+Fia (alegre): ¿Otra vez tú? ¡Bien! Me estaba aburriendo de ganar.
 [o]
 [si: postura fia=aliado]
 Fia (alegre): Hoy juego contra ti, pero es de cariño.

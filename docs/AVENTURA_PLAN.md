@@ -107,7 +107,7 @@ Con los precios de Yei del 25-dic-2026 (25, 45, 90, 350, 700, 1 400 y 12 500 Cr)
 
 ### Inventos de los guionistas que Yei debe aprobar o cambiar
 
-- `m_arena`: la Orden ya tenía anotados otros lugares con espíritus que no contestan (el de más peso). `m_isla`: el Encadenador esconde cartas de cazadores con cuota.
+- `m_arena`: la Orden ya tenía anotados otros lugares con espíritus que no contestan (el de más peso). `m_isla`: el Chainbinder esconde cartas de cazadores con cuota.
 - Oren barría con una mujer que se fue al torneo; Varek cruzó la zona muerta con prisa y la empeoró; Vesna dejó una grieta sin marcar; la silla de Brann viene de antes de su abuela.
 - Umbra: la señora de anteojos que pregunta tu nombre, el candado que Tam casi compra, la red sobre Gorm y el candado de Lira que Rhea no puso.
 - `cierre_t1` supone que la mano de la travesía es la decidida en el capítulo 8 (`v.mano`).

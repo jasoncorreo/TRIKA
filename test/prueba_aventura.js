@@ -100,9 +100,10 @@ prueba('inicio: solo se puede entrar en Umbra; lo secreto no se ve; un lugar cer
 
 prueba('la temporada se puede terminar siempre, con cualquier mano y orden; las dos torres; todas las cartas de la historia llegan', () => {
 	const manos = {}, textos = [], cartas = new Set();
+	const pierde = n => { const x = Math.sin((n + 1) * 12.9898) * 43758.5453; return x - Math.floor(x) < 1 / 3; };   // un tercio de derrotas, sin periodo: con uno de 3 se perdía siempre en los mismos lugares
 	for (const [i, orden] of [l => l[0], l => l[l.length - 1], (l, n) => l[(n * 7) % l.length]].entries()) for (const op of [0, 1, 2]) {
 		limpio();
-		const r = temporada((p, S) => (op === 2 ? S.historial.length : op) % p.l.length, (id, q) => (op === 2 && (id.length + q.length + A.jugadas) % 3 === 0) ? -1 : 1, orden);
+		const r = temporada((p, S) => (op === 2 ? S.historial.length : op) % p.l.length, (id, q) => (op === 2 && pierde(A.jugadas)) ? -1 : 1, orden);
 		cierto(A.temporada(r.v) && A.vista('cierre_t1', 'antes', r.v), 'sin cierre: ' + i + op);
 		cierto(/abierta|cerrada/.test(r.v.mano), 'mano sin decidir');
 		(manos[r.v.mano] = manos[r.v.mano] || []).push(Object.keys(r.v.npcs).filter(q => /corvin_dast/.test(q) && r.v.npcs[q].v).join());
@@ -200,6 +201,11 @@ prueba('nueva travesía: se conserva lo ganado, la historia empieza otra vez y l
 	eq(A.escenaPendiente(w).sec, 'otra_travesia'); const r2 = temporada(() => 0, () => 1, l => l[l.length - 1]); cierto(A.temporada(r2.v) && r2.v.travesia === 2 && r2.dicho.join() !== r.dicho.join(), 'segunda temporada');
 });
 
+prueba('los capítulos de una región se abren en orden', () => {
+	for (const q in G.AVENTURA_REGIONES) { const g = G.AVENTURA_REGIONES[q], caps = Object.keys(g.NODOS).filter(x => g.NODOS[x].capitulo).sort((x, y) => g.NODOS[x].capitulo - g.NODOS[y].capitulo);
+		caps.forEach((x, i) => { const v = A.vacio(); v.superados = caps.slice(0, i); if (q === 'ferrum') v.superados = v.superados.concat(Object.keys(G.AVENTURA_REGIONES.umbra.NODOS), 'bosque'); caps.slice(i + 1).forEach(y => eq(A.estado(y, v), 'cerrado', y + ' antes que ' + x)); }); }
+});
+
 prueba('mapa: lugares, estados y secretos sin delatar; ficha con rival, requisito y acciones; flechas; diario', () => {
 	limpio(); contar('prologo', 'antes'); let v = A.leer(), h = U.htmlMapa('', v, 'agua'); const mal = /undefined|NaN|\[object/;
 	cierto(!/Isla|Claro quemado/.test(h) && /Bosque, disponible/.test(h) && /Arena de la Gran Voluntad, cerrado/.test(h) && !mal.test(h), 'mundo');
@@ -214,11 +220,20 @@ prueba('mapa: lugares, estados y secretos sin delatar; ficha con rival, requisit
 
 prueba('pantallas: el mapa cuenta la escena pendiente, la escena lleva al combate y el final ofrece seguir la historia', () => {
 	limpio(); G.Titulo.mostrar(); cierto(U.abrir()); cierto(NU.abierta() && els.novela.hidden === false, 'prólogo'); const sigue = () => { for (let i = 0; i < 400 && NU.abierta(); i++) if (NU.paso.tipo === 'elige') NU.elegir(0); else NU.saltar(); };
+	NU.cerrar(); NU.abrir({escena: 't1_c5_candado', sec: 'victoria', nodo: 'umbra/camino', npc: 'rhea_vorn'}, () => {}); while (NU.paso.tipo !== 'elige') NU.saltar(); eq(NU.texto, 'Puedes romperlo o dejarlo. Tú decides.', 'saltar deja a la vista la pregunta'); NU.cerrar(); limpio(); U.cerrar(true); G.Titulo.mostrar(); U.abrir();
 	eq(NU.tecla(72), true); NU.S.historial.push({q: 'tu', t: '<b>'}); cierto(NU.htmlHistorial(NU.S.historial).indexOf('&lt;b&gt;') > 0, 'texto protegido'); sigue(); cierto(!NU.abierta() && U.abierto(), 'vuelve al mapa');
 	U.accion('entrar'); eq([U.region, U.elegido, A.leer().lugar], ['umbra', 'umbra/molen', 'umbra/molen']); U.accion('historia'); cierto(NU.abierta()); sigue(); eq([A.actual, A.rival, U.abierto(), G.enMenu], ['umbra/molen', 'fia', false, false], 'al combate');
 	eq(G.hudNombre(E.OPPONENT).nombre, 'FIA', 'nombre en el tablero'); const r = A.alTerminar(resumen('umbra/molen', 'fia', 1)), h = G.FinPartida.html(r, "APRENDIZ"); cierto(/Seguir la historia/.test(h) && !/Revancha/.test(h) && /Cr/.test(h) && !/undefined|NaN/.test(h), h);
 	G.FinPartida.accion('mapa'); cierto(NU.abierta() && NU.S.sec === 'victoria', 'escena de victoria'); sigue(); cierto(U.abierto() && !NU.abierta()); U.volver(); eq(U.region, ''); U.volver(); cierto(!U.abierto());
 	for (const q in G.NPCS) for (const e of ['neutral', 'alegre', 'enojo', 'sorpresa', 'tristeza', 'duda']) cierto(!/undefined|NaN/.test(NU.htmlFigura(q, e)), 'figura ' + q);
+});
+
+prueba('práctica: Rookie saluda antes, cada vez distinto; las respuestas enseñan su mano; el premio se desglosa', () => {
+	limpio(); const o = {nodo: 'umbra/molen', npc: 'novato_del_torneo'}, a = contar('practica_novato_del_torneo', 'antes', o), b = contar('practica_novato_del_torneo', 'antes', o);
+	eq([a.fin.duelo, a.dicho.join() === b.dicho.join(), A.leer().superados], ['novato_del_torneo', false, []]);
+	const h = NU.htmlOpciones(['x', 'y', 'z'], [{m: 'abierta'}, {m: 'cerrada'}, {}]); eq([h.split('<svg').length, /Mano abierta/.test(h), /Mano cerrada/.test(h), /undefined/.test(h)], [3, true, true, false]);
+	const p = G.Economia.premio(resumen('x', 'fia', 1, {vidaFinal: 12, exhumaciones: 0}), 'APRENDIZ', 0, false); eq([p.detalle.length, p.detalle.reduce((s, y) => s + y[1], 0)], [3, p.total]);
+	eq(G.Economia.premio(resumen('x', 'fia', 1, {motivo: 'triada', vidaFinal: 12, exhumaciones: 0}), 'APRENDIZ', 3, false).detalle.reduce((s, y) => s + y[1], 0), G.Economia.premio(resumen('x', 'fia', 1, {motivo: 'triada', vidaFinal: 12, exhumaciones: 0}), 'APRENDIZ', 3, false).total);
 });
 
 prueba('novela: el NPC cambia de cara con un fundido y la escena pide antes los retratos de su reparto', () => {

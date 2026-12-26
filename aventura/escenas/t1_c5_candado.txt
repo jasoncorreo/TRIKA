@@ -81,6 +81,37 @@ Bram (neutral): Camino contigo. No me pidas que sonría.
 [si no]
 Bram (neutral): Vamos. Ese reloj no se va a arreglar solo.
 [fin]
+[pausa]
+[fondo: camino_ferrum]
+[música: vn_tranquila]
+La loma termina de golpe. Abajo, por fin, Ferrum.
+Humo de cobre, tejados de chapa y una torre con un reloj enorme. Marca las siete.
+[entra: Bram (sorpresa) izquierda]
+[entra: Pyra (neutral) centro]
+Bram (sorpresa): En Hollund me dijeron que ese reloj nunca falla.
+El minutero tiembla, avanza un paso... y vuelve a las siete.
+Desde abajo sube una voz cansada: «Buenos días. Hay avena. Otra vez».
+Pyra (neutral): Está atardeciendo.
+Bram (tristeza): ¿Cuántas veces habrán desayunado lo mismo?
+[si: bandera candado_lira=roto]
+Lira, en tu hombro, prueba una nota. Abajo, una campana le contesta.
+Ulu (duda): Alguien ahí dentro sigue despierto.
+[si no]
+Lira mira la torre y abre la boca. No sale nada.
+Ulu (duda): Oyó algo. No puede contarlo.
+[fin]
+Ulu gira la cabeza hacia la torre y, por un instante, deja de ser graciosa.
+[elección: c5_ulu_torre]
+> Preguntarle si ya había estado aquí
+> Esperar a su lado, sin decir nada
+[si: opción 1]
+Ulu (duda): ...
+Ulu (habla): Cada cierto tiempo estreno plumas. ¿Te lo había contado?
+[si no]
+Se arrima a tu cuello. El cristal está frío.
+Ulu (habla): Gracias por no preguntar todavía.
+[fin]
+Ulu (habla): Vamos a necesitar más pan.
 
 === derrota
 [fondo: camino_ferrum]
@@ -105,6 +136,9 @@ Rhea Vorn (enojo): Y no se ha ido. No me lo explico. Juega.
 Rhea Vorn (neutral): Le dejaste el candado. Y aun así me miras feo.
 Rhea Vorn (neutral): Juega.
 [fin]
+[o]
+Rhea Vorn (neutral): Traje paciencia. Poca. ¿Juegas o estorbas?
+Rhea Vorn (neutral): Si pierdo otra vez, pido aumento.
 [o]
 Rhea Vorn (neutral): Juguemos. Esto no sale en ningún encargo.
 Rhea Vorn (enojo): Va porque contar candados aburre.
