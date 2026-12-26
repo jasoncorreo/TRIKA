@@ -3,14 +3,17 @@
 var Game = Game || {};
 Game.PERSONAJES_ARTE = {
 	bram_kessel: {"alto":1,"e":["neutral","alegre","enojo","sorpresa","tristeza","duda"]},
-	cirel: {"alto":0.86,"e":["neutral","alegre","enojo"]},
+	cirel: {"alto":0.86,"e":["neutral","alegre","enojo","sorpresa","tristeza","duda"]},
 	corvin_dast: {"alto":1.06,"e":["neutral","alegre","enojo","sorpresa","tristeza","duda"]},
-	greta: {"alto":0.97,"e":["neutral","alegre","enojo"]},
-	ivo_sarn: {"alto":1,"e":["neutral","alegre","enojo"]},
+	greta: {"alto":0.97,"e":["neutral","alegre","enojo","sorpresa","tristeza","duda"]},
+	hob_calder: {"alto":1.03,"e":["neutral","alegre","enojo","sorpresa","tristeza","duda"]},
+	ivo_sarn: {"alto":1,"e":["neutral","alegre","enojo","sorpresa","tristeza","duda"]},
 	maestra_odila: {"alto":1.02,"e":["neutral","alegre","enojo","sorpresa","tristeza","duda"]},
 	milo: {"alto":0.74,"e":["neutral","alegre","enojo","sorpresa","tristeza","duda"]},
+	nell: {"alto":0.95,"e":["neutral","alegre","enojo","sorpresa","tristeza","duda"]},
+	oren: {"alto":1.05,"e":["neutral","alegre","enojo","sorpresa","tristeza","duda"]},
 	otto: {"alto":0.92,"e":["neutral","alegre","enojo","sorpresa","tristeza","duda"]},
-	rhea_vorn: {"alto":0.98,"e":["neutral","alegre","enojo"]},
+	rhea_vorn: {"alto":0.98,"e":["neutral","alegre","enojo","sorpresa","tristeza","duda"]},
 	tam: {"alto":0.8,"e":["neutral","alegre","enojo","sorpresa","tristeza","duda"]},
 	tesa: {"alto":0.95,"e":["neutral","alegre","enojo","sorpresa","tristeza","duda"]}
 };

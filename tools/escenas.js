@@ -4,7 +4,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const RAIZ = path.join(__dirname, '..');
-const EXPR = ['neutral', 'alegre', 'enojo', 'sorpresa', 'tristeza'], GESTOS = ['habla', 'celebra', 'duda'], LADOS = {izquierda: 'i', centro: 'c', derecha: 'd'};
+const EXPR = ['neutral', 'alegre', 'enojo', 'sorpresa', 'tristeza', 'duda'], GESTOS = ['habla', 'celebra', 'duda'], LADOS = {izquierda: 'i', centro: 'c', derecha: 'd'};
 const POSTURAS = ['aliado', 'rival', 'neutral', 'desden', 'amenaza', 'enemigo'], FAMAS = ['novel', 'promesa', 'temible'];
 const MAX = {ulu: 90, dialogo: 170, narracion: 190, opcion: 60};
 // quien habla sin ser NPC: guías, espíritus y la Voluntad. El nombre corto de un NPC también vale (Bram, Dast, Hob...).

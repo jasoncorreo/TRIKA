@@ -300,8 +300,10 @@ prueba('mano enorme: solo se crean los nodos de las cartas a la vista (<= 400 en
 
 prueba('salir a mitad de partida no apunta nada ni deja nada pendiente; errores ninguno', () => {
 	const t = abrir();
+	t.BASICO.semilla = 9;   // fija: al azar, alguna partida acababa antes de salir y su resultado sí se apunta
 	t.dom.app.porClase('jugar')[0].click();
 	for (let n = 0; n < 6; n++) { reposar(t); actuar(t); }
+	cierto(!t.Engine.isOver(t.BASICO.Partida.estado()), 'la partida ya había terminado');
 	t.BASICO.Inicio.mostrarInicio();   // con animación o IA en marcha
 	reposar(t);
 	eq(t.BASICO.Partida.estado(), null);

@@ -499,7 +499,7 @@
    "#221c34",
    "#4a4a5c",
    "#0d0b13",
-   "img/fondos/subasta.jpg"
+   "img/aventura/fondos/mercado_cerrada.webp"
   ],
   "talleres": [
    "Talleres de Ferrum",
@@ -513,35 +513,35 @@
    "#1f2450",
    "#8a7a34",
    "#0f1018",
-   "img/fondos/rayo.jpg"
+   "img/aventura/fondos/pararrayos.webp"
   ],
   "cima_tormenta": [
    "Cima de la torre, tormenta",
    "#2a3348",
    "#9a5a2c",
    "#101218",
-   "img/fondos/rayo.jpg"
+   "img/aventura/fondos/cima_tormenta.webp"
   ],
   "cima_calma": [
    "Cima de la torre, calma",
    "#c08a4a",
    "#5a6a86",
    "#1a1a22",
-   "img/fondos/victoria.jpg"
+   "img/aventura/fondos/cima_calma.webp"
   ],
   "convocatoria_luces": [
    "Las cuatro luces",
    "#141a40",
    "#6a5a3a",
    "#0c0d18",
-   "img/fondos/titulo.jpg"
+   "img/aventura/fondos/convocatoria_luces.webp"
   ],
   "despertar_tablero": [
    "El tablero despierta",
    "#16223f",
    "#8a6a2c",
    "#0e0d12",
-   "img/aventura/fondos/molino_interior.jpg"
+   "img/aventura/fondos/despertar_tablero.webp"
   ],
   "espiritu_candado": [
    "El candado",
