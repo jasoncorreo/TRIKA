@@ -33,7 +33,7 @@ En Ulu, las claves de duelo se refieren a lo que le pasa a quien juega. En las t
 
 - Id: `tam` · Rol: mentor · Región: Bosque · Rango: APRENDIZ · Edad: 11 años
 - Guía: ninguno
-- Espíritu emblemático: Mecha · Elemental · Fuego
+- Espíritu emblemático: Elemental · Fuego
 - Rasgos: 75 / 55 / 45 / 65 / 35
 - Aspecto: Niño farolero de Umbra con una gorra ladeada, mejillas tiznadas y una vara con gancho para colgar faroles. Lleva a la espalda un farol viejo abollado que brilla en ámbar.
 - Motivación: Que ningún farol de Umbra se quede apagado durante su turno.
@@ -46,7 +46,7 @@ En Ulu, las claves de duelo se refieren a lo que le pasa a quien juega. En las t
 
 - Id: `greta` · Rol: mentor · Región: Bosque · Rango: GUARDIAN · Edad: 62 años
 - Guía: ninguno
-- Espíritu emblemático: Muralla de Musgo · Planta · Tierra
+- Espíritu emblemático: Planta · Tierra
 - Rasgos: 85 / 45 / 65 / 70 / 85
 - Aspecto: Molinera robusta de Umbra con delantal enharinado, trenza gris gruesa y brazos de amasar. Sostiene una pala de madera y tiene una sonrisa de quien ya lo vio todo.
 - Motivación: Moler a tiempo sin despertar de mala manera al jabalí.
@@ -59,7 +59,7 @@ En Ulu, las claves de duelo se refieren a lo que le pasa a quien juega. En las t
 
 - Id: `bram_kessel` · Rol: rival · Región: Bosque · Rango: APRENDIZ · Edad: 19 años
 - Guía: Pyra, salamandra de rescoldo que va sobre su hombro; sarcástica, habla en frases secas y no está segura de que él sea el elegido.
-- Espíritu emblemático: Ember · Dragón · Fuego
+- Espíritu emblemático: Dragón · Fuego
 - Rasgos: 80 / 85 / 25 / 75 / 50
 - Aspecto: Fundidor ancho de hombros con pelo alborotado, delantal de cuero chamuscado y un casco minero colgado al cinto. Sonríe enorme con el pecho inflado, con una salamandra de brasas sobre el hombro.
 - Motivación: El Trono, para que ninguna mina vuelva a derrumbarse.
@@ -72,7 +72,7 @@ En Ulu, las claves de duelo se refieren a lo que le pasa a quien juega. En las t
 
 - Id: `maestra_odila` · Rol: guia · Región: Todas · Rango: sin rango · Edad: 58 años
 - Guía: ninguno
-- Espíritu emblemático: Fiel · Constructo · sin elemento
+- Espíritu emblemático: Constructo · sin elemento
 - Rasgos: 50 / 60 / 90 / 25 / 95
 - Aspecto: Mujer alta de porte recto, cabello plateado recogido y túnica de la Orden del Compás con un compás de bronce al pecho. Sostiene un libro de actas y sonríe sin que los ojos acompañen.
 - Motivación: Que la Orden elija al sucesor, para que ningún pueblo dependa de la suerte.
@@ -98,7 +98,7 @@ En Ulu, las claves de duelo se refieren a lo que le pasa a quien juega. En las t
 
 - Id: `tesa` · Rol: rival · Región: Rayo · Rango: GUARDIAN · Edad: 18 años
 - Guía: Tic, grillo de bronce que marca el compás con las patas; paciente con ella, se comunica con chasquidos.
-- Espíritu emblemático: Bolt · Constructo · Rayo
+- Espíritu emblemático: Constructo · Rayo
 - Rasgos: 45 / 55 / 80 / 45 / 75
 - Aspecto: Mecánica joven con pelo corto sujeto por lentes de taller, grasa en las uñas y un cinturón lleno de llaves. Mira de lado, seria, con un grillo de bronce en la muñeca.
 - Motivación: Arreglar el gran reloj de Ferrum, detenido en las siete.
@@ -111,7 +111,7 @@ En Ulu, las claves de duelo se refieren a lo que le pasa a quien juega. En las t
 
 - Id: `otto` · Rol: mentor · Región: Rayo · Rango: HECHICERO · Edad: 70 años
 - Guía: ninguno
-- Espíritu emblemático: Minutero · Constructo · Viento
+- Espíritu emblemático: Constructo · Viento
 - Rasgos: 75 / 35 / 85 / 50 / 90
 - Aspecto: Relojero menudo de barba blanca recortada, lentes de aumento superpuestos y chaleco lleno de cadenas de reloj. Tiene dedos finos y una mirada serena y algo triste.
 - Motivación: Que cada cosa tenga su hora, incluido el descanso de quienes cayeron.
@@ -124,7 +124,7 @@ En Ulu, las claves de duelo se refieren a lo que le pasa a quien juega. En las t
 
 - Id: `hob_calder` · Rol: rival · Región: Rayo · Rango: GUARDIAN · Edad: 50 años
 - Guía: ninguno
-- Espíritu emblemático: Huff · Constructo · Viento
+- Espíritu emblemático: Constructo · Viento
 - Rasgos: 65 / 55 / 40 / 60 / 70
 - Aspecto: Capataz de los caldereros, macizo, con bigote espeso entrecano, antebrazos tiznados y mandil de cuero remachado. Sostiene una taza abollada y tiene ojeras de quien lleva demasiados desayunos iguales.
 - Motivación: Que amanezca otro día: está harto de servir el mismo desayuno.
@@ -137,7 +137,7 @@ En Ulu, las claves de duelo se refieren a lo que le pasa a quien juega. En las t
 
 - Id: `cirel` · Rol: mentor · Región: Rayo · Rango: LEYENDA · Edad: Muy anciana; nadie sabe
 - Guía: ninguno
-- Espíritu emblemático: Vieja Escarcha · Dragón · Hielo
+- Espíritu emblemático: Dragón · Hielo
 - Rasgos: 60 / 30 / 95 / 55 / 95
 - Aspecto: Anciana encorvada y ágil, con capa gris azulada, escarcha en las pestañas y un bastón de madera retorcida. Aparece sentada, como si llevara horas esperando.
 - Motivación: Contar la versión oficial y ver quién se atreve a mirar más allá de ella.
@@ -150,7 +150,7 @@ En Ulu, las claves de duelo se refieren a lo que le pasa a quien juega. En las t
 
 - Id: `corvin_dast` · Rol: antagonista · Región: Rayo · Rango: HECHICERO · Edad: 45 años
 - Guía: Corax, cuervo de hierro con un candado en el pico; no habla. Observa, ladea la cabeza y a veces golpea el candado contra la percha.
-- Espíritu emblemático: Holdfast · Gigante · Agua
+- Espíritu emblemático: Gigante · Agua
 - Rasgos: 35 / 65 / 85 / 15 / 90
 - Aspecto: Hombre alto y sobrio de abrigo largo impermeable, sienes canosas y una llave colgada al cuello. En su brazo posa un cuervo de hierro con un candado en el pico.
 - Motivación: Que ningún espíritu suelto vuelva a romper un dique como en Fenmoor.
@@ -163,7 +163,7 @@ En Ulu, las claves de duelo se refieren a lo que le pasa a quien juega. En las t
 
 - Id: `ivo_sarn` · Rol: rival · Región: Rayo · Rango: HECHICERO · Edad: 20 años
 - Guía: Zenit, halcón dorado que vuela más alto de lo que él alcanza a ver; chilla poco y mira mucho.
-- Espíritu emblemático: Rivet · Constructo · Veneno
+- Espíritu emblemático: Constructo · Veneno
 - Rasgos: 20 / 95 / 75 / 30 / 60
 - Aspecto: Aprendiz de forja esbelto, con chaqueta de bronce y cuero, guantes gruesos y mentón en alto. Sostiene una carta en blanco entre dos dedos; un halcón dorado vuela sobre él.
 - Motivación: Poder y gloria, aunque aún no se pregunta a qué precio.

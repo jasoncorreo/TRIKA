@@ -23,12 +23,12 @@ Tesa (neutral): Y tú. Te conozco de oídas. Dicen que tus rivales recogen rápi
 [si: fama novel]
 Tesa (neutral): ¿Juegas? No tienes callo de barajar.
 [fin]
-Tesa (neutral): Bolt, a tu sitio. Es mi mejor pieza.
+Tesa (neutral): {chispa}, a tu sitio. Es mi mejor pieza.
 [elección: t1_c6_piezas]
-> Decir que tienen nombre (mano abierta; confianza tesa -1; respeto tesa +1)
+> Decir que no son piezas (mano abierta; confianza tesa -1; respeto tesa +1)
 > Preguntar qué pieza falla (mano cerrada; confianza tesa +1)
 [si: opción 1]
-Tesa (enojo): Los tornillos no contestan si les pones nombre.
+Tesa (enojo): Encajan, giran y cumplen. ¿Qué otra cosa es una pieza?
 [si no]
 Tesa (sorpresa): Alguien que pregunta antes de tocar. Fallan todas. Ninguna está rota.
 [fin]
@@ -42,14 +42,14 @@ Bram (alegre): ¡Obvio que puede! Lo entrené yo. Mirando.
 [fondo: plaza_reloj]
 [música: vn_tranquila]
 [entra: Tesa (neutral) derecha]
-A mitad del duelo, Tesa lanzó a Bolt al Vórtice. Maná por carta: una cuenta limpia.
+A mitad del duelo, Tesa lanzó su {chispa} al Vórtice. Maná por carta: una cuenta limpia.
 [sonido: CRYSTAL]
-[entra: Bolt centro]
+[entra: {chispa} centro]
 El sello ya está rehecho. La carta vuelve a su mano y chisporrotea entera.
 Tesa (sorpresa): ...Te gasté. ¿Por qué brillas más que antes?
 Ulu (habla): Porque sirvió. Para eso te presta su poder.
 Ulu (duda): Y porque alguien se fijó.
-[sale: Bolt]
+[sale: {chispa}]
 Tesa (tristeza): ¿En qué plano se anota eso?
 [elección: t1_c6_gracias]
 > Decirle que lo anote aunque no quepa (confianza tesa +2)
@@ -97,17 +97,17 @@ Otto (alegre): Bien dada esa cuerda. Ni un diente suelto.
 Bram (alegre): ¿Y mi té? Llevo media hora de siete esperando.
 Otto (neutral): Ya lo bebiste. Varias veces.
 [sale: Bram]
-Saca una carta del chaleco, entre dos cadenas. Una figura menuda con un farol parpadea.
-Otto (tristeza): Nocto. Velaba las horas. Se enciende con cada una, aunque no cambien.
+Saca una carta del chaleco, entre dos cadenas. Dentro, un autómata suelta una chispa por cada bobina.
+Otto (tristeza): {horas}. Velaba las horas. Se enciende con cada una, aunque no cambien.
 [sonido: RARE_REVEAL]
-[entra: Nocto centro]
+[entra: {horas} centro]
 El sello late siete veces, con la misma calma de siempre.
 [si: mano abierta]
 Otto (neutral): Déjalo que marque. Un día latirá ocho y querrá que alguien lo vea.
 [si no]
 Otto (neutral): Llévalo con cuidado. A quien se le exige la hora exacta, se le gasta la luz.
 [fin]
-[carta: nocto]
+[carta: horas]
 Ulu (duda): Otto, ¿quién sirvió esa taza antes de que llegáramos?
 Otto (neutral): Yo. Lo que no sé es cuántas mañanas llevo sirviéndola.
 
@@ -131,7 +131,7 @@ Tic chasquea tres veces.
 Tesa (neutral): Dice que ya te esperaba. Exagera. Dos chasquidos habrían bastado.
 Tesa (neutral): Doce turnos o seis minutos. El reto sigue en pie.
 [o]
-Tesa (neutral): Bolt chispea cuando te acercas. Se revisa.
+Tesa (neutral): Mi {chispa} brilla más cuando te acercas. Se revisa.
 Tesa (neutral): Juega rápido: doce turnos tuyos o seis minutos.
 [o]
 [si: mano cerrada]

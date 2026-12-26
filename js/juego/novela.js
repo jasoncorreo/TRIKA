@@ -94,7 +94,7 @@ Game.Novela = {
 				case "carta":
 					if (S.repaso) break;
 					S.cartas.push(o.v);
-					return {tipo: "carta", clave: o.v, id: Game.Aventura.cartaHistoria(o.v), nombre: Game.CARTAS_HISTORIA[o.v][1]};
+					return {tipo: "carta", clave: o.v, id: Game.Aventura.cartaHistoria(o.v), nombre: Game.Aventura.nombreCarta(o.v)};
 				case "nudos": if (!S.repaso) { S.v.nudos += o.v; return {tipo: "nudos", n: o.v}; } break;
 				case "hito": if (!S.repaso) Game.Hitos.conceder(Game.Hitos.buscar(o.v), S.v); break;
 				case "bandera": S.v.banderas[o.k] = o.v; break;

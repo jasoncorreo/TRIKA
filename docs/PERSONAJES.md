@@ -68,7 +68,7 @@ Generada desde `aventura/npcs.json` y `aventura/extras.json`. La forma cómoda d
 - **Rasgos:** calidez 75, orgullo 55, astucia 45, humor 65, temple 35
 - **Edad:** 11 años · **Guía:** ninguno · **Prefiere:** mano abierta
 - **Estilo de juego:** Sencillo y directo: coloca pronto, busca su elemento y a veces se olvida de las esquinas.
-- **Espíritu emblemático:** Wick · Elemental · Fuego
+- **Espíritu emblemático:** Elemental · Fuego
 - **Decisión de Yei** (rango, mazo, elemento, estilo): 
 
 ## Greta
@@ -78,7 +78,7 @@ Generada desde `aventura/npcs.json` y `aventura/extras.json`. La forma cómoda d
 - **Rasgos:** calidez 85, orgullo 45, astucia 65, humor 70, temple 85
 - **Edad:** 62 años · **Guía:** ninguno · **Prefiere:** mano abierta
 - **Estilo de juego:** Paciente y defensivo: sostiene las esquinas, espera el hueco y arma líneas sin prisa.
-- **Espíritu emblemático:** Bryo · Planta · Tierra
+- **Espíritu emblemático:** Planta · Tierra
 - **Decisión de Yei** (rango, mazo, elemento, estilo): 
 
 ## Bram Kessel
@@ -88,7 +88,7 @@ Generada desde `aventura/npcs.json` y `aventura/extras.json`. La forma cómoda d
 - **Rasgos:** calidez 80, orgullo 85, astucia 25, humor 75, temple 50
 - **Edad:** 19 años · **Guía:** Pyra, salamandra de rescoldo que va sobre su hombro; sarcástica, habla en frases secas y no está segura de que él sea el elegido. · **Prefiere:** mano abierta
 - **Estilo de juego:** Agresivo: ataca temprano, se lanza al centro y deja costados abiertos.
-- **Espíritu emblemático:** Ember · Dragón · Fuego
+- **Espíritu emblemático:** Dragón · Fuego
 - **Decisión de Yei** (rango, mazo, elemento, estilo): 
 
 ## Maestra Odila
@@ -98,7 +98,7 @@ Generada desde `aventura/npcs.json` y `aventura/extras.json`. La forma cómoda d
 - **Rasgos:** calidez 50, orgullo 60, astucia 90, humor 25, temple 95
 - **Edad:** 58 años · **Guía:** ninguno · **Prefiere:** mano (indiferente)
 - **Estilo de juego:** Muy paciente y ordenado: no arriesga, cubre cada lado y espera el error ajeno.
-- **Espíritu emblemático:** Libra · Constructo · sin elemento
+- **Espíritu emblemático:** Constructo · sin elemento
 - **Decisión de Yei** (rango, mazo, elemento, estilo): 
 
 ## Rhea Vorn
@@ -118,7 +118,7 @@ Generada desde `aventura/npcs.json` y `aventura/extras.json`. La forma cómoda d
 - **Rasgos:** calidez 45, orgullo 55, astucia 80, humor 45, temple 75
 - **Edad:** 18 años · **Guía:** Tic, grillo de bronce que marca el compás con las patas; paciente con ella, se comunica con chasquidos. · **Prefiere:** mano (indiferente)
 - **Estilo de juego:** De cálculo: encadena capturas y deja la línea preparada un turno antes.
-- **Espíritu emblemático:** Bolt · Constructo · Rayo
+- **Espíritu emblemático:** Constructo · Rayo
 - **Decisión de Yei** (rango, mazo, elemento, estilo): 
 
 ## Otto
@@ -128,7 +128,7 @@ Generada desde `aventura/npcs.json` y `aventura/extras.json`. La forma cómoda d
 - **Rasgos:** calidez 75, orgullo 35, astucia 85, humor 50, temple 90
 - **Edad:** 70 años · **Guía:** ninguno · **Prefiere:** mano abierta
 - **Estilo de juego:** Paciente y calculador: vigila el descanso de ambos y planea varias jugadas por delante.
-- **Espíritu emblemático:** Dial · Constructo · Viento
+- **Espíritu emblemático:** Constructo · Viento
 - **Decisión de Yei** (rango, mazo, elemento, estilo): 
 
 ## Hob Calder
@@ -138,7 +138,7 @@ Generada desde `aventura/npcs.json` y `aventura/extras.json`. La forma cómoda d
 - **Rasgos:** calidez 65, orgullo 55, astucia 40, humor 60, temple 70
 - **Edad:** 50 años · **Guía:** ninguno · **Prefiere:** mano (indiferente)
 - **Estilo de juego:** Frontal y constante: empuja con cartas fuertes por el centro y aguanta los golpes.
-- **Espíritu emblemático:** Huff · Constructo · Viento
+- **Espíritu emblemático:** Constructo · Viento
 - **Decisión de Yei** (rango, mazo, elemento, estilo): 
 
 ## Cirel
@@ -148,7 +148,7 @@ Generada desde `aventura/npcs.json` y `aventura/extras.json`. La forma cómoda d
 - **Rasgos:** calidez 60, orgullo 30, astucia 95, humor 55, temple 95
 - **Edad:** Muy anciana; nadie sabe · **Guía:** ninguno · **Prefiere:** mano (indiferente)
 - **Estilo de juego:** Muy paciente: lee ambos cementerios, congela opciones y castiga cualquier descuido.
-- **Espíritu emblemático:** Kaldra · Dragón · Hielo
+- **Espíritu emblemático:** Dragón · Hielo
 - **Decisión de Yei** (rango, mazo, elemento, estilo): 
 
 ## Corvin Dast
@@ -158,7 +158,7 @@ Generada desde `aventura/npcs.json` y `aventura/extras.json`. La forma cómoda d
 - **Rasgos:** calidez 35, orgullo 65, astucia 85, humor 15, temple 90
 - **Edad:** 45 años · **Guía:** Corax, cuervo de hierro con un candado en el pico; no habla. Observa, ladea la cabeza y a veces golpea el candado contra la percha. · **Prefiere:** mano cerrada
 - **Estilo de juego:** De contención: bloquea lados, cierra huecos y conquista terreno sin arriesgar.
-- **Espíritu emblemático:** Holdfast · Gigante · Agua
+- **Espíritu emblemático:** Gigante · Agua
 - **Decisión de Yei** (rango, mazo, elemento, estilo): 
 
 ## Ivo Sarn
@@ -168,7 +168,7 @@ Generada desde `aventura/npcs.json` y `aventura/extras.json`. La forma cómoda d
 - **Rasgos:** calidez 20, orgullo 95, astucia 75, humor 30, temple 60
 - **Edad:** 20 años · **Guía:** Zenit, halcón dorado que vuela más alto de lo que él alcanza a ver; chilla poco y mira mucho. · **Prefiere:** mano cerrada
 - **Estilo de juego:** De sacrificios: refina sin mirar, junta maná y descarga cartas fuertes.
-- **Espíritu emblemático:** Rivet · Constructo · Veneno
+- **Espíritu emblemático:** Constructo · Veneno
 - **Decisión de Yei** (rango, mazo, elemento, estilo): 
 
 ## Nell la buhonera

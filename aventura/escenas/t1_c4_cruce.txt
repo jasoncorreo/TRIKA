@@ -64,9 +64,9 @@ Bram (tristeza): Mi casco era más grande que yo cuando aprendí a escuchar golp
 [si no]
 Bram (neutral): Eso pienso hacer. Aunque me toque ganarte a ti.
 [fin]
-[entra: Tobbin derecha]
-Bram (neutral): Toma. Tobbin, de piedra y barro, y de mal humor. Solo prestado, ¿eh?
-[carta: tobbin]
+[entra: {prestamo} derecha]
+Bram (neutral): Toma. {prestamo}. Piedra, barro y mal humor. Solo prestado, ¿eh?
+[carta: prestamo]
 Bram (alegre): ¡Y voy contigo! Para vigilar mi préstamo.
 [si: postura bram_kessel=amenaza|desden]
 Pyra (neutral): Va contigo porque prefiere no tenerte enfrente.

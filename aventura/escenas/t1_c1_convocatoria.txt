@@ -49,13 +49,13 @@ Milo (alegre): Yo casi nunca gano. Pero hoy desayuné dos veces.
 Milo (sorpresa): ¡Ganaste! ¿Y despertó? ¿Qué hace? ¿Muerde?
 La carta se enciende en tu mano sin que nadie la juegue. La harina cae al suelo.
 [sonido: RARE_REVEAL]
-[entra: Fia centro]
+[entra: {molen} centro]
 El sello brilla entero. Las aspas dejan de crujir. La carta flota sobre tu mano, a la espera.
-Ulu (habla): Se llama Fia. Pasó por muchas manos. Ninguna supo despertarla.
+Ulu (habla): {molen}. Pasó por muchas manos. Ninguna supo despertarla.
 Ulu (duda): Ahora sirve a la tuya. Pesa más que una carta, ¿verdad?
 Milo (sorpresa): Yo solo veo una lucecita. Es bonita. ¿Está contenta?
 Ulu (habla): Ella pone el poder. Tú decides para qué. Eso es invocar.
-[carta: fia]
+[carta: molen]
 [fondo: molen_noche]
 [música: molen]
 [entra: Milo (alegre) izquierda]

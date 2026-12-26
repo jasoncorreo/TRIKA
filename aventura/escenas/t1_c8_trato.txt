@@ -45,17 +45,17 @@ Hob Calder (sorpresa): Perdí. Es lo primero distinto que me pasa en muchos desa
 Hob Calder (alegre): La cuadrilla ya te fía. Yo todavía pido recibo.
 [fin]
 Silba hacia las calderas. Un capataz joven trae una carta envuelta en un trapo.
-[entra: Ebul izquierda]
+[entra: {caldera} izquierda]
 Del sello sube un vapor espeso que huele a caldo.
-Hob Calder (neutral): Nos calentó el café todos estos años. Todos estos hoy. Cuídalo.
-[carta: ebul]
-[sale: Ebul]
+Hob Calder (neutral): {caldera}. Nos calentó el café todos estos años. Todos estos hoy. Cuídalo.
+[carta: caldera]
+[sale: {caldera}]
 [entra: Tesa (neutral) izquierda]
 [entra: Corvin Dast (neutral) derecha]
 Corvin Dast (neutral): Hob. ¿Cuántas veces has servido ese desayuno?
 Hob Calder (tristeza): Dejé de contar cuando la cuadrilla dejó de preguntar qué día era.
 Corvin Dast (neutral): Con llave, despierta mañana. No quizá. Mañana.
-Tesa (enojo): Gasté a Bolt y volvió brillando más. Con un candado no habría brillado nada.
+Tesa (enojo): Gasté mi {chispa} y volvió brillando más. Con un candado no habría brillado nada.
 Corvin Dast (neutral): ¿Y si alguno no quiere servir? ¿Se lo explicas tú a Hob?
 Tesa tarda en contestar. Aprieta la libreta.
 Tesa (tristeza): Sí. Se lo explico. Y sirve avena otra semana. O muchas. No tengo garantía.
@@ -78,11 +78,11 @@ Corvin Dast (neutral): Cuando suba el agua, acuérdate de que te ofrecí un diqu
 [sonido: WARNING]
 Corax no se va enseguida. Golpea el candado tres veces y te mira. Dast tiene que llamarlo de nuevo.
 Tesa (neutral): Voy a llamarlos uno por uno. Empiezo por el más pequeño.
-[entra: Bolt (apagada) derecha]
+[entra: {chispa} (apagada) derecha]
 Tesa (neutral): Préstame tu poder. Sin candado. Si no quieres, no brilles.
 La carta sigue a oscuras un buen rato. Tesa no la aprieta.
 [sonido: ELEM_RAYO]
-[entra: Bolt derecha]
+[entra: {chispa} derecha]
 Tesa (sorpresa): Prendió. ¿Y mañana?
 Ulu (habla): Mañana lo llamas otra vez. Así funciona.
 [fin]
@@ -96,10 +96,10 @@ Tesa (enojo): Creí que los sentías.
 [sonido: DRAG_BACK]
 Tesa (tristeza): ¿Oyes a Tic? Yo tampoco.
 [si: bandera candado_lira=puesto]
-La carta de Lira asoma en tu mazo, apagada. Tesa ve el candado y entiende que no es el primero.
+La carta de {candado} asoma en tu mazo, apagada. Tesa ve el candado y entiende que no es el primero.
 [fin]
 [si: bandera candado_lira=roto]
-La carta de Lira, que ya no lleva candado, baja su luz.
+La carta de {candado}, que ya no lleva candado, baja su luz.
 [fin]
 Tesa (neutral): Te espero en la torre. No para ayudarte.
 [sale: Tesa]

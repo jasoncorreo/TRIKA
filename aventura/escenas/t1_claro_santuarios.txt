@@ -28,10 +28,10 @@ Ulu abre el pico. Lo cierra. Mira a otro santuario.
 Ulu (duda): Entre tú y yo... hoy no.
 [si no]
 [si: bandera farol_somna=descansa]
-La carta de Somna se humedece, como una piedra al alba.
+La carta de {farol} se humedece, como una piedra al alba.
 Ulu (duda): Recuerda la sed. Todos la recuerdan.
 [si no]
-La carta de Somna tiembla y se queda quieta. Espera tu permiso.
+La carta de {farol} tiembla y se queda quieta. Espera tu permiso.
 [fin]
 [fin]
 [sonido: ELEM_BOSQUE]

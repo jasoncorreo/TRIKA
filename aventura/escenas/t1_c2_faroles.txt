@@ -56,16 +56,16 @@ Ulu (celebra): ¡Ahí está tu sabotaje! Un espíritu suelto: poder sin dueño.
 Tam (sorpresa): ¿Ha estado en mi farol? ¿Todo este tiempo? ¿Lo encerré yo?
 Tam baja la vista. Era el primer farol que le dieron.
 [sonido: CRYSTAL]
-[entra: Somna centro]
+[entra: {farol} centro]
 Levantas la mano. La niebla se pliega, borde con borde, hasta volver a ser una carta.
-Ulu (habla): Se llama Somna. Suelta apagaba caminos. Contigo, tú dirás.
+Ulu (habla): {farol}. Suelta apagaba caminos. Contigo, tú dirás.
 Tam (neutral): Llévatela. No sé en qué casilla del parte se anota esto.
-[carta: somna]
+[carta: farol]
 [si: hito tam_contrarreloj]
 Tam (sorpresa): Y ganaste antes de que se consumiera un farol. Eso no lo anoto.
 [fin]
 Tam (neutral): El panadero vuelve por aquí antes del alba. Sin luz no ve las raíces.
-La carta de Somna se enfría en tu mano. Espera una orden.
+La carta de {farol} se enfría en tu mano. Espera una orden.
 [elección: c2_farol_somna]
 > Dejarla descansar esta noche (mano abierta; confianza tam +1; bandera farol_somna=descansa)
 > Ordenarle que devuelva las llamas (mano cerrada; respeto tam +1; bandera farol_somna=enciende)

@@ -11,13 +11,14 @@ const MAX = {ulu: 90, dialogo: 170, narracion: 190, opcion: 60};
 const VOCES = {pyra: 'Pyra', tic: 'Tic', corax: 'Corax', zenit: 'Zenit', voluntad: 'La Voluntad'};
 // LAS CARTAS NO HABLAN (regla de Yei, 26-dic-2026): los espíritus sellados entran en escena como carta (su clave en extras.json, «cartas») y nunca dicen nada.
 // Se muestran con su luz, «apagada» o con «candado»; lo que sienten lo cuentan Ulu o la narración.
-const ESPIRITUS = {fia: 'Fia', somna: 'Somna', gorm: 'Gorm', tobbin: 'Tobbin', lira: 'Lira', nocto: 'Nocto', nivi: 'Nivi', ebul: 'Ebul', septima: 'Septima', bolt: 'Bolt'}, LUCES = ['apagada', 'candado'];
+// Tampoco tienen nombre propio (regla de Yei, misma fecha): en las escenas se escribe {clave} y aquí se cambia por el nombre de su criatura en la base ({caldera} = Water Elemental).
+const LUCES = ['apagada', 'candado'];
 const ALIAS = {bram: 'bram_kessel', rhea: 'rhea_vorn', dast: 'corvin_dast', odila: 'maestra_odila', hob: 'hob_calder', ivo: 'ivo_sarn', nell: 'nell', edda: 'edda_krell', lotte: 'lotte_brenn', lorne: 'lorne_vey',
 	novato: 'novato_del_torneo', oren: 'oren', voluntad: 'voluntad', caminante: 'paso_curioso', calculista: 'paso_calculista', veterano: 'paso_veterano'};
 // nombres retirados
 // aventura/lore/prohibidos.txt (fuera de git, opcional): una palabra por línea que ninguna escena puede decir
 const RESERVADAS = fs.existsSync(path.join(__dirname, '..', 'aventura/lore/prohibidos.txt')) ? fs.readFileSync(path.join(__dirname, '..', 'aventura/lore/prohibidos.txt'), 'utf8').split(/\r?\n/).filter(Boolean) : [];
-const PROHIBIDO = /\b(Trika|Grajo|Brasa|Tuerca|Mirta|Gaspar|Benita|Umbr[ií]a|Ferrumbre|Molinar|Bruno|Pipo|Lalo|Berta|elfo|Final Fantasy|Novato del torneo|Encadenador)\b/;
+const PROHIBIDO = /\b(Fia|Somna|Gorm|Tobbin|Lira|Nocto|Nivi|Ebul|Septima|Bolt|Ember|Rivet|Holdfast|Libra|Wick|Bryo|Dial|Huff|Kaldra|Trika|Grajo|Brasa|Tuerca|Mirta|Gaspar|Benita|Umbr[ií]a|Ferrumbre|Molinar|Bruno|Pipo|Lalo|Berta|elfo|Final Fantasy|Novato del torneo|Encadenador)\b/;
 
 const leer = f => fs.readFileSync(path.join(RAIZ, f), 'utf8').replace(/^\uFEFF/, '');
 const json = f => JSON.parse(leer(f));
@@ -29,12 +30,14 @@ function contexto() {
 	const sb = {Game: {}}; vm.createContext(sb); vm.runInContext(leer('js/datos/aventura.js'), sb);
 	const G = sb.Game, nodos = Object.assign({}, G.AVENTURA.NODOS);
 	Object.keys(G.AVENTURA_REGIONES).forEach(r => Object.assign(nodos, G.AVENTURA_REGIONES[r].NODOS));
-	const quien = {ulu: 'ulu'};
+	const quien = {ulu: 'ulu'}, nombreDe = {}, criaturas = {};
+	vm.runInContext(leer('js/datos/criaturas.js'), sb); G.CRIATURAS.forEach(c => { criaturas[c.id] = c; });
+	Object.keys(extras.cartas).forEach(k => { quien['{' + k + '}'] = k; nombreDe[k] = (criaturas[extras.cartas[k][0]] || {}).nombre || ''; });
 	npcs.forEach(n => { quien[simple(n.nombre)] = n.id; quien[n.id] = n.id; });
-	[VOCES, ESPIRITUS].forEach(l => Object.keys(l).forEach(k => { if (!quien[k]) quien[k] = k; quien[simple(l[k])] = quien[simple(l[k])] || k; }));
+	Object.keys(VOCES).forEach(k => { if (!quien[k]) quien[k] = k; quien[simple(VOCES[k])] = quien[simple(VOCES[k])] || k; });
 	Object.keys(ALIAS).forEach(k => { quien[k] = ALIAS[k]; });
 	const sonidos = new Set(); leer('js/sonido/sound.js').replace(/^\t([A-Z][A-Z0-9_]*): \[/gm, (m, k) => { sonidos.add(k); sonidos.add(k.replace(/_\d$/, '')); return m; });
-	return {G, extras, npcs, hitos, nodos, quien, sonidos, npcIds: new Set(npcs.map(n => n.id)), hitoIds: new Set(hitos.map(h => h.id))};
+	return {G, extras, npcs, nombreDe, criaturas, hitos, nodos, quien, sonidos, npcIds: new Set(npcs.map(n => n.id)), hitoIds: new Set(hitos.map(h => h.id))};
 }
 
 /** Compila una escena. @return {{titulo, sec: {nombre: ops}}}; los errores van a `err`. */
@@ -45,7 +48,7 @@ function compilar(texto, id, C, err, elecciones) {
 	const pon = op => { if (!sec) { mal('texto fuera de una sección (falta === antes)'); return op; } pila[pila.length - 1].ops.push(op); return op; };
 	const quien = s => { const k = C.quien[simple(s)]; if (!k) mal('no existe el personaje «' + s + '»'); return k || simple(s); };
 	const npc = s => { const k = quien(s); if (!C.npcIds.has(k)) mal('«' + s + '» no es un NPC'); return k; };
-	const gesto = (q, e) => { if (ESPIRITUS[q]) { if (e && LUCES.indexOf(e) < 0) mal('una carta solo puede estar «apagada» o con «candado», no «' + e + '»'); return e || 'neutral'; } if (e && (q === 'ulu' ? GESTOS : EXPR).indexOf(e) < 0) mal('expresión «' + e + '» no válida para ' + q); return e || (q === 'ulu' ? 'habla' : 'neutral'); };
+	const gesto = (q, e) => { if (C.extras.cartas[q]) { if (e && LUCES.indexOf(e) < 0) mal('una carta solo puede estar «apagada» o con «candado», no «' + e + '»'); return e || 'neutral'; } if (e && (q === 'ulu' ? GESTOS : EXPR).indexOf(e) < 0) mal('expresión «' + e + '» no válida para ' + q); return e || (q === 'ulu' ? 'habla' : 'neutral'); };
 	const nodo = s => { s = s.replace(/^mundo:/, ''); if (!C.nodos[s]) mal('no existe el lugar «' + s + '»'); return s; };
 	const hito = s => { if (!C.hitoIds.has(s)) mal('no existe la hazaña «' + s + '»'); return s; };
 	const condiciones = s => s.split(/\s+y\s+/).map(c => {
@@ -68,11 +71,13 @@ function compilar(texto, id, C, err, elecciones) {
 	const usos = compilar.usos;
 	for (const cruda of lineas) {
 		n++;
-		const l = cruda.trim(); let m;
+		let l = cruda.trim(), m;
 		if (!l || l[0] === '#') continue;
 		if (RESERVADAS.some(p => l.toLowerCase().indexOf(p.toLowerCase()) >= 0)) mal('palabra reservada del lore');
 		if (l[0] !== '[' && /\bnudos\b/i.test(l)) mal('la moneda son las coronas');
 		if (PROHIBIDO.test(l)) mal('nombre que no puede salir: «' + PROHIBIDO.exec(l)[0] + '»');
+		if (/^\{[a-z_]+\}(?: \([^)]+\))?:/.test(l) && !/^\{guia\}/.test(l)) { mal('las cartas no hablan: lo que siente ' + l.split(/[ :]/)[0] + ' lo cuentan Ulu o la narración'); continue; }
+		if (l[0] !== '[') l = l.replace(/\{([a-z_]+)\}/g, (t, k) => { if (k === 'guia') return t; if (!C.nombreDe[k]) mal('no existe la carta de la historia «' + t + '»'); return C.nombreDe[k] || t; });
 		if ((m = /^===\s*(antes|victoria|derrota|repetir|otra_travesia)(?::\s*(\S+))?\s*$/.exec(l))) {
 			if (pila.length > 1) mal('sección nueva con un bloque sin [fin]');
 			sec = m[1] + (m[2] ? ':' + npc(m[2]) : ''); if (E.s[sec]) mal('sección repetida: ' + sec);
@@ -108,7 +113,7 @@ function compilar(texto, id, C, err, elecciones) {
 			if (k === 'sonido') { if (!C.sonidos.has(v)) mal('no existe el sonido «' + v + '»'); pon({o: 'sonido', v}); continue; }
 			if (k === 'entra') {
 				if (!(q = /^(.+?)(?:\s*\((\S+)\))?\s+(izquierda|centro|derecha)$/.exec(v))) { mal('falta la posición: ' + l); continue; }
-				const p = quien(q[1]); if (p === 'ulu') mal('Ulu no entra: siempre está sobre la caja'); if (ESPIRITUS[p] && !C.extras.cartas[p]) mal('la carta «' + p + '» no está en extras.json'); pon({o: 'entra', q: p, e: gesto(p, q[2]), p: LADOS[q[3]]}); continue;
+				const p = quien(q[1]); if (p === 'ulu') mal('Ulu no entra: siempre está sobre la caja'); pon({o: 'entra', q: p, e: gesto(p, q[2]), p: LADOS[q[3]]}); continue;
 			}
 			if (k === 'sale') { pon({o: 'sale', q: quien(v)}); continue; }
 			if (k === 'eleccion') {
@@ -128,7 +133,7 @@ function compilar(texto, id, C, err, elecciones) {
 			mal('marca desconocida: ' + l); continue;
 		}
 		if ((m = /^([A-ZÁÉÍÓÚÑ][^:().!?¿¡«»,]{1,38}?)(?: \(([^)]+)\))?: (.+)$/.exec(l)) && (m[2] || C.quien[simple(m[1])])) {
-			const q = quien(m[1]); if (ESPIRITUS[q]) { mal('las cartas no hablan: lo que siente ' + m[1] + ' lo cuentan Ulu o la narración'); continue; }
+			const q = quien(m[1]);
 			const e = gesto(q, m[2]), max = q === 'ulu' ? MAX.ulu : MAX.dialogo;
 			if (m[3].length > max) mal('línea de ' + m[1] + ' con ' + m[3].length + ' letras (máximo ' + max + ')');
 			pon({o: 'di', q, e, t: m[3]}); continue;
@@ -165,7 +170,9 @@ function construir(soloArchivos) {
 			else if (hay.indexOf('superado') < 0) err.push(nd.escena + ': sin duelo, falta [superado]');
 		});
 		Object.keys(C.extras.fondos).forEach(k => { const f = C.extras.fondos[k][4]; if (f && !fs.existsSync(path.join(RAIZ, f))) err.push('extras.json: falta la imagen ' + f); });
-		C.npcs.forEach(x => { if (ESPIRITUS[x.id] || C.extras.cartas[x.id]) err.push('npcs.json: ' + x.id + ' es una carta, y las cartas no son personajes'); });
+		C.npcs.forEach(x => { if (C.extras.cartas[x.id]) err.push('npcs.json: ' + x.id + ' es una carta, y las cartas no son personajes'); });
+		Object.keys(C.extras.cartas).forEach(k => { const x = C.extras.cartas[k], c = C.criaturas[x[0]]; if (x.length !== 1) err.push('extras.json: la carta «' + k + '» lleva solo el número de su criatura; las cartas no tienen nombre propio'); if (!c || !c.carta) err.push('extras.json: la carta «' + k + '» apunta a una criatura sin carta (' + x[0] + ')'); });
+		C.npcs.forEach(x => { const m = PROHIBIDO.exec(JSON.stringify([x.frases, x.motivacion, x.espiritu_emblematico])); if (m) err.push('npcs.json: ' + x.id + ' usa un nombre que no puede salir: «' + m[0] + '»'); });
 		C.npcs.forEach(x => { if (!C.extras.npcs[x.id]) err.push('extras.json: falta el NPC ' + x.id); });
 		C.npcs.forEach(x => { const e = C.extras.npcs[x.id], ia = e && e.ia; if (ia && !(Object.keys(ia).every(k => k === 'ofensivo' || k === 'pesos') && Object.values(ia.pesos || {}).every(v => v >= 0 && v <= 10))) err.push('extras.json: estilo de juego mal escrito en ' + x.id); });
 		C.hitos.forEach(h => h.efecto.forEach(e => { if (e.abrir_nodo && !C.nodos[e.abrir_nodo]) err.push('hazaña ' + h.id + ': no existe ' + e.abrir_nodo); }));
@@ -202,7 +209,7 @@ function escribir(r) {
 		'Game.HITOS = ' + J(C.hitos) + ';\nGame.ECONOMIA = ' + J(json('aventura/economia.json')) + ';\nGame.conGuia(Game.NPCS); Game.conGuia(Game.HITOS); Game.conGuia(Game.VOCES);\n', 'utf8');
 	fs.writeFileSync(path.join(RAIZ, 'js/datos/escenas.js'), CAB + lista('Game.ESCENAS', r.esc) + 'Game.conGuia(Game.ESCENAS);\n', 'utf8');
 }
-module.exports = {construir, compilar, contexto, recorrer, tapados, ESPIRITUS};
+module.exports = {construir, compilar, contexto, recorrer, tapados};
 
 if (require.main === module) {
 	const arg = process.argv.slice(2), comprobar = arg[0] === '--comprobar', r = construir(comprobar ? arg.slice(1) : null);

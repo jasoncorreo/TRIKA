@@ -115,7 +115,7 @@ prueba('la temporada se puede terminar siempre, con cualquier mano y orden; las 
 	}
 	eq(Object.keys(manos).sort(), ['abierta', 'cerrada']);
 	eq(new Set(textos).size, textos.length, 'historias distintas');
-	const faltan = Object.keys(G.CARTAS_HISTORIA).filter(k => !cartas.has(k) && k !== 'bolt' && !/novato|coleccion|tejados|quemado|claro|galeria|isla/.test(k)); eq(faltan, [], 'cartas que no llegan');   // las exceptuadas piden una hazaña o una colección; Bolt sirve a Tesa
+	const faltan = Object.keys(G.CARTAS_HISTORIA).filter(k => !cartas.has(k) && k !== 'chispa' && !/novato|coleccion|tejados|quemado|claro|galeria|isla/.test(k)); eq(faltan, [], 'cartas que no llegan');   // las exceptuadas piden una hazaña o una colección; la chispa sirve a Tesa
 });
 
 prueba('guardado: del formato antiguo se conserva lo ganado; lo dañado se ignora; borrar progreso lo borra', () => {
@@ -135,18 +135,29 @@ prueba('los espíritus de las cartas no juegan: ninguno es rival, tendero ni pr�
 	const esp = Object.keys(G.CARTAS_HISTORIA).filter(k => G.CARTAS_HISTORIA[k][1]), mapas = [G.AVENTURA].concat(Object.values(G.AVENTURA_REGIONES)); let n = 0;
 	eq(esp.filter(k => G.NPCS[k]), [], 'un espíritu en la lista de invocadores');
 	mapas.forEach(g => Object.values(g.NODOS).forEach(o => [o.npc, o.practica].concat(o.duelos || [], Object.values(o.npcSegunMano || {}), typeof o.tienda === 'object' ? Object.values(o.tienda || {}) : o.tienda).filter(Boolean).forEach(q => { n++; cierto(q === 'paso_*' || G.NPCS[q], q + ' no es un invocador'); })));
-	cierto(n > 20, 'lugares revisados'); cierto(/nv-espiritu/.test(G.NovelaUI.htmlFigura('fia', 'neutral')) && !/nv-candado/.test(G.NovelaUI.htmlFigura('fia', 'neutral')) && /nv-candado/.test(G.NovelaUI.htmlFigura('lira', 'candado')), 'una carta se ve como carta, y con candado se nota');
+	cierto(n > 20, 'lugares revisados'); cierto(/nv-espiritu/.test(G.NovelaUI.htmlFigura('molen', 'neutral')) && !/nv-candado/.test(G.NovelaUI.htmlFigura('molen', 'neutral')) && /nv-candado/.test(G.NovelaUI.htmlFigura('candado', 'candado')), 'una carta se ve como carta, y con candado se nota');
 });
 
+prueba('las cartas no tienen nombre propio: en la historia, el Álbum y la mano se llaman como su criatura en la base', () => {
+	const gen = require('../tools/escenas.js'), C = gen.contexto(), d = JSON.parse(JSON.stringify(G.Album.leer())), todo = JSON.stringify([G.ESCENAS, G.NPCS, G.HITOS]);
+	Object.keys(G.CARTAS_HISTORIA).forEach(k => {
+		const x = G.CARTAS_HISTORIA[k], cr = G.CRIATURAS.find(c => c.id === x[0]); eq(x.length, 1, k + ': solo el número de su criatura');
+		cierto(cr && cr.nombre && A.nombreCarta(k) === cr.nombre && (d.cartas[A.cartaHistoria(k)] = {e: 'o', c: 0, u: 0, o: ''}) && G.Album.ficha(A.cartaHistoria(k), d).nombre === cr.nombre, k + ' se llama ' + A.nombreCarta(k));
+		cierto(new RegExp('<h2>' + cr.nombre + '</h2>').test(G.NovelaUI.htmlCarta({id: A.cartaHistoria(k)}, false)), k + ': su nombre al ganarla');
+	});
+	eq(A.nombreCarta('caldera'), 'Water Elemental'); cierto(!/\{(?!guia|GUIA)[a-z_]+\}/.test(todo), 'ninguna marca sin cambiar'); cierto(/Water Elemental|Spark/.test(todo), 'las escenas dicen el nombre real');
+	const e = t => { const err = []; gen.compilar('[título: x]\n=== antes\n' + t + '\n', 'x', C, err, {}); return err.join(' '); };
+	cierto(/no puede salir/.test(e('Ebul despierta.')) && /no existe la carta/.test(e('Una luz: {inventada}.')) && !e('Una luz: {caldera}.'), 'el generador rechaza un nombre inventado');
+});
 prueba('las cartas no hablan: ninguna línea de diálogo es de un espíritu, no tienen voz ni retrato, y el generador rechaza la que se escriba', () => {
-	const gen = require('../tools/escenas.js'), esp = Object.keys(gen.ESPIRITUS); let visto = 0;
+	const gen = require('../tools/escenas.js'), esp = Object.keys(G.CARTAS_HISTORIA); let visto = 0;
 	eq(esp.filter(k => G.VOCES[k] || G.PERSONAJES_ARTE[k]), []); eq(esp.filter(k => !G.CARTAS_HISTORIA[k]), []);
 	for (const e in G.ESCENAS) for (const s in G.ESCENAS[e].s) recorre(G.ESCENAS[e].s[s], o => {
-		if (o.t && o.q) cierto(!gen.ESPIRITUS[o.q], e + ': habla la carta ' + o.q); else if (gen.ESPIRITUS[o.q]) visto++;
+		if (o.t && o.q) cierto(!G.CARTAS_HISTORIA[o.q], e + ': habla la carta ' + o.q); else if (G.CARTAS_HISTORIA[o.q]) visto++;
 		if (o.t) cierto(!/\b(oyes?|oír|escuchas?) a (los|las) (espíritus|cartas)\b/i.test(o.t), e + ': ' + o.t);
 	});
 	cierto(visto > 8, 'cartas en escena: ' + visto);
-	const err = []; gen.compilar('# t1_c1_convocatoria\n=== antes\nFia: Hola.\n', 't1_c1_convocatoria', gen.contexto(), err, {}); cierto(err.some(x => /las cartas no hablan/.test(x)), JSON.stringify(err));
+	const err = []; gen.compilar('# t1_c1_convocatoria\n=== antes\n{molen}: Hola.\n', 't1_c1_convocatoria', gen.contexto(), err, {}); cierto(err.some(x => /las cartas no hablan/.test(x)), JSON.stringify(err));
 });
 
 prueba('rivales: la mitad del mazo es de su elemento, el mazo es legal, y su manera de jugar no cambia el nivel de los demás', () => {
@@ -177,9 +188,9 @@ prueba('combate: premio en nudos, escena de victoria una sola vez y con su carta
 	contar('t1_c1_convocatoria', 'derrota', {nodo: 'umbra/molen', npc: 'milo'}); eq(A.escenaPendiente(A.leer()), null);
 	r = A.alTerminar(resumen('umbra/molen', 'milo', 1, {exhumaciones: 0, vidaFinal: 15})); eq([r.primera, r.escena, r.premio.total], [true, true, 20 * 3 + 10]); cierto(r.abre.indexOf('umbra/faroles') >= 0, 'abre Faroles');
 	A.alTerminar(resumen('umbra/molen', 'milo', -1)); eq(A.escenaPendiente(A.leer()).sec, 'victoria', 'la victoria sigue pendiente');
-	const c = contar('t1_c1_convocatoria', 'victoria', {nodo: 'umbra/molen', npc: 'milo'}); eq(c.dado.cartas.map(x => [x.clave, x.repetida]), [['fia', 0]]);
-	const a = G.Album.leer().cartas[A.cartaHistoria('fia')]; eq([a.e, a.o], ['o', 'Molen'], 'en el Álbum, con su origen'); eq(G.Album.ficha(A.cartaHistoria('fia')).origen, 'Molen');
-	const nudos = A.leer().nudos, otra = A.leer(); eq([A.darCarta('fia', otra, 'x').repetida, otra.nudos], [30, nudos + 30], 'repetida: nudos');
+	const c = contar('t1_c1_convocatoria', 'victoria', {nodo: 'umbra/molen', npc: 'milo'}); eq(c.dado.cartas.map(x => [x.clave, x.repetida]), [['molen', 0]]);
+	const a = G.Album.leer().cartas[A.cartaHistoria('molen')]; eq([a.e, a.o], ['o', 'Molen'], 'en el Álbum, con su origen'); eq(G.Album.ficha(A.cartaHistoria('molen')).origen, 'Molen');
+	const nudos = A.leer().nudos, otra = A.leer(); eq([A.darCarta('molen', otra, 'x').repetida, otra.nudos], [30, nudos + 30], 'repetida: nudos');
 	eq(A.alTerminar(resumen('umbra/molen', 'milo', 1)).escena, false, 'ya vista'); eq(A.alTerminar(resumen('umbra/molen', 'milo', 0)).premio.total, G.ECONOMIA.derrota, 'empate');
 	eq(A.alTerminar(resumen('umbra/molen', 'milo', -1, {motivo: 'rendicion'})).premio.total, 0, 'rendirse no da nada');
 	r = A.alTerminar(resumen('umbra/molen', 'novato_del_torneo', 1)); eq([r.primera, A.leer().contadores.porNodo['umbra/molen']], [false, 2], 'la práctica no cuenta para el lugar');

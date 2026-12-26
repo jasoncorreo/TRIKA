@@ -4,7 +4,7 @@
 [fondo: cima_tormenta]
 [música: vn_tensa]
 [sonido: LIGHTNING]
-La escalera sube entre engranajes parados. Arriba, en un sello del tamaño de una campana, duerme Septima.
+La escalera sube entre engranajes parados. Arriba, en un sello del tamaño de una campana, duerme {torre}.
 Ulu (habla): Mira el nudo: tres trazos. Línea acostada, línea de pie y línea cruzada.
 Ulu (habla): Con los tres al terminar tu jugada, ganas. Una línea rival los apaga.
 [si: bandera farol_somna=descansa]
@@ -45,7 +45,7 @@ Corvin Dast (neutral): La confianza no detiene el agua.
 [entra: Tesa (enojo) derecha]
 Corvin Dast (neutral): Cuando ella caiga, cierro los candados. Todos a la vez. Sin dolor.
 [si: bandera candado_lira=roto]
-Tesa (tristeza): Tú le rompiste el candado a Lira. Te oí contarlo. ¿Qué pasó con eso?
+Tesa (tristeza): Tú rompiste el candado de aquella carta. Te oí contarlo. ¿Qué pasó con eso?
 [si no]
 Tesa (neutral): Desde el camino ya los dejabas puestos. Tardé en verlo.
 [fin]
@@ -80,16 +80,16 @@ Corvin Dast (neutral): Gracias por no mirarme.
 [sonido: CRYSTAL]
 El reloj arranca. Se adelanta, duda, se atrasa. Cada espíritu empuja cuando quiere.
 Tesa (alegre): Va desfasado. Tres minutos. Es el peor trabajo de mi vida. Me encanta.
-[entra: Septima derecha]
+[entra: {torre} derecha]
 El sello de la torre se enciende entero y cae en tus manos, ya carta. Por fin es mañana.
-[carta: septima]
+[carta: torre]
 Los caldereros izan el Estandarte de Ferrum y te lo ponen en las manos.
 La Voluntad: Uno de ustedes empieza a entender.
 Ulu (duda): ...
 Tesa (sorpresa): ¿«Uno»? ¿Cuál? Ulu, tú conoces esa voz.
 Ulu no dice nada. Se acurruca.
 [sale: Tesa]
-[sale: Septima]
+[sale: {torre}]
 [entra: Ivo Sarn (neutral) derecha]
 Al pie de la torre, un aprendiz de forja sostiene una carta completamente en blanco.
 Ivo Sarn (neutral): Esto era un espíritu. En Aurea ya no se devuelven.
@@ -115,16 +115,16 @@ Tesa (neutral): Se afina lo que suena.
 Te mira una vez más, por si cambias de idea. Luego baja.
 [fin]
 [sale: Tesa]
-[entra: Septima (candado) derecha]
-La carta de Septima baja hasta tu mano a la hora exacta. Obedece. No brilla.
-[carta: septima]
+[entra: {torre} (candado) derecha]
+La carta de {torre} baja hasta tu mano a la hora exacta. Obedece. No brilla.
+[carta: torre]
 El gremio iza el Estandarte de Ferrum. Aplauden a la hora exacta.
 La Voluntad: Uno de ustedes empieza a entender.
 Ulu (duda): ...
 Corvin Dast (sorpresa): ¿Uno? Búho, tú conoces esa voz.
 Ulu no dice nada.
 [sale: Corvin Dast]
-[sale: Septima]
+[sale: {torre}]
 [entra: Ivo Sarn (neutral) derecha]
 Al pie de la torre, un aprendiz de forja sostiene una carta completamente en blanco.
 Ivo Sarn (neutral): Esto era un espíritu. En Aurea ya no se devuelven.
@@ -167,7 +167,7 @@ Corvin Dast (neutral): Enséñame qué salvas cuando sube el agua.
 [varía]
 Tesa (neutral): El reloj no ha fallado ni un segundo. Vengo a hacer que falle algo.
 [o]
-Tesa (tristeza): Traje a Bolt. Todavía brilla. Quería que lo supieras.
+Tesa (tristeza): Traje mi {chispa}. Todavía brilla. Quería que lo supieras.
 Tesa (neutral): Juega.
 [o]
 [si: fama temible]

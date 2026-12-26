@@ -232,6 +232,8 @@ Game.Aventura = {
 		for (i = 0; i < l.length; i++) if (l[i].id === x[0]) return l[i].carta || 0;
 		return 0;
 	},
+	/** Nombre de una carta de la historia: el de su criatura en la base. Las cartas no tienen nombre propio (regla de Yei, 26-dic-2026). */
+	nombreCarta: function(clave) { var k = Game.CRIATURA_DE[Game.Aventura.cartaHistoria(clave)]; return k ? k.nombre : ""; },
 	/** Cartas obtenidas de las colecciones de una región (Game.Hitos). */
 	coleccion: function(region) {
 		var d = Game.Album.leer(), sets = Game.Economia.REGION[region] || [], n = 0, id, c;
@@ -242,7 +244,7 @@ Game.Aventura = {
 	darCarta: function(clave, v, origen) {
 		var id = Game.Aventura.cartaHistoria(clave), x;
 		if (!id) return null;
-		x = {clave: clave, id: id, nombre: Game.CARTAS_HISTORIA[clave][1], repetida: 0};
+		x = {clave: clave, id: id, nombre: Game.Aventura.nombreCarta(clave), repetida: 0};
 		if (!Game.Album.obtener(id, Date.now(), origen)) { x.repetida = Game.ECONOMIA.carta_repetida; v.nudos += x.repetida; }
 		return x;
 	},

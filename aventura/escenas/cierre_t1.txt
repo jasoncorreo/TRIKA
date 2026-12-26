@@ -78,14 +78,14 @@ Greta no vino, pero alguien trajo sus bollos. Fríos. Con ella eso es un recado.
 [fin]
 
 [si: bandera farol_somna=descansa]
-La carta de Somna descansa en un rincón sin luz. Nadie tiene corazón para moverla.
+La carta de {farol} descansa en un rincón sin luz. Nadie tiene corazón para moverla.
 [si no]
-La carta de Somna sostiene una lucecita, firme. Nadie le ha dicho que puede apagarla.
+La carta de {farol} sostiene una lucecita, firme. Nadie le ha dicho que puede apagarla.
 [fin]
 [si: bandera candado_lira=roto]
-La carta de Lira aviva el fuego a ráfagas, siempre a destiempo. Ya todos se lo esperan.
+La carta de {candado} aviva el fuego a ráfagas, siempre a destiempo. Ya todos se lo esperan.
 [si no]
-La carta de Lira está junto a ti, a oscuras. Ulu ladea la cabeza, como quien aún espera.
+La carta de {candado} está junto a ti, a oscuras. Ulu ladea la cabeza, como quien aún espera.
 [fin]
 
 [si: postura maren=aliado|rival]

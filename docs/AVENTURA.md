@@ -54,7 +54,9 @@ Rhea: Tengo tiempo. Poco.
 
 Las cartas son espíritus sellados que prestan su poder a un maestro. **Nunca hablan ni gesticulan**, y no son personajes.
 
-- `[entra: Fia centro]` muestra su carta encendida; `(apagada)`, sin luz; `(candado)`, sellada a la fuerza.
+- **No tienen nombre propio** (Yei, 26-dic-2026): se llaman como su criatura en la base, igual que en el Álbum. En el guion se escribe la clave de `extras.json` («cartas») entre llaves, `{caldera}`, y `npm run escenas` la cambia por el nombre («Water Elemental»). Si cambia la criatura, el texto cambia solo.
+- Las banderas `farol_somna` y `candado_lira` y la elección `c2_farol_somna` conservan su nombre interno: están en las partidas guardadas y nadie las ve.
+- `[entra: {molen} centro]` muestra su carta encendida; `(apagada)`, sin luz; `(candado)`, sellada a la fuerza.
 - Lo que siente lo cuentan Ulu, en una frase corta, o la narración: brilla, tiembla, se apaga, tira hacia algún sitio.
 - Un espíritu suelto es un poder sin dueño, un fenómeno. Al vencer se pliega en luz y vuelve a ser carta.
 - Vocabulario: sentir, despertar, llamar, brillar. No: oír, hablar, preguntar.

@@ -62,7 +62,7 @@ Game.AVENTURA_REGIONES = {
 		nombre: "Ferrum", ANCHO: 1536, ALTO: 1024, INICIO: "ferrum/plaza", mundo: "rayo", fin: "ferrum/torre", musica: "ferrum", IMAGEN: "img/aventura/mapas/ferrum.webp",
 		NODOS: {
 			"ferrum/plaza": {nombre: "Plaza del reloj", x: 300, y: 620, tipo: "pueblo", capitulo: 6, duelos: ["tesa", "otto"], escena: "t1_c6_hora_repetida", tienda: "edda_krell", musica: "ferrum", texto: "Son las siete. Llevan mucho siendo las siete."},
-			"ferrum/sotano": {nombre: "Sótano del reloj", x: 470, y: 330, tipo: "capitulo", capitulo: 7, npc: "cirel", escena: "t1_c7_sotano", carta: "nivi", musica: "sotano", texto: "Tres estatuas y alguien que parece haber esperado siempre."},
+			"ferrum/sotano": {nombre: "Sótano del reloj", x: 470, y: 330, tipo: "capitulo", capitulo: 7, npc: "cirel", escena: "t1_c7_sotano", carta: "sotano", musica: "sotano", texto: "Tres estatuas y alguien que parece haber esperado siempre."},
 			"ferrum/tejados": {nombre: "Tejados escarchados", x: 640, y: 200, rotulo: "arriba", tipo: "secreto", npc: "tesa", escena: "t1_tejados", carta: "tejados", abre: "tesa_contrarreloj", musica: "hielo", texto: "Chimeneas, escarcha y una revancha sin público."},
 			"ferrum/canales": {nombre: "Canales", x: 640, y: 800, tipo: "opcional", npc: "paso_*", escena: "t1_canales", carta: "canales", musica: "talleres", texto: "Bajo el vapor se juega entre turno y turno."},
 			"ferrum/mercado": {nombre: "Mercado nocturno", x: 1020, y: 880, tipo: "secreto", escena: "t1_mercado", abre: "canales_cinco", tienda: {abierta: "lotte_brenn", cerrada: "lorne_vey"}, musica: "mercado", texto: "Abre cuando la plaza cree que duerme."},

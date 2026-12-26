@@ -49,10 +49,10 @@ El lomo se levanta. Entre las raíces lleva enredado un trozo de red con pesas d
 Greta (sorpresa): Esto no estaba anoche.
 Ulu (duda): Con razón roncaba así. Pasó la noche de guardia. Alguien vino.
 Te huele el bolsillo del pan. Después el lomo se vuelve luz, y la luz, carta.
-[entra: Gorm centro]
-Ulu (habla): Se llama Gorm. Ya tiene a quién seguir.
+[entra: {molino} centro]
+Ulu (habla): {molino}. Ya tiene a quién seguir.
 Greta (alegre): Pues llévalo, que a mí me come la hornada.
-[carta: gorm]
+[carta: molino]
 [si: bandera farol_somna=enciende]
 Greta (neutral): Te obedecerán. Por eso mismo hay que cuidarlos.
 [si no]

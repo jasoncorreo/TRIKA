@@ -109,7 +109,7 @@ Con los precios de Yei del 25-dic-2026 (25, 45, 90, 350, 700, 1 400 y 12 500 Cr)
 
 - `m_arena`: la Orden ya tenía anotados otros lugares con espíritus que no contestan (el de más peso). `m_isla`: el Chainbinder esconde cartas de cazadores con cuota.
 - Oren barría con una mujer que se fue al torneo; Varek cruzó la zona muerta con prisa y la empeoró; Vesna dejó una grieta sin marcar; la silla de Brann viene de antes de su abuela.
-- Umbra: la señora de anteojos que pregunta tu nombre, el candado que Tam casi compra, la red sobre Gorm y el candado de Lira que Rhea no puso.
+- Umbra: la señora de anteojos que pregunta tu nombre, el candado que Tam casi compra, la red sobre el Dire Boar y el candado del capítulo 5 que Rhea no puso.
 - `cierre_t1` supone que la mano de la travesía es la decidida en el capítulo 8 (`v.mano`).
 - Ferrum: actas con una hoja cortada, un silencio pedido por el público, un finalista que trae agua, Cirel y la Tesa niña, la libreta de Otto, los candados comprados a Edda y el origen de la carta de Pararrayos.
-- La carta de Lira (314) es un halcón y el lore la describe como hada; la de Somna (672), una foca con caparazón.
+- Las cartas de los capítulos 2 (Kelxie) y 5 (Sylph) están elegidas a falta del visto bueno de Yei. Los nombres propios del guion se retiraron el 26-dic-2026.

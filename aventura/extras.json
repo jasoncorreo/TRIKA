@@ -367,125 +367,95 @@
  },
  "npcs_propios": [],
  "cartas": {
-  "fia": [
-   236,
-   "Fia"
+  "molen": [
+   236
   ],
-  "somna": [
-   548,
-   "Somna"
+  "farol": [
+   548
   ],
-  "gorm": [
-   268,
-   "Gorm"
+  "molino": [
+   268
   ],
-  "tobbin": [
-   243,
-   "Tobbin"
+  "prestamo": [
+   243
   ],
-  "lira": [
-   2661,
-   "Lira"
+  "candado": [
+   2661
   ],
-  "nocto": [
-   426,
-   "Nocto"
+  "horas": [
+   426
   ],
-  "nivi": [
-   580,
-   "Nivi"
+  "sotano": [
+   580
   ],
-  "ebul": [
-   154,
-   "Ebul"
+  "caldera": [
+   154
   ],
-  "septima": [
-   638,
-   "Septima"
+  "torre": [
+   638
   ],
-  "bolt": [
-   437,
-   "Bolt"
+  "chispa": [
+   437
   ],
   "quemado": [
-   158,
-   ""
+   158
   ],
   "claro": [
-   285,
-   ""
+   285
   ],
   "pozas": [
-   465,
-   ""
+   465
   ],
   "galeria": [
-   102,
-   ""
+   102
   ],
   "tejados": [
-   698,
-   ""
+   698
   ],
   "canales": [
-   714,
-   ""
+   714
   ],
   "pararrayos": [
-   394,
-   ""
+   394
   ],
   "coleccion_umbra": [
-   382,
-   ""
+   382
   ],
   "novato": [
-   514,
-   ""
+   514
   ],
   "nexo_oeste": [
-   98,
-   ""
+   98
   ],
   "nexo_norte": [
-   729,
-   ""
+   729
   ],
   "nexo_este": [
-   660,
-   ""
+   660
   ],
   "agua": [
-   702,
-   ""
+   702
   ],
   "viento": [
-   130,
-   ""
+   130
   ],
   "isla": [
-   648,
-   ""
+   648
   ],
   "hielo": [
-   431,
-   ""
+   431
   ],
   "fuego": [
-   38,
-   ""
+   38
   ],
   "tierra": [
-   232,
-   ""
+   232
   ],
   "arena": [
-   20,
-   ""
+   20
   ],
   "veneno": [
-   117,
-   ""
+   117
   ]
  },
  "fondos": {

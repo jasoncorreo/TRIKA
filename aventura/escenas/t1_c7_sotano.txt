@@ -60,8 +60,8 @@ Cirel (tristeza): Juegas como quien no piensa parar. Eso asusta a mis rodillas. 
 [si no]
 Cirel (alegre): Mirabas. Se notaba. Casi me das ternura.
 [fin]
-Te tiende una carta fría. Dentro hay un elemental pequeño, con cabello de cristales.
-[entra: Nivi izquierda]
+Te tiende una carta fría. Dentro, un ave de escarcha recoge las alas.
+[entra: {sotano} izquierda]
 El sello se empaña por dentro, como una ventana.
 Cirel (neutral): Todavía no es primavera, cielo. Vas de viaje.
 [si: mano abierta]
@@ -69,7 +69,7 @@ Cirel (alegre): Trátalo bien y escarchará los bordes. Es su forma de decir que
 [si no]
 Cirel (neutral): Obedecerá. El hielo obedece muy bien. Ojo, también se quiebra sin avisar.
 [fin]
-[carta: nivi]
+[carta: sotano]
 Antes de subir, Ulu mira atrás, hacia el pedestal. Solo un momento.
 Nadie dice nada. Cirel se ajusta el chal y mira a otra parte.
 

@@ -144,7 +144,7 @@
    "region": "Bosque",
    "rango": "APRENDIZ",
    "guia": null,
-   "espiritu_emblematico": "Wick · Elemental · Fuego",
+   "espiritu_emblematico": "Elemental · Fuego",
    "edad_aprox": "11 años",
    "aspecto": "Niño farolero de Umbra con una gorra ladeada, mejillas tiznadas y una vara con gancho para colgar faroles. Lleva a la espalda un farol viejo abollado que brilla en ámbar.",
    "rasgos": {
@@ -212,7 +212,7 @@
    "region": "Bosque",
    "rango": "GUARDIAN",
    "guia": null,
-   "espiritu_emblematico": "Bryo · Planta · Tierra",
+   "espiritu_emblematico": "Planta · Tierra",
    "edad_aprox": "62 años",
    "aspecto": "Molinera robusta de Umbra con delantal enharinado, trenza gris gruesa y brazos de amasar. Sostiene una pala de madera y tiene una sonrisa de quien ya lo vio todo.",
    "rasgos": {
@@ -280,7 +280,7 @@
    "region": "Bosque",
    "rango": "APRENDIZ",
    "guia": "Pyra, salamandra de rescoldo que va sobre su hombro; sarcástica, habla en frases secas y no está segura de que él sea el elegido.",
-   "espiritu_emblematico": "Ember · Dragón · Fuego",
+   "espiritu_emblematico": "Dragón · Fuego",
    "edad_aprox": "19 años",
    "aspecto": "Fundidor ancho de hombros con pelo alborotado, delantal de cuero chamuscado y un casco minero colgado al cinto. Sonríe enorme con el pecho inflado, con una salamandra de brasas sobre el hombro.",
    "rasgos": {
@@ -348,7 +348,7 @@
    "region": "Todas",
    "rango": null,
    "guia": null,
-   "espiritu_emblematico": "Libra · Constructo · sin elemento",
+   "espiritu_emblematico": "Constructo · sin elemento",
    "edad_aprox": "58 años",
    "aspecto": "Mujer alta de porte recto, cabello plateado recogido y túnica de la Orden del Compás con un compás de bronce al pecho. Sostiene un libro de actas y sonríe sin que los ojos acompañen.",
    "rasgos": {
@@ -484,7 +484,7 @@
    "region": "Rayo",
    "rango": "GUARDIAN",
    "guia": "Tic, grillo de bronce que marca el compás con las patas; paciente con ella, se comunica con chasquidos.",
-   "espiritu_emblematico": "Bolt · Constructo · Rayo",
+   "espiritu_emblematico": "Constructo · Rayo",
    "edad_aprox": "18 años",
    "aspecto": "Mecánica joven con pelo corto sujeto por lentes de taller, grasa en las uñas y un cinturón lleno de llaves. Mira de lado, seria, con un grillo de bronce en la muñeca.",
    "rasgos": {
@@ -552,7 +552,7 @@
    "region": "Rayo",
    "rango": "HECHICERO",
    "guia": null,
-   "espiritu_emblematico": "Dial · Constructo · Viento",
+   "espiritu_emblematico": "Constructo · Viento",
    "edad_aprox": "70 años",
    "aspecto": "Relojero menudo de barba blanca recortada, lentes de aumento superpuestos y chaleco lleno de cadenas de reloj. Tiene dedos finos y una mirada serena y algo triste.",
    "rasgos": {
@@ -620,7 +620,7 @@
    "region": "Rayo",
    "rango": "GUARDIAN",
    "guia": null,
-   "espiritu_emblematico": "Huff · Constructo · Viento",
+   "espiritu_emblematico": "Constructo · Viento",
    "edad_aprox": "50 años",
    "aspecto": "Capataz de los caldereros, macizo, con bigote espeso entrecano, antebrazos tiznados y mandil de cuero remachado. Sostiene una taza abollada y tiene ojeras de quien lleva demasiados desayunos iguales.",
    "rasgos": {
@@ -688,7 +688,7 @@
    "region": "Rayo",
    "rango": "LEYENDA",
    "guia": null,
-   "espiritu_emblematico": "Kaldra · Dragón · Hielo",
+   "espiritu_emblematico": "Dragón · Hielo",
    "edad_aprox": "Muy anciana; nadie sabe",
    "aspecto": "Anciana encorvada y ágil, con capa gris azulada, escarcha en las pestañas y un bastón de madera retorcida. Aparece sentada, como si llevara horas esperando.",
    "rasgos": {
@@ -756,7 +756,7 @@
    "region": "Rayo",
    "rango": "HECHICERO",
    "guia": "Corax, cuervo de hierro con un candado en el pico; no habla. Observa, ladea la cabeza y a veces golpea el candado contra la percha.",
-   "espiritu_emblematico": "Holdfast · Gigante · Agua",
+   "espiritu_emblematico": "Gigante · Agua",
    "edad_aprox": "45 años",
    "aspecto": "Hombre alto y sobrio de abrigo largo impermeable, sienes canosas y una llave colgada al cuello. En su brazo posa un cuervo de hierro con un candado en el pico.",
    "rasgos": {
@@ -824,7 +824,7 @@
    "region": "Rayo",
    "rango": "HECHICERO",
    "guia": "Zenit, halcón dorado que vuela más alto de lo que él alcanza a ver; chilla poco y mira mucho.",
-   "espiritu_emblematico": "Rivet · Constructo · Veneno",
+   "espiritu_emblematico": "Constructo · Veneno",
    "edad_aprox": "20 años",
    "aspecto": "Aprendiz de forja esbelto, con chaqueta de bronce y cuero, guantes gruesos y mentón en alto. Sostiene una carta en blanco entre dos dedos; un halcón dorado vuela sobre él.",
    "rasgos": {
@@ -1104,7 +1104,7 @@
     ],
     "al_dominar_zona": [
      "¡Tres ingredientes, sopa lista!",
-     "¡Ebul completo!"
+     "¡Hervor completo!"
     ],
     "al_recibir_dano": [
      "¡Uy, me salpicó!",

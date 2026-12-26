@@ -117,7 +117,7 @@ Game.NovelaUI = {
 	 * "candado" se la quitan. La carta la pinta pintarEspiritu.
 	 */
 	htmlEspiritu: function(q, e) {
-		var id = Game.Aventura.cartaHistoria(q), c = id && Game.Album.carta(id), U = Game.NovelaUI, n = Game.CARTAS_HISTORIA[q][1];
+		var id = Game.Aventura.cartaHistoria(q), c = id && Game.Album.carta(id), U = Game.NovelaUI, n = Game.Aventura.nombreCarta(q);
 		if (!c) return "";
 		return '<div class="nv-espiritu' + (e === "apagada" || e === "candado" ? " " + e : "") + '" style="--luz:' + U.LUZ[Game.Aventura.elementoDe(c)] + ";--fuerza:" + (0.55 + 0.17 * (c.level || 1)).toFixed(2) + '" role="img" aria-label="Carta' + (n ? " de " + U.esc(n) : "") + '"><canvas width="360" height="360" data-carta="' + id + '"></canvas>' + (e === "candado" ? U.CANDADO : "") + "</div>";
 	},
@@ -150,9 +150,9 @@ Game.NovelaUI = {
 	},
 	/** Carta que entrega la historia: el canvas lo pinta `pintarCarta`. */
 	htmlCarta: function(p, tengo) {
-		var U = Game.NovelaUI, c = Game.Album.carta(p.id), k = Game.CRIATURA_DE[p.id], nombre = p.nombre || (k && k.nombre) || (c && c.name) || "";
+		var U = Game.NovelaUI, c = Game.Album.carta(p.id), k = Game.CRIATURA_DE[p.id], nombre = (k && k.nombre) || (c && c.name) || "";
 		return '<div class="nv-carta"><p class="nv-rotulo">' + (tengo ? "Ya viajaba contigo" : "Se une a tu Álbum") + '</p><canvas width="360" height="360"></canvas><h2>' + U.esc(nombre) + "</h2>" +
-			(k && nombre !== k.nombre ? '<p class="nv-especie">' + U.esc(k.nombre) + "</p>" : "") + (tengo ? '<p class="nv-extra">+' + Game.ECONOMIA.carta_repetida + " Cr</p>" : "") + "</div>";
+			(tengo ? '<p class="nv-extra">+' + Game.ECONOMIA.carta_repetida + " Cr</p>" : "") + "</div>";
 	},
 	htmlHistorial: function(l) {
 		var U = Game.NovelaUI;
