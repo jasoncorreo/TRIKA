@@ -58,10 +58,10 @@ Game.TutorialLogica = {
 
 	/** Ids de un lado, en orden: mano, tablero, cementerio y relleno (cartas baratas para que haya mazo que robar). */
 	mazoDe: function(esc, dueno) {
-		var azul = dueno === Engine.PLAYER, ids = (azul ? esc.mano : esc.manoRival || [1112, 1121, 1211]).slice(0), k, f;
+		var azul = dueno === Engine.PLAYER, ids = (azul ? esc.mano : esc.manoRival || Game.LECCIONES_MANO_RIVAL).slice(0), k, f;
 		for (k in (esc.tablero || {})) { f = Game.TutorialLogica.leerFicha(esc.tablero[k]); if (f.dueno === dueno) ids.push(f.id); }
 		ids = ids.concat((azul ? esc.cementerio : esc.cementerioRival) || [], (azul && esc.retorno) || []);
-		return ids.concat(Game.LECCIONES_RELLENO || []);
+		return ids.concat((azul ? Game.LECCIONES_RELLENO : Game.LECCIONES_RELLENO_RIVAL).filter(function(id) { return ids.indexOf(id) < 0; }));
 	},
 
 	/** Opciones de Engine.createGame de una escena (las reglas ya están puestas con aplicarReglas). */
@@ -87,7 +87,7 @@ Game.TutorialLogica = {
 		}
 		function aMano(d, ids) { ids.forEach(function(id) { var c = sacar(d, id); if (c) Engine.side(state, d).hand.push(c); }); }
 		aMano(Engine.PLAYER, esc.mano || []);
-		aMano(Engine.OPPONENT, esc.manoRival || [1112, 1121, 1211]);
+		aMano(Engine.OPPONENT, esc.manoRival || Game.LECCIONES_MANO_RIVAL);
 		for (var k in (esc.tablero || {})) {
 			var f = T.leerFicha(esc.tablero[k]), c = sacar(f.dueno, f.id);
 			if (c) { c.position = Number(k) - 1; c.owner = f.dueno; state.board[c.position] = c; }

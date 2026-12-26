@@ -1,0 +1,435 @@
+{
+ "nota": "De cada carta solo cuenta el número. Forma y reglas en tools/reparto.js; después de tocarlo, npm run escenas.",
+ "sets": {
+  "1": {
+   "evento": [
+    "7338 Maddened Eye",
+    "3934 Clock Tower Herald Construct",
+    "5678 Blizzard Goddess",
+    "6967 Crimson Tyrant",
+    "2023 Kobold",
+    "6960 Adamantine Golem",
+    "3788 Gravity Golem",
+    "2546 Alicorn",
+    "2819 Tusked Colossus",
+    "2830 Cackling Tormentor"
+   ],
+   "tienda": [
+    "6102 Hearth Brownie",
+    "9662 Barghest",
+    "6691 Kadeho",
+    "8821 Shepherd of Souls",
+    "2116 Skull Spider",
+    "7196 Marine Gharsuchus",
+    "9484 Prismatic Golem",
+    "2169 Giant Squid",
+    "4854 Lava Elemental",
+    "5782 Magma Rhino",
+    "282 Swarm of Infected Rats",
+    "1436 Buffalo Moose",
+    "3018 Emerald Mantis",
+    "5215 Starling"
+   ]
+  },
+  "6": {
+   "evento": [
+    "2829 Valkyrie",
+    "1000 Corruptor",
+    "5557 Pyrohydra",
+    "7738 Devouring Vine",
+    "1412 Sparkling Orb",
+    "6980 Hydra",
+    "7849 Airavata",
+    "2586 Dune Gullet",
+    "4809 Thing in the Sack",
+    "9191 Catfolk Assassin"
+   ],
+   "tienda": [
+    "6630 Lost One",
+    "8429 Mud Clay Golem",
+    "2478 Stormforged",
+    "7045 Tikbalang",
+    "9119 Amazon Queen",
+    "4461 Fanged Slime",
+    "5895 Psionic Tentaclehead",
+    "1988 Winged Shadow Stag",
+    "4160 Yaksha",
+    "5138 Stonemud Elder",
+    "6906 Dire Wolf",
+    "572 Armored Zombie",
+    "3128 Poison Frogfolk",
+    "1631 Color Mimic",
+    "5105 Golden Hart"
+   ]
+  },
+  "8": {
+   "evento": [
+    "2526 Mirage",
+    "6466 Djinni",
+    "3162 Shockfin",
+    "1245 Spark",
+    "9940 Ashen Lich Lord",
+    "5445 Voodoo Queen",
+    "2263 Kappa",
+    "4 Child of the Void",
+    "6990 Zombie Dragon",
+    "4859 Jötunn"
+   ],
+   "tienda": [
+    "7868 Frost Wyrm",
+    "4468 Coral Golem",
+    "1692 Harvest Pumpkin Lord",
+    "5616 Girtablilu",
+    "8167 Psychic Mole King",
+    "555 Human Artificer",
+    "8023 Advocate",
+    "7894 Reaper",
+    "6299 Ogre Shaman",
+    "1370 Orc Barbarian",
+    "4727 Otyugh Ghast",
+    "4827 Infernal Warhound",
+    "8055 Violet Fungus Necrohulk",
+    "8427 Snow Golem",
+    "1306 Pumpkin Wight"
+   ]
+  },
+  "47": {
+   "evento": [
+    "1222 Mist Moth",
+    "3778 Sandworm",
+    "6767 Steropes",
+    "778 Templar",
+    "9879 Manatide Hydra",
+    "1418 Ziphius",
+    "5989 Ash Dragon",
+    "8872 D'dooga, Celestial Cloud Serpent",
+    "9078 Greater Mimic",
+    "3289 Dune Stalker"
+   ],
+   "tienda": [
+    "4835 Triton",
+    "2266 Bogfrog Warrior",
+    "2601 Stirge",
+    "1958 Fallen",
+    "5270 Great Grick",
+    "9853 Tyrannosaurus Rex",
+    "458 Dhampir Knight",
+    "2848 Actaeon",
+    "4188 Beaked Floater",
+    "5633 Lamasu",
+    "7535 Yuki-onna",
+    "184 Corpse Butterfly",
+    "842 Bogleech",
+    "2642 Winged Stag",
+    "2171 Fey Kitten"
+   ]
+  },
+  "64": {
+   "evento": [
+    "5776 Zilant",
+    "2617 Fylgja",
+    "8369 Sand Elemental",
+    "3272 Fairy",
+    "9778 Sköll",
+    "4345 Gwyllion",
+    "5112 Gravel Biter",
+    "7899 Gargantua",
+    "9299 Israfil",
+    "3455 Wanyūdō"
+   ],
+   "tienda": [
+    "5607 Ceratosaurus",
+    "3560 Headless Horseman",
+    "8828 Ash Giant",
+    "994 Houyhnhnm",
+    "3666 Glastyn",
+    "5527 Corrosive Slime",
+    "62 Animated Broom",
+    "1032 Amikiri",
+    "6954 Asuras",
+    "1569 Peuchen",
+    "3297 Half-Orc Barbarian",
+    "6852 Sirene",
+    "9049 Cloaker",
+    "5107 Mikoshi-nyūdō",
+    "7305 Bake-danuki"
+   ]
+  },
+  "70": {
+   "evento": [
+    "1920 Ghritachi",
+    "5778 Quetzalcoatl",
+    "8882 Stone Giant",
+    "8223 Giant Tick",
+    "501 Skrzat",
+    "4970 Talos",
+    "3737 Kusanagi no Tsurugi, Fey Warrior",
+    "306 Crespín",
+    "6578 Long",
+    "8898 Dracula"
+   ],
+   "tienda": [
+    "2299 Crimson Mist",
+    "7010 Opinicus",
+    "8623 Fire Drake",
+    "1642 Snow Ooze",
+    "5810 Aeshma",
+    "7927 Shankhapala",
+    "9618 Black Annis",
+    "1729 Denglong",
+    "5615 Gjenganger",
+    "7813 Drowned Maiden",
+    "9381 Samodiva",
+    "2346 Sæhrímnir",
+    "3605 Azukibabaa",
+    "7511 Nafu",
+    "4302 Hallucigenia"
+   ]
+  },
+  "84": {
+   "evento": [
+    "1812 Frostwing",
+    "5588 Ameretat",
+    "1154 Twiddletoad, Fungal Sprite",
+    "7678 Ancient Red Dragon",
+    "6467 Wendigo",
+    "1117 Foxgull",
+    "3140 Doppelganger",
+    "4708 Skinchanger",
+    "8185 Akhlut",
+    "8607 Female Deva"
+   ],
+   "tienda": [
+    "2061 Shriek",
+    "9790 Qilin",
+    "7567 Magma Tyrant",
+    "8842 Wood Golem",
+    "1652 Xixi Fish",
+    "3568 Erelim",
+    "5965 Mother Lorinda",
+    "9365 Chimera",
+    "793 Gnoll Ravager",
+    "1808 Hexbound Sorceress",
+    "2962 Hookclaw Beast",
+    "7239 Stone Lion",
+    "843 Troglodyte",
+    "4126 Tianma",
+    "2017 Herbshell Burrower"
+   ]
+  },
+  "100": {
+   "evento": [
+    "3994 Bog Hag",
+    "1889 Phoenix",
+    "2623 Mushroomfolk Matron",
+    "8288 Glacier Snail",
+    "7455 Merfolk Regent",
+    "2923 Umbral Hound",
+    "2723 Forge Slag Imp",
+    "1475 Wicker",
+    "3538 Reef Fishfolk",
+    "6122 Tumbleweird"
+   ],
+   "tienda": [
+    "6660 Rakshasa",
+    "992 Phase Spider",
+    "681 Burrowing Rathound",
+    "5513 Prehistoric Cat",
+    "1151 Mucus",
+    "3870 Ancient Eye Tyrant",
+    "4696 Angel",
+    "8510 Minotaur Barbarian",
+    "379 Hive Whisperer",
+    "3729 Rotting Fog",
+    "4386 Alseid",
+    "5943 Globster",
+    "7807 Princess Kaguya Under the Full Moon",
+    "2075 Female Pirate",
+    "6351 Goo Leech"
+   ]
+  }
+ },
+ "rivales": {
+  "bram_kessel": [
+   ["vencer", "1237 Fire Fairy"],
+   ["vida", "6275 Red Queen"],
+   ["exhumar", "7955 Three-Tongued Horror"],
+   ["rapido", "8029 Gelatinous Cube"],
+   ["figura", "3878 Shadowflame Demon"]
+  ],
+  "oren": [
+   ["vencer", "2074 Four-Eyed Warden"],
+   ["exhumar", "7341 Moonlit Moth King"],
+   ["rapido", "3298 Wasteland Prowler"],
+   ["vida", "5750 Nosferatu"],
+   ["figura", "665 Astral Raider"]
+  ],
+  "invocador_desierto": [
+   ["vencer", "3155 Wolpertinger"],
+   ["rapido", "5673 Mage Ruin"],
+   ["vida", "9717 Dracotherium"],
+   ["exhumar", "9523 Yeth Hound"],
+   ["figura", "208 Jackal"]
+  ],
+  "milo": [
+   ["vencer", "4321 Oil Imp"],
+   ["vida", "7650 Cavern Elder Mind"],
+   ["exhumar", "5367 Thunder Jelly"],
+   ["rapido", "8256 Firbolg Monk"],
+   ["figura", "7468 Tree Shepherd"]
+  ],
+  "novato_del_torneo": [
+   ["vencer", "5341 Inculti, Lesser Glutton Demon"],
+   ["exhumar", "4751 Ooze Hound"],
+   ["rapido", "8315 Wailing Fiend"],
+   ["vida", "8401 Zombie Warrior"],
+   ["figura", "8450 Dragonflesh Mass"]
+  ],
+  "paso_veterano": [
+   ["vencer", "2606 Scavenger"],
+   ["rapido", "2782 Arachnid Construct"],
+   ["vida", "5643 Leaping Brute"],
+   ["exhumar", "2262 Lemure"],
+   ["figura", "3535 Flame Cockatrice"]
+  ],
+  "greta": [
+   ["vencer", "5169 Giant Scorpion"],
+   ["vida", "7854 Vile Root"],
+   ["exhumar", "2534 Grimlock"],
+   ["rapido", "9931 Executioner"],
+   ["figura", "8820 Ikuchi"]
+  ],
+  "encadenador": [
+   ["vencer", "5621 Phantom Angler"],
+   ["exhumar", "4791 Tormentor"],
+   ["rapido", "2597 Unbound"],
+   ["vida", "6339 Salamander"],
+   ["figura", "3967 Werewolf"]
+  ],
+  "maren": [
+   ["vencer", "4274 Mutascorpio"],
+   ["rapido", "8207 Pumpkin Hag"],
+   ["vida", "2701 Gloom Blossom"],
+   ["exhumar", "1956 Deepcore Prophet"],
+   ["figura", "1614 Lesser Eye Tyrant"]
+  ],
+  "rhea_vorn": [
+   ["vencer", "517 Gloam Hound"],
+   ["vida", "4624 Mender Swarm"],
+   ["exhumar", "297 Harbinger"],
+   ["rapido", "9784 Death Knight"],
+   ["figura", "1323 Juvenile Wolpertinger"]
+  ],
+  "hob_calder": [
+   ["vencer", "3575 Ravenfolk"],
+   ["exhumar", "5094 Claw"],
+   ["rapido", "8237 Nightmare"],
+   ["vida", "8296 Four-Armed Ape"],
+   ["figura", "9922 Elephantfolk"]
+  ],
+  "vesna": [
+   ["vencer", "2535 Ice Fairy"],
+   ["rapido", "827 Hive Bulwark"],
+   ["vida", "6373 Dragon Construct"],
+   ["exhumar", "4958 Horned Sky Serpent"],
+   ["figura", "3954 Elephantfolk Paladin"]
+  ],
+  "tesa": [
+   ["vencer", "6352 Qiezhi"],
+   ["vida", "8535 Bean Nighe"],
+   ["exhumar", "8763 Verdant Dragon"],
+   ["rapido", "5509 Greenskin Paladin"],
+   ["figura", "7746 Karkotaka"]
+  ],
+  "paso_calculista": [
+   ["vencer", "1806 Vedrfolnir"],
+   ["exhumar", "3593 Void Wretch"],
+   ["rapido", "3868 Wandering Weald"],
+   ["vida", "1300 Bucon"],
+   ["figura", "5777 Kraken"]
+  ],
+  "invocador_viento": [
+   ["vencer", "2682 Bramble Tree"],
+   ["rapido", "641 Chakora"],
+   ["vida", "5522 Sylph"],
+   ["exhumar", "189 Ceffyl Dŵr"],
+   ["figura", "4941 Douniu"]
+  ],
+  "paso_curioso": [
+   ["vencer", "2131 Zhuan Fish"],
+   ["vida", "1355 Chaneque"],
+   ["exhumar", "5420 Gullinbursti"],
+   ["rapido", "7090 Munda"],
+   ["figura", "7336 Sluagh"]
+  ],
+  "brann": [
+   ["vencer", "3148 Giant Bombardier Beetle"],
+   ["exhumar", "1650 Dobhar-chú"],
+   ["rapido", "9048 Yuan Turtle"],
+   ["vida", "2698 Ushi-oni"],
+   ["figura", "6644 Haugbui"]
+  ],
+  "cirel": [
+   ["vencer", "5271 Kobaloi"],
+   ["rapido", "5917 Lahmu"],
+   ["vida", "9574 Andhaka"],
+   ["exhumar", "9552 Umalagad"],
+   ["figura", "9448 Orias"]
+  ],
+  "tam": [
+   ["vencer", "347 Cactus Treant"],
+   ["vida", "7413 Fire Bat"],
+   ["exhumar", "1439 Mechanical Ronin"],
+   ["rapido", "5488 Mountainback Turtle"],
+   ["figura", "4300 Golden-Ichor Beast"]
+  ],
+  "ivo_sarn": [
+   ["vencer", "639 Hososhi, Protective Exorcist Spirit"],
+   ["exhumar", "3709 Haunted Plate Armor"],
+   ["rapido", "1832 Giant Centipede"],
+   ["vida", "9823 Human Wizard"],
+   ["figura", "3800 Cerberus"]
+  ],
+  "varek": [
+   ["vencer", "2751 Halfling Adventurer"],
+   ["rapido", "2575 Konaki-jiji"],
+   ["vida", "7909 Living House"],
+   ["exhumar", "4882 Lightning Elemental Knight"],
+   ["figura", "9425 Versipellis, Lycanthrope"]
+  ],
+  "otto": [
+   ["vencer", "2388 Griffon"],
+   ["vida", "8391 Carnivorous Gunk"],
+   ["exhumar", "8537 Ooze Dragon"],
+   ["rapido", "2252 Flame Sprite"],
+   ["figura", "2277 Ghoulish Otyugh"]
+  ],
+  "corvin_dast": [
+   ["vencer", "3815 Kalaia, Kelp Horse Monstrosity"],
+   ["exhumar", "7020 Ettercap"],
+   ["rapido", "7585 Bone Devil"],
+   ["vida", "1131 Four-Armed Piper"],
+   ["figura", "8945 Forgotten Demigod"]
+  ],
+  "invocadora_tormentas": [
+   ["vencer", "3418 Rust Monster"],
+   ["rapido", "5427 Azer"],
+   ["vida", "7986 Many-Eyed Tyrant"],
+   ["exhumar", "2292 Ceremony Keeper"],
+   ["figura", "5500 Oni"]
+  ]
+ },
+ "hazanas": {
+  "rumbo_a_ferrum": "2586 Dune Gullet",
+  "pozas_tres": "4809 Thing in the Sack",
+  "tam_contrarreloj": "6980 Hydra",
+  "greta_nexos": "7849 Airavata",
+  "canales_cinco": "8185 Akhlut",
+  "viento_tres": "8607 Female Deva",
+  "isla_revelada": "9191 Catfolk Assassin",
+  "tesa_contrarreloj": "1000 Corruptor",
+  "otto_maestria": "1412 Sparkling Orb",
+  "ceniza_helada": "5557 Pyrohydra",
+  "mano_limpia": "7738 Devouring Vine"
+ }
+}

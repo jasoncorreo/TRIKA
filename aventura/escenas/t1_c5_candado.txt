@@ -68,11 +68,11 @@ Ulu (habla): Puedes romperlo o dejarlo. Tú decides.
 [si: mano abierta]
 [sonido: CRYSTAL]
 [entra: {candado} centro]
-El hierro cede. El sello prende de golpe y levanta viento en toda la loma.
-Ulu (celebra): ¡Ahí está! La siento otra vez. ¡Y vaya si sopla!
+El hierro cede. El sello prende, y una brisa limpia recorre toda la loma.
+Ulu (celebra): ¡Ahí está! La siento otra vez. ¡Está contenta!
 Bram se suena la nariz. Jura que es polvo del camino.
 [si no]
-El candado sigue en su sitio. La carta obedece al primer gesto, sin una chispa.
+El candado sigue en su sitio. Exiges, y la carta obedece al primer gesto, sin una chispa.
 Ulu (habla): Va contigo. Yo seguiré atenta, por si un día la siento.
 Bram abre la boca, mira la carta y la vuelve a cerrar.
 [fin]
@@ -95,11 +95,11 @@ Desde abajo sube una voz cansada: «Buenos días. Hay avena. Otra vez».
 Pyra (neutral): Está atardeciendo.
 Bram (tristeza): ¿Cuántas veces habrán desayunado lo mismo?
 [si: bandera candado_lira=roto]
-La carta de {candado} tiembla con el viento. Abajo, sola, se mueve una campana.
+De la carta de {candado} sale un soplo hacia el valle. Abajo, sola, suena una campana.
 Ulu (duda): Alguien ahí dentro sigue despierto.
 [si no]
 La carta de {candado} tiembla una sola vez contra el hierro. Luego, nada.
-Ulu (duda): Ha notado algo. Con el candado puesto no sé qué es.
+Ulu (duda): Algo la asusta. Con el candado puesto no sé qué es.
 [fin]
 Ulu gira la cabeza hacia la torre y, por un instante, deja de ser graciosa.
 [elección: c5_ulu_torre]
@@ -131,7 +131,7 @@ Rhea Vorn (neutral): Otra vez tú. Estorbas con mucha puntualidad.
 Rhea Vorn (neutral): Me sobra una mañana y te sobra suerte.
 [o]
 [si: bandera candado_lira=roto]
-Rhea Vorn (neutral): Esa carta tuya levanta un viento horrible. Lo noté desde el mojón.
+Rhea Vorn (neutral): Esa carta tuya me enreda las redes. Lo noté desde el mojón.
 Rhea Vorn (enojo): Sin candado, y te obedece. No me lo explico. Juega.
 [si no]
 Rhea Vorn (neutral): Le dejaste el candado. Y aun así me miras feo.

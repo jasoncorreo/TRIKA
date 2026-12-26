@@ -18,7 +18,8 @@
     "pesos": {
      "capture": 1.2
     }
-   }
+   },
+   "aviso": "Captura todo lo que ve y no mira lo que deja descubierto. Espera tu momento."
   },
   "tam": {
    "corto": "TAM",
@@ -32,7 +33,8 @@
      "nexo3": 0.3,
      "gain": 1.3
     }
-   }
+   },
+   "aviso": "Va a por los bonos y descuida las esquinas. Aprovéchalo."
   },
   "greta": {
    "corto": "GRETA",
@@ -47,7 +49,8 @@
      "exposure": 1.6,
      "potMe": 1.2
     }
-   }
+   },
+   "aviso": "Quiere los Nexos. Si le quitas una esquina, pierde el ritmo."
   },
   "bram_kessel": {
    "corto": "BRAM",
@@ -61,7 +64,8 @@
      "exposure": 0.3,
      "threat": 0.7
     }
-   }
+   },
+   "aviso": "Ataca siempre. Tanto, que se olvida de cubrirse."
   },
   "maestra_odila": {
    "corto": "ODILA",
@@ -80,7 +84,8 @@
      "capture": 2.2,
      "potMe": 0.6
     }
-   }
+   },
+   "aviso": "Caza cartas. Prefiere capturar una tuya antes que cerrar una línea."
   },
   "tesa": {
    "corto": "TESA",
@@ -93,7 +98,8 @@
      "potMe": 1.7,
      "capture": 1.4
     }
-   }
+   },
+   "aviso": "Prepara sus líneas con dos jugadas de adelanto. Rómpeselas pronto."
   },
   "otto": {
    "corto": "OTTO",
@@ -107,7 +113,8 @@
      "spend": 1.3,
      "threat": 1.2
     }
-   }
+   },
+   "aviso": "Cuenta cada punto de maná y casi nunca exhuma. Con tiempo, se le acaba."
   },
   "hob_calder": {
    "corto": "HOB",
@@ -121,7 +128,8 @@
      "exposure": 0.5,
      "nexo": 0.5
     }
-   }
+   },
+   "aviso": "Empuja fuerte y no se cubre. Aguanta y tendrás tu hueco."
   },
   "cirel": {
    "corto": "CIREL",
@@ -135,7 +143,8 @@
      "threat": 1.2,
      "exhumeLife": 0.5
     }
-   }
+   },
+   "aviso": "Paciente como el hielo: no deja huecos y exhuma sin miedo."
   },
   "corvin_dast": {
    "corto": "DAST",
@@ -150,7 +159,8 @@
      "nexo": 1.5,
      "capture": 0.8
     }
-   }
+   },
+   "aviso": "Cierra puertas: bloquea tus líneas y protege las suyas."
   },
   "ivo_sarn": {
    "corto": "IVO",
@@ -165,7 +175,8 @@
      "keepPower": 0.6,
      "stress": 1.3
     }
-   }
+   },
+   "aviso": "Refina cartas sin mirarlas. Maná no le faltará; cartas, quizá sí."
   },
   "nell": {
    "corto": "NELL",
@@ -203,7 +214,8 @@
      "exposure": 0,
      "nexo": 0.5
     }
-   }
+   },
+   "aviso": "Coloca sin pensar en lo que deja descubierto. Tú sí míralo."
   },
   "oren": {
    "corto": "OREN",
@@ -219,7 +231,8 @@
      "exposure": 1.25,
      "threat": 1.2
     }
-   }
+   },
+   "aviso": "Se planta en las esquinas y espera. No le regales los Nexos."
   },
   "maren": {
    "corto": "MAREN",
@@ -232,7 +245,8 @@
      "potMe": 1.3,
      "capture": 1.4
     }
-   }
+   },
+   "aviso": "Encadena capturas y líneas, como una marea. Corta la primera ola."
   },
   "invocador_viento": {
    "corto": "WINDCALLER",
@@ -246,7 +260,8 @@
      "capture": 1.6,
      "exposure": 0.6
     }
-   }
+   },
+   "aviso": "Captura y sigue adelante, sin cubrirse. Contesta cada golpe."
   },
   "vesna": {
    "corto": "VESNA",
@@ -260,7 +275,8 @@
      "threat": 1.4,
      "triada": 1.5
     }
-   }
+   },
+   "aviso": "No deja nada descubierto y busca la Tríada. Vigila sus tres trazos."
   },
   "invocadora_tormentas": {
    "corto": "STORMCALLER",
@@ -274,7 +290,8 @@
      "gain": 1.6,
      "triada": 2
     }
-   }
+   },
+   "aviso": "Vive de los bonos y de las jugadas enormes. No le dejes montar una."
   },
   "brann": {
    "corto": "BRANN",
@@ -288,7 +305,8 @@
      "power": 0.4,
      "keep": 1.2
     }
-   }
+   },
+   "aviso": "Juega sus cartas grandes y se guarda las pequeñas. Le saldrá caro."
   },
   "invocador_desierto": {
    "corto": "DUNECALLER",
@@ -303,7 +321,8 @@
      "spend": 1.8,
      "capture": 0.8
     }
-   }
+   },
+   "aviso": "Es un muro: gasta poco y te cierra las líneas. Con calma."
   },
   "varek": {
    "corto": "VAREK",
@@ -317,7 +336,8 @@
      "gain": 1.25,
      "keep": 0.9
     }
-   }
+   },
+   "aviso": "Cambia vida por maná sin pestañear. Cada vez que exhuma, se acerca al borde."
   },
   "encadenador": {
    "corto": "CHAINBINDER",
@@ -329,14 +349,16 @@
     "pesos": {
      "capture": 2.4
     }
-   }
+   },
+   "aviso": "Quiere capturarlo todo. Que cada carta tuya le cueste."
   },
   "paso_curioso": {
    "corto": "CAMINANTE",
    "mazo": 70,
    "prefiere": "abierta",
    "color": "#8c9a6a",
-   "elemento": 0
+   "elemento": 0,
+   "aviso": "No tiene un plan fijo. Ni yo sé qué hará, y eso ya es decir."
   },
   "paso_calculista": {
    "corto": "CALCULISTA",
@@ -349,7 +371,8 @@
      "potMe": 1.6,
      "exposure": 1.4
     }
-   }
+   },
+   "aviso": "Calcula dos veces y prepara sus líneas. Cámbiale las cuentas."
   },
   "paso_veterano": {
    "corto": "VETERANO",
@@ -362,7 +385,8 @@
      "threat": 1.3,
      "capture": 1.2
     }
-   }
+   },
+   "aviso": "Se cubre bien y captura cuando puede. Aquí gana quien falla menos."
   }
  },
  "npcs_propios": [],
@@ -371,7 +395,7 @@
    236
   ],
   "farol": [
-   548
+   985
   ],
   "molino": [
    268
@@ -380,7 +404,7 @@
    243
   ],
   "candado": [
-   2661
+   498
   ],
   "horas": [
    426
@@ -398,10 +422,10 @@
    437
   ],
   "quemado": [
-   158
+   330
   ],
   "claro": [
-   285
+   978
   ],
   "pozas": [
    465
@@ -410,7 +434,7 @@
    102
   ],
   "tejados": [
-   698
+   1583
   ],
   "canales": [
    714

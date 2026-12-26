@@ -28,6 +28,13 @@ prueba('todos los climas usan tipos que existen y zonas dentro del mapa', () => 
 	revisa(V.POR_DEFECTO, 'defecto');
 	for (const k in V.DELANTE) assert(V.TIPOS[k], k);
 });
+prueba('el menú principal lleva pocas luces, todas blancas, que se encienden y se apagan', () => {
+	assert.strictEqual(V.MENUS.titulo.map(f => f.t).join(), 'luces'); assert(V.MENUS.titulo[0].n <= 16);
+	V.TIPOS.luces.c.forEach(c => { const n = c.split(',').map(Number); assert(Math.min(...n) >= 230, c); });
+	const c = V.crear(V.MENUS.titulo, 1000, 1000, 1); let min = 1, max = 0;
+	for (let i = 0; i < 600; i++) { V.mover(c, 0.1); c.p.forEach(p => { const a = V.alfa(p); assert(a >= 0 && a <= 1); min = Math.min(min, a); max = Math.max(max, a); }); }
+	assert(min < 0.05 && max > 0.6);
+});
 prueba('60 s de cada clima: sin NaN, opacidad entre 0 y 1 y pocas partículas', () => {
 	const todos = Object.values(V.ESCENAS).map(l => [l, 1000, 1000]).concat(Object.values(V.MAPAS).map(l => [l, 1536, 1024]));
 	for (const [l, w, h] of todos) {

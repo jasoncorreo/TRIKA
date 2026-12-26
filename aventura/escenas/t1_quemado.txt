@@ -7,7 +7,7 @@ Troncos negros. Hongos púrpura y verdes que brillan en la niebla.
 [entra: Caminante (alegre) derecha]
 Caminante (alegre): ¡Hola! No pises lo morado. Ni lo verde. Ni huelas mucho.
 Caminante (neutral): Llevo tres noches aquí. Algo vive bajo los hongos y no sale.
-Ulu (duda): Es un espíritu de Veneno. Y suena a que no quiere visitas.
+Ulu (duda): Todos dicen que es veneno. Yo siento otra cosa: algo la asusta.
 [si: fama temible]
 Caminante (sorpresa): ¡Eres tú! Perdona, me tiembla el cordel del mazo.
 [si no]
@@ -21,11 +21,11 @@ Ulu (habla): En casilla de Veneno crecen las cartas de Veneno. Las demás encoge
 [música: vn_tranquila]
 [entra: Caminante (alegre) derecha]
 Caminante (alegre): Me ganaste. Pues te toca saludar a lo que sea que hay ahí.
-[sonido: ELEM_VENENO]
+[sonido: ELEM_BOSQUE]
 Los hongos se apartan. Debajo asoma un brote verde, diminuto.
 Ulu (duda): No envenenaba el claro. Cuidaba que nadie pisara lo que está naciendo.
-El espíritu deja un hongo de guardia junto al brote. Luego se pliega en luz, y la luz en carta.
-[carta: quemado]
+El espíritu deja un hongo de guardia junto al brote. Luego se vuelve hacia tu mano.
+[sellar: quemado]
 Caminante (neutral): Entonces, ¿quién quemó todo esto?
 Nadie contesta. La ceniza del fondo todavía está tibia.
 

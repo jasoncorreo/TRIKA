@@ -90,11 +90,17 @@ Game.Novela = {
 				case "musica": S.musica = o.v; break;
 				case "sonido": S.sonidos.push(o.v); break;
 				case "pausa": return {tipo: "pausa"};
-				case "duelo": S.fin = {tipo: "fin", duelo: o.q, tienda: "", ir: ""}; if (S.repaso) S.fin.duelo = ""; return S.fin;
+				case "duelo":
+					S.fin = {tipo: "fin", duelo: S.repaso ? "" : o.q, tienda: "", ir: ""};
+					x = S.repaso ? "" : N.aviso(S, o.q);
+					if (!x) return S.fin;
+					x = {tipo: "di", q: "ulu", e: "habla", t: x};
+					S.historial.push(x);
+					return x;
 				case "carta":
 					if (S.repaso) break;
 					S.cartas.push(o.v);
-					return {tipo: "carta", clave: o.v, id: Game.Aventura.cartaHistoria(o.v), nombre: Game.Aventura.nombreCarta(o.v)};
+					return {tipo: "carta", clave: o.v, id: Game.Aventura.cartaHistoria(o.v), nombre: Game.Aventura.nombreCarta(o.v), sellar: !!o.s};
 				case "nudos": if (!S.repaso) { S.v.nudos += o.v; return {tipo: "nudos", n: o.v}; } break;
 				case "hito": if (!S.repaso) Game.Hitos.conceder(Game.Hitos.buscar(o.v), S.v); break;
 				case "bandera": S.v.banderas[o.k] = o.v; break;
@@ -107,6 +113,13 @@ Game.Novela = {
 		}
 		S.fin = {tipo: "fin", duelo: "", tienda: (!S.repaso && S.tienda) || "", ir: (!S.repaso && S.ir) || ""};
 		return S.fin;
+	},
+	/** La guía dice cómo juega el rival antes del duelo (decisión de Yei, 26-dic-2026), hasta que le ganas por primera vez. "" = nada que decir. */
+	aviso: function(S, npc) {
+		var A = Game.Aventura, n;
+		if (npc === "paso_*") npc = S.npc && Game.NPCS[S.npc] ? S.npc : S.nodo && A.npcDe(S.nodo, S.v);
+		n = npc && S.v.npcs[npc];
+		return n && n.v ? "" : npc && Game.NPCS[npc] && Game.NPCS[npc].aviso || "";
 	},
 	/** Consecuencias de una opción. ya = se contestó antes: solo cuenta para las condiciones de esta escena. */
 	aplicar: function(S, op, i, ya) {
@@ -144,6 +157,7 @@ Game.Novela = {
 		if (S.nodo) v.lugar = S.nodo;
 		S.cartas.forEach(function(c) { var x = A.darCarta(c, v, (n && n.nombre) || S.titulo); if (x) o.cartas.push(x); });
 		o.hazanas = A.hazanas(v, null);
+		o.cartas = o.cartas.concat(A.cartasDeHazanas(v));
 		o.hazanas.forEach(function(h) { if (h.entrega) o.cartas.push(h.entrega); });
 		A.guardar(v);
 		return o;

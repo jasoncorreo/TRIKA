@@ -47,7 +47,7 @@ Pyra (neutral): Sudaste hasta las cejas.
 Odila (alegre): Buenas tardes. Vengo a asentar dos candidaturas.
 Abre el libro de actas. No te pregunta nada.
 Tu nombre ya está escrito. La tinta está seca.
-Ulu (duda): Entre tú y yo: esa letra no es de hoy.
+Ulu (duda): Esa tinta no es de hoy. Ni de ayer.
 [si: travesía 2+]
 Odila (neutral): Curioso. Juraría que ya pasé a limpio esta página.
 [fin]

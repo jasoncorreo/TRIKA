@@ -35,7 +35,8 @@ La carta de {farol} tiembla y se queda quieta. Espera tu permiso.
 [fin]
 [fin]
 [sonido: ELEM_BOSQUE]
-Tras la piedra despierta una luz pequeña y blanca. Da una vuelta al claro, sin prisa.
-Baja a tu mano y se queda quieta: ya es carta.
-[carta: claro]
+Tras la piedra despierta una luz verde y muy vieja. El musgo florece por donde pasa.
+Da una vuelta al claro, sin prisa, y se detiene ante ti.
+Ulu (habla): Lleva aquí desde antes de los santuarios. Está tranquila.
+[sellar: claro]
 [superado]

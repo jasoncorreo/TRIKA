@@ -43,7 +43,8 @@ Game.FinPartida = {
 			nuevas = nuevas.concat(x.abre);
 			h.push("<p class=\"fin-logro\">Hazaña: " + esc(x.nombre) + (x.nudos ? " · +" + x.nudos + " Cr" : "") + (x.titulo ? " · te llaman «" + esc(x.titulo) + "»" : "") + "</p>");
 		});
-		r.cartas.forEach(function(c) { h.push("<p class=\"fin-nuevo\">" + (c.repetida ? "Carta repetida: +" + c.repetida + " Cr" : "Carta nueva: <b>" + esc(Game.MapaUI.nombreCarta(c)) + "</b>") + "</p>"); });
+		r.cartas.forEach(function(c) { h.push("<p class=\"fin-nuevo\">" + (c.repetida ? "Carta repetida: +" + c.repetida + " Cr" : (c.rival ? esc(c.rival) + " te confía una carta: <b>" : "Carta nueva: <b>") + esc(Game.MapaUI.nombreCarta(c)) + "</b>") + "</p>"); });
+		if (r.reto) h.push("<p class=\"fin-frase\">Siguiente reto: " + esc(r.reto) + "</p>");
 		nuevas = r.abre.concat(nuevas.filter(function(x) { return r.abre.indexOf(x) < 0 && A.nodo(x); }));
 		if (nuevas.length) h.push("<p class=\"fin-nuevo\">Se abre: <b>" + nuevas.map(function(x) { return esc(A.nodo(x).nombre); }).join(", ") + "</b></p>");
 		return h.join("") + "<div class=\"fin-botones\"><button type=\"button\"" + (g > 0 || r.escena ? " class=\"oro\"" : "") + " data-fin=\"mapa\">" + (r.escena ? "Seguir la historia" : "Volver al mapa") + "</button>" +

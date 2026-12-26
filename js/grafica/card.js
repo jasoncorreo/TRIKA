@@ -41,7 +41,7 @@ function Card(obj) {
 	this.level = Math.min(Math.max(parseInt(obj.level, 10) || 1, 1), Game.MAX_LEVEL);
 
 	/** Rareza 1-7 del catálogo (0 = sin dato): solo estética, ver Card.drawFoil (2 en adelante tiene foil). */
-	this.rareza = Math.min(Math.max(parseInt(obj.rarity, 10) || 0, 0), 7);
+	this.rareza = Game.rarezaVisible(obj.rarity);
 
 	/** Card image. */
 	this.img = undefined;

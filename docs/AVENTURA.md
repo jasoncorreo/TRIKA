@@ -23,7 +23,7 @@ Rhea: Trabajo es trabajo.
 [duelo: rhea_vorn]
 
 === victoria
-[carta: lira]
+[sellar: candado]
 
 === derrota
 Rhea: Vuelve cuando quieras.
@@ -38,6 +38,8 @@ Rhea: Tengo tiempo. Poco.
 ```
 
 - **Secciones:** `antes` (termina en duelo), `victoria`, `derrota`, `repetir` (al volver; termina en duelo) y `otra_travesia`. Con varios duelos en un lugar, `victoria:<npc>`.
+- **Dar una carta:** `[carta: clave]` la enseña y la entrega. `[sellar: clave]` hace lo mismo con la animación de sellado (se alza una carta vacía, el espíritu entra en espiral y aparece su nombre; un toque la termina). Sellar es para un espíritu suelto que se vence; una carta que alguien cede lleva `[carta]`. Con «Reducir efectos», o si la carta ya se tiene, sale quieta.
+- **Ulu cuenta poco:** frases cortas («Está tranquila», «Algo la asusta»). `aviso`, en `extras.json`, es la frase con la que avisa de cómo juega cada rival antes del duelo.
 - **Escribir `{guia}`** en lugar del nombre de la guía. Las marcas y condiciones completas están en `AVENTURA_PLAN.md`, «Guion».
 - **La cara reacciona al elegir:** el personaje aludido por la confianza o el respeto de la opción pone cara alegre, de duda o de enojo. Si contesta enseguida, manda la expresión de su réplica.
 - Dos personajes no comparten sitio: si alguien habla mientras otro ocupa el suyo, `npm run escenas` da error.
@@ -74,8 +76,17 @@ Un lugar con `practica: "<npc>"` ofrece un duelo suelto. Si existe `aventura/esc
 
 - **Hazañas:** `aventura/hitos.json`. Cada una tiene una condición y abre un camino, da coronas, una carta o un título.
 - **Números:** `aventura/economia.json`. Después de cambiarlos, `npm run escenas` y `npm run economia` (simulador; supone probabilidades de ganar, no las mide).
-- **Colecciones de cada tienda:** `Game.Economia.SETS`. Las legendarias no tienen precio: no se venden.
+- **Colecciones de cada tienda:** `Game.Economia.SETS`. Solo se vende hasta Rara.
 - Sin azar comprado, dinero real, premios diarios ni ofertas con prisa.
+
+## Reparto de las cartas
+
+`aventura/reparto.json` (editable a mano) dice de dónde sale cada carta de los ocho mazos de los rivales, además de las 60 de base: 15 en duelos, 10 en eventos y 15 en la tienda.
+
+- **Rivales:** cinco cartas cada uno, en orden. La primera al vencerlo y las demás por retos: más de 10 de vida, sin exhumar, 10 turnos propios o menos, y por Nexos o Tríada (`Game.Aventura.RETOS`). Una por duelo como mucho; la ficha del mapa dice cuál es el siguiente reto.
+- **Hazañas:** `hazanas` da una carta de evento por hazaña. Las de los otros siete mazos aún no tienen evento.
+- **Rarezas:** premios y tienda, hasta Rara. Muy rara, solo en cierres de capítulo, jefes y finales. Lo que enseña el juego lo fija `Game.RAREZA_VISIBLE` (`Game.rarezaVisible`, `Game.cartaOculta`).
+- `npm run reparto` comprueba el archivo; con `-- --rehacer` lo vuelve a escribir desde cero (se pierden los cambios a mano). `npm run escenas` lo pasa al juego (`Game.REPARTO`).
 
 ## Posturas
 

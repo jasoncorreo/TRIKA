@@ -149,6 +149,13 @@ prueba('las cartas no tienen nombre propio: en la historia, el Álbum y la mano 
 	const e = t => { const err = []; gen.compilar('[título: x]\n=== antes\n' + t + '\n', 'x', C, err, {}); return err.join(' '); };
 	cierto(/no puede salir/.test(e('Ebul despierta.')) && /no existe la carta/.test(e('Una luz: {inventada}.')) && !e('Una luz: {caldera}.'), 'el generador rechaza un nombre inventado');
 });
+prueba('antes del duelo, la guía dice cómo juega el rival; no lo repite cuando ya le ganaste ni en un repaso', () => {
+	const rivales = Object.keys(G.NPCS).filter(k => G.NPCS[k].rango); rivales.forEach(k => cierto(G.NPCS[k].aviso && G.NPCS[k].aviso.length <= 90, k)); eq(new Set(rivales.map(k => G.NPCS[k].aviso)).size, rivales.length, 'uno distinto para cada rival');
+	const previo = (npcs, mas) => { const v = A.limpiar({}); v.npcs = npcs; const S = G.Novela.crear('t1_c1_convocatoria', 'antes', v, Object.assign({nodo: 'umbra/molen', npc: 'milo'}, mas)); let p, u = null, n = 0; while ((p = G.Novela.avanzar(S)).tipo !== 'fin' && n++ < 200) { u = p; if (p.tipo === 'elige') G.Novela.elegir(S, 0); } return [u.q, u.t, p.duelo]; };
+	eq(previo({}), ['ulu', G.NPCS.milo.aviso, 'milo']); eq(previo({milo: {v: 0, d: 2, u: -1}})[1], G.NPCS.milo.aviso, 'tras una derrota lo recuerda');
+	cierto(previo({milo: {v: 1}})[1] !== G.NPCS.milo.aviso, 'ya le ganaste'); cierto(previo({}, {repaso: true})[1] !== G.NPCS.milo.aviso, 'en un repaso no hay duelo');
+	const S = {npc: '', nodo: 'umbra/pozas', v: A.limpiar({})}; cierto(/^(No tiene|Calcula|Se cubre)/.test(G.Novela.aviso(S, 'paso_*')), 'invocador de paso');
+});
 prueba('las cartas no hablan: ninguna línea de diálogo es de un espíritu, no tienen voz ni retrato, y el generador rechaza la que se escriba', () => {
 	const gen = require('../tools/escenas.js'), esp = Object.keys(G.CARTAS_HISTORIA); let visto = 0;
 	eq(esp.filter(k => G.VOCES[k] || G.PERSONAJES_ARTE[k]), []); eq(esp.filter(k => !G.CARTAS_HISTORIA[k]), []);
@@ -228,7 +235,34 @@ prueba('tienda: cinco cartas a precio fijo de sus colecciones, sin las que da la
 
 prueba('las legendarias no se venden: ni con precio ni en ningún surtido', () => {
 	const l = G.CARTAS.filter(c => c.rarity === 7); cierto(l.length); cierto(l.every(c => !G.Economia.precio(c.rarity)), 'legendaria con precio'); cierto(!('7' in G.ECONOMIA.precio_por_rareza));
-	limpio(); const v = A.leer(); v.nudos = 9999; A.guardar(v); for (const q in G.Economia.SETS) { cierto(T.abrir(q)); for (let i = 0; i < 12; i++) { cierto(T.surtido().every(x => G.Album.carta(x.id).rarity < 7 && x.precio > 0), q); T.accion('renovar'); } T.cerrar(); }
+	cierto([5, 6, 7].every(r => !G.Economia.precio(r)), 'se vende hasta Rara');
+	limpio(); const v = A.leer(); v.nudos = 9999; A.guardar(v); for (const q in G.Economia.SETS) { cierto(T.abrir(q)); for (let i = 0; i < 12; i++) { cierto(T.surtido().every(x => G.Album.carta(x.id).rarity <= 4 && x.precio > 0 && !Object.keys(G.CARTAS_HISTORIA).some(k => A.cartaHistoria(k) === x.id)), q); T.accion('renovar'); } T.cerrar(); }
+});
+
+prueba('reparto: cada carta con su origen y ninguna demasiado rara; las que da la historia, tampoco salvo en capítulos, jefes y finales', () => {
+	const Rp = require('../tools/reparto.js'), K = Rp.catalogo(), R = Rp.leer(); eq(Rp.revisar(R, K), []); eq(JSON.stringify(Rp.paraJuego(R)), JSON.stringify(G.REPARTO), 'npm run escenas sin pasar');
+	const roto = JSON.parse(JSON.stringify(R)); roto.rivales.milo[1][1] = roto.rivales.milo[0][1]; roto.rivales.tam[0][0] = 'vida'; roto.sets[6].tienda.push('10000 x'); eq(Rp.revisar(roto, K).length >= 3, true, 'detecta los fallos');
+	for (const q in G.REPARTO.rivales) { cierto(G.REPARTO.rivales[q].length === 5, q); for (const x of G.REPARTO.rivales[q]) cierto(A.RETOS[x[0]] && !G.Economia.seVende(G.CARTAS[x[1] - 1]), q + ' ' + x); }
+	const da = {}; for (const e in G.ESCENAS) for (const s in G.ESCENAS[e].s) require('../tools/escenas.js').recorrer(G.ESCENAS[e].s[s], o => { if (o.o === 'carta') (da[o.v] = da[o.v] || []).push(e); });
+	const nodos = A.todos().map(id => A.nodo(id)); for (const k in G.CARTAS_HISTORIA) { const c = G.CARTAS[A.cartaHistoria(k) - 1], n = nodos.filter(x => x.carta === k || (da[k] || []).indexOf(x.escena) >= 0);
+		cierto(c.rarity <= 4 || (c.rarity === 5 && n.length && n.every(x => x.capitulo || x === A.nodo('arena') || x === A.nodo('veneno') || /^(jefe|final)$/.test(x.tipo))), k + ' (rareza ' + c.rarity + ') en ' + n.map(x => x.nombre + '/' + x.tipo)); }
+});
+
+prueba('cartas de los rivales: la primera al vencerlo, las demás por retos, de una en una y en su orden; perder no da nada; las hazañas dan la suya', () => {
+	limpio(); const l = G.REPARTO.rivales.milo, tengo = i => G.Album.estado(l[i][1]) === 'obtenida', gana = (g, mas) => A.alTerminar(resumen('umbra/molen', 'milo', g, mas)), suya = r => r.cartas.filter(x => x.rival);
+	cierto(/Su carta/.test(G.MapaUI.htmlRival('umbra/molen', A.leer())) && /una de sus cartas/.test(G.MapaUI.htmlRival('umbra/molen', A.leer())), 'la ficha lo dice');
+	eq(suya(gana(-1)).length, 0); let r = gana(1, {vidaFinal: 20, exhumaciones: 0, motivo: 'nexos', turnosPropios: 4}); eq([suya(r).map(x => x.id), tengo(0), tengo(1)], [[l[0][1]], true, false], 'una por duelo');
+	cierto(/Siguiente reto/.test(G.FinPartida.htmlAventura(r)) && /te confía una carta/.test(G.FinPartida.htmlAventura(r)), 'pantalla final'); eq(G.Album.leer().cartas[l[0][1]].o, 'Duelo: ' + G.NPCS.milo.nombre);
+	eq(suya(gana(1, {vidaFinal: 10})).length, 0, 'con 10 de vida no llega'); eq(suya(gana(1, {vidaFinal: 11, exhumaciones: 3}))[0].id, l[1][1]); eq(suya(gana(1, {exhumaciones: 1})).length, 0); eq(suya(gana(1, {exhumaciones: 0}))[0].id, l[2][1]);
+	eq(suya(gana(1, {turnosPropios: 11})).length, 0); eq(suya(gana(1, {turnosPropios: 10}))[0].id, l[3][1]); eq(suya(gana(1, {motivo: 'life'})).length, 0); r = gana(1, {motivo: 'triada'}); eq([suya(r)[0].id, r.reto], [l[4][1], '']); eq([A.retoDe('milo'), suya(gana(1, {motivo: 'triada'})).length], [null, 0], 'ya no guarda más');
+	limpio(); const v = A.leer(); v.hitos = ['tam_contrarreloj']; eq([A.cartasDeHazanas(v).map(x => x.id), A.cartasDeHazanas(v).length], [[G.REPARTO.hazanas.tam_contrarreloj], 0], 'también las hechas antes; una sola vez');
+});
+
+prueba('rarezas: ninguna pantalla pasa de Game.RAREZA_VISIBLE', () => {
+	const altas = G.CARTAS.filter(c => c.rarity === 7), seis = G.CARTAS.filter(c => c.rarity === 6 && G.cartaDisponible(c.id))[0]; cierto(altas.every(c => !G.cartaDisponible(c.id))); eq([5, 6, 7].map(G.rarezaVisible), [5, 5, 5]);
+	limpio(); G.Album.obtener(seis.id, 1); const f = G.Album.ficha(seis.id); eq([f.rareza, G.AlbumUI.rarezaNombre(f.rareza)], [5, 'Muy rara']); eq(G.ALBUM.RAREZAS.length, 6); eq(G.Mazos.RAREZAS.length, 6);
+	const fs = require('fs'); for (const q of ['js/juego/album.js', 'js/interfaz/album_ui.js', 'js/interfaz/mazos.js', 'js/interfaz/tienda.js', 'js/interfaz/novela_ui.js', 'js/ajustes/settings.js', 'js/datos/npcs.js', 'js/datos/escenas.js', 'js/interfaz/ayuda_reglas.js', 'js/datos/tutorial.js'])
+		cierto(!/"[^"]*(hiper ?rara|legendaria)[^"]*"/i.test(fs.readFileSync(require('path').join(__dirname, '..', q), 'utf8')), 'texto con una rareza secreta en ' + q);
 });
 
 prueba('mazos: en Aventura solo viaja un mazo legal con cartas obtenidas; si no, el inicial, con aviso; el rival lleva el suyo; se empieza siempre con el mismo', () => {

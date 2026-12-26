@@ -57,8 +57,8 @@ Brann: Dile que es su turno de leña. Que no disimule.
 Brann: Eso suena a canción. A las del principio, que acaban a medias.
 [fin]
 [fin]
-Las cenizas se levantan solas. En medio del remolino queda una carta, al rojo.
-[carta: fuego]
+Las cenizas se levantan solas. En medio del remolino, algo respira, al rojo.
+[sellar: fuego]
 Ulu no mira la carta. Mira la silla gastada, mucho rato.
 
 === derrota

@@ -17,7 +17,7 @@ Game.Mazos = {
 	MAX_MAZOS: 20,
 	MAX_NOMBRE: 30,
 	PAGINA: 60,
-	RAREZAS: ["", "Común", "Poco común", "Infrecuente", "Rara", "Muy rara", "Hiper rara", "Legendaria"],
+	RAREZAS: ["", "Común", "Poco común", "Infrecuente", "Rara", "Muy rara"],   // las que se pueden nombrar (Game.rarezaVisible)
 	ELEM_COLOR: {NEUTRAL: "#8d93a6", FUEGO: "#e0662e", AGUA: "#3f8fd8", TIERRA: "#a07844", RAYO: "#e8d24a", HIELO: "#8fd8ee", VIENTO: "#8fcf9f", VENENO: "#9a62c8", BOSQUE: "#4f9a50"},
 	ELEM_NOMBRE: {NEUTRAL: "Neutral", FUEGO: "Fuego", AGUA: "Agua", TIERRA: "Tierra", RAYO: "Rayo", HIELO: "Hielo", VIENTO: "Viento", VENENO: "Veneno", BOSQUE: "Bosque"},
 	VISTA_LADO: 440,    // lado de la carta de la vista previa (px del canvas; se muestra a la mitad: nítida en pantallas densas)
@@ -311,6 +311,11 @@ Game.Mazos = {
 		return out;
 	},
 
+	/** Cartas del mazo con el que empieza todo el mundo (Game.ALBUM.INICIALES), o null. También es el del examen de Aprender. */
+	mazoInicial: function() {
+		var M = Game.Mazos, m = Game.ALBUM.INICIALES.map(function(s) { return M.hecho("set:" + s); }).filter(function(x) { return x && M.estado(x.ids).valido; })[0];
+		return m ? m.ids.slice() : null;
+	},
 	/**
 	 * AVENTURA (25-dic-2026): solo se juega con cartas obtenidas (Game.Album). Con un mazo activo legal y todo tuyo, ese; si no, el mazo inicial.
 	 * El rival lleva el mazo hecho de su set (Game.Aventura.mazoRival) o uno al azar.
@@ -323,8 +328,8 @@ Game.Mazos = {
 			if (!faltan) { out.player = m.ids.slice(); return out; }
 			out.avisos.push("En Aventura solo viajan las cartas de tu Álbum. A «" + M.titulo(m.nombre) + "» le " + (faltan === 1 ? "falta 1" : "faltan " + faltan) + ": juegas con tu mazo inicial.");
 		}
-		ini = Game.ALBUM.INICIALES.map(function(s) { return M.hecho("set:" + s); }).filter(function(x) { return x && M.estado(x.ids).valido; })[0];
-		if (ini) out.player = ini.ids.slice();
+		ini = M.mazoInicial();
+		if (ini) out.player = ini;
 		return out;
 	},
 	/** Cuántas cartas de la lista no están obtenidas en el Álbum. */
@@ -525,7 +530,7 @@ Game.Mazos = {
 	datosVistaPrevia: function(carta) {
 		var M = Game.Mazos, d = (carta && carta.datos) ? carta.datos : (carta || {}), v = (d.ranks || [1, 1, 1, 1]).slice(0, 4);
 		var el = (typeof d.element === "string" && d.element) ? d.element : "NEUTRAL";
-		var nivel = Math.min(Math.max(parseInt(d.level, 10) || 1, 1), 5), rz = Math.min(Math.max(parseInt(d.rarity, 10) || 0, 0), 7);
+		var nivel = Math.min(Math.max(parseInt(d.level, 10) || 1, 1), 5), rz = Game.rarezaVisible(d.rarity);
 		var hab = (d.hability === undefined || d.hability === null) ? "" : String(d.hability), act = parseInt(d.activa, 10) || 0, tiene = hab.length > 0 || act > 0;
 		var trig = act > 0 && Engine.TRIGGERS[act] ? Engine.TRIGGERS[act].replace(/,$/, "") : "";
 		var k = (Game.CRIATURA_DE && Game.CRIATURA_DE[d.id]) || null;

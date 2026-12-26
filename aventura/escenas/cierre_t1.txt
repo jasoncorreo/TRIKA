@@ -78,12 +78,12 @@ Greta no vino, pero alguien trajo sus bollos. Fríos. Con ella eso es un recado.
 [fin]
 
 [si: bandera farol_somna=descansa]
-La carta de {farol} descansa en un rincón sin luz. Nadie tiene corazón para moverla.
+La carta de {farol} descansa junto a la ventana. Afuera llovizna, y a nadie le molesta.
 [si no]
-La carta de {farol} sostiene una lucecita, firme. Nadie le ha dicho que puede apagarla.
+La carta de {farol} mantiene secas las lámparas, una a una. Nadie le ha dicho que puede parar.
 [fin]
 [si: bandera candado_lira=roto]
-La carta de {candado} aviva el fuego a ráfagas, siempre a destiempo. Ya todos se lo esperan.
+La carta de {candado} aviva el fuego a soplidos, siempre a destiempo. Ya todos se lo esperan.
 [si no]
 La carta de {candado} está junto a ti, a oscuras. Ulu ladea la cabeza, como quien aún espera.
 [fin]

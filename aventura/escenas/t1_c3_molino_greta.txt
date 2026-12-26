@@ -10,10 +10,10 @@ Un lomo de raíces y musgo, grande como la cocina, duerme contra las aspas. Es u
 Ulu (duda): Es enorme. ¿No se le puede pedir que ronque un poquito a la izquierda?
 Greta (neutral): Al que duerme no se le empuja. Se amasa mientras tanto.
 [si: bandera farol_somna=descansa]
-Greta (alegre): El panadero dice que dejaste dormir a alguien. Te sirvo doble.
+Greta (alegre): El panadero dice que pediste las cosas por favor. Te sirvo doble.
 [fin]
 [si: bandera farol_somna=enciende]
-Greta (neutral): El panadero dice que vio claro el camino. Y bostezos en los faroles.
+Greta (neutral): El panadero dice que vio claro el camino. Y una carta temblando.
 [fin]
 [si: fama temible]
 Greta (neutral): Dicen que arrasas. A ver, a ver. En mi mesa nadie corre.
@@ -48,15 +48,16 @@ El ronquido se corta.
 El lomo se levanta. Entre las raíces lleva enredado un trozo de red con pesas de hierro.
 Greta (sorpresa): Esto no estaba anoche.
 Ulu (duda): Con razón roncaba así. Pasó la noche de guardia. Alguien vino.
-Te huele el bolsillo del pan. Después el lomo se vuelve luz, y la luz, carta.
+Te huele el bolsillo del pan. Después baja la cabeza, enorme, hasta tu mano.
+Ulu (celebra): Ya eligió maestro. Alza la carta. Y apártate un poquito.
+[sellar: molino]
 [entra: {molino} centro]
-Ulu (habla): {molino}. Ya tiene a quién seguir.
+Ulu (habla): {molino}. Está contento. Creo que por el pan.
 Greta (alegre): Pues llévalo, que a mí me come la hornada.
-[carta: molino]
 [si: bandera farol_somna=enciende]
-Greta (neutral): Te obedecerán. Por eso mismo hay que cuidarlos.
+Greta (neutral): Exiges y te obedecen. Por eso mismo hay que cuidarlos.
 [si no]
-Greta (alegre): Así me gusta: al que duerme se le pide permiso.
+Greta (alegre): Así me gusta: se pide, no se arranca. Como el pan del horno.
 [fin]
 [si: hito greta_nexos]
 Greta (sorpresa): Y me ganaste por las esquinas. La piedra te espera detrás del musgo.

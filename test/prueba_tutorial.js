@@ -44,8 +44,7 @@ prueba('hay 23 lecciones con bloque, título, insignia, meta, pista, logro y esc
 });
 
 prueba('datos: los ids existen, no hay cartas repetidas en un mazo, el relleno no choca y lo que se resalta o se juega es de la escena', () => {
-	G.LECCIONES_RELLENO.forEach(id => afirma(porId[id], 'relleno: el id ' + id + ' no existe'));
-	eq(new Set(G.LECCIONES_RELLENO).size, G.LECCIONES_RELLENO.length, 'relleno repetido');
+	for (const k of ['LECCIONES_RELLENO', 'LECCIONES_RELLENO_RIVAL', 'LECCIONES_MANO_RIVAL']) { G[k].forEach(id => afirma(porId[id], 'relleno: el id ' + id + ' no existe')); eq(new Set(G[k]).size, G[k].length, 'relleno repetido'); }
 	L.forEach((l, i) => l.escenas.forEach((e, j) => {
 		if (l.real) return;
 		const n = nombre(i + 1, j) + ': ';
@@ -63,7 +62,7 @@ prueba('datos: los ids existen, no hay cartas repetidas en un mazo, el relleno n
 			(r.casilla ? [r.casilla] : []).concat(r.casillas || []).forEach(c => afirma(c >= 1 && c <= 16, n + 'casilla fuera del tablero'));
 			if (p.demo) afirma(mano.indexOf(p.demo.jugar) >= 0, n + 'la demo juega una carta que no está en tu mano');
 		});
-		(e.guion || []).forEach(g => afirma((e.manoRival || [1112, 1121, 1211]).indexOf(g.carta) >= 0, n + 'el guion usa una carta que no está en la mano del rival'));
+		(e.guion || []).forEach(g => afirma((e.manoRival || G.LECCIONES_MANO_RIVAL).indexOf(g.carta) >= 0, n + 'el guion usa una carta que no está en la mano del rival'));
 		(e.solucion || []).forEach(s => { if (s.jugar) afirma(mano.indexOf(s.jugar) >= 0, n + 'la solución juega ' + s.jugar + ' que no está en la mano'); });
 	}));
 });
@@ -89,6 +88,15 @@ prueba('la guía: ningún texto la llama «Trika» y su nombre sale siempre de G
 			}
 		}
 	})(path.join(raiz, 'js'));
+});
+
+prueba('las cartas azules son del mazo inicial (decisión de Yei, 26-dic-2026), salvo las tres con habilidad de la lección 19; salen casi todas', () => {
+	const mazo = new Set(E.mazoHecho(G.CARTAS, 6).map(c => c.id)), salen = new Set(); eq(mazo.size, 60);
+	L.forEach((l, i) => l.escenas.forEach((e, j) => {
+		const azules = [].concat(e.mano || [], e.cementerio || [], e.retorno || [], Object.keys(e.tablero || {}).filter(k => e.tablero[k][0] === 'A').map(k => Number(e.tablero[k].slice(1))));
+		azules.forEach(id => { salen.add(id); afirma(mazo.has(id) || i === 18, nombre(i + 1, j) + ': la carta ' + id + ' no es del mazo inicial'); });
+	}));
+	G.LECCIONES_RELLENO.forEach(id => afirma(mazo.has(id), 'relleno azul ' + id)); afirma(salen.size >= 50, 'solo salen ' + salen.size);
 });
 
 // ---------------------------------------------------------------- tablero montado
@@ -438,7 +446,7 @@ prueba('lección 22: ganar la subasta con 2 cartas (o más), perderla cuenta com
 	const au = evs(r, x => x.type === 'auction')[0];
 	eq([au.winner, au.cost, au.bids.player, au.bids.opponent, au.mode], [E.PLAYER, 2, 2, 1, 'cartas']);
 	afirma(r.s.first === E.PLAYER, 'empieza el alumno');
-	afirma(porId[mano[0]].ranks.every(v => v <= 2) && porId[mano[1]].ranks.every(v => v <= 2), 'las 2 ofrecidas son claramente flojas');
+	const suma = id => porId[id].ranks.reduce((x, y) => x + y, 0); afirma(mano.slice(0, 2).every(id => porId[id].ranks.every(v => v <= 5) && suma(id) * 2 <= Math.min(...mano.slice(2).map(suma))), 'las 2 ofrecidas son claramente flojas');
 	// ofrecer más de 2 también gana y vale
 	const vale = jugarEscena(22, 0, {hasta: 3});
 	vale.s.player.hand.length; // (mano intacta antes de ofrecer)

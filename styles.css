@@ -1367,6 +1367,36 @@ input, textarea { -webkit-touch-callout: default; -webkit-user-select: text; use
 #novela .nv-carta { text-align: center; }
 #novela .nv-carta canvas { display: block; width: min(300px, 44vh); height: min(300px, 44vh); margin: 0 auto; filter: drop-shadow(0 0 26px rgba(255, 220, 140, 0.6)); animation: nvCarta 0.7s ease-out; }
 @keyframes nvCarta { from { transform: scale(0.6) rotate(-6deg); opacity: 0; } }
+/* sellado de un espíritu suelto: 0-0,6 s sube la carta vacía; 0,5-1,5 s aparece el espíritu; 1,5-2,8 s entra en espiral; 2,8 s destello, carta y nombre */
+#novela .nv-sello { position: relative; width: min(300px, 44vh); height: min(300px, 44vh); margin: 0 auto; }
+#novela .nv-sello canvas { position: relative; z-index: 2; width: 100%; height: 100%; animation: none; }
+#novela .ns-vacia { position: absolute; z-index: 1; inset: 6.7%; width: 86.6%; height: 86.6%; }
+#novela .ns-giro, #novela .ns-alma, #novela .ns-destello { position: absolute; inset: 0; }
+#novela .ns-giro { z-index: 3; }
+#novela .ns-alma { background: radial-gradient(circle, #fff8e0, var(--luz) 40%, transparent 70%) center / 100% 100% no-repeat; -webkit-mask-image: radial-gradient(circle, #000 42%, transparent 69%); mask-image: radial-gradient(circle, #000 42%, transparent 69%); filter: drop-shadow(0 0 22px var(--luz)) brightness(1.15); }
+#novela .ns-mota { position: absolute; z-index: 3; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: radial-gradient(circle, #fff, var(--luz) 45%, transparent 72%); opacity: 0; }
+#novela .ns-destello { z-index: 4; inset: -45%; border-radius: 50%; background: radial-gradient(circle, #fff 0%, var(--luz) 26%, transparent 64%); opacity: 0; pointer-events: none; }
+#novela .sellada .ns-vacia, #novela .sellada .ns-giro, #novela .sellada .ns-mota, #novela .sellada .ns-destello { display: none; }
+#novela .sellando .ns-vacia { animation: nsSube 0.7s ease-out backwards, nsVibra 0.16s linear 1.5s 8; }
+#novela .sellando canvas { opacity: 0; animation: nsCarta 0.7s ease-out 2.8s forwards; }
+#novela .sellando .ns-giro { opacity: 0; animation: nsEntra 0.9s ease-out 0.5s forwards, nsGira 1.35s cubic-bezier(0.5, 0, 0.9, 0.6) 1.5s forwards; }
+#novela .sellando .ns-alma { transform: translateY(-52%) scale(1.05); animation: nsFlota 1s ease-in-out 0.5s, nsCae 1.35s cubic-bezier(0.55, 0, 0.8, 0.5) 1.5s forwards; }
+#novela .sellando .ns-mota { animation: nsMota 1.2s cubic-bezier(0.5, 0, 0.8, 0.6) calc(1.25s + var(--d)) forwards; }
+#novela .sellando .ns-destello { animation: nsLuz 0.8s ease-out 2.72s forwards; }
+#novela .sellando .nv-rotulo { opacity: 0; animation: nsVer 0.5s ease-out 3.3s forwards; }
+#novela .sellando h2 span { display: inline-block; opacity: 0; animation: nsLetra 0.4s ease-out calc(2.95s + var(--n) * 38ms) forwards; }
+#novela .sellando + .nv-continua { opacity: 0; animation: nsVer 0.4s ease-out 3.5s forwards; }
+@keyframes nsSube { from { transform: translateY(60%) rotate(-5deg); opacity: 0; } }
+@keyframes nsVibra { 25% { transform: translate(2px, -1px); } 75% { transform: translate(-2px, 1px); } }
+@keyframes nsEntra { from { opacity: 0; } to { opacity: 1; } }
+@keyframes nsFlota { 50% { transform: translateY(-58%) scale(1.09); } }
+@keyframes nsGira { to { opacity: 1; transform: rotate(900deg); } }
+@keyframes nsCae { 70% { filter: drop-shadow(0 0 26px var(--luz)) brightness(1.9); } to { transform: translateY(0) scale(0.03); filter: drop-shadow(0 0 30px #fff) brightness(3); } }
+@keyframes nsMota { 0% { opacity: 0; transform: rotate(var(--a)) translateX(190px) scale(0.4); } 30% { opacity: 1; } 100% { opacity: 0; transform: rotate(calc(var(--a) + 470deg)) translateX(0) scale(1.1); } }
+@keyframes nsLuz { 18% { opacity: 1; transform: scale(1); } 0%, 100% { opacity: 0; transform: scale(0.4); } }
+@keyframes nsCarta { from { opacity: 0; transform: scale(1.12); filter: brightness(3); } 30% { opacity: 1; } to { opacity: 1; } }
+@keyframes nsVer { to { opacity: 1; } }
+@keyframes nsLetra { from { opacity: 0; transform: translateY(10px) scale(1.4); } to { opacity: 1; } }
 #novela .nv-carta h2 { margin: 8px 0 0; font-size: 28px; font-weight: 400; color: #ffe6a6; text-shadow: 0 2px 6px #000; }
 #novela .nv-carta p { margin: 0; text-shadow: 0 1px 5px #000; }
 #novela .nv-rotulo { margin-bottom: 8px !important; color: #f0d48c; }
@@ -1416,6 +1446,8 @@ input, textarea { -webkit-touch-callout: default; -webkit-user-select: text; use
 	#novela .nv-opciones button { min-height: 44px; padding: 6px 14px; font-size: calc(15px * var(--letra)); }
 	#novela .nv-carta { display: grid; grid-template-columns: auto auto; align-items: center; gap: 0 18px; text-align: left; }
 	#novela .nv-carta canvas { grid-row: 1 / 5; width: 52vh; height: 52vh; }
+	#novela .nv-sello { grid-row: 1 / 5; width: 52vh; height: 52vh; }
+	#novela .nv-sello canvas { width: 100%; height: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { #novela *, #novela { animation: none !important; transition: none !important; } }
 

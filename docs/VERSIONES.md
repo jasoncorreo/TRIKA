@@ -4,6 +4,7 @@ Cada compilación queda aquí (la más nueva arriba). Se hace con `npm run compi
 
 | Versión | Fecha y hora (Costa Rica) | Qué cambió | Pruebas |
 |---|---|---|---|
+| 261226.1055 | 2026-12-26 10:55 | Aventura: Zephyr y Amoronagu en la historia, animación de sellado, cartas de los rivales por retos, aviso de Ulu antes del duelo, Aprende con el mazo inicial y luces blancas en el menú | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 261226.0922 | 2026-12-26 09:22 | Las cartas ya no tienen nombre propio en la Aventura: se llaman como su criatura (Water Elemental, Fairy, Spark...) en las escenas, el Álbum y la mano | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 261226.0326 | 2026-12-26 03:26 | Aventura: las cartas ya no hablan y se ven como cartas en las escenas, mazos por elemento y manera de jugar de cada rival, un solo mazo inicial, legendarias fuera de la tienda y pantalla nueva de la subasta | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 261226.0249 | 2026-12-26 02:49 | Aventura con todo su arte: 30 personajes con seis expresiones y 38 mapas, fondos e ilustraciones; el rival del capítulo 1 es Milo; más música en las partidas, sonido propio en cada lugar y gestos de voz de los personajes; 40 ilustraciones de cartas más (933) | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |

@@ -24,15 +24,14 @@ Game.ALBUM = {
 	OBTENER: "ganar",     // "ganar": las cartas propias que colocaste en una partida ganada | "jugar": las colocadas en una partida terminada | "": ninguna
 	MODOS: ["cpu", "red"],
 	OBTENER_EN: ["red"],  // modos en los que se consiguen cartas: contra la CPU no (decisión del usuario, 25-dic-2026); en Aventura las dan la historia, las hazañas y las tiendas (obtener con origen)
-	// rareza 1-7 del catálogo: nombre y color en pantalla
+	PREMIO_MAX: 4,        // rareza más alta que se gana jugando; las de más arriba, solo en cierres de capítulo y jefes (decisión de Yei, 26-dic-2026)
+	// rarezas que se pueden nombrar (Game.rarezaVisible): nombre y color en pantalla
 	RAREZAS: [null,
 		{nombre: "Común", color: "#9a958b"},
 		{nombre: "Poco común", color: "#7fa36b"},
 		{nombre: "Infrecuente", color: "#5f8fb0"},
 		{nombre: "Rara", color: "#8a6fc0"},
-		{nombre: "Muy rara", color: "#b0567a"},
-		{nombre: "Hiper rara", color: "#c9783a"},
-		{nombre: "Legendaria", color: "#d9b14a"}],
+		{nombre: "Muy rara", color: "#b0567a"}],
 	FOIL_DESDE: 4         // rareza desde la que la carta brilla
 };
 
@@ -168,7 +167,7 @@ Game.Album = {
 	fichaDe: function(card, datos, maximo) {
 		var A = Game.Album, estado = A.estado(card.id, datos), coleccion = (Game.COLECCIONES && Game.COLECCIONES[card.set - 1]) || "";
 		if (!estado) return {id: card.id, estado: "", set: card.set, coleccion: coleccion};
-		var g = datos.cartas[card.id], rareza = card.rarity || 0, r = Game.ALBUM.RAREZAS[rareza] || {nombre: "", color: ""};
+		var g = datos.cartas[card.id], rareza = Game.rarezaVisible(card.rarity), r = Game.ALBUM.RAREZAS[rareza] || {nombre: "", color: ""};
 		var criatura = (Game.CRIATURA_DE && Game.CRIATURA_DE[card.id]) || null;
 		var f = {id: card.id, estado: estado, set: card.set, coleccion: coleccion, rareza: rareza, rarezaNombre: r.nombre, color: r.color,
 			foil: rareza >= Game.ALBUM.FOIL_DESDE, criatura: criatura ? criatura.id : 0, vista: g.vista || null,
@@ -227,7 +226,7 @@ Game.Album = {
 	resumen: function(datos) {
 		var A = Game.Album;
 		datos = datos || A.leer();
-		var r = {obtenidas: 0, avistadas: 0, perdidas: 0, colecciones: 0, rarezaMax: 0, foils: 0, legendarias: 0, nuevas: 0}, sets = {}, id, g, card, rareza;
+		var r = {obtenidas: 0, avistadas: 0, perdidas: 0, colecciones: 0, rarezaMax: 0, foils: 0, nuevas: 0}, sets = {}, id, g, card, rareza;
 		for (id in datos.cartas) {
 			if (!A.disponible(+id)) continue;
 			g = datos.cartas[id];
@@ -236,11 +235,10 @@ Game.Album = {
 			if (g.e === "v") r.avistadas++;
 			else if (g.e === "p") r.perdidas++;
 			else {
-				rareza = card.rarity || 0;
+				rareza = Game.rarezaVisible(card.rarity);
 				r.obtenidas++;
 				r.rarezaMax = Math.max(r.rarezaMax, rareza);
 				if (rareza >= Game.ALBUM.FOIL_DESDE) r.foils++;
-				if (rareza === 7) r.legendarias++;
 				if (g.nueva) r.nuevas++;
 			}
 		}
@@ -421,7 +419,7 @@ Game.Album = {
 		}
 		if (Game.ALBUM.OBTENER_EN.indexOf(p.modo) >= 0 && (Game.ALBUM.OBTENER === "jugar" || (Game.ALBUM.OBTENER === "ganar" && gano)))
 			for (id in colocadas)
-				if (A.disponible(+id) && A.poner.obtener(d, +id, ahora)) A.ultimo.nuevas.push(+id);
+				if (A.disponible(+id) && A.carta(+id).rarity <= Game.ALBUM.PREMIO_MAX && A.poner.obtener(d, +id, ahora)) A.ultimo.nuevas.push(+id);
 		A.guardar(d);
 		return A.ultimo;
 	}

@@ -154,6 +154,20 @@ Game.NovelaUI = {
 		return '<div class="nv-carta"><p class="nv-rotulo">' + (tengo ? "Ya viajaba contigo" : "Se une a tu Álbum") + '</p><canvas width="360" height="360"></canvas><h2>' + U.esc(nombre) + "</h2>" +
 			(tengo ? '<p class="nv-extra">+' + Game.ECONOMIA.carta_repetida + " Cr</p>" : "") + "</div>";
 	},
+	/** Carta vacía, la que se alza ante un espíritu suelto: marco de oro viejo y un nudo de tres arcos apagado. */
+	VACIA: '<svg class="ns-vacia" viewBox="0 0 312 312" aria-hidden="true" focusable="false"><rect x="4" y="4" width="304" height="304" rx="22" fill="#15162a" stroke="#b9975a" stroke-width="6"/><rect x="18" y="18" width="276" height="276" rx="14" fill="none" stroke="#6d5c39" stroke-width="2"/>' +
+		'<g fill="none" stroke="#8d7647" stroke-width="7" stroke-linecap="round"><path d="M156 156C120 132 122 84 156 72C190 84 192 132 156 156Z"/><path d="M156 156C120 132 122 84 156 72C190 84 192 132 156 156Z" transform="rotate(120 156 156)"/><path d="M156 156C120 132 122 84 156 72C190 84 192 132 156 156Z" transform="rotate(240 156 156)"/></g></svg>',
+	SELLADO_MS: 3700,
+	/** Sellado de un espíritu suelto (decisión de Yei, 26-dic-2026): se alza la carta vacía, el espíritu entra en espiral y aparece su nombre. Con «Reducir efectos» no se usa. */
+	htmlSellado: function(p) {
+		var U = Game.NovelaUI, c = Game.Album.carta(p.id), k = Game.CRIATURA_DE[p.id], arte = k && Game.CARD_IMAGES[k.id] ? Game.cardImagePath(Game.CARD_IMAGES[k.id]) : "", nombre = p.nombre || "", motas = "", i;
+		for (i = 0; i < 10; i++) motas += '<i class="ns-mota" style="--a:' + i * 36 + "deg;--d:" + (i % 5) * 90 + 'ms"></i>';
+		return '<div class="nv-carta sellando" style="--luz:' + U.LUZ[c ? Game.Aventura.elementoDe(c) : 0] + '"><p class="nv-rotulo">Se une a tu Álbum</p><div class="nv-sello">' + U.VACIA + '<canvas width="360" height="360"></canvas><div class="ns-giro"><div class="ns-alma"' +
+			(arte ? " style=\"background-image:url('" + U.esc(arte) + "')\"" : "") + "></div></div>" + motas + '<div class="ns-destello"></div></div><h2 aria-label="' + U.esc(nombre) + '">' +
+			nombre.split("").map(function(l, n) { return '<span aria-hidden="true" style="--n:' + n + '">' + (l === " " ? "&nbsp;" : U.esc(l)) + "</span>"; }).join("") + "</h2></div>";
+	},
+	/** Acaba el sellado: la carta queda como cualquier otra. */
+	sellada: function() { var d = Game.NovelaUI.uno(".nv-carta.sellando"); if (d) d.className = "nv-carta sellada"; return !!d; },
 	htmlHistorial: function(l) {
 		var U = Game.NovelaUI;
 		return '<div class="nv-panel"><h2>Historial</h2><div class="nv-lista" tabindex="0">' + l.map(function(x) {
@@ -199,7 +213,7 @@ Game.NovelaUI = {
 		U.mostrar(Game.Novela.avanzar(U.S));
 	},
 	mostrar: function(p) {
-		var U = Game.NovelaUI, S = U.S, turno = ++U.turno, caja = U.uno(".nv-caja"), centro = U.uno(".nv-centro"), lector = U.uno(".nv-lector"), tengo, b;
+		var U = Game.NovelaUI, S = U.S, turno = ++U.turno, caja = U.uno(".nv-caja"), centro = U.uno(".nv-centro"), lector = U.uno(".nv-lector"), tengo, sella, b;
 		U.paso = p;
 		if (p.tipo === "fin") { U.acabar(p); return; }
 		U.ambiente();
@@ -226,9 +240,13 @@ Game.NovelaUI = {
 		}
 		// carta de la historia
 		tengo = Game.Album.estado(p.id) === "obtenida";
-		U.sonar(tengo ? "PICK_1" : "RARE_REVEAL");
+		sella = p.sellar && !tengo && !U.quieto();
+		if (sella) {
+			U.sonar("CRYSTAL");
+			[[1500, "MANA_FLY"], [2750, "RARE_REVEAL"], [U.SELLADO_MS, ""]].forEach(function(x) { setTimeout(function() { if (turno === U.turno && U.uno(".nv-carta.sellando")) { if (x[1]) U.sonar(x[1]); else U.sellada(); } }, x[0]); });
+		} else U.sonar(tengo ? "PICK_1" : "RARE_REVEAL");
 		if (caja) caja.className = "nv-caja vacia";
-		if (centro) centro.innerHTML = U.htmlCarta(p, tengo) + '<button type="button" class="oro nv-continua" data-nv="seguir">Continuar</button>';
+		if (centro) centro.innerHTML = (sella ? U.htmlSellado(p) : U.htmlCarta(p, tengo)) + '<button type="button" class="oro nv-continua" data-nv="seguir">Continuar</button>';
 		if (lector) lector.textContent = (tengo ? "Ya tenías la carta " : "Carta nueva: ") + (p.nombre || "");
 		U.pintarCarta(p.id, turno);
 		b = U.uno(".nv-continua");
@@ -353,6 +371,7 @@ Game.NovelaUI = {
 		var U = Game.NovelaUI, p = U.paso;
 		if (!p || U.hoja()) return;
 		if (p.tipo === "elige") return;
+		if (p.tipo === "carta" && U.sellada()) { U.sonar("RARE_REVEAL"); return; }   // un toque termina el sellado; el siguiente, sigue
 		if ((p.tipo === "di" || p.tipo === "nudos") && U.letras < U.texto.length) { U.letras = U.texto.length; U.pintarTexto(); U.turno++; U.esperaAuto(U.turno); return; }
 		U.siguiente();
 	},

@@ -71,7 +71,7 @@ prueba('pantalla: portada, resumen (perdidas solo si hay), capítulos plegables 
 	U.col.forEach(c => cierto(h.indexOf(U.esc(c.nombre)) > 0 && h.indexOf(c.grado) > 0, 'capítulo ' + c.nombre));
 	cierto(/al-carta nada/.test(h), 'hay siluetas sin filtros');
 	sinNumeros(h, 'pantalla');
-	cierto(U.htmlResumen({obtenidas: 1, avistadas: 0, perdidas: 0, colecciones: 1, rarezaMax: 0, foils: 0, legendarias: 0}).indexOf('Perdidas') < 0, 'sin perdidas no se nombran');
+	cierto(U.htmlResumen({obtenidas: 1, avistadas: 0, perdidas: 0, colecciones: 1, rarezaMax: 0, foils: 0}).indexOf('Perdidas') < 0, 'sin perdidas no se nombran');
 	U.abiertos = {};
 	cierto(U.htmlCuerpo().indexOf('al-rejilla') < 0, 'capítulo cerrado: no pinta cartas');
 });
@@ -140,7 +140,7 @@ prueba('revelado: boca abajo sin nombre, volteada con nombre; rejilla de todas; 
 	G.settings.REDUCED_FX = true; r.todas = false; r.vuelta = false;
 	cierto(U.htmlRevelado(r).indexOf('<i style="--x') < 0, 'REDUCED_FX: sin partículas');
 	G.settings.REDUCED_FX = false;
-	eq([1, 3, 4, 6, 7].map(U.sonidoRareza), ['MANA_GAIN', 'TALLY_TOTAL', 'RARE_REVEAL', 'RARE_REVEAL', 'LEGENDARY_REVEAL']);
+	eq([1, 3, 4, 5].map(U.sonidoRareza), ['MANA_GAIN', 'TALLY_TOTAL', 'RARE_REVEAL', 'LEGENDARY_REVEAL']);
 });
 
 prueba('abrir con cartas nuevas: ceremonia, marcarVista al acabar, Esc cierra y las teclas no pasan', () => {

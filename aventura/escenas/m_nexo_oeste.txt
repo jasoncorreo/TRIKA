@@ -44,8 +44,8 @@ Oren: Tus espíritus sirven sin que los empujes. Se nota en el suelo.
 [si no]
 Oren: Los tuyos entraron en fila. Orden y respeto se parecen. No siempre.
 [fin]
-Entre las losas se enciende una línea de luz. Rodea la escoba y sube a tu mano, ya carta.
-[carta: nexo_oeste]
+Entre las losas se enciende una línea de luz. Rodea la escoba y sube hasta tu mano.
+[sellar: nexo_oeste]
 Oren (tristeza): Esa luz salía cada tarde hacia el camino. Conmigo, no. Con la otra.
 Ulu (duda): ¿Qué otra?
 [sale: Oren]

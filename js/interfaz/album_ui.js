@@ -140,7 +140,7 @@ Game.AlbumUI = {
 		if (r.perdidas) h += dato(r.perdidas, "Perdidas");
 		h += dato(r.colecciones, "Colecciones") + dato(r.rarezaMax ? U.esc(U.rarezaNombre(r.rarezaMax)) : "—", "Rareza más alta",
 			r.rarezaMax ? ' style="--rz:' + U.esc(U.rarezaColor(r.rarezaMax)) + '"' : '');
-		h += dato(r.foils, "Con brillo") + dato(r.legendarias, "Legendarias");
+		h += dato(r.foils, "Con brillo");
 		return '<dl class="al-resumen">' + h + '</dl>';
 	},
 
@@ -152,7 +152,7 @@ Game.AlbumUI = {
 			}).join("") + '</select></label>';
 		};
 		var rz = [["", "Todas"]], el = [["", "Todos"]], nv = [["", "Todos"]];
-		for (i = 1; i <= 7; i++) rz.push([i, U.rarezaNombre(i)]);
+		for (i = 1; i <= Game.RAREZA_VISIBLE; i++) rz.push([i, U.rarezaNombre(i)]);
 		["NEUTRAL", "FUEGO", "AGUA", "TIERRA", "RAYO", "HIELO", "VIENTO", "VENENO", "BOSQUE"].forEach(function(e, k) { el.push([k, M.ELEM_NOMBRE[e]]); });
 		for (i = 1; i <= 5; i++) nv.push([i, new Array(i + 1).join("★")]);
 		return '<div class="al-filtros' + (U.masFiltros ? ' mas' : '') + '">' +
@@ -261,7 +261,7 @@ Game.AlbumUI = {
 
 	// ---------------------------------------------------------------- revelado (sin DOM)
 
-	sonidoRareza: function(r) { return r >= 7 ? "LEGENDARY_REVEAL" : (r >= 4 ? "RARE_REVEAL" : (r >= 3 ? "TALLY_TOTAL" : "MANA_GAIN")); },
+	sonidoRareza: function(r) { return r >= 5 ? "LEGENDARY_REVEAL" : (r >= 4 ? "RARE_REVEAL" : (r >= 3 ? "TALLY_TOTAL" : "MANA_GAIN")); },
 
 	quieto: function() { return !!(Game.settings && Game.settings.REDUCED_FX); },
 

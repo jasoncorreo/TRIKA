@@ -86,7 +86,8 @@ Game.TiendaUI = {
 		}
 		Game.Album.obtener(id, Date.now(), "Tienda de " + Game.NPCS[T.npc].nombre);
 		T.datos = Game.Album.leer();
-		T.dado.hazanas = T.dado.hazanas.concat(Game.Aventura.hazanas(T.v, null));   // la colección de una región también cuenta
+		T.dado.hazanas = T.dado.hazanas.concat(Game.Aventura.hazanas(T.v, null));
+		T.dado.cartas = T.dado.cartas.concat(Game.Aventura.cartasDeHazanas(T.v));   // la colección de una región también cuenta
 		Game.Aventura.guardar(T.v);
 		T.elegida = 0;
 		T.dice = T.frase("compra");

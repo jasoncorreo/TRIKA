@@ -55,8 +55,8 @@ Vesna: No me ha ofrecido un arreglo. Qué extraño alivio.
 Vesna: La Orden dice lo mismo. Ojalá me bastara oírlo una vez más.
 [fin]
 [fin]
-De la única grieta del glaciar sube una luz blanca. Se cierra sobre sí misma: es una carta.
-[carta: hielo]
+De la única grieta del glaciar sube una luz blanca. Se queda delante de ti, esperando.
+[sellar: hielo]
 Vesna (sorpresa): Esa grieta no estaba esta mañana.
 
 === derrota

@@ -132,9 +132,18 @@ Game.cartasLimitadas = function() {
  */
 Game.cartaDisponible = function(id) {
 	if (!Game.cartasLimitadas()) return true;
+	if (Game.cartaOculta(id)) return false;
 	var k = Game.CRIATURA_DE[id];
 	return !!k && (!Game.settings.SOLO_CARTAS_CON_IMAGEN || !!Game.CARD_IMAGES[k.id]);
 };
+
+/**
+ * RAREZAS QUE NO SE ENSEÑAN (decisión de Yei, 26-dic-2026): por encima de RAREZA_VISIBLE nadie debe saber que existen más. En pantalla salen con el nombre y
+ * el brillo de la última visible, y las de la rareza más alta ni siquiera están disponibles. Quien pinte una rareza usa siempre Game.rarezaVisible.
+ */
+Game.RAREZA_VISIBLE = 5;
+Game.rarezaVisible = function(r) { return Math.min(Math.max(parseInt(r, 10) || 0, 0), Game.RAREZA_VISIBLE); };
+Game.cartaOculta = function(id) { var c = Game.CARTAS && Game.CARTAS[id - 1]; return !!c && c.id === Number(id) && c.rarity === 7; };
 
 /** Path of a file of img/cards/ (the name is URL-encoded: spaces, accents, quotes...). */
 Game.cardImagePath = function(name) {

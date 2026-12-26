@@ -12,7 +12,7 @@ function cierto(c, msg) { if (!c) throw new Error(msg || 'condición falsa'); }
 
 /** Un juego mínimo con las reglas, el catálogo, la lógica compartida y Game.Mazos, y un localStorage falso. */
 function mundo() {
-	const Game = Object.assign({}, Engine.DEFAULT_RULES);
+	const Game = Object.assign({rarezaVisible: r => Math.min(r || 0, 5)}, Engine.DEFAULT_RULES);   // la de js/juego/reglas.js, que aquí no se carga
 	const sb = {Game, Engine, console, window: {confirm: () => true}};
 	vm.createContext(sb);
 	for (const f of ['js/datos/cartas.js', 'js/motor/mazos_logica.js', 'js/interfaz/mazos.js'])
@@ -183,9 +183,9 @@ prueba('vista previa: datosVistaPrevia da nombre, coste, valores, elemento, estr
 	eq([d.id, d.nombre, d.mana, d.valores, d.elemento, d.nivel, d.estrellas, d.rareza, d.rarezaNombre], [4112, 'Carta 4112', 2, [5, 2, 2, 2], 'Agua', 1, '★☆☆☆☆', 4, 'Rara']);
 	cierto(d.tieneHabilidad && /invoca una carta/.test(d.habilidad) && /retira del tablero/.test(d.activador) && /no programado/.test(d.nota), 'habilidad con activador y nota');
 	const e = M.datosVistaPrevia(L.porId[10000]);
-	eq([e.mana, e.rarezaNombre, e.habilidad, e.tieneHabilidad, e.nota], [10, 'Legendaria', 'Sin habilidad', false, '']);
+	eq([e.mana, e.rarezaNombre, e.habilidad, e.tieneHabilidad, e.nota], [10, 'Muy rara', 'Sin habilidad', false, '']);
 	eq(M.datosVistaPrevia(L.filtrar({niveles: [5]})[0]).estrellas, '★★★★★');
-	eq(M.RAREZAS.slice(1), ['Común', 'Poco común', 'Infrecuente', 'Rara', 'Muy rara', 'Hiper rara', 'Legendaria']);
+	eq(M.RAREZAS.slice(1), ['Común', 'Poco común', 'Infrecuente', 'Rara', 'Muy rara']);
 	M.nuevo(); M.verCarta(4112); eq(M.ed.ver, 4112);
 	const h = M.htmlDatos(4112); cierto(/Carta 4112/.test(h) && /Rara/.test(h) && !/solo estética/.test(h) && !/↑/.test(h) && /★/.test(h) && /Agua/.test(h) && /no programado/.test(h), 'panel: ' + h.slice(0, 120));
 	cierto(/Sin habilidad/.test(M.htmlDatos(1)), 'sin habilidad');
@@ -244,7 +244,7 @@ prueba('integración con el juego completo (main.js): Contra la CPU y Dos jugado
 prueba('cartas de las personas: solo las que tienen criatura e ilustración (editor, mazos hechos, relleno, mazo guardado, al azar en CPU, dos jugadores y red); la IA, todas', () => {
 	const t = require('./entorno.js')(), G = t.sb.Game, M = G.Mazos, silencio = console.info, datos = {}, L = M.logica();
 	M._almacen = {getItem: k => (k in datos ? datos[k] : null), setItem: (k, v) => { datos[k] = String(v); }, removeItem: k => { delete datos[k]; }};
-	const con = new Set(G.CRIATURAS.filter(k => k.carta && G.CARD_IMAGES[k.id]).map(k => k.carta)), todas = a => a.every(id => con.has(id));
+	const con = new Set(G.CRIATURAS.filter(k => k.carta && G.CARD_IMAGES[k.id] && !G.cartaOculta(k.carta)).map(k => k.carta)), todas = a => a.every(id => con.has(id));
 	const lado = l => JSON.parse(t.ev('JSON.stringify(state.' + l + '.hand.concat(state.' + l + '.deck).map(function(c) { return c.id; }))'));
 	const sinImagen = G.CRIATURAS.find(k => k.carta && !G.CARD_IMAGES[k.id]), cerrada = sinImagen ? sinImagen.carta : G.CARTAS.find(c => !con.has(c.id)).id, setCerrado = Engine.setsConMazo(G.CARTAS).find(s => !todas(Engine.mazoHecho(G.CARTAS, s).map(c => c.id)));
 	eq(L.filtrar({}).length, con.size, 'el catálogo del editor'); eq(L.puedeAnadir([], cerrada).razon, 'noDisponible');
@@ -281,7 +281,7 @@ prueba('cartas de las personas: solo las que tienen criatura e ilustración (edi
 		const m = {player: null, opponent: null}; eq(M.setsHechos().length, 0); M.completarAzar(9, m, ['player', 'opponent']); cierto(M.estado(m.player).valido && M.estado(m.opponent).valido, 'sin mazos hechos enteros: al azar con las disponibles');
 		G.CRIATURA_DE = guardada; const id1 = G.CRIATURA_DE[Array.from(con)[0]].id, img1 = G.CARD_IMAGES[id1];
 		G.CARD_IMAGES[id1] = undefined; eq(G.cartaDisponible(Array.from(con)[0]), false, 'sin su imagen se cierra'); G.CARD_IMAGES[id1] = img1; eq(G.cartaDisponible(Array.from(con)[0]), true, 'con ella se abre sola');
-		G.settings.SOLO_CARTAS_CON_IMAGEN = false; eq(L.filtrar({}).length, G.CRIATURAS.filter(k => k.carta).length, 'sin exigir imagen: todas las que tienen criatura');
+		G.settings.SOLO_CARTAS_CON_IMAGEN = false; eq(L.filtrar({}).length, G.CRIATURAS.filter(k => k.carta && !G.cartaOculta(k.carta)).length, 'sin exigir imagen: todas las que tienen criatura');
 		G.settings.SOLO_CARTAS_CON_CRIATURA = false; eq(M.setsHechos().length, 100); eq(L.filtrar({}).length, 10000, 'apagado: como antes');
 	} finally { console.info = silencio; }
 });

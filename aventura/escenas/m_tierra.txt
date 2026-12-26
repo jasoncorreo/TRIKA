@@ -44,8 +44,8 @@ Ulu (habla): Tapa el pozo, mide cada día. Algo está bebiendo por abajo.
 [si: postura invocador_desierto=aliado|rival]
 Dunecaller: Si oyes de otro sitio que se seca, vuelve a decírmelo.
 [fin]
-Del pozo sube una columna de polvo, firme como un pilar. Cuando cae, deja una carta.
-[carta: tierra]
+Del pozo sube una columna de polvo, firme como un pilar. Dentro, algo te mira.
+[sellar: tierra]
 Dunecaller (alegre): Esa sí traía agua. Poca. No la tires.
 
 === derrota

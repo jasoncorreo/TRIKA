@@ -8,10 +8,10 @@ La escalera sube entre engranajes parados. Arriba, en un sello del tamaño de un
 Ulu (habla): Mira el nudo: tres trazos. Línea acostada, línea de pie y línea cruzada.
 Ulu (habla): Con los tres al terminar tu jugada, ganas. Una línea rival los apaga.
 [si: bandera farol_somna=descansa]
-Abajo, a lo lejos, hay un farol apagado a propósito. Bajo una gorra, una carta descansa.
+Abajo, a lo lejos, brillan casi todos los faroles. Uno sigue apagado, sin prisa.
 [fin]
 [si: bandera farol_somna=enciende]
-Abajo, a lo lejos, los faroles brillan todos iguales. Uno parpadea, a punto de dormirse.
+Abajo, a lo lejos, los faroles brillan todos iguales, secos como huesos.
 [fin]
 [entra: Bram (neutral) izquierda]
 [si: postura bram=aliado|rival]

@@ -92,15 +92,16 @@ Game.MapaUI = {
 	},
 
 	htmlRival: function(id, v) {
-		var U = Game.MapaUI, A = Game.Aventura, P = Game.Postura, n = A.nodo(id), q = A.npcDe(id, v), N = A.npc(q), r = v.npcs[q] || {}, h, por, reto, conoce;
+		var U = Game.MapaUI, A = Game.Aventura, P = Game.Postura, n = A.nodo(id), q = A.npcDe(id, v), N = A.npc(q), r = v.npcs[q] || {}, h, por, reto, conoce, carta;
 		if (!N || !N.rango || A.estado(id, v) === "cerrado") return "";
 		conoce = P.conocido(q, v);
 		por = conoce ? P.porque(q, v) : [];
 		reto = Game.Hitos.reto(id, q, v);
+		carta = A.retoDe(q);
 		h = "<dl><dt>Rival</dt><dd>" + U.esc(N.nombre) + "</dd><dt>Nivel</dt><dd>" + U.esc(Game.NIVELES_IA[N.rango].nombre) + ' <span class="av-estrellas">' + Game.Progreso.estrellasHtml(N.rango) + "</span></dd>";
 		if (conoce && n.npc !== "paso_*") h += '<dt>Contigo</dt><dd class="av-postura ' + P.de(q, v) + '">' + P.NOMBRE[P.de(q, v)] + "</dd>";
 		if (r.v || r.d) h += "<dt>Duelos</dt><dd>" + (r.v || 0) + (r.v === 1 ? " ganado, " : " ganados, ") + (r.d || 0) + (r.d === 1 ? " perdido" : " perdidos") + "</dd>";
-		return h + "</dl>" + (por.length ? '<p class="av-porque">' + por.map(U.esc).join(" ") + "</p>" : "") + (reto ? '<p class="av-reto"><b>Reto.</b> ' + U.esc(reto) + "</p>" : "");
+		return h + "</dl>" + (por.length ? '<p class="av-porque">' + por.map(U.esc).join(" ") + "</p>" : "") + (reto ? '<p class="av-reto"><b>Reto.</b> ' + U.esc(reto) + "</p>" : "") + (carta ? '<p class="av-reto"><b>Su carta.</b> ' + U.esc(A.RETOS[carta[0]].t) + "</p>" : "");
 	},
 	/** HTML de la ficha del lugar elegido. */
 	htmlPanel: function(id, v, noticias, saludo) {

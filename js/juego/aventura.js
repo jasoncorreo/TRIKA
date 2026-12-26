@@ -248,6 +248,33 @@ Game.Aventura = {
 		if (!Game.Album.obtener(id, Date.now(), origen)) { x.repetida = Game.ECONOMIA.carta_repetida; v.nudos += x.repetida; }
 		return x;
 	},
+	/** Entrega una carta cualquiera que aún no se tiene. @return {{clave, id, nombre, repetida}|null} null si ya se tenía */
+	entregar: function(id, origen) {
+		var k = Game.CRIATURA_DE[id];
+		return Game.Album.estado(id) !== "obtenida" && Game.Album.obtener(id, Date.now(), origen) ? {clave: "", id: id, nombre: k ? k.nombre : "", repetida: 0} : null;
+	},
+	/**
+	 * Retos de las cartas que guarda cada rival (Game.REPARTO.rivales, desde aventura/reparto.json; decisión de Yei, 26-dic-2026): la primera, al vencerlo;
+	 * las demás, de una en una y en su orden. `c` = condición como las de Game.Hitos.conEstilo.
+	 */
+	RETOS: {
+		vencer: {c: {}, t: "Gana el duelo y te confiará una de sus cartas."},
+		vida: {c: {vida_min: 11}, t: "Gana con más de 10 de vida y te confiará otra carta."},
+		exhumar: {c: {sin_exhumar: true}, t: "Gana sin exhumar y te confiará otra carta."},
+		rapido: {c: {turnos_propios_max: 10}, t: "Gana en 10 turnos tuyos o menos y te confiará otra carta."},
+		figura: {c: {cualquiera: [{motivo: "nexos"}, {motivo: "triada"}]}, t: "Gana por los Nexos o por la Tríada y te confiará otra carta."}
+	},
+	/** El siguiente reto de un rival: [reto, id de la carta], o null si ya te lo dio todo. */
+	retoDe: function(npc) { return (Game.REPARTO.rivales[npc] || []).filter(function(x) { return Game.Album.estado(x[1]) !== "obtenida"; })[0] || null; },
+	/** Carta que se gana con esta victoria (como mucho una por duelo), o null. */
+	cartaDeRival: function(r) {
+		var x = r.ganador > 0 ? Game.Aventura.retoDe(r.npc) : null;
+		return x && Game.Hitos.conEstilo(Game.Aventura.RETOS[x[0]].c, r) ? Game.Aventura.entregar(x[1], "Duelo: " + Game.Aventura.npc(r.npc).nombre) : null;
+	},
+	/** Cartas de las hazañas ya hechas que aún no se tienen (también las hechas antes de que dieran carta). */
+	cartasDeHazanas: function(v) {
+		return v.hitos.map(function(h) { var id = Game.REPARTO.hazanas[h]; return id ? Game.Aventura.entregar(id, "Hazaña: " + Game.Hitos.buscar(h).nombre) : null; }).filter(Boolean);
+	},
 	/** Apunta las hazañas que se cumplen ahora y entrega lo suyo. @return {Array} lo que da cada una (Game.Hitos.conceder) */
 	hazanas: function(v, r) {
 		return Game.Hitos.evaluar(v, r, Game.Aventura.coleccion).map(function(h) {
@@ -337,7 +364,7 @@ Game.Aventura = {
 	alTerminar: function(r) {
 		var A = Game.Aventura, v = A.leer(), n = A.nodo(r.nodo), c = v.contadores, p, E, sec, practica, x, x0, antes, clave;
 		if (!n || !A.npc(r.npc)) return null;
-		var o = {lugar: r.nodo, npc: r.npc, ganador: r.ganador, nuevos: [], primera: false, premio: null, abre: [], hazanas: [], cartas: [], escena: false};
+		var o = {lugar: r.nodo, npc: r.npc, ganador: r.ganador, nuevos: [], primera: false, premio: null, abre: [], hazanas: [], cartas: [], reto: "", escena: false};
 		A.jugadas++;
 		E = Game.ESCENAS[n.escena];
 		practica = r.npc === n.practica;
@@ -372,6 +399,12 @@ Game.Aventura = {
 		if (o.primera && n.carta && !(E && Game.Novela.entrega(E, n.carta)) && (x0 = A.darCarta(n.carta, v, n.nombre))) o.cartas.push(x0);
 		o.hazanas = A.hazanas(v, r);
 		o.hazanas.forEach(function(h) { if (h.entrega) o.cartas.push(h.entrega); });
+		if ((x0 = A.cartaDeRival(r))) {
+			x0.rival = A.npc(r.npc).nombre;
+			o.cartas.push(x0);
+			o.reto = (x = A.retoDe(r.npc)) ? A.RETOS[x[0]].t : "";
+		}
+		o.cartas = o.cartas.concat(A.cartasDeHazanas(v));
 		clave = function(id) { return /superado|abierto/.test(A.estado(id, v)) && antes.indexOf(id) < 0; };
 		o.abre = A.todos().filter(clave);
 		A.guardar(v);

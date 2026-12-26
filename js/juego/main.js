@@ -1930,7 +1930,7 @@ function Game() {
 				var op = Game.Tutorial.opcionesPartida(leccion, escena, Game.CARTAS);
 				options.seed = op.seed; options.decks = op.decks; options.ordenFijo = op.ordenFijo; options.inicia = op.inicia; options.elementos = op.elementos;
 				newHand = false; init = true;   // las escenas se montan directamente: sin reparto animado
-			}
+			} else if (Game.Mazos && Game.ALBUM) options.mazosIds = {player: Game.Mazos.mazoInicial(), opponent: null};   // el examen, con el mismo mazo que se ha ido conociendo
 		}
 		// CARTAS DE LAS PERSONAS (23-dic-2026): quien juega sin mazo propio recibe uno al azar de cartas con criatura e ilustración; la IA, cualquiera de los 100
 		var personas = !options.catalog ? [] : (Game.modo === "red" || Game.modo === "local") ? ["player", "opponent"] :

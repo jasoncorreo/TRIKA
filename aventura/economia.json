@@ -43,11 +43,8 @@
   "1": 25,
   "2": 45,
   "3": 90,
-  "4": 350,
-  "5": 700,
-  "6": 1400
+  "4": 350
  },
- "legendarias": "no se venden: solo en eventos especiales (decision de Yei, 26-dic-2026)",
  "tienda": {
   "huecos": 5,
   "renovar_cada_victorias": 4,
@@ -63,5 +60,6 @@
   "dinero real",
   "recompensas diarias",
   "ofertas por tiempo limitado"
- ]
+ ],
+ "se_vende_hasta": "Rara (decision de Yei, 26-dic-2026)"
 }

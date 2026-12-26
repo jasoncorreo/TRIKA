@@ -25,8 +25,8 @@ La partida termina y quien jugaba se despide con la mano.
 [sonido: ELEM_AGUA]
 Algo croa entre los hongos de la orilla. Una luz verde da tres saltos hacia ti.
 Ulu (celebra): Lleva toda la partida mirando. Creo que ya eligió mano.
-El último salto termina en tu palma. Ya es una carta, y está húmeda.
-[carta: pozas]
+El último salto la deja a un palmo de tu mano. No parpadea.
+[sellar: pozas]
 En la otra orilla, unas piedras asoman del río. Antes no las habías visto.
 Ulu (duda): Uy. Esas salen para quien ya se sabe el agua. Tres victorias, diría yo.
 Ulu (habla): O me lo estoy inventando. Suele pasar con la segunda luna.
@@ -46,7 +46,7 @@ Ulu (celebra): La luna volvió. Nunca falta, la muy puntual.
 En la orilla ya hay alguien barajando.
 [o]
 El agua repite tu cara y, un instante después, una mano de cartas.
-Ulu (duda): Entre tú y yo, a veces espía.
+Ulu (duda): A veces espía. Yo no he dicho nada.
 [o]
 Una rana salta y deshace la luna. Al otro lado esperan para jugar.
 Ulu (habla): Ella empezó.

@@ -19,7 +19,7 @@ Ulu (duda): Esa no está rota. Está sellada. ¿La sientes?
 > Decirle a Milo que no está vacía (respeto milo +1)
 [si: opción 1]
 Esperas. La carta se entibia en tu palma, despacio, como una brasa bajo la harina.
-Ulu (habla): Las cartas no hablan. Yo las siento. Esta dice: «sigo aquí».
+Ulu (habla): Las cartas no hablan, pero yo las siento. A esta algo la asusta.
 Milo (duda): ¿Por qué se quedó todo tan callado?
 [si no]
 Milo (sorpresa): ¿Hay algo ahí? ¡Pero si es más flaca que una galleta!
@@ -52,9 +52,9 @@ La carta se enciende en tu mano sin que nadie la juegue. La harina cae al suelo.
 [entra: {molen} centro]
 El sello brilla entero. Las aspas dejan de crujir. La carta flota sobre tu mano, a la espera.
 Ulu (habla): {molen}. Pasó por muchas manos. Ninguna supo despertarla.
-Ulu (duda): Ahora sirve a la tuya. Pesa más que una carta, ¿verdad?
+Ulu (celebra): Está tranquila. Y ahora tiene maestro. Pesa más, ¿verdad?
 Milo (sorpresa): Yo solo veo una lucecita. Es bonita. ¿Está contenta?
-Ulu (habla): Ella pone el poder. Tú decides para qué. Eso es invocar.
+Ulu (habla): Ella presta el poder. Tú decides para qué. Eso es invocar.
 [carta: molen]
 [fondo: molen_noche]
 [música: molen]

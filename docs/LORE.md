@@ -27,13 +27,15 @@ Si un texto contradice al código, manda el código.
 - **Nunca hablan** (Yei, 26-dic-2026). Son poder puro que se presta a un maestro, como las cartas de Sakura Card Captors o un Pokémon con quien lo entrena. Se encienden, tiemblan o se apagan; lo que sienten lo cuenta Ulu.
 - **No tienen nombre propio** (Yei, 26-dic-2026). Son poder puro: Water Elemental es Water Elemental en la historia, en el Álbum y en la mano, y sigue contando como uno de los elementales. Un espíritu con nombre solo podría ser una criatura **nueva**, creada para eso; nunca una carta que ya existe. Los nombres del guion original (Fia, Ebul, Bolt...) no se usan.
 - **Los personajes son maestros de cartas**, y la historia es de ellos. Una carta no es protagonista.
-- Un espíritu suelto es un poder sin dueño: un fenómeno que apaga faroles o detiene un molino. Al vencer se pliega en luz y vuelve a ser carta. Las demás cartas se despiertan, se liberan de un candado o las cede otro invocador.
+- Un espíritu suelto es un poder sin dueño: un fenómeno que apaga faroles o detiene un molino. Al vencer se **sella**: el maestro alza una carta vacía, el espíritu entra en espiral y aparece su nombre. Las demás cartas se despiertan, se liberan de un candado o las cede otro invocador.
 - El **candado** obliga a la carta: obedece, pero su sello deja de brillar.
 - **Las bestias astrales** (Ulu, Pyra, Corax...) son espíritus que nunca fueron sellados. Acompañan y hablan, pero tampoco juegan.
 
 En el capítulo 1 el rival es **Milo**, que encontró una baraja en un saco de harina; la carta, Fairy, no se enciende para él, pero sí en tu mano.
 
 ## Las dos manos
+
+Son **dos formas de ser maestro** (Yei, 26-dic-2026): con la mano abierta, la carta presta su poder; con la cerrada, tú lo exiges. En las dos la carta sirve a su maestro.
 
 No se elige una etiqueta al empezar: las respuestas abren o cierran la mano, y se decide en el capítulo 8. **Ninguna es la buena** y ninguna cambia las reglas.
 

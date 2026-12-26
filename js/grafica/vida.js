@@ -20,6 +20,7 @@ Game.Vida = (function() {
 		motas:       {c: ["255,214,120", "255,240,200"], r: [3, 8], vx: [-8, 8], vy: [-30, -8], s: [4, 9], a: 0.75, f: "luz", luz: true, onda: 14, parpadea: true},
 		espiritus:   {c: ["140,200,255", "200,170,255"], r: [4, 10], vx: [-10, 10], vy: [-36, -10], s: [4, 8], a: 0.8, f: "luz", luz: true, onda: 20, parpadea: true},
 		elementos:   {c: ["255,120,60", "80,170,255", "200,150,90", "190,150,255", "150,225,255", "150,220,190", "190,210,70", "110,200,100"], r: [4, 9], vx: [-9, 9], vy: [-34, -10], s: [5, 10], a: 0.7, f: "luz", luz: true, onda: 18, parpadea: true},
+		luces:       {c: ["255,255,255", "232,240,255"], r: [2.5, 5], vx: [-12, 12], vy: [-13, 7], s: [6, 12], a: 0.85, f: "luz", luz: true, onda: 34, late: true},
 		detenidas:   {c: ["255,220,150", "190,205,255"], r: [3, 7], vx: [0, 0], vy: [-1, 1], s: [9, 16], a: 0.7, f: "luz", luz: true, onda: 0},
 		polvo:       {c: ["255,236,200"], r: [2, 5], vx: [-9, 9], vy: [-6, 9], s: [6, 12], a: 0.5, f: "luz", luz: true, onda: 10},
 		esporas:     {c: ["190,120,255", "170,235,110"], r: [4, 9], vx: [-8, 8], vy: [-28, -8], s: [4, 8], a: 0.75, f: "luz", luz: true, onda: 16, parpadea: true},
@@ -38,9 +39,9 @@ Game.Vida = (function() {
 		destellos:   {c: ["255,255,255", "200,235,255"], r: [6, 14], vx: [0, 0], vy: [0, 0], s: [0.9, 2.2], a: 0.85, f: "estrella", luz: true, onda: 0}
 	};
 
-	/** Menús: el título suelta luces de los ocho elementos; la tienda, polvo a la luz de una vela. */
+	/** Menús: el título, solo unas pocas luces blancas, como luciérnagas (decisión de Yei, 26-dic-2026: ni colores ni brillo de fondo); la tienda, polvo a la luz de una vela. */
 	V.MENUS = {
-		titulo: [{t: "brillo", x: 500, y: 250, r: 420, c: "255,196,96", v: 0.16}, {t: "motas", n: 34}, {t: "elementos", n: 26}, {t: "niebla", n: 4, z: [-150, 760, 1300, 240]}],
+		titulo: [{t: "luces", n: 14}],
 		tienda: [{t: "brillo", x: 500, y: 0, r: 520, c: "255,170,80", v: 0.14}, {t: "polvo", n: 26}]
 	};
 
@@ -166,10 +167,10 @@ Game.Vida = (function() {
 		}
 		return l;
 	};
-	/** Opacidad de una partícula: entra y sale suave y, si parpadea, late. */
+	/** Opacidad de una partícula: entra y sale suave; si parpadea, vibra; si late, se enciende y se apaga despacio, como una luciérnaga. */
 	V.alfa = function(p) {
 		var u = p.t / p.s, a = Math.min(1, u * 5, (1 - u) * 3.3);
-		return Math.max(0, p.k.a * a * (p.k.parpadea ? 0.62 + 0.38 * Math.sin(p.d + p.t * p.o * 3) : 1));
+		return Math.max(0, p.k.a * a * (p.k.late ? 0.06 + 0.94 * Math.pow(0.5 + 0.5 * Math.sin(p.d + p.t * p.o), 2) : p.k.parpadea ? 0.62 + 0.38 * Math.sin(p.d + p.t * p.o * 3) : 1));
 	};
 
 	// ---------------------------------------------------------------- dibujo
@@ -205,7 +206,7 @@ Game.Vida = (function() {
 			x.globalCompositeOperation = k.luz ? "lighter" : "source-over";
 			if (k.f === "luz") {
 				pintarLuz(x, p.c, px, py, r * (1 + (k.crece || 0) * p.t / p.s));
-				if (k.luz) pintarLuz(x, "255,250,235", px, py, r * 0.42);   // núcleo encendido
+				if (k.luz) pintarLuz(x, k.late ? "255,255,255" : "255,250,235", px, py, r * 0.42);   // núcleo encendido
 			}
 			else if (k.f === "trazo") {
 				var v = Math.sqrt(p.vx * p.vx * ex * ex + p.vy * p.vy * ey * ey) || 1;

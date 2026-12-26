@@ -217,6 +217,7 @@ prueba('lección real: introducción con Siguiente, partida normal contra Aprend
 	};
 	T.iniciar(5);
 	cierto(T.esReal() && G.settings.AI_OPPONENT === 'APRENDIZ', 'lección real contra Aprendiz');
+	eq(estado().player.hand.concat(estado().player.deck).map(c => c.id).sort((a, b) => a - b), G.Mazos.mazoInicial().sort((a, b) => a - b), 'el examen se juega con el mazo inicial');
 	cierto(/Intro real/.test(guia()) && !evalJuego('canAct()'), 'intro');
 	eq(estado().phase, 'auction', 'con subasta, como una partida normal');
 	frames(60);

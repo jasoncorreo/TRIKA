@@ -33,6 +33,7 @@
     "test:red": "node test/prueba_red.js",
     "imagenes": "node tools/imagenes_cartas.js",
     "personajes": "node tools/personajes_arte.js",
+    "reparto": "node tools/reparto.js",
     "escenas": "node tools/escenas.js",
     "economia": "node tools/economia/simular.js",
     "creditos": "node tools/creditos.js",

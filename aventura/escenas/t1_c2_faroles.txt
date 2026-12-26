@@ -26,16 +26,16 @@ Encuentra medio pan. Lo confisca y luego lo devuelve.
 [si no]
 Tam (neutral): Reglamento del farol: artículo primero... Bueno, pruebas. Está bien.
 [fin]
-El farol viejo que lleva a la espalda echa niebla. Los faroles no echan niebla.
+El farol viejo que lleva a la espalda gotea. No ha llovido en toda la semana.
 [elección: c2_farol_bosteza]
 > Preguntar por ese farol (respeto tam +1)
 > Acercar la mano al vidrio (confianza tam +1)
 [si: opción 1]
 Tam (enojo): Ese es mi mejor farol. No se toca. Reglamento.
 [si no]
-El vidrio está helado. Por un momento te pesan los párpados, como si fueran las cuatro.
+El vidrio está mojado por dentro. Suena una lluvia muy fina, como de otro cielo.
 [fin]
-Ulu (duda): Entre tú y yo, ese niño lleva al culpable de mochila.
+Ulu (duda): Entre tú y yo, ese niño lleva la lluvia de mochila.
 Tam (neutral): Se resuelve en el tablero. El que pierde limpia el vidrio.
 Ulu (habla): Mira el suelo. Algunas casillas tienen elemento.
 Ulu (habla): Ahí, una carta del mismo elemento gana 1 en cada lado.
@@ -51,29 +51,29 @@ Tam (neutral): Un farol dura diez turnos tuyos. Está comprobado. Por mí.
 Tam (tristeza): Voy a anotar empate. No. El reglamento no me deja.
 Su farol viejo, el de la espalda, se apaga solo.
 [sonido: HOVER]
-Del vidrio abollado sale una niebla azul, lenta. Farol que toca, farol que se duerme.
+Del vidrio abollado sale una llovizna que sube en vez de caer. Farol que toca, farol que se apaga.
 Ulu (celebra): ¡Ahí está tu sabotaje! Un espíritu suelto: poder sin dueño.
 Tam (sorpresa): ¿Ha estado en mi farol? ¿Todo este tiempo? ¿Lo encerré yo?
 Tam baja la vista. Era el primer farol que le dieron.
-[sonido: CRYSTAL]
+La llovizna se junta delante de ti y toma forma. No huye. Espera.
+Ulu (habla): No quiere hacer daño. Alza una carta vacía. Lo demás lo hace ella.
+[sellar: farol]
 [entra: {farol} centro]
-Levantas la mano. La niebla se pliega, borde con borde, hasta volver a ser una carta.
-Ulu (habla): {farol}. Suelta apagaba caminos. Contigo, tú dirás.
+Ulu (habla): {farol}. Está tranquila. Cansada, pero tranquila.
 Tam (neutral): Llévatela. No sé en qué casilla del parte se anota esto.
-[carta: farol]
 [si: hito tam_contrarreloj]
 Tam (sorpresa): Y ganaste antes de que se consumiera un farol. Eso no lo anoto.
 [fin]
 Tam (neutral): El panadero vuelve por aquí antes del alba. Sin luz no ve las raíces.
-La carta de {farol} se enfría en tu mano. Espera una orden.
+Los faroles siguen mojados. La carta de {farol} aguarda en tu mano.
 [elección: c2_farol_somna]
-> Dejarla descansar esta noche (mano abierta; confianza tam +1; bandera farol_somna=descansa)
-> Ordenarle que devuelva las llamas (mano cerrada; respeto tam +1; bandera farol_somna=enciende)
+> Pedirle que se lleve su lluvia (mano abierta; confianza tam +1; bandera farol_somna=descansa)
+> Exigirle que seque los faroles (mano cerrada; respeto tam +1; bandera farol_somna=enciende)
 [si: mano abierta]
-El sello baja su luz, en paz. Tam deja la gorra encima, de cortina.
-Tam (neutral): Carta con permiso. Y yo acompaño al panadero con mi vara.
+La lluvia se retira despacio, hasta donde ella alcanza. Dos faroles de seis.
+Tam (neutral): Dos bastan. Que descanse. Yo acompaño al panadero con mi vara.
 [si no]
-Alzas la carta. Uno a uno, los faroles prenden parejos. El último tiembla un poco.
+Alzas la carta. Los seis faroles se secan de golpe y prenden parejos. El sello tiembla un poco.
 Tam (alegre): ¡Sendero completo! El panadero llega con todos los dedos del pie.
 [fin]
 Tam (neutral): Otra cosa. Ayer alguien me ofreció un candado para este farol.
@@ -99,11 +99,11 @@ Tam (neutral): Reincidencia anotada. Adelante, que mi guardia no dura todo el a�
 Tam (alegre): La última derrota la archivé muy al fondo.
 [o]
 [si: bandera farol_somna=descansa]
-Tam (neutral): Habla bajo. La carta con permiso está en su hora.
+Tam (neutral): Ya prenden cuatro de seis. Tu carta viene cuando quiere y seca otro.
 [si no]
-Tam (neutral): Tu carta dejó esto muy brillante. Ya no sé dónde bostezar.
+Tam (neutral): Tu carta dejó esto sequísimo. Se me agrietan los labios.
 [fin]
-Tam (alegre): Revancha en susurros.
+Tam (alegre): Revancha. Y sin salpicar.
 [o]
 [si: no hito tam_contrarreloj]
 Tam (alegre): Cambié la mecha. Diez turnos tuyos y sigo en pie, ya verás.

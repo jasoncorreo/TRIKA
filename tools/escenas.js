@@ -121,7 +121,7 @@ function compilar(texto, id, C, err, elecciones) {
 				elecciones[v] = id; ult = pon({o: 'elige', id: v, l: []}); continue;
 			}
 			if (k === 'duelo') { pon({o: 'duelo', q: v === 'paso_*' ? v : npc(v)}); continue; }
-			if (k === 'carta') { if (!C.extras.cartas[v]) mal('no existe la carta de la historia «' + v + '»'); pon({o: 'carta', v}); continue; }
+			if (k === 'carta' || k === 'sellar') { if (!C.extras.cartas[v]) mal('no existe la carta de la historia «' + v + '»'); pon(k === 'sellar' ? {o: 'carta', v, s: 1} : {o: 'carta', v}); continue; }   // sellar = un espíritu suelto entra en la carta (animación)
 			if (k === 'nudos' || k === 'coronas') { if (!(+v > 0 && +v <= 100)) mal('coronas fuera de 1-100'); pon({o: 'nudos', v: +v}); continue; }
 			if (k === 'hito') { pon({o: 'hito', v: hito(v)}); continue; }
 			if (k === 'bandera') { if (!(q = /^([a-z_0-9]+)=(\S+)$/.exec(v))) mal('[bandera: x=y]'); else pon({o: 'bandera', k: q[1], v: q[2]}); continue; }
@@ -175,6 +175,7 @@ function construir(soloArchivos) {
 		C.npcs.forEach(x => { const m = PROHIBIDO.exec(JSON.stringify([x.frases, x.motivacion, x.espiritu_emblematico])); if (m) err.push('npcs.json: ' + x.id + ' usa un nombre que no puede salir: «' + m[0] + '»'); });
 		C.npcs.forEach(x => { if (!C.extras.npcs[x.id]) err.push('extras.json: falta el NPC ' + x.id); });
 		C.npcs.forEach(x => { const e = C.extras.npcs[x.id], ia = e && e.ia; if (ia && !(Object.keys(ia).every(k => k === 'ofensivo' || k === 'pesos') && Object.values(ia.pesos || {}).every(v => v >= 0 && v <= 10))) err.push('extras.json: estilo de juego mal escrito en ' + x.id); });
+		C.npcs.forEach(x => { const a = (C.extras.npcs[x.id] || {}).aviso || ''; if (x.rango && !a) err.push('extras.json: falta el aviso de ' + x.id + ' (cómo juega; lo dice la guía antes del duelo)'); if (a.length > MAX.ulu || PROHIBIDO.test(a)) err.push('extras.json: aviso de ' + x.id + ' demasiado largo o con un nombre que no puede salir'); });
 		C.hitos.forEach(h => h.efecto.forEach(e => { if (e.abrir_nodo && !C.nodos[e.abrir_nodo]) err.push('hazaña ' + h.id + ': no existe ' + e.abrir_nodo); }));
 	}
 	return {err, esc, C};
@@ -202,11 +203,11 @@ function escribir(r) {
 	C.npcs.forEach(n => {
 		const e = x.npcs[n.id], o = {nombre: n.nombre.replace(/^Invocador de paso: (.)/, (m, a) => a.toUpperCase()), region: n.region, rango: n.rango, guia: n.guia ? n.guia.split(',')[0] : '', quien: n.motivacion, rasgos: n.rasgos, mano: n.ante_la_mano, f: n.frases};
 		if (n.tienda) o.tienda = n.tienda;
-		npcs[n.id] = Object.assign(o, {corto: e.corto, mazo: e.mazo, prefiere: e.prefiere, color: e.color}, e.elemento ? {elemento: e.elemento} : {}, e.ia ? {ia: e.ia} : {});
+		npcs[n.id] = Object.assign(o, {corto: e.corto, mazo: e.mazo, prefiere: e.prefiere, color: e.color}, e.aviso ? {aviso: e.aviso} : {}, e.elemento ? {elemento: e.elemento} : {}, e.ia ? {ia: e.ia} : {});
 	});
 	const J = o => sinNombre(JSON.stringify(o)), lista = (n, o) => n + ' = {\n' + Object.keys(o).map(k => '\t' + J(k) + ': ' + J(o[k])).join(',\n') + '\n};\n';
 	fs.writeFileSync(path.join(RAIZ, 'js/datos/npcs.js'), CAB + lista('Game.NPCS', npcs) + lista('Game.VOCES', VOCES) + lista('Game.CARTAS_HISTORIA', x.cartas) + lista('Game.FONDOS', x.fondos) + lista('Game.MUSICA_LUGARES', x.musica) +
-		'Game.HITOS = ' + J(C.hitos) + ';\nGame.ECONOMIA = ' + J(json('aventura/economia.json')) + ';\nGame.conGuia(Game.NPCS); Game.conGuia(Game.HITOS); Game.conGuia(Game.VOCES);\n', 'utf8');
+		'Game.HITOS = ' + J(C.hitos) + ';\nGame.ECONOMIA = ' + J(json('aventura/economia.json')) + ';\nGame.REPARTO = ' + J(require('./reparto.js').paraJuego(json('aventura/reparto.json'))) + ';\nGame.conGuia(Game.NPCS); Game.conGuia(Game.HITOS); Game.conGuia(Game.VOCES);\n', 'utf8');
 	fs.writeFileSync(path.join(RAIZ, 'js/datos/escenas.js'), CAB + lista('Game.ESCENAS', r.esc) + 'Game.conGuia(Game.ESCENAS);\n', 'utf8');
 }
 module.exports = {construir, compilar, contexto, recorrer, tapados};

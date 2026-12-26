@@ -7,7 +7,7 @@
  */
 Game.Economia = {
 	/** Colecciones que vende cada tienda. */
-	SETS: {nell: [84, 1, 8], edda_krell: [64, 47], lotte_brenn: [100, 70, 64], lorne_vey: [100, 70, 47]},
+	SETS: {nell: [84, 1, 8, 6], edda_krell: [64, 47], lotte_brenn: [100, 70, 64], lorne_vey: [100, 70, 47]},
 	/** Colecciones de una región (para «coleccion» en Game.Hitos). */
 	REGION: {umbra: [84, 1, 8], ferrum: [64, 47]},
 
@@ -33,8 +33,13 @@ Game.Economia = {
 	/** 12500 → «12 500 Cr». */
 	cr: function(n) { return String(n).replace(/\B(?=(\d{3})+$)/g, "\u00a0") + "\u00a0Cr"; },
 	/** Cartas que da la historia: solo se ganan, no se venden. */
-	soloSeGana: function(id) { var k; for (k in Game.CARTAS_HISTORIA) if (Game.CARTAS_HISTORIA[k][0] === id) return true; return false; },
-	/** Precio en la tienda, o null si esa rareza no se vende (las legendarias solo salen en eventos especiales). */
+	soloSeGana: function(id) { var c = Game.CRIATURA_DE[id], k; if (c) for (k in Game.CARTAS_HISTORIA) if (Game.CARTAS_HISTORIA[k][0] === c.id) return true; return false; },   // CARTAS_HISTORIA guarda la criatura, no la carta
+	/**
+	 * ¿Se vende en las tiendas? Las que van con un mazo (mientras Yei decide cómo se consigue un mazo entero) y, de las demás, solo las del reparto
+	 * (Game.REPARTO.tienda): el resto se gana en duelos y eventos.
+	 */
+	seVende: function(c) { return !!Game.Economia.precio(c.rarity) && !Game.Economia.soloSeGana(c.id) && (!!c.mazo || Game.REPARTO.tienda.indexOf(c.id) >= 0); },
+	/** Precio en la tienda, o null si esa rareza no se vende: hasta Rara (decisión de Yei, 26-dic-2026). */
 	precio: function(rareza) { return Game.ECONOMIA.precio_por_rareza[rareza] || null; },
 
 	/** Número de surtido de una tienda: cambia cada 4 victorias, al superar un capítulo y al renovarla a mano. */
@@ -55,13 +60,13 @@ Game.Economia = {
 			return h >>> 0;
 		};
 		l = catalogo.filter(function(c) {
-			return sets.indexOf(c.set) >= 0 && E.precio(c.rarity) && !E.soloSeGana(c.id) && Game.cartaDisponible(c.id) && (vendidas.indexOf(c.id) >= 0 || !tengo(c.id));
+			return sets.indexOf(c.set) >= 0 && E.seVende(c) && Game.cartaDisponible(c.id) && (vendidas.indexOf(c.id) >= 0 || !tengo(c.id));
 		}).map(function(c) { return {id: c.id, rareza: c.rarity, precio: E.precio(c.rarity), vendida: vendidas.indexOf(c.id) >= 0, o: orden(c.id)}; });
 		l.sort(function(a, b) { return a.o - b.o; });
 		var toma = function(min, max) {
 			for (i = 0; i < l.length; i++) if (l[i].rareza >= min && l[i].rareza <= max && out.indexOf(l[i]) < 0) { out.push(l[i]); return; }
 		};
-		[[1, 1], [1, 2], [2, 3], [3, 4], [4, 6]].slice(0, Game.ECONOMIA.tienda.huecos).forEach(function(x) { toma(x[0], x[1]); });
+		[[1, 1], [1, 2], [2, 3], [3, 4], [4, 4]].slice(0, Game.ECONOMIA.tienda.huecos).forEach(function(x) { toma(x[0], x[1]); });
 		while (out.length < Game.ECONOMIA.tienda.huecos && out.length < l.length) toma(1, 7);
 		l.forEach(function(x) { if (x.vendida && out.indexOf(x) < 0) out[out.length - 1] = x; });
 		return out.sort(function(a, b) { return a.precio - b.precio || a.id - b.id; }).map(function(x) { return {id: x.id, rareza: x.rareza, precio: x.precio, vendida: x.vendida}; });

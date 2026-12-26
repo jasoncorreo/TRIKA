@@ -202,7 +202,7 @@ Game.helpNames = {
 	"SCREEN_SHAKE": ["Temblor de pantalla", "La pantalla tiembla en los golpes y da un zoom breve en las cadenas de bonos y en la jugada que gana"],
 	"FX.ILUSTRACIONES": ["Ilustraciones de las cartas", "El dibujo de la criatura en cada carta; apagadas, las cartas muestran solo el color, el marco y los números"],
 	"FX.FONDOS": ["Fondos pintados", "Un paisaje detrás del tablero y de los menús, que cambia con el lugar y con la partida; apagados, el fondo oscuro de siempre"],
-	"FX.FOIL": ["Brillo de rareza (foil)", "Las cartas Rara, Muy rara, Hiper rara y Legendaria brillan con un efecto sutil; es solo estético (con «Reducir efectos» queda estático)"],
+	"FX.FOIL": ["Brillo de rareza (foil)", "Las cartas Rara y Muy rara brillan con un efecto sutil; es solo estético (con «Reducir efectos» queda estático)"],
 	"REDUCED_FX": ["Reducir efectos", "Menos partículas, sin rayos, sin destello de pantalla y sin temblor (accesibilidad y rendimiento); el sonido no cambia"]
 };
 

@@ -64,8 +64,8 @@ Varek: No hacer nada. Lo más difícil que se le puede pedir a alguien que acaba
 [si no]
 Varek: Una cerca. ¿Y quién decide cuándo se abre? Yo no me fiaría de mí.
 [fin]
-Del agua turbia sube un espíritu enorme. Rodea la hoja sin rozarla y se pliega en una carta.
-[carta: veneno]
+Del agua turbia sube un espíritu enorme. Rodea la hoja sin rozarla y se inclina ante ti.
+[sellar: veneno]
 Varek: Pasa. Déjalo como lo hallaste.
 El brote tiene una hoja nueva. Varek no la había contado.
 
