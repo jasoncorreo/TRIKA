@@ -226,7 +226,7 @@ Game.Album = {
 	resumen: function(datos) {
 		var A = Game.Album;
 		datos = datos || A.leer();
-		var r = {obtenidas: 0, avistadas: 0, perdidas: 0, colecciones: 0, rarezaMax: 0, foils: 0, nuevas: 0}, sets = {}, id, g, card, rareza;
+		var r = {obtenidas: 0, avistadas: 0, perdidas: 0, colecciones: 0, porRareza: {}, nuevas: 0}, sets = {}, id, g, card, rareza;
 		for (id in datos.cartas) {
 			if (!A.disponible(+id)) continue;
 			g = datos.cartas[id];
@@ -237,8 +237,7 @@ Game.Album = {
 			else {
 				rareza = Game.rarezaVisible(card.rarity);
 				r.obtenidas++;
-				r.rarezaMax = Math.max(r.rarezaMax, rareza);
-				if (rareza >= Game.ALBUM.FOIL_DESDE) r.foils++;
+				r.porRareza[rareza] = (r.porRareza[rareza] || 0) + 1;
 				if (g.nueva) r.nuevas++;
 			}
 		}

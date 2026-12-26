@@ -74,8 +74,8 @@ prueba('index.html: pantalla de título con Jugar / Aprender / Pruebas / Crédit
 	for (const a of ['data-ir="jugar"', 'data-ir="invocador"', 'data-mazos', 'data-ir="pruebas"', 'data-mis-estadisticas', 'data-creditos']) if (principal.indexOf(a) < 0) throw new Error('falta ' + a);
 	const delante = principal.split('id="titulo-pruebas"')[0], [ini, opciones] = delante.split('id="titulo-opciones"'), [raiz, invocador] = ini.split('id="titulo-invocador"'), orden = s => s.match(/<button[^>]*>.*?<\/button>/g).map(b => b.match(/<span>(.*?)<\/span>/)[1]), pruebas = principal.split('id="titulo-pruebas"')[1], css = fs.readFileSync(path.join(__dirname, '..', 'styles.css'), 'utf8');
 	eq(orden(raiz), ['Jugar', 'Invocador', 'Opciones', 'Salir', 'Instalar TRIKA'], 'menú principal');
-	eq(orden(invocador), ['Mazos', 'Álbum', 'Mis estadísticas', 'Borrar progreso', 'Volver'], 'menú Invocador: Borrar progreso, al final');
-	eq(orden(opciones), ['Conectar teléfono', 'Pruebas', 'Modo básico', 'Créditos', 'Volver'], 'menú Opciones');
+	eq(orden(invocador), ['Mazos', 'Álbum', 'Mis estadísticas', 'Volver'], 'menú Invocador');
+	eq(orden(opciones.split('id="titulo-sonido"')[0]), ['Sonido', 'Efectos y ayudas', 'Conectar teléfono', 'Pruebas', 'Modo básico', 'Créditos', 'Borrar progreso', 'Volver'], 'menú Opciones: Borrar progreso, al final');
 	for (const a of ['data-modo="pruebas"', 'data-estadisticas', 'data-bonos']) if (pruebas.indexOf(a) < 0 || delante.indexOf(a) >= 0) throw new Error(a + ' va solo en el menú de Pruebas');
 	if (!/id="historial-btn"/.test(html) || !/sin-pruebas #menu-pruebas/.test(css)) throw new Error('Estadísticas solo se abre desde el menú del modo Pruebas');
 	for (const f of ['js/motor/mazos_logica.js', 'js/interfaz/mazos.js']) if (html.indexOf(f) < 0) throw new Error('index.html sin ' + f);
@@ -83,7 +83,7 @@ prueba('index.html: pantalla de título con Jugar / Aprender / Pruebas / Crédit
 	const jugar = html.split('id="titulo-jugar"')[1].split('id="titulo-aprender"')[0];
 	const [enJugar, resto] = jugar.split('id="titulo-versus"');
 	eq(orden(enJugar), ['Aprender', 'Aventura', 'Versus', 'Volver'], 'menú Jugar'); eq(orden(resto.split('id="titulo-cpu"')[0]), ['Contra la CPU', 'En red', 'Dos jugadores en la misma pantalla', 'Volver'], 'menú Versus');
-	const T = G.Titulo, ir = [['cpu', 'versus'], ['red', 'versus'], ['versus', 'jugar'], ['aprender', 'jugar'], ['jugar', 'principal'], ['invocador', 'principal'], ['pruebas', 'opciones'], ['opciones', 'principal'], ['principal', 'principal']];
+	const T = G.Titulo, ir = [['cpu', 'versus'], ['red', 'versus'], ['versus', 'jugar'], ['aprender', 'jugar'], ['jugar', 'principal'], ['invocador', 'principal'], ['pruebas', 'opciones'], ['sonido', 'opciones'], ['ayudas', 'opciones'], ['opciones', 'principal'], ['principal', 'principal']];
 	for (const [de, a] of ir) { T.panel = de; T.tecla(27); eq(T.panel, a, 'Esc desde ' + de); }
 	if (jugar.indexOf('data-ir="cpu"') < 0) throw new Error('falta el panel de Contra la CPU');   // abre el panel de niveles (titulo-cpu)
 	if (jugar.indexOf('data-modo="local"') < 0) throw new Error('falta modo local');
@@ -412,6 +412,20 @@ prueba('Opciones: la vista previa se muestra bloqueada («No disponible en este 
 	if (!/Vista previa de la jugada<\/span><b class="off">No disponible en este nivel/.test(els.help_popup.innerHTML)) throw new Error('falta la nota: ' + els.help_popup.innerHTML.slice(0, 200));
 	G1.toggleHelp('HELP_PREVIEW'); eq(G1.helpGet('HELP_PREVIEW'), true, 'no se cambia'); eq('trika.ayudas' in almacen, false, 'ni se guarda');
 	G1.vistaPreviaPermitida = () => true; G1.toggleHelp('HELP_PREVIEW'); eq(G1.helpGet('HELP_PREVIEW'), false);
+});
+
+prueba('Opciones del menú principal: las mismas que en la partida; cambian lo mismo, se guardan y el silencio se recuerda', () => {
+	const t1 = cargar(), G1 = t1.global('Game'), almacen = conAlmacen(t1), base = t1.sb.document.getElementById.bind(t1.sb.document), els = {};
+	for (const id of ['help_popup', 'sonido_popup', 'ajustes-sonido', 'ajustes-ayudas']) els[id] = {innerHTML: '', scrollTop: 0};
+	t1.sb.document.getElementById = id => els[id] || (/^sound-/.test(id) ? null : base(id));
+	const T = G1.Titulo, textos = h => (h.match(/<span>[^<]*/g) || []).map(x => x.slice(6)), pulsar = i => T.accion({disabled: false, getAttribute: a => a === 'data-ajuste' ? String(i) : null});
+	G1.enMenu = true; G1.vistaPreviaPermitida = () => false;
+	T.irA('ayudas'); G1.updateHelpDisplay(); eq(textos(els['ajustes-ayudas'].innerHTML), textos(els.help_popup.innerHTML), 'ayudas'); eq(els['ajustes-ayudas'].innerHTML.indexOf('No disponible'), -1, 'en el menú se puede elegir');
+	const i = G1.filasAyudas().findIndex(f => f.texto === 'Reducir efectos'), antes = G1.settings.REDUCED_FX; pulsar(i); eq([G1.settings.REDUCED_FX, JSON.parse(almacen['trika.ayudas']).REDUCED_FX], [!antes, !antes]);
+	T.irA('sonido'); G1.Sound.actualizarMenu(); eq(textos(els['ajustes-sonido'].innerHTML), textos(els.sonido_popup.innerHTML), 'sonido'); eq(textos(els.sonido_popup.innerHTML)[0], 'Silencio');
+	const mudo = !!G1.isMuted; pulsar(0); eq([G1.isMuted, almacen['trika.silencio'], G1.Sound.silencioGuardado()], [!mudo, mudo ? '0' : '1', !mudo]); if (!/class="si"/.test(els['ajustes-sonido'].innerHTML)) throw new Error('la fila no cambió');
+	pulsar(1); eq(G1.Sound.musicaActiva(), false);
+	if (!/isMuted = Game\.Sound\.silencioGuardado\(\)/.test(fs.readFileSync(path.join(__dirname, '..', 'js/juego/inicio.js'), 'utf8'))) throw new Error('el silencio no se recupera al abrir');
 });
 
 prueba('Sonido: Música, Ambiente, Voces y Efectos por separado, guardados en trika.sonido y aplicados al cargar', () => {

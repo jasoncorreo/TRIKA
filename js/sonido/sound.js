@@ -577,6 +577,11 @@ Game.Sound = {
 		try { window.localStorage.setItem("trika.sonido", JSON.stringify(_pref)); } catch (e) { /* solo esta sesión */ }
 	},
 
+	/** El silencio general, elegido otra vez al abrir el juego (js/juego/inicio.js). */
+	silencioGuardado: function() {
+		try { return window.localStorage.getItem("trika.silencio") === "1"; } catch (e) { return false; }
+	},
+
 	/** Pausa o reanuda la pista puesta según «Música» (sin tocar Howl: es el <audio> único). */
 	aplicarMusica: function() {
 		if (!_pref.musica) { if (_musica.nodo && _musica.nodo.pause) _musica.nodo.pause(); }
@@ -595,24 +600,29 @@ Game.Sound = {
 		S.actualizarMenu();
 	},
 
-	/** Las filas de Opciones → Sonido (#sonido_popup). */
-	actualizarMenu: function() {
-		var box = (typeof document !== "undefined") ? document.getElementById("sonido_popup") : null;
-		if (!box) return;
+	/** Las filas de Opciones → Sonido, como las de Game.filasAyudas: las mismas en la partida y en el menú principal. */
+	filas: function() {
 		var fila = function(que, texto, ayuda, on) {
-			return "<div class=\"item rule\" onclick=\"Game.Sound.alternar('" + que + "')\" title=\"" + ayuda + "\"><span>" + texto + "</span><b class=\"" +
-				(on ? "on" : "off") + "\">" + (on ? "Sí" : "No") + "</b></div>";
+			return {texto: texto, ayuda: ayuda, on: on, js: "Game.Sound.alternar('" + que + "')", hacer: function() { Game.Sound.alternar(que); }};
 		};
 		var L = Game.SONIDO_LUGARES || {}, hay = function(k) { return Object.keys(L[k] || {}).length > 0; };   // sin archivos, su interruptor no haría nada
-		box.innerHTML = fila("musica", "Música", "La música de fondo (la tecla M silencia todo)", _pref.musica) +
-			(hay("ambiente") ? fila("ambiente", "Ambiente", "El sonido de cada lugar: el molino, el bosque, el mar... (la tecla M silencia todo)", _pref.ambiente) : "") +
-			(hay("voces") ? fila("voces", "Voces", "Risas, suspiros y otros gestos de los personajes (la tecla M silencia todo)", _pref.voces) : "") +
-			fila("efectos", "Efectos", "Los sonidos de las jugadas y los bonos (la tecla M silencia todo)", _pref.efectos);
+		var filas = [{texto: "Silencio", ayuda: "Calla todo el juego sin cambiar lo demás (tecla M en la partida)", on: !!Game.isMuted, js: "Game.Sound.toggle()", hacer: function() { Game.Sound.toggle(); }},
+			fila("musica", "Música", "La música de fondo", _pref.musica)];
+		if (hay("ambiente")) filas.push(fila("ambiente", "Ambiente", "El sonido de cada lugar: el molino, el bosque, el mar...", _pref.ambiente));
+		if (hay("voces")) filas.push(fila("voces", "Voces", "Risas, suspiros y otros gestos de los personajes", _pref.voces));
+		return filas.concat(fila("efectos", "Efectos", "Los sonidos de las jugadas y los bonos", _pref.efectos));
 	},
 
-	/** Turns the sound on or off. */
+	actualizarMenu: function() {
+		var box = (typeof document !== "undefined") ? document.getElementById("sonido_popup") : null;
+		if (box && Game.filaMenu) box.innerHTML = Game.Sound.filas().map(Game.filaMenu).join("");
+		if (Game.Titulo && Game.Titulo.rellenarAjustes) Game.Titulo.rellenarAjustes();
+	},
+
+	/** Turns the sound on or off (tecla M y Opciones → Sonido → Silencio); se recuerda. */
 	toggle: function() {
 		Game.isMuted = !Game.isMuted;
+		try { window.localStorage.setItem("trika.silencio", Game.isMuted ? "1" : "0"); } catch (e) { /* solo esta sesión */ }
 		if (Game.isMuted) {
 			Howler.mute();
 			if (_musica.nodo && _musica.nodo.pause) _musica.nodo.pause();   // la música queda en pausa y sigue donde iba
@@ -623,6 +633,7 @@ Game.Sound = {
 		if (Game.Sonoro) Game.Sonoro.aplicar();
 		if (Game.isMuted && Game.Gestos) Game.Gestos.callar();
 		Game.Sound.updateIcon();
+		Game.Sound.actualizarMenu();
 	},
 
 	/** Shows the sound state in the menu. */

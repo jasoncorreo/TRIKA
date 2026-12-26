@@ -138,9 +138,11 @@ Game.AlbumUI = {
 		var dato = function(valor, texto, extra) { return '<div class="al-dato"' + (extra || "") + '><dt>' + texto + '</dt><dd>' + valor + '</dd></div>'; };
 		h += dato(r.obtenidas, "Obtenidas") + dato(r.avistadas, "Avistadas");
 		if (r.perdidas) h += dato(r.perdidas, "Perdidas");
-		h += dato(r.colecciones, "Colecciones") + dato(r.rarezaMax ? U.esc(U.rarezaNombre(r.rarezaMax)) : "—", "Rareza más alta",
-			r.rarezaMax ? ' style="--rz:' + U.esc(U.rarezaColor(r.rarezaMax)) + '"' : '');
-		h += dato(r.foils, "Con brillo");
+		h += dato(r.colecciones, "Colecciones");
+		// cuántas se tienen de cada rareza; las que aún no se tienen no se nombran (decisión del usuario, 26-dic-2026)
+		Object.keys(r.porRareza || {}).map(Number).sort(function(a, b) { return a - b; }).forEach(function(n) {
+			h += dato(r.porRareza[n], U.esc(U.rarezaNombre(n)), ' style="--rz:' + U.esc(U.rarezaColor(n)) + '"');
+		});
 		return '<dl class="al-resumen">' + h + '</dl>';
 	},
 
@@ -152,7 +154,7 @@ Game.AlbumUI = {
 			}).join("") + '</select></label>';
 		};
 		var rz = [["", "Todas"]], el = [["", "Todos"]], nv = [["", "Todos"]];
-		for (i = 1; i <= Game.RAREZA_VISIBLE; i++) rz.push([i, U.rarezaNombre(i)]);
+		Object.keys(Game.Album.resumen(U.datos || undefined).porRareza).map(Number).sort(function(a, b) { return a - b; }).forEach(function(n) { rz.push([n, U.rarezaNombre(n)]); });   // solo las que se tienen
 		["NEUTRAL", "FUEGO", "AGUA", "TIERRA", "RAYO", "HIELO", "VIENTO", "VENENO", "BOSQUE"].forEach(function(e, k) { el.push([k, M.ELEM_NOMBRE[e]]); });
 		for (i = 1; i <= 5; i++) nv.push([i, new Array(i + 1).join("★")]);
 		return '<div class="al-filtros' + (U.masFiltros ? ' mas' : '') + '">' +

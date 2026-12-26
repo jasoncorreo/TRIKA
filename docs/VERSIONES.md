@@ -4,6 +4,7 @@ Cada compilación queda aquí (la más nueva arriba). Se hace con `npm run compi
 
 | Versión | Fecha y hora (Costa Rica) | Qué cambió | Pruebas |
 |---|---|---|---|
+| 261226.1128 | 2026-12-26 11:28 | Opciones generales en el menú principal (Sonido con silencio, Efectos y ayudas), Borrar progreso al final de Opciones, Álbum con la cantidad de cada rareza que se tiene, 5 mazos guardados como máximo y sin salto de fondo al empezar; Aprender conserva el tapete original | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 261226.1107 | 2026-12-26 11:07 | Limpieza de textos en la documentación y los comentarios; sin cambios en el juego | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 261226.1055 | 2026-12-26 10:55 | Aventura: Zephyr y Amoronagu en la historia, animación de sellado, cartas de los rivales por retos, aviso de Ulu antes del duelo, Aprende con el mazo inicial y luces blancas en el menú | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 261226.0922 | 2026-12-26 09:22 | Las cartas ya no tienen nombre propio en la Aventura: se llaman como su criatura (Water Elemental, Fairy, Spark...) en las escenas, el Álbum y la mano | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |

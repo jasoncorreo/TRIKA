@@ -3,15 +3,15 @@
 /**
  * Pantalla de título (fase C; reorganizada el 25-dic-2026): superposición HTML (#titulo en index.html) con Jugar / Invocador / Opciones / Instalar.
  * Paneles: "principal"; "jugar" (Aprender, Aventura → mapa de js/interfaz/mapa.js, Versus) → "aprender" (las lecciones, generadas por Game.Tutorial.actualizarMarcas) y "versus"
- * (Contra la CPU → "cpu", En red → "red", Dos jugadores); "invocador" (Mazos, Álbum, Mis estadísticas, Borrar progreso) y "opciones"
- * (Conectar teléfono, Pruebas → "pruebas", Modo básico, Créditos). De qué panel cuelga cada uno: Game.Titulo.PADRE.
+ * (Contra la CPU → "cpu", En red → "red", Dos jugadores); "invocador" (Mazos, Álbum, Mis estadísticas) y "opciones"
+ * (Sonido → "sonido" y Efectos y ayudas → "ayudas", con las mismas opciones que el menú de la partida; Conectar teléfono, Pruebas → "pruebas", Modo básico, Créditos y, al final, Borrar progreso). De qué panel cuelga cada uno: Game.Titulo.PADRE.
  * Teclado: flechas arriba/abajo, Enter, Esc (vuelve al panel anterior). La partida se crea al elegir modo (Game.elegirModo).
  */
 Game.Titulo = {
 	panel: "principal",
 	indice: 0,
 	/** Panel al que vuelven «Volver» y Esc. */
-	PADRE: {jugar: "principal", invocador: "principal", opciones: "principal", aprender: "jugar", versus: "jugar", cpu: "versus", red: "versus", pruebas: "opciones"},
+	PADRE: {jugar: "principal", invocador: "principal", opciones: "principal", aprender: "jugar", versus: "jugar", cpu: "versus", red: "versus", pruebas: "opciones", sonido: "opciones", ayudas: "opciones"},
 
 	el: function(id) { return (typeof document !== "undefined") ? document.getElementById(id) : null; },
 
@@ -38,7 +38,7 @@ Game.Titulo = {
 
 	/** Muestra un panel y selecciona su primer botón (o el que tenga data-modo = pref). */
 	irA: function(nombre, pref) {
-		var T = Game.Titulo, paneles = ["principal", "invocador", "opciones", "jugar", "versus", "cpu", "aprender", "red", "pruebas"], i;
+		var T = Game.Titulo, paneles = ["principal", "invocador", "opciones", "jugar", "versus", "cpu", "aprender", "red", "pruebas", "sonido", "ayudas"], i;
 		if (nombre !== "pruebas" && Game.Clave) Game.Clave.abierta = false;   // al salir del menú de Pruebas hay que volver a poner la contraseña
 		T.panel = nombre;
 		for (i = 0; i < paneles.length; i++) {
@@ -46,9 +46,10 @@ Game.Titulo = {
 			if (p) p.hidden = (paneles[i] !== nombre);
 		}
 		T.indice = 0;
+		T.rellenarAjustes();
 		if (nombre === "cpu") T.rellenarNiveles();   // récord y candados al día
 		if (nombre === "pruebas") T.rellenarPruebas();
-		if (nombre === "invocador") T.textoBorrar("Borrar progreso");
+		if (nombre === "opciones") T.textoBorrar("Borrar progreso");
 		if (nombre === "aprender" && Game.Tutorial && Game.Tutorial.actualizarMarcas) {   // lista de lecciones con ✓, progreso «n de N» y la primera sin hacer seleccionada
 			var primera = Game.Tutorial.actualizarMarcas();
 			if (typeof primera === "number" && primera >= 0) T.indice = primera;
@@ -81,9 +82,25 @@ Game.Titulo = {
 				(rec ? "<small class=\"nv-record\">Récord: " + esc(rec) + "</small>" : "");
 		});
 	},
-	/** Texto del botón «Borrar progreso» de Invocador: al borrar dice «Progreso borrado» hasta volver a entrar. */
+	/** Opciones del panel actual ("sonido" o "ayudas"); en los demás, ninguna. */
+	filasAjustes: function() {
+		var p = Game.Titulo.panel;
+		return p === "sonido" ? Game.Sound.filas() : (p === "ayudas" ? Game.filasAyudas() : []);
+	},
+	/** Pinta las opciones del panel abierto (al entrar y cada vez que cambia una). */
+	rellenarAjustes: function() {
+		var T = Game.Titulo, filas = T.filasAjustes(), caja = filas.length ? T.el("ajustes-" + T.panel) : null, alto;
+		if (!caja) return;
+		alto = caja.scrollTop;
+		caja.innerHTML = filas.map(function(f, i) {
+			return "<button data-ajuste=\"" + i + "\" aria-pressed=\"" + f.on + "\"><span>" + f.texto + "<small>" + f.ayuda + "</small></span><em class=\"" + (f.on ? "si" : "no") + "\">" + (f.on ? "Sí" : "No") + "</em></button>";
+		}).join("");
+		caja.scrollTop = alto;
+		T.marcar();
+	},
+	/** Texto del botón «Borrar progreso» de Opciones: al borrar dice «Progreso borrado» hasta volver a entrar. */
 	textoBorrar: function(texto) {
-		var p = Game.Titulo.el("titulo-invocador"), s = p && p.querySelector ? p.querySelector("button[data-borrar-progreso] span") : null;
+		var p = Game.Titulo.el("titulo-opciones"), s = p && p.querySelector ? p.querySelector("button[data-borrar-progreso] span") : null;
 		if (s) s.textContent = texto;
 	},
 	/** Menú Pruebas: estado de «Desbloquear todos los niveles» y botón «Leer carta (NFC)», que solo existe en el APK con NFC. */
@@ -121,6 +138,7 @@ Game.Titulo = {
 		var t = Game.Titulo.el("titulo");
 		if (t) t.hidden = true;
 		Game.enMenu = false;
+		if (Game.updateHelpDisplay) Game.updateHelpDisplay();   // en la partida, la vista previa depende del nivel
 	},
 
 	/** Ejecuta la acción de un botón (data-ir, data-modo, data-leccion, data-volver, data-creditos). */
@@ -148,6 +166,8 @@ Game.Titulo = {
 			Game.RedUI.accion(v);
 		else if ((v = btn.getAttribute("data-leccion")))
 			Game.Tutorial.iniciar(Number(v));
+		else if ((v = btn.getAttribute("data-ajuste")) !== null && T.filasAjustes()[v])
+			T.filasAjustes()[v].hacer();   // avisa a rellenarAjustes
 		else if (btn.getAttribute("data-volver") !== null)
 			T.atras();
 		else if (btn.getAttribute("data-salir") !== null)

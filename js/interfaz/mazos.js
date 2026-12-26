@@ -5,7 +5,7 @@
  * título. La lógica de cartas (filtros, legalidad, «Hacer legal», relleno al azar) es la de la herramienta tools/creadores/creador_mazos.html:
  * js/motor/mazos_logica.js (`CreadorMazos`); la legalidad para jugar es la del motor (Engine.validateDeck, vía CreadorMazos.legalidad).
  *
- * Guardado (localStorage): `trika.mazos` = [{nombre, ids, creado}] (máximo MAX_MAZOS; se admiten borradores no legales) y `trika.mazoActivo` = nombre.
+ * Guardado (localStorage): `trika.mazos` = [{nombre, ids, creado}] (máximo MAX_MAZOS; los que se guardaron cuando cabían más se conservan; se admiten borradores no legales) y `trika.mazoActivo` = nombre.
  * Uso en partida: Game.Mazos.seleccionPartida(modo) → {player, opponent, avisos}; main.js lo pasa a Engine.createGame como `mazosIds`.
  * MAZOS HECHOS (22-dic-2026): los 100 de la base TRIKA, uno por set (Engine.mazoHecho). No se guardan: se nombran con la clave «set:N», que vale en
  * buscar, usar, trika.mazoActivo y rojoLocal como el nombre de un mazo propio. No se editan: «Copiar» abre el editor con sus cartas.
@@ -14,7 +14,8 @@
 Game.Mazos = {
 	CLAVE: "trika.mazos",
 	CLAVE_ACTIVO: "trika.mazoActivo",
-	MAX_MAZOS: 20,
+	MAX_MAZOS: 5,        // decisión del usuario, 26-dic-2026 (antes 20)
+	MAX_LEIDOS: 20,      // quien ya tenía más de MAX_MAZOS no pierde ninguno: puede usarlos, editarlos y borrarlos, pero no añadir
 	MAX_NOMBRE: 30,
 	PAGINA: 60,
 	RAREZAS: ["", "Común", "Poco común", "Infrecuente", "Rara", "Muy rara"],   // las que se pueden nombrar (Game.rarezaVisible)
@@ -56,7 +57,7 @@ Game.Mazos = {
 		var M = Game.Mazos, a = M.almacen(), crudo, out = [];
 		try { crudo = JSON.parse(a ? a.getItem(M.CLAVE) : "null"); } catch (e) { crudo = null; }
 		if (!Array.isArray(crudo)) return out;
-		for (var i = 0; i < crudo.length && out.length < M.MAX_MAZOS; i++) {
+		for (var i = 0; i < crudo.length && out.length < M.MAX_LEIDOS; i++) {
 			var m = crudo[i];
 			if (!m || typeof m.nombre !== "string" || !m.nombre || !Array.isArray(m.ids)) continue;
 			out.push({nombre: m.nombre.slice(0, M.MAX_NOMBRE), ids: m.ids.filter(function(x) { return typeof x === "number"; }), creado: +m.creado || 0});

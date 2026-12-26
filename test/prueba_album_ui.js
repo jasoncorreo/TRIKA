@@ -67,11 +67,13 @@ prueba('los cuatro estados se pintan distintos y sin números', () => {
 prueba('pantalla: portada, resumen (perdidas solo si hay), capítulos plegables y sin totales', () => {
 	preparar();
 	const h = U.htmlPantalla();
-	cierto(/<h1>Álbum<\/h1>/.test(h) && />Obtenidas</.test(h) && />Avistadas</.test(h) && />Perdidas</.test(h) && />Rareza más alta</.test(h), 'resumen');
+	cierto(/<h1>Álbum<\/h1>/.test(h) && />Obtenidas</.test(h) && />Avistadas</.test(h) && />Perdidas</.test(h) && !/Rareza más alta|Con brillo/.test(h), 'resumen');
 	U.col.forEach(c => cierto(h.indexOf(U.esc(c.nombre)) > 0 && h.indexOf(c.grado) > 0, 'capítulo ' + c.nombre));
 	cierto(/al-carta nada/.test(h), 'hay siluetas sin filtros');
 	sinNumeros(h, 'pantalla');
-	cierto(U.htmlResumen({obtenidas: 1, avistadas: 0, perdidas: 0, colecciones: 1, rarezaMax: 0, foils: 0}).indexOf('Perdidas') < 0, 'sin perdidas no se nombran');
+	const r = U.htmlResumen({obtenidas: 3, avistadas: 0, perdidas: 0, colecciones: 1, porRareza: {1: 2, 3: 1}});
+	cierto(r.indexOf('Perdidas') < 0, 'sin perdidas no se nombran'); cierto(/Común<\/dt><dd>2</.test(r) && /Infrecuente<\/dt><dd>1</.test(r) && !/Poco común|Rara|rara/.test(r), 'solo las rarezas que se tienen');
+	const suyas = Object.keys(A.resumen(U.datos).porRareza).map(Number); cierto(suyas.length > 0); for (let n = 1; n <= 5; n++) cierto((U.htmlFiltros().indexOf('>' + U.rarezaNombre(n) + '</option>') > 0) === (suyas.indexOf(n) >= 0), 'filtro ' + n);
 	U.abiertos = {};
 	cierto(U.htmlCuerpo().indexOf('al-rejilla') < 0, 'capítulo cerrado: no pinta cartas');
 });

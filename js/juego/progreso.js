@@ -132,7 +132,7 @@ Game.Progreso = {
 		if (Game.Album) Game.Album.borrar();
 		Game.Progreso.partida = null;
 	},
-	/** «Borrar progreso» de Invocador (pantalla de título): pide confirmación DOS veces (decisión del usuario, 25-dic-2026). */
+	/** «Borrar progreso» de Opciones (pantalla de título): pide confirmación DOS veces (decisión del usuario, 25-dic-2026). */
 	pedirBorrar: function() {
 		if (typeof window === "undefined" || typeof window.confirm !== "function") return false;
 		if (!window.confirm("Se borrarán tu récord contra la CPU, los rivales desbloqueados, los logros, las lecciones de Aprende TRIKA, tu recorrido de Aventura y tu Álbum de cartas.\nSe conservan tus mazos y tus opciones.\n¿Borrar el progreso?")) return false;

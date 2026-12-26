@@ -24,7 +24,7 @@ function mundo() {
 const aleatorio = (w, semilla, mana) => Engine.randomDeck(w.Game.CARTAS, mana || 300, semilla).map(c => c.id);
 const sinOrden = ids => ids.slice().sort((a, b) => a - b).join();
 
-prueba('guardar, cargar, duplicar y borrar mazos en el localStorage falso (clave trika.mazos); nombres únicos y tope de 20', () => {
+prueba('guardar, cargar, duplicar y borrar mazos en el localStorage falso (clave trika.mazos); nombres únicos y tope de 5', () => {
 	const w = mundo(), M = w.M, ids = aleatorio(w, 1);
 	eq(M.listar(), []);
 	const r = M.guardar('  Mi   mazo ', ids); cierto(r.ok && r.nombre === 'Mi mazo', 'nombre limpio');
@@ -35,8 +35,10 @@ prueba('guardar, cargar, duplicar y borrar mazos en el localStorage falso (clave
 	eq(M.guardar('Renombrado', ids.slice(0, 5), 'Mi mazo').ok, true); eq(M.buscar('Mi mazo'), null); eq(M.buscar('Renombrado').ids.length, 5); eq(M.listar().length, 2);
 	cierto(M.borrar('Renombrado') && !M.borrar('Renombrado')); eq(M.listar().length, 1);
 	for (let i = 0; M.listar().length < M.MAX_MAZOS; i++) cierto(M.guardar('Relleno ' + i, [1, 2, 3]).ok);
-	const lleno = M.guardar('Uno más', [1]); cierto(!lleno.ok && lleno.razon === 'limite', 'máximo 20');
+	const lleno = M.guardar('Uno más', [1]); cierto(!lleno.ok && lleno.razon === 'limite', 'máximo 5'); eq(M.MAX_MAZOS, 5);
 	cierto(M.guardar(M.listar()[0].nombre, [1, 2], M.listar()[0].nombre).ok, 'con el tope se puede reemplazar uno existente');
+	w.datos['trika.mazos'] = JSON.stringify(Array.from({length: 9}, (x, i) => ({nombre: 'Viejo ' + i, ids: [1]}))); eq(M.listar().length, 9, 'los que ya había no se pierden');
+	eq(M.guardar('Otro', [1]).razon, 'limite'); cierto(M.guardar('Viejo 8', [2], 'Viejo 8').ok && M.borrar('Viejo 0')); eq(M.listar().length, 8, 'editar o borrar no quita los demás');
 	w.datos['trika.mazos'] = '{roto'; eq(M.listar(), [], 'datos dañados = lista vacía');
 	w.datos['trika.mazos'] = JSON.stringify([{nombre: 'x', ids: [1, 'a', 2]}, {nombre: 5}, null]); eq(M.listar().map(m => m.ids), [[1, 2]]);
 });
@@ -212,10 +214,11 @@ prueba('exportar e importar: ida y vuelta legal, no legal como borrador con avis
 	eq(M.importarTexto('1 2 3', 'de un archivo').nombre, 'de un archivo'); eq(M.importarTexto('[1, 2]').nombre, 'Mazo importado');
 	const n = M.listar().length; for (const malo of ['', '  ', 'hola', '99999', '{"ids": []}', new Array(501).fill(1).join() + ',1', 'x'.repeat(200001)]) eq(M.importarTexto(malo).ok, false, malo.slice(0, 20));
 	eq(M.listar().length, n, 'lo que falla no guarda nada');
+	M.listar().slice(2).forEach(m => { if (m.nombre !== '<b>Roto</b>') M.borrar(m.nombre); });   // sitio bajo el tope
 	M.importar('[1, 2]'); eq(M.vista, 'lista'); cierto(/NO ES LEGAL/.test(M.htmlLista()) && /data-acc="exportar"/.test(M.htmlLista()) && /data-acc="importar"/.test(M.htmlLista()), 'aviso y botones en la lista');
 	M.porExportar = '<b>Roto</b>'; cierto(M.htmlExportar().indexOf('<b>Roto') < 0 && /data-acc="descargar"/.test(M.htmlExportar()) && /data-acc="copiar"/.test(M.htmlExportar()));
 	M.vista = 'importar'; eq(M.tecla(27), true); eq(M.vista, 'lista', 'Esc vuelve a la lista');
-	for (let i = M.listar().length; i < 20; i++) M.importarTexto('[1, 2]'); r = M.importarTexto(t); eq(r.ok, false); cierto(/20/.test(r.mensaje));
+	for (let i = M.listar().length; i < 5; i++) M.importarTexto('[1, 2]'); r = M.importarTexto(t); eq(r.ok, false); cierto(/Máximo 5/.test(r.mensaje));
 });
 
 prueba('integración con el juego completo (main.js): Contra la CPU y Dos jugadores usan el mazo activo; Pruebas no; el ilegal cae a aleatorio', () => {

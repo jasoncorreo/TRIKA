@@ -195,6 +195,7 @@ Game.toggleOpponentAI = function() {
 
 /** Ayudas del menú: nombre y explicación. */
 Game.helpNames = {
+	"REDUCED_FX": ["Reducir efectos", "Menos partículas, sin rayos, sin destello de pantalla y sin temblor (accesibilidad y rendimiento); el sonido no cambia"],
 	"HELP_PREVIEW": ["Vista previa de la jugada", "Al pasar el ratón por una casilla: capturas, línea, daño, combos y maná que te queda"],
 	"HELP_MANA": ["Coste en rojo si no puedes pagar", "Las cartas que te dejarían en 0 de maná o menos (perderías) muestran su coste en rojo"],
 	"HELP_MANA_AVISO": ["Advertencia de maná insuficiente", "Al colocar una carta que te dejaría sin maná (perderías) sale una advertencia; repetir la jugada la hace igual"],
@@ -202,8 +203,7 @@ Game.helpNames = {
 	"SCREEN_SHAKE": ["Temblor de pantalla", "La pantalla tiembla en los golpes y da un zoom breve en las cadenas de bonos y en la jugada que gana"],
 	"FX.ILUSTRACIONES": ["Ilustraciones de las cartas", "El dibujo de la criatura en cada carta; apagadas, las cartas muestran solo el color, el marco y los números"],
 	"FX.FONDOS": ["Fondos pintados", "Un paisaje detrás del tablero y de los menús, que cambia con el lugar y con la partida; apagados, el fondo oscuro de siempre"],
-	"FX.FOIL": ["Brillo de rareza (foil)", "Las cartas Rara y Muy rara brillan con un efecto sutil; es solo estético (con «Reducir efectos» queda estático)"],
-	"REDUCED_FX": ["Reducir efectos", "Menos partículas, sin rayos, sin destello de pantalla y sin temblor (accesibilidad y rendimiento); el sonido no cambia"]
+	"FX.FOIL": ["Brillo de rareza (foil)", "Las cartas Rara y Muy rara brillan con un efecto sutil; es solo estético (con «Reducir efectos» queda estático)"]
 };
 
 /** Estado de una ayuda: las claves «FX.X» viven en Game.settings.FX (encendidas salvo que valgan false). */
@@ -228,37 +228,42 @@ Game.loadHelp = function() {
 	} catch (e) { /* sin almacenamiento: valores por defecto */ }
 };
 
+/**
+ * Opciones de juego y efectos: las mismas filas en el menú de la partida y en el principal (Opciones → Efectos y ayudas).
+ * @return {Array.<{texto: string, ayuda: string, on: boolean, js: string, bloqueada: (boolean|undefined), hacer: function()}>} `js` = lo mismo que hacer(), para onclick
+ */
+Game.filasAyudas = function() {
+	var filas = Object.keys(Game.helpNames).map(function(k) {
+		return {texto: Game.helpNames[k][0], ayuda: Game.helpNames[k][1], on: Game.helpGet(k), js: "Game.toggleHelp('" + k + "')", hacer: function() { Game.toggleHelp(k); },
+			bloqueada: k === "HELP_PREVIEW" && Game.vistaPreviaBloqueada()};   // según el nivel de la CPU (Game.vistaPreviaPermitida, js/interfaz/pista.js): se ve pero no se cambia
+	});
+	if (Game.Consejos)   // CONSEJOS DE LA GUÍA (17-dic-2026): se guardan aparte (trika.consejos) y valen en todos los modos
+		filas.push({texto: "Consejos de " + Game.GUIDE_NAME, ayuda: Game.GUIDE_NAME + " te explica las cosas la primera vez que pasan (Contra la CPU y examen final de Aprender)",
+			on: Game.Consejos.activos(), js: "Game.Consejos.alternar()", hacer: function() { Game.Consejos.alternar(); }});
+	if (Game.Globos)   // AVENTURA (25-dic-2026): frases del rival durante el duelo
+		filas.push({texto: "Frases del rival (Aventura)", ayuda: "En Aventura, tu rival comenta la partida de vez en cuando", on: Game.Globos.activos(), js: "Game.Globos.alternar()",
+			hacer: function() { Game.Globos.alternar(); }});
+	return filas;
+};
+
+/** Una fila de opción en el menú de la partida. */
+Game.filaMenu = function(f) {
+	return "<div class=\"item rule" + (f.bloqueada ? " bloqueada\"" : "\" onclick=\"" + f.js + "\"") + " title=\"" + f.ayuda + "\"><span>" + f.texto + "</span><b class=\"" +
+		(f.on && !f.bloqueada ? "on" : "off") + "\">" + (f.bloqueada ? "No disponible en este nivel" : (f.on ? "Sí" : "No")) + "</b></div>";
+};
+
 /** Muestra las ayudas en el menú de opciones (clic para encender o apagar). */
 Game.updateHelpDisplay = function() {
-	var str = "";
-	for (var k in Game.helpNames) {
-		var on = Game.helpGet(k);
-		if (k === "HELP_PREVIEW" && Game.vistaPreviaBloqueada()) {   // según el nivel de la CPU (Game.vistaPreviaPermitida, js/interfaz/pista.js): se ve pero no se cambia
-			str += "<div class=\"item rule bloqueada\" title=\"" + Game.helpNames[k][1] + "\"><span>" + Game.helpNames[k][0] +
-				"</span><b class=\"off\">No disponible en este nivel</b></div>";
-			continue;
-		}
-		str += "<div class=\"item rule\" onclick=\"Game.toggleHelp('" + k + "')\" title=\"" + Game.helpNames[k][1] + "\"><span>" +
-			Game.helpNames[k][0] + "</span><b class=\"" + (on ? "on" : "off") + "\">" + (on ? "Sí" : "No") + "</b></div>";
-	}
-	if (Game.Consejos) {   // CONSEJOS DE LA GUÍA (17-dic-2026): se guardan aparte (trika.consejos) y valen en todos los modos
-		var cons = Game.Consejos.activos();
-		str += "<div class=\"item rule\" onclick=\"Game.Consejos.alternar()\" title=\"" + Game.GUIDE_NAME + " te explica las cosas la primera vez que pasan (Contra la CPU y examen final de Aprender)\"><span>Consejos de " + Game.GUIDE_NAME + "</span><b class=\"" +
-			(cons ? "on" : "off") + "\">" + (cons ? "Sí" : "No") + "</b></div>";
-	}
-	if (Game.Globos) {   // AVENTURA (25-dic-2026): frases del rival durante el duelo
-		var glob = Game.Globos.activos();
-		str += "<div class=\"item rule\" onclick=\"Game.Globos.alternar()\" title=\"En Aventura, tu rival comenta la partida de vez en cuando\"><span>Frases del rival (Aventura)</span><b class=\"" + (glob ? "on" : "off") + "\">" + (glob ? "Sí" : "No") + "</b></div>";
-	}
 	var box = document.getElementById("help_popup");
 	if (box)
-		box.innerHTML = str;
+		box.innerHTML = Game.filasAyudas().map(Game.filaMenu).join("");
+	if (Game.Titulo && Game.Titulo.rellenarAjustes) Game.Titulo.rellenarAjustes();   // las mismas, en el menú principal
 	if (Game.Sound && Game.Sound.actualizarMenu) Game.Sound.actualizarMenu();   // Opciones → Sonido (Música / Efectos)
 };
 
 /** ¿La vista previa de la jugada está vetada en este nivel? (Game.vistaPreviaPermitida la define la «Pista»; sin ella, nunca.) */
 Game.vistaPreviaBloqueada = function() {
-	return typeof Game.vistaPreviaPermitida === "function" && !Game.vistaPreviaPermitida();
+	return !Game.enMenu && typeof Game.vistaPreviaPermitida === "function" && !Game.vistaPreviaPermitida();
 };
 
 /** Enciende o apaga una ayuda. */

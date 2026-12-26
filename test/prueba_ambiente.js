@@ -29,23 +29,23 @@ prueba('la Aventura usa el fondo de cada lugar', () => {
 	for (const lugar of Object.keys(sb.Game.AVENTURA.NODOS)) assert(m.A.LUGARES[lugar], 'sin fondo: ' + lugar);
 	assert.strictEqual(m.A.elegir('cpu', 5, 'nexoN'), 'nexo');
 });
-prueba('sin lugar, sale de la semilla; Aprender, el estudio', () => {
+prueba('sin lugar, sale de la semilla; Aprender, el tapete de siempre', () => {
 	const m = mundo(), vistos = new Set();
 	for (let s = 0; s < 40; s++) { vistos.add(m.A.elegir('red', s)); assert.strictEqual(m.A.elegir('red', s), m.A.elegir('cpu', s)); }
 	assert.strictEqual(vistos.size, m.A.BATALLA.length);
-	assert.strictEqual(m.A.elegir('tutorial', 3), 'estudio');
+	assert.strictEqual(m.A.elegir('tutorial', 3), 'basico');
 	for (const rara of [undefined, NaN, -7, 1e12, 'x', Infinity]) assert(m.A.BATALLA.includes(m.A.elegir('cpu', rara)), String(rara));
 });
 prueba('existen los archivos de todos los fondos y el tablero', () => {
-	const m = mundo(), ids = new Set(m.A.BATALLA.concat(Object.values(m.A.LUGARES), m.A.OTROS));
+	const m = mundo(), ids = new Set(m.A.BATALLA.concat(Object.values(m.A.LUGARES), m.A.OTROS));   // BASICO no tiene archivo propio
 	const faltan = [...ids].map(m.A.archivo).concat('img/tablero.webp').filter(r => !fs.existsSync(path.join(raiz, r)));
 	for (const c of leer('styles.css').matchAll(/url\("(img\/fondos\/[^"]+)"\)/g)) if (!fs.existsSync(path.join(raiz, c[1]))) faltan.push(c[1]);
 	assert.deepStrictEqual(faltan, []);
 });
-prueba('el cambio espera a que cargue y funde las dos capas', () => {
+prueba('el cambio espera a que cargue y funde las dos capas; el tapete antiguo no se ve mientras tanto', () => {
 	const m = mundo();
 	m.A.poner('bosque');
-	assert.strictEqual(m.e.hidden, true);
+	assert.strictEqual(m.e.hidden, false); assert(!m.capas[0].clases.has('ver'));
 	m.cargar();
 	assert.strictEqual(m.e.hidden, false);
 	assert(m.capas[0].clases.has('ver') && /bosque\.jpg/.test(m.capas[0].style.backgroundImage));
@@ -59,6 +59,13 @@ prueba('si se pide otro mientras carga, gana el último', () => {
 	m.A.poner('bosque'); const vieja = m.imagenes[0];
 	m.A.poner('hielo'); m.cargar(); vieja.onload();
 	assert(/hielo\.jpg/.test(m.capas[0].style.backgroundImage) && !m.capas[1].style.backgroundImage);
+});
+prueba('Aprender quita el paisaje; si el primer fondo falla vuelve el tapete, y si falla otro sigue el anterior', () => {
+	const m = mundo();
+	m.A.poner('bosque'); m.cargar(); m.Game.modo = 'tutorial'; m.A.partida(1);
+	assert.strictEqual(m.e.hidden, true); assert.strictEqual(m.imagenes.length, 1); assert(!m.capas[0].clases.has('ver'));
+	m.A.poner('fuego'); assert.strictEqual(m.e.hidden, false); m.imagenes[1].onerror(); assert.strictEqual(m.e.hidden, true);
+	m.A.poner('hielo'); m.cargar(); m.A.poner('agua'); m.imagenes[3].onerror(); assert.strictEqual(m.e.hidden, false);
 });
 prueba('fases y final', () => {
 	const m = mundo();

@@ -2,7 +2,7 @@
 
 /**
  * AMBIENTE DE LA PARTIDA (25-dic-2026, pedido del usuario): fondos pintados detrás del tablero que cambian según dónde y cómo va la partida.
- *  - Aventura: el del lugar del mapa (LUGARES). Aprender: el estudio de la guía. Los demás modos: uno de BATALLA, que sale de la semilla
+ *  - Aventura: el del lugar del mapa (LUGARES). Aprender: BASICO, el tapete de siempre (decisión del usuario, 26-dic-2026). Los demás modos: uno de BATALLA, que sale de la semilla
  *    (en red los dos ven el mismo).
  *  - Las fases de Game.Tension oscurecen y encienden el velo (clases fase1 y fase2 de #ambiente, styles.css).
  *  - Al terminar: «victoria» o «derrota» (el empate, como en la música, es «derrota»).
@@ -21,7 +21,9 @@ Game.Ambiente = (function() {
 		"umbra/atajo_rio": "agua", "umbra/cruce": "bosque", "umbra/camino": "tierra",
 		"ferrum/plaza": "rayo", "ferrum/sotano": "nexo", "ferrum/tejados": "rayo", "ferrum/canales": "agua", "ferrum/mercado": "nexo", "ferrum/talleres": "fuego",
 		"ferrum/pararrayos": "rayo", "ferrum/torre": "rayo", "ferrum/galeria": "nexo"};
-	A.OTROS = ["isla", "victoria", "derrota", "estudio"];
+	A.OTROS = ["isla", "victoria", "derrota"];
+	/** El tapete de siempre (img/board-mat.jpg, sin paisaje): las partidas de entrenamiento. */
+	A.BASICO = "basico";
 
 	var pedido = null, visible = null, frente = 0;   // fondo pedido, fondo a la vista y capa (0 | 1) que lo muestra
 
@@ -34,7 +36,7 @@ Game.Ambiente = (function() {
 
 	/** Fondo de una partida (pura). @param {string} modo; @param {number} semilla; @param {string=} lugar de la Aventura */
 	A.elegir = function(modo, semilla, lugar) {
-		if (modo === "tutorial") return "estudio";
+		if (modo === "tutorial") return A.BASICO;
 		if (lugar && A.LUGARES[lugar]) return A.LUGARES[lugar];
 		var n = Math.floor(Math.abs(Number(semilla)));
 		return A.BATALLA[(isFinite(n) ? n : 0) % A.BATALLA.length];
@@ -44,13 +46,27 @@ Game.Ambiente = (function() {
 	/** Fondo pedido (el que se ve o el que está cargando). */
 	A.actual = function() { return pedido; };
 
-	/** Cambia de fondo con un fundido; mientras carga (o si falla) sigue el anterior. */
+	/** Quita el paisaje: queda el tapete de siempre. */
+	function quitar(e) {
+		var c = capas(e), i;
+		for (i = 0; i < c.length; i++) clase(c[i], "ver", false);
+		if (e) e.hidden = true;
+		visible = null;
+	}
+
+	/**
+	 * Cambia de fondo con un fundido; mientras carga sigue el anterior. Si no había ninguno, el tablero recortado sale ya sobre negro y el paisaje aparece
+	 * poco a poco: así no se ve primero el tapete antiguo (era un salto al empezar la partida). Si el primero falla, se vuelve al tapete.
+	 */
 	A.poner = function(id) {
 		if (id === pedido) return;
 		pedido = id;
 		var e = el();
 		if (!e || !A.activo() || typeof Image !== "function") return;
+		if (id === A.BASICO) { quitar(e); return; }
+		if (visible === null) e.hidden = false;
 		var img = new Image();
+		img.onerror = function() { if (pedido === id && visible === null) e.hidden = true; };
 		img.onload = function() {
 			if (pedido !== id || !A.activo()) return;   // mientras cargaba se pidió otro
 			var c = capas(e);
@@ -61,7 +77,6 @@ Game.Ambiente = (function() {
 			clase(c[1 - nueva], "ver", false);
 			frente = nueva;
 			visible = id;
-			e.hidden = false;
 		};
 		img.src = A.archivo(id);
 	};
@@ -71,7 +86,7 @@ Game.Ambiente = (function() {
 		A.fase(0);
 		var lugar = (Game.modo === "cpu" && Game.Aventura) ? Game.Aventura.actual : null, id = A.elegir(Game.modo, semilla, lugar);
 		A.poner(id);
-		if (Game.Sonoro) Game.Sonoro.partida(id, lugar);   // el sonido del mismo lugar
+		if (Game.Sonoro) Game.Sonoro.partida(id === A.BASICO ? "estudio" : id, lugar);   // el sonido del mismo lugar
 	};
 
 	/** Fase de la tensión (0, 1, 2; Game.Tension.fase()): el velo se oscurece y se tiñe de brasa. */
@@ -103,16 +118,17 @@ Game.Ambiente = (function() {
 	A.aplicar = function() {
 		var si = A.activo(), e = el();
 		clase(typeof document !== "undefined" ? document.body : null, "con-fondos", si);
-		if (!si) {
-			if (e) e.hidden = true;
-			visible = null;
-		} else if (pedido) {
+		if (!si) quitar(e);
+		else if (pedido) {
 			var id = pedido;
 			pedido = null;
 			A.poner(id);
 		}
 	};
-	A.setup = A.aplicar;
+	A.setup = function() {
+		A.aplicar();
+		if (A.activo() && typeof Image === "function") new Image().src = "img/tablero.webp";   // el tablero, listo antes de la primera partida
+	};
 
 	return A;
 })();
