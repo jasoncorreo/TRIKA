@@ -49,6 +49,7 @@ function viaje(P) {
 		if (!m.finPartidas && A.temporada(v)) { m.finPartidas = m.partidas; m.finVictorias = m.victorias; m.finNudos = v.nudos; m.finCompras = m.compras; if (!P.sigue) break; }
 		if (P.todo) { const w = A.leer(), act = Object.keys(G.ECONOMIA.actividades).find(id => w.actividad ? w.actividad.nodo === id : A.estado(id, w) === 'abierto' && G.Actividades.inscribir(id, w)); if (act) { A.guardar(w); actividad(act); continue; } }   // torneo y expediciones, en cuanto se pueden pagar
 		const libre = l.filter(id => { const c = E.viaje(id, v); if (c && E.viajar(id, v)) { m.viajes += c; A.guardar(v); return true; } return !c; });
+		if (P.todo) { const w = A.leer(); let n = 0; G.Atlas.regiones().forEach(q => G.Atlas.pasos(q, w).forEach(x => { if (x.listo && G.Atlas.abrirPaso(x.id, w) >= 0) n++; })); if (n) { m.pasos = (m.pasos || 0) + n; A.guardar(w); } }
 		if (l.length && !libre.length) {   // solo queda lo de pago: trabajo si anda sin blanca y, si no, invocadores de paso
 			const w = A.leer(); if (E.hayTrabajo('nell', w)) { m.trabajos++; w.nudos += G.ECONOMIA.recuperacion.trabajo; A.guardar(w); } else lucha('umbra/pozas'); continue;
 		}

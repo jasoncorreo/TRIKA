@@ -27,6 +27,8 @@ Game.MapaUI = {
 			!!(typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 	},
 	sonar: function(k) { if (Game.Sound && Game.Sound.play) Game.Sound.play(k); },
+	/** Sonido al abrir un paso, según el obstáculo. */
+	SONIDO_PASO: {puente: "ELEM_BOSQUE", tronco: "ELEM_TIERRA", alud: "ELEM_HIELO", vado: "ELEM_AGUA", esclusa: "ELEM_AGUA", giratorio: "ELEM_RAYO", corriente: "ELEM_VIENTO"},
 	musica: function(k) { if (k && Game.Sound && Game.Sound.musica) Game.Sound.musica("lugar:" + k); },
 	esc: function(s) { return Game.Tutorial.esc(s); },
 	grafo: function() { return Game.Aventura.grafo(Game.MapaUI.region); },
@@ -42,7 +44,7 @@ Game.MapaUI = {
 		if (ka === "nada" || kb === "nada" || (ka === "avistado" && kb === "avistado")) return "oculta";
 		var A = Game.Aventura, a = A.estado(r.de, v), b = A.estado(r.a, v), si = A.superado(r.de, v), sj = A.superado(r.a, v);
 		if (a === "oculto" || b === "oculto") return "oculta";
-		if (!A.rutaAbierta(r, v)) return /^decision:/.test(r.abre) ? "cerrada" : "oculta";
+		if (!A.rutaAbierta(r, v)) return r.corte ? "cortada" : /^decision:/.test(r.abre) ? "cerrada" : "oculta";
 		if (si && sj) return "hecha";
 		return (si && b !== "cerrado") || (sj && a !== "cerrado") ? "abierta" : "cerrada";
 	},
@@ -64,11 +66,14 @@ Game.MapaUI = {
 			var c = U.claseRuta(r, v), d = U.trazo(g, r);
 			if (c !== "oculta") h.push('<path class="sombra" d="' + d + '"/>');
 			h.push('<path data-ruta="' + i + '" class="' + c + '" d="' + d + '"/>');
+			if (r.corte && v.nuevos.indexOf("paso:" + r.corte.id) >= 0 && c !== "oculta") h.push('<path class="trazo" pathLength="1" d="' + d + '"/>');   // se dibuja al enseñarlo
 		});
 		h.push("</svg>");
+		Game.Atlas.pasos(region, v).forEach(function(p) { h.push(U.htmlPaso(p, g, v)); });
 		Object.keys(g.NODOS).forEach(function(id) {
 			var n = g.NODOS[id], e = A.estado(id, v), c = Game.Atlas.conocimiento(id, v);
 			if (c === "nada") return;
+			if (n.sellos && c === "descubierto") h.push(U.htmlBarrera(id, g, v));
 			if (c === "avistado") {   // una silueta encima de las nubes: ni su nombre ni qué es
 				h.push('<button type="button" class="av-nodo avistado' + (v.destino === id ? " destino" : "") + (id === elegido ? " elegido" : "") + '" data-lugar="' + id + '" style="' + U.pos(g, n.x, n.y) + '" aria-label="' + U.esc(Game.Atlas.nombre(id, v)) + ", entre nubes" +
 					(v.destino === id ? ", marcado como destino" : "") + '"' + (id === elegido ? ' aria-current="true"' : "") + '><span aria-hidden="true">?</span>' + (id === elegido || v.destino === id ? '<em aria-hidden="true">' + U.esc(Game.Atlas.nombre(id, v)) + "</em>" : "") + "</button>");
@@ -81,6 +86,21 @@ Game.MapaUI = {
 		});
 		h.push('<div id="av-ficha" style="' + U.pos(g, n0.x, n0.y) + '" aria-hidden="true">' + (Game.Trika ? Game.Trika.svg("habla", Game.Postura.mano(v)) : "") + "</div>");
 		return h.join("");
+	},
+
+	/** Un obstáculo del camino: cerrado, es un botón con su ficha; abierto, se queda pintado en el mapa. */
+	htmlPaso: function(p, g, v) {
+		var U = Game.MapaUI, ver = v.nuevos.indexOf("paso:" + p.id) >= 0, img = function(si) { return '<img src="img/aventura/atlas/' + p.c.tipo + (si ? "_1" : "_0") + '.webp" alt="" draggable="false">'; }, en = U.pos(g, p.x, p.y) + (p.c.ancho ? ";width:" + p.c.ancho + "%" : "");
+		if (p.abierto) return '<i class="av-paso hecho' + (ver ? " cambia" : "") + '" data-paso="' + p.id + '" style="' + en + '" aria-hidden="true">' + (ver ? img(false) : "") + img(true) + "</i>";
+		return '<button type="button" class="av-paso' + (p.listo ? " listo" : "") + (U.paso === p.id ? " elegido" : "") + '" data-paso="' + p.id + '" style="' + en + '" aria-label="' + U.esc(p.c.nombre) + ", paso cerrado" + (p.listo ? ", ya puedes abrirlo" : "") + '">' + img(false) + "</button>";
+	},
+	/** Barrera de la Arena con sus tres sellos; al encenderse el último, se deshace la próxima vez que se mira. */
+	htmlBarrera: function(id, g, v) {
+		var n = g.NODOS[id], l = Game.Atlas.sellos(id, v), nuevo = l.some(function(s) { return v.nuevos.indexOf("sello:" + s.id) >= 0; }), todos = l.every(function(s) { return s.encendido; });
+		if (todos && !nuevo) return "";
+		return '<div class="av-barrera' + (todos ? " completa" : "") + '" style="' + Game.MapaUI.pos(g, n.x, n.y) + '" aria-hidden="true">' + l.map(function(s, i) {
+			return '<img class="s' + i + (s.encendido ? " si" : "") + (v.nuevos.indexOf("sello:" + s.id) >= 0 ? " nuevo" : "") + '" src="img/aventura/atlas/sello_' + (s.encendido ? 1 : 0) + '.webp" alt="">';
+		}).join("") + "</div>";
 	},
 
 	/** Lo que se puede hacer en un lugar: [{k: orden, t: texto, npc, oro}]. */
@@ -170,13 +190,20 @@ Game.MapaUI = {
 			(no ? '<p class="av-falta">Te faltan ' + E.cr(c.garantia - v.nudos) + ".</p>" : "") + '<div class="av-acciones"><button type="button" class="oro" data-av="aceptar" data-npc="' + npc + '"' + (no ? " disabled" : "") +
 			'>Dejar la garantía y combatir</button><button type="button" data-av="no-aceptar">Ahora no</button></div></div>';
 	},
-	/** HTML de la ficha del lugar elegido. */
+	/** Ficha de un paso cerrado: qué lo cierra, qué hace falta, una pista y lo que se gana al abrirlo. */
+	htmlFichaPaso: function(p, v) {
+		var U = Game.MapaUI, f = Game.Atlas.falta(p, v), L = p.c.llave && Game.AVENTURA_LLAVES[p.c.llave];
+		return "<h2>" + U.esc(p.c.nombre) + '</h2><p class="av-estado cerrado">Paso cerrado</p><p>' + U.esc(p.c.texto) + "</p>" + (f.falta ? '<p class="av-falta">' + U.esc(f.falta) + "</p>" : "") + (f.pista ? '<p class="av-reto"><b>Pista.</b> ' + U.esc(f.pista) + "</p>" : "") +
+			(L ? "<dl><dt>Al abrirlo</dt><dd>Un camino más corto y +" + Game.Economia.cr(Game.ECONOMIA.pasos.premio) + "</dd></dl>" : "") + (L ? '<p class="av-porque">No hace falta para seguir la historia.</p>' : "") +
+			(p.listo ? '<div class="av-acciones"><button type="button" class="oro" data-av="paso" data-npc="' + p.id + '">' + U.esc(p.c.accion + " con " + Game.Aventura.nombreCarta(L.carta)) + "</button></div>" : "");
+	},
 	/** Ficha de un lugar que solo se adivina: ni nombre, ni qué hay, ni cuánto falta. */
 	htmlAvistado: function(id, v) {
 		var U = Game.MapaUI, si = v.destino === id;
-		return "<h2>" + U.esc(Game.Atlas.nombre(id, v)) + '</h2><p class="av-estado">Entre nubes</p><p>Todavía no se distingue qué es. Se verá cuando superes un lugar vecino.</p>' +
+		return "<h2>" + U.esc(Game.Atlas.nombre(id, v)) + '</h2><p class="av-estado">Entre nubes</p><p>' + U.esc(Game.Atlas.clase(id, v) || "Todavía no se distingue qué es.") + " Se verá bien cuando superes un lugar vecino.</p>" +
 			'<div class="av-acciones"><button type="button" data-av="marcar" aria-pressed="' + si + '">' + (si ? "Quitar la marca" : "Marcar como destino") + "</button></div>";
 	},
+	/** HTML de la ficha del lugar elegido. */
 	htmlPanel: function(id, v, noticias, saludo) {
 		var U = Game.MapaUI, A = Game.Aventura, n = A.nodo(id), e = A.estado(id, v);
 		if (Game.Atlas.conocimiento(id, v) === "avistado") return U.htmlAvistado(id, v);
@@ -192,7 +219,7 @@ Game.MapaUI = {
 	/** Diario: fama, mano, personajes conocidos, hazañas, pistas y la siguiente travesía. */
 	htmlDiario: function(v) {
 		var U = Game.MapaUI, A = Game.Aventura, P = Game.Postura, c = v.contadores, mano = P.mano(v), gente = Object.keys(Game.NPCS).filter(function(q) { return q !== "ulu" && !/^paso_/.test(q) && P.conocido(q, v); });
-		var p = Game.Hitos.siguientePista(v), precio = Game.ECONOMIA.pista_de_secreto, h = [];
+		var p = Game.Hitos.siguientePista(v), precio = Game.ECONOMIA.pista_de_secreto, h = [], cerrados;
 		var pendientes = v.pistas.filter(function(x) { return v.hitos.indexOf(x) < 0; }).map(Game.Hitos.buscar);
 		h.push('<div class="av-diario"><header><h2>Diario</h2><button type="button" data-av="cerrar-diario">Volver al mapa</button></header>');
 		h.push("<section><h3>Tu nombre</h3><p>" + P.FAMA[P.fama(v)] + ".</p><p>" + (mano === "abierta" ? "Tiendes la mano abierta: preguntas a los espíritus antes de llevarlos contigo." : mano === "cerrada" ? "Cierras la mano: mandas, y los espíritus obedecen." : "Aún no se sabe cómo tratas a los espíritus.") + "</p>" +
@@ -202,6 +229,9 @@ Game.MapaUI = {
 			return '<li><b style="color:' + N.color + '">' + U.esc(N.nombre) + '</b> <span class="av-postura ' + P.de(q, v) + '">' + P.NOMBRE[P.de(q, v)] + "</span>" + (r.v || r.d ? " <small>" + (r.v || 0) + "–" + (r.d || 0) + "</small>" : "") + (por.length ? "<br><small>" + por.map(U.esc).join(" ") + "</small>" : "") + "</li>";
 		}).join("") + "</ul>" : "<p>Todavía no conoces a nadie.</p>") + "</section>");
 		h.push("<section><h3>Hazañas</h3>" + (v.hitos.length ? "<ul>" + v.hitos.map(Game.Hitos.buscar).filter(Boolean).map(function(x) { return "<li>" + U.esc(x.nombre) + "</li>"; }).join("") + "</ul>" : "<p>Ninguna todavía. Algunas abren caminos.</p>") + "</section>");
+		if (v.llaves.length) h.push("<section><h3>Lo que puedes hacer en el mapa</h3><ul>" + v.llaves.map(function(k) { return "<li>" + U.esc(Game.Atlas.fraseLlave(k)) + "</li>"; }).join("") + "</ul></section>");
+		cerrados = Game.Atlas.regiones().reduce(function(l, q) { return l.concat(Game.Atlas.pasos(q, v).filter(function(x) { return !x.abierto; }).map(function(x) { return "<li>" + U.esc(x.c.nombre) + " <small>" + U.esc(A.grafo(q).nombre) + (x.listo ? " · ya puedes abrirlo" : "") + "</small></li>"; })); }, []);
+		if (cerrados.length) h.push("<section><h3>Pasos cerrados que has visto</h3><ul>" + cerrados.join("") + "</ul></section>");
 		h.push("<section><h3>Pistas</h3>" + (pendientes.length ? "<ul>" + pendientes.map(function(x) { return "<li>" + U.esc(x.pista) + "</li>"; }).join("") + "</ul>" : "") +
 			(p ? "<p>" + U.esc(Game.GUIDE_NAME) + " sabe algo sobre un camino que no sale en el mapa.</p><button type=\"button\" data-av=\"pista\"" + (v.nudos < precio ? " disabled" : "") + ">Pedir una pista por " + precio + " Cr</button>" : "<p>" + U.esc(Game.GUIDE_NAME) + " no tiene nada más que contarte por ahora.</p>") + "</section>");
 		if (A.vista("cierre_t1", "antes", v)) h.push("<section><h3>Nueva travesía</h3><p>La historia vuelve a empezar y puede salir de otra manera. Conservas cartas, coronas, hazañas, títulos y los caminos ya abiertos; los personajes recuerdan tus duelos, pero no tus respuestas.</p><button type=\"button\" data-av=\"travesia\">" +
@@ -213,6 +243,7 @@ Game.MapaUI = {
 	pintar: function() {
 		var U = Game.MapaUI, m = U.el("av-mapa"), t = U.el("av-titulo"), b = U.el("av-volver"), n = U.el("av-nudos"), g = U.grafo();
 		if (m) { m.innerHTML = U.htmlMapa(U.region, U.v, U.elegido); if (m.style) m.style.aspectRatio = g.ANCHO + " / " + g.ALTO; U.nublar(m, g); }
+		U.el().className = U.quieto() ? "quieto" : "";   // «Reducir efectos»: el mapa se queda fijo
 		if (t) t.textContent = U.region ? g.nombre : "Aventura";
 		if (b) b.textContent = U.region ? "← Mundo" : "← Volver";
 		if (n) n.textContent = Game.Economia.cr(U.v.nudos);
@@ -230,20 +261,29 @@ Game.MapaUI = {
 	 * mitad se vuelve a ver la próxima vez. Un toque o una tecla lo termina.
 	 */
 	despejar: function() {
-		var U = Game.MapaUI, T = Game.Atlas, region = U.region, v = U.v, l, c, b, m = U.el("av-mapa"), x;
+		var U = Game.MapaUI, T = Game.Atlas, region = U.region, v = U.v, l, c, b, m = U.el("av-mapa"), x, o, n, clase = function(sel, de, a) { if (m && m.querySelectorAll) Array.prototype.forEach.call(m.querySelectorAll(sel), function(e) { e.setAttribute("class", e.getAttribute("class").replace(de, a)); }); };
 		if (!U.abierto() || Game.NovelaUI.abierta() || Game.TiendaUI.abierta() || Game.Aventura.escenaPendiente(v)) return false;
 		l = T.porEnsenar(region, v);
 		c = T.claros(region, v).nuevos;
-		if (!l.length && !c.length) return false;
+		o = T.novedades(region, v);
+		if (!l.length && !c.length && !o.pasos.length && !o.sellos.length && !o.llaves.length) return false;
 		x = l.filter(function(id) { return id !== v.lugar; }).map(function(id) { return Game.Aventura.nodo(id).nombre; });
-		if (x.length) {
-			U.noticias = U.noticias.concat((l.indexOf(v.destino) >= 0 ? "Ya se ve el lugar que marcaste. " : "") + "Se abren las nubes: " + x.join(", ") + ".");
-			U.pintarPanel();
-		}
-		if (T.conNubes(region)) U.sonar("ELEM_VIENTO");
+		n = U.noticias.length;
+		if (x.length) U.noticias = U.noticias.concat((l.indexOf(v.destino) >= 0 ? "Ya se ve el lugar que marcaste. " : "") + "Se abren las nubes: " + x.join(", ") + ".");
+		o.pasos.forEach(function(p) { U.noticias = U.noticias.concat(p.hecho); });
+		o.sellos.forEach(function(s) { U.noticias = U.noticias.concat("Se enciende el sello del " + Game.Aventura.nodo(s).nombre + "."); });
+		if (o.sellos.length && Game.Aventura.ids(region).some(function(id) { x = T.sellos(id, v); return x.length && x.every(function(s) { return s.encendido; }); })) U.noticias = U.noticias.concat("Los sellos brillan a la vez y la barrera de la Arena se deshace.");
+		o.llaves.forEach(function(k) { U.noticias = U.noticias.concat("En el mapa: " + T.fraseLlave(k).charAt(0).toLowerCase() + T.fraseLlave(k).slice(1)); });
+		if (U.noticias.length > n) U.pintarPanel();
+		if (o.sellos.length) U.sonar("CRYSTAL");
+		else if (o.pasos.length) U.sonar(U.SONIDO_PASO[o.pasos[0].tipo] || "ELEM_VIENTO");
+		else if (c.length && T.conNubes(region)) U.sonar("ELEM_VIENTO");
 		b = l.filter(function(id) { return id !== v.lugar; })[0];
 		if (b && (b = U.boton(b)) && b.scrollIntoView) b.scrollIntoView({block: "nearest", inline: "center", behavior: U.quieto() ? "auto" : "smooth"});
-		if (m && m.querySelectorAll) Array.prototype.forEach.call(m.querySelectorAll(".porver"), function(e) { e.className = e.className.replace(" porver", U.quieto() ? "" : " llega"); });
+		clase(".porver", " porver", U.quieto() ? "" : " llega");
+		clase(".trazo", "trazo", U.quieto() ? "trazo fin" : "trazo va");
+		clase(".av-paso.cambia", " cambia", U.quieto() ? "" : " cambiando");
+		clase(".av-barrera", "av-barrera", U.quieto() ? "av-barrera fin" : "av-barrera va");
 		Game.Nubes.revelar(c, function() { if (T.ensenado(region, v)) Game.Aventura.guardar(v); });
 		return true;
 	},
@@ -251,7 +291,8 @@ Game.MapaUI = {
 	seguir: function() { return Game.MapaUI.contarPendiente() || Game.MapaUI.despejar(); },
 	pintarPanel: function() {
 		var U = Game.MapaUI, p = U.el("av-panel");
-		if (p) { p.innerHTML = U.htmlPanel(U.elegido, U.v, U.noticias, U.saludo); p.scrollTop = 0; }
+		var paso = U.paso && Game.Atlas.paso(U.paso, U.v);
+		if (p) { p.innerHTML = paso && !paso.abierto ? U.htmlFichaPaso(paso, U.v) : U.htmlPanel(U.elegido, U.v, U.noticias, U.saludo); p.scrollTop = 0; }
 	},
 
 	/** Abre el mapa. `ir` = lugar que queda elegido (por defecto, donde está la lechuza). Si hay una escena pendiente, se cuenta primero. */
@@ -282,6 +323,7 @@ Game.MapaUI = {
 		var U = Game.MapaUI, b;
 		U.region = Game.Aventura.regionDe(id);
 		U.elegido = id;
+		U.paso = "";
 		U.apuesta = "";
 		U.pintar();
 		U.musica(Game.Aventura.segunMano(U.grafo().musica, U.v));
@@ -319,6 +361,7 @@ Game.MapaUI = {
 		Game.Nubes.saltar();
 		if (id !== U.elegido) { U.noticias = []; U.saludo = !A.regionDe(id) && /abierto/.test(A.estado(id, U.v)) ? l[id] || "" : ""; }
 		U.elegido = id;
+		U.paso = "";
 		U.apuesta = "";
 		U.sonar("BUTTON");
 		if (Game.Sonoro && Game.Atlas.conocimiento(id, U.v) === "descubierto") Game.Sonoro.lugar(id);   // se oye el lugar que se mira
@@ -327,6 +370,31 @@ Game.MapaUI = {
 		b = U.boton(id);
 		if (b && b.focus) b.focus({preventScroll: true});
 		if (c && c.length > 1) U.andar(c);
+	},
+
+	/** Enseña la ficha de un paso cerrado. */
+	elegirPaso: function(id) {
+		var U = Game.MapaUI, b;
+		if (U.andando || !Game.Atlas.paso(id, U.v)) return;
+		Game.Nubes.saltar();
+		U.paso = id;
+		U.apuesta = "";
+		U.sonar("BUTTON");
+		U.pintar();
+		b = U.el("av-mapa");
+		b = b && b.querySelector && b.querySelector('[data-paso="' + id + '"]');
+		if (b && b.focus) b.focus({preventScroll: true});
+	},
+	/** Usa la llave: se guarda, se enseña el cambio y se abren las nubes de alrededor. */
+	abrirPaso: function(id) {
+		var U = Game.MapaUI, n = Game.Atlas.abrirPaso(id, U.v);
+		if (n < 0) return;
+		Game.Aventura.guardar(U.v);
+		U.paso = "";
+		U.saludo = "";
+		U.noticias = n ? ["+" + Game.Economia.cr(n) + " de quienes usan este camino."] : [];
+		U.pintar();
+		U.despejar();
 	},
 
 	/** La lechuza recorre el camino ruta a ruta y se queda en el último lugar. */
@@ -479,6 +547,7 @@ Game.MapaUI = {
 			U.pintar();
 			U.enfocar("[data-av=marcar]");
 		}
+		else if (k === "paso") U.abrirPaso(npc);
 		else if (k === "historia") { U.sonar("BUTTON"); U.contar({escena: n.escena, sec: Game.Aventura.seccionDe(id, U.v), nodo: id, npc: Game.Aventura.npcDe(id, U.v)}); }
 		else if (k === "recordar") { U.sonar("BUTTON"); U.recordar(id); }
 		else if (k === "viajar") U.viajar(id);
@@ -588,6 +657,7 @@ Game.MapaUI = {
 			while (t && t !== e && t.tagName !== "BUTTON") t = t.parentNode;
 			if (!t || t === e || t.disabled) return;
 			if ((q = t.getAttribute("data-lugar"))) U.elegir(q);
+			else if ((q = t.getAttribute("data-paso"))) U.elegirPaso(q);
 			else if ((q = t.getAttribute("data-av"))) U.accion(q, t.getAttribute("data-npc") || "");
 		}, false);
 		window.addEventListener("keydown", function(ev) {   // en captura: con el mapa abierto, las teclas no llegan al título ni a jaws

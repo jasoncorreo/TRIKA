@@ -1,127 +1,42 @@
 /**
- * Genera los iconos de la app instalable (PWA) en img/iconos/: el mismo emblema del favicon (tools/arte/favicon.py: trébol de
- * tres círculos dorados con gema celeste sobre degradado violeta/azul noche), con su misma geometría y colores, dibujado en
- * vectorial a 1024 px y reducido.
+ * Genera todos los iconos de TRIKA con el emblema de tools/arte/emblemas.js (La Tríada) sobre un degradado de violeta a azul noche:
  *
- *   icono-192.png, icono-512.png                    purpose "any": esquinas redondeadas transparentes y doble borde dorado
- *   icono-maskable-192.png, icono-maskable-512.png  purpose "maskable": fondo a sangre, sin bordes, emblema dentro del 80 % central
- *   apple-touch-icon.png (180x180)                  opaco, a sangre (iOS redondea las esquinas)
+ *   favicon.png (32), favicon-128.png               pestaña del navegador; el de 32 va sin marco y con trazos más gruesos para que se lea
+ *   img/iconos/icono-192.png, icono-512.png         "any": esquinas redondeadas transparentes y marco dorado
+ *   img/iconos/icono-maskable-192.png y -512.png    "maskable": fondo a sangre, sin marco, emblema dentro del círculo del 80 %
+ *   img/iconos/apple-touch-icon.png (180)           opaco, a sangre (iOS redondea las esquinas)
  *
- * Uso:  node tools/arte/iconos_pwa.js
- * Necesita Windows (PowerShell 5.1 con System.Drawing). El código se pasa con -Command (solo comillas simples).
+ * Uso:  node tools/arte/iconos_pwa.js [carpeta de prueba]      Necesita Microsoft Edge (dibuja el SVG) y ffmpeg (lo reduce).
  */
-"use strict";
-var fs = require("fs");
-var path = require("path");
-var execFileSync = require("child_process").execFileSync;
+'use strict';
+const fs = require('fs'), os = require('os'), path = require('path'), {execFile} = require('child_process'), EM = require('./emblemas.js');
+const RAIZ = path.join(__dirname, '..', '..'), SALIDA = process.argv[2] ? path.resolve(process.argv[2]) : RAIZ, L = 1024;
+const EDGE = ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe'].find(f => fs.existsSync(f));
+if (!EDGE) { console.error('Falta Microsoft Edge.'); process.exit(1); }
 
-var DESTINO = path.join(__dirname, "..", "..", "img", "iconos");
+/** r: radio de las esquinas (0 = a sangre). marco: con filo dorado. k: escala del emblema (4,1 = alto entero). g: grosor. */
+const icono = (r, marco, k, g) => `<svg xmlns="http://www.w3.org/2000/svg" width="${L}" height="${L}" viewBox="0 0 ${L} ${L}"><defs>${EM.DEFS}<linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2270"/><stop offset="1" stop-color="#1c1648"/></linearGradient><radialGradient id="luz"><stop offset="0" stop-color="#6a7be0" stop-opacity=".55"/><stop offset="1" stop-color="#6a7be0" stop-opacity="0"/></radialGradient></defs>` +
+	`<rect width="${L}" height="${L}" rx="${r}" fill="url(#cielo)"/><circle cx="512" cy="512" r="430" fill="url(#luz)"/>` + (marco ? `<rect x="22" y="22" width="980" height="980" rx="${r - 20}" fill="none" stroke="#e9c98a" stroke-width="26"/>` : '') + `<g transform="translate(512 512) scale(${k})">${EM.dibujo(g)}</g></svg>`;
+const HOJAS = {
+	marco: [icono(190, true, 4.05, 1.15), [['img/iconos/icono-512.png', 512], ['img/iconos/icono-192.png', 192], ['favicon-128.png', 128]]],
+	mini: [icono(170, false, 4.9, 1.7), [['favicon.png', 32]]],
+	sangre: [icono(0, false, 3.85, 1.15), [['img/iconos/icono-maskable-512.png', 512], ['img/iconos/icono-maskable-192.png', 192]]],
+	apple: [icono(0, false, 4.4, 1.15), [['img/iconos/apple-touch-icon.png', 180]]]
+};
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'trika-iconos-'));
+const corre = (prog, args, ms) => new Promise(ok => execFile(prog, args, {timeout: ms}, e => ok(e)));
 
-var CODIGO_PS = [
-	"$ErrorActionPreference = 'Stop'",
-	"Add-Type -AssemblyName System.Drawing",
-	"function Color($r, $g, $b, $a = 255) { [System.Drawing.Color]::FromArgb($a, $r, $g, $b) }",
-	"$oro = Color 233 201 138",
-	"$oroOsc = Color 168 128 58",
-	// rectángulo redondeado: x, y, lado y radio
-	"function Redondeado([single]$x, [single]$y, [single]$l, [single]$r) {",
-	"  $p = New-Object System.Drawing.Drawing2D.GraphicsPath",
-	"  $d = 2 * $r",
-	"  $p.AddArc($x, $y, $d, $d, 180, 90)",
-	"  $p.AddArc($x + $l - $d, $y, $d, $d, 270, 90)",
-	"  $p.AddArc($x + $l - $d, $y + $l - $d, $d, $d, 0, 90)",
-	"  $p.AddArc($x, $y + $l - $d, $d, $d, 90, 90)",
-	"  $p.CloseFigure()",
-	"  return $p",
-	"}",
-	"function Disco($g, $color, [single]$x0, [single]$y0, [single]$x1, [single]$y1) {",
-	"  $b = New-Object System.Drawing.SolidBrush $color",
-	"  $g.FillEllipse($b, $x0, $y0, $x1 - $x0, $y1 - $y0)",
-	"  $b.Dispose()",
-	"}",
-	// trébol y gema, con centro (cx, cy) y escala k (1 = tamaños de favicon.py)
-	"function Emblema($g, [single]$cx, [single]$cy, [single]$k) {",
-	"  $radio = 205 * $k; $dist = 150 * $k; $w = 62 * $k",
-	"  $rm = $radio - $w / 2",   // PIL traza el contorno hacia dentro; GDI+ lo centra en la línea
-	"  $aros = New-Object System.Drawing.Drawing2D.GraphicsPath",
-	"  foreach ($i in 0..2) {",
-	"    $a = (-90 + 120 * $i) * [math]::PI / 180",
-	"    $x = $cx + $dist * [math]::Cos($a); $y = $cy + $dist * [math]::Sin($a)",
-	"    $aros.StartFigure()",
-	"    $aros.AddEllipse([single]($x - $rm), [single]($y - $rm), [single](2 * $rm), [single](2 * $rm))",
-	"  }",
-	// sombra suave: trazos de ancho creciente y poca opacidad (GDI+ no tiene desenfoque)
-	"  foreach ($i in 0..7) {",
-	"    $p = New-Object System.Drawing.Pen (Color 10 6 30 36), ([single]($w + (-28 + 8 * $i) * $k))",
-	"    $g.DrawPath($p, $aros)",
-	"    $p.Dispose()",
-	"  }",
-	"  $p = New-Object System.Drawing.Pen $oro, ([single]$w)",
-	"  $g.DrawPath($p, $aros)",
-	"  $p.Dispose(); $aros.Dispose()",
-	"  $r = 78 * $k; $m = 22 * $k",
-	"  Disco $g $oro ($cx - $r - $m) ($cy - $r - $m) ($cx + $r + $m) ($cy + $r + $m)",
-	"  Disco $g (Color 111 200 255) ($cx - $r) ($cy - $r) ($cx + $r) ($cy + $r)",
-	"  Disco $g (Color 235 250 255) ($cx - $r * 0.45) ($cy - $r * 0.6) ($cx + $r * 0.05) ($cy - $r * 0.1)",
-	"}",
-	"function Lienzo($redondo, [single]$escala) {",
-	"  $formato = [System.Drawing.Imaging.PixelFormat]::Format32bppArgb",
-	"  if (-not $redondo) { $formato = [System.Drawing.Imaging.PixelFormat]::Format24bppRgb }",
-	"  $b = New-Object System.Drawing.Bitmap 1024, 1024, $formato",
-	"  $g = [System.Drawing.Graphics]::FromImage($b)",
-	"  $g.SmoothingMode = 'AntiAlias'",
-	"  $g.PixelOffsetMode = 'HighQuality'",
-	"  $todo = New-Object System.Drawing.Rectangle 0, 0, 1024, 1024",
-	"  $fondo = New-Object System.Drawing.Drawing2D.LinearGradientBrush $todo, (Color 58 34 112), (Color 28 22 72), ([single]90)",
-	"  if ($redondo) {",
-	"    $p = Redondeado 0 0 1024 190; $g.FillPath($fondo, $p); $p.Dispose()",
-	"    foreach ($borde in @(@(46, 932, 150, $oro, 52), @(107, 810, 103, $oroOsc, 14))) {",
-	"      $p = Redondeado $borde[0] $borde[0] $borde[1] $borde[2]",
-	"      $pluma = New-Object System.Drawing.Pen $borde[3], ([single]$borde[4])",
-	"      $g.DrawPath($pluma, $p)",
-	"      $pluma.Dispose(); $p.Dispose()",
-	"    }",
-	"    Emblema $g 512 552 1",
-	"  } else {",
-	"    $g.FillRectangle($fondo, $todo)",
-	// la caja del trébol queda centrada (su centro está 37.5 px por encima del centro de los aros)
-	"    Emblema $g 512 (512 + 37.5 * $escala) $escala",
-	"  }",
-	"  $fondo.Dispose(); $g.Dispose()",
-	"  return $b",
-	"}",
-	"function Guardar($src, $lado, $nombre) {",
-	"  $b = New-Object System.Drawing.Bitmap $lado, $lado, $src.PixelFormat",
-	"  $g = [System.Drawing.Graphics]::FromImage($b)",
-	"  $g.InterpolationMode = 'HighQualityBicubic'",
-	"  $g.PixelOffsetMode = 'HighQuality'",
-	"  $g.CompositingQuality = 'HighQuality'",
-	"  $a = New-Object System.Drawing.Imaging.ImageAttributes",
-	"  $a.SetWrapMode([System.Drawing.Drawing2D.WrapMode]::TileFlipXY)",
-	"  $r = New-Object System.Drawing.Rectangle 0, 0, $lado, $lado",
-	"  $g.DrawImage($src, $r, 0, 0, 1024, 1024, [System.Drawing.GraphicsUnit]::Pixel, $a)",
-	"  $a.Dispose(); $g.Dispose()",
-	"  $b.Save((Join-Path $env:ICONOS_DESTINO $nombre), [System.Drawing.Imaging.ImageFormat]::Png)",
-	"  $b.Dispose()",
-	"}",
-	"$any = Lienzo $true 1",
-	"Guardar $any 192 'icono-192.png'",
-	"Guardar $any 512 'icono-512.png'",
-	"$mask = Lienzo $false 1",   // a escala 1 el emblema (con su sombra) cabe en el círculo de radio 409 (80 %)
-	"Guardar $mask 192 'icono-maskable-192.png'",
-	"Guardar $mask 512 'icono-maskable-512.png'",
-	"$apple = Lienzo $false 1.12",
-	"Guardar $apple 180 'apple-touch-icon.png'",
-	"$any.Dispose(); $mask.Dispose(); $apple.Dispose()"
-].join("\n");
-
-if (process.platform !== "win32") {
-	console.error("Hace falta Windows (PowerShell con System.Drawing).");
-	process.exit(1);
+/** Cada hoja con su propio perfil de Edge (compartirlo lo deja colgado); si falla, un segundo intento. */
+async function dibujar(n) {
+	const html = path.join(tmp, n + '.html'), png = path.join(tmp, n + '.png');
+	fs.writeFileSync(html, `<!DOCTYPE html><meta charset="utf-8"><style>html,body{margin:0;background:transparent}svg{display:block}${EM.CSS}</style>${HOJAS[n][0]}`);
+	for (let v = 1; v < 3 && !fs.existsSync(png); v++) await corre(EDGE, ['--headless=new', '--disable-gpu', '--no-first-run', '--hide-scrollbars', '--force-device-scale-factor=1', '--default-background-color=00000000', '--user-data-dir=' + path.join(tmp, 'perfil_' + n + v), `--window-size=${L},${L}`, '--screenshot=' + png, 'file:///' + html.replace(/\\/g, '/')], 15000);
+	if (!fs.existsSync(png)) throw new Error('Edge no dibujó ' + n);
+	for (const [f, lado] of HOJAS[n][1]) {
+		const d = path.join(SALIDA, f); fs.mkdirSync(path.dirname(d), {recursive: true});
+		const e = await corre('ffmpeg', ['-v', 'error', '-y', '-i', png, '-vf', `scale=${lado}:${lado}:flags=lanczos,format=${/^(marco|mini)$/.test(n) ? 'rgba' : 'rgb24'}`, '-frames:v', '1', d], 15000);
+		if (e) throw e;
+	}
 }
-fs.mkdirSync(DESTINO, {recursive: true});
-var entorno = {};
-Object.keys(process.env).forEach(function(k) { entorno[k] = process.env[k]; });
-entorno.ICONOS_DESTINO = DESTINO;
-execFileSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", CODIGO_PS], {env: entorno, stdio: "inherit"});
-console.log("Iconos generados en " + DESTINO);
+Promise.all(Object.keys(HOJAS).map(dibujar)).then(() => console.log('Iconos generados en ' + SALIDA), e => { console.error(String(e)); process.exitCode = 1; })
+	.finally(() => { try { fs.rmSync(tmp, {recursive: true, force: true, maxRetries: 5, retryDelay: 200}); } catch (e) { /* Edge aún suelta su perfil */ } });

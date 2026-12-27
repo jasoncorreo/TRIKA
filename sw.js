@@ -9,8 +9,8 @@
  */
 
 // <generado por tools/pwa.js (npm run pwa): no editar a mano>
-var VERSION = "271226.1025";
-var HUELLA_MEDIOS = "2a9b27abbe2d";
+var VERSION = "271226.1513";
+var HUELLA_MEDIOS = "664df8b6464f";
 var PRECACHE = [
 	"basico/basico.css",
 	"basico/datos/ajustes.js",
@@ -41,6 +41,7 @@ var PRECACHE = [
 	"favicon-128.png",
 	"favicon.png",
 	"fonts/opensans-light-webfont.woff",
+	"img/aventura/dorso.webp",
 	"img/board-mat.jpg",
 	"img/bonus-num.png",
 	"img/bonus-text.png",
@@ -59,6 +60,16 @@ var PRECACHE = [
 	"img/portal.png",
 	"img/special.png",
 	"img/tablero.webp",
+	"img/ulu/azul_canta.webp",
+	"img/ulu/azul_celebra.webp",
+	"img/ulu/azul_duda.webp",
+	"img/ulu/azul_habla.webp",
+	"img/ulu/azul_parpadea.webp",
+	"img/ulu/violeta_canta.webp",
+	"img/ulu/violeta_celebra.webp",
+	"img/ulu/violeta_duda.webp",
+	"img/ulu/violeta_habla.webp",
+	"img/ulu/violeta_parpadea.webp",
 	"index.html",
 	"js/ajustes/niveles_ia.js",
 	"js/ajustes/settings.js",

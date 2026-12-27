@@ -22,7 +22,7 @@ Ulu (habla): Entre ronda y ronda puedes descansar. El pase no caduca.
 === victoria:paso_calculista
 [fondo: coliseo]
 [música: arena]
-El calculista recoge sus fichas y cuenta las tuyas. Le salen las mismas cuentas dos veces.
+La calculista recoge sus fichas y cuenta las tuyas. Le salen las mismas cuentas dos veces.
 Ulu (celebra): Una. Los contrapesos han bajado un palmo. ¿Lo hacen siempre?
 [duelo: paso_veterano]
 

@@ -98,7 +98,7 @@ Game.Nubes = (function() {
 		lienzos.chico = lienzo(ANCHO / 2, ALTO / 2);
 		if (!base || !lienzos.chico) { fallo = true; return false; }
 		lienzos.borrar = sprite([[0, "rgba(0,0,0,1)"], [0.55, "rgba(0,0,0,1)"], [1, "rgba(0,0,0,0)"]]);
-		lienzos.bola = sprite([[0, "rgba(255,240,226,1)"], [0.34, "rgba(234,211,216,0.97)"], [0.66, "rgba(188,164,193,0.78)"], [1, "rgba(150,128,170,0)"]], -14, -17);
+		lienzos.bola = sprite([[0, "rgba(250,236,226,0.8)"], [0.4, "rgba(234,214,218,0.5)"], [0.75, "rgba(210,190,210,0.16)"], [1, "rgba(200,180,205,0)"]], -8, -10);
 		lienzos.hondo = sprite([[0, "rgba(82,62,116,0.62)"], [0.5, "rgba(92,72,126,0.4)"], [1, "rgba(104,84,138,0)"]]);
 		lienzos.suave = sprite([[0, "rgba(246,232,232,0.9)"], [0.45, "rgba(224,206,222,0.55)"], [1, "rgba(200,180,212,0)"]]);
 

@@ -5,7 +5,7 @@
 [música: vn_tensa]
 [sonido: LIGHTNING]
 La escalera sube entre engranajes parados. Arriba, en un sello del tamaño de una campana, duerme {torre}.
-Ulu (habla): Mira el nudo: tres trazos. Línea acostada, línea de pie y línea cruzada.
+Ulu (habla): Mira el sello: tres trazos. Línea acostada, línea de pie y línea cruzada.
 Ulu (habla): Con los tres al terminar tu jugada, ganas. Una línea rival los apaga.
 [si: bandera farol_somna=descansa]
 Abajo, a lo lejos, brillan casi todos los faroles. Uno sigue apagado, sin prisa.
@@ -140,7 +140,7 @@ Tesa (neutral): Algo falló. Se revisa. La torre no se va a ningún lado.
 Corvin Dast (neutral): El dique aguanta otro intento. Respira.
 [fin]
 Ulu (habla): Una línea suya apaga tus trazos. Si tiene dos juntas, tápale el hueco.
-Ulu (celebra): Y si no sale el nudo, quitarle vida también vale. ¡Muchísimo!
+Ulu (celebra): Y si no salen los tres trazos, quitarle vida también vale. ¡Muchísimo!
 
 === repetir
 [fondo: cima_calma]

@@ -8,10 +8,10 @@
    "color": "#4f8fe6"
   },
   "milo": {
-   "corto": "MILO",
+   "corto": "MILI",
    "mazo": 11,
    "prefiere": "abierta",
-   "color": "#c98a4b",
+   "color": "#9aa84f",
    "elemento": 8,
    "ia": {
     "ofensivo": 0.3,

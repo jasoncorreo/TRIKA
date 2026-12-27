@@ -4,40 +4,46 @@
 [fondo: molino_interior]
 [música: molen]
 [sonido: PILE_OPEN]
-Entre los sacos hay un niño sentado, con una baraja vieja sobre las rodillas.
-[entra: Milo (sorpresa) derecha]
-Milo (sorpresa): ¡Ah! Eres tú. ¿Esa lechuza acaba de estornudar?
+Entre los sacos hay una niña pelirroja sentada, con una baraja vieja sobre las rodillas.
+Las gafas le quedan grandes. Los guantes, más.
+A su lado hay un oso de peluche muy viejo. Un ojo de botón le cuelga de un hilo.
+[entra: Mili (sorpresa) derecha]
+Mili (sorpresa): ¡Ah! Eres tú. ¿Esa lechuza acaba de estornudar?
 Ulu (celebra): Dos veces. Y también saluda. ¡Hola!
-Milo (alegre): ¡Yo sabía que el molino tenía algo! Estas cartas estaban en un saco.
-Milo (neutral): Hay una que no sirve. La pongo y no hace nada. Mira.
+Mili (alegre): ¡Yo sabía que el molino tenía algo! Estas cartas estaban en un saco.
+Mili (neutral): Hay una que no sirve. La pongo y no hace nada. Mira.
 Te da una carta cubierta de harina. El dibujo casi no se ve.
 [sonido: CRYSTAL]
 Dentro, muy lejos, alguien respira.
 Ulu (duda): Esa no está rota. Está sellada. ¿La sientes?
 [elección: c1_fia_oido]
 > Sostenerla en silencio (confianza milo +2)
-> Decirle a Milo que no está vacía (respeto milo +1)
+> Decirle a Mili que no está vacía (respeto milo +1)
 [si: opción 1]
 Esperas. La carta se entibia en tu palma, despacio, como una brasa bajo la harina.
 Ulu (habla): Las cartas no hablan, pero yo las siento. A esta algo la asusta.
-Milo (duda): ¿Por qué se quedó todo tan callado?
+Mili (duda): ¿Por qué se quedó todo tan callado?
 [si no]
-Milo (sorpresa): ¿Hay algo ahí? ¡Pero si es más flaca que una galleta!
+Mili (sorpresa): ¿Hay algo ahí? ¡Pero si es más flaca que una galleta!
 La carta pesa un poco más que hace un momento.
 [fin]
-Milo (alegre): ¡Juguemos! Si despierta contigo, es tuya. Yo solo la cuidaba.
+Mili (alegre): ¡Juguemos! Si despierta contigo, es tuya. Total, es solo un juego.
+Reparte las cartas antes de que contestes. Dos se le caen de los guantes.
+Luego sienta al oso de cara a ti.
+Mili (neutral): Él vigila. No se fía de nadie, pero ya se le pasará.
+Ulu (duda): Ese peluche me está mirando. No, en serio. Me está mirando.
 Ulu (habla): El orbe azul es tu maná. El rojo, tu vida. Ninguno vuelve porque sí.
 Ulu (habla): Colocar una carta te cuesta su maná. Míralo antes de soltarla.
 Ulu (habla): Si tu lado es mayor que el de la vecina, se voltea y pasa a ser tuya.
 Ulu (duda): Mayor, ¿eh? El empate no mueve a nadie. Ni con cara de pena.
 Ulu (habla): Y ojo: una carta solo ataca al llegar. Elige bien dónde aterriza.
 [si: fama temible]
-Milo (sorpresa): En la panadería dicen que no pierdes nunca. ¿Puedes ir despacito?
+Mili (sorpresa): En la panadería dicen que no pierdes nunca. ¿Puedes ir despacito?
 [si no]
 [si: travesía 2+]
-Milo (duda): ¿Ya jugamos esto? Me acuerdo de tus cejas con harina.
+Mili (duda): ¿Ya jugamos esto? Me acuerdo de tus cejas con harina.
 [si no]
-Milo (alegre): Yo casi nunca gano. Pero hoy desayuné dos veces.
+Mili (alegre): Yo casi nunca gano. Pero hoy desayuné dos veces. ¡Voy yo! ¿Voy yo?
 [fin]
 [fin]
 [duelo: milo]
@@ -45,66 +51,73 @@ Milo (alegre): Yo casi nunca gano. Pero hoy desayuné dos veces.
 === victoria
 [fondo: molino_interior]
 [música: vn_tranquila]
-[entra: Milo (sorpresa) derecha]
-Milo (sorpresa): ¡Ganaste! ¿Y despertó? ¿Qué hace? ¿Muerde?
+[entra: Mili (sorpresa) derecha]
+Mili (sorpresa): ¡Ganaste! ¿Y despertó? ¿Qué hace? ¿Muerde?
 La carta se enciende en tu mano sin que nadie la juegue. La harina cae al suelo.
 [sonido: RARE_REVEAL]
 [entra: {molen} centro]
 El sello brilla entero. Las aspas dejan de crujir. La carta flota sobre tu mano, a la espera.
 Ulu (habla): {molen}. Pasó por muchas manos. Ninguna supo despertarla.
 Ulu (celebra): Está tranquila. Y ahora tiene maestro. Pesa más, ¿verdad?
-Milo (sorpresa): Yo solo veo una lucecita. Es bonita. ¿Está contenta?
+Mili (sorpresa): Yo solo veo una lucecita. Es bonita. ¿Está contenta?
 Ulu (habla): Ella presta el poder. Tú decides para qué. Eso es invocar.
 [carta: molen]
 [fondo: molen_noche]
 [música: molen]
-[entra: Milo (alegre) izquierda]
-Milo (alegre): ¡Espera! Te vas, ¿verdad? Tienes harina hasta en las cejas.
+[entra: Mili (alegre) izquierda]
+Mili (alegre): ¡Espera! Te vas, ¿verdad? Tienes harina hasta en las cejas.
 Te pone en las manos un pan envuelto en un trapo.
 El trapo está tibio. Dentro del pan hay unas monedas pequeñas.
-Milo (alegre): Son cinco coronas. Juntaba para un trompo. Ya no lo quiero.
+Mili (alegre): Son cinco coronas. Juntaba para un trompo. Ya no lo quiero.
 [coronas: 5]
 Ulu (habla): Las coronas se ganan jugando. Estas, además, se cuidan.
-Milo (neutral): En la carreta de Nell hay de todo. Si tienes hambre, también.
-Milo (alegre): Vende cartas, faroles, cucharas... Mi mamá dice que no le preguntes el precio.
+Mili abraza al oso. El botón suelto se balancea.
+Mili (duda): Se le va a caer el ojo. Y mi mamá no tiene otro botón igual.
+Ulu (habla): En los caminos aparece de todo. Hasta botones.
+Mili (neutral): En la carreta de Nell hay de todo. Si tienes hambre, también.
+Mili (alegre): Vende cartas, faroles, cucharas... Mi mamá dice que no le preguntes el precio.
 [si: fama temible]
-Milo (sorpresa): En la panadería dicen que das miedo jugando. Yo les dije que comes pan.
+Mili (sorpresa): En la panadería dicen que das miedo jugando. Yo les dije que comes pan.
 [si no]
-Milo (alegre): En la panadería dicen que vas a volver mañana. Yo les dije que no.
+Mili (alegre): En la panadería dicen que vas a volver mañana. Yo les dije que no.
 [fin]
-Milo (neutral): Ah, y anoche una señora de anteojos preguntó por tu casa.
-Milo (sorpresa): Antes de que se prendieran las luces. Ya sabía tu nombre.
+Mili (neutral): Ah, y anoche una señora de anteojos preguntó por tu casa.
+Mili (sorpresa): Antes de que se prendieran las luces. Ya sabía tu nombre.
 Ulu (duda): Uy, uy. Antes de las luces yo ni había despertado.
-Milo (neutral): Por el sendero de los faroles se llega a Umbra. De noche no me dejan ir.
+Mili (neutral): Por el sendero de los faroles se llega a Umbra. De noche no me dejan ir.
 
 === derrota
 [fondo: molino_interior]
 [música: vn_tranquila]
-[entra: Milo (sorpresa) derecha]
-Milo (sorpresa): ¿Gané? ¿Yo? ¡Yo sabía! No, no sabía.
-Milo (alegre): La carta te espera en el saco. ¡Otra! ¡Otra!
+[entra: Mili (sorpresa) derecha]
+Mili (sorpresa): ¿Gané? ¿Yo? ¡Yo sabía! No, no sabía.
+Mili (alegre): La carta te espera en el saco. ¡Otra! ¡Otra!
 Ulu (habla): Mira el lado que toca al tuyo. Solo ese cuenta.
 Ulu (celebra): Un lado bajo pegado al borde no lo puede tocar nadie. Escóndelo ahí.
 
 === repetir
 [fondo: molino_interior]
 [música: molen]
-[entra: Milo (alegre) derecha]
+[entra: Mili (alegre) derecha]
 [varía]
-Milo (alegre): ¡Volviste! Estuve practicando contra la escoba. Le gané casi siempre.
-Milo (neutral): Es que la escoba no tiene cartas.
+Mili (alegre): ¡Volviste! Estuve practicando contra la escoba. Le gané casi siempre.
+Mili (neutral): Es que la escoba no tiene cartas.
 [o]
-Milo (neutral): Ahora les hablo a mis cartas antes de jugar. Por si acaso.
+Mili (neutral): Ahora les hablo a mis cartas antes de jugar. Por si acaso.
 Ulu (celebra): Haces bien. Que no contesten no quiere decir que no sientan.
 [o]
-Milo te espera con medio pan en cada mano.
-Milo (alegre): Uno es tuyo. El otro también, si ganas.
+Mili te espera con medio pan en cada mano.
+Mili (alegre): Uno es tuyo. El otro también, si ganas.
 [o]
 [si: postura milo=aliado]
-Milo (alegre): Juego contra ti, pero te echo porras a ti. ¿Se puede?
+Mili (alegre): Juego contra ti, pero te echo porras a ti. ¿Se puede?
 [si no]
-Milo (duda): ¿Y la carta de la lucecita? ¿La cuidas? ¿Todavía brilla?
+Mili (duda): ¿Y la carta de la lucecita? ¿La cuidas? ¿Todavía brilla?
 [fin]
-Tu carta se entibia un momento, sin que Milo lo note.
+Tu carta se entibia un momento, sin que Mili lo note.
+[o]
+El oso está sentado entre las dos barajas. El botón cuelga un poco más que ayer.
+Mili (neutral): No lo toques todavía. Primero tiene que confiar en ti.
+Ulu (duda): Yo le dije hola. No me contestó. Muy educado no es.
 [fin]
 [duelo: milo]

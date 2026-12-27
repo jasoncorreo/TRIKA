@@ -10,38 +10,43 @@
  *          Game.CARTAS_HISTORIA que da la primera victoria (si no la entrega la escena) | requiere: lugares superados | abre: hazaña que lo descubre |
  *          lleva: lugar del mundo al que saca | elemento: color
  *   RUTAS  {de, a, nombre, abre: hazaña o "decision:mano", secreta, curva: desvío lateral en píxeles}
- *   nubes, claro, zona, silueta y callada: lo que se sabe del mapa (Game.Atlas, js/juego/atlas.js; docs/ATLAS.md)
+ *          corte: {id, tipo, nombre, texto, llave, pista, accion, hecho, ancho (% del mapa; 7 si falta)}: paso cerrado a la vista; se abre con su llave (Game.AVENTURA_LLAVES) o con `abre`
+ *   abre puede ser también una condición compuesta: {y: [...]}, {o: [...]}, "lugar:umbra/cruce", "llave:agua", "paso:puente", "bandera:x=y", "mano:abierta"
+ *   nubes, claro, zona, silueta, muestra, sellos y callada: lo que se sabe del mapa (Game.Atlas, js/juego/atlas.js; docs/ATLAS.md)
  */
 Game.AVENTURA = {
-	ANCHO: 1536, ALTO: 1024, INICIO: "bosque", nombre: "Mundo", musica: "mapa", IMAGEN: "img/aventura/mapas/mundo.jpg",
+	ANCHO: 1536, ALTO: 1024, INICIO: "bosque", nombre: "Mundo", nubes: 2, NUBES: "img/aventura/nubes/mundo.webp", musica: "mapa", IMAGEN: "img/aventura/mapas/mundo.jpg",
 	NODOS: {
-		bosque: {nombre: "Bosque", x: 470, y: 745, tipo: "region", region: "umbra", elemento: "BOSQUE", texto: "Umbra, el bosque donde siempre atardece, y Molen, tu pueblo."},
-		agua: {nombre: "Agua", x: 112, y: 492, tipo: "rival", npc: "maren", elemento: "AGUA", escena: "m_agua", carta: "agua", fondo: "costa", texto: "Una costa que está perdiendo a sus espíritus."},
-		viento: {nombre: "Viento", x: 190, y: 128, tipo: "rival", npc: "invocador_viento", elemento: "VIENTO", escena: "m_viento", carta: "viento", texto: "Islas del cielo. No todas aparecen en el mapa."},
+		bosque: {nombre: "Bosque", x: 470, y: 745, claro: 170, zona: [440, 760, 250], tipo: "region", region: "umbra", elemento: "BOSQUE", texto: "Umbra, el bosque donde siempre atardece, y Molen, tu pueblo."},
+		agua: {nombre: "Agua", x: 112, y: 492, silueta: "Un rumor de olas", zona: [130, 470, 190], tipo: "rival", npc: "maren", elemento: "AGUA", escena: "m_agua", carta: "agua", fondo: "costa", texto: "Una costa que está perdiendo a sus espíritus."},
+		viento: {nombre: "Viento", x: 190, y: 128, claro: 95, silueta: "Algo que flota", zona: [150, 200, 150], tipo: "rival", npc: "invocador_viento", elemento: "VIENTO", escena: "m_viento", carta: "viento", texto: "Islas del cielo. No todas aparecen en el mapa."},
 		isla: {nombre: "Isla sin nombre", x: 322, y: 82, rotulo: "arriba", tipo: "secreto", npc: "encadenador", elemento: "NEUTRAL", escena: "m_isla", carta: "isla", abre: "isla_revelada", musica: "vn_tensa", texto: "Alguien no quería que la encontraras."},
-		nexoO: {nombre: "Nexo del Oeste", x: 352, y: 672, rotulo: "arriba", tipo: "rival", npc: "oren", elemento: "NEXO", escena: "m_nexo_oeste", carta: "nexo_oeste", texto: "Santuario neutral. Quien lo cruza elige su camino."},
-		nexoN: {nombre: "Nexo del Norte", x: 516, y: 262, tipo: "rival", npc: "oren", elemento: "NEXO", escena: "m_nexo_norte", carta: "nexo_norte", texto: "Santuario neutral, a las puertas de la tundra."},
-		nexoE: {nombre: "Nexo del Este", x: 1100, y: 636, tipo: "rival", npc: "oren", elemento: "NEXO", escena: "m_nexo_este", carta: "nexo_este", texto: "Santuario neutral, entre el volcán y el desierto."},
-		hielo: {nombre: "Hielo", x: 790, y: 118, tipo: "rival", npc: "vesna", elemento: "HIELO", escena: "m_hielo", carta: "hielo", musica: "hielo", texto: "Glaciar y tundra. Aquí todo tiene un orden."},
-		rayo: {nombre: "Rayo", x: 1262, y: 396, tipo: "region", region: "ferrum", elemento: "RAYO", requiere: ["bosque"], texto: "Ferrum, la ciudad del reloj que repite la misma hora."},
-		arena: {nombre: "Arena de la Gran Voluntad", x: 926, y: 284, tipo: "rival", npc: "maren", elemento: "ARENA", escena: "m_arena", carta: "arena", requiere: ["nexoO", "nexoN", "nexoE"], musica: "arena", texto: "El centro del torneo."},
-		fuego: {nombre: "Fuego", x: 1312, y: 150, tipo: "rival", npc: "brann", elemento: "FUEGO", escena: "m_fuego", carta: "fuego", musica: "fuego", texto: "Volcán y lava. El hogar del último campeón."},
-		tierra: {nombre: "Tierra", x: 1318, y: 690, tipo: "rival", npc: "invocador_desierto", elemento: "TIERRA", escena: "m_tierra", carta: "tierra", texto: "Montañas y desierto. Nada se desperdicia."},
-		veneno: {nombre: "Veneno", x: 800, y: 800, tipo: "rival", npc: "varek", elemento: "VENENO", escena: "m_veneno", carta: "veneno", requiere: ["arena"], musica: "veneno", texto: "Pantanos y zona muerta."}
+		nexoO: {nombre: "Nexo del Oeste", x: 352, y: 672, silueta: "Columnas blancas entre árboles", zona: [330, 640, 170], muestra: ["arena"], rotulo: "arriba", tipo: "rival", npc: "oren", elemento: "NEXO", escena: "m_nexo_oeste", carta: "nexo_oeste", texto: "Santuario neutral. Quien lo cruza elige su camino."},
+		nexoN: {nombre: "Nexo del Norte", x: 516, y: 262, silueta: "Columnas blancas entre peñas", zona: [500, 300, 190], muestra: ["arena"], tipo: "rival", npc: "oren", elemento: "NEXO", escena: "m_nexo_norte", carta: "nexo_norte", texto: "Santuario neutral, a las puertas de la tundra."},
+		nexoE: {nombre: "Nexo del Este", x: 1100, y: 636, silueta: "Columnas blancas entre palmeras", zona: [1080, 620, 190], muestra: ["arena"], tipo: "rival", npc: "oren", elemento: "NEXO", escena: "m_nexo_este", carta: "nexo_este", texto: "Santuario neutral, entre el volcán y el desierto."},
+		hielo: {nombre: "Hielo", x: 790, y: 118, silueta: "Un resplandor blanco", zona: [790, 140, 240], tipo: "rival", npc: "vesna", elemento: "HIELO", escena: "m_hielo", carta: "hielo", musica: "hielo", texto: "Glaciar y tundra. Aquí todo tiene un orden."},
+		rayo: {nombre: "Rayo", x: 1262, y: 396, silueta: "Relámpagos sin trueno", zona: [1240, 390, 220], tipo: "region", region: "ferrum", elemento: "RAYO", requiere: ["bosque"], texto: "Ferrum, la ciudad del reloj que repite la misma hora."},
+		arena: {nombre: "Arena de la Gran Voluntad", x: 926, y: 284, claro: 150, silueta: "Un anillo de piedra", sellos: ["nexoO", "nexoN", "nexoE"], zona: [900, 330, 230], tipo: "rival", npc: "maren", elemento: "ARENA", escena: "m_arena", carta: "arena", requiere: ["nexoO", "nexoN", "nexoE"], musica: "arena", texto: "El centro del torneo."},
+		fuego: {nombre: "Fuego", x: 1312, y: 150, silueta: "Un resplandor rojo", zona: [1290, 170, 210], tipo: "rival", npc: "brann", elemento: "FUEGO", escena: "m_fuego", carta: "fuego", musica: "fuego", texto: "Volcán y lava. El hogar del último campeón."},
+		tierra: {nombre: "Tierra", x: 1318, y: 690, silueta: "Dunas hasta el mar", zona: [1330, 720, 260], tipo: "rival", npc: "invocador_desierto", elemento: "TIERRA", escena: "m_tierra", carta: "tierra", texto: "Montañas y desierto. Nada se desperdicia."},
+		veneno: {nombre: "Veneno", x: 800, y: 800, silueta: "Una mancha violeta", zona: [[800, 810, 260], [690, 470, 230], [1000, 470, 170]], tipo: "rival", npc: "varek", elemento: "VENENO", escena: "m_veneno", carta: "veneno", requiere: ["arena"], musica: "veneno", texto: "Pantanos y zona muerta."}
 	},
 	RUTAS: [
 		{de: "bosque", a: "agua", curva: -70}, {de: "bosque", a: "nexoO"}, {de: "bosque", a: "rayo", nombre: "Camino de los pararrayos", abre: "rumbo_a_ferrum", curva: 60},
 		{de: "bosque", a: "veneno", nombre: "Sendero de la ciénaga", curva: -40}, {de: "agua", a: "nexoO", curva: -30}, {de: "agua", a: "viento", nombre: "La corriente", curva: -40},
-		{de: "viento", a: "isla", secreta: true}, {de: "viento", a: "hielo", nombre: "Corriente alta", abre: "viento_tres", curva: -70}, {de: "nexoO", a: "rayo", curva: -50},
-		{de: "nexoO", a: "nexoN", curva: 50}, {de: "nexoN", a: "hielo", curva: -25}, {de: "nexoN", a: "arena", curva: 30}, {de: "rayo", a: "nexoE", nombre: "Paso de las tormentas", abre: "tormentas", curva: 30},
+		{de: "viento", a: "isla", secreta: true}, {de: "viento", a: "hielo", nombre: "Corriente alta", abre: "viento_tres", curva: -20,
+			corte: {id: "corriente", tipo: "corriente", llave: "viento", nombre: "Corriente en contra", texto: "El aire sopla de frente y nadie llega al otro lado.", accion: "Calmar la corriente", hecho: "La corriente sopla mansa y se puede cruzar."}}, {de: "nexoO", a: "rayo", curva: -50},
+		{de: "nexoO", a: "nexoN", curva: 50}, {de: "nexoN", a: "hielo", curva: -25}, {de: "nexoN", a: "arena", curva: 30}, {de: "rayo", a: "nexoE", nombre: "Paso de las tormentas", abre: "tormentas", curva: 30,
+			corte: {id: "tormentas", tipo: "corriente", nombre: "Paso de las tormentas", texto: "Cae un rayo tras otro. No es el tiempo: alguien los llama.", pista: "Busca en Ferrum a quien llama las tormentas y gánale un duelo.", hecho: "Las tormentas se apartan del camino."}},
 		{de: "rayo", a: "veneno", curva: 40}, {de: "nexoE", a: "fuego", curva: -90}, {de: "nexoE", a: "tierra", curva: 25}, {de: "nexoE", a: "arena", curva: 40},
-		{de: "fuego", a: "hielo", nombre: "Ruta de la ceniza helada", abre: "ceniza_helada", curva: 50}, {de: "tierra", a: "veneno", curva: 80}, {de: "arena", a: "veneno", curva: 45}
+		{de: "fuego", a: "hielo", nombre: "Ruta de la ceniza helada", abre: "ceniza_helada", curva: 50}, {de: "tierra", a: "veneno", curva: 80}, {de: "arena", a: "veneno", curva: 45},
+		{de: "hielo", a: "arena", nombre: "Paso del glaciar", curva: 6, corte: {id: "alud", tipo: "alud", ancho: 5, llave: "rocas", nombre: "Alud en el paso", texto: "La nieve y las piedras tapan el camino que baja del glaciar.", accion: "Abrir paso en la nieve", hecho: "Se abre una zanja limpia entre la nieve."}}
 	]
 };
 
 Game.AVENTURA_REGIONES = {
 	umbra: {
-		nombre: "Umbra", ANCHO: 1536, ALTO: 1024, INICIO: "umbra/molen", mundo: "bosque", fin: "umbra/camino", nubes: true, NUBES: "img/aventura/nubes/umbra.webp", musica: "umbra", IMAGEN: "img/aventura/mapas/umbra.webp",
+		nombre: "Umbra", ANCHO: 1536, ALTO: 1024, INICIO: "umbra/molen", mundo: "bosque", fin: "umbra/camino", nubes: 1, NUBES: "img/aventura/nubes/umbra.webp", musica: "umbra", IMAGEN: "img/aventura/mapas/umbra.webp",
 		NODOS: {
 			"umbra/molen": {nombre: "Molen", x: 230, y: 700, claro: 170, zona: [250, 720, 240], tipo: "pueblo", capitulo: 1, npc: "milo", escena: "t1_c1_convocatoria", tienda: "nell", practica: "novato_del_torneo", musica: "molen", texto: "Tu pueblo, y el viejo molino que cruje de noche."},
 			"umbra/faroles": {nombre: "Sendero de los faroles", x: 440, y: 480, silueta: "Luces entre las nubes", zona: [470, 480, 190], tipo: "capitulo", capitulo: 2, npc: "tam", escena: "t1_c2_faroles", musica: "umbra", texto: "Alguien apaga los faroles. Su farolero ya tiene un sospechoso."},
@@ -57,29 +62,48 @@ Game.AVENTURA_REGIONES = {
 		RUTAS: [
 			{de: "umbra/molen", a: "umbra/faroles", curva: -30}, {de: "umbra/faroles", a: "umbra/quemado", secreta: true, curva: 30}, {de: "umbra/faroles", a: "umbra/molino_greta", curva: 30},
 			{de: "umbra/molino_greta", a: "umbra/claro", secreta: true, curva: 40}, {de: "umbra/molino_greta", a: "umbra/pozas", curva: -40}, {de: "umbra/pozas", a: "umbra/atajo_rio", secreta: true, curva: 40},
-			{de: "umbra/molino_greta", a: "umbra/cruce", curva: 30}, {de: "umbra/cruce", a: "umbra/molen", nombre: "Sendero de regreso", callada: true, curva: 90}, {de: "umbra/cruce", a: "umbra/camino", curva: 50}, {de: "umbra/cruce", a: "umbra/vivero", curva: 25}
+			{de: "umbra/molino_greta", a: "umbra/cruce", curva: 30}, {de: "umbra/cruce", a: "umbra/molen", nombre: "Sendero de regreso", callada: true, curva: 90}, {de: "umbra/cruce", a: "umbra/camino", curva: 50}, {de: "umbra/cruce", a: "umbra/vivero", curva: 25},
+			{de: "umbra/faroles", a: "umbra/pozas", nombre: "Sendero de los helechos", curva: -10, corte: {id: "tronco", tipo: "tronco", llave: "rocas", nombre: "Tronco caído", texto: "Un tronco enorme y varias rocas cierran el sendero de los helechos.", accion: "Apartar el tronco", hecho: "El sendero de los helechos queda libre."}},
+			{de: "umbra/pozas", a: "umbra/camino", nombre: "Puente del arroyo", curva: -30, corte: {id: "puente", tipo: "puente", llave: "puentes", nombre: "Puente roto", texto: "Faltan tablas en medio y las cuerdas cuelgan sobre el arroyo.", accion: "Reparar el puente", hecho: "El puente del arroyo vuelve a estar entero, con farol y todo."}},
+			{de: "umbra/vivero", a: "umbra/camino", nombre: "El vado", curva: 40, corte: {id: "vado", tipo: "vado", llave: "agua", nombre: "Vado crecido", texto: "El agua baja con fuerza y tapa las piedras de paso.", accion: "Bajar el agua", hecho: "El agua se calma y asoman las piedras del vado."}}
 		]
 	},
 	ferrum: {
-		nombre: "Ferrum", ANCHO: 1536, ALTO: 1024, INICIO: "ferrum/plaza", mundo: "rayo", fin: "ferrum/torre", musica: "ferrum", IMAGEN: "img/aventura/mapas/ferrum.webp",
+		nombre: "Ferrum", ANCHO: 1536, ALTO: 1024, INICIO: "ferrum/plaza", mundo: "rayo", fin: "ferrum/torre", nubes: 2, NUBES: "img/aventura/nubes/ferrum.webp", musica: "ferrum", IMAGEN: "img/aventura/mapas/ferrum.webp",
 		NODOS: {
-			"ferrum/plaza": {nombre: "Plaza del reloj", x: 300, y: 620, tipo: "pueblo", capitulo: 6, duelos: ["tesa", "otto"], escena: "t1_c6_hora_repetida", tienda: "edda_krell", musica: "ferrum", texto: "Son las siete. Llevan mucho siendo las siete."},
-			"ferrum/sotano": {nombre: "Sótano del reloj", x: 470, y: 330, tipo: "capitulo", capitulo: 7, npc: "cirel", escena: "t1_c7_sotano", carta: "sotano", musica: "sotano", texto: "Tres estatuas y alguien que parece haber esperado siempre."},
+			"ferrum/plaza": {nombre: "Plaza del reloj", x: 300, y: 620, claro: 170, zona: [300, 640, 240], tipo: "pueblo", capitulo: 6, duelos: ["tesa", "otto"], escena: "t1_c6_hora_repetida", tienda: "edda_krell", musica: "ferrum", texto: "Son las siete. Llevan mucho siendo las siete."},
+			"ferrum/sotano": {nombre: "Sótano del reloj", x: 470, y: 330, silueta: "Una cúpula verde", zona: [460, 360, 160], tipo: "capitulo", capitulo: 7, npc: "cirel", escena: "t1_c7_sotano", carta: "sotano", musica: "sotano", texto: "Tres estatuas y alguien que parece haber esperado siempre."},
 			"ferrum/tejados": {nombre: "Tejados escarchados", x: 640, y: 200, rotulo: "arriba", tipo: "secreto", npc: "tesa", escena: "t1_tejados", carta: "tejados", abre: "tesa_contrarreloj", musica: "hielo", texto: "Chimeneas, escarcha y una revancha sin público."},
-			"ferrum/canales": {nombre: "Canales", x: 640, y: 800, tipo: "opcional", npc: "paso_*", escena: "t1_canales", carta: "canales", musica: "talleres", texto: "Bajo el vapor se juega entre turno y turno."},
-			"ferrum/coliseo": {nombre: "Coliseo de la Campana", x: 400, y: 850, tipo: "copa", duelos: ["paso_calculista", "paso_veterano", "isaura_cobre"], escena: "copa_campana", requiere: ["ferrum/plaza"], musica: "arena", texto: "Una fundición convertida en coliseo. Tres rondas y una campana que no suena."},
-			"ferrum/astillero": {nombre: "Astillero sin Mar", x: 760, y: 915, tipo: "expedicion", duelos: ["paso_calculista", "paso_veterano"], escena: "expedicion_astillero", requiere: ["ferrum/sotano"], musica: "talleres", texto: "Un barco enorme en un canal seco. Nadie recuerda adónde iba."},
+			"ferrum/canales": {nombre: "Canales", x: 640, y: 800, silueta: "Vapor sobre el agua", zona: [640, 790, 190], tipo: "opcional", npc: "paso_*", escena: "t1_canales", carta: "canales", musica: "talleres", texto: "Bajo el vapor se juega entre turno y turno."},
+			"ferrum/coliseo": {nombre: "Coliseo de la Campana", x: 400, y: 850, silueta: "Una fundición apagada", zona: [390, 860, 170], tipo: "copa", duelos: ["paso_calculista", "paso_veterano", "isaura_cobre"], escena: "copa_campana", requiere: ["ferrum/plaza"], musica: "arena", texto: "Una fundición convertida en coliseo. Tres rondas y una campana que no suena."},
+			"ferrum/astillero": {nombre: "Astillero sin Mar", x: 760, y: 915, silueta: "Costillas de madera", zona: [770, 900, 160], tipo: "expedicion", duelos: ["paso_calculista", "paso_veterano"], escena: "expedicion_astillero", requiere: ["ferrum/sotano"], musica: "talleres", texto: "Un barco enorme en un canal seco. Nadie recuerda adónde iba."},
 			"ferrum/mercado": {nombre: "Mercado nocturno", x: 1020, y: 880, tipo: "secreto", escena: "t1_mercado", abre: "canales_cinco", tienda: {abierta: "lotte_brenn", cerrada: "lorne_vey"}, musica: "mercado", texto: "Abre cuando la plaza cree que duerme."},
-			"ferrum/talleres": {nombre: "Talleres", x: 920, y: 540, tipo: "capitulo", capitulo: 8, npc: "hob_calder", escena: "t1_c8_trato", requiere: ["ferrum/sotano"], musica: "talleres", texto: "Un hombre de voz tranquila ofrece candados para toda la ciudad."},
-			"ferrum/pararrayos": {nombre: "Campo de pararrayos", x: 1130, y: 250, tipo: "jefe", npc: "invocadora_tormentas", escena: "t1_pararrayos", musica: "arena", texto: "Varas de cobre hasta donde alcanza la vista."},
-			"ferrum/torre": {nombre: "Torre del Reloj", x: 1350, y: 560, tipo: "final", capitulo: 9, npcSegunMano: {abierta: "corvin_dast", cerrada: "tesa"}, escena: "t1_c9_torre", requiere: ["ferrum/talleres"],
+			"ferrum/talleres": {nombre: "Talleres", x: 920, y: 540, silueta: "Chimeneas con luz", zona: [920, 540, 240], tipo: "capitulo", capitulo: 8, npc: "hob_calder", escena: "t1_c8_trato", requiere: ["ferrum/sotano"], musica: "talleres", texto: "Un hombre de voz tranquila ofrece candados para toda la ciudad."},
+			"ferrum/pararrayos": {nombre: "Campo de pararrayos", x: 1130, y: 250, silueta: "Agujas de cobre", zona: [1130, 260, 220], tipo: "jefe", npc: "invocadora_tormentas", escena: "t1_pararrayos", musica: "arena", texto: "Varas de cobre hasta donde alcanza la vista."},
+			"ferrum/torre": {nombre: "Torre del Reloj", x: 1350, y: 560, silueta: "Una esfera blanca en lo alto", zona: [[1340, 560, 250], [860, 300, 190], [1200, 830, 130]], tipo: "final", capitulo: 9, npcSegunMano: {abierta: "corvin_dast", cerrada: "tesa"}, escena: "t1_c9_torre", requiere: ["ferrum/talleres"],
 				musica: {abierta: "torre_abierta", cerrada: "torre_cerrada"}, texto: "Arriba se decide qué clase de reloj tendrá la ciudad."},
 			"ferrum/galeria": {nombre: "Galería de las horas detenidas", x: 200, y: 170, tipo: "secreto", escena: "t1_galeria_horas", abre: "otto_maestria", musica: "sotano", texto: "Bajo el sótano, los relojes no se mueven."}
 		},
 		RUTAS: [
 			{de: "ferrum/plaza", a: "ferrum/sotano", nombre: "Escalera del contrapeso", curva: -30}, {de: "ferrum/sotano", a: "ferrum/galeria", secreta: true, curva: 20}, {de: "ferrum/plaza", a: "ferrum/tejados", secreta: true, curva: 60},
 			{de: "ferrum/plaza", a: "ferrum/canales", curva: 40}, {de: "ferrum/plaza", a: "ferrum/coliseo", curva: 30}, {de: "ferrum/canales", a: "ferrum/astillero", curva: 20}, {de: "ferrum/sotano", a: "ferrum/talleres", nombre: "Pasaje de las poleas", curva: -40}, {de: "ferrum/canales", a: "ferrum/mercado", secreta: true, curva: 40},
-			{de: "ferrum/canales", a: "ferrum/talleres", nombre: "Muelle de carga", curva: -30}, {de: "ferrum/talleres", a: "ferrum/pararrayos", curva: -30}, {de: "ferrum/talleres", a: "ferrum/torre", abre: "decision:mano", curva: 40}
+			{de: "ferrum/canales", a: "ferrum/talleres", nombre: "Muelle de carga", curva: -30}, {de: "ferrum/talleres", a: "ferrum/pararrayos", curva: -30}, {de: "ferrum/talleres", a: "ferrum/torre", abre: "decision:mano", curva: 40},
+			{de: "ferrum/plaza", a: "ferrum/talleres", nombre: "Puente giratorio", curva: 15, corte: {id: "giratorio", tipo: "giratorio", llave: "mecanismo", nombre: "Puente giratorio atascado", texto: "El puente quedó de lado cuando el reloj se paró. No llega a ninguna orilla.", accion: "Despertar el engranaje", hecho: "El puente gira y une las dos orillas."}},
+			{de: "ferrum/astillero", a: "ferrum/talleres", nombre: "Paso de la esclusa", curva: -20, corte: {id: "esclusa", tipo: "esclusa", llave: "agua", nombre: "Esclusa inundada", texto: "Las compuertas no abren y el agua se come la pasarela.", accion: "Bajar el agua", hecho: "Las compuertas ceden y la pasarela queda seca."}}
 		]
 	}
+};
+
+/**
+ * LLAVES DE EXPLORACIÓN (tabla aprobada por Yei, 26-dic-2026): lo que algunas cartas de la historia permiten hacer en el mapa. No van al mazo por ello ni
+ * cambian nada en un duelo. Todas salen de un capítulo, así que siempre llegan; las consigue quien supera `de` y ya no se pierden.
+ *   carta  clave de Game.CARTAS_HISTORIA | hace  «Con <carta> puedes …» | falta y pista  lo que dice un paso cerrado mientras no se tiene
+ */
+Game.AVENTURA_LLAVES = {
+	niebla: {carta: "farol", de: "umbra/faroles", hace: "distinguir algo entre las nubes más cercanas", falta: "", pista: ""},
+	rocas: {carta: "molino", de: "umbra/molino_greta", hace: "apartar troncos y rocas", falta: "Hace falta mucha fuerza.", pista: "Alguien fuerte duerme junto a unas aspas que no giran."},
+	puentes: {carta: "prestamo", de: "umbra/cruce", hace: "reparar puentes", falta: "Hace falta quien sepa construir.", pista: "En un cruce de caminos presumen de un gran constructor."},
+	viento: {carta: "candado", de: "umbra/camino", hace: "calmar el viento", falta: "Hace falta quien se entienda con el viento.", pista: "Sigue la historia de Umbra hasta el final."},
+	mecanismo: {carta: "horas", de: "ferrum/plaza", hace: "despertar mecanismos parados", falta: "Hace falta quien entienda de engranajes.", pista: "Alguien vela las horas en una plaza donde siempre son las siete."},
+	agua: {carta: "caldera", de: "ferrum/talleres", hace: "calmar las aguas", falta: "Hace falta quien mande sobre el agua.", pista: "En los talleres de Ferrum hay una caldera que no contesta."}
 };

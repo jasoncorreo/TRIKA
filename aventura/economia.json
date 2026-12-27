@@ -75,6 +75,7 @@
   "solo_no_obtenidas": true,
   "origen": "sets de su region"
  },
+ "pasos": {"premio": 25},
  "pista_de_secreto": 30,
  "carta_repetida": 30,
  "aventura_solo_cartas_obtenidas": true,

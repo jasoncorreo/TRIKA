@@ -69,6 +69,11 @@ prueba('Trika: tres expresiones distintas, SVG propio con ids únicos; sello por
 	cierto(/trika-duda/.test(s[2]) && /trika-celebra/.test(s[1]) && /trika-habla/.test(s[0]) && G.Trika.svg('nada').indexOf('trika-habla') > 0, 'clase por gesto, habla por defecto');
 	const a = G.Trika.svg('habla'), b = G.Trika.svg('habla'), ida = /id="(tk\d+)c"/.exec(a)[1], idb = /id="(tk\d+)c"/.exec(b)[1];
 	cierto(ida !== idb, 'cada figura usa degradados con ids propios');
+	// Ulu pintada: cada gesto tiene su imagen en los dos colores, y «habla» lleva encima el pico abierto y el parpadeo
+	for (const mano of ['abierta', 'cerrada']) for (const g of ['habla', 'celebra', 'duda']) {
+		const fig = G.Trika.svg(g, mano), rutas = [...fig.matchAll(/href="([^"]+)"/g)].map(m => m[1]);
+		eq(rutas.length, g === 'habla' ? 3 : 1, 'imágenes de ' + g); cierto(rutas.every(r => require('fs').existsSync(require('path').join(__dirname, '..', r)) && r.indexOf(mano === 'cerrada' ? 'violeta' : 'azul') > 0), rutas.join());
+	}
 	for (let i = 1; i <= 5; i++) cierto(/sello-/.test(G.Trika.sello(i)), 'sello ' + i);
 	cierto(G.Trika.sello(1) !== G.Trika.sello(4), 'el color del sello cambia con el bloque');
 });

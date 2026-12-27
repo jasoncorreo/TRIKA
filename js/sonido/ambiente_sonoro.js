@@ -36,7 +36,7 @@ Game.SONIDO_DE_LUGAR = {
  * no llevan voz (docs/LORE.md).
  */
 Game.VOZ_DE = {
-	ulu: ["ulu", 1], milo: ["nino", 1.06], tam: ["nino", 0.95], novato_del_torneo: ["hombre", 1.16],
+	ulu: ["ulu", 1], milo: ["nino", 1.12], tam: ["nino", 0.95], novato_del_torneo: ["hombre", 1.16],
 	greta: ["mujer", 0.86], maestra_odila: ["mujer", 0.9], rhea_vorn: ["mujer", 0.96], tesa: ["mujer", 1.06], cirel: ["mujer", 0.8], nell: ["mujer", 0.98], isaura_cobre: ["mujer", 0.78],
 	edda_krell: ["mujer", 0.84], lotte_brenn: ["mujer", 1.02], maren: ["mujer", 1], vesna: ["mujer", 1.04], invocadora_tormentas: ["mujer", 1.08],
 	bram_kessel: ["hombre", 1.08], otto: ["hombre", 0.96], hob_calder: ["hombre", 0.88], corvin_dast: ["hombre", 0.94], ivo_sarn: ["hombre", 1.12],

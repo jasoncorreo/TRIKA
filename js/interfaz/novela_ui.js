@@ -41,7 +41,7 @@ Game.NovelaUI = {
 	// ---------------------------------------------------------------- figuras
 	/** Rasgos de cada figura en penumbra: [alto, ancho de hombros, tocado, extras]. */
 	RASGOS: {
-		milo: [0.66, 0.72, "corto", ""], tam: [0.7, 0.74, "gorra", "farol"], greta: [0.96, 1.14, "trenza", ""], bram_kessel: [1, 1.16, "revuelto", ""],
+		milo: [0.66, 0.72, "melena", "lentes"], tam: [0.7, 0.74, "gorra", "farol"], greta: [0.96, 1.14, "trenza", ""], bram_kessel: [1, 1.16, "revuelto", ""],
 		maestra_odila: [1.04, 0.88, "mono", ""], rhea_vorn: [1, 0.98, "melena", "panuelo"], tesa: [0.96, 0.86, "corto", "gafas"], otto: [0.86, 0.8, "corto", "lentes barba"],
 		hob_calder: [1, 1.2, "corto", "bigote"], cirel: [0.84, 0.86, "mono", "baston"], corvin_dast: [1.08, 1, "corto", "cuello"], ivo_sarn: [1.02, 0.88, "revuelto", "cuello"],
 		nell: [0.98, 1.04, "ala", ""], edda_krell: [1, 0.8, "mono", "lentes"], lotte_brenn: [0.96, 1.12, "panuelo", ""], lorne_vey: [1, 0.86, "", "lentes"],
@@ -154,15 +154,14 @@ Game.NovelaUI = {
 		return '<div class="nv-carta"><p class="nv-rotulo">' + (tengo ? "Ya viajaba contigo" : "Se une a tu Álbum") + '</p><canvas width="360" height="360"></canvas><h2>' + U.esc(nombre) + "</h2>" +
 			(tengo ? '<p class="nv-extra">+' + Game.ECONOMIA.carta_repetida + " Cr</p>" : "") + "</div>";
 	},
-	/** Carta vacía, la que se alza ante un espíritu suelto: marco de oro viejo y un nudo de tres arcos apagado. */
-	VACIA: '<svg class="ns-vacia" viewBox="0 0 312 312" aria-hidden="true" focusable="false"><rect x="4" y="4" width="304" height="304" rx="22" fill="#15162a" stroke="#b9975a" stroke-width="6"/><rect x="18" y="18" width="276" height="276" rx="14" fill="none" stroke="#6d5c39" stroke-width="2"/>' +
-		'<g fill="none" stroke="#8d7647" stroke-width="7" stroke-linecap="round"><path d="M156 156C120 132 122 84 156 72C190 84 192 132 156 156Z"/><path d="M156 156C120 132 122 84 156 72C190 84 192 132 156 156Z" transform="rotate(120 156 156)"/><path d="M156 156C120 132 122 84 156 72C190 84 192 132 156 156Z" transform="rotate(240 156 156)"/></g></svg>',
+	/** Carta vacía, la que se alza ante un espíritu suelto: el dorso de tarot que eligió Yei (27-dic-2026), con la proporción de una carta física. Solo en la Aventura; la carta que se gana sigue cuadrada. */
+	DORSO: "img/aventura/dorso.webp",
 	SELLADO_MS: 3700,
 	/** Sellado de un espíritu suelto (decisión de Yei, 26-dic-2026): se alza la carta vacía, el espíritu entra en espiral y aparece su nombre. Con «Reducir efectos» no se usa. */
 	htmlSellado: function(p) {
 		var U = Game.NovelaUI, c = Game.Album.carta(p.id), k = Game.CRIATURA_DE[p.id], arte = k && Game.CARD_IMAGES[k.id] ? Game.cardImagePath(Game.CARD_IMAGES[k.id]) : "", nombre = p.nombre || "", motas = "", i;
 		for (i = 0; i < 10; i++) motas += '<i class="ns-mota" style="--a:' + i * 36 + "deg;--d:" + (i % 5) * 90 + 'ms"></i>';
-		return '<div class="nv-carta sellando" style="--luz:' + U.LUZ[c ? Game.Aventura.elementoDe(c) : 0] + '"><p class="nv-rotulo">Se une a tu Álbum</p><div class="nv-sello">' + U.VACIA + '<canvas width="360" height="360"></canvas><div class="ns-giro"><div class="ns-alma"' +
+		return '<div class="nv-carta sellando" style="--luz:' + U.LUZ[c ? Game.Aventura.elementoDe(c) : 0] + '"><p class="nv-rotulo">Se une a tu Álbum</p><div class="nv-sello"><img class="ns-vacia" src="' + U.DORSO + '" alt=""><canvas width="360" height="360"></canvas><div class="ns-giro"><div class="ns-alma"' +
 			(arte ? " style=\"background-image:url('" + U.esc(arte) + "')\"" : "") + "></div></div>" + motas + '<div class="ns-destello"></div></div><h2 aria-label="' + U.esc(nombre) + '">' +
 			nombre.split("").map(function(l, n) { return '<span aria-hidden="true" style="--n:' + n + '">' + (l === " " ? "&nbsp;" : U.esc(l)) + "</span>"; }).join("") + "</h2></div>";
 	},
@@ -193,6 +192,7 @@ Game.NovelaUI = {
 		if (Game.Gestos) Game.Gestos.escena();
 		U.fondo = ""; U.musica = ""; U.foco = ""; U.capa = 0;
 		U.reparto(Game.ESCENAS[o.escena].s[o.sec]).forEach(U.precargar);
+		if (typeof Image !== "undefined" && !U.pedidas[U.DORSO]) (U.pedidas[U.DORSO] = new Image()).src = U.DORSO;
 		e.innerHTML = U.htmlBase(S.titulo, S.repaso);
 		e.className = (U.quieto() ? "quieto " : "") + "letra" + U.ajustes.letra;
 		e.hidden = false;
@@ -355,9 +355,10 @@ Game.NovelaUI = {
 	},
 	texto: "",
 	pintarTexto: function() {
-		var U = Game.NovelaUI, t = U.uno(".nv-texto"), c = U.uno(".nv-sigue");
+		var U = Game.NovelaUI, t = U.uno(".nv-texto"), c = U.uno(".nv-sigue"), g = U.uno(".nv-guia");
 		if (t) t.innerHTML = U.esc(U.texto.slice(0, U.letras)) + '<span class="nv-resto">' + U.esc(U.texto.slice(U.letras)) + "</span>";
 		if (c) c.className = "nv-sigue" + (U.letras >= U.texto.length ? " listo" : "");
+		if (g) g.className = "nv-guia" + (U.letras < U.texto.length && U.paso && U.paso.q === "ulu" ? " habla" : "");   // Ulu mueve el pico mientras se escribe su línea
 	},
 	esperaAuto: function(turno) {
 		var U = Game.NovelaUI;

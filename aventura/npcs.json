@@ -71,29 +71,29 @@
   },
   {
    "id": "milo",
-   "nombre": "Milo",
+   "nombre": "Mili",
    "rol": "rival",
    "region": "Bosque",
    "rango": "APRENDIZ",
    "guia": null,
    "espiritu_emblematico": null,
    "edad_aprox": "9 años",
-   "aspecto": "Niño de Molen con harina en la nariz, camisa remangada demasiado grande y un pan envuelto en un trapo. Mira hacia arriba con ojos enormes y le falta un diente.",
+   "aspecto": "Niña pelirroja de Molen, con el pelo largo y rizado, ojos verdes, muchas pecas, gafas redondas y grandes y un diente de menos. Lleva una capa hecha con un saco de harina, cuya capucha tiene dos puntas como orejas, ropa verde oliva que le queda grande y unos guantes rojos enormes. A la espalda carga un pan trenzado.",
    "rasgos": {
     "calidez": 90,
     "orgullo": 30,
     "astucia": 35,
-    "humor": 70,
-    "temple": 30
+    "humor": 80,
+    "temple": 20
    },
-   "motivacion": "Que quien juega llegue lejos y vuelva a contarlo todo.",
-   "voz": "Atropellada y entusiasta, con muchas preguntas seguidas.",
+   "motivacion": "Jugar otra partida, y luego otra. Para ella las cartas son solo un juego, y quiere que vuelvas a contarle todo lo que veas.",
+   "voz": "Atropellada, inocente y juguetona: pregunta tres cosas seguidas y se lanza antes de oír la respuesta.",
    "muletillas": [
     "¡Yo sabía!",
     "¿Y después?",
     "Mi mamá dice"
    ],
-   "estilo_de_juego": "Coloca la carta que más le gusta, casi siempre en el centro, y narra la jugada mal y en voz alta.",
+   "estilo_de_juego": "Impulsiva: coloca la carta que más le gusta antes de pensarlo, casi siempre en el centro, y narra la jugada mal y en voz alta.",
    "ante_la_mano": {
     "abierta": "¿Tus espíritus son tus amigos? ¡Yo quiero que sean mis amigos también!",
     "cerrada": "Ahora están muy calladitos... ¿Están bien? Tú los cuidas, ¿verdad?"
@@ -105,7 +105,7 @@
     ],
     "antes_del_duelo": [
      "Mi mamá dice que comas antes. ¿Comiste?",
-     "Hoy no voy a mirar tus cartas. Bueno, poquito."
+     "¡Empiezo yo! ¿O empiezas tú? ¡Ya empecé!"
     ],
     "al_capturar": [
      "¡Se cambió de color! ¿Eso le duele?",
@@ -117,7 +117,7 @@
     ],
     "al_recibir_dano": [
      "¡Ay! No pasa nada. Me quedan un montón de dedos.",
-     "Eso no lo vi venir. Estaba mirando el pan."
+     "Eso no lo vi venir. Se me empañaron las gafas."
     ],
     "al_ganar": [
      "¡Gané! ¡Se lo voy a contar a todo Molen!",
@@ -129,7 +129,7 @@
     ],
     "revancha": [
      "¿Otra? ¡Espérame, que traigo un banquito!",
-     "Esta vez sí. Lo presiento en la barriga."
+     "¡Otra, otra! Si es solo un juego."
     ],
     "hito": [
      "¡Un camino nuevo! ¿Puedo ir? Bueno, me cuentas.",

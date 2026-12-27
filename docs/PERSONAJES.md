@@ -11,7 +11,7 @@ Generada desde `aventura/npcs.json` y `aventura/extras.json`. La forma cómoda d
 | Personaje | Región | Rango | Elemento afín | Mazo |
 | --- | --- | --- | --- | --- |
 | Ulu | Todas | no combate | ninguno | — |
-| Milo | Bosque | Aprendiz | Bosque | 11 (mitad de Bosque) |
+| Mili | Bosque | Aprendiz | Bosque | 11 (mitad de Bosque) |
 | Tam | Bosque | Aprendiz | Fuego | 84 (mitad de Fuego) |
 | Greta | Bosque | Guardián | Tierra | 8 (mitad de Tierra) |
 | Bram Kessel | Bosque | Aprendiz | Fuego | 1 (mitad de Fuego) |
@@ -51,13 +51,14 @@ Generada desde `aventura/npcs.json` y `aventura/extras.json`. La forma cómoda d
 - **Espíritu emblemático:** sin definir
 - **Decisión de Yei** (rango, mazo, elemento, estilo): 
 
-## Milo
+## Mili
 
-- **Quiere:** Que quien juega llegue lejos y vuelva a contarlo todo.
-- **Voz:** Atropellada y entusiasta, con muchas preguntas seguidas.
-- **Rasgos:** calidez 90, orgullo 30, astucia 35, humor 70, temple 30
-- **Edad:** 9 años · **Guía:** ninguno · **Prefiere:** mano abierta
-- **Estilo de juego:** Coloca la carta que más le gusta, casi siempre en el centro, y narra la jugada mal y en voz alta.
+- **Aspecto:** Niña pelirroja de Molen, con el pelo largo y rizado, ojos verdes, muchas pecas, gafas redondas y grandes y un diente de menos. Lleva una capa hecha con un saco de harina, cuya capucha tiene dos puntas como orejas, ropa verde oliva que le queda grande y unos guantes rojos enormes. A la espalda carga un pan trenzado.
+- **Quiere:** Jugar otra partida, y luego otra. Para ella las cartas son solo un juego, y quiere que vuelvas a contarle todo lo que veas.
+- **Voz:** Atropellada, inocente y juguetona: pregunta tres cosas seguidas y se lanza antes de oír la respuesta.
+- **Rasgos:** calidez 90, orgullo 30, astucia 35, humor 80, temple 20
+- **Edad:** 9 años · **Siempre con ella:** un oso de peluche muy viejo, con ojos de botón, uno descosido · **Prefiere:** mano abierta
+- **Estilo de juego:** Impulsiva: coloca la carta que más le gusta antes de pensarlo, casi siempre en el centro, y narra la jugada mal y en voz alta.
 - **Espíritu emblemático:** sin definir
 - **Decisión de Yei** (rango, mazo, elemento, estilo): 
 

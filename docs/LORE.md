@@ -29,9 +29,18 @@ Si un texto contradice al código, manda el código.
 - **Los personajes son maestros de cartas**, y la historia es de ellos. Una carta no es protagonista.
 - Un espíritu suelto es un poder sin dueño: un fenómeno que apaga faroles o detiene un molino. Al vencer se **sella**: el maestro alza una carta vacía, el espíritu entra en espiral y aparece su nombre. Las demás cartas se despiertan, se liberan de un candado o las cede otro invocador.
 - El **candado** obliga a la carta: obedece, pero su sello deja de brillar.
-- **Las bestias astrales** (Ulu, Pyra, Corax...) son espíritus que nunca fueron sellados. Acompañan y hablan, pero tampoco juegan.
 
-En el capítulo 1 el rival es **Milo**, que encontró una baraja en un saco de harina; la carta, Fairy, no se enciende para él, pero sí en tu mano.
+## Las criaturas guía (Yei, 27-dic-2026)
+
+**Cada invocador es especial: solo un invocador puede llamar a los espíritus de las cartas.** Cuando despierta su poder, la Gran Voluntad le envía una criatura mágica que lo guía.
+
+- Hay **una por invocador**, y todas son distintas: una lechuza de cristal (Ulu), una salamandra de brasa (Pyra), un grillo mecánico (Tic), un cuervo de hierro (Corax), un halcón dorado (Zenit)... Puede ser un animal, un objeto con vida o algo de cuento.
+- **Tienen nombre propio** y carácter propio. Es lo contrario de una carta, que nunca lo tiene.
+- **No son cartas ni invocadores:** no se coleccionan, no juegan y no venden. Aconsejan y protegen a su invocador.
+- No todas se dejan ver: las de otros invocadores pueden aparecer más adelante.
+- Su nombre como grupo está **por decidir** (en los textos anteriores, «bestias astrales»). En el juego se dice solo «guía».
+
+En el capítulo 1 el rival es **Mili**, que encontró una baraja en un saco de harina; la carta, Fairy, no se enciende con ella, pero sí en tu mano. Mili es una niña de 9 años, pelirroja y con gafas enormes, y para ella las cartas son solo un juego. Se llamaba Milo hasta el 27-dic-2026: la clave interna sigue siendo `milo`. Va a todas partes con un oso de peluche viejo, con un ojo de botón descosido, que no se fía de nadie; más adelante se podrá arreglar.
 
 ## Las dos manos
 
@@ -55,7 +64,7 @@ No se elige una etiqueta al empezar: las respuestas abren o cierran la mano, y s
 | **Corvin Dast** (guía: Corax, cuervo con candado) | Que ningún espíritu suelto vuelva a romper un dique | Capítulos 8 y 9 |
 | **Maestra Odila** | Que la Orden elija al sucesor | Capítulo 4 |
 | **Ivo Sarn** (guía: Zenit, halcón) | Poder y gloria | Pararrayos y final |
-| **Milo, Tam, Greta, Nell** | Molen y Umbra: vecino, farolero, molinera y buhonera | Capítulos 1 a 3 |
+| **Mili, Tam, Greta, Nell** | Molen y Umbra: vecina, farolero, molinera y buhonera | Capítulos 1 a 3 |
 | **Rhea Vorn** | Cumplir su cuota de cazadora del Gremio del Cerrojo | Capítulo 5 |
 | **Otto, Cirel, Hob Calder** | El relojero, quien cuenta la versión oficial y el capataz | Capítulos 6 a 8 |
 | **Maren** | Saber por qué su pueblo pierde a sus espíritus | Agua |

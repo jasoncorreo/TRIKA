@@ -399,7 +399,7 @@
    "tamano": "1024x1536",
    "fondo_transparente": true,
    "referencia": null,
-   "prompt": "Half-body visual novel character portrait, mid-thigh up, slight three-quarter view, hands visible, headroom, neutral expression. Original character: a nine-year-old village boy, child proportions, round freckled face, messy straw-brown hair, flour on his nose, one missing front tooth, oversized patched cream shirt with rolled sleeves, brown suspenders, hugging a small loaf of bread wrapped in cloth, big hopeful admiring eyes looking slightly up. Perfectly flat solid green background #00FF00, no shadow, no gradient.",
+   "prompt": "Half-body visual novel character portrait, mid-thigh up, slight three-quarter view, hands visible, headroom, neutral expression. Original character: a nine-year-old village girl with real child proportions, big round face, very long wavy copper-red hair, big green eyes behind large round thin brass glasses, lots of freckles, one missing upper front tooth, a hooded cape made of an old cream flour sack whose two corners stand up like ears, an oversized olive-green shirt and baggy olive knee-length trousers dusted with flour, huge red mittens, a braided loaf of bread slung on her back, innocent, impulsive and playful, eyes on the viewer. Perfectly flat solid green background #00FF00, no shadow, no gradient.",
    "prioridad": 1,
    "npc": "milo",
    "expresion": "neutral"
@@ -411,7 +411,7 @@
    "tamano": "1024x1536",
    "fondo_transparente": true,
    "referencia": "milo_neutral",
-   "prompt": "Edit the attached reference: keep exactly the same character, face, hair, age, body, clothing, colors, camera, scale, position and lighting. Character: a freckled village boy holding wrapped bread. Change only the facial expression and very slight shoulder posture to show a warm, open, genuine smile with bright eyes and relaxed shoulders. Do not add or remove any object. Isolated on a perfectly flat solid #00FF00 chroma-key background, no shadow, no gradient, crisp edges, none of that color on the subject.",
+   "prompt": "Edit the attached reference: keep exactly the same character, face, hair, age, body, clothing, colors, camera, scale, position and lighting. Character: a freckled red-haired village girl with big round glasses. Change only the facial expression and very slight shoulder posture to show a warm, open, genuine smile with bright eyes and relaxed shoulders. Do not add or remove any object. Isolated on a perfectly flat solid #00FF00 chroma-key background, no shadow, no gradient, crisp edges, none of that color on the subject.",
    "prioridad": 1,
    "npc": "milo",
    "expresion": "alegre"
@@ -423,7 +423,7 @@
    "tamano": "1024x1536",
    "fondo_transparente": true,
    "referencia": "milo_neutral",
-   "prompt": "Edit the attached reference: keep exactly the same character, face, hair, age, body, clothing, colors, camera, scale, position and lighting. Character: a freckled village boy holding wrapped bread. Change only the facial expression and very slight shoulder posture to show controlled anger: lowered brows, tight mouth, tense shoulders. Do not add or remove any object. Isolated on a perfectly flat solid #00FF00 chroma-key background, no shadow, no gradient, crisp edges, none of that color on the subject.",
+   "prompt": "Edit the attached reference: keep exactly the same character, face, hair, age, body, clothing, colors, camera, scale, position and lighting. Character: a freckled red-haired village girl with big round glasses. Change only the facial expression and very slight shoulder posture to show controlled anger: lowered brows, tight mouth, tense shoulders. Do not add or remove any object. Isolated on a perfectly flat solid #00FF00 chroma-key background, no shadow, no gradient, crisp edges, none of that color on the subject.",
    "prioridad": 1,
    "npc": "milo",
    "expresion": "enojo"
@@ -940,7 +940,7 @@
    "tamano": "1536x1024",
    "fondo_transparente": true,
    "referencia": null,
-   "prompt": "Flat straight-on game interface asset: one wide horizontal dialogue box frame spanning the lower part of the canvas, dark carved slate stone with a thin aged gold inlaid border, small knot ornaments of three interlocking arcs at the corners, a separate small empty name plate overlapping its upper left edge. Smooth, even, very dark empty center for readable text, symmetrical edges suitable for slicing and stretching. Isolated on a perfectly flat solid #FF00FF chroma-key background, no shadow, no gradient, crisp edges, none of that color on the subject.",
+   "prompt": "Flat straight-on game interface asset: one wide horizontal dialogue box frame spanning the lower part of the canvas, dark carved slate stone with a thin aged gold inlaid border, small golden leaf ornaments at the corners, a separate small empty name plate overlapping its upper left edge. Smooth, even, very dark empty center for readable text, symmetrical edges suitable for slicing and stretching. Isolated on a perfectly flat solid #FF00FF chroma-key background, no shadow, no gradient, crisp edges, none of that color on the subject.",
    "prioridad": 1
   },
   {

@@ -14,6 +14,7 @@
     "test:aventura": "node test/prueba_aventura.js",
     "test:actividades": "node test/prueba_actividades.js",
     "test:atlas": "node test/prueba_atlas.js",
+    "atlas": "node tools/atlas.js",
     "test:ambiente": "node test/prueba_ambiente.js",
     "test:album": "node test/prueba_album.js && node test/prueba_album_ui.js",
     "test:criaturas": "node test/prueba_criaturas.js",

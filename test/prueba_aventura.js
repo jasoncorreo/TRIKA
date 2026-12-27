@@ -105,7 +105,7 @@ prueba('inicio: solo se puede entrar en Umbra; lo secreto no se ve; un lugar cer
 	limpio(); const v = A.leer();
 	eq(A.todos().filter(id => A.estado(id, v) === 'abierto'), ['bosque', 'umbra/molen']);
 	eq(A.todos().filter(id => A.estado(id, v) === 'oculto').sort(), A.todos().filter(id => A.nodo(id).abre).sort(), 'ocultos');
-	eq(A.requisito('arena', v), 'Supera antes Nexo del Oeste, Nexo del Norte, Nexo del Este.');
+	eq(A.requisito('arena', v), 'Una barrera la cierra. Cada Nexo guarda uno de sus tres sellos.');
 	eq([A.nodo('toString'), A.nodo('xyz'), A.nodo('umbra/xyz'), A.nodo('constructor/a')], [null, null, null, null]);
 	cierto(!A.jugar('arena') && A.actual === null, 'cerrado: no se juega');
 	eq(A.escenaPendiente(v).escena, 'prologo');
@@ -157,6 +157,8 @@ prueba('las cartas no tienen nombre propio: en la historia, el Álbum y la mano 
 		cierto(cr && cr.nombre && A.nombreCarta(k) === cr.nombre && (d.cartas[A.cartaHistoria(k)] = {e: 'o', c: 0, u: 0, o: ''}) && G.Album.ficha(A.cartaHistoria(k), d).nombre === cr.nombre, k + ' se llama ' + A.nombreCarta(k));
 		cierto(new RegExp('<h2>' + cr.nombre + '</h2>').test(G.NovelaUI.htmlCarta({id: A.cartaHistoria(k)}, false)), k + ': su nombre al ganarla');
 	});
+	const sello = NU.htmlSellado({id: A.cartaHistoria('hielo'), nombre: 'x'}); cierto(sello.indexOf('src="' + NU.DORSO + '"') > 0 && fs.existsSync(path.join(raiz, NU.DORSO)) && /<canvas/.test(sello), 'la carta vacía es el dorso de la Aventura y la que se gana sigue cuadrada');
+	{ const c1 = JSON.stringify(G.ESCENAS.t1_c1_convocatoria); eq(G.NPCS.milo.nombre, 'Mili'); cierto(!/\bMilo\b/i.test(JSON.stringify(G.ESCENAS).replace(/"milo"/g, '')) && /ojo de botón/.test(c1) && /oso/.test(c1), 'Mili y su oso'); }
 	eq(A.nombreCarta('caldera'), 'Water Elemental'); cierto(!/\{(?!guia|GUIA)[a-z_]+\}/.test(todo), 'ninguna marca sin cambiar'); cierto(/Water Elemental|Spark/.test(todo), 'las escenas dicen el nombre real');
 	const e = t => { const err = []; gen.compilar('[título: x]\n=== antes\n' + t + '\n', 'x', C, err, {}); return err.join(' '); };
 	cierto(/no puede salir/.test(e('Ebul despierta.')) && /no existe la carta/.test(e('Una luz: {inventada}.')) && !e('Una luz: {caldera}.'), 'el generador rechaza un nombre inventado');
@@ -301,13 +303,13 @@ prueba('los capítulos de una región se abren en orden', () => {
 
 prueba('mapa: lugares, estados y secretos sin delatar; ficha con rival, requisito y acciones; flechas; diario', () => {
 	limpio(); contar('prologo', 'antes'); let v = A.leer(), h = U.htmlMapa('', v, 'agua'); const mal = /undefined|NaN|\[object/;
-	cierto(!/Isla|Claro quemado/.test(h) && /Bosque, disponible/.test(h) && /Arena de la Gran Voluntad, cerrado/.test(h) && !mal.test(h), 'mundo');
-	cierto(/Entrar en Umbra/.test(U.htmlPanel('bosque', v)) && /Supera antes/.test(U.htmlPanel('arena', v)) && !/Maren/.test(U.htmlPanel('arena', v)), 'fichas');
+	cierto(!/Isla|Claro quemado/.test(h) && /Bosque, disponible/.test(h) && /Un rumor de olas, entre nubes/.test(h) && !/Arena|Nexo|Fuego|Ferrum/.test(h) && !mal.test(h), 'mundo');
+	cierto(/Entrar en Umbra/.test(U.htmlPanel('bosque', v)) && /Una barrera la cierra/.test(U.htmlPanel('arena', v)) && !/Maren/.test(U.htmlPanel('arena', v)), 'fichas');
 	h = U.htmlMapa('umbra', v, 'umbra/molen'); cierto(/Molen, capítulo 1, disponible/.test(h) && !/Claro|Atajo/.test(h) && !mal.test(h), 'región');
 	eq(U.acciones('umbra/molen', v).map(a => a.k), ['historia']); contar('t1_c1_convocatoria', 'antes', {nodo: 'umbra/molen', npc: 'milo'}); A.alTerminar(resumen('umbra/molen', 'milo', 1)); contar('t1_c1_convocatoria', 'victoria', {nodo: 'umbra/molen', npc: 'milo'}); v = A.leer();
 	eq(U.acciones('umbra/molen', v).map(a => a.k + (a.npc ? ':' + a.npc : '')), ['combatir:milo', 'historia', 'tienda:nell', 'combatir:novato_del_torneo', 'recordar']); cierto(/1 ganado, 0 perdidos/.test(U.htmlPanel('umbra/molen', v)), 'récord');
 	eq([U.haciaDonde('bosque', 37, v), U.haciaDonde('umbra/molen', 39, v) !== null, U.haciaDonde('agua', 37, v)], ['nexoO', true, null]);
-	v.nudos = 90; v.npcs.tam = {visto: 1}; h = U.htmlDiario(v); cierto(/Milo/.test(h) && !/Fia/.test(h) && /Pedir una pista por 30 Cr/.test(h) && !/travesía/.test(h) && !mal.test(h), 'diario'); cierto(!/ de \d+/.test(h.replace(/<[^>]+>/g, '')), 'sin totales');
+	v.nudos = 90; v.npcs.tam = {visto: 1}; h = U.htmlDiario(v); cierto(/Mili/.test(h) && !/Fia/.test(h) && /Pedir una pista por 30 Cr/.test(h) && !/travesía/.test(h) && !mal.test(h), 'diario'); cierto(!/ de \d+/.test(h.replace(/<[^>]+>/g, '')), 'sin totales');
 	for (const id of A.todos()) for (const w of [A.vacio(), v]) if (A.estado(id, w) !== 'oculto') cierto(!mal.test(U.htmlPanel(id, w)), id);
 });
 
@@ -316,7 +318,7 @@ prueba('pantallas: el mapa cuenta la escena pendiente, la escena lleva al combat
 	NU.cerrar(); NU.abrir({escena: 't1_c5_candado', sec: 'victoria', nodo: 'umbra/camino', npc: 'rhea_vorn'}, () => {}); while (NU.paso.tipo !== 'elige') NU.saltar(); eq(NU.texto, 'Puedes romperlo o dejarlo. Tú decides.', 'saltar deja a la vista la pregunta'); NU.cerrar(); limpio(); U.cerrar(true); G.Titulo.mostrar(); U.abrir();
 	eq(NU.tecla(72), true); NU.S.historial.push({q: 'tu', t: '<b>'}); cierto(NU.htmlHistorial(NU.S.historial).indexOf('&lt;b&gt;') > 0, 'texto protegido'); sigue(); cierto(!NU.abierta() && U.abierto(), 'vuelve al mapa');
 	U.accion('entrar'); eq([U.region, U.elegido, A.leer().lugar], ['umbra', 'umbra/molen', 'umbra/molen']); U.accion('historia'); cierto(NU.abierta()); sigue(); eq([A.actual, A.rival, U.abierto(), G.enMenu], ['umbra/molen', 'milo', false, false], 'al combate');
-	eq(G.hudNombre(E.OPPONENT).nombre, 'MILO', 'nombre en el tablero'); const r = A.alTerminar(resumen('umbra/molen', 'milo', 1)), h = G.FinPartida.html(r, "APRENDIZ"); cierto(/Seguir la historia/.test(h) && !/Revancha/.test(h) && /Cr/.test(h) && !/undefined|NaN/.test(h), h);
+	eq(G.hudNombre(E.OPPONENT).nombre, 'MILI', 'nombre en el tablero'); const r = A.alTerminar(resumen('umbra/molen', 'milo', 1)), h = G.FinPartida.html(r, "APRENDIZ"); cierto(/Seguir la historia/.test(h) && !/Revancha/.test(h) && /Cr/.test(h) && !/undefined|NaN/.test(h), h);
 	G.FinPartida.accion('mapa'); cierto(NU.abierta() && NU.S.sec === 'victoria', 'escena de victoria'); sigue(); cierto(U.abierto() && !NU.abierta()); U.volver(); eq(U.region, ''); U.volver(); cierto(!U.abierto());
 	for (const q in G.NPCS) for (const e of ['neutral', 'alegre', 'enojo', 'sorpresa', 'tristeza', 'duda']) cierto(!/undefined|NaN/.test(NU.htmlFigura(q, e)), 'figura ' + q);
 });
@@ -364,7 +366,7 @@ prueba('partida real de Aventura: se mide y se apunta una sola vez; la guía y e
 	const st = t.ev('state'); G.Progreso.alEventos([{type: 'place', owner: E.PLAYER}, {type: 'place', owner: E.OPPONENT}, {type: 'sacrifice', owner: E.PLAYER, exhume: true}], st); eq([p.turnos, p.exhumaciones], [1, 1]);
 	const fin = Object.assign({}, st, {loser: E.OPPONENT, loseReason: 'triada'}); G.Progreso.alEventos([], fin); G.Progreso.alEventos([], fin); const v = A.leer(); eq([v.contadores.jugadas, v.contadores.ganadas, v.npcs.milo.v], [1, 1, 1]);
 	const g = G.Globos; g.reiniciar(); g.empezada = true; eq([g.momento([{type: 'lines', owner: E.OPPONENT}]), g.momento([{type: 'lines', owner: E.PLAYER}]), g.momento([{type: 'capture', owner: E.OPPONENT}]), g.momento([{type: 'capture', owner: E.OPPONENT}, {type: 'capture', owner: E.OPPONENT}])], ['al_dominar_zona', 'al_recibir_dano', '', 'al_capturar']);
-	G.enMenu = false; const viva = Object.assign({}, st, {phase: 'turn'}); g.alEventos([{type: 'lines', owner: E.OPPONENT}], viva); cierto(g.espera, 'espera'); g.tick(16, true); cierto(!g.visible, 'con animación, no'); g.tick(16, false); cierto(g.visible && /Milo/.test(els['globo-rival'].innerHTML), 'visible');
+	G.enMenu = false; const viva = Object.assign({}, st, {phase: 'turn'}); g.alEventos([{type: 'lines', owner: E.OPPONENT}], viva); cierto(g.espera, 'espera'); g.tick(16, true); cierto(!g.visible, 'con animación, no'); g.tick(16, false); cierto(g.visible && /Mili/.test(els['globo-rival'].innerHTML), 'visible');
 	g.alEventos([{type: 'lines', owner: E.OPPONENT}], viva); eq(g.espera, '', 'como mucho una cada dos turnos'); g.tick(5000, false); cierto(!g.visible, 'se va solo'); g.alternar(); cierto(!g.activos()); g.alternar();
 });
 

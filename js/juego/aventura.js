@@ -7,14 +7,14 @@
  * Los lugares están en Game.AVENTURA (mundo) y Game.AVENTURA_REGIONES; las escenas las cuenta Game.Novela; las posturas, Game.Postura; los caminos
  * secretos, Game.Hitos; los nudos y las tiendas, Game.Economia. Aquí no se dibuja nada (js/interfaz/mapa.js, novela_ui.js, tienda.js).
  *
- * Guardado en localStorage «trika.aventura» (formato 3; el 1 se convierte en `migrar` y el 2, en Game.Atlas.desdeFormato2). `v` es siempre ese objeto:
+ * Guardado en localStorage «trika.aventura» (formato 3; el 1 se convierte en `migrar` y el 2, en Game.Atlas.alDia). `v` es siempre ese objeto:
  *   superados: lugares de esta travesía | previos: lugares de una anterior (dejan pasar, pero su historia se puede volver a vivir)
  *   lugar, nudos, hitos, pistas, titulos, contadores {jugadas, ganadas, perdidas, exhumadas, victorias_sin_exhumar, porNodo: {lugar: victorias}}
  *   npcs {id: {v, d: victorias y derrotas de quien juega, c: confianza, r: respeto, u: último resultado, visto}}
  *   banderas, elecciones {id: opción}, tendencia (> 0 mano abierta), mano (decidida en la historia), manoPrevia (la de la travesía anterior)
  *   duelo {lugar: por cuál va, si tiene varios} | vistas {"escena:sección": veces} | pendiente {nodo, sec, npc} (escena ganada y sin ver)
  *   viajes: destinos cuyo primer viaje ya se pagó | apuesta {nodo, npc, n}: garantía apartada del duelo en curso | ultimo: id del último duelo cobrado
- *   descubiertos, zonas, nuevos, destino, contenido: lo que se sabe del mapa (Game.Atlas, js/juego/atlas.js)
+ *   descubiertos, zonas, pasos, llaves, sellos, nuevos, destino, contenido: lo que se sabe del mapa (Game.Atlas, js/juego/atlas.js)
  *   actividad, codice, encargos, acertijos: Game.Actividades, Game.Codice y Game.Tablon (js/juego/actividades.js)
  *   tiendas (Game.Economia) | travesia (1, 2...)
  */
@@ -43,7 +43,29 @@ Game.Aventura = {
 	},
 	/** ¿Deja pasar? (hecho ahora o en una travesía anterior) */
 	superado: function(id, v) { return v.previos.indexOf(id) >= 0 || Game.Aventura.hecho(id, v); },
-	rutaAbierta: function(r, v) { return !r.abre || (/^decision:/.test(r.abre) ? !!v.mano : v.hitos.indexOf(r.abre) >= 0); },
+	/**
+	 * Condición declarativa (puro): sin condición, sí; {y: [...]} todas; {o: [...]} alguna; "lugar:id" superado; "llave:id" (Game.AVENTURA_LLAVES);
+	 * "paso:id" abierto; "bandera:clave=valor"; "decision:mano" ya se eligió; "mano:abierta"; y sin prefijo, una hazaña.
+	 */
+	cumple: function(c, v) {
+		var A = Game.Aventura, i, k, x;
+		if (!c) return true;
+		if (c.y) return c.y.every(function(q) { return A.cumple(q, v); });
+		if (c.o) return c.o.some(function(q) { return A.cumple(q, v); });
+		i = c.indexOf(":"); k = c.slice(0, i); x = c.slice(i + 1);
+		switch (i < 0 ? "" : k) {
+			case "": return v.hitos.indexOf(c) >= 0;
+			case "lugar": return A.superado(x, v);
+			case "llave": return v.llaves.indexOf(x) >= 0;
+			case "paso": return v.pasos.indexOf(x) >= 0;
+			case "decision": return !!v[x];
+			case "mano": return v.mano === x;
+			case "bandera": return String(v.banderas[x.split("=")[0]]) === x.split("=")[1];
+		}
+		return false;
+	},
+	/** ¿Se puede pisar una ruta? Un paso cerrado se abre con su llave (v.pasos) o, si la ruta tiene condición, cuando se cumple. */
+	rutaAbierta: function(r, v) { return r.corte ? v.pasos.indexOf(r.corte.id) >= 0 || (!!r.abre && Game.Aventura.cumple(r.abre, v)) : Game.Aventura.cumple(r.abre, v); },
 	/** "superado" | "abierto" | "cerrado" | "oculto" (camino secreto sin descubrir). */
 	estado: function(id, v) {
 		var A = Game.Aventura, n = A.nodo(id), g, si = function(x) { return A.superado(x, v); }, region;
@@ -75,7 +97,11 @@ Game.Aventura = {
 	/** Qué falta para un lugar cerrado, en palabras. */
 	requisito: function(id, v) {
 		var A = Game.Aventura, n = A.nodo(id), falta = (n.requiere || []).filter(function(x) { return !A.superado(x, v); });
-		return falta.length ? "Supera antes " + falta.map(function(x) { return Game.Atlas.nombre(x, v); }).join(", ") + "." : "Supera antes un lugar vecino.";
+		if (falta.length && n.sellos) {
+			n = Game.Atlas.sellos(id, v).filter(function(s) { return s.encendido; }).map(function(s) { return A.nodo(s.id).nombre; });
+			return "Una barrera la cierra. Cada Nexo guarda uno de sus tres sellos." + (n.length ? " Ya brilla el del " + n.join(" y el del ") + "." : "");
+		}
+		return falta.length ? "Supera antes " + falta.map(function(x) { return Game.Atlas.nombre(x, v); }).filter(function(x, i, l) { return l.indexOf(x) === i; }).join(", ") + "." : "Supera antes un lugar vecino.";
 	},
 
 	// ---------------------------------------------------------------- personajes
@@ -131,7 +157,7 @@ Game.Aventura = {
 
 	// ---------------------------------------------------------------- guardado
 	vacio: function() {
-		return {formato: 3, contenido: Game.Atlas.CONTENIDO, superados: [], previos: [], descubiertos: [], zonas: [], nuevos: [], destino: "", lugar: Game.AVENTURA.INICIO, nudos: 0, hitos: [], pistas: [], titulos: [],
+		return {formato: 3, contenido: Game.Atlas.CONTENIDO, superados: [], previos: [], descubiertos: [], zonas: [], pasos: [], llaves: [], sellos: [], nuevos: [], destino: "", lugar: Game.AVENTURA.INICIO, nudos: 0, hitos: [], pistas: [], titulos: [],
 			contadores: {jugadas: 0, ganadas: 0, perdidas: 0, racha: 0, perdonadas: 0, exhumadas: 0, victorias_sin_exhumar: 0, porNodo: {}},
 			npcs: {}, banderas: {}, elecciones: {}, tendencia: 0, mano: "", manoPrevia: "", duelo: {}, vistas: {}, pendiente: null, viajes: [], apuesta: null, ultimo: "", actividad: null, codice: [], encargos: 0, acertijos: [], tiendas: {}, travesia: 1};
 	},
@@ -160,7 +186,7 @@ Game.Aventura = {
 			if (c) (v.npcs[x[0]] = v.npcs[x[0]] || {}).c = c > 0 ? 2 : -2;
 		});
 		if (A.nodo(r.lugar) && /superado|abierto/.test(A.estado(r.lugar, v))) v.lugar = r.lugar;
-		return v;
+		return Game.Atlas.alDia(v, 0);
 	},
 	/** Guardado válido a partir de cualquier cosa: lo dañado, repetido o desconocido se ignora. */
 	limpiar: function(r) {
@@ -177,7 +203,10 @@ Game.Aventura = {
 		v.hitos = lista(r.hitos, hito);
 		v.descubiertos = lista(r.descubiertos, nodo);
 		v.zonas = lista(r.zonas, function(x) { return nodo(x) && !!A.nodo(x).zona; });
-		v.nuevos = lista(r.nuevos, function(x) { return v.descubiertos.indexOf(x) >= 0 || (typeof x === "string" && x.indexOf("zona:") === 0 && v.zonas.indexOf(x.slice(5)) >= 0); });
+		v.pasos = lista(r.pasos, function(x) { return typeof x === "string" && !!Game.Atlas.corte(x); });
+		v.llaves = lista(r.llaves, function(x) { return Object.prototype.hasOwnProperty.call(Game.AVENTURA_LLAVES, x); });
+		v.sellos = lista(r.sellos, nodo);
+		v.nuevos = lista(r.nuevos, function(x) { return typeof x === "string" && Game.Atlas.valido(x, v); });
 		v.viajes = lista(r.viajes, function(x) { return Object.prototype.hasOwnProperty.call(Game.ECONOMIA.viajes, x); });
 		v.ultimo = texto(r.ultimo) ? r.ultimo : "";
 		if (r.apuesta && nodo(r.apuesta.nodo) && A.npc(r.apuesta.npc) && num(r.apuesta.n, 1, 1e4)) v.apuesta = {nodo: r.apuesta.nodo, npc: r.apuesta.npc, n: r.apuesta.n};
@@ -206,7 +235,8 @@ Game.Aventura = {
 			v.tiendas[k] = {m: cuenta(r.tiendas[k].m) ? r.tiendas[k].m : 0, s: cuenta(r.tiendas[k].s) ? r.tiendas[k].s : -1, ids: lista(r.tiendas[k].ids, cuenta).slice(0, 20)};
 		if (r.pendiente && nodo(r.pendiente.nodo) && texto(r.pendiente.sec)) v.pendiente = {nodo: r.pendiente.nodo, sec: r.pendiente.sec, npc: A.npc(r.pendiente.npc) ? r.pendiente.npc : ""};
 		if (nodo(r.lugar) && /superado|abierto/.test(A.estado(r.lugar, v))) v.lugar = r.lugar;
-		if (r.formato === 2) return Game.Atlas.desdeFormato2(v);
+		k = r.formato === 2 ? 0 : num(r.contenido, 1, Game.Atlas.CONTENIDO) ? r.contenido : 1;
+		if (k < Game.Atlas.CONTENIDO) Game.Atlas.alDia(v, k);
 		if (nodo(r.destino) && Game.Atlas.conocimiento(r.destino, v) !== "nada") v.destino = r.destino;
 		return v;
 	},

@@ -16,17 +16,17 @@ En Ulu, las claves de duelo se refieren a lo que le pasa a quien juega. En las t
 - Juego: No combate: aconseja, señala huecos y celebra.
 - Ejemplo: «Mira sus lados antes de poner la tuya. Yo miro las plumas.»
 
-## Milo
+## Mili
 
-- Id: `milo` · Rol: rival · Región: Bosque · Rango: APRENDIZ · Edad: 9 años
-- Guía: ninguno
+- Id: `milo` (su nombre hasta el 27-dic-2026; no se cambia, está en las partidas guardadas) · Rol: rival · Región: Bosque · Rango: APRENDIZ · Edad: 9 años
+- Siempre la acompaña un oso de peluche muy viejo, con ojos de botón. Uno está descosido, y el oso no se fía de nadie.
 - Espíritu emblemático: sin definir
-- Rasgos: 90 / 30 / 35 / 70 / 30
-- Aspecto: Niño de Molen con harina en la nariz, camisa remangada demasiado grande y un pan envuelto en un trapo. Mira hacia arriba con ojos enormes y le falta un diente.
-- Motivación: Que quien juega llegue lejos y vuelva a contarlo todo.
-- Voz: Atropellada y entusiasta, con muchas preguntas seguidas.
+- Rasgos: 90 / 30 / 35 / 80 / 20
+- Aspecto: Niña pelirroja de Molen, con el pelo largo y rizado, ojos verdes, muchas pecas, gafas redondas y grandes y un diente de menos. Lleva una capa hecha con un saco de harina, cuya capucha tiene dos puntas como orejas, ropa verde oliva que le queda grande y unos guantes rojos enormes. A la espalda carga un pan trenzado.
+- Motivación: Jugar otra partida, y luego otra. Para ella las cartas son solo un juego, y quiere que vuelvas a contarle todo lo que veas.
+- Voz: Atropellada, inocente y juguetona: pregunta tres cosas seguidas y se lanza antes de oír la respuesta.
 - Muletillas: ¡Yo sabía!; ¿Y después?; Mi mamá dice
-- Juego: Coloca la carta que más le gusta, casi siempre en el centro, y narra la jugada mal y en voz alta.
+- Juego: Impulsiva: coloca la carta que más le gusta antes de pensarlo, casi siempre en el centro, y narra la jugada mal y en voz alta.
 - Ejemplo: «Mi mamá dice que comas antes. ¿Comiste?»
 
 ## Tam

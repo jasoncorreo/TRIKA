@@ -38,7 +38,7 @@ Rhea: Tengo tiempo. Poco.
 ```
 
 - **Secciones:** `antes` (termina en duelo), `victoria`, `derrota`, `repetir` (al volver; termina en duelo) y `otra_travesia`. Con varios duelos en un lugar, `victoria:<npc>`.
-- **Dar una carta:** `[carta: clave]` la enseña y la entrega. `[sellar: clave]` hace lo mismo con la animación de sellado (se alza una carta vacía, el espíritu entra en espiral y aparece su nombre; un toque la termina). Sellar es para un espíritu suelto que se vence; una carta que alguien cede lleva `[carta]`. Con «Reducir efectos», o si la carta ya se tiene, sale quieta.
+- **Dar una carta:** `[carta: clave]` la enseña y la entrega. `[sellar: clave]` hace lo mismo con la animación de sellado (se alza una carta vacía, con el dorso de tarot de Yei: `img/aventura/dorso.webp`, el espíritu entra en espiral y aparece su nombre; un toque la termina). Sellar es para un espíritu suelto que se vence; una carta que alguien cede lleva `[carta]`. Con «Reducir efectos», o si la carta ya se tiene, sale quieta.
 - **Ulu cuenta poco:** frases cortas («Está tranquila», «Algo la asusta»). `aviso`, en `extras.json`, es la frase con la que avisa de cómo juega cada rival antes del duelo.
 - **Escribir `{guia}`** en lugar del nombre de la guía. Las marcas y condiciones completas están en `AVENTURA_PLAN.md`, «Guion».
 - **La cara reacciona al elegir:** el personaje aludido por la confianza o el respeto de la opción pone cara alegre, de duda o de enojo. Si contesta enseguida, manda la expresión de su réplica.
