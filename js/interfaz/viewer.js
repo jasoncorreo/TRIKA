@@ -767,12 +767,21 @@ Game.Auction = {
 		A.mostrar(r);
 	},
 
+	/** Moneda del sorteo: disco oscuro de canto metálico, una cara luminosa por jugador y, al caer, una onda de luz del color ganador (styles.css). */
+	monedaHtml: function(gana) {
+		return '<div class="moneda ' + (gana === Game.PLAYER ? 'cae-azul' : 'cae-rojo') + '" aria-hidden="true"><i class="halo"></i><i class="onda"></i><i class="onda dos"></i><div class="vuelo"><div class="giro">' +
+			'<b></b><b></b><b></b><b></b><b></b>' +
+			'<div class="cara azul"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="mn-azul" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#7fd0ff"/><stop offset=".5" stop-color="#1c6fd6"/><stop offset="1" stop-color="#07204d"/></radialGradient></defs><circle cx="50" cy="50" r="49" fill="#10131c"/><circle class="aro" cx="50" cy="50" r="45.5" fill="none" stroke="#7fd0ff" stroke-width="2.4"/><circle cx="50" cy="50" r="40" fill="url(#mn-azul)"/><g fill="none" stroke="#7fd0ff" stroke-width="1.2" opacity=".55"><circle cx="50" cy="50" r="35"/><path d="M50 10 V15 M50 85 V90 M10 50 H15 M85 50 H90 M21.7 21.7 L25.3 25.3 M74.7 74.7 L78.3 78.3 M21.7 78.3 L25.3 74.7 M74.7 25.3 L78.3 21.7"/></g><g fill="rgba(8,10,18,.4)" stroke="#fff3d6" stroke-width="3" stroke-linejoin="round"><path d="M50 50 C36 40 36 27 50 17 C64 27 64 40 50 50 Z"/><path d="M50 50 C36 40 36 27 50 17 C64 27 64 40 50 50 Z" transform="rotate(120 50 50)"/><path d="M50 50 C36 40 36 27 50 17 C64 27 64 40 50 50 Z" transform="rotate(240 50 50)"/><circle cx="50" cy="50" r="17" fill="none" stroke-width="2.2"/></g><circle cx="50" cy="50" r="4.5" fill="#fff3d6"/></svg></div>' +
+			'<div class="cara rojo"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="mn-rojo" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#ff9a86"/><stop offset=".5" stop-color="#d3302b"/><stop offset="1" stop-color="#4a0710"/></radialGradient></defs><circle cx="50" cy="50" r="49" fill="#10131c"/><circle class="aro" cx="50" cy="50" r="45.5" fill="none" stroke="#ff9a86" stroke-width="2.4"/><circle cx="50" cy="50" r="40" fill="url(#mn-rojo)"/><g fill="none" stroke="#ff9a86" stroke-width="1.2" opacity=".55"><circle cx="50" cy="50" r="35"/><path d="M50 10 V15 M50 85 V90 M10 50 H15 M85 50 H90 M21.7 21.7 L25.3 25.3 M74.7 74.7 L78.3 78.3 M21.7 78.3 L25.3 74.7 M74.7 25.3 L78.3 21.7"/></g><g fill="rgba(8,10,18,.4)" stroke="#fff3d6" stroke-width="3" stroke-linejoin="round"><path d="M50 50 C36 40 36 27 50 17 C64 27 64 40 50 50 Z"/><path d="M50 50 C36 40 36 27 50 17 C64 27 64 40 50 50 Z" transform="rotate(120 50 50)"/><path d="M50 50 C36 40 36 27 50 17 C64 27 64 40 50 50 Z" transform="rotate(240 50 50)"/><circle cx="50" cy="50" r="17" fill="none" stroke-width="2.2"/></g><circle cx="50" cy="50" r="4.5" fill="#fff3d6"/></svg></div>' +
+			'</div></div></div>';
+	},
+
 	/** Empieza la animación de revelado con el resultado de la subasta (el evento "auction" del motor). */
 	mostrar: function(r) {
 		var A = Game.Auction;
 		A.result = r; A.stage = "revela"; A.t = 0; A.done = {};
 		// momentos de la animación (ms): sobres que tiemblan -> se abren y cuentan -> ganador (o moneda si empatan) -> veredicto -> cierre
-		var win = r.tie ? 3200 : 2000;
+		var win = r.tie ? 3900 : 2000;   // con empate, la moneda cae en coinEnd y se queda un momento a la vista
 		A.plan = {flip: 750, open: 970, count: 1600, compare: 1700, coinEnd: 3100, winner: win, close: win + 2300};
 		A.render();
 	},
@@ -930,7 +939,7 @@ Game.Auction = {
 				A.ladoHtml(Game.PLAYER, dorsos(rc.bids.player), rc.bids.player === 1 ? 'carta' : 'cartas') +
 				'<div class="vs" aria-hidden="true">✦</div>' +
 				A.ladoHtml(Game.OPPONENT, dorsos(rc.bids.opponent), rc.bids.opponent === 1 ? 'carta' : 'cartas') +
-				'<div class="moneda ' + (rc.winner === Game.PLAYER ? 'cae-azul' : 'cae-rojo') + '"><div class="lado azul"></div><div class="lado rojo"></div></div>' +
+				A.monedaHtml(rc.winner) +
 				'</div><div class="auction-verdict" id="auction-verdict"></div><div class="auction-cost" id="auction-cost"></div>' +
 				'<div class="auction-actions"><button id="auction-go">Comenzar</button></div>';
 		} else if (A.stage === "azul" || A.stage === "rojo") {
@@ -953,7 +962,7 @@ Game.Auction = {
 				A.ladoHtml(Game.PLAYER, null, 'maná') +
 				'<div class="vs" aria-hidden="true">✦</div>' +
 				A.ladoHtml(Game.OPPONENT, null, 'maná') +
-				'<div class="moneda ' + (r.winner === Game.PLAYER ? 'cae-azul' : 'cae-rojo') + '"><div class="lado azul"></div><div class="lado rojo"></div></div>' +
+				A.monedaHtml(r.winner) +
 				'</div><div class="auction-verdict" id="auction-verdict"></div><div class="auction-cost" id="auction-cost"></div>' +
 				'<div class="auction-actions"><button id="auction-go">Comenzar</button></div>';
 		} else return;

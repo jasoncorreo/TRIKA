@@ -11,7 +11,7 @@ Game.Titulo = {
 	panel: "principal",
 	indice: 0,
 	/** Panel al que vuelven «Volver» y Esc. */
-	PADRE: {jugar: "principal", invocador: "principal", opciones: "principal", aprender: "jugar", versus: "jugar", cpu: "versus", red: "versus", pruebas: "opciones", sonido: "opciones", ayudas: "opciones"},
+	PADRE: {jugar: "principal", invocador: "principal", opciones: "principal", aprender: "jugar", versus: "jugar", cpu: "versus", red: "versus", pruebas: "opciones", revision: "pruebas", sonido: "opciones", ayudas: "opciones"},
 
 	el: function(id) { return (typeof document !== "undefined") ? document.getElementById(id) : null; },
 
@@ -38,8 +38,8 @@ Game.Titulo = {
 
 	/** Muestra un panel y selecciona su primer botón (o el que tenga data-modo = pref). */
 	irA: function(nombre, pref) {
-		var T = Game.Titulo, paneles = ["principal", "invocador", "opciones", "jugar", "versus", "cpu", "aprender", "red", "pruebas", "sonido", "ayudas"], i;
-		if (nombre !== "pruebas" && Game.Clave) Game.Clave.abierta = false;   // al salir del menú de Pruebas hay que volver a poner la contraseña
+		var T = Game.Titulo, paneles = ["principal", "invocador", "opciones", "jugar", "versus", "cpu", "aprender", "red", "pruebas", "revision", "sonido", "ayudas"], i;
+		if (nombre !== "pruebas" && nombre !== "revision" && Game.Clave) Game.Clave.abierta = false;   // al salir del menú de Pruebas hay que volver a poner la contraseña
 		T.panel = nombre;
 		for (i = 0; i < paneles.length; i++) {
 			var p = T.el("titulo-" + paneles[i]);
@@ -50,6 +50,7 @@ Game.Titulo = {
 		if (nombre === "cpu") T.rellenarNiveles();   // récord y candados al día
 		if (nombre === "pruebas") T.rellenarPruebas();
 		if (nombre === "opciones") T.textoBorrar("Borrar progreso");
+		if (nombre === "revision") T.textoReiniciar("Reiniciar modo historia");
 		if (nombre === "aprender" && Game.Tutorial && Game.Tutorial.actualizarMarcas) {   // lista de lecciones con ✓, progreso «n de N» y la primera sin hacer seleccionada
 			var primera = Game.Tutorial.actualizarMarcas();
 			if (typeof primera === "number" && primera >= 0) T.indice = primera;
@@ -102,6 +103,15 @@ Game.Titulo = {
 	textoBorrar: function(texto) {
 		var p = Game.Titulo.el("titulo-opciones"), s = p && p.querySelector ? p.querySelector("button[data-borrar-progreso] span") : null;
 		if (s) s.textContent = texto;
+	},
+	textoReiniciar: function(texto) {
+		var p = Game.Titulo.el("titulo-revision"), s = p && p.querySelector ? p.querySelector("button[data-reiniciar-historia] span") : null;
+		if (s) s.textContent = texto;
+	},
+	/** Pruebas → Aventura: abre la página de revisión (revision/index.html, npm run revision) en una sección. La marca es la que esa página exige. */
+	abrirRevision: function(seccion) {
+		try { window.sessionStorage.setItem("trika.revisor", "1"); } catch (e) { /* sin almacenamiento la página devuelve al juego */ }
+		window.location.href = "revision/index.html#" + seccion;
 	},
 	/** Menú Pruebas: estado de «Desbloquear todos los niveles» y botón «Leer carta (NFC)», que solo existe en el APK con NFC. */
 	rellenarPruebas: function() {
@@ -178,6 +188,11 @@ Game.Titulo = {
 			Game.Viewer.open("credits");
 		else if (btn.getAttribute("data-borrar-progreso") !== null) {   // pide confirmación; no toca el historial (js/juego/progreso.js)
 			if (Game.Progreso.pedirBorrar()) T.textoBorrar("Progreso borrado");
+		}
+		else if ((v = btn.getAttribute("data-revision")))
+			T.abrirRevision(v);
+		else if (btn.getAttribute("data-reiniciar-historia") !== null) {   // solo la Aventura; el Álbum y lo demás se conservan (js/juego/aventura.js)
+			if (Game.Aventura.pedirReinicio()) T.textoReiniciar("Historia reiniciada");
 		}
 		else if (btn.getAttribute("data-basico") !== null)
 			window.location.href = "basico/index.html";   // versión ultraligera, en su propia página (basico/)

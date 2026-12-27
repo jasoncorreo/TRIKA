@@ -381,13 +381,31 @@ html { height: 100%; overflow: hidden; }
 #auction .vs { color: #d4b05a; font-size: 1.6em; }
 #auction .fin.gana-player .sobre.blue, #auction .fin.gana-opponent .sobre.red { animation: none; transform: scale(1.16); filter: drop-shadow(0 0 18px rgba(255, 215, 120, .95)); z-index: 2; }
 #auction .fin.gana-player .sobre.red, #auction .fin.gana-opponent .sobre.blue { animation: none; opacity: .45; filter: grayscale(.6); transform: scale(.9); }
-#auction .moneda { position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; transform-style: preserve-3d; opacity: 0; pointer-events: none; z-index: 3; }
-#auction .moneda .lado { position: absolute; inset: 0; border-radius: 50%; border: 3px solid #e9c98a; backface-visibility: hidden; box-shadow: 0 0 18px rgba(233, 201, 138, .8); }
-#auction .moneda .azul { background: radial-gradient(circle at 35% 30%, #8cc4ff, #1f4f9a); }
-#auction .moneda .rojo { background: radial-gradient(circle at 35% 30%, #ff9c8c, #8a1f1f); transform: rotateY(180deg); }
-#auction .empate .moneda { opacity: 1; animation: subasta-moneda-azul 1.45s cubic-bezier(.25, .7, .3, 1) forwards; }
-#auction .empate .moneda.cae-rojo { animation-name: subasta-moneda-rojo; }
-#auction .fin .moneda { animation-play-state: paused; opacity: 0; transition: opacity .4s; }
+/* moneda del sorteo (26-dic-2026): sube girando, cae por la cara ganadora (3,1 s) y suelta una onda de luz de su color */
+#auction .moneda { position: absolute; left: 50%; top: 50%; width: 112px; height: 112px; margin: -56px 0 0 -56px; perspective: 620px; opacity: 0; pointer-events: none; z-index: 3; --brillo: 90, 175, 255; }
+#auction .moneda.cae-rojo { --brillo: 255, 96, 78; }
+#auction .moneda .vuelo, #auction .moneda .giro { position: absolute; inset: 0; transform-style: preserve-3d; }
+#auction .moneda .giro { transform: rotateY(0deg); }
+#auction .moneda.cae-rojo .giro { transform: rotateY(180deg); }
+#auction .moneda .cara { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+#auction .moneda .cara svg { display: block; width: 100%; height: 100%; }
+#auction .moneda .cara.azul { transform: translateZ(5px); }
+#auction .moneda .cara.rojo { transform: rotateY(180deg) translateZ(5px); }
+#auction .moneda .cara::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, .6) 50%, transparent 62%); transform: translateX(-110%); }
+#auction .moneda b { position: absolute; inset: 1px; border-radius: 50%; background: linear-gradient(100deg, #39404f, #c9d3e4 32%, #6b7488 55%, #eef3fb 72%, #39404f); }
+#auction .moneda b:nth-child(1) { transform: translateZ(-4px); } #auction .moneda b:nth-child(2) { transform: translateZ(-2px); } #auction .moneda b:nth-child(4) { transform: translateZ(2px); } #auction .moneda b:nth-child(5) { transform: translateZ(4px); }
+#auction .moneda .halo, #auction .moneda .onda { position: absolute; inset: -34px; border-radius: 50%; opacity: 0; }
+#auction .moneda .halo { background: radial-gradient(circle, rgba(var(--brillo), .85) 30%, rgba(var(--brillo), .28) 52%, transparent 70%); }
+#auction .moneda .onda { inset: 0; border: 3px solid rgb(var(--brillo)); }
+#auction .empate .moneda { opacity: 1; transition: opacity .15s; }
+#auction .empate .moneda .vuelo { animation: moneda-vuela 1.4s linear both; }
+#auction .empate .moneda .giro { animation: moneda-azul 1.4s cubic-bezier(.3, .55, .45, 1) both; }
+#auction .empate .moneda.cae-rojo .giro { animation-name: moneda-rojo; }
+#auction .empate .moneda .halo { animation: moneda-halo .8s ease-out 1.36s both; }
+#auction .empate .moneda .onda { animation: moneda-onda .75s ease-out 1.36s both; }
+#auction .empate .moneda .onda.dos { animation-delay: 1.5s; }
+#auction .empate .moneda .cara::after { animation: moneda-reflejo .6s ease-in-out 1.48s both; }
+#auction .fin .moneda { opacity: 0; transition: opacity .4s; }
 #auction .auction-verdict { min-height: 1.5em; margin-top: 0; font-size: 2em; color: #ffe7a8; text-shadow: 0 0 14px rgba(255, 200, 90, .55), 0 2px 6px #000; }
 #auction .auction-reveal.fin ~ .auction-verdict { animation: subasta-golpe .5s cubic-bezier(.2, .9, .3, 1.4); }
 #auction .auction-cost { min-height: 1.3em; font-size: 1.1em; color: #f0b878; }
@@ -414,10 +432,14 @@ html { height: 100%; overflow: hidden; }
 @keyframes subasta-entra { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes subasta-tiembla { from { transform: rotate(-2deg) translateY(1px); } to { transform: rotate(2deg) translateY(-1px); } }
 @keyframes subasta-golpe { 0% { transform: scale(2.2); opacity: 0; } 60% { transform: scale(.92); opacity: 1; } 100% { transform: scale(1); } }
-@keyframes subasta-moneda-azul { from { transform: translateY(-40px) rotateY(0deg); } to { transform: translateY(0) rotateY(1800deg); } }
-@keyframes subasta-moneda-rojo { from { transform: translateY(-40px) rotateY(0deg); } to { transform: translateY(0) rotateY(1980deg); } }
-@media (prefers-reduced-motion: reduce) { #auction .sobre, #auction .moneda, #auction .auction-panel, #auction .mini { animation: none !important; transition: none !important; } }
-#auction .quieto, #auction .quieto .sobre, #auction .quieto .moneda, #auction .quieto .mini { animation: none !important; transition: none !important; }
+@keyframes moneda-vuela { 0% { transform: translateY(20px) scale(.7); animation-timing-function: cubic-bezier(.15, .6, .4, 1); } 45% { transform: translateY(-86px) scale(1.12); animation-timing-function: cubic-bezier(.6, 0, .85, .4); } 86% { transform: translateY(0) scale(1); animation-timing-function: ease-out; } 93% { transform: translateY(-9px) scale(1.02); animation-timing-function: ease-in; } 100% { transform: none; } }
+@keyframes moneda-azul { from { transform: rotateX(14deg) rotateY(0deg); } to { transform: rotateX(0deg) rotateY(1800deg); } }
+@keyframes moneda-rojo { from { transform: rotateX(14deg) rotateY(0deg); } to { transform: rotateX(0deg) rotateY(1980deg); } }
+@keyframes moneda-halo { 0% { opacity: 0; transform: scale(.5); } 35% { opacity: 1; transform: scale(1.12); } 100% { opacity: .6; transform: scale(1); } }
+@keyframes moneda-onda { from { opacity: .95; transform: scale(.9); } to { opacity: 0; transform: scale(2.7); } }
+@keyframes moneda-reflejo { from { transform: translateX(-110%); } to { transform: translateX(110%); } }
+@media (prefers-reduced-motion: reduce) { #auction .sobre, #auction .moneda *, #auction .moneda .cara::after, #auction .auction-panel, #auction .mini { animation: none !important; transition: none !important; } }
+#auction .quieto, #auction .quieto .sobre, #auction .quieto .moneda *, #auction .quieto .moneda .cara::after, #auction .quieto .mini { animation: none !important; transition: none !important; }
 @media (max-height: 520px) { #auction .auction-panel { padding: 8px 18px 10px; } #auction .note { max-width: none; margin: 0; } #auction .auction-mas { margin: 0; max-width: none; } #auction .auction-mas summary { padding: 2px 10px; } #auction .auction-hand-title b { display: inline; margin-left: 10px; } #auction .auction-left, #auction .auction-err { min-height: 0; margin: 0; } #auction .auction-actions { margin-top: 4px; } #auction h2 { font-size: 1.3em; margin: 0 0 2px; } #auction .auction-sobre, #auction .auction-who { display: none; } #auction .auction-hand { margin: 8px 0 4px; } #auction .auction-reveal { min-height: 0; margin: 4px 0; } #auction .sobre { height: 150px; } #auction .rostro { height: 210px; } }
 
 /* 6 y 9 subrayados en los valores de las cartas (ORIENTACION_POR_DUENO: boca abajo se confunden) */

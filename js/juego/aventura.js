@@ -204,6 +204,13 @@ Game.Aventura = {
 		try { window.localStorage.removeItem(Game.Aventura.CLAVE); } catch (e) { /* nada */ }
 		Game.Aventura.salir();
 	},
+	/** Pruebas → Aventura → «Reiniciar modo historia»: todo desde el prólogo; el Álbum, los mazos y el récord de Versus no se tocan. */
+	pedirReinicio: function() {
+		if (typeof window === "undefined" || typeof window.confirm !== "function") return false;
+		if (!window.confirm("La historia volverá a empezar desde el prólogo: se borran los lugares superados, las decisiones, las hazañas, los títulos y las coronas.\nSe conservan las cartas del Álbum, los mazos y el récord de Versus.\n¿Reiniciar el modo historia?")) return false;
+		Game.Aventura.borrar();
+		return true;
+	},
 	salir: function() { Game.Aventura.actual = null; Game.Aventura.rival = ""; },
 
 	/** Otra travesía: la historia vuelve a empezar con las caras ya conocidas. Cartas, nudos, hazañas, títulos y caminos descubiertos se conservan. */

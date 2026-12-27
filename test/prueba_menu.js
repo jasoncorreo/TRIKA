@@ -338,12 +338,30 @@ prueba('contraseña de Pruebas: el botón del título, ?modo=pruebas y Ctrl+May�
 	G1.Titulo.accion(boton({'data-ir': 'pruebas'}));
 	eq([G1.Clave.visible(), G1.Clave.abierta, G1.Titulo.panel], [true, false, 'principal'], 'pide la clave');
 	eq(G1.Clave.probar('0000'), false); eq([els['clave-error'].textContent, G1.Clave.visible()], ['Contraseña incorrecta', true]);
-	eq(G1.Clave.probar('1234'), true); eq([G1.Clave.visible(), G1.Clave.abierta, G1.Titulo.panel], [false, true, 'pruebas']);
+	eq(G1.Clave.probar('1983'), true); eq([G1.Clave.visible(), G1.Clave.abierta, G1.Titulo.panel], [false, true, 'pruebas']);
 	G1.Titulo.accion(boton({'data-volver': ''})); eq([G1.Clave.abierta, G1.Titulo.panel], [false, 'opciones'], 'al volver se cierra');
 	G1.Titulo.tecla(27); eq(G1.Titulo.panel, 'principal', 'Esc: de Opciones al menú principal');
 	G1.Clave.pedir(() => entro++); G1.Clave.cancelar(); eq([G1.Clave.visible(), entro], [false, 0]);
 	const inicio = fs.readFileSync(path.join(__dirname, '..', 'js/juego/inicio.js'), 'utf8');
 	if (!/mm\[1\] !== "pruebas" && Game\.aplicarModo/.test(inicio)) throw new Error('?modo=pruebas no puede saltarse la contraseña');
+});
+
+prueba('Pruebas → Aventura: página de revisión y reinicio de la historia', () => {
+	const t1 = cargar(), G1 = t1.global('Game'), almacen = conAlmacen(t1), W = t1.sb.window || t1.sb, sesion = {};
+	const boton = datos => ({getAttribute: a => a in datos ? datos[a] : null});
+	W.sessionStorage = {setItem: (k, v) => { sesion[k] = v; }}; W.location = {href: ''};
+	G1.Clave.abierta = true; G1.Titulo.irA('pruebas'); G1.Titulo.accion(boton({'data-ir': 'revision'}));
+	eq([G1.Titulo.panel, G1.Clave.abierta], ['revision', true], 'el submenú no vuelve a pedir la contraseña');
+	G1.Titulo.accion(boton({'data-revision': 'historia'}));
+	eq([sesion['trika.revisor'], W.location.href], ['1', 'revision/index.html#historia']);
+	const v = G1.Aventura.vacio(); v.nudos = 9; G1.Aventura.guardar(v);
+	W.confirm = () => false; G1.Titulo.accion(boton({'data-reiniciar-historia': ''})); eq(G1.Aventura.leer().nudos, 9, 'sin confirmar no borra');
+	W.confirm = () => true; G1.Titulo.accion(boton({'data-reiniciar-historia': ''})); eq(G1.Aventura.leer().nudos, 0);
+	G1.Titulo.atras(); eq(G1.Titulo.panel, 'pruebas');
+	const raiz = path.join(__dirname, '..'), html = fs.readFileSync(path.join(raiz, 'revision/index.html'), 'utf8');
+	if (!/trika\.revisor/.test(html) || /h[ií]per ?rar|legendari|tools\/arte/i.test(html)) throw new Error('página de revisión sin puerta o con datos reservados: npm run revision');
+	const faltan = Array.from(new Set(html.match(/\.\.\/(img|sounds)\/[^"\\)']+/g))).filter(r => !fs.existsSync(path.join(raiz, 'revision', decodeURIComponent(r))));
+	eq(faltan, [], 'archivos de la página de revisión (npm run revision)');
 });
 
 prueba('niveles de IA: panel «Contra la CPU», nivel guardado, ciclo del menú y nombres', () => {
