@@ -132,7 +132,7 @@ prueba('la temporada se puede terminar siempre, con cualquier mano y orden; las 
 
 prueba('guardado: del formato antiguo se conserva lo ganado; lo dañado se ignora; borrar progreso lo borra', () => {
 	limpio(); almacen['trika.aventura'] = JSON.stringify({vencidos: ['bosque', 'nexoO', 'agua', 'rayo'], lugar: 'agua', respuestas: {brann: [0, 1]}, cierre: true});
-	let v = A.leer(); eq([v.formato, v.superados, v.previos, v.lugar, v.travesia], [2, ['nexoO', 'agua'], ['bosque', 'rayo'], 'agua', 1]);
+	let v = A.leer(); eq([v.formato, v.superados, v.previos, v.lugar, v.travesia], [3, ['nexoO', 'agua'], ['bosque', 'rayo'], 'agua', 1]);
 	eq([A.estado('umbra/molen', v), A.estado('ferrum/plaza', v), v.npcs.brann.c, v.npcs.maren.v], ['abierto', 'abierto', 2, 1]);
 	cierto(!A.temporada(v) && A.camino('bosque', 'agua', v), 'puede volver a Umbra y moverse');
 	almacen['trika.aventura'] = '{mal'; eq(A.leer(), A.vacio());

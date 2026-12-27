@@ -5,6 +5,7 @@
  * Lugares y rutas encima de una imagen, la lechuza que camina por las rutas, la ficha del lugar (rival, postura, retos y lo que se puede hacer ahí) y el
  * Diario. La lógica está en js/juego/aventura.js; las escenas, en js/interfaz/novela_ui.js; las tiendas, en js/interfaz/tienda.js.
  * Teclado: flechas = lugar más cercano en esa dirección, Tab e Intro como siempre, D = Diario, C = Códice, Esc = volver. En vertical el mapa se desliza.
+ * Umbra empieza bajo las nubes: lo que se sabe de cada lugar lo dice Game.Atlas (js/juego/atlas.js) y las dibuja Game.Nubes (js/grafica/nubes.js).
  * Nunca se dice cuántos lugares, hazañas o cartas hay: solo lo que ya se ha hecho o visto.
  */
 Game.MapaUI = {
@@ -37,6 +38,8 @@ Game.MapaUI = {
 		return "M" + a.x + " " + a.y + "Q" + Math.round((a.x + b.x) / 2 - dy / l * k) + " " + Math.round((a.y + b.y) / 2 + dx / l * k) + " " + b.x + " " + b.y;
 	},
 	claseRuta: function(r, v) {
+		var T = Game.Atlas, ka = T.conocimiento(r.de, v), kb = T.conocimiento(r.a, v);
+		if (ka === "nada" || kb === "nada" || (ka === "avistado" && kb === "avistado")) return "oculta";
 		var A = Game.Aventura, a = A.estado(r.de, v), b = A.estado(r.a, v), si = A.superado(r.de, v), sj = A.superado(r.a, v);
 		if (a === "oculto" || b === "oculto") return "oculta";
 		if (!A.rutaAbierta(r, v)) return /^decision:/.test(r.abre) ? "cerrada" : "oculta";
@@ -64,9 +67,14 @@ Game.MapaUI = {
 		});
 		h.push("</svg>");
 		Object.keys(g.NODOS).forEach(function(id) {
-			var n = g.NODOS[id], e = A.estado(id, v);
-			if (e === "oculto") return;
-			h.push('<button type="button" class="av-nodo ' + e + " t-" + n.tipo + (n.elemento ? " e-" + n.elemento : "") + (n.rotulo ? " " + n.rotulo : "") + (id === elegido ? " elegido" : "") + '" data-lugar="' + id + '" style="' + U.pos(g, n.x, n.y) + '" aria-label="' +
+			var n = g.NODOS[id], e = A.estado(id, v), c = Game.Atlas.conocimiento(id, v);
+			if (c === "nada") return;
+			if (c === "avistado") {   // una silueta encima de las nubes: ni su nombre ni qué es
+				h.push('<button type="button" class="av-nodo avistado' + (v.destino === id ? " destino" : "") + (id === elegido ? " elegido" : "") + '" data-lugar="' + id + '" style="' + U.pos(g, n.x, n.y) + '" aria-label="' + U.esc(Game.Atlas.nombre(id, v)) + ", entre nubes" +
+					(v.destino === id ? ", marcado como destino" : "") + '"' + (id === elegido ? ' aria-current="true"' : "") + '><span aria-hidden="true">?</span>' + (id === elegido || v.destino === id ? '<em aria-hidden="true">' + U.esc(Game.Atlas.nombre(id, v)) + "</em>" : "") + "</button>");
+				return;
+			}
+			h.push('<button type="button" class="av-nodo ' + e + " t-" + n.tipo + (n.elemento ? " e-" + n.elemento : "") + (n.rotulo ? " " + n.rotulo : "") + (id === elegido ? " elegido" : "") + (v.destino === id ? " destino" : "") + (g.nubes && v.nuevos.indexOf(id) >= 0 && v.descubiertos.indexOf(id) >= 0 ? " porver" : "") + '" data-lugar="' + id + '" style="' + U.pos(g, n.x, n.y) + '" aria-label="' +
 				U.esc(n.nombre) + (n.capitulo ? ", capítulo " + n.capitulo : "") + ", " + U.NOMBRE_ESTADO[e] + '"' + (id === elegido ? ' aria-current="true"' : "") + '><span aria-hidden="true">' +
 				(e === "superado" ? "✓" : e === "cerrado" ? '<svg viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v9H5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>' : n.capitulo || U.MARCA[n.tipo] || "") +
 				'</span><em aria-hidden="true">' + U.esc(n.nombre) + "</em></button>");
@@ -163,8 +171,15 @@ Game.MapaUI = {
 			'>Dejar la garantía y combatir</button><button type="button" data-av="no-aceptar">Ahora no</button></div></div>';
 	},
 	/** HTML de la ficha del lugar elegido. */
+	/** Ficha de un lugar que solo se adivina: ni nombre, ni qué hay, ni cuánto falta. */
+	htmlAvistado: function(id, v) {
+		var U = Game.MapaUI, si = v.destino === id;
+		return "<h2>" + U.esc(Game.Atlas.nombre(id, v)) + '</h2><p class="av-estado">Entre nubes</p><p>Todavía no se distingue qué es. Se verá cuando superes un lugar vecino.</p>' +
+			'<div class="av-acciones"><button type="button" data-av="marcar" aria-pressed="' + si + '">' + (si ? "Quitar la marca" : "Marcar como destino") + "</button></div>";
+	},
 	htmlPanel: function(id, v, noticias, saludo) {
 		var U = Game.MapaUI, A = Game.Aventura, n = A.nodo(id), e = A.estado(id, v);
+		if (Game.Atlas.conocimiento(id, v) === "avistado") return U.htmlAvistado(id, v);
 		return (noticias && noticias.length ? '<div class="av-noticias" role="status">' + noticias.map(function(x) { return "<p>" + U.esc(x) + "</p>"; }).join("") + "</div>" : "") +
 			(saludo ? '<p class="av-guia"><b>' + U.esc(Game.GUIDE_NAME) + "</b> " + U.esc(saludo) + "</p>" : "") +
 			(n.capitulo ? '<p class="av-cap">Capítulo ' + n.capitulo + "</p>" : "") + "<h2>" + U.esc(n.nombre) + '</h2><p class="av-estado ' + e + '">' + {superado: "Superado", abierto: "Disponible", cerrado: "Cerrado"}[e] + "</p><p>" + U.esc(n.texto) + "</p>" +
@@ -197,12 +212,43 @@ Game.MapaUI = {
 	// ---------------------------------------------------------------- pantalla
 	pintar: function() {
 		var U = Game.MapaUI, m = U.el("av-mapa"), t = U.el("av-titulo"), b = U.el("av-volver"), n = U.el("av-nudos"), g = U.grafo();
-		if (m) { m.innerHTML = U.htmlMapa(U.region, U.v, U.elegido); if (m.style) m.style.aspectRatio = g.ANCHO + " / " + g.ALTO; }
+		if (m) { m.innerHTML = U.htmlMapa(U.region, U.v, U.elegido); if (m.style) m.style.aspectRatio = g.ANCHO + " / " + g.ALTO; U.nublar(m, g); }
 		if (t) t.textContent = U.region ? g.nombre : "Aventura";
 		if (b) b.textContent = U.region ? "← Mundo" : "← Volver";
 		if (n) n.textContent = Game.Economia.cr(U.v.nudos);
 		U.pintarPanel();
 	},
+	/** Pone (o quita) las nubes del mapa que se ve. Lo recién descubierto sigue tapado hasta `despejar`. */
+	nublar: function(m, g) {
+		var U = Game.MapaUI, si = true;
+		if (!g.nubes) Game.Nubes.quitar();
+		else si = Game.Nubes.poner(m, m.querySelector ? m.querySelector(".av-nodo") : null, {clave: U.region, ancho: g.ANCHO, alto: g.ALTO, imagen: g.NUBES || "", claros: Game.Atlas.claros(U.region, U.v).viejos, quieto: U.quieto()});
+		if (m.setAttribute) m.setAttribute("data-velo", si ? "" : "si");   // sin lienzo: velo de CSS
+	},
+	/**
+	 * Abre las nubes sobre lo recién descubierto, cuando ya no hay nada encima del mapa. El guardado ya lo tiene todo: esto solo lo enseña, y si se cierra a
+	 * mitad se vuelve a ver la próxima vez. Un toque o una tecla lo termina.
+	 */
+	despejar: function() {
+		var U = Game.MapaUI, T = Game.Atlas, region = U.region, v = U.v, l, c, b, m = U.el("av-mapa"), x;
+		if (!U.abierto() || Game.NovelaUI.abierta() || Game.TiendaUI.abierta() || Game.Aventura.escenaPendiente(v)) return false;
+		l = T.porEnsenar(region, v);
+		c = T.claros(region, v).nuevos;
+		if (!l.length && !c.length) return false;
+		x = l.filter(function(id) { return id !== v.lugar; }).map(function(id) { return Game.Aventura.nodo(id).nombre; });
+		if (x.length) {
+			U.noticias = U.noticias.concat((l.indexOf(v.destino) >= 0 ? "Ya se ve el lugar que marcaste. " : "") + "Se abren las nubes: " + x.join(", ") + ".");
+			U.pintarPanel();
+		}
+		if (T.conNubes(region)) U.sonar("ELEM_VIENTO");
+		b = l.filter(function(id) { return id !== v.lugar; })[0];
+		if (b && (b = U.boton(b)) && b.scrollIntoView) b.scrollIntoView({block: "nearest", inline: "center", behavior: U.quieto() ? "auto" : "smooth"});
+		if (m && m.querySelectorAll) Array.prototype.forEach.call(m.querySelectorAll(".porver"), function(e) { e.className = e.className.replace(" porver", U.quieto() ? "" : " llega"); });
+		Game.Nubes.revelar(c, function() { if (T.ensenado(region, v)) Game.Aventura.guardar(v); });
+		return true;
+	},
+	/** Después de cerrar lo que tapaba el mapa: la escena que toque o, si no hay, las nubes. */
+	seguir: function() { return Game.MapaUI.contarPendiente() || Game.MapaUI.despejar(); },
 	pintarPanel: function() {
 		var U = Game.MapaUI, p = U.el("av-panel");
 		if (p) { p.innerHTML = U.htmlPanel(U.elegido, U.v, U.noticias, U.saludo); p.scrollTop = 0; }
@@ -226,8 +272,9 @@ Game.MapaUI = {
 			A.guardar(U.v);
 		}
 		if ((l = Game.Codice.revisar(U.v)).length) { U.anunciar({piezas: l}, [], true); A.guardar(U.v); }
-		U.ver(ir && A.nodo(ir) && A.estado(ir, U.v) !== "oculto" ? ir : U.v.lugar);
-		U.contarPendiente();
+		if (Game.Atlas.revisar(U.v).length) A.guardar(U.v);
+		U.ver(ir && A.nodo(ir) && Game.Atlas.conocimiento(ir, U.v) === "descubierto" ? ir : U.v.lugar);
+		U.seguir();
 		return true;
 	},
 	/** Enseña el mapa que contiene un lugar y lo elige. */
@@ -247,6 +294,7 @@ Game.MapaUI = {
 		var U = Game.MapaUI, e = U.el();
 		if (!U.abierto()) return;
 		U.andando = false;
+		Game.Nubes.quitar();
 		e.hidden = true;
 		e.inert = false;
 		e.innerHTML = "";
@@ -268,11 +316,12 @@ Game.MapaUI = {
 	elegir: function(id) {
 		var U = Game.MapaUI, A = Game.Aventura, c, b, l = Game.GUIA_LINEAS.lugares;
 		if (U.andando || !A.nodo(id)) return;
+		Game.Nubes.saltar();
 		if (id !== U.elegido) { U.noticias = []; U.saludo = !A.regionDe(id) && /abierto/.test(A.estado(id, U.v)) ? l[id] || "" : ""; }
 		U.elegido = id;
 		U.apuesta = "";
 		U.sonar("BUTTON");
-		if (Game.Sonoro && A.estado(id, U.v) !== "oculto") Game.Sonoro.lugar(id);   // se oye el lugar que se mira
+		if (Game.Sonoro && Game.Atlas.conocimiento(id, U.v) === "descubierto") Game.Sonoro.lugar(id);   // se oye el lugar que se mira
 		c = Game.Economia.viaje(id, U.v) ? null : A.camino(U.aqui(U.region, U.v), id, U.v);   // sin pagar el viaje, la lechuza no sale
 		U.pintar();
 		b = U.boton(id);
@@ -320,7 +369,7 @@ Game.MapaUI = {
 			if (fin.duelo) { U.combatir(o.nodo, fin.duelo); return; }
 			U.ver(fin.ir && Game.Aventura.nodo(fin.ir) ? fin.ir : o.nodo || U.elegido);
 			if (fin.tienda) { Game.TiendaUI.abrir(fin.tienda, U.volverDeTienda); return; }
-			U.contarPendiente();
+			U.seguir();
 		});
 		if (!abierta && e) e.inert = false;
 		return abierta;
@@ -349,6 +398,7 @@ Game.MapaUI = {
 		U.v = Game.Aventura.leer();
 		U.anunciar(dado, []);
 		U.ver(U.elegido);
+		U.despejar();
 	},
 	/** Combate pedido desde la ficha: quien practica contigo saluda antes (escena practica_<npc>). */
 	retar: function(id, npc) {
@@ -410,6 +460,7 @@ Game.MapaUI = {
 	enfocar: function(sel) { var p = Game.MapaUI.el("av-panel"), b = p && p.querySelector && p.querySelector(sel); if (b && b.focus) b.focus(); },
 	accion: function(k, npc) {
 		var U = Game.MapaUI, id = U.elegido, n = Game.Aventura.nodo(id), r;
+		Game.Nubes.saltar();
 		if (k === "volver") U.volver();
 		else if (k === "combatir") U.retar(id, npc);
 		else if (k === "entrar") {
@@ -419,6 +470,14 @@ Game.MapaUI = {
 			U.saludo = "";
 			U.noticias = [];
 			U.ver(U.v.lugar);
+			U.despejar();
+		}
+		else if (k === "marcar") {
+			if (!Game.Atlas.marcar(id, U.v)) return;
+			Game.Aventura.guardar(U.v);
+			U.sonar("BUTTON");
+			U.pintar();
+			U.enfocar("[data-av=marcar]");
 		}
 		else if (k === "historia") { U.sonar("BUTTON"); U.contar({escena: n.escena, sec: Game.Aventura.seccionDe(id, U.v), nodo: id, npc: Game.Aventura.npcDe(id, U.v)}); }
 		else if (k === "recordar") { U.sonar("BUTTON"); U.recordar(id); }
@@ -494,7 +553,7 @@ Game.MapaUI = {
 		U.noticias = [];
 		U.saludo = "";
 		U.ver(U.v.lugar);
-		U.contarPendiente();
+		U.seguir();
 	},
 
 	// ---------------------------------------------------------------- teclado y ratón
@@ -502,7 +561,7 @@ Game.MapaUI = {
 	haciaDonde: function(id, tecla, v) {
 		var A = Game.Aventura, N = A.grafo(A.regionDe(id)).NODOS, a = N[id], mejor = null, menor = Infinity;
 		Object.keys(N).forEach(function(x) {
-			if (x === id || A.estado(x, v) === "oculto") return;
+			if (x === id || Game.Atlas.conocimiento(x, v) === "nada") return;
 			var dx = N[x].x - a.x, dy = N[x].y - a.y;
 			var frente = tecla === 37 ? -dx : tecla === 39 ? dx : tecla === 38 ? -dy : dy, lado = Math.abs(tecla === 37 || tecla === 39 ? dy : dx);
 			if (frente > 0 && lado <= frente * 1.5 && frente + 2 * lado < menor) { menor = frente + 2 * lado; mejor = x; }
@@ -512,6 +571,7 @@ Game.MapaUI = {
 	/** Teclado: true si la tecla se usó. */
 	tecla: function(codigo) {
 		var U = Game.MapaUI, x;
+		if (Game.Nubes.saltar() && codigo === 27) return true;   // con las nubes abriéndose, cualquier tecla las termina
 		if (codigo === 27) { U.volver(); return true; }
 		if (U.diarioAbierto()) return false;
 		if (codigo === 68) { U.abrirDiario(); return true; }

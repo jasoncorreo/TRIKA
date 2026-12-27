@@ -1559,3 +1559,17 @@ input, textarea { -webkit-touch-callout: default; -webkit-user-select: text; use
 	#av-panel .av-acciones.muchas { position: static; grid-template-columns: 1fr 1fr; }
 	#av-panel .av-acciones.muchas .oro { grid-column: 1 / -1; }
 }
+
+/* ATLAS BAJO LAS NUBES (26-dic-2026; js/grafica/nubes.js y js/juego/atlas.js). Las nubes van entre las rutas y los lugares; lo avistado, encima. */
+#av-mapa .av-nubes { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+#av-mapa .av-velo i.n1 { animation: avNube 90s linear infinite; }
+#av-mapa .av-velo i.n2 { animation: avNube 140s linear infinite; }
+@keyframes avNube { to { transform: translateX(-50%); } }
+#av-mapa[data-velo="si"] > img { opacity: 0.4; }   /* sin lienzo no hay claros: el terreno se intuye y los lugares siguen encima */
+#aventura .av-nodo.avistado span { background: rgba(58, 46, 82, 0.55); color: #f6efe0; border: 2px dashed rgba(246, 239, 224, 0.85); box-shadow: 0 0 14px 4px rgba(40, 28, 66, 0.35); font-size: clamp(15px, 1.7vw, 27px); }
+#aventura .av-nodo.avistado em { background: rgba(48, 38, 70, 0.88); color: #f6efe0; font-style: italic; }
+#aventura .av-nodo.destino::before { content: ""; position: absolute; left: 50%; bottom: 96%; width: 34%; height: 46%; background: #f0cf7a; -webkit-clip-path: polygon(0 0, 100% 26%, 16% 54%, 16% 100%, 0 100%); clip-path: polygon(0 0, 100% 26%, 16% 54%, 16% 100%, 0 100%); filter: drop-shadow(0 1px 2px #000); z-index: 1; }
+#aventura .av-nodo.porver { visibility: hidden; }
+#aventura .av-nodo.llega { animation: avLlega 0.9s ease-out both; }
+@keyframes avLlega { 0%, 30% { opacity: 0; transform: translate(-50%, -50%) scale(0.6); } 100% { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+@media (prefers-reduced-motion: reduce) { #av-mapa .av-velo i { animation: none !important; } #aventura .av-nodo.llega { animation: none; } }

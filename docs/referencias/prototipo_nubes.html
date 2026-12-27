@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TRIKA · Prototipo de nubes del atlas</title>
+<style>
+body{margin:0;padding:16px;font-family:system-ui,sans-serif;background:#1d1b24;color:#eee;max-width:720px}
+canvas{width:100%;height:auto;display:block;border-radius:12px;cursor:pointer;touch-action:manipulation}
+button{font:inherit;padding:6px 12px;border-radius:8px;border:1px solid #888;background:transparent;color:inherit;cursor:pointer}
+p{color:#c8c4d4;min-height:24px}
+</style>
+</head>
+<body>
+<!-- Prototipo de referencia para Claude Code (26-dic-2026). Muestra: lugares bajo nubes, revelado local al ganar, avistados "?",
+     ruta bloqueada con condición, llave de exploración (Tobbin repara el puente), secreto que solo aparece con pista y nubes de borde
+     que nunca se despejan. No es código del juego: en TRIKA va en js/interfaz/mapa.js, en ES5 y con los datos de js/datos/aventura.js. -->
+<canvas id="atlas" width="680" height="440" role="img" aria-label="Mapa de prueba cubierto de nubes."></canvas>
+<p id="estado" aria-live="polite">Toque un lugar con anillo dorado para ganar su duelo.</p>
+<button id="reiniciar">Reiniciar</button>
+<button id="quieto" aria-pressed="false">Movimiento reducido</button>
+<script>
+(function(){
+var cv=document.getElementById("atlas"),ctx=cv.getContext("2d"),W=680,H=440;
+var est=document.getElementById("estado"),bQ=document.getElementById("quieto");
+var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+var NODOS={
+molen:{x:100,y:330,n:"Molen",t:"pueblo"},
+faroles:{x:195,y:240,n:"Faroles",t:"rival",pista:true},
+cantera:{x:92,y:160,n:"Cantera",t:"rival",da:"Tobbin"},
+mirador:{x:330,y:150,n:"Mirador",t:"mirador"},
+molino:{x:300,y:310,n:"Molino",t:"rival"},
+claro:{x:235,y:78,n:"Claro secreto",t:"secreto"},
+cruce:{x:440,y:330,n:"Cruce",t:"rival"},
+pozas:{x:480,y:185,n:"Pozas",t:"rival"},
+camino:{x:585,y:300,n:"Camino",t:"jefe"}
+};
+var RUTAS=[["molen","faroles"],["faroles","cantera"],["faroles","mirador"],["faroles","molino"],["molino","cruce","Tobbin","Puente roto"],["cantera","claro","pista"],["mirador","pozas"],["cruce","pozas"],["cruce","camino"]];
+var S,holes,parts,t0=performance.now(),last=0;
+function inicio(){S={hecho:{molen:1},vistos:{molen:1,faroles:1},items:{},pista:false};holes=[{x:100,y:330,r:95,r0:95},{x:195,y:240,r:80,r0:80}];parts=[];decir("Toque un lugar con anillo dorado para ganar su duelo.");}
+function decir(s){est.textContent=s;}
+var terr=document.createElement("canvas");terr.width=W;terr.height=H;
+(function(){var g=terr.getContext("2d"),i;g.fillStyle="#7fa3b8";g.fillRect(0,0,W,H);
+function blob(x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill();}
+for(i=0;i<70;i++){var a=i/70*6.283;blob(330+Math.cos(a)*250*(0.85+0.15*Math.sin(a*5)),220+Math.sin(a)*165*(0.85+0.15*Math.cos(a*3)),70,"#b9b47e");}
+blob(330,220,190,"#b9b47e");
+[[110,300,48],[170,250,40],[260,300,44],[300,350,36],[150,350,34]].forEach(function(b){blob(b[0],b[1],b[2],"#6f8f55");});
+[[70,150],[110,130],[300,120],[350,105],[390,130]].forEach(function(m){g.fillStyle="#8d8a86";g.beginPath();g.moveTo(m[0]-26,m[1]+22);g.lineTo(m[0],m[1]-24);g.lineTo(m[0]+26,m[1]+22);g.fill();g.fillStyle="#e9e7e2";g.beginPath();g.moveTo(m[0]-8,m[1]-9);g.lineTo(m[0],m[1]-24);g.lineTo(m[0]+8,m[1]-9);g.fill();});
+blob(490,190,30,"#7fa3b8");blob(510,200,22,"#7fa3b8");
+g.strokeStyle="#7fa3b8";g.lineWidth=9;g.beginPath();g.moveTo(370,60);g.quadraticCurveTo(360,250,380,420);g.stroke();
+blob(600,300,40,"#a7835e");blob(230,80,28,"#8e7aa8");})();
+var fogT=document.createElement("canvas");fogT.width=W;fogT.height=H;
+(function(){var g=fogT.getContext("2d"),i,k;g.fillStyle="#dcd9e6";g.fillRect(0,0,W,H);
+for(i=0;i<150;i++){var x0=Math.random()*W,y=Math.random()*H,r=25+Math.random()*60,c=Math.random()<0.5?"255,255,255":"205,200,225";
+for(k=-1;k<=1;k++){var x=x0+k*W,gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,"rgba("+c+",0.9)");gr.addColorStop(1,"rgba("+c+",0)");g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill();}}})();
+var fog=document.createElement("canvas");fog.width=W;fog.height=H;var fg=fog.getContext("2d");
+function abierta(r){if(!r[2])return true;if(r[2]==="pista")return S.pista;return !!S.items[r[2]];}
+function vecinos(id){var o=[];RUTAS.forEach(function(r){if(r[0]===id)o.push([r[1],r]);else if(r[1]===id)o.push([r[0],r]);});return o;}
+function oculto(id){return NODOS[id].t==="secreto"&&!S.pista;}
+function jugable(id){if(S.hecho[id]||!S.vistos[id])return false;return vecinos(id).some(function(v){return S.hecho[v[0]]&&abierta(v[1]);});}
+function avistado(id){return !S.vistos[id]&&!oculto(id)&&vecinos(id).some(function(v){return S.vistos[v[0]];});}
+function revelar(x,y,r){holes.push({x:x,y:y,r:reduce?r:0,r0:r});if(!reduce)for(var i=0;i<26;i++){var a=Math.random()*6.283,s=0.6+Math.random()*1.6;parts.push({x:x+Math.cos(a)*r*0.5,y:y+Math.sin(a)*r*0.5,vx:Math.cos(a)*s,vy:Math.sin(a)*s,r:8+Math.random()*14,l:1});}}
+function ganar(id){var n=NODOS[id],msg=["Venciste en "+n.n+"."];S.hecho[id]=1;
+vecinos(id).forEach(function(v){var k=v[0];if(oculto(k))return;if(!S.vistos[k]){S.vistos[k]=1;revelar(NODOS[k].x,NODOS[k].y,n.t==="mirador"?150:88);}});
+if(n.t==="mirador")msg.push("Desde el mirador se ve el contorno de la región, pero no sus tesoros.");
+if(n.pista){S.pista=true;msg.push("Una pista en el diario: algo brilla detrás de la cantera.");if(S.hecho.cantera&&!S.vistos.claro){S.vistos.claro=1;revelar(NODOS.claro.x,NODOS.claro.y,70);}}
+if(n.da){S.items[n.da]=1;msg.push(n.da+" se une: puede reparar el puente roto.");if(S.pista&&!S.vistos.claro){S.vistos.claro=1;revelar(NODOS.claro.x,NODOS.claro.y,70);}}
+if(n.t==="jefe"){msg.push("Más allá del borde, las nubes no se despejan. Hay más mundo.");revelar(640,250,60);}
+decir(msg.join(" "));}
+cv.addEventListener("click",function(e){var b=cv.getBoundingClientRect(),x=(e.clientX-b.left)*W/b.width,y=(e.clientY-b.top)*H/b.height,best=null;
+Object.keys(NODOS).forEach(function(k){var n=NODOS[k];if(Math.hypot(n.x-x,n.y-y)<26)best=k;});
+if(!best)return;if(jugable(best))ganar(best);else if(S.hecho[best])decir(NODOS[best].n+" ya está superado. Se puede revisitar.");else if(!S.vistos[best])decir("Aún está entre nubes. Gane en un lugar vecino para verlo.");else{var bl=vecinos(best).filter(function(v){return S.hecho[v[0]]&&!abierta(v[1]);});decir(bl.length?bl[0][1][3]+": requiere "+bl[0][1][2]+". Pista: la cantera.":"Todavía no hay camino hasta aquí.");}});
+document.getElementById("reiniciar").addEventListener("click",inicio);
+bQ.addEventListener("click",function(){reduce=!reduce;bQ.setAttribute("aria-pressed",reduce?"true":"false");});
+function ruta(a,b,abr,sec){var A=NODOS[a],B=NODOS[b],mx=(A.x+B.x)/2+(B.y-A.y)*0.15,my=(A.y+B.y)/2-(B.x-A.x)*0.15;ctx.save();ctx.lineWidth=4;ctx.strokeStyle=abr?"#f3e6c4":"#5b4636";if(!abr)ctx.setLineDash([7,7]);if(sec)ctx.setLineDash([2,6]);ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.quadraticCurveTo(mx,my,B.x,B.y);ctx.stroke();ctx.restore();return [mx*0.5+(A.x+B.x)*0.25,my*0.5+(A.y+B.y)*0.25];}
+function candado(x,y){ctx.fillStyle="#3d2f25";ctx.beginPath();ctx.arc(x,y,11,0,7);ctx.fill();ctx.strokeStyle="#f3e6c4";ctx.lineWidth=2;ctx.strokeRect(x-4.5,y-1,9,7);ctx.beginPath();ctx.arc(x,y-2,3.5,3.14,0);ctx.stroke();}
+function placa(txt,x,y){ctx.font="12px sans-serif";var w=ctx.measureText(txt).width+12;ctx.fillStyle="rgba(30,26,40,0.78)";ctx.fillRect(x-w/2,y,w,18);ctx.fillStyle="#fff";ctx.textAlign="center";ctx.fillText(txt,x,y+13);}
+function dibujar(now){var t=(now-t0)/1000,dt=Math.min(0.05,(now-last)/1000||0),i;last=now;
+ctx.drawImage(terr,0,0);
+RUTAS.forEach(function(r){if(!(S.vistos[r[0]]&&S.vistos[r[1]]))return;var m=ruta(r[0],r[1],abierta(r),r[2]==="pista");if(!abierta(r)&&r[2]!=="pista")candado(m[0],m[1]);});
+Object.keys(NODOS).forEach(function(k){var n=NODOS[k];if(!S.vistos[k])return;var col=n.t==="secreto"?"#8e6cc4":n.t==="jefe"?"#b5502f":n.t==="mirador"?"#4f7f9a":n.t==="pueblo"?"#c9963d":"#6a8f3e";
+ctx.fillStyle=col;ctx.beginPath();ctx.arc(n.x,n.y,13,0,7);ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle="#fff";ctx.stroke();
+if(S.hecho[k]){ctx.beginPath();ctx.moveTo(n.x-5,n.y);ctx.lineTo(n.x-1,n.y+4);ctx.lineTo(n.x+6,n.y-4);ctx.stroke();}
+if(jugable(k)){var p=reduce?0.5:(Math.sin(t*4)+1)/2;ctx.strokeStyle="rgba(240,190,60,"+(0.55+0.45*p)+")";ctx.lineWidth=3;ctx.beginPath();ctx.arc(n.x,n.y,19+p*4,0,7);ctx.stroke();}
+placa(n.n,n.x,n.y+18);});
+fg.globalCompositeOperation="source-over";fg.clearRect(0,0,W,H);var off=reduce?0:(t*6)%W,o2=reduce?200:(t*10+200)%W;fg.drawImage(fogT,-off,0);fg.drawImage(fogT,W-off,0);fg.globalAlpha=0.5;fg.drawImage(fogT,-o2,0);fg.drawImage(fogT,W-o2,0);fg.globalAlpha=1;
+fg.globalCompositeOperation="destination-out";holes.forEach(function(h){if(h.r<h.r0)h.r=Math.min(h.r0,h.r+h.r0*dt*1.4);var g=fg.createRadialGradient(h.x,h.y,h.r*0.45,h.x,h.y,Math.max(1,h.r));g.addColorStop(0,"rgba(0,0,0,1)");g.addColorStop(1,"rgba(0,0,0,0)");fg.fillStyle=g;fg.beginPath();fg.arc(h.x,h.y,Math.max(1,h.r),0,7);fg.fill();});
+fg.globalCompositeOperation="source-over";[[0,0,0,46],[0,H,0,H-46],[0,0,46,0],[W,0,W-46,0]].forEach(function(e){var g=fg.createLinearGradient(e[0],e[1],e[2],e[3]);g.addColorStop(0,"rgba(220,217,230,1)");g.addColorStop(1,"rgba(220,217,230,0)");fg.fillStyle=g;fg.fillRect(0,0,W,H);});
+ctx.drawImage(fog,0,0);
+for(i=parts.length-1;i>=0;i--){var q=parts[i];q.x+=q.vx;q.y+=q.vy;q.l-=dt*0.9;if(q.l<=0){parts.splice(i,1);continue;}ctx.fillStyle="rgba(255,255,255,"+(q.l*0.7)+")";ctx.beginPath();ctx.arc(q.x,q.y,q.r*(1.4-q.l*0.4),0,7);ctx.fill();}
+Object.keys(NODOS).forEach(function(k){if(!avistado(k))return;var n=NODOS[k];ctx.setLineDash([4,4]);ctx.strokeStyle="rgba(60,50,80,0.8)";ctx.lineWidth=2;ctx.beginPath();ctx.arc(n.x,n.y,13,0,7);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle="rgba(60,50,80,0.9)";ctx.font="15px sans-serif";ctx.textAlign="center";ctx.fillText("?",n.x,n.y+5);});
+requestAnimationFrame(dibujar);}
+inicio();requestAnimationFrame(dibujar);
+})();
+</script>
+</body>
+</html>

@@ -10,6 +10,7 @@
  *          Game.CARTAS_HISTORIA que da la primera victoria (si no la entrega la escena) | requiere: lugares superados | abre: hazaña que lo descubre |
  *          lleva: lugar del mundo al que saca | elemento: color
  *   RUTAS  {de, a, nombre, abre: hazaña o "decision:mano", secreta, curva: desvío lateral en píxeles}
+ *   nubes, claro, zona, silueta y callada: lo que se sabe del mapa (Game.Atlas, js/juego/atlas.js; docs/ATLAS.md)
  */
 Game.AVENTURA = {
 	ANCHO: 1536, ALTO: 1024, INICIO: "bosque", nombre: "Mundo", musica: "mapa", IMAGEN: "img/aventura/mapas/mundo.jpg",
@@ -40,23 +41,23 @@ Game.AVENTURA = {
 
 Game.AVENTURA_REGIONES = {
 	umbra: {
-		nombre: "Umbra", ANCHO: 1536, ALTO: 1024, INICIO: "umbra/molen", mundo: "bosque", fin: "umbra/camino", musica: "umbra", IMAGEN: "img/aventura/mapas/umbra.webp",
+		nombre: "Umbra", ANCHO: 1536, ALTO: 1024, INICIO: "umbra/molen", mundo: "bosque", fin: "umbra/camino", nubes: true, NUBES: "img/aventura/nubes/umbra.webp", musica: "umbra", IMAGEN: "img/aventura/mapas/umbra.webp",
 		NODOS: {
-			"umbra/molen": {nombre: "Molen", x: 230, y: 700, tipo: "pueblo", capitulo: 1, npc: "milo", escena: "t1_c1_convocatoria", tienda: "nell", practica: "novato_del_torneo", musica: "molen", texto: "Tu pueblo, y el viejo molino que cruje de noche."},
-			"umbra/faroles": {nombre: "Sendero de los faroles", x: 440, y: 480, tipo: "capitulo", capitulo: 2, npc: "tam", escena: "t1_c2_faroles", musica: "umbra", texto: "Alguien apaga los faroles. Su farolero ya tiene un sospechoso."},
+			"umbra/molen": {nombre: "Molen", x: 230, y: 700, claro: 170, zona: [250, 720, 240], tipo: "pueblo", capitulo: 1, npc: "milo", escena: "t1_c1_convocatoria", tienda: "nell", practica: "novato_del_torneo", musica: "molen", texto: "Tu pueblo, y el viejo molino que cruje de noche."},
+			"umbra/faroles": {nombre: "Sendero de los faroles", x: 440, y: 480, silueta: "Luces entre las nubes", zona: [470, 480, 190], tipo: "capitulo", capitulo: 2, npc: "tam", escena: "t1_c2_faroles", musica: "umbra", texto: "Alguien apaga los faroles. Su farolero ya tiene un sospechoso."},
 			"umbra/quemado": {nombre: "Claro quemado", x: 300, y: 220, tipo: "secreto", npc: "paso_curioso", escena: "t1_quemado", carta: "quemado", abre: "tam_contrarreloj", musica: "veneno", texto: "Troncos negros y hongos que brillan donde no deberían."},
-			"umbra/molino_greta": {nombre: "Molino de Greta", x: 680, y: 600, tipo: "capitulo", capitulo: 3, npc: "greta", escena: "t1_c3_molino_greta", musica: "molen", texto: "No se muele. Hay un jabalí dormido contra las aspas."},
+			"umbra/molino_greta": {nombre: "Molino de Greta", x: 680, y: 600, silueta: "Unas aspas quietas", zona: [660, 660, 220], tipo: "capitulo", capitulo: 3, npc: "greta", escena: "t1_c3_molino_greta", musica: "molen", texto: "No se muele. Hay un jabalí dormido contra las aspas."},
 			"umbra/claro": {nombre: "Claro de los Cuatro Santuarios", x: 760, y: 230, tipo: "secreto", escena: "t1_claro_santuarios", abre: "greta_nexos", musica: "santuarios", texto: "Una piedra clara que recuerda antes de los sellos."},
-			"umbra/pozas": {nombre: "Pozas de la luna", x: 1000, y: 380, tipo: "opcional", npc: "paso_*", escena: "t1_pozas", carta: "pozas", musica: "umbra", texto: "Siempre hay invocadores de paso junto al agua."},
+			"umbra/pozas": {nombre: "Pozas de la luna", x: 1000, y: 380, silueta: "Un reflejo de agua", zona: [1000, 420, 190], tipo: "opcional", npc: "paso_*", escena: "t1_pozas", carta: "pozas", musica: "umbra", texto: "Siempre hay invocadores de paso junto al agua."},
 			"umbra/atajo_rio": {nombre: "Atajo del río", x: 1330, y: 220, tipo: "salida", escena: "t1_atajo_rio", abre: "pozas_tres", lleva: "nexoO", musica: "umbra", texto: "Un sendero de agua hacia el Nexo del Oeste."},
-			"umbra/cruce": {nombre: "Cruce de caminos", x: 880, y: 800, tipo: "capitulo", capitulo: 4, requiere: ["umbra/molino_greta"], npc: "bram_kessel", escena: "t1_c4_cruce", musica: "umbra", texto: "Un poste sin letras, y alguien que grita que es el elegido."},
-			"umbra/vivero": {nombre: "Vivero Hundido", x: 1080, y: 930, tipo: "expedicion", duelos: ["paso_curioso", "paso_calculista"], escena: "expedicion_vivero", requiere: ["umbra/camino"], musica: "umbra", texto: "Un invernadero que el bosque se tragó. Todavía crece algo dentro."},
-			"umbra/camino": {nombre: "Camino a Ferrum", x: 1290, y: 700, tipo: "salida", capitulo: 5, npc: "rhea_vorn", escena: "t1_c5_candado", musica: "vn_tensa", texto: "Atardece. Una cazadora carga un saco que se mueve."}
+			"umbra/cruce": {nombre: "Cruce de caminos", x: 880, y: 800, silueta: "Una copa enorme", zona: [930, 730, 270], tipo: "capitulo", capitulo: 4, requiere: ["umbra/molino_greta"], npc: "bram_kessel", escena: "t1_c4_cruce", musica: "umbra", texto: "Un poste sin letras, y alguien que grita que es el elegido."},
+			"umbra/vivero": {nombre: "Vivero Hundido", x: 1080, y: 930, silueta: "Un brillo bajo las raíces", zona: [1080, 900, 180], tipo: "expedicion", duelos: ["paso_curioso", "paso_calculista"], escena: "expedicion_vivero", requiere: ["umbra/camino"], musica: "umbra", texto: "Un invernadero que el bosque se tragó. Todavía crece algo dentro."},
+			"umbra/camino": {nombre: "Camino a Ferrum", x: 1290, y: 700, silueta: "Tierra roja a lo lejos", zona: [[1330, 690, 260], [560, 860, 240], [1230, 480, 190]], tipo: "salida", capitulo: 5, npc: "rhea_vorn", escena: "t1_c5_candado", musica: "vn_tensa", texto: "Atardece. Una cazadora carga un saco que se mueve."}
 		},
 		RUTAS: [
 			{de: "umbra/molen", a: "umbra/faroles", curva: -30}, {de: "umbra/faroles", a: "umbra/quemado", secreta: true, curva: 30}, {de: "umbra/faroles", a: "umbra/molino_greta", curva: 30},
 			{de: "umbra/molino_greta", a: "umbra/claro", secreta: true, curva: 40}, {de: "umbra/molino_greta", a: "umbra/pozas", curva: -40}, {de: "umbra/pozas", a: "umbra/atajo_rio", secreta: true, curva: 40},
-			{de: "umbra/molino_greta", a: "umbra/cruce", curva: 30}, {de: "umbra/cruce", a: "umbra/molen", nombre: "Sendero de regreso", curva: 90}, {de: "umbra/cruce", a: "umbra/camino", curva: 50}, {de: "umbra/cruce", a: "umbra/vivero", curva: 25}
+			{de: "umbra/molino_greta", a: "umbra/cruce", curva: 30}, {de: "umbra/cruce", a: "umbra/molen", nombre: "Sendero de regreso", callada: true, curva: 90}, {de: "umbra/cruce", a: "umbra/camino", curva: 50}, {de: "umbra/cruce", a: "umbra/vivero", curva: 25}
 		]
 	},
 	ferrum: {

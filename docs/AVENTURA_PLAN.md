@@ -10,7 +10,8 @@ lore anterior (`docs/LORE.md`). El lore no cambia reglas, bonos, IA ni valores.
 | `aventura/` | Fuentes: `escenas/*.txt`, `npcs.json`, `hitos.json`, `economia.json`, `extras.json` (cartas de la historia, fondos, música, mazo y mano de cada NPC), arte y lore |
 | `tools/escenas.js` | `npm run escenas`: valida todo y genera `js/datos/escenas.js` y `js/datos/npcs.js` |
 | `js/datos/aventura.js` | Grafos: el mundo y las regiones Umbra y Ferrum |
-| `js/juego/aventura.js` | Guardado (formato 2, migra el 1), estado de nodos y rutas, partidas, premios |
+| `js/juego/aventura.js` | Guardado (formato 3, migra el 1 y el 2), acceso a nodos y rutas, partidas, premios |
+| `js/juego/atlas.js`, `js/grafica/nubes.js` | Atlas bajo las nubes: qué se sabe de cada lugar (puro) y el dibujo de las nubes. Diseño, datos y fases en `docs/ATLAS.md` |
 | `js/juego/postura.js` | Reputación del jugador y postura de cada NPC (puro) |
 | `js/juego/hitos.js`, `js/juego/economia.js` | Hazañas, coronas y surtido de las tiendas (puro) |
 | `js/juego/novela.js` | Intérprete de escenas (puro) |

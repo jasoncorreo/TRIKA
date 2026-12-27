@@ -68,6 +68,8 @@ Las cartas son espíritus sellados que prestan su poder a un maestro. **Nunca ha
 
 Un nodo y una ruta en `js/datos/aventura.js` (los campos están en su cabecera) y su fondo en `Game.Ambiente.LUGARES`. Un lugar secreto necesita una hazaña que lo abra.
 
+Un mapa con `nubes: true` empieza cubierto: un lugar nuevo necesita `silueta` (cómo se llama mientras solo se adivina, sin contar qué es) y, si cierra un capítulo, `zona`. Un secreto no lleva ninguna de las dos. Todo en `docs/ATLAS.md`; lo vigila `test/prueba_atlas.js`.
+
 ## Práctica
 
 Un lugar con `practica: "<npc>"` ofrece un duelo suelto. Si existe `aventura/escenas/practica_<npc>.txt`, ese personaje saluda antes (sección `antes`, con `[varía]` para que cambie cada vez).
@@ -118,5 +120,5 @@ Lógica en `js/juego/actividades.js`; pantallas en `js/interfaz/mapa.js` y `codi
 
 ## Guardado
 
-`trika.aventura`, formato 2 (`Game.Aventura.vacio()` enseña los campos). Convierte el formato anterior y descarta lo dañado al leer. «Nueva travesía» conserva cartas, coronas,
+`trika.aventura`, formato 3 (`Game.Aventura.vacio()` enseña los campos). Convierte el formato anterior y descarta lo dañado al leer. «Nueva travesía» conserva cartas, coronas,
 hazañas y récord contra cada rival, y vuelve a empezar la historia.

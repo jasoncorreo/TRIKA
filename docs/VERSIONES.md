@@ -4,6 +4,7 @@ Cada compilación queda aquí (la más nueva arriba). Se hace con `npm run compi
 
 | Versión | Fecha y hora (Costa Rica) | Qué cambió | Pruebas |
 |---|---|---|---|
+| 261226.2313 | 2026-12-26 23:13 | Atlas bajo las nubes, fase 1: Umbra empieza cubierta y cada victoria abre las nubes; lugares que solo se adivinan y se pueden marcar como destino; las partidas guardadas conservan lo que ya se veía | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 261226.2254 | 2026-12-26 22:54 | Aventura, fases 2 y 3 de la economía: Copa de la Campana con pase y patrocinio, dos expediciones (Vivero Hundido y Astillero sin Mar), tablón del Gremio con encargos y acertijos, y Códice de objetos; arte nuevo | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 261226.2222 | 2026-12-26 22:22 | Economía de la Aventura, fase 1: premio y riesgo a la vista antes de cada duelo, perder cuesta coronas pero nunca deja deudas, duelos con garantía, primer viaje de pago a los destinos opcionales y trabajos para quien se queda sin coronas | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 261226.2110 | 2026-12-26 21:10 | Pruebas: contraseña nueva, submenú Aventura con la página de revisión (personajes, historia, mapas, arte y sonido) y «Reiniciar modo historia»; moneda nueva para el sorteo de la subasta | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
