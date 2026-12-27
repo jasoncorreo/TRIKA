@@ -22,12 +22,13 @@
  *               {jugar: id, casilla} | {ofrecer: [ids]}] lo que haría el alumno ideal (la prueba la juega)
  * CONDICIONES: {evento, dueno: "jugador"|"rival", minimo, posicion (1-16), carta (id), tipo (bono), motivo, costeMin, origen, campo: {clave: valor}, campoMin: {clave: mínimo}} |
  *  {secuencia: [...]} | {todas: [...]} (en cualquier orden) | {mismaJugada: [...]} (todas en una sola colocación) | {estado: "vidaRival", max} |
- *  {tocar: [casillas en orden]} | {abrir: "historial"} | {ganar: true}
+ *  {tocar: [casillas en orden]} | {abrir: "historial"} | {ganar: true} | {resiste: true} (con ninguna de sus cartas el rival gana en su turno)
  * La escena acaba al cumplirse su último paso; la lección, al acabar la última escena.
  */
 Game.TutorialLogica = {
 
-	leccion: function(n) { return (Game.LECCIONES || [])[n - 1]; },
+	/** Las lecciones van del 1 en adelante; los acertijos del tablón de la Aventura (Game.ACERTIJOS), desde Game.Tablon.BASE. */
+	leccion: function(n) { return Game.Tablon && n >= Game.Tablon.BASE ? Game.ACERTIJOS[n - Game.Tablon.BASE] : (Game.LECCIONES || [])[n - 1]; },
 
 	/** Reglas que se apagan en todas las lecciones; cada una enciende solo lo que enseña (lección.reglas y escena.reglas). */
 	REGLAS_BASE: {START_AUCTION: false, SOLO_PROTECTION: false, FIRST_PLAYER_LINE_BONUS_DAMAGE: 0, BONUS_PLUS: false, BONUS_SUPER: false, BONUS_ELEMENTAL: false,
@@ -182,6 +183,8 @@ Game.TutorialLogica = {
 			t.ok = !!state && Engine.life(state, Engine.OPPONENT) <= c.max;
 		} else if (c.ganar) {
 			t.ok = eventos.some(function(e) { return e.type === "gameOver" && e.winner > 0; });
+		} else if (c.resiste) {
+			t.ok = eventos.some(function(e) { return e.type === "turn" && e.owner === Engine.OPPONENT; }) && T.resiste(state);
 		} else if (c.demo) {
 			t.ok = eventos.some(function(e) { return e.type === "turn" || e.type === "gameOver"; });
 		} else if (c.evento) {
@@ -189,6 +192,19 @@ Game.TutorialLogica = {
 			t.ok = t.n >= (c.minimo || 1);
 		}
 		return t.ok;   // tocar, abrir y «Siguiente» no salen del motor: ver tocar(), abrir() y siguiente()
+	},
+
+	/** Le toca al rival: ¿ninguna de sus jugadas acaba la partida a su favor? Se prueban todas sobre una copia. */
+	resiste: function(state) {
+		var n = state.opponent.hand.length, i, p, s;
+		for (i = 0; i < n; i++) for (p = 0; p < 16; p++) {
+			if (state.board[p] !== undefined) continue;
+			s = MonteCarloAI.cloneState(state);
+			s.rules = state.rules;   // en el juego las reglas son `Game`, una función, y la copia no se lleva las funciones
+			Engine.playTurn(s, i, p);
+			if (Engine.isOver(s) && Engine.winner(s) < 0) return false;
+		}
+		return true;
 	},
 
 	// ---------------------------------------------------------------- seguimiento

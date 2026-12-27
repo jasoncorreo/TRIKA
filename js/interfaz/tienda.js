@@ -25,6 +25,8 @@ Game.TiendaUI = {
 				esc(k ? k.nombre : "") + "</b><span>" + (x.vendida ? "Tuya" : Game.Economia.cr(x.precio)) + "</span></button>";
 		}).join("") + "</div>" : '<p class="ti-vacia">No queda nada que no tengas ya.</p>';
 		if (c && !c.vendida) { f = Game.Album.ficha(c.id, T.datos); k = Game.CRIATURA_DE[c.id]; }
+		k = Game.Codice.enVenta(T.npc, T.v);
+		if (k) h += '<div class="ti-pieza"><img src="' + Game.CodiceUI.imagen(k) + '" alt=""><p><b>' + esc(k.nombre) + "</b><br>Pieza única para tu Códice.</p><button type=\"button\" data-ti=\"pieza\"" + (T.v.nudos < k.de.precio ? " disabled" : "") + ">Comprar por " + Game.Economia.cr(k.de.precio) + "</button></div>";
 		h += '<footer><p>' + (f ? "<b>" + esc(k ? k.nombre : "") + "</b> · " + esc(f.rarezaNombre) : l.length ? "Elige una carta para verla de cerca." : "") + "</p>" +
 			'<button type="button" class="oro" data-ti="comprar"' + (c && !c.vendida ? "" : " disabled") + ">" + (c && !c.vendida ? "Comprar por " + Game.Economia.cr(c.precio) : "Comprar") + "</button>" +
 			'<button type="button" data-ti="renovar"' + (l.length && T.v.nudos >= renovar ? "" : " disabled") + ">Ver otras por " + renovar + " Cr</button></footer>";
@@ -98,6 +100,13 @@ Game.TiendaUI = {
 		var T = Game.TiendaUI;
 		if (k === "cerrar") T.cerrar();
 		else if (k === "comprar") T.comprar();
+		else if (k === "pieza" && (k = Game.Codice.comprar(T.npc, T.v))) {
+			T.dado.piezas = (T.dado.piezas || []).concat(k);
+			Game.Aventura.guardar(T.v);
+			T.dice = T.frase("compra");
+			Game.MapaUI.sonar("RARE_REVEAL");
+			T.pintar("[data-ti=cerrar]");
+		}
 		else if (k === "renovar" && Game.Economia.renovar(T.npc, T.v)) {
 			Game.Aventura.guardar(T.v);
 			T.elegida = 0;

@@ -150,13 +150,14 @@ Game.Novela = {
 
 	/** Acabó la escena: guarda la copia, entrega las cartas y apunta las hazañas. @return {{cartas, hazanas}} */
 	confirmar: function(S) {
-		var A = Game.Aventura, v = S.v, n = S.nodo && A.nodo(S.nodo), k = S.escena + ":" + S.sec, o = {cartas: [], hazanas: []};
+		var A = Game.Aventura, v = S.v, n = S.nodo && A.nodo(S.nodo), k = S.escena + ":" + S.sec, o = {cartas: [], hazanas: [], piezas: []};
 		if (S.repaso) return o;
 		v.vistas[k] = (v.vistas[k] || 0) + 1;
 		if (v.pendiente && n && n.escena === S.escena && v.pendiente.sec === S.sec) v.pendiente = null;
 		if (S.nodo) v.lugar = S.nodo;
 		if (/^trabajo_/.test(S.escena)) Object.keys(v.elecciones).forEach(function(x) { if (/^trabajo_/.test(x)) delete v.elecciones[x]; });   // la próxima vez se vuelve a preguntar
 		S.cartas.forEach(function(c) { var x = A.darCarta(c, v, (n && n.nombre) || S.titulo); if (x) o.cartas.push(x); });
+		o.piezas = Game.Codice.revisar(v);
 		o.hazanas = A.hazanas(v, null);
 		o.cartas = o.cartas.concat(A.cartasDeHazanas(v));
 		o.hazanas.forEach(function(h) { if (h.entrega) o.cartas.push(h.entrega); });

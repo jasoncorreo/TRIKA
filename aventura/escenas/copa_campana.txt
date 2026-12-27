@@ -1,0 +1,66 @@
+[título: Copa de la Campana]
+
+=== antes
+[fondo: coliseo]
+[música: arena]
+Una fundición que ya no funde. Donde estaba el horno hay un círculo de madera y gradas vacías hasta el techo.
+[entra: Isaura Cobre (alegre) derecha]
+Isaura Cobre (alegre): ¡Una cara nueva! Pasa, esta es mi casa. Cuidado con la campana: la última vez ganó ella.
+Isaura Cobre (neutral): Tres rondas. Si pierdes una, se acabó por hoy. Si ganas dos, me encuentras a mí.
+[elección: copa_campana_saludo]
+> ¿La grieta del hombro duele? (confianza isaura_cobre +1)
+> Entonces nos vemos en la tercera. (respeto isaura_cobre +1)
+[si: opción 1]
+Isaura Cobre (sorpresa): Nadie pregunta por eso. No duele. Pesa. Que es distinto y es mejor.
+[si no]
+Isaura Cobre (alegre): ¡Eso quería oír! Dilo más alto, que la grada está vacía pero escucha.
+[fin]
+[sale: Isaura Cobre]
+Ulu (habla): Entre ronda y ronda puedes descansar. El pase no caduca.
+[duelo: paso_calculista]
+
+=== victoria:paso_calculista
+[fondo: coliseo]
+[música: arena]
+El calculista recoge sus fichas y cuenta las tuyas. Le salen las mismas cuentas dos veces.
+Ulu (celebra): Una. Los contrapesos han bajado un palmo. ¿Lo hacen siempre?
+[duelo: paso_veterano]
+
+=== victoria:paso_veterano
+[fondo: coliseo]
+[música: arena]
+Alguien enciende los braseros que faltaban. En la grada ya no está todo vacío.
+[entra: Isaura Cobre (neutral) derecha]
+Isaura Cobre (neutral): Te vi las dos. En la segunda dudaste antes de la buena, y aun así la jugaste.
+Isaura Cobre (alegre): Eso no se enseña. Ven. Vamos a despertar a la campana.
+[duelo: isaura_cobre]
+
+=== victoria:isaura_cobre
+[fondo: coliseo]
+[música: arena]
+[entra: Isaura Cobre (sorpresa) derecha]
+La campana suena sola. Una nota larga y rota que hace temblar el cobre de las paredes.
+Isaura Cobre (sorpresa): Once años sin oírla.
+Isaura Cobre (alegre): Llévate la copa. Y vuelve, que ahora la que tiene que entrenar soy yo.
+Ulu (celebra): ¿Has visto? ¡Aplaudían! Tres personas y un gato, pero aplaudían.
+
+=== derrota
+[fondo: coliseo]
+[música: arena]
+[entra: Isaura Cobre (alegre) derecha]
+Isaura Cobre (alegre): Arriba. Aquí se pierde de pie y con la cabeza alta, como hacen las campanas.
+Isaura Cobre (neutral): No debes nada. Cuando quieras otro pase, ya sabes dónde gotea el techo.
+
+=== repetir
+[fondo: coliseo]
+[música: arena]
+[entra: Isaura Cobre (alegre) derecha]
+[varía]
+Isaura Cobre (alegre): ¡Has vuelto! Hoy hay más gente. Cuatro personas. El gato sigue siendo el mismo.
+[o]
+Isaura Cobre (neutral): He cambiado de sitio los braseros. Dicen que así se me ve menos el miedo.
+[o]
+Isaura Cobre (duda): ¿Otra copa? Voy a tener que fundir más campanas.
+[fin]
+[sale: Isaura Cobre]
+[duelo: paso_calculista]

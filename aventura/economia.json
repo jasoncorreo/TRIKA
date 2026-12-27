@@ -84,5 +84,70 @@
   "recompensas diarias",
   "ofertas por tiempo limitado"
  ],
- "se_vende_hasta": "Rara (decision de Yei, 26-dic-2026)"
+ "se_vende_hasta": "Rara (decision de Yei, 26-dic-2026)",
+ "actividades": {
+  "ferrum/coliseo": {
+   "precio": 60,
+   "premio": 240,
+   "repetir": 120,
+   "fama": "promesa",
+   "patrocinio": "edda_krell",
+   "titulo": "Campana de oro",
+   "que": "pase"
+  },
+  "umbra/vivero": {
+   "precio": 40,
+   "premio": 110,
+   "repetir": 60,
+   "que": "salida"
+  },
+  "ferrum/astillero": {
+   "precio": 70,
+   "premio": 180,
+   "repetir": 95,
+   "que": "salida"
+  }
+ },
+ "tablon": {
+  "lugares": [
+   "umbra/molen",
+   "ferrum/plaza"
+  ],
+  "abre": "umbra/camino",
+  "acertijo": 25,
+  "encargo": 30,
+  "encargos": [
+   {
+    "t": "Un cliente quiere ver temple: gana un duelo con más de 10 de vida.",
+    "c": {
+     "vida_min": 11
+    }
+   },
+   {
+    "t": "Nada de remover tumbas esta semana: gana un duelo sin exhumar.",
+    "c": {
+     "sin_exhumar": true
+    }
+   },
+   {
+    "t": "Hay prisa: gana un duelo en 10 turnos tuyos o menos.",
+    "c": {
+     "turnos_propios_max": 10
+    }
+   },
+   {
+    "t": "Piden algo que se recuerde: gana por los Nexos o por la Tríada.",
+    "c": {
+     "cualquiera": [
+      {
+       "motivo": "nexos"
+      },
+      {
+       "motivo": "triada"
+      }
+     ]
+    }
+   }
+  ]
+ }
 }

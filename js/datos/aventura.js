@@ -5,7 +5,7 @@
  *   Game.AVENTURA            nivel 1, el mundo. Un lugar con `region` abre su propio grafo.
  *   Game.AVENTURA_REGIONES   nivel 2: Umbra (Bosque, capítulos 1 a 5) y Ferrum (Rayo, capítulos 6 a 9).
  * En todo el juego un lugar del mundo se nombra por su id ("agua") y uno de región por "umbra/molen".
- *   NODOS  x, y en píxeles del mapa (ANCHO x ALTO) | tipo: pueblo, capitulo, opcional, secreto, salida, jefe, final, rival | npc: id de Game.NPCS ("paso_*" = invocador
+ *   NODOS  x, y en píxeles del mapa (ANCHO x ALTO) | tipo: pueblo, capitulo, opcional, secreto, salida, jefe, final, rival, copa, expedicion (estos dos: varios duelos seguidos con pase, Game.Actividades) | npc: id de Game.NPCS ("paso_*" = invocador
  *          de paso, según avance) | duelos: varios seguidos | npcSegunMano | practica: rival de práctica | escena: id de Game.ESCENAS | tienda | carta: id de
  *          Game.CARTAS_HISTORIA que da la primera victoria (si no la entrega la escena) | requiere: lugares superados | abre: hazaña que lo descubre |
  *          lleva: lugar del mundo al que saca | elemento: color
@@ -50,12 +50,13 @@ Game.AVENTURA_REGIONES = {
 			"umbra/pozas": {nombre: "Pozas de la luna", x: 1000, y: 380, tipo: "opcional", npc: "paso_*", escena: "t1_pozas", carta: "pozas", musica: "umbra", texto: "Siempre hay invocadores de paso junto al agua."},
 			"umbra/atajo_rio": {nombre: "Atajo del río", x: 1330, y: 220, tipo: "salida", escena: "t1_atajo_rio", abre: "pozas_tres", lleva: "nexoO", musica: "umbra", texto: "Un sendero de agua hacia el Nexo del Oeste."},
 			"umbra/cruce": {nombre: "Cruce de caminos", x: 880, y: 800, tipo: "capitulo", capitulo: 4, requiere: ["umbra/molino_greta"], npc: "bram_kessel", escena: "t1_c4_cruce", musica: "umbra", texto: "Un poste sin letras, y alguien que grita que es el elegido."},
+			"umbra/vivero": {nombre: "Vivero Hundido", x: 1080, y: 930, tipo: "expedicion", duelos: ["paso_curioso", "paso_calculista"], escena: "expedicion_vivero", requiere: ["umbra/camino"], musica: "umbra", texto: "Un invernadero que el bosque se tragó. Todavía crece algo dentro."},
 			"umbra/camino": {nombre: "Camino a Ferrum", x: 1290, y: 700, tipo: "salida", capitulo: 5, npc: "rhea_vorn", escena: "t1_c5_candado", musica: "vn_tensa", texto: "Atardece. Una cazadora carga un saco que se mueve."}
 		},
 		RUTAS: [
 			{de: "umbra/molen", a: "umbra/faroles", curva: -30}, {de: "umbra/faroles", a: "umbra/quemado", secreta: true, curva: 30}, {de: "umbra/faroles", a: "umbra/molino_greta", curva: 30},
 			{de: "umbra/molino_greta", a: "umbra/claro", secreta: true, curva: 40}, {de: "umbra/molino_greta", a: "umbra/pozas", curva: -40}, {de: "umbra/pozas", a: "umbra/atajo_rio", secreta: true, curva: 40},
-			{de: "umbra/molino_greta", a: "umbra/cruce", curva: 30}, {de: "umbra/cruce", a: "umbra/molen", nombre: "Sendero de regreso", curva: 90}, {de: "umbra/cruce", a: "umbra/camino", curva: 50}
+			{de: "umbra/molino_greta", a: "umbra/cruce", curva: 30}, {de: "umbra/cruce", a: "umbra/molen", nombre: "Sendero de regreso", curva: 90}, {de: "umbra/cruce", a: "umbra/camino", curva: 50}, {de: "umbra/cruce", a: "umbra/vivero", curva: 25}
 		]
 	},
 	ferrum: {
@@ -65,6 +66,8 @@ Game.AVENTURA_REGIONES = {
 			"ferrum/sotano": {nombre: "Sótano del reloj", x: 470, y: 330, tipo: "capitulo", capitulo: 7, npc: "cirel", escena: "t1_c7_sotano", carta: "sotano", musica: "sotano", texto: "Tres estatuas y alguien que parece haber esperado siempre."},
 			"ferrum/tejados": {nombre: "Tejados escarchados", x: 640, y: 200, rotulo: "arriba", tipo: "secreto", npc: "tesa", escena: "t1_tejados", carta: "tejados", abre: "tesa_contrarreloj", musica: "hielo", texto: "Chimeneas, escarcha y una revancha sin público."},
 			"ferrum/canales": {nombre: "Canales", x: 640, y: 800, tipo: "opcional", npc: "paso_*", escena: "t1_canales", carta: "canales", musica: "talleres", texto: "Bajo el vapor se juega entre turno y turno."},
+			"ferrum/coliseo": {nombre: "Coliseo de la Campana", x: 400, y: 850, tipo: "copa", duelos: ["paso_calculista", "paso_veterano", "isaura_cobre"], escena: "copa_campana", requiere: ["ferrum/plaza"], musica: "arena", texto: "Una fundición convertida en coliseo. Tres rondas y una campana que no suena."},
+			"ferrum/astillero": {nombre: "Astillero sin Mar", x: 760, y: 915, tipo: "expedicion", duelos: ["paso_calculista", "paso_veterano"], escena: "expedicion_astillero", requiere: ["ferrum/sotano"], musica: "talleres", texto: "Un barco enorme en un canal seco. Nadie recuerda adónde iba."},
 			"ferrum/mercado": {nombre: "Mercado nocturno", x: 1020, y: 880, tipo: "secreto", escena: "t1_mercado", abre: "canales_cinco", tienda: {abierta: "lotte_brenn", cerrada: "lorne_vey"}, musica: "mercado", texto: "Abre cuando la plaza cree que duerme."},
 			"ferrum/talleres": {nombre: "Talleres", x: 920, y: 540, tipo: "capitulo", capitulo: 8, npc: "hob_calder", escena: "t1_c8_trato", requiere: ["ferrum/sotano"], musica: "talleres", texto: "Un hombre de voz tranquila ofrece candados para toda la ciudad."},
 			"ferrum/pararrayos": {nombre: "Campo de pararrayos", x: 1130, y: 250, tipo: "jefe", npc: "invocadora_tormentas", escena: "t1_pararrayos", musica: "arena", texto: "Varas de cobre hasta donde alcanza la vista."},
@@ -74,7 +77,7 @@ Game.AVENTURA_REGIONES = {
 		},
 		RUTAS: [
 			{de: "ferrum/plaza", a: "ferrum/sotano", nombre: "Escalera del contrapeso", curva: -30}, {de: "ferrum/sotano", a: "ferrum/galeria", secreta: true, curva: 20}, {de: "ferrum/plaza", a: "ferrum/tejados", secreta: true, curva: 60},
-			{de: "ferrum/plaza", a: "ferrum/canales", curva: 40}, {de: "ferrum/sotano", a: "ferrum/talleres", nombre: "Pasaje de las poleas", curva: -40}, {de: "ferrum/canales", a: "ferrum/mercado", secreta: true, curva: 40},
+			{de: "ferrum/plaza", a: "ferrum/canales", curva: 40}, {de: "ferrum/plaza", a: "ferrum/coliseo", curva: 30}, {de: "ferrum/canales", a: "ferrum/astillero", curva: 20}, {de: "ferrum/sotano", a: "ferrum/talleres", nombre: "Pasaje de las poleas", curva: -40}, {de: "ferrum/canales", a: "ferrum/mercado", secreta: true, curva: 40},
 			{de: "ferrum/canales", a: "ferrum/talleres", nombre: "Muelle de carga", curva: -30}, {de: "ferrum/talleres", a: "ferrum/pararrayos", curva: -30}, {de: "ferrum/talleres", a: "ferrum/torre", abre: "decision:mano", curva: 40}
 		]
 	}

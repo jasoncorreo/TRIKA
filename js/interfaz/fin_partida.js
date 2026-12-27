@@ -42,6 +42,10 @@ Game.FinPartida = {
 		else if (p && p.perdonado) h.push("<p class=\"fin-nudos\">Sin coronas que cobrarte: la Orden del Compás lo perdona.</p>");
 		else if (p && p.garantia && !p.total) h.push("<p class=\"fin-nudos\">Empate: te devuelven la garantía.</p>");
 		if (p && p.total > 0) h.push("<p class=\"fin-nudos\">+" + p.total + " Cr" + (p.garantia ? " y tu garantía" : "") + (p.detalle.length > 1 ? " <small>(" + p.detalle.map(function(x) { return x[0] + " " + x[1]; }).join(" · ") + ")</small>" : "") + "</p>");
+		if (r.actividad) h.push("<p class=\"fin-nudos\">" + (r.actividad.fin ? (r.actividad.rondas > 1 ? "¡Completado! " : "") + "+" + r.actividad.total + " Cr" + (r.actividad.pat ? " <small>(la otra mitad es de quien pagó tu pase)</small>" : "") : r.actividad.perdida ? "Hasta aquí esta vez. No debes nada." : g ? "Duelo " + r.actividad.ronda + " de " + r.actividad.rondas + ", ganado." : "Empate: este duelo se repite.") + "</p>");
+		if (r.actividad && r.actividad.titulo) h.push("<p class=\"fin-logro\">Te llaman «" + esc(r.actividad.titulo) + "»</p>");
+		if (r.encargo) h.push("<p class=\"fin-nudos\">+" + r.encargo + " Cr <small>(encargo del tablón)</small></p>");
+		(r.piezas || []).forEach(function(x) { h.push("<p class=\"fin-nuevo fin-pieza\"><img src=\"" + Game.CodiceUI.imagen(x) + "\" alt=\"\">Pieza nueva en tu Códice: <b>" + esc(x.nombre) + "</b></p>"); });
 		if (r.animo) h.push(habla(Game.GUIDE_NAME, "Mala racha. En Molen se practica sin riesgo, y en Aprende repasamos lo que quieras."));
 		r.hazanas.forEach(function(x) {
 			nuevas = nuevas.concat(x.abre);
@@ -52,7 +56,7 @@ Game.FinPartida = {
 		nuevas = r.abre.concat(nuevas.filter(function(x) { return r.abre.indexOf(x) < 0 && A.nodo(x); }));
 		if (nuevas.length) h.push("<p class=\"fin-nuevo\">Se abre: <b>" + nuevas.map(function(x) { return esc(A.nodo(x).nombre); }).join(", ") + "</b></p>");
 		return h.join("") + "<div class=\"fin-botones\"><button type=\"button\"" + (g > 0 || r.escena ? " class=\"oro\"" : "") + " data-fin=\"mapa\">" + (r.escena ? "Seguir la historia" : "Volver al mapa") + "</button>" +
-			(r.escena && g > 0 ? "" : "<button type=\"button\"" + (g > 0 || r.escena ? "" : " class=\"oro\"") + " data-fin=\"revancha\">Revancha</button>") + "<button type=\"button\" data-fin=\"menu\">Menú</button></div></div>";
+			((r.escena && g > 0) || r.actividad ? "" : "<button type=\"button\"" + (g > 0 || r.escena ? "" : " class=\"oro\"") + " data-fin=\"revancha\">Revancha</button>") + "<button type=\"button\" data-fin=\"menu\">Menú</button></div></div>";
 	},
 
 	/**
@@ -113,6 +117,7 @@ Game.FinPartida = {
 			if (Game.Red.sesion) Game.Red.sesion.pedirRevancha();
 			return;
 		}
+		if (que === "revancha" && Game.Progreso.partida && Game.Progreso.partida.resultado && Game.Progreso.partida.resultado.actividad) que = "mapa";   // un torneo no se repite sin pase
 		F.ocultar();
 		if (Game.modo === "red") { Game.irAlMenuPrincipal(true); return; }
 		if (que === "revancha") { if (Game.instance && Game.instance.nuevaPartida) Game.instance.nuevaPartida(); }

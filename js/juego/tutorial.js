@@ -40,7 +40,9 @@ Game.Tutorial = (function() {
 	};
 	T.esc = function(s) { return String(s === undefined || s === null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); };
 	T.total = function() { return (Game.LECCIONES || []).length; };
-	T.leccion = function(n) { return (Game.LECCIONES || [])[n - 1]; };
+	T.leccion = function(n) { return TL.leccion(n); };
+	/** ¿Es un acertijo del tablón de la Aventura? No cuenta como lección y vuelve al tablón al salir. */
+	T.esAcertijo = function(n) { return !!Game.Tablon && (n || T.actual) >= Game.Tablon.BASE; };
 	function el(id) { return (typeof document !== "undefined" && document.getElementById) ? document.getElementById(id) : null; }
 	function sonar(k) { if (Game.Sound && Game.Sound.play) Game.Sound.play(k); }
 
@@ -150,6 +152,12 @@ Game.Tutorial = (function() {
 
 	/** «Salir»: al panel Aprender del título. */
 	T.salir = function() {
+		if (T.esAcertijo()) {
+			T.cerrar();
+			Game.Titulo.mostrar(); Game.Titulo.irA("jugar", "aventura");
+			Game.MapaUI.abrir(); Game.MapaUI.abrirHoja("tablon");
+			return true;
+		}
 		if (Game.Titulo) { Game.Titulo.mostrar(); Game.Titulo.irA("aprender"); } else T.cerrar();
 		return true;
 	};
@@ -312,7 +320,17 @@ Game.Tutorial = (function() {
 
 	/** Lección superada: guarda el progreso, suena la recompensa y muestra la insignia. */
 	T.completar = function() {
-		var seg = T.seg, b = seg.lec.bloque, antes = T.bloqueCompleto(b);
+		var seg = T.seg, b = seg.lec.bloque, antes, v;
+		if (T.esAcertijo()) {
+			v = Game.Aventura.leer();
+			T.dado = Game.Tablon.resolver(seg.lec.id, v);
+			Game.Aventura.guardar(v);
+			T.bloqueNuevo = false; T.vista = "logro"; T.mensaje = null; T.aviso = "";
+			sonar(T.dado.pieza ? "LEGENDARY_REVEAL" : "RARE_REVEAL");
+			T.dibujar();
+			return;
+		}
+		antes = T.bloqueCompleto(b);
 		T.marcarHecha(seg.n);
 		if (Game.Progreso && T.progreso().hechas.filter(function(x) { return x <= T.total(); }).length >= T.total())
 			Game.Progreso.conseguir("tutorial");   // logro «Terminaste el tutorial»
@@ -342,6 +360,7 @@ Game.Tutorial = (function() {
 	T.saltar = function() {
 		var n = T.actual;
 		if (!n || Game.modo !== "tutorial") return false;
+		if (T.esAcertijo()) return T.salir();
 		T.marcarSaltada(n);
 		return n < T.total() ? T.iniciar(n + 1, T.txt("alSaltar")) : T.salir();
 	};
@@ -403,7 +422,7 @@ Game.Tutorial = (function() {
 			prog += "</span>";
 		}
 		h.push("<div class=\"tg-fig\" aria-hidden=\"true\">" + Game.Trika.svg(gesto) + "</div><div class=\"tg-cuerpo\">");
-		h.push("<div class=\"tg-cab\"><span class=\"tg-tit\">" + (n ? n + ". " : "") + e(lec.titulo) + "</span>" + prog + "</div>");
+		h.push("<div class=\"tg-cab\"><span class=\"tg-tit\">" + (n && !T.esAcertijo() ? n + ". " : "") + e(lec.titulo) + "</span>" + prog + "</div>");
 		if (T.aviso) h.push("<p class=\"tg-aviso\">" + e(T.aviso) + "</p>");
 		if (texto) h.push("<p class=\"tg-globo" + (gesto === "duda" ? " duda" : "") + "\">" + e(texto) + "</p>");
 		if (p && p.leer && T.vista === "paso") {   // el globo tapa el recuadro de habilidad: se lee aquí mismo
@@ -414,8 +433,8 @@ Game.Tutorial = (function() {
 		if (lec.meta) h.push("<p class=\"tg-meta\"><b>Meta:</b> " + e(lec.meta) + "</p>");
 		if (T.vista === "paso" && T.clase(seg) === "info" && !seg.fallo) b.push(boton("siguiente", T.txt("siguiente"), "oro"));
 		b.push(boton("reintentar", T.txt("reintentar"), T.vista === "fallo" ? "oro" : ""));
-		b.push(boton("saltar", T.txt("saltar"), ""));
-		b.push(boton("salir", T.txt("salir"), ""));
+		if (!T.esAcertijo()) b.push(boton("saltar", T.txt("saltar"), ""));
+		b.push(boton("salir", T.esAcertijo() ? "Volver al tablón" : T.txt("salir"), ""));
 		h.push("<div class=\"tg-botones\">" + b.join("") + "</div></div>");
 		return h.join("");
 	};
@@ -425,12 +444,13 @@ Game.Tutorial = (function() {
 		var seg = T.seg, lec = seg.lec, e = T.esc, n = T.actual, h = [], i, chispas = "";
 		for (i = 0; i < 8; i++) chispas += "<i style=\"--a:" + (i * 45) + "deg;--d:" + (i % 3) * 0.12 + "s\"></i>";
 		h.push("<div class=\"tg-fig\" aria-hidden=\"true\">" + Game.Trika.svg("celebra") + "</div><div class=\"tg-cuerpo\">");
-		h.push("<div class=\"tg-cab\"><span class=\"tg-tit\">" + n + ". " + e(lec.titulo) + "</span></div>");
+		h.push("<div class=\"tg-cab\"><span class=\"tg-tit\">" + (T.esAcertijo() ? "" : n + ". ") + e(lec.titulo) + "</span></div>");
 		h.push("<div class=\"tg-sello-caja\">" + Game.Trika.sello(lec.bloque) + "<span class=\"tg-chispas\" aria-hidden=\"true\">" + chispas + "</span></div>");
 		if (lec.insignia) h.push("<p class=\"tg-insignia\">" + e(lec.insignia) + "</p>");
 		if (lec.logro) h.push("<p class=\"tg-globo\">" + e(lec.logro) + "</p>");
+		if (T.esAcertijo() && T.dado && T.dado.total) h.push("<p class=\"tg-bloque\">+" + T.dado.total + " Cr" + (T.dado.pieza ? " · Pieza nueva en tu Códice: " + e(T.dado.pieza.nombre) : "") + "</p>");
 		if (T.bloqueNuevo) h.push("<p class=\"tg-bloque\">" + e(T.txt("bloqueCompleto")) + "</p>");
-		h.push("<div class=\"tg-botones\">" + (n < T.total() ? boton("sigleccion", T.txt("siguiente"), "oro") : "") + boton("salir", T.txt("salir"), "") + "</div></div>");
+		h.push("<div class=\"tg-botones\">" + (n < T.total() ? boton("sigleccion", T.txt("siguiente"), "oro") : "") + boton("salir", T.esAcertijo() ? "Volver al tablón" : T.txt("salir"), T.esAcertijo() ? "oro" : "") + "</div></div>");
 		return h.join("");
 	};
 

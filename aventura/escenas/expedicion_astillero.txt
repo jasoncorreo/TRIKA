@@ -1,0 +1,50 @@
+[título: El Astillero sin Mar]
+
+=== antes
+[fondo: astillero_dique]
+[música: talleres]
+El canal está seco desde hace tanto que hay hierba en el fondo. Sobre ella, las costillas de un barco enorme.
+Ulu (duda): ¿Un barco? El agua más cercana me llega a la rodilla. Y no tengo rodillas.
+[elección: astillero_pregunta]
+> Buscar quién lo construía
+> Buscar adónde quería ir
+[si: opción 1]
+En una viga hay nombres tallados, muchos. El último está a medias.
+[si no]
+La proa no apunta al canal. Apunta al cielo, un poco a la izquierda de la torre.
+[fin]
+Una pasarela cruje. Alguien baja con una lista de lo que piensa llevarse.
+[duelo: paso_calculista]
+
+=== victoria:paso_calculista
+[fondo: astillero_bodega]
+[música: sotano]
+Dentro del casco el aire huele a sal. Entre las tablas entra una luz azul, a rayas, que se mece como si hubiera olas.
+Ulu (habla): No se mueve el barco. Se mueve la luz. Prefiero no pensarlo.
+Una silueta se levanta de una hamaca. Lleva aquí más noches de las que piensa contar.
+[duelo: paso_veterano]
+
+=== victoria:paso_veterano
+[fondo: astillero_bodega]
+[música: vn_tranquila]
+Detrás de una lona, una garza de madera duerme con el pico bajo el ala. Tiene sal seca en las plumas.
+La luz deja de mecerse. Durante un momento, todo el barco parece contener la respiración.
+Ulu (habla): Llévala con cuidado. Creo que está soñando con llegar.
+
+=== derrota
+[fondo: astillero_dique]
+[música: talleres]
+Sales por donde entraste, con las botas llenas de polvo azul.
+Ulu (celebra): Míralo así: hemos naufragado en seco. Eso no lo cuenta cualquiera.
+
+=== repetir
+[fondo: astillero_dique]
+[música: talleres]
+[varía]
+Ulu (duda): Juraría que al barco le ha salido una tabla nueva.
+[o]
+Alguien ha vuelto a tallar en la viga. El último nombre ya está entero.
+[o]
+Las grúas han girado un poco. Ahora todas señalan el mismo trozo de cielo.
+[fin]
+[duelo: paso_calculista]

@@ -886,6 +886,74 @@
    }
   },
   {
+   "id": "isaura_cobre",
+   "nombre": "Isaura Cobre",
+   "rol": "campeona del coliseo",
+   "region": "Rayo",
+   "rango": "HECHICERO",
+   "guia": null,
+   "espiritu_emblematico": "Golem · Tierra",
+   "edad_aprox": "48",
+   "aspecto": "Mujer alta y ancha de hombros, piel muy oscura, pelo plateado muy corto y paletas separadas. Lleva de hombrera una campana de bronce agrietada, reparada con oro.",
+   "rasgos": {
+    "calidez": 85,
+    "orgullo": 60,
+    "astucia": 55,
+    "humor": 85,
+    "temple": 80
+   },
+   "motivacion": "Que la campana vuelva a sonar y que la grada vuelva a llenarse.",
+   "voz": "Grande y alegre, de quien habla para la última fila.",
+   "muletillas": [
+    "¡Más alto!",
+    "De pie",
+    "Como las campanas"
+   ],
+   "estilo_de_juego": "Avanza sin esconderse: busca líneas y golpea en cuanto ve hueco.",
+   "ante_la_mano": {
+    "abierta": "Les hablas bajito. Yo no sé hablar bajito, pero me gusta.",
+    "cerrada": "Mandas bien. Ahora aprende a oír cuando te contestan."
+   },
+   "frases": {
+    "saludo": [
+     "¡Más alto, que no te oye la última fila!",
+     "Pasa, pasa. La casa es grande y está vacía."
+    ],
+    "antes_del_duelo": [
+     "Sin golpes bajos. Los altos, todos los que quieras.",
+     "Que suene."
+    ],
+    "al_capturar": [
+     "¡Dong!",
+     "Esta se viene a mi grada."
+    ],
+    "al_dominar_zona": [
+     "¡Y la grada en pie!",
+     "Tres campanadas."
+    ],
+    "al_recibir_dano": [
+     "¡Buena! Otra así y me sueno yo.",
+     "Eso ha retumbado."
+    ],
+    "al_ganar": [
+     "De pie. Aquí se pierde de pie.",
+     "Hoy ha sonado la mía."
+    ],
+    "al_perder": [
+     "¿La oyes? Todavía vibra.",
+     "Me has afinado. Gracias."
+    ],
+    "revancha": [
+     "¡Otra! Que el gato no se ha ido.",
+     "Venga, antes de que se enfríen los braseros."
+    ],
+    "hito": [
+     "Ya no eres de la grada. Eres de la casa.",
+     "Pondré tu nombre en un contrapeso."
+    ]
+   }
+  },
+  {
    "id": "nell",
    "nombre": "Nell la buhonera",
    "rol": "tienda",

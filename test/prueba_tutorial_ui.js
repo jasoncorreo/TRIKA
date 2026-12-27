@@ -418,10 +418,11 @@ prueba('lecciones reales: la solución completa de las 22 guiadas, jugada en la 
 	if (!nuevas) return;
 	G.LECCIONES = reales; G.LECCIONES_RELLENO = rellenoReal;
 	const espera = (cond, msg) => { for (let i = 0; i < 4000; i++) { if (cond()) return; game.update(); if (i % 20 === 0) game.draw(); } throw new Error(msg); };
-	for (let n = 1; n <= reales.length; n++) {
-		if (reales[n - 1].real) continue;
+	const todas = reales.map((lec, i) => [i + 1, lec]).concat(G.ACERTIJOS.map((lec, i) => [G.Tablon.BASE + i, lec]));   // también los acertijos del tablón de la Aventura
+	for (const [n, lec] of todas) {
+		if (lec.real) continue;
 		limpio(); T.iniciar(n);
-		reales[n - 1].escenas.forEach((esc, e) => {
+		lec.escenas.forEach((esc, e) => {
 			const d = 'lección ' + n + ', escena ' + (e + 1) + ': ';
 			espera(() => T.seg.e === e && !T.seg.lista, d + 'no empieza');
 			for (const a of esc.solucion) {
@@ -445,7 +446,8 @@ prueba('lecciones reales: la solución completa de las 22 guiadas, jugada en la 
 			if ((esc.guion || []).length && azules > 1) cierto(T.seg.guion === esc.guion.length && jugadas >= azules, d + 'el rival no siguió su guion');
 		});
 		espera(() => T.vista === 'logro', 'lección ' + n + ': no llega al logro');
-		eq(T.estado(n), 'hecha');
+		if (n < G.Tablon.BASE) eq(T.estado(n), 'hecha');
+		else cierto(G.Aventura.leer().acertijos.indexOf(lec.id) >= 0, 'acertijo ' + lec.id + ' sin anotar');
 	}
 	limpio();
 });

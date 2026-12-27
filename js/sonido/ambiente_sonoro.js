@@ -13,7 +13,7 @@ Game.SONIDO_DE_FONDO = {
 	// escenas de la Aventura
 	molen_noche: "noche", sendero_faroles: "noche", claro_quemado: "quemado", molino_greta: "molino", molino_interior: "molino_dentro",
 	claro_santuarios: "bosque", pozas_luna: "pozas", atajo_rio: "arroyo", cruce_caminos: "bosque", camino_ferrum: "altura",
-	plaza_reloj: "reloj", casa_empenos: "tienda", sotano_estatuas: "sotano", galeria_horas: "reloj", tejados: "altura", canales: "canal",
+	plaza_reloj: "reloj", casa_empenos: "tienda", sotano_estatuas: "sotano", galeria_horas: "reloj", tejados: "altura", canales: "canal", coliseo: "arena", vivero_entrada: "bosque", vivero_fondo: "agua", astillero_dique: "taller", astillero_bodega: "sotano",
 	mercado_abierta: "mercado", mercado_cerrada: "mercado", talleres: "taller", pararrayos: "tormenta", cima_tormenta: "tormenta", cima_calma: "altura",
 	convocatoria_luces: "noche", despertar_tablero: "nexo", espiritu_candado: "nexo", estatua_sin_rostro: "sotano",
 	final_mano_abierta: "bosque", final_mano_cerrada: "altura",
@@ -26,7 +26,7 @@ Game.SONIDO_DE_FONDO = {
 Game.SONIDO_DE_LUGAR = {
 	"umbra/molen": "noche", "umbra/faroles": "noche", "umbra/quemado": "quemado", "umbra/molino_greta": "molino", "umbra/pozas": "pozas",
 	"umbra/atajo_rio": "arroyo", "umbra/camino": "altura",
-	"ferrum/plaza": "reloj", "ferrum/sotano": "sotano", "ferrum/tejados": "altura", "ferrum/canales": "canal", "ferrum/mercado": "mercado",
+	"ferrum/plaza": "reloj", "ferrum/sotano": "sotano", "ferrum/tejados": "altura", "ferrum/canales": "canal", "ferrum/coliseo": "arena", "ferrum/astillero": "taller", "umbra/vivero": "bosque", "ferrum/mercado": "mercado",
 	"ferrum/talleres": "taller", "ferrum/galeria": "reloj"
 };
 
@@ -37,7 +37,7 @@ Game.SONIDO_DE_LUGAR = {
  */
 Game.VOZ_DE = {
 	ulu: ["ulu", 1], milo: ["nino", 1.06], tam: ["nino", 0.95], novato_del_torneo: ["hombre", 1.16],
-	greta: ["mujer", 0.86], maestra_odila: ["mujer", 0.9], rhea_vorn: ["mujer", 0.96], tesa: ["mujer", 1.06], cirel: ["mujer", 0.8], nell: ["mujer", 0.98],
+	greta: ["mujer", 0.86], maestra_odila: ["mujer", 0.9], rhea_vorn: ["mujer", 0.96], tesa: ["mujer", 1.06], cirel: ["mujer", 0.8], nell: ["mujer", 0.98], isaura_cobre: ["mujer", 0.78],
 	edda_krell: ["mujer", 0.84], lotte_brenn: ["mujer", 1.02], maren: ["mujer", 1], vesna: ["mujer", 1.04], invocadora_tormentas: ["mujer", 1.08],
 	bram_kessel: ["hombre", 1.08], otto: ["hombre", 0.96], hob_calder: ["hombre", 0.88], corvin_dast: ["hombre", 0.94], ivo_sarn: ["hombre", 1.12],
 	lorne_vey: ["hombre", 1.04], oren: ["hombre", 0.92], invocador_viento: ["hombre", 1.06], brann: ["hombre", 0.8], invocador_desierto: ["hombre", 0.9],

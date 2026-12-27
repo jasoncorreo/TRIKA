@@ -13,7 +13,7 @@ const VOCES = {pyra: 'Pyra', tic: 'Tic', corax: 'Corax', zenit: 'Zenit', volunta
 // Se muestran con su luz, «apagada» o con «candado»; lo que sienten lo cuentan Ulu o la narración.
 // Tampoco tienen nombre propio (regla de Yei, misma fecha): en las escenas se escribe {clave} y aquí se cambia por el nombre de su criatura en la base ({caldera} = Water Elemental).
 const LUCES = ['apagada', 'candado'];
-const ALIAS = {bram: 'bram_kessel', rhea: 'rhea_vorn', dast: 'corvin_dast', odila: 'maestra_odila', hob: 'hob_calder', ivo: 'ivo_sarn', nell: 'nell', edda: 'edda_krell', lotte: 'lotte_brenn', lorne: 'lorne_vey',
+const ALIAS = {bram: 'bram_kessel', rhea: 'rhea_vorn', dast: 'corvin_dast', odila: 'maestra_odila', hob: 'hob_calder', ivo: 'ivo_sarn', isaura: 'isaura_cobre', nell: 'nell', edda: 'edda_krell', lotte: 'lotte_brenn', lorne: 'lorne_vey',
 	novato: 'novato_del_torneo', oren: 'oren', voluntad: 'voluntad', caminante: 'paso_curioso', calculista: 'paso_calculista', veterano: 'paso_veterano'};
 // nombres retirados
 // aventura/lore/prohibidos.txt (fuera de git, opcional): una palabra por línea que ninguna escena puede decir
@@ -176,6 +176,9 @@ function construir(soloArchivos) {
 		C.npcs.forEach(x => { if (!C.extras.npcs[x.id]) err.push('extras.json: falta el NPC ' + x.id); });
 		C.npcs.forEach(x => { const e = C.extras.npcs[x.id], ia = e && e.ia; if (ia && !(Object.keys(ia).every(k => k === 'ofensivo' || k === 'pesos') && Object.values(ia.pesos || {}).every(v => v >= 0 && v <= 10))) err.push('extras.json: estilo de juego mal escrito en ' + x.id); });
 		C.npcs.forEach(x => { const a = (C.extras.npcs[x.id] || {}).aviso || ''; if (x.rango && !a) err.push('extras.json: falta el aviso de ' + x.id + ' (cómo juega; lo dice la guía antes del duelo)'); if (a.length > MAX.ulu || PROHIBIDO.test(a)) err.push('extras.json: aviso de ' + x.id + ' demasiado largo o con un nombre que no puede salir'); });
+		const codice = json('aventura/codice.json'), eco = json('aventura/economia.json');
+		codice.forEach(p => { const d = p.de, lugar = d.nodo || d.actividad; if (lugar && !C.nodos[lugar]) err.push('codice.json: ' + p.id + ': no existe ' + lugar); if (d.actividad && !eco.actividades[d.actividad]) err.push('codice.json: ' + p.id + ': ' + d.actividad + ' no es una actividad'); if (d.tienda && !(C.npcs.find(x => x.id === d.tienda) || {}).tienda) err.push('codice.json: ' + p.id + ': ' + d.tienda + ' no tiene tienda'); if (!p.nombre || !p.texto || !p.pista || PROHIBIDO.test(p.nombre + p.texto + p.pista)) err.push('codice.json: ' + p.id + ': textos'); });
+		Object.keys(eco.actividades).forEach(k => { if (!C.nodos[k] || !C.nodos[k].duelos) err.push('economia.json: la actividad ' + k + ' no es un lugar con varios duelos'); });
 		C.hitos.forEach(h => h.efecto.forEach(e => { if (e.abrir_nodo && !C.nodos[e.abrir_nodo]) err.push('hazaña ' + h.id + ': no existe ' + e.abrir_nodo); }));
 	}
 	return {err, esc, C};
@@ -207,7 +210,7 @@ function escribir(r) {
 	});
 	const J = o => sinNombre(JSON.stringify(o)), lista = (n, o) => n + ' = {\n' + Object.keys(o).map(k => '\t' + J(k) + ': ' + J(o[k])).join(',\n') + '\n};\n';
 	fs.writeFileSync(path.join(RAIZ, 'js/datos/npcs.js'), CAB + lista('Game.NPCS', npcs) + lista('Game.VOCES', VOCES) + lista('Game.CARTAS_HISTORIA', x.cartas) + lista('Game.FONDOS', x.fondos) + lista('Game.MUSICA_LUGARES', x.musica) +
-		'Game.HITOS = ' + J(C.hitos) + ';\nGame.ECONOMIA = ' + J(json('aventura/economia.json')) + ';\nGame.REPARTO = ' + J(require('./reparto.js').paraJuego(json('aventura/reparto.json'))) + ';\nGame.conGuia(Game.NPCS); Game.conGuia(Game.HITOS); Game.conGuia(Game.VOCES);\n', 'utf8');
+		'Game.HITOS = ' + J(C.hitos) + ';\nGame.ECONOMIA = ' + J(json('aventura/economia.json')) + ';\nGame.CODICE = ' + J(json('aventura/codice.json')) + ';\nGame.REPARTO = ' + J(require('./reparto.js').paraJuego(json('aventura/reparto.json'))) + ';\nGame.conGuia(Game.NPCS); Game.conGuia(Game.HITOS); Game.conGuia(Game.VOCES);\n', 'utf8');
 	fs.writeFileSync(path.join(RAIZ, 'js/datos/escenas.js'), CAB + lista('Game.ESCENAS', r.esc) + 'Game.conGuia(Game.ESCENAS);\n', 'utf8');
 }
 module.exports = {construir, compilar, contexto, recorrer, tapados};

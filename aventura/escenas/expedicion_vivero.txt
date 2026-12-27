@@ -1,0 +1,51 @@
+[título: El Vivero Hundido]
+
+=== antes
+[fondo: vivero_entrada]
+[música: umbra]
+Entre las raíces asoma un tejado de hierro y cristal. Alguien construyó un invernadero, y el bosque se lo fue tragando con cuidado.
+Ulu (duda): Los brotes tienen luz dentro. Pequeñita. Como si estuvieran ensayando.
+[elección: vivero_paso]
+> Entrar despacio, sin pisar los brotes (mano abierta)
+> Abrir camino hasta la puerta (mano cerrada)
+[si: opción 1]
+Los brotes se apagan a tu paso y se encienden detrás de ti. Te dejan ir.
+[si no]
+Los brotes se apartan antes de que los toques. Detrás de ti queda un pasillo oscuro.
+[fin]
+Junto a la puerta hay otra persona con farol y un saco vacío. Se miran. Solo cabe uno.
+[duelo: paso_curioso]
+
+=== victoria:paso_curioso
+[fondo: vivero_fondo]
+[música: umbra]
+[sonido: ELEM_AGUA]
+Dentro, el agua llega a los tobillos y no se mueve. De una raíz enorme cuelgan faroles que nadie ha fabricado.
+Ulu (habla): Crecen. Alguien los sembró y se fue antes de verlos encendidos.
+Al fondo, una figura toma notas sobre la raíz. Cierra el cuaderno al oírte.
+[duelo: paso_calculista]
+
+=== victoria:paso_calculista
+[fondo: vivero_fondo]
+[música: vn_tranquila]
+La raíz se estremece. Uno de los faroles se descuelga solo y baja, sin prisa, hasta tu altura.
+En el tallo hay una marca de dedos muy antigua, hecha cuando todavía era tierno.
+Ulu (celebra): Creo que llevaba mucho esperando a que alguien lo recogiera.
+
+=== derrota
+[fondo: vivero_entrada]
+[música: umbra]
+Los brotes se apagan todos a la vez. Es la manera que tiene el vivero de cerrar.
+Ulu (habla): Volveremos con más luz. O con mejores cartas, lo que encontremos antes.
+
+=== repetir
+[fondo: vivero_entrada]
+[música: umbra]
+[varía]
+Ulu (celebra): ¡Hay brotes nuevos! Ese de ahí te está imitando.
+[o]
+El agua ha subido un dedo. Los faroles cuelgan un dedo más arriba. Se entienden entre ellos.
+[o]
+Ulu (duda): Alguien ha dejado una regadera. No era nuestra, ¿verdad?
+[fin]
+[duelo: paso_curioso]

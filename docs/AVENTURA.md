@@ -84,7 +84,20 @@ Un lugar con `practica: "<npc>"` ofrece un duelo suelto. Si existe `aventura/esc
 - **Duelo con garantía** (`garantia`): contra quien ya venciste, desde Guardián y con fama. Se apartan coronas; al ganar vuelven y el premio es doble, al perder se quedan allí, y con empate o si el duelo no termina se devuelven.
 - **Viajes** (`viajes`): el primer viaje a un destino opcional se paga; volver es gratis. Un lugar de la historia principal no puede costar: la prueba termina la temporada sin pagar ninguno.
 - Un duelo se cobra una sola vez: `alTerminar` descarta un `id` ya resuelto y guarda todo a la vez.
-- Sin azar comprado, dinero real, premios diarios ni ofertas con prisa.
+- Sin azar comprado, dinero real, premios diarios ni ofertas con prisa. **No hay cofres** (Yei, 26-dic-2026).
+
+## Torneos, expediciones, tablón y Códice (fases 2 y 3, 26-dic-2026)
+
+Lógica en `js/juego/actividades.js`; pantallas en `js/interfaz/mapa.js` y `codice_ui.js`. Prueba: `npm run test:actividades`.
+
+- **Actividad** = un lugar del mapa con `duelos: [npc, npc...]` (tipo `copa` o `expedicion`) y su entrada en `actividades` de `economia.json`: `precio`, `premio` (primera vez), `repetir` (las demás), `fama` mínima, `patrocinio` (quién puede pagar el pase) y `titulo`. Se paga una vez, al empezar; se cancela con devolución antes del primer duelo; se puede dejar entre duelos. Perder la termina sin más coste. Las rondas no pagan ni cobran.
+- **Hoy:** Copa de la Campana (Ferrum, 60 Cr, campeona Isaura Cobre), Vivero Hundido (Umbra, 40 Cr) y Astillero sin Mar (Ferrum, 70 Cr).
+- **Patrocinio:** Edda Krell paga el pase a cambio de la mitad de las coronas del premio. Si se pierde, nada que deber; la pieza y el título son siempre del jugador.
+- **Escenas:** `antes` y `repetir` acaban en el primer duelo; cada `victoria:<npc>`, en el siguiente; la última, sin duelo.
+- **Códice** (`aventura/codice.json`): objetos que no son cartas. `de` dice de dónde sale cada uno: `nodo` (superar un lugar), `actividad`, `tablon` o `tienda` con `precio` fijo. Imagen `img/aventura/codice/<id>.webp`. Es una pantalla aparte del Álbum (Yei). Nunca dice cuántas piezas hay. Se conserva en otra travesía y se llena solo para quien ya había superado un lugar.
+- **Tablón del Gremio** (Molen y Plaza del reloj, tras el Camino a Ferrum): un encargo a la vista, que se cobra solo al cumplirlo en un duelo normal, y acertijos de un turno (`js/datos/acertijos.js`, formato de las lecciones de Aprende). Pagan la primera vez y se repiten gratis; todos resueltos dan una pieza. La prueba comprueba que cada acertijo tiene una sola casilla buena.
+- **Lo de mérito no se vende** ni sale al azar: la copa, los títulos, las piezas de las expediciones y la insignia solo se ganan.
+- **Sin hacer** (del documento de Yei): información y servicios de pago, sede y relaciones, y proyectos a largo plazo.
 
 ## Reparto de las cartas
 

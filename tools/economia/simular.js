@@ -23,7 +23,7 @@ function escena(o) {
 }
 function viaje(P) {
 	for (const k in almacen) delete almacen[k]; A.salir();
-	const m = {viajes: 0, trabajos: 0, perdido: 0, partidas: 0, victorias: 0, primera: 0, trasCap2: false, compras: 0, gastado: 0, finPartidas: 0, finVictorias: 0, finNudos: 0, finCompras: 0, porRareza: {}, todo: 0};
+	const m = {viajes: 0, trabajos: 0, perdido: 0, partidas: 0, victorias: 0, primera: 0, trasCap2: false, compras: 0, gastado: 0, finPartidas: 0, finVictorias: 0, finNudos: 0, finCompras: 0, porRareza: {}, todo: 0, rondas: 0, logradas: {}};
 	const album = G.Album.leer(), tengo = id => album.cartas[id] && album.cartas[id].e === 'o';
 	const compra = () => {
 		const v = A.leer(); let hecho = false;
@@ -39,13 +39,15 @@ function viaje(P) {
 		const gana = azar() < P.gana[G.NPCS[A.rival].rango]; if (gana) m.victorias++;
 		const res = A.alTerminar({nodo: id, npc: A.rival, ganador: gana ? 1 : -1, motivo: azar() < 0.03 ? 'triada' : 'vida', turnosPropios: 9 + Math.floor(azar() * 8), segundosActivos: 480, vidaFinal: gana ? 1 + Math.floor(azar() * 14) : 0, exhumaciones: azar() < 0.25 ? 0 : 2});
 		if (res && res.premio.total < 0) m.perdido -= res.premio.total;
-		let p, r; while ((p = A.escenaPendiente(A.leer()))) { r = escena(p); if (r.duelo) { lucha(p.nodo, r.duelo); break; } }
+		let p, r; while ((p = A.escenaPendiente(A.leer()))) { r = escena(p); if (r.duelo && !G.Actividades.de(p.nodo)) { lucha(p.nodo, r.duelo); break; } }
 		compra();
 	};
+	const actividad = id => { while (A.leer().actividad && m.partidas < 3000) { lucha(id, G.Actividades.rivalDe(id, A.leer())); m.rondas++; } if (G.Actividades.lograda(id, A.leer())) m.logradas[id] = 1; };
 	let p; while ((p = A.escenaPendiente(A.leer()))) escena(p);
 	while (m.partidas < 3000) {
-		const v = A.leer(), l = A.todos().filter(id => A.estado(id, v) === 'abierto' && !A.nodo(id).region && (P.todo || !/opcional|secreto/.test(A.nodo(id).tipo)));
+		const v = A.leer(), l = A.todos().filter(id => A.estado(id, v) === 'abierto' && !A.nodo(id).region && !G.Actividades.de(id) && (P.todo || !/opcional|secreto/.test(A.nodo(id).tipo)));
 		if (!m.finPartidas && A.temporada(v)) { m.finPartidas = m.partidas; m.finVictorias = m.victorias; m.finNudos = v.nudos; m.finCompras = m.compras; if (!P.sigue) break; }
+		if (P.todo) { const w = A.leer(), act = Object.keys(G.ECONOMIA.actividades).find(id => w.actividad ? w.actividad.nodo === id : A.estado(id, w) === 'abierto' && G.Actividades.inscribir(id, w)); if (act) { A.guardar(w); actividad(act); continue; } }   // torneo y expediciones, en cuanto se pueden pagar
 		const libre = l.filter(id => { const c = E.viaje(id, v); if (c && E.viajar(id, v)) { m.viajes += c; A.guardar(v); return true; } return !c; });
 		if (l.length && !libre.length) {   // solo queda lo de pago: trabajo si anda sin blanca y, si no, invocadores de paso
 			const w = A.leer(); if (E.hayTrabajo('nell', w)) { m.trabajos++; w.nudos += G.ECONOMIA.recuperacion.trabajo; A.guardar(w); } else lucha('umbra/pozas'); continue;
@@ -66,7 +68,7 @@ for (const k in PERFILES) {
 	if (SOLO && SOLO !== k) continue;
 	s = 20261225; const P = PERFILES[k], r = []; for (let i = 0; i < (P.sigue ? Math.max(3, Math.round(VIAJES / 10)) : VIAJES); i++) r.push(viaje(P)); const h = n => f1(n * P.minutos / 60) + ' h', x = c => media(r.map(c));
 	console.log(k.padEnd(13) + (f1(x(m => m.primera)) + ' vict.').padEnd(13) + (Math.round(100 * x(m => m.trasCap2 ? 1 : 0)) + ' %').padEnd(16) + (f1(x(m => m.finVictorias)) + ' vict., ' + f1(x(m => m.finPartidas)) + ' part., ' + h(x(m => m.finPartidas))).padEnd(33) +
-		('−' + f1(x(m => m.perdido)) + ' por perder · ' + f1(x(m => m.viajes)) + ' en viajes · ' + f1(x(m => m.trabajos)) + ' trabajos').padEnd(58) +
+		('−' + f1(x(m => m.perdido)) + ' por perder · ' + f1(x(m => m.viajes)) + ' en viajes · ' + f1(x(m => m.trabajos)) + ' trabajos · ' + f1(x(m => m.rondas)) + ' duelos de torneo o expedición').padEnd(92) +
 		f1(x(m => m.finCompras)).padEnd(16) + f1(x(m => m.finNudos)).padEnd(19) + (P.sigue ? (r.some(m => !m.todo) ? 'no en 3000 partidas' : f1(x(m => m.todo)) + ' vict., ' + h(x(m => m.partidas))) : '—'));
 }
 console.log('\nVictorias para pagar una carta, sin bonos de estilo · con 10 nudos de estilo por victoria');

@@ -13,6 +13,7 @@ Game.PERSONAJES_ARTE = {
 	invocador_desierto: {"alto":0.98,"e":["neutral","alegre","enojo","sorpresa","tristeza","duda"]},
 	invocador_viento: {"alto":1.02,"e":["neutral","alegre","enojo","sorpresa","tristeza","duda"]},
 	invocadora_tormentas: {"alto":0.98,"e":["neutral","alegre","enojo","sorpresa","tristeza","duda"]},
+	isaura_cobre: {"alto":1.04,"e":["neutral","alegre","enojo","sorpresa","tristeza","duda"]},
 	ivo_sarn: {"alto":1,"e":["neutral","alegre","enojo","sorpresa","tristeza","duda"]},
 	lorne_vey: {"alto":0.98,"e":["neutral","alegre","enojo","sorpresa","tristeza","duda"]},
 	lotte_brenn: {"alto":0.97,"e":["neutral","alegre","enojo","sorpresa","tristeza","duda"]},

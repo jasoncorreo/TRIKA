@@ -44,7 +44,7 @@ function temporada(elige, gana, orden) {
 	let p;
 	while ((p = A.escenaPendiente(A.leer()))) cuenta(p);
 	for (let paso = 0; paso < 400; paso++) {
-		const v = A.leer(), l = A.todos().filter(id => A.estado(id, v) === 'abierto' && !A.nodo(id).region);
+		const v = A.leer(), l = A.todos().filter(id => A.estado(id, v) === 'abierto' && !A.nodo(id).region && !G.Actividades.de(id));
 		if (!l.length) return {v, dicho, visto, pasos: paso};
 		const id = orden(l, paso), sec = A.seccionDe(id, v);
 		if (sec) { const fin = cuenta({escena: A.nodo(id).escena, sec, nodo: id, npc: A.npcDe(id, v)}); if (fin.duelo) lucha(id, fin.duelo); }
@@ -59,7 +59,7 @@ function temporadaGratis(pago) {
 	const lucha = (id, npc) => { cierto(A.jugar(id, npc), id); A.alTerminar(resumen(id, A.rival, 1)); while ((p = A.escenaPendiente(A.leer()))) { const f = cuenta(p); if (f.duelo) return lucha(p.nodo, f.duelo); } };
 	while ((p = A.escenaPendiente(A.leer()))) cuenta(p);
 	for (let i = 0; i < 200; i++) {
-		const v = A.leer(), id = A.todos().filter(x => A.estado(x, v) === 'abierto' && !A.nodo(x).region && pago.indexOf(x) < 0)[0]; if (!id) return v;
+		const v = A.leer(), id = A.todos().filter(x => A.estado(x, v) === 'abierto' && !A.nodo(x).region && !G.Actividades.de(x) && pago.indexOf(x) < 0)[0]; if (!id) return v;
 		const sec = A.seccionDe(id, v); if (sec) { const f = cuenta({escena: A.nodo(id).escena, sec, nodo: id, npc: A.npcDe(id, v)}); if (f.duelo) lucha(id, f.duelo); } else lucha(id);
 	}
 	throw new Error('no avanza');
