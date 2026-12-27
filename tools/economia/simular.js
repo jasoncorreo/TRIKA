@@ -23,7 +23,7 @@ function escena(o) {
 }
 function viaje(P) {
 	for (const k in almacen) delete almacen[k]; A.salir();
-	const m = {partidas: 0, victorias: 0, primera: 0, trasCap2: false, compras: 0, gastado: 0, finPartidas: 0, finVictorias: 0, finNudos: 0, finCompras: 0, porRareza: {}, todo: 0};
+	const m = {viajes: 0, trabajos: 0, perdido: 0, partidas: 0, victorias: 0, primera: 0, trasCap2: false, compras: 0, gastado: 0, finPartidas: 0, finVictorias: 0, finNudos: 0, finCompras: 0, porRareza: {}, todo: 0};
 	const album = G.Album.leer(), tengo = id => album.cartas[id] && album.cartas[id].e === 'o';
 	const compra = () => {
 		const v = A.leer(); let hecho = false;
@@ -37,7 +37,8 @@ function viaje(P) {
 	const lucha = (id, npc) => {
 		A.actual = id; A.rival = npc && npc !== 'paso_*' ? npc : A.npcDe(id, A.leer()); m.partidas++;
 		const gana = azar() < P.gana[G.NPCS[A.rival].rango]; if (gana) m.victorias++;
-		A.alTerminar({nodo: id, npc: A.rival, ganador: gana ? 1 : -1, motivo: azar() < 0.03 ? 'triada' : 'vida', turnosPropios: 9 + Math.floor(azar() * 8), segundosActivos: 480, vidaFinal: gana ? 1 + Math.floor(azar() * 14) : 0, exhumaciones: azar() < 0.25 ? 0 : 2});
+		const res = A.alTerminar({nodo: id, npc: A.rival, ganador: gana ? 1 : -1, motivo: azar() < 0.03 ? 'triada' : 'vida', turnosPropios: 9 + Math.floor(azar() * 8), segundosActivos: 480, vidaFinal: gana ? 1 + Math.floor(azar() * 14) : 0, exhumaciones: azar() < 0.25 ? 0 : 2});
+		if (res && res.premio.total < 0) m.perdido -= res.premio.total;
 		let p, r; while ((p = A.escenaPendiente(A.leer()))) { r = escena(p); if (r.duelo) { lucha(p.nodo, r.duelo); break; } }
 		compra();
 	};
@@ -45,7 +46,11 @@ function viaje(P) {
 	while (m.partidas < 3000) {
 		const v = A.leer(), l = A.todos().filter(id => A.estado(id, v) === 'abierto' && !A.nodo(id).region && (P.todo || !/opcional|secreto/.test(A.nodo(id).tipo)));
 		if (!m.finPartidas && A.temporada(v)) { m.finPartidas = m.partidas; m.finVictorias = m.victorias; m.finNudos = v.nudos; m.finCompras = m.compras; if (!P.sigue) break; }
-		if (l.length) { const id = l[0], sec = A.seccionDe(id, v); if (sec) { const r = escena({escena: A.nodo(id).escena, sec, nodo: id, npc: A.npcDe(id, v)}); if (r.duelo) lucha(id, r.duelo); } else lucha(id); continue; }
+		const libre = l.filter(id => { const c = E.viaje(id, v); if (c && E.viajar(id, v)) { m.viajes += c; A.guardar(v); return true; } return !c; });
+		if (l.length && !libre.length) {   // solo queda lo de pago: trabajo si anda sin blanca y, si no, invocadores de paso
+			const w = A.leer(); if (E.hayTrabajo('nell', w)) { m.trabajos++; w.nudos += G.ECONOMIA.recuperacion.trabajo; A.guardar(w); } else lucha('umbra/pozas'); continue;
+		}
+		if (libre.length) { const id = libre[0], sec = A.seccionDe(id, v); if (sec) { const r = escena({escena: A.nodo(id).escena, sec, nodo: id, npc: A.npcDe(id, v)}); if (r.duelo) lucha(id, r.duelo); } else lucha(id); continue; }
 		if (!P.sigue) break;
 		if (!quedan()) { m.todo = m.victorias; break; }
 		const q = A.todos().filter(id => A.estado(id, v) === 'superado' && /^paso_/.test(A.npcDe(id, v) || ''));   // para reunir nudos: invocadores de paso, que no decrecen
@@ -56,11 +61,12 @@ function viaje(P) {
 
 const porSet = {}; CATALOGO.forEach(c => { porSet[c.set] = porSet[c.set] || {n: 0, coste: 0}; porSet[c.set].n++; porSet[c.set].coste += E.precio(c.rarity); });
 console.log('ECONOMÍA DE LA AVENTURA (' + VIAJES + ' viajes por perfil, y la décima parte del completista, que juega miles de partidas; probabilidades y minutos supuestos)\n');
-console.log('perfil       1.ª compra   ¿tras cap. 2?   fin de temporada              cartas compradas   nudos sin gastar   comprarlo todo');
+console.log('perfil       1.ª compra   ¿tras cap. 2?   fin de temporada              pérdidas, viajes y trabajos (Cr)                          cartas compradas   coronas sin gastar   comprarlo todo');
 for (const k in PERFILES) {
 	if (SOLO && SOLO !== k) continue;
 	s = 20261225; const P = PERFILES[k], r = []; for (let i = 0; i < (P.sigue ? Math.max(3, Math.round(VIAJES / 10)) : VIAJES); i++) r.push(viaje(P)); const h = n => f1(n * P.minutos / 60) + ' h', x = c => media(r.map(c));
 	console.log(k.padEnd(13) + (f1(x(m => m.primera)) + ' vict.').padEnd(13) + (Math.round(100 * x(m => m.trasCap2 ? 1 : 0)) + ' %').padEnd(16) + (f1(x(m => m.finVictorias)) + ' vict., ' + f1(x(m => m.finPartidas)) + ' part., ' + h(x(m => m.finPartidas))).padEnd(33) +
+		('−' + f1(x(m => m.perdido)) + ' por perder · ' + f1(x(m => m.viajes)) + ' en viajes · ' + f1(x(m => m.trabajos)) + ' trabajos').padEnd(58) +
 		f1(x(m => m.finCompras)).padEnd(16) + f1(x(m => m.finNudos)).padEnd(19) + (P.sigue ? (r.some(m => !m.todo) ? 'no en 3000 partidas' : f1(x(m => m.todo)) + ' vict., ' + h(x(m => m.partidas))) : '—'));
 }
 console.log('\nVictorias para pagar una carta, sin bonos de estilo · con 10 nudos de estilo por victoria');

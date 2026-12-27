@@ -75,8 +75,15 @@ Un lugar con `practica: "<npc>"` ofrece un duelo suelto. Si existe `aventura/esc
 ## Hazañas, coronas y tiendas
 
 - **Hazañas:** `aventura/hitos.json`. Cada una tiene una condición y abre un camino, da coronas, una carta o un título.
+- **Las coronas, los personajes y todo lo demás de la economía solo existen en la Aventura** (Yei, 26-dic-2026): el modo libre (Versus, dos jugadores y red) no gana ni gasta nada.
 - **Números:** `aventura/economia.json`. Después de cambiarlos, `npm run escenas` y `npm run economia` (simulador; supone probabilidades de ganar, no las mide).
 - **Colecciones de cada tienda:** `Game.Economia.SETS`. Solo se vende hasta Rara.
+- **Antes de cada duelo** la ficha dice cuánto se gana y cuánto se pierde de verdad (`Economia.condiciones`). Perder o rendirse cuesta según el nivel del rival (`derrota`); practicar, nada.
+- **Sin deudas:** nunca se pierde más de lo que hay en la cartera; el resto lo perdona la Orden del Compás. Con tres derrotas seguidas (`recuperacion`) dejan de contar para la fama.
+- **Trabajo:** con menos de 40 Cr, las tenderas de Molen y de la Plaza ofrecen un encargo que paga siempre, sin duelo. Es la escena `trabajo_<tendera>.txt`; los id de sus elecciones empiezan por `trabajo_` y se vuelven a preguntar cada vez.
+- **Duelo con garantía** (`garantia`): contra quien ya venciste, desde Guardián y con fama. Se apartan coronas; al ganar vuelven y el premio es doble, al perder se quedan allí, y con empate o si el duelo no termina se devuelven.
+- **Viajes** (`viajes`): el primer viaje a un destino opcional se paga; volver es gratis. Un lugar de la historia principal no puede costar: la prueba termina la temporada sin pagar ninguno.
+- Un duelo se cobra una sola vez: `alTerminar` descarta un `id` ya resuelto y guarda todo a la vez.
 - Sin azar comprado, dinero real, premios diarios ni ofertas con prisa.
 
 ## Reparto de las cartas

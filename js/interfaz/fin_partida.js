@@ -38,7 +38,11 @@ Game.FinPartida = {
 			h.push(habla(N.nombre, A.frase(r.npc, g > 0 ? "al_perder" : "al_ganar", A.jugadas)) + habla(Game.GUIDE_NAME, l[A.jugadas % l.length]));
 		}
 		h.push("<p>" + (g > 0 ? (r.primera ? "Has superado " + esc(n.nombre) + "." : "Vences en " + esc(n.nombre) + ".") : "No pierdes tu lugar en el mapa: puedes volver a intentarlo.") + "</p>");
-		if (p && p.total) h.push("<p class=\"fin-nudos\">+" + p.total + " Cr" + (p.detalle.length > 1 ? " <small>(" + p.detalle.map(function(x) { return x[0] + " " + x[1]; }).join(" · ") + ")</small>" : "") + "</p>");
+		if (p && p.total < 0) h.push("<p class=\"fin-nudos\">−" + (-p.total) + " Cr" + (p.garantia ? " <small>(la garantía)</small>" : p.perdonado ? " <small>(la Orden del Compás perdona el resto)</small>" : "") + "</p>");
+		else if (p && p.perdonado) h.push("<p class=\"fin-nudos\">Sin coronas que cobrarte: la Orden del Compás lo perdona.</p>");
+		else if (p && p.garantia && !p.total) h.push("<p class=\"fin-nudos\">Empate: te devuelven la garantía.</p>");
+		if (p && p.total > 0) h.push("<p class=\"fin-nudos\">+" + p.total + " Cr" + (p.garantia ? " y tu garantía" : "") + (p.detalle.length > 1 ? " <small>(" + p.detalle.map(function(x) { return x[0] + " " + x[1]; }).join(" · ") + ")</small>" : "") + "</p>");
+		if (r.animo) h.push(habla(Game.GUIDE_NAME, "Mala racha. En Molen se practica sin riesgo, y en Aprende repasamos lo que quieras."));
 		r.hazanas.forEach(function(x) {
 			nuevas = nuevas.concat(x.abre);
 			h.push("<p class=\"fin-logro\">Hazaña: " + esc(x.nombre) + (x.nudos ? " · +" + x.nudos + " Cr" : "") + (x.titulo ? " · te llaman «" + esc(x.titulo) + "»" : "") + "</p>");

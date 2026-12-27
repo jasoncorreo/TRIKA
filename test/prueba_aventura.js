@@ -53,6 +53,18 @@ function temporada(elige, gana, orden) {
 	throw new Error('la historia no avanza: ' + JSON.stringify(A.todos().filter(id => A.estado(id, A.leer()) === 'abierto')));
 }
 
+/** Termina la temporada sin entrar en los destinos de pago. */
+function temporadaGratis(pago) {
+	const cuenta = o => contar(o.escena, o.sec, o).fin; let p;
+	const lucha = (id, npc) => { cierto(A.jugar(id, npc), id); A.alTerminar(resumen(id, A.rival, 1)); while ((p = A.escenaPendiente(A.leer()))) { const f = cuenta(p); if (f.duelo) return lucha(p.nodo, f.duelo); } };
+	while ((p = A.escenaPendiente(A.leer()))) cuenta(p);
+	for (let i = 0; i < 200; i++) {
+		const v = A.leer(), id = A.todos().filter(x => A.estado(x, v) === 'abierto' && !A.nodo(x).region && pago.indexOf(x) < 0)[0]; if (!id) return v;
+		const sec = A.seccionDe(id, v); if (sec) { const f = cuenta({escena: A.nodo(id).escena, sec, nodo: id, npc: A.npcDe(id, v)}); if (f.duelo) lucha(id, f.duelo); } else lucha(id);
+	}
+	throw new Error('no avanza');
+}
+
 prueba('datos: rutas entre lugares que existen, rivales con nivel, escenas, música, cartas y mapas que existen', () => {
 	for (const g of [G.AVENTURA].concat(Object.values(G.AVENTURA_REGIONES))) {
 		cierto(fs.existsSync(path.join(raiz, g.IMAGEN)), 'mapa ' + g.nombre + ': ' + g.IMAGEN);
@@ -188,18 +200,18 @@ prueba('escena a medias: nada se guarda hasta el final; el repaso no cambia nada
 	eq([almacen['trika.aventura'] === antes, rep.fin.duelo], [true, ''], 'repaso'); cierto(rep.dicho.some(x => /^tu: /.test(x)), 'enseña lo que se contestó');
 });
 
-prueba('combate: premio en nudos, escena de victoria una sola vez y con su carta; perder no quita nada; una victoria sin ver no se pierde', () => {
+prueba('combate: premio en nudos, escena de victoria una sola vez y con su carta; perder no quita el lugar; una victoria sin ver no se pierde', () => {
 	limpio(); contar('prologo', 'antes'); contar('t1_c1_convocatoria', 'antes', {nodo: 'umbra/molen', npc: 'milo'});
 	cierto(A.jugar('umbra/molen')); eq([A.actual, A.rival, G.modo, G.settings.AI_OPPONENT], ['umbra/molen', 'milo', 'cpu', 'APRENDIZ']);
-	let r = A.alTerminar(resumen('umbra/molen', 'milo', -1)); eq([r.premio.total, r.escena, r.primera, A.leer().superados], [G.ECONOMIA.derrota, true, false, []]);
+	let r = A.alTerminar(resumen('umbra/molen', 'milo', -1)); eq([r.premio.total, r.escena, r.primera, A.leer().superados], [0, true, false, []], 'sin coronas no se debe nada');
 	contar('t1_c1_convocatoria', 'derrota', {nodo: 'umbra/molen', npc: 'milo'}); eq(A.escenaPendiente(A.leer()), null);
 	r = A.alTerminar(resumen('umbra/molen', 'milo', 1, {exhumaciones: 0, vidaFinal: 15})); eq([r.primera, r.escena, r.premio.total], [true, true, 20 * 3 + 10]); cierto(r.abre.indexOf('umbra/faroles') >= 0, 'abre Faroles');
 	A.alTerminar(resumen('umbra/molen', 'milo', -1)); eq(A.escenaPendiente(A.leer()).sec, 'victoria', 'la victoria sigue pendiente');
 	const c = contar('t1_c1_convocatoria', 'victoria', {nodo: 'umbra/molen', npc: 'milo'}); eq(c.dado.cartas.map(x => [x.clave, x.repetida]), [['molen', 0]]);
 	const a = G.Album.leer().cartas[A.cartaHistoria('molen')]; eq([a.e, a.o], ['o', 'Molen'], 'en el Álbum, con su origen'); eq(G.Album.ficha(A.cartaHistoria('molen')).origen, 'Molen');
 	const nudos = A.leer().nudos, otra = A.leer(); eq([A.darCarta('molen', otra, 'x').repetida, otra.nudos], [30, nudos + 30], 'repetida: nudos');
-	eq(A.alTerminar(resumen('umbra/molen', 'milo', 1)).escena, false, 'ya vista'); eq(A.alTerminar(resumen('umbra/molen', 'milo', 0)).premio.total, G.ECONOMIA.derrota, 'empate');
-	eq(A.alTerminar(resumen('umbra/molen', 'milo', -1, {motivo: 'rendicion'})).premio.total, 0, 'rendirse no da nada');
+	eq(A.alTerminar(resumen('umbra/molen', 'milo', 1)).escena, false, 'ya vista'); eq(A.alTerminar(resumen('umbra/molen', 'milo', 0)).premio.total, G.ECONOMIA.empate, 'empate');
+	eq(A.alTerminar(resumen('umbra/molen', 'milo', -1, {motivo: 'rendicion'})).premio.total, -5, 'rendirse cuesta lo mismo que perder');
 	r = A.alTerminar(resumen('umbra/molen', 'novato_del_torneo', 1)); eq([r.primera, A.leer().contadores.porNodo['umbra/molen']], [false, 2], 'la práctica no cuenta para el lugar');
 	eq(A.alTerminar({nodo: 'zz', npc: 'milo', ganador: 1}), null);
 });
@@ -359,6 +371,50 @@ prueba('partida real de Aventura: se mide y se apunta una sola vez; la guía y e
 prueba('economía: el premio baja al repetir rival y no baja con los invocadores de paso', () => {
 	const X = G.Economia, r = resumen('a', 'b', 1), base = G.ECONOMIA.victoria_base.GUARDIAN; eq([0, 1, 3, 9].map(n => X.premio(r, 'GUARDIAN', n, false).total), [base * 3, base, Math.round(base * 0.5), Math.round(base * 0.25)]);
 	eq(X.premio(r, 'GUARDIAN', 20, true).total, Math.round(base * 0.8)); eq(X.premio(Object.assign({}, r, {motivo: 'triada', vidaFinal: 20, exhumaciones: 0}), 'GUARDIAN', 1, false).estilo, 25, 'tope de estilo');
+});
+
+prueba('duelos: el riesgo se ve antes; la cartera nunca baja de cero; practicar no cuesta; el mismo duelo no se cobra dos veces; una mala racha no quita fama', () => {
+	limpio(); let v = A.leer(); v.nudos = 12; v.npcs.brann = {v: 1}; A.guardar(v); const pena = G.ECONOMIA.derrota, X = G.Economia;
+	eq([X.condiciones('milo', v).gana, X.condiciones('milo', v).primera, X.condiciones('milo', v).pierde], [60, true, pena.APRENDIZ]); cierto(/Si ganas/.test(U.htmlPanel('umbra/molen', v)) && /Si pierdes/.test(U.htmlPanel('umbra/molen', v)), 'ficha');
+	const rico = A.vacio(); rico.nudos = 500;
+	for (const q in G.NPCS) if (G.NPCS[q].rango) for (const s of [0, 3, 500]) { const w = Object.assign(A.vacio(), {nudos: s}); cierto(X.condiciones(q, w).pierde <= s, q); }
+	let r = A.alTerminar(resumen('umbra/molen', 'milo', -1, {id: 'a'})); eq([r.premio.total, A.leer().nudos], [-5, 7]); eq(A.alTerminar(resumen('umbra/molen', 'milo', -1, {id: 'a'})), null); eq(A.leer().nudos, 7, 'dos veces');
+	r = A.alTerminar(resumen('umbra/molen', 'novato_del_torneo', -1)); eq([r.premio.total, A.leer().nudos], [0, 7]);
+	for (let i = 0; i < 30; i++) A.alTerminar(resumen('umbra/faroles', 'tam', -1)); v = A.leer(); eq(v.nudos, 0); r = A.alTerminar(resumen('umbra/faroles', 'tam', -1)); cierto(r.premio.perdonado > 0 && r.animo && /perdona/.test(G.FinPartida.html(r, '')) && /practica sin riesgo/.test(G.FinPartida.html(r, '')), 'bancarrota');
+	v = A.leer(); eq(v.contadores.perdidas - v.contadores.perdonadas, 1, 'solo la primera cuenta para la fama'); eq(X.premio(resumen('a', 'b', 1), 'APRENDIZ', 99, false).total >= 1, true);
+});
+
+prueba('duelo con garantía: lo abre la fama; se aparta, se devuelve al ganar o empatar, se pierde una vez y nunca se queda en el aire', () => {
+	const X = G.Economia, g = G.ECONOMIA.garantia.GUARDIAN, q = 'rhea_vorn', nodo = 'umbra/camino', base = G.ECONOMIA.victoria_base.GUARDIAN; eq(G.NPCS[q].rango, 'GUARDIAN');
+	const pon = (nudos, ganadas) => { limpio(); const v = A.leer(); v.superados = ['umbra/molen', nodo]; v.vistas['prologo:antes'] = v.vistas['t1_c5_candado:antes'] = 1; v.nudos = nudos; v.contadores.ganadas = ganadas; v.npcs[q] = {v: 1}; A.guardar(v); return v; };
+	let v = pon(100, 2); eq(X.profesional(q, v), false, 'sin fama'); cierto(!A.jugar(nodo, q, true) && A.leer().nudos === 100); v = pon(100, 8); eq([X.profesional(q, v), X.profesional('milo', v), X.profesional('paso_curioso', v)], [true, false, false]);
+	cierto(U.acciones(nodo, v).some(a => a.k === 'garantia')); const h = U.htmlGarantia(q, v); cierto(/40.Cr apartadas/.test(h) && /Si pierdes/.test(h) && !/disabled|undefined|NaN/.test(h), h); cierto(/disabled/.test(U.htmlGarantia(q, pon(10, 8)))); eq(A.jugar(nodo, q, true), false, 'sin fondos');
+	const duelo = (gana, id) => { pon(100, 8); cierto(A.jugar(nodo, q, true)); eq([A.leer().nudos, A.leer().apuesta.n], [100 - g, g]); return A.alTerminar(resumen(nodo, q, gana, {id})); };
+	let r = duelo(1, 'g1'); eq([r.premio.total, A.leer().nudos, A.leer().apuesta, A.leer().npcs[q].p], [base * 2, 100 + base * 2, null, 1]); cierto(/y tu garantía/.test(G.FinPartida.html(r, '')));
+	r = duelo(0, 'g2'); eq([r.premio.total, A.leer().nudos], [0, 100]); r = duelo(-1, 'g3'); eq([r.premio.total, A.leer().nudos], [-g, 100 - g]); A.alTerminar(resumen(nodo, q, -1, {id: 'g3'})); eq(A.leer().nudos, 100 - g, 'una vez');
+	pon(100, 8); A.jugar(nodo, q, true); cierto(A.jugar(nodo, q, false)); eq([A.leer().nudos, A.leer().apuesta], [100, null], 'a medias: se devuelve'); A.jugar(nodo, q, true); G.Titulo.mostrar(); U.abrir(); eq(A.leer().nudos, 100); NU.cerrar(); U.cerrar(true);
+	eq(A.limpiar({formato: 2, apuesta: {nodo: 'zz', npc: q, n: 5}}).apuesta, null);
+});
+
+prueba('viajes: se pagan una vez, volver es gratis y la historia principal se termina sin pagar ninguno', () => {
+	limpio(); let v = A.leer(); const X = G.Economia, pago = Object.keys(G.ECONOMIA.viajes); v.superados = ['umbra/camino', 'nexoO']; v.vistas['prologo:antes'] = 1; v.nudos = 30; A.guardar(v);
+	eq(U.acciones('agua', v).map(a => [a.k, !!a.no]), [['viajar', true]]); cierto(/Te faltan 10.Cr/.test(U.htmlPanel('agua', v)) && /una sola vez/.test(U.htmlPanel('agua', v))); eq([A.jugar('agua'), X.viajar('agua', v), v.nudos], [false, false, 30]);
+	v.nudos = 50; eq([X.viajar('agua', v), v.nudos, X.viaje('agua', v), X.viajar('agua', v), v.nudos], [true, 10, 0, false, 10]); A.guardar(v); eq([A.leer().viajes, U.acciones('agua', A.leer())[0].k], [['agua'], 'historia']);
+	const viejo = A.vacio(); viejo.superados = ['agua']; eq(X.viaje('agua', viejo), 0, 'quien ya había ido no paga'); viejo.superados = []; viejo.previos = ['agua']; eq(X.viaje('agua', viejo), 0, 'tampoco en una nueva travesía');
+	limpio(); const fin = temporadaGratis(pago); cierto(A.temporada(fin), 'temporada sin viajes'); eq(fin.viajes, []);
+});
+
+prueba('trabajo de recuperación: solo sin blanca, paga lo suyo acertando o no, y se vuelve a preguntar', () => {
+	limpio(); const X = G.Economia, n = G.ECONOMIA.recuperacion; let v = A.leer(); for (const q of ['nell', 'edda_krell']) { v.nudos = 0; cierto(X.hayTrabajo(q, v)); v.nudos = n.con_menos_de; cierto(!X.hayTrabajo(q, v)); }
+	for (const [q, nodo] of [['nell', 'umbra/molen'], ['edda_krell', 'ferrum/plaza']]) for (let i = 0; i < 6; i++) { v = A.leer(); v.nudos = 0; A.guardar(v); let pregunta = 0; contar('trabajo_' + q, 'antes', {nodo, npc: q}, () => { pregunta++; return i % 2; }); eq([A.leer().nudos, pregunta], [n.trabajo, 1], q + i); cierto(!Object.keys(A.leer().elecciones).some(x => /^trabajo/.test(x))); }
+});
+
+prueba('modo libre (Versus, dos jugadores, red): ni coronas, ni personajes, ni recorrido', () => {
+	const modo = G.modo, terminar = vida => { const s = E.createGame(Object.assign({}, G, {catalog: G.CARTAS, seed: 5})); G.Progreso.empezar('GUARDIAN', s); s.loser = vida < 0 ? E.PLAYER : E.OPPONENT; s.loseReason = 'rendicion'; return G.Progreso.alEventos([], s); };
+	limpio(); let v = A.leer(); v.nudos = 77; A.guardar(v); const antes = JSON.stringify(A.leer());
+	A.salir(); eq(G.Globos.aplica(), false);
+	for (const m of ['cpu', 'local', 'red']) for (const gana of [1, -1]) { G.modo = m; const r = terminar(gana); cierto(m !== 'cpu' || (r && r.ganador === gana), 'la partida libre sí termina'); eq(!!(r && (r.premio || r.lugar)), false, m); eq(JSON.stringify(A.leer()), antes, m); if (r) cierto(!/ Cr\b|corona/.test(G.FinPartida.html(r, '')), 'pantalla de fin'); }
+	G.modo = modo;
 });
 
 console.log('Aventura: ' + ok + ' OK' + (fallas ? ', ' + fallas + ' FALLAS' : ''));

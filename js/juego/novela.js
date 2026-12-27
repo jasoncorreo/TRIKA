@@ -155,6 +155,7 @@ Game.Novela = {
 		v.vistas[k] = (v.vistas[k] || 0) + 1;
 		if (v.pendiente && n && n.escena === S.escena && v.pendiente.sec === S.sec) v.pendiente = null;
 		if (S.nodo) v.lugar = S.nodo;
+		if (/^trabajo_/.test(S.escena)) Object.keys(v.elecciones).forEach(function(x) { if (/^trabajo_/.test(x)) delete v.elecciones[x]; });   // la próxima vez se vuelve a preguntar
 		S.cartas.forEach(function(c) { var x = A.darCarta(c, v, (n && n.nombre) || S.titulo); if (x) o.cartas.push(x); });
 		o.hazanas = A.hazanas(v, null);
 		o.cartas = o.cartas.concat(A.cartasDeHazanas(v));

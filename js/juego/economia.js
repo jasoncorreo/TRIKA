@@ -12,24 +12,79 @@ Game.Economia = {
 	REGION: {umbra: [84, 1, 8], ferrum: [64, 47]},
 
 	/**
-	 * Nudos de una partida: {base, factor, estilo, total, detalle: [[concepto, coronas]]}. `ganadas` = victorias que ya tenía contra ese rival; `paso` = invocador de paso (no decrece).
+	 * Coronas de una partida: {total: lo que se gana (> 0) o se pierde (< 0), mueve: lo que entra o sale de la cartera ahora, base, factor, estilo, perdonado,
+	 * detalle: [[concepto, coronas]]}. `ganadas` = victorias que ya tenía contra ese rival (con garantía, las ganadas con garantía); `paso` = invocador de paso
+	 * (no decrece). o = {practica: sin riesgo, garantia: coronas ya apartadas, saldo: lo que hay en la cartera}. Nunca se pierde más de lo que hay.
 	 */
-	premio: function(r, rango, ganadas, paso) {
-		var E = Game.ECONOMIA, p = {base: 0, factor: 1, estilo: 0, total: 0, detalle: []}, suma = function(si, n, t) { if (si && n) { p.estilo += n; p.detalle.push([t, n]); } };
-		if (r.ganador <= 0) { p.total = r.motivo === "rendicion" ? E.rendicion : E.derrota; return p; }
+	premio: function(r, rango, ganadas, paso, o) {
+		var E = Game.ECONOMIA, p = {base: 0, factor: 1, estilo: 0, total: 0, mueve: 0, perdonado: 0, garantia: 0, detalle: []}, n, suma = function(si, n, t) { if (si && n) { p.estilo += n; p.detalle.push([t, n]); } };
+		o = o || {};
+		p.garantia = o.garantia || 0;
+		if (r.ganador < 0) {
+			if (p.garantia) { p.total = -p.garantia; return p; }   // ya se había apartado al empezar
+			n = o.practica ? 0 : E.derrota[rango];
+			p.total = p.mueve = -Math.min(n, o.saldo === undefined ? n : o.saldo) || 0;
+			p.perdonado = n + p.total;
+			return p;
+		}
+		if (!r.ganador) { p.total = p.garantia ? 0 : E.empate; p.mueve = p.total + p.garantia; return p; }
 		p.base = E.victoria_base[rango];
 		if (paso) p.factor = E.de_paso.factor;
-		else if (!ganadas) p.factor = E.primera_victoria_multiplicador;
+		else if (!ganadas && !p.garantia) p.factor = E.primera_victoria_multiplicador;
 		else E.repeticion.forEach(function(x) { if (ganadas + 1 >= x.desde_victoria) p.factor = x.factor; });
+		if (p.garantia) p.factor *= E.garantia_factor;
+		n = Math.max(1, Math.ceil(p.base * p.factor));
 		suma(r.motivo === "nexos", E.estilo.conquista_nexos, "por los Nexos");
 		suma(r.motivo === "triada", E.estilo.triada_perfecta, "por la Tríada");
 		suma(r.vidaFinal > 10, E.estilo.vida_mas_de_10, "con vida de sobra");
 		suma(!r.exhumaciones, E.estilo.sin_exhumar, "sin exhumar");
 		if (p.estilo > E.estilo.tope_por_partida) { p.estilo = E.estilo.tope_por_partida; p.detalle = [["por tu forma de jugar", p.estilo]]; }
-		p.detalle.unshift([!ganadas && !paso ? "primera victoria" : "victoria", Math.round(p.base * p.factor)]);
-		p.total = Math.round(p.base * p.factor) + p.estilo;
+		p.detalle.unshift([p.garantia ? "duelo con garantía" : !ganadas && !paso ? "primera victoria" : "victoria", n]);
+		p.total = n + p.estilo;
+		p.mueve = p.total + p.garantia;
 		return p;
 	},
+	/** Lo que se puede ganar y perder en el siguiente duelo contra un rival, antes de aceptarlo: {gana, primera, pierde, garantia}. */
+	condiciones: function(npc, v, practica, garantia) {
+		var E = Game.Economia, N = Game.NPCS[npc], x = v.npcs[npc] || {}, paso = /^paso_/.test(npc) || !!practica, g = garantia ? E.garantiaDe(npc) : 0, ya = g ? x.p || 0 : x.v || 0;
+		var p = function(q) { return E.premio({ganador: q, motivo: "", vidaFinal: 0, exhumaciones: 1}, N.rango, ya, paso, {practica: practica, garantia: g, saldo: v.nudos}).total; };
+		return {gana: p(1), primera: !g && !ya && !paso, pierde: -p(-1) || 0, garantia: g};
+	},
+
+	// ---------------------------------------------------------------- duelos con garantía, viajes y recuperación
+	garantiaDe: function(npc) { var N = Game.NPCS[npc]; return (N && Game.ECONOMIA.garantia[N.rango]) || 0; },
+	/** ¿Ese rival acepta ya un duelo con garantía? Lo abre la fama, no el dinero: hace falta haberle ganado y que se empiece a hablar de ti. */
+	profesional: function(npc, v) { return !!Game.Economia.garantiaDe(npc) && !/^paso_/.test(npc) && !!(v.npcs[npc] && v.npcs[npc].v) && Game.Postura.fama(v) !== "novel"; },
+	/** Aparta la garantía en `v` (se guarda con el duelo). @return {boolean} */
+	reservar: function(nodo, npc, v) {
+		var n = Game.Economia.garantiaDe(npc);
+		if (v.apuesta || !Game.Economia.profesional(npc, v) || v.nudos < n) return false;
+		v.nudos -= n;
+		v.apuesta = {nodo: nodo, npc: npc, n: n};
+		return true;
+	},
+	/** Devuelve la garantía de un duelo que no llegó a terminar. @return {number} coronas devueltas */
+	devolver: function(v) {
+		var n = v.apuesta ? v.apuesta.n : 0;
+		v.nudos += n;
+		v.apuesta = null;
+		return n;
+	},
+	/** Precio de la primera visita a un lugar; 0 si no cuesta o ya se pagó. Volver es siempre gratis y la historia principal nunca pasa por un viaje de pago. */
+	viaje: function(id, v) {
+		var A = Game.Aventura, n = A.nodo(id), p = Game.ECONOMIA.viajes[id] || 0;
+		return !p || v.viajes.indexOf(id) >= 0 || A.superado(id, v) || v.previos.indexOf(id) >= 0 || A.vista(n.escena, "antes", v) ? 0 : p;
+	},
+	/** @return {boolean} true si se pagó el viaje */
+	viajar: function(id, v) {
+		var p = Game.Economia.viaje(id, v);
+		if (!p || v.nudos < p) return false;
+		v.nudos -= p;
+		v.viajes.push(id);
+		return true;
+	},
+	/** ¿Hay trabajo? Solo para quien anda corto de coronas: es una ayuda, no una manera de enriquecerse. */
+	hayTrabajo: function(npc, v) { return !!Game.ESCENAS["trabajo_" + npc] && v.nudos < Game.ECONOMIA.recuperacion.con_menos_de; },
 	/** 12500 → «12 500 Cr». */
 	cr: function(n) { return String(n).replace(/\B(?=(\d{3})+$)/g, "\u00a0") + "\u00a0Cr"; },
 	/** Cartas que da la historia: solo se ganan, no se venden. */

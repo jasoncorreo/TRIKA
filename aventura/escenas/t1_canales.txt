@@ -33,7 +33,7 @@ Ulu (duda): ¿La olvidaron o la dejaron? Los hilos van hacia abajo.
 [fondo: canales]
 [música: talleres]
 El vapor lo tapa todo un momento. Cuando se abre, el barril sigue libre.
-Ulu (habla): Aquí perder sale barato. Ni avena cobran.
+Ulu (habla): Aquí perder sale barato: unas coronas y un remojón.
 Ulu (habla): En la esquina tu carta solo enseña dos lados. Elige cuáles.
 
 === repetir

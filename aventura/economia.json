@@ -30,8 +30,31 @@
   "decrece": false,
   "rival_nuevo_cada_victorias": 3
  },
- "derrota": 5,
- "rendicion": 0,
+ "derrota": {
+  "APRENDIZ": 5,
+  "GUARDIAN": 10,
+  "HECHICERO": 15,
+  "LEYENDA": 25
+ },
+ "empate": 5,
+ "garantia": {
+  "GUARDIAN": 40,
+  "HECHICERO": 70,
+  "LEYENDA": 120
+ },
+ "garantia_factor": 2,
+ "viajes": {
+  "agua": 40,
+  "viento": 60,
+  "hielo": 60,
+  "tierra": 60,
+  "fuego": 80
+ },
+ "recuperacion": {
+  "trabajo": 20,
+  "con_menos_de": 40,
+  "derrotas_seguidas": 3
+ },
  "estilo": {
   "conquista_nexos": 10,
   "triada_perfecta": 15,

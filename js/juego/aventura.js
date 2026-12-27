@@ -13,6 +13,7 @@
  *   npcs {id: {v, d: victorias y derrotas de quien juega, c: confianza, r: respeto, u: último resultado, visto}}
  *   banderas, elecciones {id: opción}, tendencia (> 0 mano abierta), mano (decidida en la historia), manoPrevia (la de la travesía anterior)
  *   duelo {lugar: por cuál va, si tiene varios} | vistas {"escena:sección": veces} | pendiente {nodo, sec, npc} (escena ganada y sin ver)
+ *   viajes: destinos cuyo primer viaje ya se pagó | apuesta {nodo, npc, n}: garantía apartada del duelo en curso | ultimo: id del último duelo cobrado
  *   tiendas (Game.Economia) | travesia (1, 2...)
  */
 Game.Aventura = {
@@ -127,8 +128,8 @@ Game.Aventura = {
 	// ---------------------------------------------------------------- guardado
 	vacio: function() {
 		return {formato: 2, superados: [], previos: [], lugar: Game.AVENTURA.INICIO, nudos: 0, hitos: [], pistas: [], titulos: [],
-			contadores: {jugadas: 0, ganadas: 0, perdidas: 0, exhumadas: 0, victorias_sin_exhumar: 0, porNodo: {}},
-			npcs: {}, banderas: {}, elecciones: {}, tendencia: 0, mano: "", manoPrevia: "", duelo: {}, vistas: {}, pendiente: null, tiendas: {}, travesia: 1};
+			contadores: {jugadas: 0, ganadas: 0, perdidas: 0, racha: 0, perdonadas: 0, exhumadas: 0, victorias_sin_exhumar: 0, porNodo: {}},
+			npcs: {}, banderas: {}, elecciones: {}, tendencia: 0, mano: "", manoPrevia: "", duelo: {}, vistas: {}, pendiente: null, viajes: [], apuesta: null, ultimo: "", tiendas: {}, travesia: 1};
 	},
 	/** Guardado del formato 1 ({vencidos, lugar, respuestas}): lo ganado se conserva y Umbra y Ferrum quedan por jugar. */
 	migrar: function(r) {
@@ -170,6 +171,9 @@ Game.Aventura = {
 		v.superados = lista(r.superados, nodo);
 		v.previos = lista(r.previos, nodo);
 		v.hitos = lista(r.hitos, hito);
+		v.viajes = lista(r.viajes, function(x) { return Object.prototype.hasOwnProperty.call(Game.ECONOMIA.viajes, x); });
+		v.ultimo = texto(r.ultimo) ? r.ultimo : "";
+		if (r.apuesta && nodo(r.apuesta.nodo) && A.npc(r.apuesta.npc) && num(r.apuesta.n, 1, 1e4)) v.apuesta = {nodo: r.apuesta.nodo, npc: r.apuesta.npc, n: r.apuesta.n};
 		v.pistas = lista(r.pistas, hito);
 		v.titulos = lista(r.titulos, texto);
 		v.nudos = cuenta(r.nudos) ? r.nudos : 0;
@@ -177,7 +181,7 @@ Game.Aventura = {
 			for (k in v.contadores) if (cuenta(r.contadores[k])) v.contadores[k] = r.contadores[k];
 			v.contadores.porNodo = mapa(r.contadores.porNodo, nodo, cuenta);
 		}
-		for (k in r.npcs || {}) if (A.npc(k) && r.npcs[k]) v.npcs[k] = mapa(r.npcs[k], function(x) { return /^(v|d|c|r|u|visto)$/.test(x); }, function(x) { return num(x, -99, 1e6); });
+		for (k in r.npcs || {}) if (A.npc(k) && r.npcs[k]) v.npcs[k] = mapa(r.npcs[k], function(x) { return /^(v|d|p|c|r|u|visto)$/.test(x); }, function(x) { return num(x, -99, 1e6); });
 		v.banderas = mapa(r.banderas, texto, texto);
 		v.elecciones = mapa(r.elecciones, texto, function(x) { return num(x, 0, 2); });
 		v.vistas = mapa(r.vistas, texto, cuenta);
@@ -292,12 +296,14 @@ Game.Aventura = {
 	},
 
 	// ---------------------------------------------------------------- combate
-	/** Empieza el combate de un lugar. @return {boolean} false si está cerrado o ahí no hay rival */
-	jugar: function(id, npc) {
+	/** Empieza el combate de un lugar. garantia = duelo con garantía. @return {boolean} false si está cerrado, sin pagar el viaje, sin fondos o sin rival */
+	jugar: function(id, npc, garantia) {
 		var A = Game.Aventura, v = A.leer(), n = A.nodo(id);
 		if (!n || !/superado|abierto/.test(A.estado(id, v))) return false;
 		npc = npc === "paso_*" || !npc ? A.npcDe(id, v) : npc;
-		if (!A.npc(npc) || !A.npc(npc).rango) return false;
+		if (!A.npc(npc) || !A.npc(npc).rango || Game.Economia.viaje(id, v)) return false;
+		Game.Economia.devolver(v);   // la de un duelo que se quedó a medias
+		if (garantia && !Game.Economia.reservar(id, npc, v)) return false;
 		v.lugar = id;
 		A.guardar(v);
 		A.actual = id;
@@ -365,26 +371,30 @@ Game.Aventura = {
 	},
 
 	/**
-	 * El combate terminó. r = {nodo, npc, ganador: 1 | -1 | 0, motivo, turnosPropios, segundosActivos, vidaFinal, exhumaciones}. Guarda y devuelve
+	 * El combate terminó. Todo se resuelve sobre una copia y se guarda de una vez; el mismo duelo (`r.id`) no se cobra dos veces. r = {id, nodo, npc, ganador: 1 | -1 | 0, motivo, turnosPropios, segundosActivos, vidaFinal, exhumaciones}. Guarda y devuelve
 	 * {lugar, npc, ganador, primera, premio, abre: [lugares], hazanas, cartas, escena: hay una escena por ver}.
 	 */
 	alTerminar: function(r) {
-		var A = Game.Aventura, v = A.leer(), n = A.nodo(r.nodo), c = v.contadores, p, E, sec, practica, x, x0, antes, clave;
-		if (!n || !A.npc(r.npc)) return null;
-		var o = {lugar: r.nodo, npc: r.npc, ganador: r.ganador, nuevos: [], primera: false, premio: null, abre: [], hazanas: [], cartas: [], reto: "", escena: false};
+		var A = Game.Aventura, v = A.leer(), n = A.nodo(r.nodo), c = v.contadores, g = 0, p, E, sec, practica, x, x0, antes, clave;
+		if (!n || !A.npc(r.npc) || (r.id && r.id === v.ultimo)) return null;
+		if (r.id) v.ultimo = r.id;
+		var o = {lugar: r.nodo, npc: r.npc, ganador: r.ganador, nuevos: [], primera: false, premio: null, abre: [], hazanas: [], cartas: [], reto: "", animo: false, escena: false};
 		A.jugadas++;
 		E = Game.ESCENAS[n.escena];
 		practica = r.npc === n.practica;
 		p = v.npcs[r.npc] || (v.npcs[r.npc] = {});
 		antes = A.todos().filter(function(id) { return /superado|abierto/.test(A.estado(id, v)); });
-		o.premio = Game.Economia.premio(r, A.npc(r.npc).rango, p.v || 0, /^paso_/.test(r.npc) || practica);
-		v.nudos += o.premio.total;
+		if (v.apuesta && v.apuesta.nodo === r.nodo && v.apuesta.npc === r.npc) { g = v.apuesta.n; v.apuesta = null; } else Game.Economia.devolver(v);
+		o.premio = Game.Economia.premio(r, A.npc(r.npc).rango, (g ? p.p : p.v) || 0, /^paso_/.test(r.npc) || practica, {practica: practica, garantia: g, saldo: v.nudos});
+		v.nudos += o.premio.mueve;
+		if (g && r.ganador > 0) p.p = (p.p || 0) + 1;
 		c.jugadas++;
 		c.exhumadas += r.exhumaciones || 0;
 		p.visto = 1;
 		p.u = r.ganador;
 		if (r.ganador > 0) {
 			c.ganadas++;
+			c.racha = 0;
 			p.v = (p.v || 0) + 1;
 			if (!r.exhumaciones) c.victorias_sin_exhumar++;
 			if (!practica) {
@@ -397,6 +407,9 @@ Game.Aventura = {
 			}
 		} else if (r.ganador < 0) {
 			c.perdidas++;
+			c.racha++;
+			if (practica || c.racha >= Game.ECONOMIA.recuperacion.derrotas_seguidas) c.perdonadas++;   // ni practicar ni una mala racha quitan fama
+			o.animo = c.racha >= Game.ECONOMIA.recuperacion.derrotas_seguidas;
 			p.d = (p.d || 0) + 1;
 		}
 		if (E && !practica && r.ganador) {   // escena de después: la primera victoria y la primera derrota de cada lugar

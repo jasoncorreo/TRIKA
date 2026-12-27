@@ -1297,6 +1297,9 @@ input, textarea { -webkit-touch-callout: default; -webkit-user-select: text; use
 #av-panel .av-porque { color: #b9bdca; font-size: 15px; }
 #av-panel .av-reto b { color: #f0cf7a; }
 #av-panel .av-falta { color: #f1b8a0; }
+#av-panel .av-garantia { margin-top: 12px; padding: 12px 14px 0; border: 1px solid #b8903f; border-radius: 8px; background: rgba(184, 144, 63, .1); }
+#av-panel .av-garantia h3 { margin: 0 0 6px; font-size: 1.05em; color: #f0cf7a; }
+#av-panel .av-garantia .av-acciones { background: none; position: static; }
 #av-panel dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0 0 12px; }
 #av-panel dt { color: #a9aec0; }
 #av-panel dd { margin: 0; }

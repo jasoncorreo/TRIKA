@@ -146,7 +146,7 @@ Game.Progreso = {
 
 	/** main.js, al crear una partida contra la CPU. `lugar` = el del mapa de Aventura: esa partida no cuenta para el récord de Versus. */
 	empezar: function(nivel, state) {
-		Game.Progreso.partida = {nivel: nivel, sacrificios: 0, exhumaciones: 0, turnos: 0, activos: 0, ultimo: 0, vidaMin: state ? Engine.life(state, Engine.PLAYER) : 20, resultado: null,
+		Game.Progreso.partida = {nivel: nivel, sacrificios: 0, exhumaciones: 0, turnos: 0, activos: 0, ultimo: 0, vidaMin: state ? Engine.life(state, Engine.PLAYER) : 20, resultado: null, id: Game.Aventura && Game.Aventura.actual ? Date.now().toString(36) + "-" + Math.floor(Math.random() * 1e9).toString(36) : "",   // id del duelo de Aventura: no se cobra dos veces
 			lugar: (Game.Aventura && Game.Aventura.actual) || null, rival: (Game.Aventura && Game.Aventura.rival) || ""};
 	},
 	/** main.js, tras cada acción: cuenta sacrificios y la vida más baja del jugador; al terminar, apunta la partida una vez. */
@@ -163,7 +163,7 @@ Game.Progreso = {
 		p.vidaMin = Math.min(p.vidaMin, Engine.life(state, Engine.PLAYER));
 		if (!Engine.isOver(state)) return null;
 		var v = P.leer(), ganador = Engine.winner(state);
-		if (p.lugar) return (p.resultado = Game.Aventura.alTerminar({nodo: p.lugar, npc: p.rival, ganador: ganador, motivo: state.loseReason || "vida", turnosPropios: p.turnos,
+		if (p.lugar) return (p.resultado = Game.Aventura.alTerminar({id: p.id, nodo: p.lugar, npc: p.rival, ganador: ganador, motivo: state.loseReason || "vida", turnosPropios: p.turnos,
 			segundosActivos: Math.round(p.activos), vidaFinal: Engine.life(state, Engine.PLAYER), exhumaciones: p.exhumaciones}));
 		p.resultado = P.registrar(v, {nivel: p.nivel, ganador: ganador, sacrificios: p.sacrificios, vidaMin: p.vidaMin}, Date.now());
 		p.resultado.ganador = ganador;

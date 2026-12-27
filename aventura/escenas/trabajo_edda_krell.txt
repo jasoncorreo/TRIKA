@@ -1,0 +1,42 @@
+# Trabajo de recuperación en Ferrum. Paga siempre, se acierte o no.
+[título: Inventario en la Casa de Empeños]
+
+=== antes
+[fondo: casa_empenos]
+[música: tienda]
+[entra: Edda Krell (neutral) derecha]
+Edda Krell (neutral): Sin fondos. Lo noto por cómo pisa. La Orden costea el inventario: siéntese.
+[varía]
+Edda Krell (neutral): Tres cartas en fila, retiradas del tablero. ¿Cuánta vida anoto en contra del rival?
+[elección: trabajo_edda_linea]
+> Una por carta: tres
+> Una por la línea entera
+[si: opción 1]
+Edda Krell (alegre): Correcto. Una por carta. Contrato con usted, sin contrato.
+[si no]
+Edda Krell (duda): Una por carta. Tres. Corrijo con tinta roja.
+[fin]
+[o]
+Edda Krell (neutral): Casilla de Fuego, carta de Agua. ¿Qué escribo en sus cuatro lados?
+[elección: trabajo_edda_elemento]
+> Un punto menos en cada uno
+> Lo mismo que lleva impreso
+[si: opción 1]
+Edda Krell (alegre): Uno menos. También si la carta no tuviera elemento. Exacto.
+[si no]
+Edda Krell (duda): Uno menos en cada lado. Solo sube si el elemento coincide.
+[fin]
+[o]
+Edda Krell (neutral): Dos asientos dan maná: refinar de la mano y exhumar. ¿Cuál se paga con vida?
+[elección: trabajo_edda_vida]
+> Exhumar del cementerio
+> Refinar una carta de la mano
+[si: opción 1]
+Edda Krell (alegre): Exhumar. Un punto por carta. Hay deudas que no salen en el libro.
+[si no]
+Edda Krell (duda): Refinar no cuesta vida. Exhumar, sí: un punto por carta.
+[fin]
+[fin]
+Edda cierra el libro. El cajón cuadra a la primera.
+[coronas: 20]
+Edda Krell (neutral): Su paga y su recibo. Guarde los dos.

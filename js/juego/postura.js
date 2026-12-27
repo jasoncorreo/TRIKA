@@ -13,7 +13,7 @@ Game.Postura = {
 	FAMA: {novel: "Nadie conoce aún tu nombre", promesa: "Empiezan a hablar de ti", temible: "Tu nombre llega antes que tú"},
 
 	fama: function(v) {
-		var c = v.contadores, g = c.ganadas || 0, total = g + (c.perdidas || 0);
+		var c = v.contadores, g = c.ganadas || 0, total = g + Math.max(0, (c.perdidas || 0) - (c.perdonadas || 0));
 		if (g >= 12 && g / total >= 0.65) return "temible";
 		return g < 5 || g / total < 0.35 ? "novel" : "promesa";
 	},
