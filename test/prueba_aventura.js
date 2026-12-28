@@ -185,8 +185,8 @@ prueba('rivales: la mitad del mazo es de su elemento, el mazo es legal, y su man
 	const antes = JSON.stringify(G.NIVELES_IA); let con = 0;
 	for (const q in G.NPCS) {
 		const n = G.NPCS[q]; if (!n.mazo || !n.rango) continue;
-		const l = A.mazoDe(n), base = E.mazoHecho(G.CARTAS, n.mazo), r = G.Mazos.estado(l); cierto(r.valido, q + ': mazo ilegal'); eq(l.length, base.length, q); eq(A.mazoDe(n), l, q + ': siempre el mismo');
-		if (n.elemento) { con++; cierto(l.filter(id => A.elementoDe(G.Album.carta(id)) === n.elemento).length >= Math.round(l.length / 2), q + ': no se nota su elemento'); } else eq(l, base.map(c => c.id), q);
+		const l = A.mazoDe(n), base = E.mazoHecho(G.CARTAS, n.mazo), r = G.Mazos.estado(l); cierto(r.valido, q + ': mazo ilegal'); cierto(l.every(id => G.cartaDisponible(id)) && new Set(l).size === l.length, q + ': carta sin ilustración o repetida'); eq(l.length, base.length, q); eq(A.mazoDe(n), l, q + ': siempre el mismo');
+		if (n.elemento) { con++; cierto(l.filter(id => A.elementoDe(G.Album.carta(id)) === n.elemento).length >= Math.round(l.length / 2), q + ': no se nota su elemento'); } else base.forEach((c, i) => { if (G.cartaDisponible(c.id)) eq(l[i], c.id, q); });
 		const ia = {nivel: G.NIVELES_IA[n.rango]}; A.darEstilo(ia, n);
 		if (n.ia) cierto(ia.nivel !== G.NIVELES_IA[n.rango] && Object.keys(n.ia.pesos || {}).every(k => ia.nivel.pesos[k] >= 0), q + ': sin estilo'); else cierto(ia.nivel === G.NIVELES_IA[n.rango], q);
 	}

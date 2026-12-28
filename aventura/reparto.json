@@ -131,59 +131,35 @@
     "8369 Sand Elemental",
     "3272 Fairy",
     "9778 Sköll",
-    "4345 Gwyllion",
     "5112 Gravel Biter",
-    "7899 Gargantua",
-    "9299 Israfil",
     "3455 Wanyūdō"
    ],
    "tienda": [
     "5607 Ceratosaurus",
     "3560 Headless Horseman",
     "8828 Ash Giant",
-    "994 Houyhnhnm",
-    "3666 Glastyn",
-    "5527 Corrosive Slime",
-    "62 Animated Broom",
     "1032 Amikiri",
     "6954 Asuras",
-    "1569 Peuchen",
-    "3297 Half-Orc Barbarian",
     "6852 Sirene",
-    "9049 Cloaker",
     "5107 Mikoshi-nyūdō",
     "7305 Bake-danuki"
    ]
   },
   "70": {
    "evento": [
-    "1920 Ghritachi",
     "5778 Quetzalcoatl",
     "8882 Stone Giant",
     "8223 Giant Tick",
-    "501 Skrzat",
     "4970 Talos",
     "3737 Kusanagi no Tsurugi, Fey Warrior",
-    "306 Crespín",
-    "6578 Long",
-    "8898 Dracula"
+    "6578 Long"
    ],
    "tienda": [
-    "2299 Crimson Mist",
     "7010 Opinicus",
     "8623 Fire Drake",
     "1642 Snow Ooze",
-    "5810 Aeshma",
     "7927 Shankhapala",
-    "9618 Black Annis",
-    "1729 Denglong",
-    "5615 Gjenganger",
-    "7813 Drowned Maiden",
-    "9381 Samodiva",
-    "2346 Sæhrímnir",
-    "3605 Azukibabaa",
-    "7511 Nafu",
-    "4302 Hallucigenia"
+    "9618 Black Annis"
    ]
   },
   "84": {
@@ -205,13 +181,11 @@
     "7567 Magma Tyrant",
     "8842 Wood Golem",
     "1652 Xixi Fish",
-    "3568 Erelim",
     "5965 Mother Lorinda",
     "9365 Chimera",
     "793 Gnoll Ravager",
     "1808 Hexbound Sorceress",
     "2962 Hookclaw Beast",
-    "7239 Stone Lion",
     "843 Troglodyte",
     "4126 Tianma",
     "2017 Herbshell Burrower"
@@ -335,8 +309,8 @@
    ["figura", "3954 Elephantfolk Paladin"]
   ],
   "tesa": [
-   ["vencer", "6352 Qiezhi"],
-   ["vida", "8535 Bean Nighe"],
+   ["vencer", "9049 Cloaker"],
+   ["vida", "1569 Peuchen"],
    ["exhumar", "8763 Verdant Dragon"],
    ["rapido", "5509 Greenskin Paladin"],
    ["figura", "7746 Karkotaka"]
@@ -349,29 +323,29 @@
    ["figura", "5777 Kraken"]
   ],
   "invocador_viento": [
-   ["vencer", "2682 Bramble Tree"],
-   ["rapido", "641 Chakora"],
+   ["vencer", "3297 Half-Orc Barbarian"],
+   ["rapido", "62 Animated Broom"],
    ["vida", "5522 Sylph"],
-   ["exhumar", "189 Ceffyl Dŵr"],
+   ["exhumar", "5527 Corrosive Slime"],
    ["figura", "4941 Douniu"]
   ],
   "paso_curioso": [
-   ["vencer", "2131 Zhuan Fish"],
-   ["vida", "1355 Chaneque"],
+   ["vencer", "4302 Hallucigenia"],
+   ["vida", "2346 Sæhrímnir"],
    ["exhumar", "5420 Gullinbursti"],
    ["rapido", "7090 Munda"],
    ["figura", "7336 Sluagh"]
   ],
   "brann": [
    ["vencer", "3148 Giant Bombardier Beetle"],
-   ["exhumar", "1650 Dobhar-chú"],
+   ["exhumar", "1729 Denglong"],
    ["rapido", "9048 Yuan Turtle"],
    ["vida", "2698 Ushi-oni"],
-   ["figura", "6644 Haugbui"]
+   ["figura", "2299 Crimson Mist"]
   ],
   "cirel": [
    ["vencer", "5271 Kobaloi"],
-   ["rapido", "5917 Lahmu"],
+   ["rapido", "5810 Aeshma"],
    ["vida", "9574 Andhaka"],
    ["exhumar", "9552 Umalagad"],
    ["figura", "9448 Orias"]
@@ -392,7 +366,7 @@
   ],
   "varek": [
    ["vencer", "2751 Halfling Adventurer"],
-   ["rapido", "2575 Konaki-jiji"],
+   ["rapido", "7239 Stone Lion"],
    ["vida", "7909 Living House"],
    ["exhumar", "4882 Lightning Elemental Knight"],
    ["figura", "9425 Versipellis, Lycanthrope"]

@@ -372,15 +372,15 @@ Game.Aventura = {
 	},
 	/**
 	 * Mazo de un personaje: el hecho de su set con la mitad de las cartas cambiadas por otras de su elemento (n.elemento), del mismo maná (±1) y el nivel más
-	 * parecido, para que se note quién es sin cambiar su fuerza. Primero salen las cartas sin ilustración. Siempre el mismo. @return {Array<number>} ids
+	 * parecido, para que se note quién es sin cambiar su fuerza. Primero salen las cartas sin ilustración y, si queda alguna, se cambia por la más parecida
+	 * de las disponibles. Siempre el mismo. @return {Array<number>} ids
 	 */
 	mazoDe: function(n) {
 		var cat = Game.CARTAS || [], l = Engine.mazoHecho(cat, n.mazo).slice(), tope = Engine.rule(Game, "MAX_DECK_MANA"), dentro = {}, total = 0, propias = 0, meta, mana, es;
 		mana = function(c) { return Math.floor((c.ranks[0] + c.ranks[1] + c.ranks[2] + c.ranks[3]) / 4); };
 		es = function(c) { return Game.Aventura.elementoDe(c) === n.elemento; };
-		if (!n.elemento) return l.map(function(c) { return c.id; });
 		l.forEach(function(c) { dentro[c.id] = 1; total += mana(c); if (es(c)) propias++; });
-		meta = Math.round(l.length * Game.Aventura.PARTE_ELEMENTO);
+		meta = n.elemento ? Math.round(l.length * Game.Aventura.PARTE_ELEMENTO) : 0;
 		cat.filter(function(c) { return es(c) && !dentro[c.id] && Game.cartaDisponible(c.id); }).forEach(function(c) {
 			var i, mejor = -1, nota = 1e9, d, x;
 			if (propias >= meta) return;
@@ -393,7 +393,21 @@ Game.Aventura = {
 			if (mejor < 0) return;
 			total += mana(c) - mana(l[mejor]);
 			l[mejor] = c;
+			dentro[c.id] = 1;
 			propias++;
+		});
+		l.forEach(function(v, i) {
+			var mejor = null, nota = 1e9;
+			if (Game.cartaDisponible(v.id)) return;
+			cat.forEach(function(c) {
+				var d = mana(c) - mana(v), x = Math.abs(d) * 4 + Math.abs(c.level - v.level) * 2 + (c.set === v.set ? 0 : 1);
+				if (x >= nota || dentro[c.id] || Math.abs(d) > 1 || total + d > tope || Game.Aventura.elementoDe(c) !== Game.Aventura.elementoDe(v) || !Game.cartaDisponible(c.id)) return;
+				nota = x; mejor = c;
+			});
+			if (!mejor) return;
+			total += mana(mejor) - mana(v);
+			dentro[mejor.id] = 1;
+			l[i] = mejor;
 		});
 		return l.map(function(c) { return c.id; });
 	},
