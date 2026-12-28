@@ -4,6 +4,7 @@ Cada compilación queda aquí (la más nueva arriba). Se hace con `npm run compi
 
 | Versión | Fecha y hora (Costa Rica) | Qué cambió | Pruebas |
 |---|---|---|---|
+| 271226.2117 | 2026-12-27 21:17 | 240 ilustraciones nuevas de cartas; se completan los mazos hechos 10, 17, 24 y 31 | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 271226.1513 | 2026-12-27 15:13 | Atlas, fase 2: el mundo y Ferrum empiezan bajo las nubes, con pasos cerrados que se abren con cartas y sellos en la Arena; Ulu pintada, con su gema celeste; Mili (antes Milo), Bram, Tesa y Tam con retratos nuevos; emblema La Tríada en los iconos; el mapa obedece a «Reducir efectos» | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 271226.1025 | 2026-12-27 10:25 | 201 ilustraciones nuevas de cartas y cuatro antiguas limpias de motas; los mazos hechos 25, 47, 64, 70, 84 y 85, entre otros, ya tienen todas sus ilustraciones | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 261226.2313 | 2026-12-26 23:13 | Atlas bajo las nubes, fase 1: Umbra empieza cubierta y cada victoria abre las nubes; lugares que solo se adivinan y se pueden marcar como destino; las partidas guardadas conservan lo que ya se veía | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
