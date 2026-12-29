@@ -9,8 +9,8 @@
  */
 
 // <generado por tools/pwa.js (npm run pwa): no editar a mano>
-var VERSION = "281226.1021";
-var HUELLA_MEDIOS = "e7e7cf68f09c";
+var VERSION = "291226.0041";
+var HUELLA_MEDIOS = "68730cc963ca";
 var PRECACHE = [
 	"basico/basico.css",
 	"basico/datos/ajustes.js",
