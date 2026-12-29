@@ -4,6 +4,7 @@ Cada compilación queda aquí (la más nueva arriba). Se hace con `npm run compi
 
 | Versión | Fecha y hora (Costa Rica) | Qué cambió | Pruebas |
 |---|---|---|---|
+| 291226.1027 | 2026-12-29 10:27 | 86 ilustraciones nuevas de cartas, todas de criaturas fantásticas | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 291226.0041 | 2026-12-29 00:41 | 102 ilustraciones nuevas de cartas, todas de criaturas fantásticas | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 281226.1021 | 2026-12-28 10:21 | Se retiran 301 ilustraciones de cartas que no eran criaturas fantásticas (personas, santos, animales corrientes) y entran 6 nuevas; los rivales de la Aventura cambian las cartas retiradas por otras parecidas | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 271226.2117 | 2026-12-27 21:17 | 240 ilustraciones nuevas de cartas; se completan los mazos hechos 10, 17, 24 y 31 | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
