@@ -1,20 +1,37 @@
-# Agua: Maren. Las huellas de la orilla vienen del mar.
+# Agua: Maren (capítulo 6). Las huellas de la orilla vienen del mar. Desde el 31-dic-2026 es parte de la historia: se pasa por aquí antes de Ferrum.
 [título: Huellas en la marea]
 
 === antes
 [fondo: costa]
+[música: vn_tranquila]
+[incluye: grupo_alcanza]
+Dos días dan para mucho. Dan para aprender que Bram ronca en tercera persona, según Pyra.
+[entra: Ivo (neutral) izquierda]
+[entra: Mili (neutral) centro]
+Ivo (neutral): Pones la que más te gusta. Pon la que más te sirve.
+Mili (alegre): La que más me gusta es la que más me sirve.
+Ivo va a contestar. Se lo piensa. Baraja otra vez.
+[sale: Ivo]
+[pausa]
+[fondo: costa]
 [música: vn_tensa]
-Barcas en la arena, redes secas. Un banco de caracolas que nadie hace sonar.
+La costa está llena de barcas y vacía de gente. En la arena hay un banco de caracolas que nadie hace sonar.
 [entra: Maren (alegre) derecha]
 Un mono con chaleco te revisa los bolsillos, se queda con una pelusa y sale corriendo, feliz.
-Maren (alegre): ¡Coco! ¡Devuelve eso! Ah, es una pelusa. Quédatela. ¡Hola! Soy Maren, y ando detrás de un tesoro.
+Maren (alegre): ¡Coco! ¡Devuelve eso! Ah, es una pelusa. Quédatela. ¡Hola! Soy Maren, y ando detrás de un tes...
+No termina. Mira a Mili, que se ha quitado los zapatos y corre detrás del mono.
+Maren (duda): ¿Cuántos años tiene?
+Le dices que nueve.
+Maren (tristeza): Claro. Claro que nueve.
+Maren (alegre): ¡De un tesoro! Ando detrás de un tesoro.
 Sopla una caracola. El mar hace lo suyo y nada más.
 Maren (tristeza): Antes, al amanecer, toda esta orilla brillaba: un espíritu en cada ola. Ni el oro brilla así.
 Maren (tristeza): Cada marea vuelven menos. Y mira el suelo.
 Una hilera de huellas cruza la arena mojada. No son de bota ni de pie.
 [sonido: ELEM_AGUA]
 Ulu (duda): No vienen de tierra. Salen del agua... y regresan.
-Maren (sorpresa): ¡Y yo, ocho noches vigilando el camino! El camino.
+Maren (sorpresa): ¡Y yo, ocho noches vigilando el camino! ¡El camino!
+Ivo (neutral): Podrían cercar la orilla.
 [elección: agua_huellas]
 > Seguir las huellas hasta donde cubra (confianza maren +1; mano abierta)
 > Cercar la orilla para que nada entre ni salga (respeto maren +1; mano cerrada)
@@ -52,6 +69,36 @@ La caracola que ella dejó caer se llena de luz. Dentro, sin un sonido, hay una 
 Maren (sorpresa): Esa no es de las mías. Ha salido del agua ahora mismo. Y te ha elegido sin cobrar.
 Junto a las huellas viejas hay una nueva. Todavía se está llenando.
 Maren: Hay quien pagaría una fortuna por encontrarlos. Yo los buscaría gratis. No se lo digas a nadie.
+Maren (neutral): En Ferrum se compra y se vende de todo. Si alguien se los lleva, por ahí habrán pasado.
+Maren (alegre): Voy con ustedes. Mi tarifa es carísima.
+[entra: Mili (duda) centro]
+Mili (duda): ¿Cuánto?
+Maren (alegre): Una pelusa.
+[bandera: maren=viaja]
+[sale: Mili]
+[pausa]
+[fondo: costa]
+[música: vn_tranquila]
+Esa noche hay sopa, porque Maren tiene una olla y opiniones sobre la sal.
+[entra: Ivo (neutral) izquierda]
+[entra: Maren (alegre) derecha]
+Ivo se ha quedado fuera del corro, mirando un halcón que no baja. A su lado aparece un plato.
+Maren (alegre): Te vendería por dos monedas.
+Ivo (sorpresa): ¿Tan poco?
+Maren (alegre): Me ofrecen cinco. Pero te hago precio de amiga.
+Ivo se ríe. Es una risa oxidada y corta, y a él es a quien más le sorprende. Se acerca medio tronco.
+[sonido: ELEM_FUEGO]
+Una brasa salta del fuego hacia Mili, que se está durmiendo encima de Maren.
+Algo dorado se cruza, fino como una pluma, y la brasa rebota en la luz.
+Muy arriba, el halcón pierde el ritmo de una vuelta.
+Ivo (duda): No gastes en eso.
+Lo dice mirando al cielo, tan bajo que no parece una orden. Zenit vuela un poco más cerca.
+Maren (tristeza): Yo tenía una así de preguntona. Pesaba lo mismo.
+Nadie le pregunta más. Coco, que hoy ha robado un corcho, se lo pone en la mano.
+[sale: Maren]
+[sale: Ivo]
+Antes de dormirte ves a Ivo lejos del fuego, hablando muy bajo con alguien que no está.
+Te parece oír que llueve mucho y que no se ve el camino. Miras hacia arriba. No hay ni una nube.
 
 === derrota
 [fondo: costa]

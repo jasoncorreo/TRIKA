@@ -1,11 +1,13 @@
 # La estación de Umbra (Yei, 31-dic-2026): Penny Fairweather vende todos los billetes. El pasaje a Ferrum lo pide la historia y se paga una sola vez (Game.Economia.pasaje).
-# Se cuenta desde el mapa del mundo, con «Camino a Ferrum» ya superado. No es la carreta de Nell: ella no lleva pasajeros.
+# Se cuenta desde el mapa del mundo, con la costa ya superada (capítulo 6). No es la carreta de Nell: ella no lleva pasajeros.
 [título: Asientos para Ferrum]
 
 === antes
-[fondo: camino_ferrum]
+[fondo: costa]
 [música: umbra]
-Donde termina el bosque hay un andén con un solo banco, un carruaje y un tren que echa humo con muchas ganas.
+[incluye: grupo_alcanza]
+[incluye: maren_alcanza]
+Donde termina la arena hay un andén con un solo banco, un carruaje y un tren que echa humo con muchas ganas.
 [entra: Penny (alegre) derecha]
 Penny (alegre): ¡Carruaje, tren, barco y barco volador! El carruaje llega. Los demás, además, presumen.
 Penny (alegre): Penny Fairweather. Me sé todos los horarios de memoria. Menos el de comer.
@@ -26,12 +28,12 @@ Ulu (habla): El camino enseña mucho. El asiento blando, también.
 Penny (alegre): Se paga una vez y ya. La vuelta va incluida: si no volvieras, me quedaría sin saber cómo es.
 [si no]
 Penny (duda): Te faltan unas pocas. No pongas esa cara, que el tren se la cree y se retrasa.
-Penny (alegre): En la plaza siempre hay quien juega. Gana un par de duelos y te guardo el sitio.
+Penny (alegre): En Greenland siempre hay quien juega. Gana un par de duelos y te guardo el sitio.
 Ulu (habla): Un bolsillo vacío pesa poco. Es lo único bueno que tiene.
 [fin]
 
 === repetir
-[fondo: camino_ferrum]
+[fondo: costa]
 [música: umbra]
 [entra: Penny (alegre) derecha]
 [si: alcanza rayo]

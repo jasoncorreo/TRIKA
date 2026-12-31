@@ -40,6 +40,7 @@ Game.Perfil = {
 		t1_relojeria_hora: [["trato:bromear"], ["trato:escuchar"]],
 		t1_tejados_sonrisa: [["trato:bromear"], ["trato:escuchar"]],
 		cierre_silla: [["perdida:acompanar"], ["perdida:soltar"]],
+		cierre_ivo: [["perdida:reparar"], ["perdida:acompanar"]],
 		agua_huellas: [["riesgo:lanzarse"], ["riesgo:asegurar"]],
 		fuego_silla: [["motivo:entender"], ["perdida:acompanar"]],
 		hielo_jugada: [["trato:bromear"], ["trato:directo"]],

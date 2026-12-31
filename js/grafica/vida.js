@@ -90,7 +90,7 @@ Game.Vida = (function() {
 		talleres: [{t: "brasas", n: 32, z: [0, 450, 1000, 520]}, {t: "vapor", n: 5, z: [0, 450, 1000, 450]}],
 		pararrayos: [{t: "lluvia", n: 60}, {t: "rayo", z: [80, 20, 840, 420], cada: [4, 9], destello: 0.16}], cima_tormenta: [{t: "lluvia", n: 80}, {t: "rayo", z: [60, 10, 880, 450], cada: [3, 7], destello: 0.18}],
 		cima_calma: [{t: "motas", n: 26}, {t: "brisa", n: 5}], convocatoria_luces: [{t: "elementos", n: 40}], despertar_tablero: [{t: "motas", n: 46}, {t: "espiritus", n: 12}],
-		espiritu_candado: [{t: "espiritus", n: 30}], sotano_murales: [{t: "polvo", n: 26}], estatua_sin_rostro: [{t: "polvo", n: 24}, {t: "espiritus", n: 8}],
+		espiritu_candado: [{t: "espiritus", n: 30}], sotano_murales: [{t: "polvo", n: 26}], estatua_sin_rostro: [{t: "polvo", n: 24}, {t: "espiritus", n: 8}], torre_dos_sombras: [{t: "polvo", n: 22}], vitral_luna: [{t: "polvo", n: 20}], torre_una_sombra: [{t: "polvo", n: 22}],
 		final_mano_abierta: [{t: "motas", n: 40}, {t: "hojas", n: 6}], final_mano_cerrada: [{t: "detenidas", n: 34}, {t: "ceniza", n: 12}],
 		nexo: [{t: "motas", n: 36}], costa: [{t: "brisa", n: 7}, {t: "destellos", n: 18, z: [50, 480, 900, 300]}], islas_cielo: [{t: "brisa", n: 9}, {t: "niebla", n: 6}, {t: "hojas", n: 5}],
 		isla_niebla: [{t: "niebla", n: 14}, {t: "espiritus", n: 10}], glaciar: [{t: "nieve", n: 70}, {t: "destellos", n: 8}], crater: [{t: "brasas", n: 48}, {t: "ceniza", n: 14}],

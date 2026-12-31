@@ -44,7 +44,6 @@
  },
  "garantia_factor": 2,
  "viajes": {
-  "agua": 40,
   "viento": 60,
   "hielo": 60,
   "tierra": 60,

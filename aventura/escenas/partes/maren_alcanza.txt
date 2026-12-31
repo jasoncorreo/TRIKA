@@ -1,0 +1,7 @@
+[si: no bandera maren=viaja]
+[entra: Maren (alegre) izquierda]
+Maren (alegre): ¡Anda, si eres tú! Alguien se lleva a los espíritus de mi costa, y por Ferrum habrán pasado.
+Maren (alegre): Voy con ustedes. Mi tarifa es carísima: una pelusa.
+[bandera: maren=viaja]
+[sale: Maren]
+[fin]

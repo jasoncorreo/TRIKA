@@ -9,7 +9,7 @@ const POSTURAS = ['aliado', 'rival', 'neutral', 'desden', 'amenaza', 'enemigo'],
 const PERFIL = (() => { const G = {}; new Function('Game', fs.readFileSync(path.join(__dirname, '..', 'js/juego/perfil.js'), 'utf8'))(G); return G.Perfil.EJES; })();
 const MAX = {ulu: 90, dialogo: 170, narracion: 190, opcion: 60};
 // quien habla sin ser NPC: las guías astrales y la Voluntad. El nombre corto de un NPC también vale (Bram, Dast, Hob...).
-const VOCES = {matamoscas: 'Matamoscas', sibila: 'Sibila', volantin: 'Volantín', pyra: 'Pyra', tic: 'Tic', corax: 'Corax', zenit: 'Zenit', voluntad: 'La Voluntad'};
+const VOCES = {matamoscas: 'Matamoscas', sibila: 'Sibila', volantin: 'Volantín', pyra: 'Pyra', tic: 'Tic', corax: 'Corax', zenit: 'Zenit', voluntad: 'La Voluntad', sombra: '???'};
 // LAS CARTAS NO HABLAN (regla de Yei, 26-dic-2026): los espíritus sellados entran en escena como carta (su clave en extras.json, «cartas») y nunca dicen nada.
 // Se muestran con su luz, «apagada» o con «candado»; lo que sienten lo cuentan Ulu o la narración.
 // Tampoco tienen nombre propio (regla de Yei, misma fecha): en las escenas se escribe {clave} y aquí se cambia por el nombre de su criatura en la base ({caldera} = Water Elemental).

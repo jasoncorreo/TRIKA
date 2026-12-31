@@ -1,7 +1,17 @@
-# Balance de la temporada 1: después de la Torre del Reloj y de cruzar la zona muerta. No es un final.
+# Balance de la temporada 1: después de la Torre del Reloj y de cruzar la zona muerta. Cierra Ferrum y al grupo, y deja el camino abierto.
+# Es la ÚNICA vez que las cartas salen sin un duelo, y solo con quien las llama sin exigir (Yei, 31-dic-2026).
 [título: Un fuego en el camino]
 
 === antes
+[fondo: cruce_caminos]
+[música: vn_tranquila]
+[incluye: grupo_cierre]
+Desde la torre no juegas como antes. Llevas las cartas en el fondo de la bolsa. Ulu te lo nota y se calla.
+En el cruce, un camino sube hacia Greenland. Desde aquí se ven las aspas. En tu cama nadie depende de lo que decidas.
+[entra: Mili (neutral) centro]
+Mili no pregunta si es hoy, ni si es ahora. Te da la mano, con el guante puesto, y espera contigo.
+Al cabo de un rato, sigues por el otro lado.
+[pausa]
 [fondo: molen_noche]
 [música: vn_tranquila]
 Una hoguera a medio camino. El mapa, extendido, con las esquinas quemadas de tanto viaje.
@@ -20,91 +30,56 @@ Alguien pregunta si de verdad subiste a la torre. Otro pide que no empiecen.
 > Dejar un sitio libre para quien falta (bandera sitio_libre=si; confianza brann +1)
 > Cerrar el corro y arrimarse al calor (bandera sitio_libre=no; confianza greta +1)
 
-[si: postura bram_kessel=aliado|rival]
 [entra: Bram (alegre) izquierda]
-Bram: ¡Obvio que le guardaste a Bram el mejor tronco! ¿No? Bram se lo queda igual.
-[si: fama temible]
-Bram (tristeza): En las minas preguntan si das miedo. Bram les dice que a ratos.
-[fin]
+Bram ya se ha quedado con el mejor tronco.
 Bram (neutral): Y {prestamo} sigue siendo de Bram, ¿eh? No hay prisa.
+[entra: Greta (alegre) derecha]
+Greta (alegre): Criatura, estás en los huesos. Ganar no alimenta.
+Greta (duda): ¿Y esa mano, Bram?
+Bram (tristeza): Nada. Se le durmió a Bram. Hace muchos días.
+Jengi baja de la cesta, se arranca un pedacito del hombro y se lo pone en la palma. Huele a clavo.
+Bram aprieta los dedos. Los abre. Los vuelve a apretar.
+Bram (sorpresa): La siente. Bram la siente.
+Y como no sabe qué hacer con eso, le da la mano a todo el mundo, uno por uno.
 [sale: Bram]
-[si no]
-Falta Bram. A lo lejos alguien grita que Bram no necesita fogatas. Varias veces.
-[fin]
-
-[si: mano abierta]
-[entra: Hob Calder (neutral) derecha]
-Hob Calder (neutral): Tuvimos dos martes seguidos. Al tercero, por fin, miércoles. Trufa me cavó un túnel hasta el molino. Es por el pan.
-[sale: Hob Calder]
-[si: postura tesa=aliado|rival]
-[entra: Tesa (neutral) izquierda]
-Tesa: El reloj atrasa. Cada espíritu tira a su ritmo. No pienso corregirlo. Mucho.
-[sale: Tesa]
-[si no]
-Tesa mandó una nota. Dice que se revisa. No dice si se refiere al reloj o a ti.
-[fin]
-[si no]
+Le das a Greta la nota que Hob te dio para ella. La lee de pie, junto al fuego. No es larga, pero le lleva su tiempo.
+Greta la dobla en cuatro y se la guarda en el delantal. Jengi se tapa la boca para no reírse. No le sale.
+Entonces se hunde el suelo. Por el agujero asoma un topo de hollín, muy satisfecho, y detrás, tosiendo, un bigote.
 [entra: Hob Calder (alegre) izquierda]
-Hob Calder (alegre): Tres mañanas distintas. ¡Tres! Trufa me cavó un túnel hasta el molino de Greta. Es por el pan, ¿eh?
-[sale: Hob Calder]
-[si: postura tesa=aliado|rival]
-[entra: Tesa (enojo) derecha]
-Tesa: He venido a decirte que voy a abrir esos candados. Por las buenas, si quieres.
-[sale: Tesa]
-[si no]
-El sitio de Tesa está vacío. Junto al fuego aparece una llave inglesa. Es un aviso.
-[fin]
-[fin]
-
-[si: postura corvin_dast=aliado|rival]
-[entra: Corvin Dast (neutral) derecha]
-[si: mano cerrada]
-Corvin Dast: El agua está donde debe. Duermo. No mucho, pero duermo.
-[si no]
-Corvin Dast (tristeza): No vengo a sentarme. Vengo a saber si hubo crecida.
-[fin]
-[sale: Corvin Dast]
-[si no]
 [si: mano abierta]
-[si: bandera dast_llamado=si]
-Dast no está. Le llamaste en la torre, y alguien lo vio mirar este fuego desde lejos.
+Hob Calder (alegre): Tuvimos dos martes seguidos. Al tercero, por fin, miércoles.
 [si no]
-Nadie ha visto a Dast. En el camino apareció un candado abierto, sin dueño.
+Hob Calder (alegre): Nueve mañanas distintas. ¡Nueve! Hoy ha llovido. Ayer no. ¿No es una maravilla?
 [fin]
-[si no]
-Dast no viene. Manda un estuche de hierro, vacío y sin cerrar.
-[fin]
-[fin]
-
-[si: postura greta=aliado|rival]
-[entra: Greta (alegre) izquierda]
-Greta: Criatura, estás en los huesos. Ganar no alimenta.
-Le ha guardado a Hob el bollo más grande. Los dos miran el fuego con muchísima atención.
+Hob Calder (duda): Trufa me cavó un túnel hasta el molino. Es por el pan.
+Greta (alegre): Me llegaron más de sesenta notas el mismo día, cariño. Todas decían buenos días.
+Hob se pone del color del cobre. Greta le ha guardado el bollo más grande. Los dos miran el fuego con muchísima atención.
+[sale: Hob Calder]
 [sale: Greta]
+[entra: Tesa (neutral) izquierda]
+[si: mano abierta]
+Tesa sale del mismo agujero. Trae una mochila, una llave inglesa y un trozo de la torre asomándole del bolsillo.
+Tesa (neutral): El reloj atrasa. Cada espíritu tira a su ritmo. He dejado turnos hechos, y a doce personas que saben pedir por favor.
+Tesa (duda): No me necesita. Se siente rarísimo. ¿Hay sitio?
+Hay sitio. Se quita el guante de trabajo, y el brazo de bronce brilla al lado de la lumbre. No lo esconde.
 [si no]
-Greta no vino, pero alguien trajo sus bollos. Fríos. Con ella eso es un recado.
+Tesa ha venido con su mochila. La deja en el suelo, a su lado, cerrada.
+Tesa (neutral): Voy con ustedes. No por ti. Tú tienes la llave de medio Ferrum, y prefiero ver qué haces con ella.
+[si: bandera tesa_oferta=si]
+Tesa (neutral): Y me la prometiste. Está anotado.
+[si no]
+Tesa (neutral): El día que sepa abrir sin que se caiga nada, quiero tenerla cerca.
 [fin]
+Se sienta en la otra punta del corro. Cuando cree que no la ves, le acerca un cuenco a Mili para que te lo lleve.
+[fin]
+[sale: Tesa]
+[bandera: tesa=viaja]
 
-[si: bandera farol_somna=descansa]
-La carta de {farol} descansa junto a la ventana. Afuera llovizna, y a nadie le molesta.
-[si no]
-La carta de {farol} mantiene secas las lámparas, una a una. Nadie le ha dicho que puede parar.
-[fin]
-[si: bandera candado_lira=roto]
-La carta de {candado} aviva el fuego a soplidos, siempre a destiempo. Ya todos se lo esperan.
-[si no]
-La carta de {candado} está junto a ti, a oscuras. Ulu ladea la cabeza, como quien aún espera.
-[fin]
-
-[si: postura maren=aliado|rival]
-[entra: Maren (neutral) derecha]
-Maren (alegre): Las huellas siguen. Vendí mi mejor mapa para pagar a quien vigila conmigo. ¡El peor negocio de mi vida! Ven a vernos.
-A tu lado, Coco ha dejado una pelusa, un corcho y media cuchara. Es todo su tesoro.
-[sale: Maren]
-[si no]
-De Maren llega una caracola. Si la soplas, no suena. Tal vez por eso la manda.
-[fin]
-
+De Otto llega una taza sin té: se le olvidó. En un tronco vacío hay escarcha, y nadie ha visto sentarse a ninguna anciana.
+De Tam llega un farol, con una chapa de botella prendida y una nota.
+«Mi hermano dice que allá tiene miedo. Que cuando no puede más, piensa en mis faroles encendidos».
+«Yo quería ser como él. Y él piensa en mí».
+Ulu (habla): Descansa, soldado. A él ya le basta con que seas Tam.
 [si: postura vesna=aliado|rival]
 [entra: Vesna (neutral) izquierda]
 Vesna: No había previsto estar aquí. He dejado de escribirlo antes.
@@ -112,7 +87,6 @@ Vesna: No había previsto estar aquí. He dejado de escribirlo antes.
 [si no]
 Vesna envía una tarjeta. Declina con puntualidad y señala que el fuego está torcido.
 [fin]
-
 [si: postura brann=aliado|rival]
 [entra: Bardin (neutral) derecha]
 [si: bandera sitio_libre=si]
@@ -129,7 +103,6 @@ Bardin (alegre): Basta con levantarse de la silla.
 [si no]
 En el horizonte, el cráter sigue encendido. Bardin no baja, pero deja verlo.
 [fin]
-
 [si: postura varek=aliado|rival]
 [entra: Varek (alegre) izquierda]
 Varek: Dos hojas. El brote. No es que haya venido a presumir.
@@ -138,11 +111,102 @@ Varek: Dos hojas. El brote. No es que haya venido a presumir.
 Un farol turbio pasa a lo lejos, no se acerca y sigue su ronda.
 [fin]
 
-Tam ha mandado un farol con una chapa prendida. Otto, una taza sin té: se le olvidó. En un tronco vacío hay escarcha: Cirel. Rhea Vorn pasa de largo, sin saco.
-La carreta de Nell deja un paquete tibio. Trapo de cuadros, harina.
-Dentro hay pan y una nota con letra muy grande:
-«El oso te guarda sitio. Yo también. Mili».
-Ulu (celebra): ¡Pan! Digo... qué detalle tan bonito.
+[pausa]
+[fondo: molen_noche]
+[música: vn_tranquila]
+[entra: Rhea Vorn (neutral) derecha]
+Rhea se queda al borde de la luz, sin saco y sin red.
+Rhea Vorn (neutral): ¿Han visto un perro? Un lebrel. Ya casi no se le veía.
+Rhea Vorn (tristeza): Lo mandé delante. Ya casi no podía, y lo mandé igual. Después silbé. Siempre venía antes de que silbara.
+Remiendo va hasta ella con su paso de trapo y se le queda al lado, sin tocarla, mirando también hacia el camino.
+[sale: Rhea Vorn]
+Rhea se va por donde ha venido, despacio, dejando sitio a su izquierda.
+De Corvin no hay noticias. Alguien ha visto a un hombre alto mirando el fuego desde muy lejos, con un pájaro en el brazo.
+Cuando fueron a decirle que había sitio, ya no estaba. En la hierba quedaba un candado abierto.
+
+[entra: Maren (neutral) derecha]
+[entra: Mili (duda) izquierda]
+Maren se ha quedado mirando a Mili más rato que los demás.
+Maren (neutral): Me voy mañana.
+Maren (tristeza): Tuve una hermana. Tengo. Zarpamos juntas y volví sola. Llevo años juntando oro para ir a buscarla con un barco bueno.
+Maren (neutral): Y he pensado que ya está bien de juntar. Me alquilan un barco malo. Pues me voy con el barco malo.
+Mili (duda): ¿Se parece a mí?
+Maren (tristeza): Nada. Ella se callaba a veces.
+Mili le pasa los brazos por el cuello. No le cabe el sombrero, así que se lo quita y se lo pone ella.
+[sonido: CRYSTAL]
+En el regazo de Maren, una de las cinco cartas se enciende. Muy poco. Como una ventana en la que alguien se acaba de levantar.
+[sale: Mili]
+Las otras cuatro miran hacia el camino. No tienen ojos, y aun así miran hacia el camino.
+[música: vn_tensa]
+[entra: Ivo (tristeza) izquierda]
+Hay alguien de pie donde termina la luz. Lleva el puño apretado, y por entre los dedos asoma algo dorado.
+Ivo (neutral): No vengo a quedarme. Vengo a decirlo bien.
+Ivo (tristeza): Me ofrecieron que alguien volviera a acordarse de mí. Y yo tenía que contar dónde dormían ustedes.
+Ivo (tristeza): Lo conté. Mal, la mitad de las veces. Pero lo conté.
+[entra: Mili (duda) centro]
+Mili (duda): ¿Y se acordó?
+Ivo (tristeza): No. Creo que no se iba a acordar nunca. Creo que lo sabía.
+[sale: Mili]
+Ivo (tristeza): Tenía que dejarlos en la torre y bajar antes de las ocho. No me dijeron qué iba a subir. Solo que yo no tenía que estar.
+Maren (neutral): Y te quedaste.
+Ivo (neutral): Me paré dos veces en los escalones. A la tercera ya no me salió bajar.
+Uno por uno, se vuelven hacia ti. Le preguntas a Ulu si dice la verdad.
+Ulu (duda): Creo que sí.
+Le preguntas si volverá a hacerlo.
+Ulu (duda): Eso no lo sé. No lo sabe nadie. Ni él.
+En el molino habrías buscado a alguien que supiera más que tú. Puede que te equivoques. Puede que esta vez también lo paguen ellos.
+[elección: cierre_ivo]
+> Darle el pan que ha sobrado esta noche (confianza ivo_sarn +1)
+> Hacerle sitio a tu lado (respeto ivo_sarn +1)
+[música: vn_tranquila]
+[si: opción 1]
+Es el trozo que ha sobrado todas las noches. Se lo pones en la mano que tiene libre. Era para él.
+[si no]
+Te corres un poco en el tronco. No dices nada. No hace falta.
+[fin]
+[si: mano cerrada]
+Tesa te mira. Es la primera vez en muchos días.
+[fin]
+Ivo se sienta. Tesa le llena un cuenco y se lo tiende con el brazo de bronce, porque no se quema.
+Saca del bolsillo una bolsita de castañas.
+Ivo (tristeza): Las compro cada otoño. Por si se acordaba.
+Las mira un momento. Luego las echa a las brasas, una por una, hasta vaciar la bolsa.
+Ivo (neutral): Que le vaya bien.
+Por primera vez no suena a despedida, sino a deseo. Cuando están asadas, las reparte. Se queda sin ninguna.
+Maren parte la suya y le da la mitad.
+Maren (alegre): Esto no te lo cobro.
+Ivo (duda): No me queda ni una carta que me conteste. No sirvo para gran cosa en un barco.
+Maren (alegre): Me ofrecen cinco monedas por ti. Les he dicho que ya no estás en venta.
+Le pone en la mano la carta que se ha encendido, y no aparta la suya enseguida.
+Maren (neutral): Zarpamos temprano. Trae abrigo.
+Coco se saca del chaleco el mejor de sus corchos y se lo mete a Ivo en el bolsillo.
+[bandera: ivo=con_maren]
+[sale: Ivo]
+[sale: Maren]
+
+[pausa]
+[fondo: molen_noche]
+[música: vn_tranquila]
+Buscas el cuchillo del pan en la bolsa y tocas las cartas. Las sacas. Las pones sobre la manta, donde les dé el calor.
+[si: mano abierta]
+[sonido: RARE_REVEAL]
+No hay mesa. Nadie ha empezado un duelo. Y aun así, una por una, salen.
+La de {farol} se sienta un poco aparte. Caen cuatro gotas, y a nadie le molesta.
+[si: bandera candado_lira=roto]
+La de {candado} aviva el fuego a soplidos, siempre a destiempo.
+[si no]
+La de {candado} se queda sobre la manta, con su candado. Pero está vuelta hacia las demás.
+[fin]
+La de {molen} se mete en la capucha de Mili y se duerme. Ninguna ha venido porque la llamaras.
+Ulu (duda): Eso no pasa. Eso no pasa nunca.
+Las mira mucho rato. Después cuenta los bollos que quedan.
+Ulu (celebra): Una ha robado pan. No voy a decir cuál.
+[si no]
+Esperan en fila, encendidas y muy quietas. No sale ninguna.
+Ulu (habla): Están en orden. Ninguna se ha movido. ¿Lo has notado?
+Lo has notado. También has notado a dos niños de Ferrum que discuten con toda seriedad sobre qué van a hacer mañana.
+[fin]
+El fuego baja. Los que quedan miran el mapa, donde hay caminos que se cortan de golpe.
 [si: elección c1_motivo=1]
 Ulu (habla): Le dijiste a Mili que ibas por las cartas. ¿Y ahora?
 [fin]
@@ -152,18 +216,29 @@ Ulu (habla): Le dijiste a Mili que querías ver hasta dónde llegabas. ¿Y ahora
 [si: elección c1_motivo=3]
 Ulu (habla): Le dijiste a Mili que no lo sabías. ¿Y ahora?
 [fin]
-
-[sonido: CRYSTAL]
-El fuego baja. Los que quedan miran el mapa, donde hay caminos sin terminar.
-[si: mano abierta]
-Ulu (habla): Tus espíritus han venido sin que los llames. Alguno ha robado pan.
-[si no]
-Ulu (habla): Tus espíritus esperan en orden. Ninguno se ha movido. ¿Lo has notado?
-[fin]
+Miras a los que siguen despiertos, y a los que ya no. Se lo dices al oído.
+Ulu (habla): Eso también vale.
 [si: travesía 2+]
 Ulu (celebra): Otra vuelta y otro corro. Aún me sorprendes. Poquito. Mucho.
 [fin]
 Ulu (habla): Pequeñas victorias, pequeñas derrotas. Cada quien decide cómo libra sus batallas.
-El torneo sigue. Muy arriba, las luces de la Convocatoria no se han apagado.
+El Gran Torneo sigue esperando. Muy arriba, las luces de la Convocatoria no se han apagado.
 Ulu (duda): Cuando vuelvas a sentarte aquí, ¿a quién quieres tener al lado?
+[pausa]
+[fondo: molen_noche]
+[música: vn_tensa]
+El fuego ya son brasas y todos duermen. Alguien cruza el camino. Solo tú lo ves.
+[entra: Mujer de la liebre derecha]
+[entra: Liebre blanca izquierda]
+No hay en ella ni un cabello fuera de su sitio. La liebre no mira el fuego ni a los que duermen. Te mira a ti.
+???: Así que eras tú. Te imaginaba con menos sueño.
+Tienes la mano sobre tus cartas, y ninguna late.
+???: No he venido a jugar. Aún no tienes nada que yo quiera ganar.
+Se ajusta un guante que ya estaba perfecto.
+???: Dale las gracias a Corvin. Hizo lo que pudo.
+[sale: Mujer de la liebre]
+[sale: Liebre blanca]
+Una nube tapa la luna. Cuando pasa, en el camino no hay nadie.
+Ulu está despierta. No sabes desde cuándo.
+Ulu (duda): No le he notado ni una mentira. Ni una. Vámonos de aquí.
 [superado]

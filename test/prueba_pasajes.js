@@ -10,12 +10,12 @@ const el = id => els[id] || (els[id] = {id, hidden: true, innerHTML: '', classNa
 t.sb.document.getElementById = el;
 G.__ls = {getItem: k => (k in almacen ? almacen[k] : null), setItem: (k, v) => { almacen[k] = String(v); }, removeItem: k => { delete almacen[k]; }};
 t.global('window.localStorage = Game.__ls');
-const UMBRA = ['umbra/molen', 'umbra/faroles', 'umbra/molino_greta', 'umbra/cruce', 'umbra/camino'];
-/** Recién vencida Rhea: Umbra contada, el pasaje sin pagar. */
+const UMBRA = ['umbra/molen', 'umbra/faroles', 'umbra/molino_greta', 'umbra/cruce', 'umbra/camino', 'agua'];
+/** Recién vencida Maren (capítulo 6): Umbra y la costa contadas, el pasaje sin pagar. */
 const partida = (cr, mas) => {
 	for (const k in almacen) delete almacen[k]; NU.cerrar(); U.cerrar(true); W.cargar();
 	const v = A.vacio(); v.superados = UMBRA.slice(); v.hitos = ['rumbo_a_ferrum']; v.nudos = cr; v.contadores.jugadas = v.contadores.ganadas = 6; v.lugar = 'umbra/molen';
-	Object.keys(G.ESCENAS).forEach(e => { if (/^(prologo|t1_c[1-5])/.test(e)) v.vistas[e + ':antes'] = v.vistas[e + ':victoria'] = 1; });
+	Object.keys(G.ESCENAS).forEach(e => { if (/^(prologo|t1_c[1-5]|m_agua)/.test(e)) v.vistas[e + ':antes'] = v.vistas[e + ':victoria'] = 1; });
 	return Object.assign(v, mas || {});
 };
 const claves = (id, v) => U.acciones(id, v).map(a => a.k + (a.npc ? ':' + a.npc : '') + (a.no ? '!' : ''));
@@ -29,15 +29,15 @@ prueba('el pasaje: lo pide Ferrum entero, se paga una vez en cualquiera de los d
 	const n = partida(14, {vistas: Object.assign(partida(0).vistas, {'pasaje_ferrum:antes': 1})}); eq(claves('rayo', n), ['pasaje:carruaje!', 'pasaje:tren!', 'taquilla']); cierto(/Te faltan 1.Cr/.test(U.htmlPanel('rayo', n)) && !X.viajar('rayo', n));
 });
 
-prueba('no se salta nada: el pasaje sale después de Rhea, y quien ya estuvo en Ferrum no paga', () => {
-	const antes = partida(100); antes.superados = UMBRA.slice(0, 4); antes.hitos = []; eq([X.pasajePendiente(antes), A.estado('rayo', antes) === 'abierto'], [null, false], 'antes del capítulo del candado');
+prueba('no se salta nada: el pasaje sale después de la costa, y quien ya estuvo en Ferrum no paga', () => {
+	const antes = partida(100); antes.superados = UMBRA.slice(0, 5); antes.hitos = []; eq([X.pasajePendiente(antes), A.estado('rayo', antes) === 'abierto'], [null, false], 'antes de la costa');
 	for (const c of [{superados: UMBRA.concat('ferrum/plaza')}, {previos: ['rayo'], superados: []}, {vistas: {'t1_c6_hora_repetida:antes': 1}}]) eq(X.viaje('rayo', Object.assign(partida(0), c)), 0);
 	const r = A.limpiar(JSON.parse(JSON.stringify(Object.assign(partida(3), {lugar: 'ferrum/plaza'})))); eq([r.lugar, r.viajes, r.nudos], ['ferrum/plaza', ['rayo'], 3], 'guardado de antes, a medio camino');
 	const f = partida(0, {billetes: {tren: 1}}); f.descubiertos = ['rayo', 'ferrum/plaza']; if (B.destinos('tren', f).indexOf('ferrum/plaza') >= 0) { cierto(B.viajar('tren', 'ferrum/plaza', f)); eq([f.viajes, X.viaje('rayo', f)], [['rayo'], 0], 'con un billete, el pasaje va incluido'); }
 });
 
 prueba('Penny: se encuentra desde el camino, dice si alcanza, y después vende los cuatro billetes en sus tres estaciones', () => {
-	const v = partida(0); eq(claves('umbra/camino', v)[0], 'estacion:rayo'); eq(claves('umbra/molen', v)[0], 'estacion:rayo');
+	const v = partida(0); for (const id of ['umbra/camino', 'agua']) eq(claves(id, v)[0], 'estacion:rayo', id); eq(claves('umbra/molen', v)[0], 'estacion:rayo');
 	const sin = contar('pasaje_ferrum', 'antes', partida(0)), con = contar('pasaje_ferrum', 'antes', partida(15)); cierto(sin.some(x => /Te faltan unas pocas/.test(x)) && !con.some(x => /Te faltan/.test(x)) && con.some(x => /Se paga una vez/.test(x)));
 	cierto(contar('pasaje_ferrum', 'repetir', partida(0)).length && contar('pasaje_ferrum', 'repetir', partida(99)).length);
 	const w = partida(500, {viajes: ['rayo']}); w.superados.push('ferrum/plaza'); w.vistas['t1_c6_hora_repetida:antes'] = 1; for (const id of ['umbra/molen', 'umbra/camino', 'ferrum/plaza']) cierto(claves(id, w).indexOf('tienda:penny_fairweather') >= 0, id);
@@ -58,7 +58,7 @@ prueba('vender: adornos de tienda a mitad de precio y trastos; con confirmación
 prueba('Monty: solo si el pasaje no alcanza tras dos derrotas seguidas; una sola vez en la vida', () => {
 	const pon = (cr, racha, mas) => { const v = partida(cr, mas); v.vistas['pasaje_ferrum:antes'] = 1; v.contadores.racha = racha; return v; }, sale = v => (A.escenaPendiente(v) || {}).escena === 'embaucador';
 	eq([[14, 2], [0, 5], [14, 1], [15, 4]].map(x => sale(pon(x[0], x[1]))), [true, true, false, false]); const v = pon(0, 3); delete v.vistas['pasaje_ferrum:antes']; cierto(!sale(v), 'primero, Penny'); cierto(!sale(pon(0, 3, {viajes: ['rayo']})), 'ya pagado');
-	const antes = pon(0, 9); antes.superados = UMBRA.slice(0, 4); antes.hitos = []; cierto(!sale(antes), 'todavía no hace falta');
+	const antes = pon(0, 9); antes.superados = UMBRA.slice(0, 5); antes.hitos = []; cierto(!sale(antes), 'todavía no hace falta');
 	const w = pon(2, 2); contar('embaucador', 'antes', w); const r = A.leer(); eq([r.bolsa, r.nudos, sale(r)], [P.precio, 2, false]); r.nudos = 0; r.bolsa = 0; r.contadores.racha = 9; cierto(!sale(r), 'no vuelve aunque se siga perdiendo');
 });
 

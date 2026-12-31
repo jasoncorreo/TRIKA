@@ -39,7 +39,7 @@
    {"si": "lugar:ferrum/plaza", "t": "Gastó una carta en el Vórtice, como quien hace una cuenta limpia, y la carta volvió brillando más que antes. Eso tampoco estaba en el plano."},
    {"si": "lugar:ferrum/tejados", "t": "De niña subía a los tejados a no arreglar nada. Perdió el brazo en los engranajes del gran reloj, sacando a un niño que se había atascado. Él salió entero. El brazo de bronce fue lo primero que inventó."},
    {"si": {"y": ["lugar:ferrum/torre", "mano:abierta"]}, "t": "En la torre, el reloj dio las ocho. Va desfasado tres minutos y mañana puede que se pare. Dice que es el peor trabajo de su vida, y que le encanta."},
-   {"si": {"y": ["lugar:ferrum/torre", "mano:cerrada"]}, "t": "En la torre, el reloj dio las ocho sin un segundo de más, y Tic dejó de marcar el compás. Tesa prometió detenerte el día que sepa cómo devolverles la luz."}]},
+   {"si": {"y": ["lugar:ferrum/torre", "mano:cerrada"]}, "t": "En la torre, el reloj dio las ocho sin un segundo de más, y Tic dejó de marcar el compás. Tesa abrirá esos candados el día que sepa cómo devolverles la luz."}]},
   {"id": "edda_krell", "oficio": "Dueña de la Casa de Empeños", "edad": "66 años", "lugar": "Plaza del reloj", "paginas": [
    {"t": "Todo lo que entra o sale de su puerta lleva recibo. También el día que un hombre con un cuervo le compró todos los candados. Lo cobró, lo anotó y no le gustó."},
    {"si": "lugar:ferrum/sotano", "t": "Dice «contrato» como otros dicen «cariño». Lo que se empeña con ella vuelve limpio, engrasado y mejor doblado de como llegó."}]},
@@ -53,7 +53,7 @@
   {"id": "corvin_dast", "oficio": "El hombre de los candados", "edad": "45 años", "lugar": "Ferrum", "paginas": [
    {"t": "Alto, sereno, con un cuervo de hierro en el brazo. No grita, no amenaza y no tiene prisa. Ofrece un candado para cada espíritu y un mañana para todos los demás."},
    {"si": "lugar:ferrum/talleres", "t": "En Fenmoor confiaban en los espíritus. El agua entró de noche y se llevó su casa, con todos los que dormían en ella. Tenía una mesa larga."},
-   {"si": {"y": ["lugar:ferrum/torre", "mano:abierta"]}, "t": "En la torre, Corax le dijo una sola palabra, muy bajo. Dast pidió que esa no. Nadie más la oyó."}]},
+   {"si": "lugar:ferrum/torre", "t": "En la torre, Corax le dijo una sola palabra, muy bajo. Dast pidió que esa no. Nadie más la oyó."}]},
   {"id": "hob_calder", "oficio": "Capataz de los talleres", "edad": "65 años", "lugar": "Ferrum", "paginas": [
    {"t": "Ha servido la misma avena la misma mañana tantas veces que dejó de contarlas. La olla no se acaba nunca. La paciencia, casi."},
    {"si": "lugar:ferrum/talleres", "t": "Tiene un hijo que madrugaba solo para ver salir el sol. Discutieron y se fue. Hob le debe unos cuantos amaneceres, y por eso quiere que mañana sea mañana."},

@@ -12,7 +12,8 @@ Hace mucho, los espíritus andaban sueltos. Hoy viven sellados en cartas.
 Casi todos ven en ellas un dibujo bonito. Muy pocos sienten lo que hay dentro. Se les llama invocadores.
 [sonido: CRYSTAL]
 Cuando la Voluntad busca a quien la suceda, enciende cuatro luces en el cielo de todos los mundos. Es la Convocatoria.
-Llevaban muchos años apagadas. Hasta esta noche.
+No hay honor más grande, en este mundo ni en los otros.
+Las luces llevaban muchos años apagadas. Hasta esta noche.
 Algunos ya juran que el Trono es suyo.
 [pausa]
 [fondo: molen_noche]
@@ -34,7 +35,7 @@ Ulu (habla): Muy pocos pueden llamarlas. Cuando alguien despierta, llega un Ment
 Ulu (celebra): Lo envía la Voluntad. A ti te tocó la de las plumas.
 Ulu (duda): No todos se dejan ver. Yo es que no sé esconderme.
 La lechuza sacude las alas y hace una reverencia.
-Ulu (celebra): ¡Hola! Soy Ulu y cuido este tablero. Llevo siglos esperando visita.
+Ulu (celebra): ¡Hola! Soy Ulu y cuido este tablero. Llevo una eternidad esperando visita.
 [superado]
 
 === otra_travesia

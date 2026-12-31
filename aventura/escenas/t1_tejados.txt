@@ -7,7 +7,7 @@
 Entre chimeneas y escarcha, alguien barrió un cuadrado perfecto para poner un tablero.
 [entra: Tesa (neutral) derecha]
 [si: superado ferrum/torre y mano cerrada]
-Tesa (neutral): Prometí detenerte. Hoy no. Hoy solo hay hielo.
+Tesa (neutral): Voy a abrir esos candados. Hoy no. Hoy solo hay hielo.
 [si no]
 Tesa (neutral): Desde aquí no se ve el reloj. Por eso subo.
 [fin]

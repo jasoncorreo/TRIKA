@@ -1,6 +1,45 @@
 [título: La hora repetida]
 
 === antes
+[fondo: camino_ferrum]
+[música: vn_tranquila]
+[incluye: grupo_alcanza]
+[incluye: maren_alcanza]
+[entra: Bram (alegre) izquierda]
+Desde la ventanilla se ve el camino del norte, blanco y recto. No hay redes. No hay nadie.
+[entra: Ivo (duda) derecha]
+Ivo (duda): Pues se habrán ido.
+Bram (alegre): Se habrán ido. ¡Vieron venir a Bram!
+[sale: Ivo]
+La loma termina de golpe. Abajo, por fin, Ferrum.
+Humo de cobre, tejados de chapa y una torre con un reloj enorme. Marca las siete.
+[entra: Bram (sorpresa) izquierda]
+[entra: Pyra (neutral) centro]
+Bram (sorpresa): En Hollund le dijeron a Bram que ese reloj nunca falla.
+El minutero tiembla, avanza un paso... y vuelve a las siete.
+Desde abajo sube una voz cansada: «Buenos días. Hay avena. Otra vez».
+Pyra (sorpresa): ¡Pero si está atardeciendo! No me gusta. No me gusta nada.
+Bram (tristeza): ¿Cuántas veces habrán desayunado lo mismo? A Bram le da pena.
+[si: bandera candado_lira=roto]
+De la carta de {candado} sale un soplo hacia el valle. Abajo, sola, suena una campana.
+Ulu (duda): Alguien ahí dentro sigue despierto.
+[si no]
+La carta de {candado} tiembla una sola vez contra el hierro. Luego, nada.
+Ulu (duda): Algo la asusta. Con el candado puesto no sé qué es.
+[fin]
+Ulu gira la cabeza hacia la torre y, por un instante, deja de ser graciosa.
+[elección: c5_ulu_torre]
+> Preguntarle si ya había estado aquí
+> Esperar a su lado, sin decir nada
+[si: opción 1]
+Ulu (duda): ...
+Ulu (habla): Cada cierto tiempo estreno plumas. ¿Te lo había contado?
+[si no]
+Se arrima a tu cuello. El cristal está frío.
+Ulu (habla): Gracias por no preguntar todavía.
+[fin]
+Ulu (habla): Vamos a necesitar más pan.
+[pausa]
 [fondo: plaza_reloj]
 [música: ferrum]
 [sonido: LESSON_STEP]
@@ -12,11 +51,15 @@ Ulu (duda): Otra vez las siete. Y esta vez yo también me acuerdo.
 [si no]
 Ulu (duda): Ese panadero ya sacó ese pan. Lo vi. Y lo vi. Y lo... uy.
 [fin]
+Muy lejos, más allá de los tejados, entre dos nubes negras, un barco de vela echa una red. La recoge llena de luz.
+Bram (alegre): Pescadores de rayos. Bram no les tiene envidia. Un poco.
 [entra: Tesa (neutral) derecha]
 Una mecánica revisa engranajes. En su muñeca, un grillo de bronce marca el compás.
 Tesa (neutral): Cuidado con los pies. Ese engranaje estaba contado.
 Bram (alegre): ¡Tranquila! Llegó Bram, el elegido.
 Tesa (neutral): No está en el plano.
+Mira a Mili, al oso, al mono y al halcón que da vueltas sobre la plaza.
+Tesa (neutral): Ustedes tampoco.
 [si: fama temible]
 Tesa (neutral): Y tú. Te conozco de oídas. Dicen que tus rivales recogen rápido.
 [fin]
@@ -60,14 +103,24 @@ Saca una libreta. Escribe una palabra, la subraya y la tapa con el pulgar.
 Tesa (neutral): Correcto. Primero lo que está roto. Creo que sé cuál de las dos cosas es.
 [fin]
 Tesa (neutral): He revisado los planos enteros. El reloj está bien.
-Tesa (neutral): Fuera anochece y amanece. Aquí la hora no pasa: vuelve a las siete.
+Tesa (neutral): Fuera anochece y amanece. El tornillo que aprieto sigue apretado. Lo que haces se queda hecho.
+Tesa (neutral): Pero la aguja vuelve a las siete, y nosotros detrás de ella.
 Tesa (tristeza): Lo que se ha parado es otra cosa. Y no viene en el plano.
+[entra: Mili (duda) centro]
+Del cinturón de Tesa cuelga un frasco. Dentro, un rayo pequeño da vueltas de mal humor.
+Mili (duda): ¿Y por qué no le pones uno de esos al reloj?
+Tesa (neutral): Un frasco mueve engranajes, pero no sabe qué hacer cuando la hora vuelve atrás. Un espíritu sí puede responder.
+[sale: Mili]
 [sale: Tesa]
 Un hombre alto cruza la plaza con un cuervo de hierro. El cuervo lleva un candado en el pico.
 [fondo: casa_empenos]
 En la plaza, la puerta de la Casa de Empeños está abierta.
 [entra: Edda Krell (neutral) derecha]
 Edda Krell (neutral): Casa de Empeños. Hoy un señor con un cuervo compró todos mis candados. Con recibo.
+[entra: Maren (duda) izquierda]
+Maren (duda): ¿Y espíritus salidos del mar? ¿Le ha vendido alguien alguno?
+Edda Krell (neutral): Medallas, sí. De los dos bandos. Pesan lo mismo. Espíritus del mar, no me consta.
+[sale: Maren]
 [sale: Edda Krell]
 [fondo: plaza_reloj]
 [entra: Otto (neutral) derecha]
@@ -116,6 +169,50 @@ Otto (neutral): Llévalo con cuidado. A quien se le exige la hora exacta, se le 
 [carta: horas]
 Ulu (duda): Otto, ¿quién sirvió esa taza antes de que llegáramos?
 Otto (neutral): Yo. Lo que no sé es cuántas mañanas llevo sirviéndola.
+[sale: Otto]
+[sale: {horas}]
+[pausa]
+[fondo: canales]
+[música: vn_tranquila]
+Donde siempre son las siete de la mañana, todas las posadas están a punto de abrir. Empieza a llover.
+[entra: Mili (tristeza) centro]
+Mili (tristeza): Tengo hambre, sueño y un zapato roto. Por ese orden.
+[entra: Corvin Dast (neutral) derecha]
+Un paraguas negro se abre por encima de ella. Es el hombre del cuervo.
+Corvin Dast (neutral): Tengo dos habitaciones alquiladas y duermo poco. Les sobra a ustedes más frío que a mí espacio.
+[entra: Maren (duda) izquierda]
+Maren (duda): ¿Cuánto cobra?
+Corvin Dast (neutral): Que cierren la puerta con llave al entrar.
+Le preguntas si es él quien ha comprado los candados.
+Corvin Dast (neutral): Sí. Todos. Prefiero tenerlos yo.
+Se ha agachado delante de Mili y le cose el zapato con un alambre fino. Tres puntadas, muy prietas.
+Ulu (duda): No le noto mentira. Pero ahí falta una frase. Se nota el hueco.
+Maren (neutral): Por esta noche, de acuerdo. Mañana hablamos de los candados. Y de la red.
+Corvin Dast (neutral): Me parece justo.
+[sale: Mili]
+[sale: Maren]
+[entra: Bram (neutral) izquierda]
+Cenan pan de las siete. Corvin parte el suyo en trozos iguales y los reparte.
+Corvin Dast (neutral): ¿Cuántos eran en tu turno de la mina?
+Bram (tristeza): Catorce.
+Corvin Dast (neutral): ¿Y después?
+Bram se mira los guantes. Corvin asiente, como si eso fuera una respuesta, y le llena el vaso.
+[sale: Corvin Dast]
+Bram (neutral): Ese señor le cae bien a Bram.
+[sale: Bram]
+A la mañana siguiente, que es la misma, Corvin conoce el atajo a la torre y lleva un paraguas de más.
+Nadie recuerda haberle pedido que viniera. Nadie le pide que se vaya.
+[bandera: corvin=viaja]
+[pausa]
+[fondo: vitral_luna]
+[música: vn_tensa]
+Las siete, otra vez. En un pasillo de Ferrum, alguien espera al otro lado de un vitral.
+???: ¿Ya te escuchan?
+Corvin Dast: Mejor que ayer. Aunque para ellos ayer es hoy.
+???: No les vendas el candado. Véndeles dormir tranquilos.
+Corvin Dast: ¿Y si quien viene de Umbra no quiere dormir?
+La silueta se inclina. Dos puntas largas se recortan contra la luz, como las alas de un tejado.
+???: Mejor. Me aburren los que obedecen pronto.
 
 === derrota
 [fondo: plaza_reloj]

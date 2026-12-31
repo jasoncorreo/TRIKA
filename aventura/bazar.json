@@ -14,7 +14,7 @@
  "billetes": {
   "carruaje": {"nombre": "Billete de carruaje", "precio": 15, "tiendas": ["penny_fairweather"], "red": ["umbra/molen", "umbra/cruce", "umbra/camino", "ferrum/plaza"], "texto": "Cuatro ruedas y dos caballos con opinión propia. Para en Umbra y en Ferrum."},
   "tren": {"nombre": "Billete de tren", "precio": 15, "tiendas": ["penny_fairweather"], "red": ["umbra/molen", "ferrum/plaza", "ferrum/talleres"], "texto": "Vapor y buenos asientos. Une Greenland con Ferrum."},
-  "barco": {"nombre": "Billete de barco", "precio": 45, "tiendas": ["penny_fairweather"], "red": ["agua", "isla", "ferrum/canales", "cala"], "texto": "De los canales a mar abierto. Paga también el primer viaje a la costa."},
+  "barco": {"nombre": "Billete de barco", "precio": 45, "tiendas": ["penny_fairweather"], "red": ["agua", "isla", "ferrum/canales", "cala"], "texto": "De los canales a mar abierto."},
   "volador": {"nombre": "Billete de barco volador", "precio": 90, "tiendas": ["penny_fairweather"], "red": [], "texto": "Velas arriba y nada debajo. Llega a cualquier lugar que ya puedas pisar."}
  },
  "album": {

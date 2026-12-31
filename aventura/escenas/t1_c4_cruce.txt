@@ -53,7 +53,12 @@ Ulu (duda): Esa tinta no es de hoy. Ni de ayer.
 Odila (neutral): Curioso. Juraría que ya pasé a limpio esta página.
 [fin]
 Odila (neutral): Que conste en actas. Sienten a las cartas, por tanto son candidatos. Yo solo tomo nota.
-Odila (neutral): Cada ciudad guarda un Estandarte. Se entrega a quien le quita un problema.
+Odila (neutral): Torneos ha habido siempre. En cada plaza, uno. Se jugaba por una copa y una cena.
+Odila (neutral): Desde que hay luces, se juega por un Estandarte.
+Bram (duda): ¿Y si a Bram no le gustan las colas?
+Odila (neutral): También consta quien le quita un problema a una ciudad. Ocurre menos.
+Odila (alegre): Con Estandartes se entra al Gran Torneo, el del Trono. Sin ellos, se mira desde la grada.
+Sonríe. Los ojos no la acompañan. Cierra el libro y se va por el camino más limpio.
 [sale: Maestra Odila]
 [sale: Pyra]
 Bram mira el humo de cobre a lo lejos. Cuando vuelve a hablar, casi no se oye.
@@ -86,6 +91,18 @@ Pyra (duda): Mejor a tu lado que enfrente. Eso lo he pensado yo. Con mucho miedo
 [si no]
 Pyra (alegre): Y así somos más para mirar atrás. Yo miro atrás todo el rato.
 [fin]
+[pausa]
+[fondo: torre_dos_sombras]
+[música: vn_tensa]
+Lejos de aquí, en lo alto de una torre, un hombre habla solo. O eso parece.
+Corvin Dast: Umbra vuelve a tener luz. Los faroles, el molino. Alguien los despierta sin candado.
+La lámpara dibuja dos sombras en la pared. Él solo es una.
+???: Qué ternura.
+Corvin Dast: No es ternura. Es una grieta en el dique.
+???: Pues pon más hierro, Corvin. Se te da tan bien.
+El cuervo que tiene en el brazo vuelve la cabeza de golpe.
+[fondo: torre_una_sombra]
+En la pared ya solo queda una sombra.
 
 === derrota
 [fondo: cruce_caminos]

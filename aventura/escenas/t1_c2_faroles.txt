@@ -42,6 +42,7 @@ El vidrio está mojado por dentro. Suena una lluvia muy fina, como de otro cielo
 Ulu (duda): Entre tú y yo, ese niño lleva la lluvia de mochila.
 Tam (neutral): Se resuelve en el tablero. El que pierde limpia el vidrio.
 Ulu (habla): Mira el suelo. Algunas casillas tienen elemento.
+Ulu (habla): Cada carta tiene su casa. En la suya, crece.
 Ulu (habla): Ahí, una carta del mismo elemento gana 1 en cada lado.
 Ulu (duda): Cualquier otra pierde 1, aun sin elemento. Las esquinas nunca tienen.
 Tam (alegre): Y aviso: nadie me gana antes de que se consuma un farol.
@@ -81,10 +82,13 @@ Alzas la carta. Los seis faroles se secan de golpe y prenden parejos. El sello t
 Tam (alegre): ¡Sendero completo! El panadero llega con todos los dedos del pie.
 [fin]
 Ulu (duda): ¿Y ese ojo? No te lo hizo un farol.
-Tam (enojo): Unos niños dijeron que mi guardia es un juego. Cumplí con mi deber.
+Tam (enojo): Unos niños dijeron que mi guardia es un juego. Eran tres. Cumplí con mi deber.
+Ulu (duda): ¿Y ellos?
+Tam (tristeza): Ellos eran tres.
 Tam (tristeza): Mi hermano está en la guerra de verdad. Él no se habría dejado dar.
 Tam (neutral): Le pregunté por qué pelean. Dijo que me lo cuenta cuando se entere.
 Tam (neutral): Yo cuido los faroles. Para que encuentre el camino cuando vuelva.
+Tam (tristeza): Va a preguntar qué hice yo. Y yo tengo que tener algo que decirle.
 Ulu (habla): Valiente es quien enciende la luz aunque le tiemble la mano.
 Tam se endereza una chapa del pecho. Tarda un poco en volver a hablar.
 Tam (neutral): Otra cosa. Ayer alguien me ofreció un candado para este farol.

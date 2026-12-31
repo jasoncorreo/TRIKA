@@ -4,11 +4,23 @@
 [fondo: sotano_estatuas]
 [música: sotano]
 [sonido: DRAG_BACK]
-La escalera del contrapeso baja mucho más de lo que sube la torre.
+[incluye: grupo_alcanza]
+[incluye: maren_alcanza]
+La escalera del contrapeso baja mucho más de lo que sube la torre. Corvin se queda arriba.
+Dice que las cosas enterradas suelen tener un motivo.
 [entra: Bram (alegre) izquierda]
 Bram (alegre): ¡Estatuas! Alguna de Bram tiene que haber. En adelanto.
 [entra: Tesa (neutral) izquierda]
 Tesa (neutral): Tres pedestales. Tres finalistas. La cuenta cierra.
+[sale: Tesa]
+[entra: Ivo (alegre) derecha]
+[entra: Maren (alegre) centro]
+Ivo se ha subido al borde del primero y prueba la postura. Coco prueba la misma.
+Maren (alegre): Al mono le queda mejor.
+Son del último Gran Torneo, el de hace muchos años. La primera saluda con la mano. La segunda se ríe.
+[sale: Ivo]
+[sale: Maren]
+[entra: Tesa (neutral) derecha]
 [fondo: estatua_sin_rostro]
 La tercera no tiene rostro. Sobre su hombro, tallada con cuidado, descansa una lechuza.
 [sonido: HEARTBEAT]
@@ -17,6 +29,8 @@ Bram (sorpresa): Oye, lechuza. Bram pregunta: ¿esa es prima tuya?
 Ulu no contesta. No hay chiste, ni medio.
 [fondo: sotano_estatuas]
 [sale: Bram]
+[sale: Tesa]
+[entra: Tesa (neutral) izquierda]
 [entra: Cirel (neutral) derecha]
 Una anciana está sentada entre las sombras. Tiene escarcha en la capa, como si llevara horas.
 [si: travesía 2+]
@@ -27,19 +41,26 @@ Cirel (neutral): Ya te vi. Mucho antes de que bajaras.
 [fondo: sotano_murales]
 Detrás de ella, la pared entera está pintada. Son murales, y son muy viejos.
 Una niña de guantes rojos reparte cartas. Un niño levanta un farol. Un jabalí duerme contra un molino.
+[entra: Mili (alegre) centro]
+Mili (alegre): ¡Esa soy yo! ¡Soy viejisosa!
+[sale: Mili]
 [si: bandera candado_lira=roto]
 Más allá, una mano parte un candado de hierro. Reconoces la mano. Es la tuya.
 [si no]
 Más allá, una mano cierra los dedos sobre un candado. Reconoces la mano. Es la tuya.
 [fin]
-Tesa (sorpresa): Esta pintura tiene siglos. Eso no está en el plano.
+Tesa (sorpresa): Esta pared tiene siglos. Ese trazo, no lo sé. No está en el plano.
 Ulu (duda): Ese pan trenzado de ahí... me lo comí yo. La semana pasada.
 Cirel (neutral): Cuando nieva, cada copo cae exactamente donde debe caer, y en ningún otro lugar. Yo solo le quito el polvo.
 El último trozo de pared está cubierto con una manta. Cirel la estira un poco más.
 Cirel (alegre): Eso todavía no se mira. Sin prisa, sin prisa.
 Cirel (alegre): Y a ti, Tesa. De pequeña escondías tornillos bajo ese pedestal.
 Tesa (sorpresa): Nadie me vio bajar. Nunca.
-Cirel (neutral): Hubo un campeón. Entró al Centro y no ha salido. Eso cuentan.
+Cirel (neutral): Los guardabas por si te hacían falta.
+La anciana le mira el brazo, y luego la cara. Es en la cara donde se queda.
+Cirel (alegre): No te faltaba ninguno.
+Tesa abre la boca, la cierra y se pone a contar los escalones.
+Cirel (neutral): Hubo un campeón. Ganó el Gran Torneo, entró al Centro y no ha salido. Eso cuentan.
 [elección: t1_c7_version]
 > Preguntar qué vio ella (confianza cirel +1; bandera cirel_pregunta=si)
 > Aceptar la historia y seguir (respeto cirel +1; confianza tesa +1)

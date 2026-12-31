@@ -231,7 +231,7 @@ prueba('hazañas: abren su camino una sola vez, con las condiciones justas', () 
 	eq(h('greta', 'umbra/molino_greta', {}), []); eq(h('greta', 'umbra/molino_greta', {motivo: 'nexos'}, -1), [], 'perder no cuenta'); eq(h('greta', 'umbra/molino_greta', {motivo: 'nexos'}), ['greta_nexos']);
 	eq([h('paso_curioso', 'umbra/pozas'), h('paso_curioso', 'umbra/pozas'), h('paso_curioso', 'umbra/pozas')], [[], [], ['pozas_tres']]); eq(A.estado('umbra/atajo_rio', A.leer()), 'abierto');
 	contar('t1_atajo_rio', 'antes', {nodo: 'umbra/atajo_rio'}); v = A.leer(); eq([A.estado('nexoO', v), A.estado('rayo', v)], ['abierto', 'cerrado'], 'el atajo lleva al Nexo, no a Ferrum');
-	v.superados.push('nexoO'); eq([A.estado('rayo', v), A.requisito('rayo', v)], ['cerrado', 'Supera antes Bosque.']);
+	v.superados.push('nexoO'); eq([A.estado('rayo', v), A.requisito('rayo', v)], ['cerrado', 'Supera antes Bosque, ' + G.Atlas.nombre('agua', v) + '.']);
 	v = A.vacio(); eq(A.rivales('ferrum/plaza', v), ['tesa']); v.superados = ['ferrum/plaza']; eq(A.rivales('ferrum/plaza', v), ['tesa', 'otto'], 'superada: se puede retar a los dos');
 });
 
@@ -307,6 +307,17 @@ prueba('los capítulos de una región se abren en orden', () => {
 		caps.forEach((x, i) => { const v = A.vacio(); v.superados = caps.slice(0, i); if (q === 'ferrum') v.superados = v.superados.concat(Object.keys(G.AVENTURA_REGIONES.umbra.NODOS), 'bosque'); caps.slice(i + 1).forEach(y => eq(A.estado(y, v), 'cerrado', y + ' antes que ' + x)); }); }
 });
 
+prueba('la costa es el capítulo 6: gratis, después de Rhea y antes de Ferrum; Maren juega más suave ahí; quien ya estaba en Ferrum no se queda fuera', () => {
+	const umbra = Object.keys(G.AVENTURA_REGIONES.umbra.NODOS), con = (l, mas) => Object.assign(A.vacio(), {superados: l}, mas), X = G.Economia; let v = con(['umbra/molen', 'nexoO']);
+	eq([A.nodo('agua').capitulo, A.estado('agua', v), A.estado('rayo', con(umbra))], [6, 'cerrado', 'cerrado']); v = con(umbra); eq([A.estado('agua', v), X.viaje('agua', v)], ['abierto', 0]);
+	eq(A.estado('rayo', con(umbra.concat('agua'), {hitos: ['rumbo_a_ferrum']})), 'abierto');
+	for (const m of [{viajes: ['rayo']}, {vistas: {'t1_c6_hora_repetida:antes': 1}}]) eq([A.estado('rayo', con(umbra, Object.assign({hitos: ['rumbo_a_ferrum']}, m))), A.estado('ferrum/plaza', con(umbra, Object.assign({hitos: ['rumbo_a_ferrum']}, m)))], ['abierto', 'abierto']);
+	eq(A.estado('ferrum/sotano', con(umbra.concat('ferrum/plaza'), {hitos: ['rumbo_a_ferrum']})), 'abierto'); eq(A.estado('rayo', con(umbra, {travesia: 2, viajes: ['rayo'], hitos: ['rumbo_a_ferrum']})), 'cerrado', 'otra travesía: por la costa');
+	eq([A.rangoEn('maren', 'agua'), A.rangoEn('maren', 'arena'), A.rangoEn('milo', 'umbra/molen')], ['GUARDIAN', 'HECHICERO', G.NPCS.milo.rango]); A.rival = 'maren'; A.actual = 'agua'; eq(A.nivel(), 'GUARDIAN'); A.actual = 'arena'; eq(A.nivel(), 'HECHICERO'); A.salir();
+	const cuenta = (e, w) => { const s = G.Novela.crear(e, 'antes', w, {nodo: '', npc: ''}), l = []; let p; while ((p = G.Novela.avanzar(s)).tipo !== 'fin') { if (p.tipo === 'di') l.push(p.t); if (p.tipo === 'elige') G.Novela.elegir(s, 0); } return l.join(' '); };
+	for (const e of ['m_agua', 'pasaje_ferrum']) { cierto(/permiso escrito/.test(cuenta(e, con(umbra))), e + ': Mili lo alcanza'); cierto(!/permiso escrito/.test(cuenta(e, con(umbra, {banderas: {mili: 'viaja', ivo: 'viaja', maren: 'viaja'}}))), e + ': ya venía'); }
+});
+
 prueba('mapa: lugares, estados y secretos sin delatar; ficha con rival, requisito y acciones; flechas; diario', () => {
 	limpio(); contar('prologo', 'antes'); let v = A.leer(), h = U.htmlMapa('', v, 'agua'); const mal = /undefined|NaN|\[object/;
 	cierto(!/Isla|Claro quemado/.test(h) && /Bosque, disponible/.test(h) && /Un rumor de olas, entre nubes/.test(h) && !/Arena|Nexo|Fuego|Ferrum/.test(h) && !mal.test(h), 'mundo');
@@ -375,12 +386,14 @@ prueba('hilos de la temporada: motivo del viaje, Bram ante el trato, dos precios
 	[['por las cartas', 'Se camina'], ['hasta dónde', 'Se camina'], ['no lo sabías', 'nada']].forEach(([x], i) => {
 		limpio(); const c1 = contar('t1_c1_convocatoria', 'victoria', {nodo: 'umbra/molen'}, p => p.id === 'c1_motivo' ? i : 0); eq(linea(c1, 'Se camina igual'), i === 2);
 		cierto(linea(contar('t1_c4_cruce', 'victoria', {nodo: 'umbra/cruce'}), 'Tu lechuza dice'), 'Bram recuerda el motivo ' + i);
-		const f = contar('cierre_t1', 'antes', {nodo: 'x'}); cierto(linea(f, x) && linea(f, '¿Y ahora?') && linea(f, 'El oso te guarda sitio'), 'cierre ' + i);
+		const f = contar('cierre_t1', 'antes', {nodo: 'x'}); cierto(linea(f, x) && linea(f, '¿Y ahora?') && linea(f, '¿a quién quieres tener al lado?'), 'cierre ' + i);
 	});
 	limpio(); cierto(!linea(contar('cierre_t1', 'antes', {nodo: 'x'}), '¿Y ahora?'), 'una travesía ya empezada, sin motivo, no lo menciona');
 	[0, 1].forEach(m => {
 		limpio(); const c8 = contar('t1_c8_trato', 'victoria', {nodo: 'x'}, p => p.id === 'trato_mano' ? m : 0); eq([linea(c8, 'Bram va contigo. Pero'), linea(c8, 'Bram habría firmado')], [m === 0, m === 1]);
-		const c9 = contar('t1_c9_torre', 'victoria:' + (m ? 'tesa' : 'corvin_dast'), {nodo: 'x'}); eq([linea(c9, 'olla de avena'), linea(c9, 'Pan de mañana')], [m === 0, m === 1]); cierto(!linea(c9, 'conoces esa voz'));
+		const c9 = contar('t1_c9_torre', 'victoria', {nodo: 'x'}); eq([linea(c9, 'olla de avena'), linea(c9, 'Pan de mañana')], [m === 0, m === 1]); cierto(!linea(c9, 'conoces esa voz') && linea(c9, 'A ustedes') && linea(c9, 'De aquí no sale ni una'), 'lo que pasa en los dos caminos');
+		const v = A.leer(); eq([A.npcDe('ferrum/torre', v), v.banderas.ivo], ['corvin_dast', 'perdido'], 'arriba siempre espera el mismo rival');
+		v.pendiente = {nodo: 'ferrum/torre', sec: 'victoria:tesa', npc: 'tesa'}; eq(A.escenaPendiente(v).sec, 'victoria', 'una victoria guardada antes del cambio se sigue viendo');
 	});
 });
 
@@ -494,10 +507,10 @@ prueba('duelo con garantía: lo abre la fama; se aparta, se devuelve al ganar o 
 });
 
 prueba('viajes: se pagan una vez, volver es gratis y la historia principal solo pide el pasaje a Ferrum, que se paga con lo ganado hasta entonces', () => {
-	limpio(); let v = A.leer(); const X = G.Economia, pago = Object.keys(G.ECONOMIA.viajes); v.superados = ['umbra/camino', 'nexoO']; v.vistas['prologo:antes'] = 1; v.nudos = 30; A.guardar(v);
-	eq(U.acciones('agua', v).map(a => [a.k, !!a.no]), [['viajar', true]]); cierto(/Te faltan 10.Cr/.test(U.htmlPanel('agua', v)) && /una sola vez/.test(U.htmlPanel('agua', v))); eq([A.jugar('agua'), X.viajar('agua', v), v.nudos], [false, false, 30]);
-	v.nudos = 50; eq([X.viajar('agua', v), v.nudos, X.viaje('agua', v), X.viajar('agua', v), v.nudos], [true, 10, 0, false, 10]); A.guardar(v); eq([A.leer().viajes, U.acciones('agua', A.leer())[0].k], [['agua'], 'historia']);
-	const viejo = A.vacio(); viejo.superados = ['agua']; eq(X.viaje('agua', viejo), 0, 'quien ya había ido no paga'); viejo.superados = []; viejo.previos = ['agua']; eq(X.viaje('agua', viejo), 0, 'tampoco en una nueva travesía');
+	limpio(); let v = A.leer(); const X = G.Economia, pago = Object.keys(G.ECONOMIA.viajes); v.superados = ['umbra/camino', 'agua']; v.vistas['prologo:antes'] = 1; v.nudos = 50; A.guardar(v);
+	eq(U.acciones('viento', v).map(a => [a.k, !!a.no]), [['viajar', true]]); cierto(/Te faltan 10.Cr/.test(U.htmlPanel('viento', v)) && /una sola vez/.test(U.htmlPanel('viento', v))); eq([A.jugar('viento'), X.viajar('viento', v), v.nudos], [false, false, 50]);
+	v.nudos = 70; eq([X.viajar('viento', v), v.nudos, X.viaje('viento', v), X.viajar('viento', v), v.nudos], [true, 10, 0, false, 10]); A.guardar(v); eq([A.leer().viajes, U.acciones('viento', A.leer())[0].k], [['viento'], 'historia']);
+	const viejo = A.vacio(); viejo.superados = ['viento']; eq(X.viaje('viento', viejo), 0, 'quien ya había ido no paga'); viejo.superados = []; viejo.previos = ['viento']; eq(X.viaje('viento', viejo), 0, 'tampoco en una nueva travesía');
 	limpio(); const fin = temporadaGratis(pago); cierto(A.temporada(fin), 'temporada con un solo pasaje'); eq(fin.viajes, ['rayo']);
 });
 

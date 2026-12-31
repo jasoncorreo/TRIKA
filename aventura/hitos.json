@@ -4,7 +4,7 @@
   "nombre": "Rumbo a Ferrum",
   "condicion": {
    "tipo": "victoria",
-   "nodo": "umbra/camino"
+   "nodo": "agua"
   },
   "efecto": [
    {

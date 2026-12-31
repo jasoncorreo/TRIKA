@@ -1,0 +1,5 @@
+# Para partidas de versiones anteriores que ya habían visto la subida sin conocer al grupo.
+[si: no bandera ivo=viaja]
+Detrás de ti han subido los que te alcanzaron por el camino. Mili, a hombros de su oso, y Maren, con un mono en el sombrero.
+Y un hombre de guante dorado que se llama Ivo. Muy arriba da vueltas su halcón.
+[fin]

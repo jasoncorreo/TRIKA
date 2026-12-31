@@ -2,6 +2,31 @@
 
 === antes
 [fondo: camino_ferrum]
+[música: vn_tranquila]
+[entra: Bram (neutral) izquierda]
+[entra: Nell (alegre) derecha]
+La carreta de Nell los alcanza a media mañana. Canta ella, cantan las cucharas, y la carreta estornuda.
+Nell no ha estornudado.
+[entra: Mili (alegre) centro]
+Mili (alegre): ¡Sorpresosa!
+Nell (sorpresa): Juro que pesaba más, corazón. Creí que eran cucharas.
+Mili saca un papel doblado en ocho: «Que coma verdura. Duerme con el oso. Que vuelva. Su mamá».
+Ulu (celebra): Trae papeles. Es la única del grupo que los trae.
+[elección: c5_mili_viene]
+> Recordarle que el camino es peligroso (respeto milo +1)
+> Hacerle sitio en el grupo (confianza milo +1)
+[si: opción 1]
+Mili señala al oso con el pulgar, como si eso lo contestara todo. La verdad es que lo contesta casi todo.
+[si no]
+Cuando terminas de decirlo, Mili ya va la primera. El oso te mira. No le hace ninguna gracia estar aquí.
+[fin]
+Mili (sorpresa): ¿Quién es el pelirrojo? ¿Los guantes le crecieron o venían así?
+Bram (alegre): ¡Obvio que crecieron! ¡Al fin alguien pregunta!
+[bandera: mili=viaja]
+[sale: Nell]
+[sale: Mili]
+[pausa]
+[fondo: camino_ferrum]
 [música: vn_tensa]
 [entra: Bram (alegre) izquierda]
 [entra: Pyra (neutral) centro]
@@ -9,7 +34,7 @@ Bram (alegre): ¡Obvio que ese humo es Ferrum! Bram huele sopa de tornillos.
 Pyra (duda): Huele a peligro. ¿Y si llegamos mañana? ¿O nunca?
 Mojones oxidados. Redes rotas. La torre, todavía muy lejos.
 [entra: Rhea Vorn (neutral) derecha]
-Una red cuelga de su hombro. Algo pequeño tiembla dentro de un saco.
+Una red cuelga de su hombro. Algo pequeño tiembla dentro de un saco. El oso de Mili gruñe.
 Rhea Vorn (neutral): Gremio del Cerrojo. Un espíritu suelto es un dique roto.
 Bram (enojo): ¡Los espíritus no son pescado! ¡Hasta Bram lo sabe!
 Rhea Vorn (neutral): No. El pescado no inunda pueblos.
@@ -47,8 +72,16 @@ Ulu (duda): No me gusta esa red. Juega con calma, que yo miro los hilos.
 [entra: Pyra (neutral) centro]
 [entra: Rhea Vorn (neutral) derecha]
 Rhea Vorn (neutral): Ahí tienen el saco. Ya inventaré algo para el informe.
+Detrás de ella se cuela un lebrel de humo. Le faltan trozos: media oreja, una pata, casi todo el lomo.
+[sale: Pyra]
+[entra: Mili (duda) centro]
+Mili (duda): Tu perro se está borrando.
+Rhea Vorn (neutral): Siempre ha sido así.
+Mili (neutral): No. El mío está roto. El tuyo se está borrando. Es distinto.
+Rhea Vorn mira al lebrel, y tarda más de lo que tardaría si fuera la primera vez que lo piensa.
+Rhea Vorn (neutral): Trabajo es trabajo. Vamos, Rastro.
 [sale: Rhea Vorn]
-Un lebrel de humo se cuela entre los mojones, detrás de ella. Por un instante se le ve mejor el lomo.
+[sale: Mili]
 [fondo: camino_ferrum]
 [música: vn_tranquila]
 [entra: {candado} (candado) centro]
@@ -82,39 +115,34 @@ Bram abre la boca, mira la carta y la vuelve a cerrar.
 [si: postura bram_kessel=enemigo|desden]
 Bram (neutral): Bram camina contigo. No le pidas que sonría.
 [si no]
-Bram (neutral): Bram dice que vamos. Ese reloj no se va a arreglar solo.
+Bram (neutral): Bram dice que vamos.
 [fin]
-[pausa]
-[fondo: camino_ferrum]
-[música: vn_tranquila]
-La loma termina de golpe. Abajo, por fin, Ferrum.
-Humo de cobre, tejados de chapa y una torre con un reloj enorme. Marca las siete.
-[entra: Bram (sorpresa) izquierda]
-[entra: Pyra (neutral) centro]
-Bram (sorpresa): En Hollund le dijeron a Bram que ese reloj nunca falla.
-El minutero tiembla, avanza un paso... y vuelve a las siete.
-Desde abajo sube una voz cansada: «Buenos días. Hay avena. Otra vez».
-Pyra (sorpresa): ¡Pero si está atardeciendo! No me gusta. No me gusta nada.
-Bram (tristeza): ¿Cuántas veces habrán desayunado lo mismo? A Bram le da pena.
+[sale: {candado}]
+[entra: Ivo (alegre) derecha]
 [si: bandera candado_lira=roto]
-De la carta de {candado} sale un soplo hacia el valle. Abajo, sola, suena una campana.
-Ulu (duda): Alguien ahí dentro sigue despierto.
+Ivo (alegre): Acaban de tirar al suelo doscientas coronas.
 [si no]
-La carta de {candado} tiembla una sola vez contra el hierro. Luego, nada.
-Ulu (duda): Algo la asusta. Con el candado puesto no sé qué es.
+Ivo (alegre): Buena elección. Con candado vale doscientas coronas. Suelta, nadie sabe cuánto.
 [fin]
-Ulu gira la cabeza hacia la torre y, por un instante, deja de ser graciosa.
-[elección: c5_ulu_torre]
-> Preguntarle si ya había estado aquí
-> Esperar a su lado, sin decir nada
-[si: opción 1]
-Ulu (duda): ...
-Ulu (habla): Cada cierto tiempo estreno plumas. ¿Te lo había contado?
-[si no]
-Se arrima a tu cuello. El cristal está frío.
-Ulu (habla): Gracias por no preguntar todavía.
-[fin]
-Ulu (habla): Vamos a necesitar más pan.
+Está sentado en el mojón siguiente, con una pierna colgando, como si el camino fuera suyo.
+Ivo (alegre): Ivo Sarn, de la forja de Fulgor. Gané mi primer torneo a los dieciséis. Seguro que han oído mi nombre.
+[entra: Mili (neutral) centro]
+Mili (neutral): No.
+Bram (alegre): Bram tampoco.
+A Ivo se le escapa algo que casi es una sonrisa. Levanta el brazo enguantado hacia el cielo.
+Muy arriba, un halcón dorado da vueltas. No baja.
+Ivo (neutral): Zenit está entrenando.
+Ivo (neutral): Por el norte no se pasa. El Gremio ha cortado el camino y espera con redes. Los he visto.
+Ivo (alegre): Por la costa son dos días más, pero dos días sin redes. Y les vendría bien alguien que sepa jugar.
+Pyra (duda): ¿Muchas redes?
+Ivo (neutral): Muchísimas.
+Pyra (alegre): Me gusta la costa.
+Ulu abre el pico y lo vuelve a cerrar.
+Ulu (duda): Un presentimiento. De los que no sé leer. Será el hambre.
+Mili (sorpresa): ¿Y en Fulgor hay pan?
+Ivo se queda callado un rato.
+Ivo (duda): Castañas. En Fulgor hay castañas.
+[bandera: ivo=viaja]
 
 === derrota
 [fondo: camino_ferrum]

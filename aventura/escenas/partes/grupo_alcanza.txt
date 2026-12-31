@@ -1,0 +1,17 @@
+[si: no bandera mili=viaja]
+[entra: Mili (alegre) centro]
+Mili (alegre): ¡Sorpresosa! Vine en la carreta de Nell, debajo de las cucharas. ¡Traigo permiso escrito!
+El papel dice: «Que coma verdura. Duerme con el oso. Que vuelva. Su mamá».
+Ulu (celebra): Trae papeles. Es la única del grupo que los trae.
+[bandera: mili=viaja]
+[sale: Mili]
+[fin]
+[si: no bandera ivo=viaja]
+[entra: Ivo (alegre) derecha]
+Ivo (alegre): Ivo Sarn, de la forja de Fulgor. Gané mi primer torneo a los dieciséis. Voy por su mismo camino.
+Muy arriba, un halcón dorado da vueltas. No baja.
+Ivo (neutral): Zenit está entrenando.
+Ulu (duda): Un presentimiento. De los que no sé leer. Será el hambre.
+[bandera: ivo=viaja]
+[sale: Ivo]
+[fin]

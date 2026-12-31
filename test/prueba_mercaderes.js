@@ -11,7 +11,7 @@ const el = id => els[id] || (els[id] = {id, hidden: true, innerHTML: '', classNa
 t.sb.document.getElementById = el;
 G.__ls = {getItem: k => (k in almacen ? almacen[k] : null), setItem: (k, v) => { almacen[k] = String(v); }, removeItem: k => { delete almacen[k]; }};
 t.global('window.localStorage = Game.__ls');
-const HISTORIA = ['umbra/molen', 'umbra/faroles', 'umbra/molino_greta', 'umbra/cruce', 'umbra/camino', 'ferrum/plaza', 'ferrum/sotano', 'ferrum/talleres', 'ferrum/torre', 'nexoO', 'nexoN', 'nexoE', 'arena', 'veneno'];
+const HISTORIA = ['umbra/molen', 'umbra/faroles', 'umbra/molino_greta', 'umbra/cruce', 'umbra/camino', 'agua', 'ferrum/plaza', 'ferrum/sotano', 'ferrum/talleres', 'ferrum/torre', 'nexoO', 'nexoN', 'nexoE', 'arena', 'veneno'];
 const partida = (sup, cr) => { for (const k in almacen) delete almacen[k]; U.cerrar(true); const v = A.vacio(); v.superados = sup.slice(); v.nudos = cr === undefined ? 1e4 : cr; v.contadores.jugadas = v.contadores.ganadas = 20; v.lugar = 'umbra/molen'; Object.keys(G.ESCENAS).forEach(e => { if (!/^visita/.test(e)) v.vistas[e + ':antes'] = v.vistas[e + ':victoria'] = 1; }); G.Atlas.revisar(v); return v; };
 const noticias = v => M.noticias('tik', v).map(x => x.id), azar = A.azar, con = (n, f) => { A.azar = () => n; try { return f(); } finally { A.azar = azar; } };
 const sigue = () => { for (let i = 0; i < 400 && NU.abierta(); i++) if (NU.paso.tipo === 'elige') NU.elegir(0); else NU.saltar(); };

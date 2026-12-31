@@ -32,6 +32,9 @@ Reparte las cartas antes de que contestes. Dos se le caen de los guantes.
 Luego sienta al oso de cara a ti.
 Mili (neutral): Él vigila. Hoy está enojoso. No se fía de nadie, pero ya se le pasará.
 Ulu (duda): Ese peluche me está mirando. No, en serio. Me está mirando.
+Mili suelta su primera carta, con una palmada. De la piedra sale un lomo, y unos cuernos que rozan las vigas.
+Mili (alegre): ¡Puse un perro! Bueno, tiene cuernos.
+Ulu (habla): Respira. En una mesa de invocadores sale lo que hay dentro.
 Ulu (habla): El orbe azul es tu maná. El rojo, tu vida. Ninguno vuelve porque sí.
 Ulu (habla): Colocar una carta te cuesta su maná. Míralo antes de soltarla.
 Ulu (habla): Si tu lado es mayor que el de la vecina, se voltea y pasa a ser tuya.
@@ -52,18 +55,45 @@ Mili (alegre): Yo casi nunca gano. Pero hoy desayuné dos veces. ¡Voy yo! ¿Voy
 [fondo: molino_interior]
 [música: vn_tranquila]
 [entra: Mili (sorpresa) derecha]
-Mili (sorpresa): ¡Ganaste! ¡Qué grandioso! ¿Y despertó? ¿Qué hace? ¿Muerde?
-La carta se enciende en tu mano sin que nadie la juegue. La harina cae al suelo.
+Mili (sorpresa): ¡Ganaste! ¡Qué grandioso! ¿Y la que no sirve? ¡Pon la que no sirve!
+Es la última que te queda, la de la harina. La pones antes de que la mesa se apague.
 [sonido: RARE_REVEAL]
 [entra: {molen} centro]
-El sello brilla entero. Las aspas dejan de crujir. La carta flota sobre tu mano, a la espera.
-Ulu (habla): {molen}. Pasó por muchas manos. Ninguna supo despertarla.
-Ulu (celebra): Está tranquila. Y ahora tiene maestro. Pesa más, ¿verdad?
-Mili (sorpresa): Yo solo veo una lucecita. Es bonita. ¿Está contenta?
+El polvo cae al suelo. Entre dos bestias enormes sale una criatura no más grande que una cuchara.
+El perro con cuernos baja la cabeza. La huele. Estornuda. Luego se aparta, con mucho cuidado de no pisarla.
+Mili (sorpresa): ¡Despertó! ¿Qué hace? ¿Muerde?
+Ulu (habla): {molen}. Las hay de todos los tamaños. Pasó por muchas manos sin despertar.
+Se van todas a la vez, y ella es la última. Las aspas dejan de crujir.
+Ulu (celebra): Está tranquila. Pesa más ahora, ¿verdad?
+Mili (alegre): Yo ya solo veo una lucecita. Es bonita. ¿Está contenta?
 Ulu (habla): Ella presta el poder. Tú decides para qué. Eso es invocar.
+El sello late contra tu palma, como si ya hubieras decidido algo. Se te seca la boca. Era tan pequeña.
+Le dices a Ulu que se ha confundido de persona. Dejas la carta en el tablero y te vas a casa.
+[sale: Mili]
+[pausa]
+[fondo: molen_noche]
+Te quitas los zapatos y te metes en la cama. La claridad de ahí fuera se queda en el techo, muy quieta.
+En el pueblo hay gente mucho mejor para esto. Haces la lista. Todos han tenido esa carta en la mano.
+[pausa]
+[fondo: molino_interior]
+Cuando vuelves al molino, los zapatos te los has puesto al revés.
+{molen} sigue donde la dejaste, encendida, sola en medio de tanta harina.
+Ulu (habla): No te ha llamado. Has vuelto tú. Eso no te lo he enseñado yo.
+[elección: c1_vuelta]
+> ¿Y si me equivoco?
+> Tomar la carta sin decir nada
+[si: opción 1]
+Ulu se lo piensa más de lo que esperabas.
+Ulu (duda): Entonces estaremos los tres equivocados. Es más llevadero.
+[si no]
+Ulu se te sube al hombro, como si nunca hubiera estado en otro sitio.
+Ulu (celebra): Por si te lo preguntas: yo tampoco sé cómo se empieza.
+[fin]
 [carta: molen]
+[pausa]
 [fondo: molen_noche]
 [música: molen]
+Todavía es noche cerrada. Mili te alcanza junto a la última casa, corriendo, con el oso bajo un brazo.
 [entra: Mili (alegre) izquierda]
 Mili (alegre): ¡Espera! Te vas, ¿verdad? Tienes harina hasta en las cejas. ¡Qué harinoso!
 Te pone en las manos un pan envuelto en un trapo.
@@ -177,6 +207,7 @@ Mili (alegre): ¿Jugamos? Remiendo quiere mirar. Ahora ve por los dos lados.
 [si: no bandera oso y superado umbra/faroles]
 En la puerta, el oso vuelve a ser de trapo. El ojo de botón le cuelga hasta la boca.
 Mili (tristeza): Se le soltó más al crecer. Y si no ve, ¿cómo me cuida?
+Mili (duda): Ese botón se lo puse yo. El suyo se le perdió una noche, y no me quiso decir dónde.
 Mili (duda): No sé cómo se llama. Nunca me lo ha dicho, es muy silencioso. Yo le digo Remiendo, porque está roto.
 Ulu (habla): Dice la verdad. Y el oso me gruñe, que también es una respuesta.
 Ulu (duda): Es un Mentor, como yo. Pero con mucho peor humor.

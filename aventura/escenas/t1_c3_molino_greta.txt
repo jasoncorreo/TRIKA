@@ -72,7 +72,10 @@ Greta (tristeza): Mi niño se reía así. Una fiebre se lo llevó, hace muchos a
 Greta (neutral): Con Jengi, la casa volvió a hacer ruido.
 Ulu (habla): Lo que se ha querido mucho no se va del todo. Cambia de sitio.
 Greta (neutral): Las pozas de la luna están abajo. Practica ahí. Y un consejo: mira bien quién pasa.
-Las aspas vuelven a girar. Greta no deja de mirar el trozo de red.
+Las aspas vuelven a girar. Greta te prepara un atado de bollos. Le hace un nudo, lo deshace y lo vuelve a hacer.
+Greta (neutral): Si llegas a Ferrum, hay un capataz. Me encargaba pan cada semana, y ha dejado de escribir.
+Greta (duda): No es que lleve la cuenta. Ocho semanas.
+Al irte, Greta sigue mirando el trozo de red.
 
 === derrota
 [fondo: molino_greta]

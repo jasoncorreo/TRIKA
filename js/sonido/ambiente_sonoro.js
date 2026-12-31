@@ -15,7 +15,7 @@ Game.SONIDO_DE_FONDO = {
 	claro_santuarios: "bosque", pozas_luna: "pozas", atajo_rio: "arroyo", cruce_caminos: "bosque", camino_ferrum: "altura",
 	plaza_reloj: "reloj", casa_empenos: "tienda", sotano_estatuas: "sotano", galeria_horas: "reloj", tejados: "altura", canales: "canal", coliseo: "arena", vivero_entrada: "bosque", vivero_fondo: "agua", astillero_dique: "taller", astillero_bodega: "sotano",
 	mercado_abierta: "mercado", mercado_cerrada: "mercado", talleres: "taller", pararrayos: "tormenta", cima_tormenta: "tormenta", cima_calma: "altura",
-	convocatoria_luces: "noche", despertar_tablero: "nexo", espiritu_candado: "nexo", estatua_sin_rostro: "sotano", sotano_murales: "sotano",
+	convocatoria_luces: "noche", despertar_tablero: "nexo", espiritu_candado: "nexo", estatua_sin_rostro: "sotano", sotano_murales: "sotano", torre_dos_sombras: "altura", vitral_luna: "noche", torre_una_sombra: "altura",
 	final_mano_abierta: "bosque", final_mano_cerrada: "altura",
 	costa: "mar", islas_cielo: "altura", isla_niebla: "isla", glaciar: "hielo", crater: "volcan", desierto: "desierto", zona_muerta: "pantano",
 	// fondos de batalla

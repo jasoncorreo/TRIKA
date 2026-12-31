@@ -79,7 +79,7 @@ Game.Aventura = {
 		region = A.regionDe(id);
 		g = A.grafo(region);
 		if (region && /cerrado|oculto/.test(A.estado(g.mundo, v))) return "cerrado";
-		if (!(n.requiere || []).every(si)) return "cerrado";
+		if (A.faltan(id, v).length) return "cerrado";
 		if (id === g.INICIO || n.abre || si(id)) return "abierto";
 		if (g.RUTAS.some(function(r) { return A.rutaAbierta(r, v) && ((r.de === id && si(r.a)) || (r.a === id && si(r.de))); })) return "abierto";
 		return A.todos().some(function(x) { return A.nodo(x).lleva === id && si(x); }) ? "abierto" : "cerrado";   // atajo desde una región
@@ -98,9 +98,17 @@ Game.Aventura = {
 		}
 		return null;
 	},
+	/** Lugares que hay que superar antes. Quien ya había entrado en una región cuando su camino cambió (la costa, 31-dic-2026) no se queda fuera. */
+	faltan: function(id, v) {
+		var A = Game.Aventura, n = A.nodo(id), l = (n.requiere || []).filter(function(x) { return !A.superado(x, v); });
+		if (!l.length || !n.region) return l;
+		return v.travesia === 1 && v.viajes.indexOf(id) >= 0 || A.ids(n.region).some(function(x) { return A.superado(x, v) || A.vista(A.nodo(x).escena, "antes", v); }) ? [] : l;
+	},
+	/** Nivel de un rival: el suyo, o el que diga el lugar. */
+	rangoEn: function(npc, id) { var A = Game.Aventura, n = id && A.nodo(id), N = A.npc(npc); return n && n.nivel && n.nivel[npc] || (N ? N.rango : ""); },
 	/** Qué falta para un lugar cerrado, en palabras. */
 	requisito: function(id, v) {
-		var A = Game.Aventura, n = A.nodo(id), falta = (n.requiere || []).filter(function(x) { return !A.superado(x, v); });
+		var A = Game.Aventura, n = A.nodo(id), falta = A.faltan(id, v);
 		if (falta.length && n.sellos) {
 			n = Game.Atlas.sellos(id, v).filter(function(s) { return s.encendido; }).map(function(s) { return A.nodo(s.id).nombre; });
 			return "Una barrera la cierra. Cada Nexo guarda uno de sus tres sellos." + (n.length ? " Ya brilla el del " + n.join(" y el del ") + "." : "");
@@ -194,7 +202,10 @@ Game.Aventura = {
 	/** Escena suelta que toca al abrir el mapa: {escena, sec} o null. Primero la que se ganó y no se vio; luego, prólogo y cierre de la temporada. */
 	escenaPendiente: function(v) {
 		var A = Game.Aventura, p = v.pendiente, e = p && A.nodo(p.nodo) && A.escenaDe(p.nodo, p.npc);
-		if (e && Game.ESCENAS[e] && Game.ESCENAS[e].s[p.sec]) return {escena: e, sec: p.sec, nodo: p.nodo, npc: p.npc};
+		if (e && Game.ESCENAS[e]) {   // si la historia cambió y esa escena ya no depende del rival, vale la común: nadie pierde lo ganado
+			var sec = Game.ESCENAS[e].s[p.sec] ? p.sec : /^victoria:/.test(p.sec) && Game.ESCENAS[e].s.victoria ? "victoria" : "";
+			if (sec) return {escena: e, sec: sec, nodo: p.nodo, npc: p.npc};
+		}
 		if ((e = Game.Torneo.veredicto(v))) return e;
 		if (!A.vista("prologo", "antes", v) && !A.vista("prologo", "otra_travesia", v)) return {escena: "prologo", sec: v.travesia > 1 ? "otra_travesia" : "antes", nodo: "", npc: ""};
 		if ((e = Game.Economia.rescate(v))) return {escena: e, sec: "antes", nodo: "", npc: ""};
@@ -451,7 +462,7 @@ Game.Aventura = {
 		Game.Imposible.preparar(Game.Imposible.toca(id, npc, v));   // ¿una derrota que pide la historia?
 		return Game.elegirModo("cpu");
 	},
-	nivel: function() { if (Game.Imposible.activo) return Game.Imposible.NIVEL; var n = Game.Aventura.npc(Game.Aventura.rival); return n && Game.NIVELES_IA[n.rango] ? n.rango : "APRENDIZ"; },
+	nivel: function() { if (Game.Imposible.activo) return Game.Imposible.NIVEL; var n = Game.Aventura.rangoEn(Game.Aventura.rival, Game.Aventura.actual); return Game.NIVELES_IA[n] ? n : "APRENDIZ"; },
 	/** Parte del mazo de un rival que es de su elemento. */
 	PARTE_ELEMENTO: 0.5,
 	/** Mazo del rival en curso, o null (uno al azar). */

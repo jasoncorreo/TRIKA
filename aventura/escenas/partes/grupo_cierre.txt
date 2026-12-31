@@ -1,0 +1,6 @@
+# Para partidas de versiones anteriores que ganaron la torre sin conocer a Ivo.
+[si: no bandera ivo=perdido]
+Uno de los que subieron contigo a la torre no ha vuelto. Se llama Ivo. Un frío sin nombre iba a alcanzarlos a todos.
+Su halcón se puso en medio. Ivo le dejó sus cinco cartas a Maren y se fue sin decir adónde.
+[bandera: ivo=perdido]
+[fin]

@@ -738,9 +738,40 @@
    "img/aventura/figuras/prisa.webp",
    1,
    "ancha"
+  ],
+  "mujer_liebre": [
+   "Mujer de la liebre",
+   "img/aventura/figuras/mujer_liebre.webp",
+   1.02
+  ],
+  "liebre_blanca": [
+   "Liebre blanca",
+   "img/aventura/figuras/liebre_blanca.webp",
+   0.62
   ]
  },
  "fondos": {
+  "vitral_luna": [
+   "Detrás del vitral",
+   "#1a2140",
+   "#7d8fb8",
+   "#0c0e16",
+   "img/aventura/fondos/vitral_luna.webp"
+  ],
+  "torre_dos_sombras": [
+   "Dos sombras en la pared",
+   "#1c2036",
+   "#8a5a34",
+   "#0e0d12",
+   "img/aventura/fondos/torre_dos_sombras.webp"
+  ],
+  "torre_una_sombra": [
+   "Una sombra en la pared",
+   "#1c2036",
+   "#8a5a34",
+   "#0e0d12",
+   "img/aventura/fondos/torre_una_sombra.webp"
+  ],
   "molino_interior": [
    "Viejo molino de Greenland",
    "#1d2740",

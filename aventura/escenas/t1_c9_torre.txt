@@ -1,13 +1,43 @@
+# Capítulo 10. El rival es siempre Corvin (Yei, 30-dic-2026); lo que se elige en los talleres cambia lo que hay en juego y cómo suena el reloj, no quién se sienta.
+# En los dos caminos: las cajas no salen de Ferrum, Zenit se sacrifica y el reloj da las ocho.
 [título: La Torre del Reloj]
 
 === antes
+[fondo: talleres]
+[música: vn_tranquila]
+[incluye: grupo_alcanza]
+[incluye: maren_alcanza]
+Duermen en los talleres, encima de unos sacos, para subir temprano. Bram no duerme.
+[entra: Bram (tristeza) izquierda]
+[entra: Pyra (duda) centro]
+Está sentado con los guantes entre las rodillas. La poca luz que hay es la de Pyra. Te sientas a su lado.
+Bram (tristeza): Bram oyó crujir la viga. Bram pensó que no era nada.
+Se queda callado. Se quita un guante, despacio. La mano de debajo es una mano normal. Empieza otra vez.
+Bram (tristeza): Yo la oí. Yo no dije nada.
+Pyra sube hasta esa mano, que nunca había tocado sin cobre de por medio, y se enrosca en ella.
+Pyra (neutral): Ahora sí te he oído.
+[sale: Bram]
+[sale: Pyra]
+[pausa]
+[fondo: canales]
+[música: vn_tensa]
+La calle está vacía. Bajo un farol, una mano de uñas oscuras gira una carta sin mirarla.
+Junto a la mano cuelga una borla roja. Se mueve, aunque no hay viento.
+???: Ya ha elegido. Qué rápido elige la gente buena.
+Corvin Dast: Queda la torre.
+???: A ti te queda la torre. A mí, lo de después.
+A sus pies, dos orejas blancas y larguísimas giran despacio. No hacia él. Hacia ti.
+[pausa]
+[si: mano abierta]
 [fondo: cima_tormenta]
 [música: vn_tensa]
 [sonido: LIGHTNING]
+[si no]
+[fondo: cima_calma]
+[música: vn_tensa]
+[fin]
 La escalera sube entre engranajes que avanzan un diente y vuelven. Arriba, en un sello del tamaño de una campana, duerme {torre}.
 Ulu (habla): Nadie sube una torre entera. Se sube un peldaño, y luego otro.
-Ulu (habla): Mira el sello: tres trazos. Línea acostada, línea de pie y línea cruzada.
-Ulu (habla): Con los tres al terminar tu jugada, ganas. Una línea rival los apaga.
 [si: bandera farol_somna=descansa]
 Abajo, a lo lejos, brillan casi todos los faroles. Uno sigue apagado, sin prisa.
 [fin]
@@ -20,54 +50,78 @@ Bram (alegre): Bram sujeta el contrapeso. Si no te caes, fue plan de Bram.
 [si no]
 Bram (neutral): Bram vino a mirar. Solo a mirar. Bueno, Bram trajo una cuerda.
 [fin]
-[si: postura hob_calder=aliado]
-Desde la plaza, la cuadrilla golpea ollas. Hob grita tu apuesta entera.
-[fin]
 [sale: Bram]
+Detrás suben Maren, con Coco agarrado al sombrero, y Mili, a hombros de Remiendo. Ivo va el último.
+Dos veces lo oyes pararse. Dos veces piensas que va a dar la vuelta.
+De la plaza llega un escándalo de ollas golpeadas. En Ferrum, a quien sube a la torre se le hace ruido, y punto.
 [si: mano abierta]
 [música: torre_abierta]
-[entra: Tesa (neutral) izquierda]
 [entra: Corvin Dast (neutral) derecha]
+Cientos de candados cuelgan de los engranajes, abiertos todavía. El cuervo sostiene el último.
 [si: bandera candado_lira=puesto]
 Corvin Dast (neutral): Llevas uno con candado. Y vienes a quitar los míos. Piénsalo bien.
 [si no]
 Corvin Dast (neutral): Aún puedes bajar. Nadie tiene que ahogarse esta noche.
 [fin]
+[entra: Tesa (enojo) izquierda]
+Tesa levanta las dos etiquetas.
+Tesa (enojo): ¿Para quién son?
+Corvin Dast (neutral): Para diques. Lejos de aquí. Hay sitios donde el agua está mucho más alta.
+Ulu (duda): No me suena a mentira. Y no me deja más tranquila.
+Le dices que, si ganas, los candados no se cierran. Y que esas cajas no salen de Ferrum.
+Corvin Dast (sorpresa): ¿Las dos cosas?
+Le dices que las dos.
+Corvin Dast (neutral): Entonces siéntate.
 [si: postura tesa=aliado]
 Tesa (alegre): Yo cuento los turnos. Tú juega. Funciona o no, pero contigo.
 [si no]
-Tesa (neutral): No somos amigos. Somos dos con la misma avería. Juega.
+Tesa (neutral): No somos amigos. Somos dos con la misma avería. Yo cuento los turnos. Tú juega.
 [fin]
 Corvin Dast (neutral): La esperanza hace mucho ruido. Yo solo traigo silencio.
-Corvin Dast (neutral): La confianza no detiene el agua.
-[duelo: corvin_dast]
 [si no]
 [música: torre_cerrada]
-[entra: Corvin Dast (neutral) izquierda]
-[entra: Tesa (enojo) derecha]
-Corvin Dast (neutral): Cuando ella caiga, cierro los candados. Todos a la vez. Sin dolor.
+[entra: Corvin Dast (neutral) derecha]
+Hace una noche limpia. Los candados cuelgan cerrados, cada uno en su sitio. Solo queda uno, el del gran sello.
+Corvin Dast (neutral): Los del reloj se quedan. Las cajas salen al amanecer.
+Le preguntas adónde salen. Alguien contesta por él desde la escalera.
+[entra: Tesa (enojo) izquierda]
+Tesa (enojo): Al frente.
+Trae la tapa de una caja debajo del brazo. En la tapa hay dos banderas, una encima de otra.
+Tesa (enojo): A los dos lados.
+Corvin Dast (neutral): A diques. Hay sitios donde el agua está mucho más alta.
 [si: bandera candado_lira=roto]
 Tesa (tristeza): Tú rompiste el candado de aquella carta. Te oí contarlo. ¿Qué pasó con eso?
-[si no]
-Tesa (neutral): Desde el camino ya los dejabas puestos. Tardé en verlo.
 [fin]
-[si: postura tesa=enemigo|amenaza]
-Tesa (enojo): Me das miedo cuando ganas. Por eso tengo que ganarte hoy.
-[si no]
-Tesa (tristeza): No quiero jugar contra ti. Pero quiero menos quedarme mirando.
+Miras los sellos apagados. Los cerraste tú. Nadie te dijo adónde iban los demás. Tampoco preguntaste.
+Pones la mano encima del último candado. Le dices que no.
+Corvin Dast (tristeza): Creí que lo habías entendido. No puedo dejarte bajar con eso abierto.
+Le dices que, si ganas, de aquí no sale ni una caja. Y que la llave te la quedas tú.
+Corvin Dast (neutral): ¿Y los que ya cerraste?
+Tardas un poco. Le dices que esos los cerraste tú.
+Corvin Dast (tristeza): Entonces siéntate.
 [fin]
-Tic chasquea una sola vez.
-[duelo: tesa]
-[fin]
+Ulu (habla): Mira el sello: tres trazos. Línea acostada, línea de pie y línea cruzada.
+Ulu (habla): Con los tres al terminar tu jugada, ganas. Una línea rival los apaga.
+[duelo: corvin_dast]
 
-=== victoria: corvin_dast
+=== victoria
+[si: mano abierta]
 [fondo: cima_tormenta]
 [música: torre_abierta]
-[entra: Tesa (neutral) izquierda]
+[si no]
+[fondo: cima_calma]
+[música: torre_cerrada]
+[fin]
+[incluye: grupo_torre]
 [entra: Corvin Dast (tristeza) derecha]
+[si: mano abierta]
 [sonido: PILE_OPEN]
-Los candados caen uno tras otro. Suenan como monedas en la escalera.
-Corax abre el pico. El candado cae. Le dice a Dast una sola palabra, muy bajo.
+Los candados caen. Primero uno, luego tres, luego todos los demás. Suenan como monedas escalera abajo.
+[si no]
+Quien se sienta a la mesa cumple. Corvin se saca una llave del abrigo y la deja en el suelo, entre los dos.
+Corvin Dast (neutral): Pesa más de lo que parece.
+[fin]
+Corax abre el pico, y el último candado golpea el suelo. Le dice a Corvin una sola palabra, muy bajo.
 Corvin Dast (sorpresa): No. Esa palabra no. Tú no puedes...
 [elección: t1_c9_dast]
 > Llamarlo antes de que baje (confianza corvin_dast +1; bandera dast_llamado=si)
@@ -78,72 +132,190 @@ Se detiene en el primer peldaño. No se vuelve. Luego sigue bajando, más despac
 Corvin Dast (neutral): Gracias por no mirarme.
 [fin]
 [sale: Corvin Dast]
-[fondo: final_mano_abierta]
-[sonido: CRYSTAL]
-Abajo dan las ocho. El reloj se adelanta, duda, se atrasa. Cada espíritu empuja cuando quiere.
-Tesa (alegre): Va desfasado. Tres minutos. Es el peor trabajo de mi vida. Me encanta.
-Tesa (neutral): Mañana puede que se pare. Y habrá que volver a pedírselo.
-[entra: Hob Calder (neutral) derecha]
-Hob ha subido la escalera entera con la olla en brazos. Mira la esfera. Mira la olla.
-Hob Calder (neutral): Guardo la olla de avena. Por si acaso.
-[sale: Hob Calder]
-[entra: {torre} derecha]
-El sello de la torre se enciende entero y cae en tus manos, ya carta. Es mañana. Al menos hoy.
-[carta: torre]
-Los caldereros izan el Estandarte de Ferrum y te lo ponen en las manos.
-La Voluntad: Uno de ustedes empieza a entender.
-Ulu (duda): ...
-Tesa (sorpresa): ¿«Uno»? ¿Cuál?
-Ulu no dice nada. Se acurruca.
-[sale: Tesa]
-[sale: {torre}]
-
-=== victoria: tesa
-[fondo: cima_calma]
-[música: torre_cerrada]
-[entra: Corvin Dast (neutral) izquierda]
-[entra: Tesa (tristeza) derecha]
-[sonido: BANISH]
-Los candados se cierran a la vez. Un solo golpe, limpio. Después, nada.
-[fondo: final_mano_cerrada]
-El reloj anda. Ni un segundo de más.
-Abajo suenan las ocho. La plaza entera se echa a gritar.
-[entra: Hob Calder (alegre) centro]
-Hob Calder (alegre): Pan de mañana. Huélelo. Huele a mañana.
-[sale: Hob Calder]
-Corvin Dast (neutral): Escucha. Gritan, y nadie se ahoga.
-Tesa mira a Tic. Tic no marca el compás.
-Tesa (tristeza): Abajo cantan. Aquí arriba no contesta nadie.
-Tesa (enojo): Voy a detenerte. No hoy. Cuando sepa cómo devolverles la luz.
-[elección: t1_c9_tesa]
-> Ofrecerle quedarse a afinarlo (confianza tesa +1; bandera tesa_oferta=si)
-> Dejar que se marche (respeto tesa +1; confianza corvin_dast +1)
-[si: opción 1]
-Tesa (neutral): Se afina lo que suena.
+[entra: Tesa (neutral) izquierda]
+[si: mano abierta]
+Tesa golpea la tubería tres veces con la mano de bronce.
+Tesa (neutral): Ahora. Pídanselo ahora.
+Abajo contestan tres golpes. La aguja grande tiembla y empieza a moverse.
 [si no]
-Te mira una vez más, por si cambias de idea. Luego baja.
+Tesa (enojo): No te he ayudado a ti. Los he ayudado a ellos.
+Golpea la tubería tres veces con la mano de bronce. La señal es de Corvin. La mano, no.
+Abajo contestan tres golpes. Los caldereros dan la orden, una sola, y los sellos apagados empujan todos a la vez.
+Nadie se lo ha pedido por favor.
 [fin]
+[entra: Bram (alegre) centro]
+Bram (alegre): ¿Ganamos? ¡Ganamos! ¡Bram lo sintió en la cuerda!
+Mili salta. Maren tira el sombrero al aire. Por un momento no hay nada que no sea eso.
 [sale: Tesa]
-[entra: {torre} (candado) derecha]
-La carta de {torre} baja hasta tu mano a la hora exacta. Obedece. No brilla.
+[música: vn_tensa]
+[sonido: WARNING]
+De pronto, las agujas se paran.
+Abajo, en la escalera, algo de hierro se abre. Huele a mecha recién apagada.
+Ulu (duda): Eso es un Vórtice. Pero aquí no hay mesa.
+[sonido: BANISH]
+Un frío sin viento sube por los peldaños. No hace ruido. Cada farol que toca se queda sin color.
+A Bram le roza el brazo, y el guante se le apaga de golpe.
+Bram (tristeza): Bram no la siente. Pyra. Bram no siente la mano.
+[sale: Bram]
+Remiendo ya es más alto que los engranajes. Ha envuelto a Mili entera, y el frío le está dejando gris una oreja.
+[entra: Ivo (neutral) derecha]
+[entra: Maren (duda) izquierda]
+Ivo (neutral): Esto es por mí. Prometí traerlos hasta aquí y bajar antes de las ocho.
+Maren (duda): ¿Traer a quién, Ivo?
+Ivo (tristeza): A ustedes.
+Nadie habla.
+[sale: Maren]
+Ivo se pone delante de todos, solo, y se quita el guante.
+Ivo (neutral): Zenit, vete. Arriba. Es una orden.
+El halcón da una vuelta sobre la torre, la más alta de su vida. Y entonces baja.
+Hacía mucho que no se posaba en esa mano. Aprieta las garras una sola vez y abre las alas.
+[sonido: ELEM_VIENTO]
+Un escudo de luz cubre a Bram. Cubre a Maren y a Tesa. Cubre a un oso enorme con una niña dentro. Te cubre a ti.
+Para llegar a todos se hace fino, fino como una pluma.
+[sonido: FULL]
+El frío golpea. El escudo se dobla y aguanta. Golpea otra vez.
+Ivo (sorpresa): Ya está. Ya basta. ¡Suéltalo, Zenit! ¡Suéltalo!
+Zenit no chilla. Nunca le hizo falta. Solo lo mira, como miraba a los rivales, buscando lo que no dicen.
+[sonido: HEARTBEAT]
+Primero se apaga la cola. Después, las alas. Lo último que se apaga son los ojos, y no se apartan de él.
+El frío se va. El escudo también.
+[si: mano abierta]
+Abajo no han dejado de pedirlo. El reloj da las ocho, y nadie lo celebra.
+[si no]
+El reloj da las ocho, sin un segundo de más. Aquí arriba nadie lo celebra.
+[fin]
+[música: vn_tranquila]
+En la mano de Ivo queda una pluma dorada. La cierra despacio, para que no se la lleve el aire. Con la otra saca sus cartas.
+Ivo (tristeza): Contesten. Una. La que sea.
+Se apagan una a una, sin ruido, como las ventanas de un pueblo que se va a dormir.
+Ulu (duda): No te castigan, Ivo. Están de luto contigo.
+[entra: Maren (tristeza) izquierda]
+Maren se sienta a su lado, en el suelo. Abre la boca para decir algo gracioso. No le sale.
+Mili se ha bajado del oso. Mira la pluma y no hace ninguna pregunta. Es la primera vez desde que la conoces.
+Ivo pone las cartas en las manos de Maren y se las cierra.
+Ivo (tristeza): Quédatelas. Contigo volverán a encenderse. Que sirva de algo lo que hizo.
+[sale: Ivo]
+Baja la escalera contando los peldaños. En cada uno se detiene y mira hacia arriba. Por si acaso.
+[bandera: ivo=perdido]
+[pausa]
+[si: mano abierta]
+[fondo: final_mano_abierta]
+[música: torre_abierta]
+[si no]
+[fondo: final_mano_cerrada]
+[música: torre_cerrada]
+[fin]
+[sonido: CRYSTAL]
+Tarda en llegarles el ruido de la plaza. Es un grito enorme, de gente que había aprendido a no pasar de siete.
+[entra: Tesa (tristeza) izquierda]
+[si: mano abierta]
+Los engranajes avanzan un diente. Un espíritu empuja antes de tiempo. Otro se retrasa.
+Tesa (tristeza): Va desfasado. Tres minutos. Es el peor trabajo de mi vida.
+No dice lo que siente por ese trabajo. Se le nota.
+Tesa (neutral): Mañana puede que se pare. Y habrá que volver a pedírselo.
+[entra: Hob Calder (sorpresa) derecha]
+Hob ha subido la escalera entera con la olla en brazos y el grito ya preparado. Ve quién falta. Se quita la gorra.
+Hob Calder (tristeza): Guardo la olla de avena. Por si acaso.
+[si no]
+[entra: Hob Calder (sorpresa) derecha]
+Hob llega sin olla. Trae un pan envuelto en su pañuelo. Ve quién falta, y se le quedan las palabras a medio camino.
+Aun así te lo pone debajo de la nariz, muy despacio.
+Hob Calder (neutral): Pan de mañana. Huélelo.
+Huele a mañana. Es verdad.
+Tesa ha acercado el oído a los engranajes. Se queda así un rato.
+Tesa (tristeza): Funciona. Y no contesta nadie.
+Tesa (neutral): Voy a abrir esos candados. Por las buenas, si quieres. Cuando sepa hacerlo sin que se caiga nada.
+[elección: t1_c9_tesa]
+> Decirle que, ese día, la llave será suya (confianza tesa +1; bandera tesa_oferta=si)
+> Dejar que haga su trabajo (respeto tesa +1)
+[si: opción 1]
+Tesa (duda): Lo anoto. Con fecha.
+[si no]
+Te mira una vez más, por si cambias de idea. Luego guarda la llave inglesa.
+[fin]
+[fin]
+[sale: Hob Calder]
+[si: mano abierta]
+En tu bolsillo, la carta de {horas} late ocho veces. La sacas para que alguien lo vea.
+[entra: {torre} derecha]
+El gran sello se enciende entero, se recoge sobre sí mismo y te cae en las manos, ya carta. Los anillos giran despiertos.
+[si no]
+En tu bolsillo, la carta de {horas} late ocho veces. Muy bajo.
+[entra: {torre} (apagada) derecha]
+El gran sello baja hasta tu mano a la hora exacta, ya carta. Los anillos giran. No brillan.
+[fin]
 [carta: torre]
-El gremio iza el Estandarte de Ferrum. Aplauden a la hora exacta.
+Los caldereros izan una tela del color del cobre, con un reloj bordado. Es el Estandarte de Ferrum. Te lo ponen en los brazos.
 La Voluntad: Uno de ustedes empieza a entender.
+El viento se para.
+Tesa (sorpresa): ¿«Uno»? ¿Cuál?
+Miras a Ulu, que siempre tiene algo que contestar.
 Ulu (duda): ...
-Corvin Dast (sorpresa): ¿Uno? Aquí somos más. ¿Cuál?
-Ulu no dice nada.
-[sale: Corvin Dast]
+Se te acurruca en el cuello, y notas que está temblando.
+[sale: Tesa]
 [sale: {torre}]
+[pausa]
+[fondo: canales]
+[música: vn_tensa]
+[entra: Corvin Dast (tristeza) derecha]
+Al pie de la torre está Corvin, quieto, con el sombrero en la mano. No se ha ido.
+En el último peldaño hay una carta en blanco. Ningún nombre. Está fría, y la piedra de alrededor se ha quedado sin color.
+El candado que la cerraba está al lado, abierto. Es de los suyos.
+[entra: Tesa (enojo) izquierda]
+Tesa (enojo): Alguien la gastó como si fuera carbón.
+Corvin Dast (tristeza): Eran para diques. Me dijeron que eran para diques.
+Tesa (enojo): Iban al frente. A los dos lados.
+Corvin Dast (neutral): Eso lo sabía. Lo otro no lo pregunté. Se nota cuando uno no pregunta. Se nota después.
+Tesa (duda): ¿Cuántas?
+Corvin Dast (tristeza): Llevo la cuenta. Ese es el problema. Llevo la cuenta de todas.
+[si: mano abierta]
+[entra: Mili (neutral) centro]
+Mili le tiende el paraguas negro, el que dejó de más.
+Mili (neutral): Se le olvidó.
+Lo coge como si pesara muchísimo.
+[sale: Mili]
+[fin]
+[sale: Corvin Dast]
+Se va por la calle más oscura, y esta vez Corax lo sigue sin que lo llame.
+[sale: Tesa]
+Ulu (duda): No le noté ni una mentira. El hueco, sí. Tendría que haber preguntado más.
+En el último peldaño hay un hilo rojo. Miras los guantes de Mili. No es la misma lana.
+Ulu (duda): Huele a luna. No me pidas que lo explique.
+[entra: Bram (neutral) izquierda]
+Bram (neutral): Bram no huele nada. Bram huele a Bram.
+[sale: Bram]
+Ulu mira la escalera vacía mucho más rato del necesario.
+[pausa]
+[fondo: plaza_reloj]
+[música: vn_tranquila]
+En la plaza hay fiesta. El panadero ha sacado el pan y lo está vendiendo. Alguien canta, por fin, la segunda estrofa.
+[entra: Hob Calder (neutral) derecha]
+La cuadrilla ha metido las cajas en el almacén. Hob se sienta delante de la puerta.
+Hob Calder (neutral): De aquí no sale ni una. Eso sí puedo cumplirlo.
+Te da una nota doblada en cuatro. No dice para quién es. No hace falta.
+[sale: Hob Calder]
+Buscan a Ivo hasta que se hace de día, que en Ferrum es una cosa nueva. No quiso decir a nadie adónde iba.
+[entra: Maren (tristeza) derecha]
+Se sientan en el bordillo. Subieron porque tú elegiste subir. Nadie te lo dice.
+Maren pone las cinco cartas en fila sobre su abrigo, y les da la vuelta una vez, y otra.
+Maren (tristeza): Ni una.
+Ulu (habla): Dales tiempo.
+[entra: Mili (neutral) izquierda]
+Alguien ha dejado un pan junto a ustedes, de puntillas. Mili lo parte en trozos. Cuenta en voz baja y aparta uno.
+Mili (tristeza): Por si vuelve.
 
 === derrota
-[fondo: cima_tormenta]
-[música: vn_tranquila]
 [si: mano abierta]
+[fondo: cima_tormenta]
+[si no]
+[fondo: cima_calma]
+[fin]
+[música: vn_tranquila]
 [entra: Tesa (neutral) izquierda]
+[si: mano abierta]
 Tesa (neutral): Algo falló. Se revisa. La torre no se va a ningún lado.
 [si no]
-[entra: Corvin Dast (neutral) izquierda]
-Corvin Dast (neutral): El dique aguanta otro intento. Respira.
+Tesa (neutral): No te ayudo a ti. Pero ese hueco se veía desde la escalera. Siéntate otra vez.
 [fin]
 Ulu (habla): Una línea suya apaga tus trazos. Si tiene dos juntas, tápale el hueco.
 Ulu (celebra): Y si no salen los tres trazos, quitarle vida también vale. ¡Muchísimo!
@@ -151,11 +323,16 @@ Ulu (celebra): Y si no salen los tres trazos, quitarle vida también vale. ¡Muc
 === repetir
 [fondo: cima_calma]
 [música: vn_tranquila]
-[si: mano abierta]
 [entra: Corvin Dast (neutral) derecha]
+[si: venció corvin_dast]
 [varía]
+[si: mano abierta]
 Corvin Dast (neutral): Volví a mirar el reloj. Sigue mal. Sigue andando.
 Corvin Dast (neutral): No lo entiendo. Juguemos.
+[si no]
+Corvin Dast (neutral): Volví a mirar el reloj. No falla ni un segundo.
+Corvin Dast (tristeza): Creí que eso me dejaría dormir. Juguemos.
+[fin]
 [o]
 Corax ladea la cabeza. Ya no lleva candado.
 Corvin Dast (tristeza): Desde aquella palabra me mira sin parar. Siéntate.
@@ -167,21 +344,7 @@ Corvin Dast (neutral): Perder te ha enseñado algo. A mí me costó una casa.
 [fin]
 Corvin Dast (neutral): Enséñame qué salvas cuando sube el agua.
 [fin]
+[si no]
+Corvin Dast (neutral): El último candado sigue abierto. Los dos sabemos por qué has vuelto. Siéntate.
+[fin]
 [duelo: corvin_dast]
-[si no]
-[entra: Tesa (neutral) derecha]
-[varía]
-Tesa (neutral): El reloj no ha fallado ni un segundo. Vengo a hacer que falle algo.
-[o]
-Tesa (tristeza): Traje mi {chispa}. Todavía brilla. Quería que lo supieras.
-Tesa (neutral): Juega.
-[o]
-[si: fama temible]
-Tesa (neutral): Ya te tienen miedo en la plaza. Saludan más bajo.
-[si no]
-Tesa (neutral): Todavía fallas alguna jugada. Es lo más vivo que queda aquí.
-[fin]
-Tesa (neutral): Segunda prueba.
-[fin]
-[duelo: tesa]
-[fin]

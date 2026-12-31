@@ -125,7 +125,7 @@ Game.MapaUI = {
 			else if (reta) { l.splice(riv.length, 0, {k: "combatir", npc: reta.npc, t: "Volver a combatir: " + A.npc(reta.npc).nombre}); riv.push(reta.npc); }
 			riv.forEach(function(x) { if (Game.Economia.profesional(x, v)) l.push({k: "garantia", npc: x, t: "Duelo con garantía" + (riv.length > 1 ? ": " + A.npc(x).nombre : "")}); });
 			if (npc && Game.Economia.hayTrabajo(npc, v)) l.push({k: "trabajo", npc: npc, t: "Trabajar por " + Game.Economia.cr(Game.ECONOMIA.recuperacion.trabajo)});
-			if (n.taquilla && A.superado("umbra/camino", v)) {   // la estación: el pasaje que pide la historia y, después, billetes
+			if (n.taquilla && A.superado("bosque", v) && !A.faltan("rayo", v).length) {   // la estación: el pasaje que pide la historia y, después, billetes
 				enc = Game.Economia.pasajePendiente(v);
 				if (!enc) l.push({k: "tienda", npc: n.taquilla, t: "Taquilla: " + A.npc(n.taquilla).nombre});
 				else if (e === "superado") { l.forEach(function(x) { x.oro = false; }); l.unshift({k: "estacion", npc: enc.id, t: "Ir a la estación", oro: true}); }
@@ -193,7 +193,7 @@ Game.MapaUI = {
 		por = conoce ? P.porque(q, v) : [];
 		reto = !anonimo && Game.Hitos.reto(id, q, v);
 		carta = !anonimo && A.retoDe(q);
-		h = "<dl><dt>Rival</dt><dd>" + (anonimo ? "No se ha presentado" : U.esc(N.nombre)) + "</dd><dt>Nivel</dt><dd>" + U.esc(Game.NIVELES_IA[N.rango].nombre) + ' <span class="av-estrellas">' + Game.Progreso.estrellasHtml(N.rango) + "</span></dd>";
+		h = "<dl><dt>Rival</dt><dd>" + (anonimo ? "No se ha presentado" : U.esc(N.nombre)) + "</dd><dt>Nivel</dt><dd>" + U.esc(Game.NIVELES_IA[A.rangoEn(q, id)].nombre) + ' <span class="av-estrellas">' + Game.Progreso.estrellasHtml(A.rangoEn(q, id)) + "</span></dd>";
 		if (conoce && n.npc !== "paso_*") h += '<dt>Contigo</dt><dd class="av-postura ' + P.de(q, v) + '">' + P.NOMBRE[P.de(q, v)] + "</dd>";
 		if (r.v || r.d) h += "<dt>Duelos</dt><dd>" + (r.v || 0) + (r.v === 1 ? " ganado, " : " ganados, ") + (r.d || 0) + (r.d === 1 ? " perdido" : " perdidos") + "</dd>";
 		h += U.htmlCondiciones(q, v);

@@ -1,18 +1,38 @@
 [título: El trato]
 
 === antes
+[fondo: canales]
+[música: vn_tranquila]
+[incluye: grupo_alcanza]
+[incluye: maren_alcanza]
+[entra: Corvin Dast (neutral) derecha]
+[entra: Tesa (neutral) izquierda]
+Esa noche hay sopa en la habitación alquilada. Corvin dibuja un dique en una servilleta. Tesa le corrige un ángulo.
+Él corrige la corrección. Al cabo de un rato tienen cuatro servilletas, el dique aguanta, y los dos lo miran con la misma cara.
+[sale: Corvin Dast]
+Tesa (neutral): Es la primera persona que no me pregunta por el brazo ni hace como que no lo ha visto.
+Tesa (duda): La segunda.
+[sale: Tesa]
+[entra: Mili (alegre) centro]
+[entra: Ivo (neutral) derecha]
+[entra: Maren (alegre) izquierda]
+Mili ha convencido a Ivo de que le enseñe a barajar con una mano. Las cartas acaban en la sopa de Maren.
+Maren (alegre): Cuatro monedas. Estás subiendo de precio.
+[pausa]
 [fondo: talleres]
 [música: talleres]
 [entra: Corvin Dast (neutral) derecha]
-Es el hombre de la plaza. En su brazo, el cuervo de hierro sigue con el candado en el pico.
-Corvin Dast (neutral): Un candado para cada espíritu de Ferrum. Y las siete no se repiten más.
+Corvin ha madrugado. Por primera vez no se sienta con ustedes. Detrás de él hay cajas abiertas, llenas de candados.
+Corvin Dast (neutral): Me preguntaron para qué eran. Les debo la frase que faltaba.
+Corvin Dast (neutral): Uno para cada espíritu de Ferrum. Y las siete no se repiten más.
 [entra: Tesa (neutral) izquierda]
 Tesa (neutral): Los números salen. Los revisé toda la noche. Toda la siete.
-Tesa (neutral): Si todos empujan a la vez, la hora pasa. Con candado empujan. Sin él, hay que pedírselo.
+Tesa (neutral): Si empujan bastantes a la vez, la hora pasa. Con candado empujan todos. Sin él, los que quieran, y hay que pedírselo.
+Tesa (duda): Y no sé cuántos son bastantes.
 Corvin Dast (neutral): En Fenmoor confiábamos. El agua entró de noche. Se llevó mi casa, y a todos los que dormían en ella.
-Corvin Dast (tristeza): Yo tenía una casa con una mesa larga. La confianza no detuvo nada.
+Corvin Dast (tristeza): Era una casa con una mesa larga. La confianza no detuvo nada.
 [sale: Corvin Dast]
-Ulu (duda): No miente. Lo de la mesa es verdad. Por eso me preocupa.
+Ulu (duda): No le noto mentira. Lo de la mesa parece verdad. Por eso me preocupa.
 [entra: Hob Calder (neutral) derecha]
 [si: fama temible]
 Hob Calder (neutral): A ver, muchachada, guarden las tazas. Aquí viene quien no sabe perder.
@@ -20,6 +40,10 @@ Hob Calder (neutral): A ver, muchachada, guarden las tazas. Aquí viene quien no
 [si: fama novel]
 Hob Calder (neutral): ¿Tú? Bueno. Siéntate, que hay avena. Para el golpe.
 [fin]
+Le das el atado de bollos de Greta. Hob reconoce el nudo antes de tocarlo.
+Hob Calder (duda): ¿Cuántas semanas?
+Le dices que ocho.
+Hob Calder (tristeza): Yo le escribo cada mañana. A las siete. El correo sale a las ocho. Hay una pila así de alta.
 Hob Calder (neutral): Regla de cualquier mesa: la Voluntad sostiene a quien va perdiendo.
 Hob Calder (neutral): Con 5 de vida o menos, el maná extra de tus jugadas llega doblado.
 Hob Calder (alegre): Es como la avena. No te salva. Te deja seguir en la mesa.
@@ -35,6 +59,9 @@ Tesa (sorpresa): ¿Preguntarles? No está en el plano... pero se revisa.
 [si: mano cerrada]
 Tesa (tristeza): Con candado funcionaría. Creo. Tic no está chasqueando.
 [fin]
+[entra: Mili (duda) centro]
+Mili (duda): ¿Y no pueden echarse la siesta y luego empujar?
+[sale: Mili]
 Hob Calder (neutral): Bonito. A ver si se sostiene sobre la piedra.
 Hob Calder (neutral): Si ganas, la cuadrilla acepta lo que digas. Aunque me duela.
 Hob Calder (neutral): Si gano yo, hoy mismo suben los candados.
@@ -76,6 +103,7 @@ Bram (tristeza): Un candado. Uno. Y la viga de Hollund aguantaba. Bram no puede 
 Pyra se le enrosca más fuerte en el guante. Por una vez, no le pide que tenga cuidado.
 [sale: Bram]
 [entra: Hob Calder (neutral) centro]
+Esperas a que alguien te diga cuál de las dos es la buena. Nadie lo sabe. Si te equivocas, no lo vas a pagar tú.
 Ulu (duda): Yo veo hilos, pero este nudo lo atas tú.
 [elección: trato_mano]
 > Ir con Tesa y llamarlos sin candado (mano abierta; confianza tesa +2; confianza corvin_dast -1)
@@ -87,11 +115,17 @@ Hob Calder (tristeza): Otra semana de avena, entonces. Se lo diré a la cuadrill
 Tesa (tristeza): Lo sé. Perdón.
 Hob Calder (neutral): No pidas perdón. Arréglalo.
 [sale: Hob Calder]
-Corvin Dast (neutral): No te odio. Yo también abrí la mano una vez.
+Corvin Dast (neutral): No te odio. Yo también confié una vez.
 Corvin Dast (neutral): Cuando suba el agua, acuérdate de que te ofrecí un dique. Te espero arriba.
+Deja el paraguas de más apoyado en la mesa, por si vuelve a llover.
+[entra: Mili (tristeza) centro]
+Mili (tristeza): ¿Ya no vas a cenar con nosotros?
+Corvin se detiene un momento en la puerta. No contesta.
+[sale: Mili]
 [sale: Corvin Dast]
 [sonido: WARNING]
 Corax no se va enseguida. Golpea el candado tres veces y te mira. Dast tiene que llamarlo de nuevo.
+Ulu (duda): ¿Tres golpes? Entre tú y yo, eso sonó a palabra.
 Tesa (neutral): Voy a llamarlos uno por uno. Empiezo por el más pequeño.
 [entra: {chispa} (apagada) derecha]
 Tesa (neutral): Préstame tu poder. Sin candado. Si no quieres, no brilles.
@@ -100,6 +134,28 @@ La carta sigue a oscuras un buen rato. Tesa no la aprieta.
 [entra: {chispa} derecha]
 Tesa (sorpresa): Prendió. ¿Y mañana?
 Ulu (habla): Mañana lo llamas otra vez. Así funciona.
+[sale: {chispa}]
+Van caldera por caldera y rueda por rueda. Unos se encienden enseguida. Otros tardan tanto que Hob trae sillas.
+Al fondo del taller hay uno que no se enciende, y lo dejan estar.
+[entra: Hob Calder (neutral) derecha]
+Tesa (neutral): Mañana, cuando oigan tres golpes en la tubería, pídanselo. Todos a la vez.
+Hob Calder (duda): ¿Por favor?
+Tesa (neutral): Por favor.
+Detrás de las otras cajas, debajo de una lona, hay una que pesa menos.
+Tesa (sorpresa): Esta no lleva candados. Lleva cartas. Con el candado puesto.
+Hay cientos, apretadas y apagadas. Mili pasa un dedo por el canto, y ninguna se inmuta. Detrás hay más cajas iguales.
+En la tapa hay dos etiquetas, una encima de otra. Dos banderas distintas. A Hob se le va la sonrisa.
+Hob Calder (tristeza): Eso va para el frente. Para los dos lados.
+[sale: Hob Calder]
+[entra: Maren (duda) centro]
+Maren (duda): ¿Para qué quiere cartas una guerra?
+Nadie lo sabe.
+[entra: Ivo (tristeza) derecha]
+Ivo está junto a la puerta, bastante lejos de la caja. Se ha puesto del color de la ceniza.
+Maren (duda): ¿Estás bien?
+Ivo (duda): Es el humo.
+[sale: Ivo]
+[sale: Maren]
 [entra: Bram (neutral) centro]
 Bram (neutral): Bram va contigo. Pero Bram se lo va a preguntar mucho tiempo.
 [sale: Bram]
@@ -112,7 +168,9 @@ Corvin Dast (neutral): No es gratis. Ellos dejan de opinar para que esa gente du
 Corvin Dast (neutral): Yo cargo con eso. Ahora lo cargamos entre dos.
 Tesa (enojo): Creí que los sentías.
 [sonido: DRAG_BACK]
-Tesa (tristeza): ¿Oyes a Tic? Yo tampoco.
+Tesa (tristeza): ¿Oyes a Tic? Yo tampoco. A él nadie le ha puesto un candado. Se ha callado solo.
+Los cierran esa misma tarde, caldera por caldera y rueda por rueda. Los sellos se apagan con un chasquido muy limpio.
+Mili va contando y, hacia el treinta, deja de contar.
 [si: bandera candado_lira=puesto]
 La carta de {candado} asoma en tu mazo, apagada. Tesa ve el candado y entiende que no es el primero.
 [fin]
@@ -126,8 +184,12 @@ Bram (tristeza): Bram habría firmado. Por eso Bram no te lo reprocha.
 [sale: Bram]
 [sonido: WARNING]
 Corax golpea el candado tres veces. Dast frunce el ceño: nunca lo había hecho así.
-[fin]
 Ulu (duda): ¿Tres golpes? Entre tú y yo, eso sonó a palabra.
+[entra: Corvin Dast (neutral) derecha]
+Antes de subir, Corvin deja dicho en los talleres la señal de mañana.
+Corvin Dast (neutral): Cuando oigan tres golpes en la tubería, den la orden.
+[sale: Corvin Dast]
+[fin]
 
 === derrota
 [fondo: talleres]
