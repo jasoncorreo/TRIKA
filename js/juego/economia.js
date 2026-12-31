@@ -73,17 +73,47 @@ Game.Economia = {
 		v.apuesta = null;
 		return n;
 	},
-	/** Precio de la primera visita a un lugar; 0 si no cuesta o ya se pagó. Volver es siempre gratis y la historia principal nunca pasa por un viaje de pago. */
+	/**
+	 * PASAJES (Yei, 31-dic-2026): Game.ECONOMIA.pasajes. Los pide la historia, se pagan una sola vez y volver es gratis. Nadie se queda atascado: siempre hay duelos
+	 * que pagan, trabajo, cosas que vender (Game.Bazar.vendibles) y, si aun así no alcanza, un rescate (Game.Economia.rescate).
+	 * Tramo que hay que pagar para llegar a un lugar: él mismo o, si está dentro de una región con pasaje, esa región.
+	 */
+	tramo: function(id) {
+		var P = Game.ECONOMIA.pasajes, r = Game.Aventura.regionDe(id), m = r && Game.AVENTURA_REGIONES[r].mundo;
+		return m && P[m] ? m : id;
+	},
+	/** Precio del pasaje de una región; 0 si no tiene, ya se pagó o ya se estuvo al otro lado (partidas anteriores al 31-dic-2026). */
+	pasaje: function(id, v) {
+		var A = Game.Aventura, P = Game.ECONOMIA.pasajes[id];
+		if (!P || v.viajes.indexOf(id) >= 0 || v.previos.indexOf(id) >= 0 || A.ids(A.nodo(id).region).some(function(x) { return v.superados.indexOf(x) >= 0 || A.vista(A.nodo(x).escena, "antes", v); })) return 0;
+		return P.precio;
+	},
+	/** El pasaje que la historia pide ahora mismo: {id, precio, escena...}, o null. */
+	pasajePendiente: function(v) {
+		var id = Object.keys(Game.ECONOMIA.pasajes).filter(function(x) { return Game.Economia.pasaje(x, v) && Game.Aventura.estado(x, v) === "abierto"; })[0];
+		return id ? {id: id, precio: Game.ECONOMIA.pasajes[id].precio, escena: Game.ECONOMIA.pasajes[id].escena, asientos: Game.ECONOMIA.pasajes[id].asientos} : null;
+	},
+	/** ¿Alcanza? La bolsa del embaucador (v.bolsa) solo cuenta para un pasaje. */
+	alcanza: function(id, v) { return v.nudos + (Game.ECONOMIA.pasajes[Game.Economia.tramo(id)] ? v.bolsa : 0) >= Game.Economia.viaje(id, v); },
+	/** Escena del embaucador, o "": una sola vez, cuando el pasaje no alcanza y se acaban de perder varios duelos seguidos. */
+	rescate: function(v) {
+		var A = Game.Aventura, p = Game.Economia.pasajePendiente(v), P = p && Game.ECONOMIA.pasajes[p.id];
+		if (!p || !A.vista(P.escena, "antes", v) || A.vista(P.rescate, "antes", v) || v.contadores.racha < P.derrotas || Game.Economia.alcanza(p.id, v)) return "";
+		return Object.keys(v.billetes).some(function(t) { return Game.Bazar.destinos(t, v).some(function(x) { return Game.Economia.tramo(x) === p.id; }); }) ? "" : P.rescate;
+	},
+	/** Precio de la primera visita a un lugar; 0 si no cuesta o ya se pagó. Volver es siempre gratis. */
 	viaje: function(id, v) {
-		var A = Game.Aventura, n = A.nodo(id), p = Game.ECONOMIA.viajes[id] || 0;
+		var A = Game.Aventura, n = A.nodo(id), p = Game.ECONOMIA.viajes[id] || 0, t = Game.Economia.tramo(id);
+		if (Game.ECONOMIA.pasajes[t]) return Game.Economia.pasaje(t, v);
 		return !p || v.viajes.indexOf(id) >= 0 || A.superado(id, v) || v.previos.indexOf(id) >= 0 || A.vista(n.escena, "antes", v) ? 0 : p;
 	},
 	/** @return {boolean} true si se pagó el viaje */
 	viajar: function(id, v) {
-		var p = Game.Economia.viaje(id, v);
-		if (!p || v.nudos < p) return false;
+		var p = Game.Economia.viaje(id, v), t = Game.Economia.tramo(id);
+		if (!p || !Game.Economia.alcanza(t, v)) return false;
+		if (Game.ECONOMIA.pasajes[t]) { p = Math.max(0, p - v.bolsa); v.bolsa = 0; }   // primero, la bolsa: es para esto
 		v.nudos -= p;
-		v.viajes.push(id);
+		v.viajes.push(t);
 		return true;
 	},
 	/** ¿Hay trabajo? Solo para quien anda corto de coronas: es una ayuda, no una manera de enriquecerse. */

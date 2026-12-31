@@ -12,9 +12,10 @@
   {"id": "relojeria", "lugar": "ferrum/relojeria", "nombre": "Llave de la relojería", "abre": "lugar:ferrum/sotano", "tiendas": ["edda_krell"], "precio": 120, "texto": "Abre un local cerrado de la plaza. En el llavero pone «Sombreros y relojes»."}
  ],
  "billetes": {
-  "tren": {"nombre": "Billete de tren", "precio": 15, "tiendas": ["nell", "edda_krell"], "red": ["umbra/molen", "ferrum/plaza", "ferrum/talleres"], "texto": "Vapor y buenos asientos. Une Greenland con Ferrum."},
-  "barco": {"nombre": "Billete de barco", "precio": 45, "tiendas": ["edda_krell"], "red": ["agua", "isla", "ferrum/canales", "cala"], "texto": "De los canales a mar abierto. Paga también el primer viaje a la costa."},
-  "volador": {"nombre": "Billete de barco volador", "precio": 90, "tiendas": ["edda_krell", "lotte_brenn", "lorne_vey"], "red": [], "texto": "Velas arriba y nada debajo. Llega a cualquier lugar que ya puedas pisar."}
+  "carruaje": {"nombre": "Billete de carruaje", "precio": 15, "tiendas": ["penny_fairweather"], "red": ["umbra/molen", "umbra/cruce", "umbra/camino", "ferrum/plaza"], "texto": "Cuatro ruedas y dos caballos con opinión propia. Para en Umbra y en Ferrum."},
+  "tren": {"nombre": "Billete de tren", "precio": 15, "tiendas": ["penny_fairweather"], "red": ["umbra/molen", "ferrum/plaza", "ferrum/talleres"], "texto": "Vapor y buenos asientos. Une Greenland con Ferrum."},
+  "barco": {"nombre": "Billete de barco", "precio": 45, "tiendas": ["penny_fairweather"], "red": ["agua", "isla", "ferrum/canales", "cala"], "texto": "De los canales a mar abierto. Paga también el primer viaje a la costa."},
+  "volador": {"nombre": "Billete de barco volador", "precio": 90, "tiendas": ["penny_fairweather"], "red": [], "texto": "Velas arriba y nada debajo. Llega a cualquier lugar que ya puedas pisar."}
  },
  "album": {
   "funciones": [
@@ -61,6 +62,7 @@
   {"id": "ulu_gorro", "tipo": "ulu", "nombre": "Gorro de dormir para Ulu", "precio": 90, "tiendas": ["lotte_brenn", "lorne_vey"], "texto": "Con estrellas y borla. No garantiza que duerma."},
   {"id": "ulu_sombrero", "tipo": "ulu", "nombre": "Sombrero de bruja para Ulu", "texto": "Era de Matamoscas. Tiene otro igual, y otro."}
  ],
+ "venta": {"factor": 0.5, "trasto": 6},
  "chatarra": [
   {"id": "borrador", "nombre": "Borrador desgastado", "texto": "Ya no borra. Mancha."},
   {"id": "banana", "nombre": "Cáscara de banana", "texto": "Estaba en el suelo. La pisaste antes de guardarla."},

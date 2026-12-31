@@ -3389,6 +3389,161 @@
      "¡Esto se cuenta en la cena!"
     ]
    }
+  },
+  {
+   "id": "penny_fairweather",
+   "nombre": "Penny Fairweather",
+   "rol": "tienda",
+   "region": "Todas",
+   "rango": null,
+   "guia": null,
+   "espiritu_emblematico": null,
+   "estilo_de_juego": "No combate.",
+   "edad_aprox": "31 años",
+   "aspecto": "Jefa de estación de gorra azul marino, con un silbato al cuello, tres libretas en el cinturón y una tira de billetes de colores que le cruza el pecho como una banda. Siempre sentada en el suelo o de pie; nunca en una silla. Diseño provisional: falta su dibujo.",
+   "rasgos": {
+    "calidez": 85,
+    "orgullo": 45,
+    "astucia": 55,
+    "humor": 80,
+    "temple": 60
+   },
+   "motivacion": "Que todo el mundo llegue, y que a la vuelta alguien le cuente cómo era.",
+   "voz": "Alegre y rápida, como quien anuncia andenes. Se sabe todos los horarios. Presume de los viajes de los demás y se marea con los propios.",
+   "muletillas": [
+    "Ventanilla no cobro",
+    "Asomarse sí: es por las gorras",
+    "El carruaje llega. Los demás, además, presumen"
+   ],
+   "ante_la_mano": {
+    "abierta": "Llevas las cartas sueltas. Agárralas en las curvas, que el tren no espera a nadie.",
+    "cerrada": "Todo atado y bien atado. Así da gusto facturar equipaje."
+   },
+   "frases": {
+    "saludo": [
+     "¡Al andén, al andén! Con calma, que el tren todavía no sale.",
+     "¿Ida, o ida y contármelo?"
+    ],
+    "antes_del_duelo": [
+     "¿Un duelo? Me mareo solo de barajar.",
+     "Yo no juego. Yo pito."
+    ],
+    "al_capturar": [
+     "Esa cambia de vagón.",
+     "Transbordo."
+    ],
+    "al_dominar_zona": [
+     "En fila, como los vagones.",
+     "Vía despejada."
+    ],
+    "al_recibir_dano": [
+     "¡Ay! Frenazo.",
+     "Avisa antes de las curvas."
+    ],
+    "al_ganar": [
+     "Puntual. Qué alegría.",
+     "Última parada."
+    ],
+    "al_perder": [
+     "Se me escapó el tren. A mí.",
+     "Con retraso, pero llego."
+    ],
+    "revancha": [
+     "El siguiente sale en un rato.",
+     "Te guardo el sitio."
+    ],
+    "hito": [
+     "Te apunté en la libreta buena.",
+     "De ti ya tengo cuatro páginas."
+    ]
+   },
+   "tienda": {
+    "bienvenida": [
+     "¡Carruaje, tren, barco y barco volador! ¿Adónde, y me lo cuentas?",
+     "Ventanilla no cobro. Asomarse sí.",
+     "El volador sube mucho. Yo miro los horarios, no el cielo."
+    ],
+    "compra": [
+     "Buen viaje. A la vuelta, con detalles.",
+     "Este asiento es de los blandos. Lo sé por lo que dicen.",
+     "Guárdalo bien. El revisor no tiene sentido del humor."
+    ],
+    "sin_nudos": [
+     "Te faltan unas pocas. El tren espera poco, pero sale mucho.",
+     "Sin prisa. Mañana también hay andén."
+    ],
+    "sin_existencias": [
+     "Hoy no sale nada. Ni siquiera yo."
+    ]
+   }
+  },
+  {
+   "id": "monty_flick",
+   "nombre": "Monty Flick",
+   "rol": "embaucador",
+   "region": "Umbra",
+   "rango": null,
+   "guia": null,
+   "espiritu_emblematico": null,
+   "estilo_de_juego": "No combate: hace trampas con tres cartas de cartón.",
+   "edad_aprox": "36 años",
+   "aspecto": "Flaco, de bigote fino y sombrero de ala corta, con un chaleco a cuadros y unas mangas demasiado anchas. Lleva tres relojes en un brazo y ninguno es suyo. Diseño provisional: falta su dibujo.",
+   "rasgos": {
+    "calidez": 50,
+    "orgullo": 55,
+    "astucia": 75,
+    "humor": 90,
+    "temple": 15
+   },
+   "motivacion": "Vivir sin madrugar.",
+   "voz": "Zalamero y sin respirar entre frases. Llama «suerte» a todo lo que tiene preparado. No es malo: es alérgico al trabajo.",
+   "muletillas": [
+    "¡Y hoy la regalo!",
+    "Por un pelito",
+    "Ha sido un honor"
+   ],
+   "ante_la_mano": {
+    "abierta": "Manos abiertas. Qué bonito. Y qué cómodo para mí.",
+    "cerrada": "Manos cerradas. Contigo hay que ganarse la merienda."
+   },
+   "frases": {
+    "saludo": [
+     "¡Pasen, pasen, que mirar es gratis!",
+     "Esa cara me suena. La mía no te suena, ¿verdad?"
+    ],
+    "antes_del_duelo": [
+     "¿Un duelo de verdad? Tengo el brazo dormido.",
+     "Con esas cartas no. Son de las que miran."
+    ],
+    "al_capturar": [
+     "Esta estaba suelta.",
+     "Se vino sola."
+    ],
+    "al_dominar_zona": [
+     "Tres seguidas. Casualidad.",
+     "Uy, qué suerte la mía."
+    ],
+    "al_recibir_dano": [
+     "¡La mano no, que es mi oficio!",
+     "¡Eso ha sido trampa! Sé de lo que hablo."
+    ],
+    "al_ganar": [
+     "Por un pelito.",
+     "Ha sido un honor."
+    ],
+    "al_perder": [
+     "Mi abuela también perdía.",
+     "Tengo prisa. Mucha."
+    ],
+    "revancha": [
+     "Otro día. En otro pueblo.",
+     "Cuando se calmen."
+    ],
+    "hito": [
+     "Contigo no juego más. Es un cumplido.",
+     "Te devuelvo el reloj. ¿No era tuyo?"
+    ]
+   }
   }
  ]
 }

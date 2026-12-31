@@ -47,7 +47,7 @@ Game.NovelaUI = {
 		nell: [0.98, 1.04, "ala", ""], edda_krell: [1, 0.8, "mono", "lentes"], lotte_brenn: [0.96, 1.12, "panuelo", ""], lorne_vey: [1, 0.86, "", "lentes"],
 		novato_del_torneo: [0.92, 0.78, "revuelto", ""], oren: [1.04, 1.16, "corto", "barba baston"], maren: [0.98, 0.92, "trenza", ""], invocador_viento: [1.02, 0.84, "corto", "panuelo"],
 		vesna: [1.04, 0.86, "mono", "cuello"], invocadora_tormentas: [1, 0.94, "puas", "baston"], brann: [1.08, 1.28, "corto", "barba"], invocador_desierto: [0.98, 0.86, "turbante", "barba"],
-		varek: [1.1, 0.9, "capucha", "farol"], encadenador: [1.04, 1.06, "capucha", ""], doxy: [0.98, 0.86, "mono", ""], tik: [0.96, 0.9, "melena", ""], tok: [0.96, 0.9, "trenza", ""], anunciador: [1.06, 0.94, "melena", ""], quincy_tack: [1.14, 0.84, "ala", "bigote"], paso_curioso: [0.98, 0.9, "ala", ""], paso_calculista: [0.98, 0.88, "corto", "lentes"],
+		varek: [1.1, 0.9, "capucha", "farol"], encadenador: [1.04, 1.06, "capucha", ""], doxy: [0.98, 0.86, "mono", ""], tik: [0.96, 0.9, "melena", ""], tok: [0.96, 0.9, "trenza", ""], penny_fairweather: [0.95, 0.96, "gorra", "panuelo"], monty_flick: [1.04, 0.82, "ala", "bigote"], anunciador: [1.06, 0.94, "melena", ""], quincy_tack: [1.14, 0.84, "ala", "bigote"], paso_curioso: [0.98, 0.9, "ala", ""], paso_calculista: [0.98, 0.88, "corto", "lentes"],
 		paso_veterano: [1, 1, "capucha", "baston"],
 		rugo: [1.12, 1.4, "puas", ""], lord_gideon: [1.06, 1.36, "corto", "bigote"], lazuli: [1, 0.88, "arlequin", ""], valeria: [1.06, 1.08, "puas", "cuello"], candy_pop: [0.98, 0.84, "mono", ""],
 		ventisca: [1.06, 1, "trenza", "cuello"], rosalind: [1, 0.9, "ala", ""], ambar: [1.06, 1.12, "melena", ""], honey: [0.66, 0.7, "melena", ""], billy: [1.02, 1, "ala", "panuelo"],
@@ -160,6 +160,17 @@ Game.NovelaUI = {
 		var orden = op ? Game.NovelaUI.ordenOpciones(id, op) : l.map(function(t, i) { return i; });
 		return '<div class="nv-opciones" role="group" aria-label="Elige qué hacer">' + orden.map(function(i, n) { return '<button type="button" data-opcion="' + i + '"><i>' + (n + 1) + "</i><span>" + Game.NovelaUI.esc(l[i]) + "</span>" + "</button>"; }).join("") + "</div>";
 	},
+	/** Tres cartas boca abajo que se mueven (el embaucador, 31-dic-2026): la del sol se enseña al principio. No hay suerte que valga: la escena ya sabe que hace trampa. */
+	BARAJA_MS: 3100, baraja: 0,
+	htmlTrile: function(l) {
+		var U = Game.NovelaUI, cara = function(sol) {
+			return '<svg viewBox="0 0 60 84" aria-hidden="true"><rect width="60" height="84" rx="5" fill="#f3e8cc"/><rect x="4" y="4" width="52" height="76" rx="3" fill="none" stroke="#b08a50" stroke-width="1.5"/>' +
+				(sol ? '<circle cx="30" cy="42" r="11" fill="#f0a93a"/><path d="M30 22v7M30 55v7M10 42h7M43 42h7M16 28l5 5M39 51l5 5M44 28l-5 5M21 51l-5 5" stroke="#f0a93a" stroke-width="3.5" stroke-linecap="round"/>' : '<path d="M17 51a8 8 0 0 1 0-16 12 12 0 0 1 22-3 10 10 0 0 1 5 19z" fill="#8b98ab"/>') + "</svg>";
+		};
+		return '<div class="nv-opciones nv-trile' + (U.quieto() ? " quieto" : "") + '" role="group" aria-label="Elige una carta">' + l.map(function(t, i) {
+			return '<button type="button" class="n' + i + '" data-opcion="' + i + '" aria-label="' + U.esc(t) + '"><b><img src="' + U.DORSO + '" alt="" draggable="false">' + (i === 1 ? '<em class="sol">' + cara(true) + "</em>" : "") + '<em class="nube">' + cara(false) + "</em></b></button>";
+		}).join("") + "</div>";
+	},
 	/** Carta que entrega la historia: el canvas lo pinta `pintarCarta`. */
 	htmlCarta: function(p, tengo) {
 		var U = Game.NovelaUI, c = Game.Album.carta(p.id), k = Game.CRIATURA_DE[p.id], nombre = (k && k.nombre) || (c && c.name) || "";
@@ -239,7 +250,8 @@ Game.NovelaUI = {
 		}
 		if (p.tipo === "di") { if (Game.Gestos) Game.Gestos.habla(p.q, p.e); U.decir(p, turno); return; }
 		if (p.tipo === "elige") {
-			if (centro) centro.innerHTML = U.htmlOpciones(p.l, p.op.l, p.id);
+			U.baraja = Date.now();
+			if (centro) centro.innerHTML = p.op.j ? U.htmlTrile(p.l) : U.htmlOpciones(p.l, p.op.l, p.id);
 			if (caja) caja.className = caja.className.replace(/ ?eligiendo/, "") + " eligiendo";
 			b = U.uno(".nv-opciones button");
 			if (b && b.focus) b.focus({preventScroll: true});
@@ -392,9 +404,15 @@ Game.NovelaUI = {
 	elegir: function(i) {
 		var U = Game.NovelaUI, b = U.uno('[data-opcion="' + i + '"]');
 		if (!U.S || !U.paso || U.paso.tipo !== "elige" || !U.paso.l[i]) return;
-		if (b) b.className = "elegida";
-		Game.Novela.elegir(U.S, i);
+		if (U.volteando || (U.paso.op && U.paso.op.j && !U.quieto() && Date.now() - U.baraja < U.BARAJA_MS)) return;   // mientras las cartas se mueven no se elige
+		if (b) b.className += " elegida";
 		U.sonar("BUTTON");
+		if (U.paso.op && U.paso.op.j && b && !U.quieto()) {   // se ve la carta elegida antes de seguir
+			U.volteando = U.paso;
+			setTimeout(function() { var p = U.volteando; U.volteando = null; if (U.S && U.paso === p) { Game.Novela.elegir(U.S, i); U.siguiente(); } }, 1100);
+			return;
+		}
+		Game.Novela.elegir(U.S, i);
 		U.siguiente();
 	},
 	/** Salta hasta la siguiente elección, una carta o el final. */

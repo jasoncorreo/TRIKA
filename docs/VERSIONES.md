@@ -4,6 +4,7 @@ Cada compilación queda aquí (la más nueva arriba). Se hace con `npm run compi
 
 | Versión | Fecha y hora (Costa Rica) | Qué cambió | Pruebas |
 |---|---|---|---|
+| 311226.1409 | 2026-12-31 14:09 | Aventura: pasaje a Ferrum (15 Cr, carruaje o tren), Penny Fairweather vende todos los billetes, las tiendas compran adornos y trastos, y un embaucador con tres cartas saca del apuro una sola vez a quien no puede pagar el pasaje | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 311226.1249 | 2026-12-31 12:49 | Rosalind Blackwood con el diseño nuevo de Yei: alas de mariposa, melena larga y vestido sin los adornos anteriores | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 311226.1205 | 2026-12-31 12:05 | Los participantes de la Copa ya no aparecen por el mundo: solo están en la Copa. En los lugares superados salen los tres invocadores de paso de siempre | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 311226.1019 | 2026-12-31 10:19 | Copa de la Campana: Felix Clarion anuncia de verdad (levanta a la grada y presenta a cada concursante) y la Maestra Odila, autoridad y jueza, da su veredicto al terminar cada Copa | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |

@@ -8,7 +8,7 @@
  *   NODOS  x, y en píxeles del mapa (ANCHO x ALTO) | tipo: pueblo, capitulo, opcional, secreto, salida, jefe, final, rival, tesoro (lo abre un mapa comprado; Game.Bazar), copa, expedicion (estos dos: varios duelos seguidos con pase, Game.Actividades) | npc: id de Game.NPCS ("paso_*" = invocador
  *          de paso, según avance) | duelos: varios seguidos | npcSegunMano | practica: rival de práctica | escena: id de Game.ESCENAS | tienda | carta: id de
  *          Game.CARTAS_HISTORIA que da la primera victoria (si no la entrega la escena) | requiere: lugares superados | abre: hazaña que lo descubre |
- *          lleva: lugar del mundo al que saca | elemento: color
+ *          taquilla: quien vende billetes ahí, con «Camino a Ferrum» superado y el pasaje a Ferrum pagado | lleva: lugar del mundo al que saca | elemento: color
  *   RUTAS  {de, a, nombre, abre: hazaña o "decision:mano", secreta, curva: desvío lateral en píxeles}
  *          corte: {id, tipo, nombre, texto, llave, pista, accion, hecho, ancho (% del mapa; 7 si falta)}: paso cerrado a la vista; se abre con su llave (Game.AVENTURA_LLAVES) o con `abre`
  *   abre puede ser también una condición compuesta: {y: [...]}, {o: [...]}, "lugar:umbra/cruce", "llave:agua", "paso:puente", "bandera:x=y", "mano:abierta",
@@ -52,7 +52,7 @@ Game.AVENTURA_REGIONES = {
 	umbra: {
 		nombre: "Umbra", ANCHO: 1536, ALTO: 1024, INICIO: "umbra/molen", mundo: "bosque", fin: "umbra/camino", nubes: 1, NUBES: "img/aventura/nubes/umbra.webp", musica: "umbra", IMAGEN: "img/aventura/mapas/umbra.webp",
 		NODOS: {
-			"umbra/molen": {nombre: "Greenland", x: 230, y: 700, claro: 170, zona: [250, 720, 240], tipo: "pueblo", capitulo: 1, npc: "milo", escena: "t1_c1_convocatoria", tienda: "nell", practica: "novato_del_torneo", musica: "molen", texto: "Tu pueblo, y el viejo molino que cruje de noche."},
+			"umbra/molen": {nombre: "Greenland", x: 230, y: 700, claro: 170, zona: [250, 720, 240], tipo: "pueblo", capitulo: 1, npc: "milo", escena: "t1_c1_convocatoria", tienda: "nell", taquilla: "penny_fairweather", practica: "novato_del_torneo", musica: "molen", texto: "Tu pueblo, y el viejo molino que cruje de noche."},
 			"umbra/faroles": {nombre: "Sendero de los faroles", x: 440, y: 480, silueta: "Luces entre las nubes", zona: [470, 480, 190], tipo: "capitulo", capitulo: 2, npc: "tam", escena: "t1_c2_faroles", musica: "umbra", texto: "Alguien apaga los faroles. Su farolero ya tiene un sospechoso."},
 			"umbra/quemado": {nombre: "Claro quemado", x: 300, y: 220, tipo: "secreto", npc: "paso_curioso", escena: "t1_quemado", carta: "quemado", abre: "tam_contrarreloj", musica: "veneno", texto: "Troncos negros y hongos que brillan donde no deberían."},
 			"umbra/molino_greta": {nombre: "Molino de Greta", x: 680, y: 600, silueta: "Unas aspas quietas", zona: [660, 660, 220], tipo: "capitulo", capitulo: 3, npc: "greta", escena: "t1_c3_molino_greta", musica: "molen", texto: "No se muele. Hay un jabalí dormido contra las aspas."},
@@ -62,7 +62,7 @@ Game.AVENTURA_REGIONES = {
 			"umbra/cruce": {nombre: "Cruce de caminos", x: 880, y: 800, silueta: "Una copa enorme", zona: [930, 730, 270], tipo: "capitulo", capitulo: 4, requiere: ["umbra/molino_greta"], npc: "bram_kessel", escena: "t1_c4_cruce", musica: "umbra", texto: "Un poste sin letras, y alguien que grita que es el elegido."},
 			"umbra/templo": {nombre: "Templo dormido", x: 1010, y: 130, claro: 90, tipo: "tesoro", npc: "doxy", escena: "tesoro_templo", abre: "mapa:umbra/templo", musica: "moxy", texto: "Columnas, raíces y una puerta que nadie ha abierto. Todavía."},
 			"umbra/vivero": {nombre: "Vivero Hundido", x: 1080, y: 930, silueta: "Un brillo bajo las raíces", zona: [1080, 900, 180], tipo: "expedicion", duelos: ["paso_curioso", "paso_calculista"], escena: "expedicion_vivero", requiere: ["umbra/camino"], musica: "umbra", texto: "Un invernadero que el bosque se tragó. Todavía crece algo dentro."},
-			"umbra/camino": {nombre: "Camino a Ferrum", x: 1290, y: 700, silueta: "Tierra roja a lo lejos", zona: [[1330, 690, 260], [560, 860, 240], [1230, 480, 190]], tipo: "salida", capitulo: 5, npc: "rhea_vorn", escena: "t1_c5_candado", musica: "vn_tensa", texto: "Atardece. Una cazadora carga un saco que se mueve."}
+			"umbra/camino": {nombre: "Camino a Ferrum", x: 1290, y: 700, silueta: "Tierra roja a lo lejos", zona: [[1330, 690, 260], [560, 860, 240], [1230, 480, 190]], tipo: "salida", capitulo: 5, npc: "rhea_vorn", escena: "t1_c5_candado", taquilla: "penny_fairweather", musica: "vn_tensa", texto: "Atardece. Una cazadora carga un saco que se mueve."}
 		},
 		RUTAS: [
 			{de: "umbra/molen", a: "umbra/faroles", curva: -30}, {de: "umbra/faroles", a: "umbra/quemado", secreta: true, curva: 30}, {de: "umbra/faroles", a: "umbra/molino_greta", curva: 30},
@@ -76,7 +76,7 @@ Game.AVENTURA_REGIONES = {
 	ferrum: {
 		nombre: "Ferrum", ANCHO: 1536, ALTO: 1024, INICIO: "ferrum/plaza", mundo: "rayo", fin: "ferrum/torre", nubes: 2, NUBES: "img/aventura/nubes/ferrum.webp", musica: "ferrum", IMAGEN: "img/aventura/mapas/ferrum.webp",
 		NODOS: {
-			"ferrum/plaza": {nombre: "Plaza del reloj", x: 300, y: 620, claro: 170, zona: [300, 640, 240], tipo: "pueblo", capitulo: 6, duelos: ["tesa", "otto"], escena: "t1_c6_hora_repetida", tienda: "edda_krell", musica: "ferrum", texto: "Son las siete. Llevan mucho siendo las siete."},
+			"ferrum/plaza": {nombre: "Plaza del reloj", x: 300, y: 620, claro: 170, zona: [300, 640, 240], tipo: "pueblo", capitulo: 6, duelos: ["tesa", "otto"], escena: "t1_c6_hora_repetida", tienda: "edda_krell", taquilla: "penny_fairweather", musica: "ferrum", texto: "Son las siete. Llevan mucho siendo las siete."},
 			"ferrum/sotano": {nombre: "Sótano del reloj", x: 470, y: 330, silueta: "Una cúpula verde", zona: [460, 360, 160], tipo: "capitulo", capitulo: 7, npc: "cirel", escena: "t1_c7_sotano", carta: "sotano", musica: "sotano", texto: "Tres estatuas y alguien que parece haber esperado siempre."},
 			"ferrum/tejados": {nombre: "Tejados escarchados", x: 640, y: 200, rotulo: "arriba", tipo: "secreto", npc: "tesa", escena: "t1_tejados", carta: "tejados", abre: "tesa_contrarreloj", musica: "hielo", texto: "Chimeneas, escarcha y una revancha sin público."},
 			"ferrum/canales": {nombre: "Canales", x: 640, y: 800, silueta: "Vapor sobre el agua", zona: [640, 790, 190], tipo: "opcional", npc: "paso_*", escena: "t1_canales", carta: "canales", musica: "talleres", texto: "Bajo el vapor se juega entre turno y turno."},

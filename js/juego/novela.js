@@ -41,6 +41,7 @@ Game.Novela = {
 			case "trasDerrota": n = v.npcs[S.npc || (S.nodo && A.npcDe(S.nodo, v))]; return !!n && n.u === -1;
 			case "superado": return A.superado(c[1], v);
 			case "objeto": return Game.Objetos.tiene(c[1], v);
+			case "pasaje": return Game.Economia.alcanza(c[1], v);
 		}
 		return false;
 	},
@@ -106,6 +107,7 @@ Game.Novela = {
 					S.cartas.push(o.v);
 					return {tipo: "carta", clave: o.v, id: Game.Aventura.cartaHistoria(o.v), nombre: Game.Aventura.nombreCarta(o.v), sellar: !!o.s};
 				case "nudos": if (!S.repaso) { S.v.nudos += o.v; return {tipo: "nudos", n: o.v}; } break;
+				case "bolsa": if (!S.repaso) S.v.bolsa = Game.ECONOMIA.pasajes[o.v].precio; break;   // solo paga ese pasaje (Game.Economia.viajar)
 				case "adorno": if (!S.repaso && Game.Bazar.dar(o.v, S.v)) S.adornos.push(o.v); break;
 				case "hito": if (!S.repaso) Game.Hitos.conceder(Game.Hitos.buscar(o.v), S.v); break;
 				case "bandera": S.v.banderas[o.k] = o.v; break;

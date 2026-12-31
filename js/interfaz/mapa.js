@@ -107,7 +107,8 @@ Game.MapaUI = {
 	acciones: function(id, v) {
 		var A = Game.Aventura, n = A.nodo(id), e = A.estado(id, v), sec, l = [], riv, npc, enc, reta = A.retador(id, v), visto = !!reta && A.retadorVisto(reta, v), feria = Game.Mercaderes.en(id, v), paso = Game.DePaso.en(id, v);
 		if (!/superado|abierto/.test(e)) return l;
-		if (Game.Economia.viaje(id, v)) return [{k: "viajar", t: "Viajar por " + Game.Economia.cr(Game.Economia.viaje(id, v)), oro: true, no: v.nudos < Game.Economia.viaje(id, v)}].concat(Game.Bazar.billetesPara(id, v).map(function(t) { return {k: "billete", npc: t + "|" + id, t: "Usar un " + Game.BAZAR.billetes[t].nombre.toLowerCase()}; }));
+		if (Game.Economia.pasaje(id, v)) return Game.MapaUI.accionesPasaje(id, v);
+		if (Game.Economia.viaje(id, v)) return [{k: "viajar", t: "Viajar por " + Game.Economia.cr(Game.Economia.viaje(id, v)), oro: true, no: !Game.Economia.alcanza(id, v)}].concat(Game.Bazar.billetesPara(id, v).map(function(t) { return {k: "billete", npc: t + "|" + id, t: "Usar un " + Game.BAZAR.billetes[t].nombre.toLowerCase()}; }));
 		if (Game.Actividades.de(id)) return Game.MapaUI.accionesActividad(id, v);
 		if (n.region) return [{k: "entrar", t: "Entrar en " + Game.AVENTURA_REGIONES[n.region].nombre, oro: true}];
 		sec = A.seccionDe(id, v);
@@ -124,6 +125,11 @@ Game.MapaUI = {
 			else if (reta) { l.splice(riv.length, 0, {k: "combatir", npc: reta.npc, t: "Volver a combatir: " + A.npc(reta.npc).nombre}); riv.push(reta.npc); }
 			riv.forEach(function(x) { if (Game.Economia.profesional(x, v)) l.push({k: "garantia", npc: x, t: "Duelo con garantía" + (riv.length > 1 ? ": " + A.npc(x).nombre : "")}); });
 			if (npc && Game.Economia.hayTrabajo(npc, v)) l.push({k: "trabajo", npc: npc, t: "Trabajar por " + Game.Economia.cr(Game.ECONOMIA.recuperacion.trabajo)});
+			if (n.taquilla && A.superado("umbra/camino", v)) {   // la estación: el pasaje que pide la historia y, después, billetes
+				enc = Game.Economia.pasajePendiente(v);
+				if (!enc) l.push({k: "tienda", npc: n.taquilla, t: "Taquilla: " + A.npc(n.taquilla).nombre});
+				else if (e === "superado") { l.forEach(function(x) { x.oro = false; }); l.unshift({k: "estacion", npc: enc.id, t: "Ir a la estación", oro: true}); }
+			}
 			if (Game.Tablon.en(id, v)) l.push({k: "tablon", t: "Tablón del Gremio"});
 			if (n.practica) l.push({k: "combatir", npc: n.practica, t: "Practicar sin riesgo: " + A.npc(n.practica).nombre});
 			if (paso) l.splice(riv.length, 0, {k: "combatir", npc: paso, t: "Practicar: " + Game.DePaso.nombre(paso)});
@@ -135,6 +141,14 @@ Game.MapaUI = {
 		return l;
 	},
 
+	/** El pasaje que pide la historia: primero se conoce a quien lo vende; después, un botón por asiento. */
+	accionesPasaje: function(id, v) {
+		var E = Game.Economia, P = Game.ECONOMIA.pasajes[id], n = E.pasaje(id, v), si = E.alcanza(id, v);
+		if (!Game.Aventura.vista(P.escena, "antes", v)) return [{k: "taquilla", t: "Ir a la estación", oro: true}];
+		return P.asientos.map(function(a, i) {
+			return {k: "pasaje", npc: a, oro: !i, no: !si, t: Game.BAZAR.billetes[a].nombre.replace(/^Billete de (.)/, function(m, c) { return c.toUpperCase(); }) + (v.bolsa >= n ? ": con la bolsa" : ": " + E.cr(n))};
+		}).concat({k: "taquilla", t: "Hablar con " + Game.NPCS.penny_fairweather.nombre});
+	},
 	/** Torneo o expedición: pagar, seguir con la ronda que toca o cancelar. */
 	accionesActividad: function(id, v) {
 		if (Game.Torneo.de(id)) return Game.TorneoUI.acciones(id, v);
@@ -195,6 +209,9 @@ Game.MapaUI = {
 	htmlViaje: function(id, v) {
 		var E = Game.Economia, p = E.viaje(id, v);
 		if (!p || Game.Aventura.estado(id, v) === "cerrado") return "";
+		if (Game.ECONOMIA.pasajes[E.tramo(id)]) return '<p class="av-reto"><b>Pasaje.</b> Cuesta ' + E.cr(p) + " y se paga una sola vez: después vas y vuelves gratis. En carruaje o en tren se llega al mismo sitio.</p>" +
+			(v.bolsa ? '<p class="av-porque">' + Game.GUIDE_NAME + " guarda una bolsa de " + E.cr(v.bolsa) + " que es solo para este viaje.</p>" : "") +
+			(E.alcanza(id, v) ? "" : '<p class="av-falta">Te faltan ' + E.cr(p - v.nudos - v.bolsa) + ". Gana un duelo, vende en la tienda de Nell algo que no uses o pídele trabajo.</p>");
 		return '<p class="av-reto"><b>Primer viaje.</b> Cuesta ' + E.cr(p) + " y se paga una sola vez: después vas y vuelves gratis. No hace falta para seguir la historia principal.</p>" +
 			(v.nudos < p ? '<p class="av-falta">Te faltan ' + E.cr(p - v.nudos) + ". Gana duelos o, si andas corto de coronas, busca trabajo en Greenland o en la Plaza del reloj.</p>" : "");
 	},
@@ -597,6 +614,15 @@ Game.MapaUI = {
 		Game.Aventura.guardar(U.v);
 		U.elegir(id);
 	},
+	/** Paga el pasaje a una región y entra en ella en el asiento elegido. */
+	pasaje: function(id, asiento) {
+		var U = Game.MapaUI, r = Game.AVENTURA_REGIONES[Game.Aventura.nodo(id).region];
+		if (U.andando || !r || Game.ECONOMIA.pasajes[id].asientos.indexOf(asiento) < 0 || !Game.Economia.viajar(id, U.v)) return;
+		U.v.lugar = r.INICIO;
+		Game.Aventura.guardar(U.v);
+		U.andando = true;
+		Game.MochilaUI.animar(asiento, function() { U.andando = false; U.saludo = ""; U.noticias = []; U.ver(r.INICIO); U.despejar(); });
+	},
 	enfocar: function(sel) { var p = Game.MapaUI.el("av-panel"), b = p && p.querySelector && p.querySelector(sel); if (b && b.focus) b.focus(); },
 	accion: function(k, npc) {
 		var U = Game.MapaUI, id = U.elegido, n = Game.Aventura.nodo(id), r;
@@ -623,6 +649,9 @@ Game.MapaUI = {
 		else if (k === "historia") { U.sonar("BUTTON"); U.contar({escena: n.escena, sec: Game.Aventura.seccionDe(id, U.v), nodo: id, npc: Game.Aventura.npcDe(id, U.v)}); }
 		else if (k === "recordar") { U.sonar("BUTTON"); U.recordar(id); }
 		else if (k === "viajar") U.viajar(id);
+		else if (k === "pasaje") U.pasaje(id, npc);
+		else if (k === "taquilla") { U.sonar("BUTTON"); r = Game.ECONOMIA.pasajes[id].escena; U.contar({escena: r, sec: Game.Aventura.vista(r, "antes", U.v) ? "repetir" : "antes", nodo: "", npc: ""}); }
+		else if (k === "estacion") { U.sonar("BUTTON"); U.saludo = ""; U.noticias = []; U.ver(npc); }
 		else if (k === "garantia") { U.sonar("BUTTON"); U.apuesta = npc; U.pintarPanel(); U.enfocar("[data-av=aceptar]:not([disabled]), [data-av=no-aceptar]"); }
 		else if (k === "no-aceptar") { U.sonar("BUTTON"); U.apuesta = ""; U.pintarPanel(); U.enfocar("[data-av=garantia]"); }
 		else if (k === "aceptar") { U.apuesta = ""; U.combatir(id, npc, true); }

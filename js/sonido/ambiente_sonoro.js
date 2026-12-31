@@ -41,7 +41,7 @@ Game.VOZ_DE = {
 	edda_krell: ["mujer", 0.84], lotte_brenn: ["mujer", 1.02], maren: ["mujer", 1], vesna: ["mujer", 1.04], invocadora_tormentas: ["mujer", 1.08],
 	bram_kessel: ["hombre", 1.08], otto: ["hombre", 0.96], hob_calder: ["hombre", 0.88], corvin_dast: ["hombre", 0.94], ivo_sarn: ["hombre", 1.12],
 	lorne_vey: ["hombre", 1.04], oren: ["hombre", 0.92], invocador_viento: ["hombre", 1.06], brann: ["hombre", 0.8], invocador_desierto: ["hombre", 0.9],
-	varek: ["hombre", 0.86], encadenador: ["hombre", 0.83], doxy: ["mujer", 1.1], tik: ["mujer", 1.16], tok: ["mujer", 1.05], anunciador: ["hombre", 1.06], quincy_tack: ["hombre", 0.98], paso_curioso: ["hombre", 1.14], paso_calculista: ["mujer", 0.94], paso_veterano: ["hombre", 0.87],
+	varek: ["hombre", 0.86], encadenador: ["hombre", 0.83], doxy: ["mujer", 1.1], tik: ["mujer", 1.16], tok: ["mujer", 1.05], anunciador: ["hombre", 1.06], quincy_tack: ["hombre", 0.98], penny_fairweather: ["mujer", 1.08], monty_flick: ["hombre", 1.1], paso_curioso: ["hombre", 1.14], paso_calculista: ["mujer", 0.94], paso_veterano: ["hombre", 0.87],
 	rugo: ["hombre", 0.8], lord_gideon: ["hombre", 0.86], lazuli: ["mujer", 1.09], candy_pop: ["mujer", 1.12], ventisca: ["mujer", 0.96], rosalind: ["mujer", 1.03], ambar: ["mujer", 0.84], honey: ["nino", 1.14],
 	billy: ["hombre", 0.92], gideon_pod: ["hombre", 1.1], alistair: ["hombre", 0.9], rowan: ["hombre", 1], sparky: ["nino", 0.98]
 };

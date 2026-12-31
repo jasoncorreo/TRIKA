@@ -7,7 +7,9 @@
  *   llaves            abren un lugar opcional | billetes: viaje rápido (tren, barco, barco volador) | adornos: solo cambian el dibujo (js/grafica/adornos.js)
  *   vitrina           una carta única (Muy rara) a la vista, la cosa más cara de la tienda | chatarra: el recuerdo de perder contra Moxy
  *   Álbum             Game.BAZAR.album: funciones (Crónica, Leyendas, familias y los libros de personajes y de Mentores, js/juego/fichas.js), páginas para más cartas y huecos de mazo; lo usan Game.Album y Game.Mazos
- * Reglas: la historia principal nunca exige comprar nada; nada de sobres ni azar pagado (se sabe qué se compra y qué se puede ganar); nada da ventaja en un duelo.
+ *   Penny Fairweather  vende todos los billetes (campo `taquilla` de un lugar, js/datos/aventura.js; 31-dic-2026)
+ *   vender            adornos de tienda a mitad de precio y trastos; nunca cartas, objetos de encargos, mapas, llaves, billetes ni premios
+ * Reglas: la historia principal solo pide pagar un pasaje (Game.Economia.pasaje), y nadie se queda atascado por dinero; nada de sobres ni azar pagado (se sabe qué se compra y qué se puede ganar); nada da ventaja en un duelo.
  * Guardado: v.adornos [ids], v.billetes {tipo: n}, v.compras [llaves], v.mapas [lugares conocidos], v.mapa (el que está sin resolver, o ""), v.mapasN,
  * v.album {f: [funciones], p: páginas, m: huecos de mazo}, v.mapaDesde y v.vitrina (victorias desde las que vuelve a haber uno), v.chatarra {id: n}. Todo se conserva en otra travesía.
  */
@@ -103,6 +105,26 @@ Game.Bazar = {
 		return x;
 	},
 
+	// ---------------------------------------------------------------- vender
+	/** Lo que una tienda te compra: [{k: "adorno" | "trasto", id, nombre, texto, precio, hay}]. Lo ganado como premio (sin precio de tienda) no se vende. */
+	vendibles: function(v) {
+		var B = Game.BAZAR, V = B.venta;
+		return B.chatarra.filter(function(x) { return v.chatarra[x.id]; }).map(function(x) { return {k: "trasto", id: x.id, nombre: x.nombre, texto: x.texto, precio: V.trasto, hay: v.chatarra[x.id]}; })
+			.concat(B.adornos.filter(function(x) { return x.tiendas && x.precio && v.adornos.indexOf(x.id) >= 0; }).map(function(x) { return {k: "adorno", id: x.id, tipo: x.tipo, nombre: x.nombre, texto: x.texto, precio: Math.floor(x.precio * V.factor), hay: 1}; }));
+	},
+	/** Vende uno. @return {Object|null} lo vendido */
+	vender: function(k, id, v) {
+		var x = Game.Bazar.vendibles(v).filter(function(q) { return q.k === k && q.id === id; })[0];
+		if (!x) return null;
+		if (k === "trasto") { if (!--v.chatarra[id]) delete v.chatarra[id]; }
+		else {
+			if (Game.Adornos && Game.Adornos.elegido(x.tipo) === id) Game.Adornos.poner(id, v.adornos);   // se lo quita antes
+			v.adornos.splice(v.adornos.indexOf(id), 1);
+		}
+		v.nudos += x.precio;
+		return x;
+	},
+
 	// ---------------------------------------------------------------- billetes
 	/** Lugares a los que lleva ese billete ahora mismo: descubiertos, que se pueden pisar, y no donde ya estás. */
 	destinos: function(tipo, v) {
@@ -115,7 +137,7 @@ Game.Bazar = {
 	/** Gasta un billete y te deja allí; el primer viaje de pago va incluido. @return {boolean} */
 	viajar: function(tipo, id, v) {
 		if (!v.billetes[tipo] || Game.Bazar.destinos(tipo, v).indexOf(id) < 0) return false;
-		if (Game.Economia.viaje(id, v)) v.viajes.push(id);
+		if (Game.Economia.viaje(id, v)) { v.viajes.push(Game.Economia.tramo(id)); v.bolsa = 0; }
 		if (!--v.billetes[tipo]) delete v.billetes[tipo];
 		v.lugar = id;
 		return true;

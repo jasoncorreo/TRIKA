@@ -387,6 +387,8 @@
    "prefiere": "abierta",
    "color": "#c23a78"
   },
+  "penny_fairweather": {"corto": "PENNY", "mazo": 0, "prefiere": "abierta", "color": "#4f86c6"},
+  "monty_flick": {"corto": "MONTY", "mazo": 0, "prefiere": "abierta", "color": "#c8903c"},
   "quincy_tack": {
    "corto": "QUINCY",
    "mazo": 0,

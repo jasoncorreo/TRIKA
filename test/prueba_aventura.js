@@ -61,6 +61,7 @@ function temporadaGratis(pago) {
 	while ((p = A.escenaPendiente(A.leer()))) cuenta(p);
 	for (let i = 0; i < 200; i++) {
 		const v = A.leer(), id = A.todos().filter(x => A.estado(x, v) === 'abierto' && !A.nodo(x).region && !G.Actividades.de(x) && pago.indexOf(x) < 0)[0]; if (!id) return v;
+		if (G.Economia.viaje(id, v)) { cierto(G.Economia.viajar(id, v), 'el pasaje de la historia no alcanza con lo ganado hasta aquí: ' + v.nudos); A.guardar(v); continue; }
 		const sec = A.seccionDe(id, v); if (sec) { const f = cuenta({escena: A.nodo(id).escena, sec, nodo: id, npc: A.npcDe(id, v)}); if (f.duelo) lucha(id, f.duelo); } else lucha(id);
 	}
 	throw new Error('no avanza');
@@ -488,12 +489,12 @@ prueba('duelo con garantía: lo abre la fama; se aparta, se devuelve al ganar o 
 	eq(A.limpiar({formato: 2, apuesta: {nodo: 'zz', npc: q, n: 5}}).apuesta, null);
 });
 
-prueba('viajes: se pagan una vez, volver es gratis y la historia principal se termina sin pagar ninguno', () => {
+prueba('viajes: se pagan una vez, volver es gratis y la historia principal solo pide el pasaje a Ferrum, que se paga con lo ganado hasta entonces', () => {
 	limpio(); let v = A.leer(); const X = G.Economia, pago = Object.keys(G.ECONOMIA.viajes); v.superados = ['umbra/camino', 'nexoO']; v.vistas['prologo:antes'] = 1; v.nudos = 30; A.guardar(v);
 	eq(U.acciones('agua', v).map(a => [a.k, !!a.no]), [['viajar', true]]); cierto(/Te faltan 10.Cr/.test(U.htmlPanel('agua', v)) && /una sola vez/.test(U.htmlPanel('agua', v))); eq([A.jugar('agua'), X.viajar('agua', v), v.nudos], [false, false, 30]);
 	v.nudos = 50; eq([X.viajar('agua', v), v.nudos, X.viaje('agua', v), X.viajar('agua', v), v.nudos], [true, 10, 0, false, 10]); A.guardar(v); eq([A.leer().viajes, U.acciones('agua', A.leer())[0].k], [['agua'], 'historia']);
 	const viejo = A.vacio(); viejo.superados = ['agua']; eq(X.viaje('agua', viejo), 0, 'quien ya había ido no paga'); viejo.superados = []; viejo.previos = ['agua']; eq(X.viaje('agua', viejo), 0, 'tampoco en una nueva travesía');
-	limpio(); const fin = temporadaGratis(pago); cierto(A.temporada(fin), 'temporada sin viajes'); eq(fin.viajes, []);
+	limpio(); const fin = temporadaGratis(pago); cierto(A.temporada(fin), 'temporada con un solo pasaje'); eq(fin.viajes, ['rayo']);
 });
 
 prueba('trabajo de recuperación: solo sin blanca, paga lo suyo acertando o no, y se vuelve a preguntar', () => {

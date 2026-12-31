@@ -197,6 +197,7 @@ Game.Aventura = {
 		if (e && Game.ESCENAS[e] && Game.ESCENAS[e].s[p.sec]) return {escena: e, sec: p.sec, nodo: p.nodo, npc: p.npc};
 		if ((e = Game.Torneo.veredicto(v))) return e;
 		if (!A.vista("prologo", "antes", v) && !A.vista("prologo", "otra_travesia", v)) return {escena: "prologo", sec: v.travesia > 1 ? "otra_travesia" : "antes", nodo: "", npc: ""};
+		if ((e = Game.Economia.rescate(v))) return {escena: e, sec: "antes", nodo: "", npc: ""};
 		if (A.temporada(v) && !A.vista("cierre_t1", "antes", v)) return {escena: "cierre_t1", sec: "antes", nodo: "", npc: ""};
 		return null;
 	},
@@ -208,7 +209,7 @@ Game.Aventura = {
 		return {formato: 3, contenido: Game.Atlas.CONTENIDO, superados: [], previos: [], descubiertos: [], zonas: [], pasos: [], llaves: [], sellos: [], nuevos: [], destino: "", lugar: Game.AVENTURA.INICIO, nudos: 0, hitos: [], pistas: [], titulos: [],
 			contadores: {jugadas: 0, ganadas: 0, perdidas: 0, racha: 0, perdonadas: 0, exhumadas: 0, victorias_sin_exhumar: 0, porNodo: {}},
 			npcs: {}, banderas: {}, elecciones: {}, tendencia: 0, mano: "", manoPrevia: "", duelo: {}, vistas: {}, pendiente: null, viajes: [], apuesta: null, ultimo: "", actividad: null, codice: [], objetos: [], encargos: 0, acertijos: [], visita: null, visitas: {}, tiendas: {},
-			adornos: [], billetes: {}, compras: [], mapas: [], mapa: "", copa: {s: 0, hasta: 0, d: ""}, mapasN: 0, mapaDesde: 0, vitrina: 0, chatarra: {}, album: {f: [], p: 0, m: 0}, fichas: [], mercaderes: {}, chismes: [], paso: 0, travesia: 1};
+			adornos: [], billetes: {}, compras: [], mapas: [], mapa: "", copa: {s: 0, hasta: 0, d: ""}, bolsa: 0, mapasN: 0, mapaDesde: 0, vitrina: 0, chatarra: {}, album: {f: [], p: 0, m: 0}, fichas: [], mercaderes: {}, chismes: [], paso: 0, travesia: 1};
 	},
 	/** Guardado del formato 1 ({vencidos, lugar, respuestas}): lo ganado se conserva y Umbra y Ferrum quedan por jugar. */
 	migrar: function(r) {
@@ -267,7 +268,7 @@ Game.Aventura = {
 		v.llaves = lista(r.llaves, function(x) { return Object.prototype.hasOwnProperty.call(Game.AVENTURA_LLAVES, x); });
 		v.sellos = lista(r.sellos, nodo);
 		v.nuevos = lista(r.nuevos, function(x) { return typeof x === "string" && Game.Atlas.valido(x, v); });
-		v.viajes = lista(r.viajes, function(x) { return Object.prototype.hasOwnProperty.call(Game.ECONOMIA.viajes, x); });
+		v.viajes = lista(r.viajes, function(x) { return Object.prototype.hasOwnProperty.call(Game.ECONOMIA.viajes, x) || Object.prototype.hasOwnProperty.call(Game.ECONOMIA.pasajes, x); });
 		v.ultimo = texto(r.ultimo) ? r.ultimo : "";
 		if (r.apuesta && nodo(r.apuesta.nodo) && A.npc(r.apuesta.npc) && num(r.apuesta.n, 1, 1e4)) v.apuesta = {nodo: r.apuesta.nodo, npc: r.apuesta.npc, n: r.apuesta.n};
 		if (r.actividad && nodo(r.actividad.nodo) && Game.Actividades.de(r.actividad.nodo) && num(r.actividad.e, 0, Game.Actividades.rondas(r.actividad.nodo) - 1)) {
@@ -313,6 +314,9 @@ Game.Aventura = {
 			v.tiendas[k] = {m: cuenta(r.tiendas[k].m) ? r.tiendas[k].m : 0, s: cuenta(r.tiendas[k].s) ? r.tiendas[k].s : -1, ids: lista(r.tiendas[k].ids, cuenta).slice(0, 20)};
 		if (r.pendiente && nodo(r.pendiente.nodo) && texto(r.pendiente.sec)) v.pendiente = {nodo: r.pendiente.nodo, sec: r.pendiente.sec, npc: A.npc(r.pendiente.npc) ? r.pendiente.npc : ""};
 		if (nodo(r.lugar) && /superado|abierto/.test(A.estado(r.lugar, v))) v.lugar = r.lugar;
+		if (A.regionDe(v.lugar) && Game.Economia.viaje(v.lugar, v)) v.viajes.push(Game.Economia.tramo(v.lugar));   // ya estaba al otro lado antes de que hubiera pasaje
+		k = Game.Economia.pasajePendiente(v);
+		v.bolsa = k && num(r.bolsa, 1, k.precio) ? r.bolsa : 0;
 		k = r.formato === 2 ? 0 : num(r.contenido, 1, Game.Atlas.CONTENIDO) ? r.contenido : 1;
 		if (k < Game.Atlas.CONTENIDO) Game.Atlas.alDia(v, k);
 		if (nodo(r.destino) && Game.Atlas.conocimiento(r.destino, v) !== "nada") v.destino = r.destino;

@@ -15,7 +15,7 @@ const VOCES = {matamoscas: 'Matamoscas', sibila: 'Sibila', volantin: 'Volantín'
 // Tampoco tienen nombre propio (regla de Yei, misma fecha): en las escenas se escribe {clave} y aquí se cambia por el nombre de su criatura en la base ({caldera} = Water Elemental).
 const LUCES = ['apagada', 'candado'];
 const ALIAS = {bram: 'bram_kessel', rhea: 'rhea_vorn', dast: 'corvin_dast', odila: 'maestra_odila', hob: 'hob_calder', ivo: 'ivo_sarn', isaura: 'isaura_cobre', nell: 'nell', edda: 'edda_krell', lotte: 'lotte_brenn', lorne: 'lorne_vey',
-	moxy: 'doxy', quincy: 'quincy_tack', felix: 'anunciador', novato: 'novato_del_torneo', oren: 'oren', voluntad: 'voluntad', caminante: 'paso_curioso', calculista: 'paso_calculista', veterano: 'paso_veterano'};
+	moxy: 'doxy', quincy: 'quincy_tack', penny: 'penny_fairweather', monty: 'monty_flick', felix: 'anunciador', novato: 'novato_del_torneo', oren: 'oren', voluntad: 'voluntad', caminante: 'paso_curioso', calculista: 'paso_calculista', veterano: 'paso_veterano'};
 // nombres retirados
 // aventura/lore/prohibidos.txt (fuera de git, opcional): una palabra por línea que ninguna escena puede decir
 const RESERVADAS = fs.existsSync(path.join(__dirname, '..', 'aventura/lore/prohibidos.txt')) ? fs.readFileSync(path.join(__dirname, '..', 'aventura/lore/prohibidos.txt'), 'utf8').split(/\r?\n/).filter(Boolean) : [];
@@ -39,9 +39,9 @@ function contexto() {
 	Object.keys(VOCES).forEach(k => { if (!quien[k]) quien[k] = k; quien[simple(VOCES[k])] = quien[simple(VOCES[k])] || k; });
 	Object.keys(ALIAS).forEach(k => { quien[k] = ALIAS[k]; });
 	const sonidos = new Set(); leer('js/sonido/sound.js').replace(/^\t([A-Z][A-Z0-9_]*): \[/gm, (m, k) => { sonidos.add(k); sonidos.add(k.replace(/_\d$/, '')); return m; });
-	const encargos = json('aventura/encargos.json'), objetos = new Set(); encargos.forEach(e => e.objetos.forEach(o => objetos.add(o.id)));
+	const pasajes = json('aventura/economia.json').pasajes, encargos = json('aventura/encargos.json'), objetos = new Set(); encargos.forEach(e => e.objetos.forEach(o => objetos.add(o.id)));
 	const bazar = json('aventura/bazar.json');
-	return {G, bazar, extras, npcs, nombreDe, criaturas, hitos, nodos, quien, sonidos, encargos, objetos, npcIds: new Set(npcs.map(n => n.id)), hitoIds: new Set(hitos.map(h => h.id))};
+	return {G, bazar, extras, npcs, nombreDe, criaturas, hitos, nodos, quien, sonidos, encargos, objetos, pasajes, npcIds: new Set(npcs.map(n => n.id)), hitoIds: new Set(hitos.map(h => h.id))};
 }
 
 /** Mete en el texto los trozos comunes: [incluye: x] = aventura/escenas/partes/x.txt. */
@@ -74,6 +74,7 @@ function compilar(texto, id, C, err, elecciones) {
 		if ((m = /^venci[oó] (.+)$/.exec(c))) return r(['vencio', npc(m[1])]);
 		if (/^tras derrota$/.test(c)) return r(['trasDerrota']);
 		if ((m = /^superado (\S+)$/.exec(c))) return r(['superado', nodo(m[1])]);
+		if ((m = /^alcanza (\S+)$/.exec(c))) { if (!C.pasajes[m[1]]) mal('no existe el pasaje «' + m[1] + '» (aventura/economia.json)'); return r(['pasaje', m[1]]); }
 		if ((m = /^objeto (\S+)$/.exec(c))) { if (!C.objetos.has(m[1])) mal('no existe el objeto clave «' + m[1] + '» (aventura/encargos.json)'); return r(['objeto', m[1]]); }
 		mal('condición desconocida: «' + c + '»'); return ['nunca'];
 	});
@@ -107,7 +108,7 @@ function compilar(texto, id, C, err, elecciones) {
 			});
 			ult.l.push(o); continue;
 		}
-		if (ult && (ult.l.length < 2 || ult.l.length > 3)) mal('la elección «' + ult.id + '» debe tener 2 o 3 opciones');
+		if (ult && (ult.l.length < (ult.j ? 3 : 2) || ult.l.length > 3)) mal('la elección «' + ult.id + '» debe tener 2 o 3 opciones (3, si son cartas)');
 		ult = null;
 		if (l[0] === '[') {
 			if (!(m = /^\[([^:\]]+)(?::\s*(.*?))?\]$/.exec(l))) { mal('marca mal escrita: ' + l); continue; }
@@ -127,13 +128,14 @@ function compilar(texto, id, C, err, elecciones) {
 				const p = quien(q[1]); if (p === 'ulu') mal('Ulu no entra: siempre está sobre la caja'); pon({o: 'entra', q: p, e: gesto(p, q[2]), p: LADOS[q[3]]}); continue;
 			}
 			if (k === 'sale') { pon({o: 'sale', q: quien(v)}); continue; }
-			if (k === 'eleccion') {
+			if (k === 'eleccion' || k === 'trile') {   // trile = lo mismo, con las tres opciones como tres cartas boca abajo que se mueven
 				if (!/^[a-z0-9_]+$/.test(v)) mal('la elección necesita un id: [elección: algo]'); if (elecciones[v] && elecciones[v] !== id) mal('elección repetida en ' + elecciones[v]);
-				elecciones[v] = id; ult = pon({o: 'elige', id: v, l: []}); continue;
+				elecciones[v] = id; ult = pon(k === 'trile' ? {o: 'elige', id: v, l: [], j: 1} : {o: 'elige', id: v, l: []}); continue;
 			}
 			if (k === 'duelo') { pon({o: 'duelo', q: v === 'paso_*' ? v : npc(v)}); continue; }
 			if (k === 'carta' || k === 'sellar') { if (!C.extras.cartas[v]) mal('no existe la carta de la historia «' + v + '»'); pon(k === 'sellar' ? {o: 'carta', v, s: 1} : {o: 'carta', v}); continue; }   // sellar = un espíritu suelto entra en la carta (animación)
 			if (k === 'nudos' || k === 'coronas') { if (!(+v > 0 && +v <= 100)) mal('coronas fuera de 1-100'); pon({o: 'nudos', v: +v}); continue; }
+			if (k === 'bolsa') { if (!C.pasajes[v]) mal('no existe el pasaje «' + v + '» (aventura/economia.json)'); pon({o: 'bolsa', v}); continue; }
 			if (k === 'adorno') { if (!C.bazar.adornos.some(a => a.id === v)) mal('no existe el adorno «' + v + '» (aventura/bazar.json)'); pon({o: 'adorno', v}); continue; }   // regalo de la historia: Game.Bazar.dar
 			if (k === 'hito') { pon({o: 'hito', v: hito(v)}); continue; }
 			if (k === 'bandera') { if (!(q = /^([a-z_0-9]+)=(\S+)$/.exec(v))) mal('[bandera: x=y]'); else pon({o: 'bandera', k: q[1], v: q[2]}); continue; }
@@ -216,6 +218,7 @@ function construir(soloArchivos) {
 			e.objetos.forEach(o => { const t = Object.keys(o.tiendas); if (!t.length || t.some(x => !(C.npcs.find(y => y.id === x) || {}).tienda)) err.push('encargos.json: ' + o.id + ': quien lo vende no tiene tienda'); if (!(o.precio > 0 && o.precio <= 100) || !o.nombre || !o.texto || !o.pista) err.push('encargos.json: ' + o.id + ': precio (1-100) o textos'); });
 		});
 		Object.keys(esc).forEach(id => { if (Object.keys(esc[id].s).some(x => /^victoria:ronda/.test(x)) && !Object.keys(eco.actividades).some(k => eco.actividades[k].torneo && C.nodos[k] && C.nodos[k].escena === id)) err.push(id + ': victoria:rondaN solo sirve en un torneo'); });
+		Object.keys(eco.pasajes).forEach(k => { const p = eco.pasajes[k]; if (!C.nodos[k] || C.nodos[k].tipo !== 'region' || eco.viajes[k] || !(p.precio > 0 && p.precio <= eco.victoria_base.APRENDIZ) || !esc[p.escena] || !esc[p.rescate] || !p.asientos.every(a => C.bazar.billetes[a])) err.push('economia.json: pasaje ' + k + ': una región, escenas y asientos que existan, y un precio que se gane en un solo duelo fácil'); });
 		Object.keys(eco.actividades).forEach(k => { if (!C.nodos[k] || !C.nodos[k].duelos) err.push('economia.json: la actividad ' + k + ' no es un lugar con varios duelos'); });
 		Object.keys(eco.actividades).forEach(k => {
 			const t = eco.actividades[k].torneo; if (!t) return; const todos = t.inscritos.concat(t.campeona);
@@ -239,6 +242,7 @@ function bazar(C, err) {
 	Object.keys(B.billetes).forEach(t => { bien(B.billetes[t], t); B.billetes[t].red.forEach(id => { if (!C.nodos[id]) mal(t + ': no existe ' + id); }); });
 	B.adornos.forEach(a => { bien(a, a.id); if (['tablero', 'funda', 'borde', 'album', 'acabado', 'ulu'].indexOf(a.tipo) < 0) mal(a.id + ': tipo desconocido'); if (!!a.tiendas !== a.precio > 0) mal(a.id + ': precio y tiendas van juntos'); });
 	B.chatarra.forEach(x => bien(x, x.id));
+	if (!(B.venta.factor > 0 && B.venta.factor < 1) || !(B.venta.trasto > 0)) mal('venta: se compra siempre por menos de lo que vale');
 	B.moxy.adornos.forEach(id => { const a = B.adornos.find(x => x.id === id); if (!a || a.tiendas) mal('moxy: ' + id + ' no existe o se vende'); });
 	tienda(B.vitrina.tiendas, 'vitrina');
 	B.album.funciones.concat([B.album.paginas, B.album.huecos]).forEach(x => { bien(x, x.id || x.nombre); if (!x.tiendas || !(x.precios || [x.precio]).every(p => p > 0)) mal(x.nombre + ': le falta precio o tienda'); });

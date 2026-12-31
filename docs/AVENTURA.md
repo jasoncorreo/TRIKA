@@ -104,6 +104,17 @@ Vendedores sin tienda fija. Datos en `Game.AVENTURA_MERCADERES` (`js/datos/avent
 - **Quincy Tack** (`quincy_tack`): el único que vende mapas del tesoro. Solo aparece si hay un mapa que vender, y en cada visita trae además una pieza exclusiva (tablero, fundas o borde). Conviene tener coronas ahorradas para cuando aparezca, y así lo dicen Ulu y él.
 - **Añadir otro:** su ficha en `npcs.json` (con `tienda`) y `extras.json`, una entrada en `Game.AVENTURA_MERCADERES`, una escena cuya sección `antes` termine en `[tienda: …]`, voz, figura y ficha del Álbum de personajes.
 
+## Pasajes, taquilla y el embaucador (Yei, 31-dic-2026)
+
+Decisión de Yei, que cambia la anterior: **la historia puede pedir un pasaje, pero nadie se queda atascado por dinero.**
+
+- **Pasaje** (`pasajes` en `aventura/economia.json`; `Game.Economia.pasaje`, `tramo`, `pasajePendiente`): entrar en Ferrum cuesta 15 Cr, en carruaje o en tren, una sola vez. Aparece después de «Camino a Ferrum», así que no se salta ningún capítulo; la prueba termina la temporada pagándolo con lo ganado hasta ese punto. Quien ya había estado en Ferrum no paga. El precio nunca puede pasar de lo que da un duelo fácil (lo comprueba `npm run escenas`).
+- **Penny Fairweather** (`penny_fairweather`; campo `taquilla` de un lugar): vende **todos** los billetes (carruaje, tren, barco y barco volador). Está en Greenland, en el camino y en la Plaza del reloj. Se la conoce en `pasaje_ferrum.txt`, que dice cosas distintas si el dinero alcanza o no (`[si: alcanza rayo]`).
+- **Vender** (`Game.Bazar.vendibles`, `venta` en `aventura/bazar.json`): las tiendas con cartas compran adornos a mitad de precio y trastos. Nunca cartas, objetos de encargos, mapas, llaves, billetes ni lo ganado como premio. Pide un segundo toque.
+- **Monty Flick** (`monty_flick`, `embaucador.txt`; `Game.Economia.rescate`): sale **una sola vez**, si el pasaje no alcanza y se acaban de perder dos duelos seguidos. Los dos primeros intentos se pierden siempre y el tercero se gana siempre. No se paga por jugar. Deja una bolsa (`[bolsa: rayo]`, `v.bolsa`) que solo paga ese pasaje.
+- **`[trile: id]`** es una elección de tres opciones que se ve como tres cartas boca abajo que se mueven. Con «Reducir efectos», quietas.
+- El barco sigue siendo opcional; solo lo pediría la historia cuando pase por la costa. Falta el retrato de Penny y el de Monty: mientras tanto se ve su silueta. Nombres y precios, provisionales. Prueba: `test/prueba_pasajes.js`.
+
 ## El bazar: objetos, billetes y adornos
 
 Pedido de Yei (30-dic-2026). Datos en `aventura/bazar.json` (`npm run escenas` los valida y los pasa a `Game.BAZAR`), lógica en `js/juego/bazar.js`, dibujos en `js/grafica/adornos.js`, pantalla en `js/interfaz/mochila.js` y `tienda.js`. **Precios provisionales.**
@@ -116,7 +127,7 @@ Pedido de Yei (30-dic-2026). Datos en `aventura/bazar.json` (`npm run escenas` l
 | **Adornos** | Tableros, fundas (el dorso), bordes, encuadernaciones del Álbum y cosas para Ulu. Solo cambian el dibujo. Se ven en todos los modos, en la pantalla de quien los compró (`trika.adornos`); en Aprende, no el tablero. Se apagan en «Efectos y ayudas». El borde tapa el metal del nivel, pero no los remaches ni el color del dueño. |
 | **Vitrina** | Una sola carta Muy rara, la cosa más cara de la tienda. Nunca es de un jefe, una hazaña ni la historia. Al comprarla tarda en haber otra. |
 
-Reglas: la historia principal **nunca exige comprar** (lo comprueban `npm run escenas`, `npm run atlas` y `test/prueba_bazar.js`), se sabe qué se compra y nada da ventaja en un duelo. Un adorno sin precio no se vende: lo da una escena con `[adorno: id]` o Moxy.
+Reglas: la historia principal solo pide pagar un pasaje y **nunca exige comprar un objeto** (lo comprueban `npm run escenas`, `npm run atlas` y `test/prueba_bazar.js`), se sabe qué se compra y nada da ventaja en un duelo. Un adorno sin precio no se vende: lo da una escena con `[adorno: id]` o Moxy.
 
 ### El Álbum que se amplía (30-dic-2026, pedido de Yei)
 
@@ -151,7 +162,7 @@ La **Mochila** (botón del mapa o tecla B) enseña billetes, tu Álbum y sus lib
 - **Sin deudas:** nunca se pierde más de lo que hay en la cartera; el resto lo perdona la Orden del Compás. Con tres derrotas seguidas (`recuperacion`) dejan de contar para la fama.
 - **Trabajo:** con menos de 40 Cr, las tenderas de Greenland y de la Plaza ofrecen un encargo que paga siempre, sin duelo. Es la escena `trabajo_<tendera>.txt`; los id de sus elecciones empiezan por `trabajo_` y se vuelven a preguntar cada vez.
 - **Duelo con garantía** (`garantia`): contra quien ya venciste, desde Guardián y con fama. Se apartan coronas; al ganar vuelven y el premio es doble, al perder se quedan allí, y con empate o si el duelo no termina se devuelven.
-- **Viajes** (`viajes`): el primer viaje a un destino opcional se paga; volver es gratis. Un lugar de la historia principal no puede costar: la prueba termina la temporada sin pagar ninguno.
+- **Viajes** (`viajes`): el primer viaje a un destino opcional se paga; volver es gratis. Lo que pide la historia va aparte, en `pasajes`.
 - Un duelo se cobra una sola vez: `alTerminar` descarta un `id` ya resuelto y guarda todo a la vez.
 - Sin azar comprado, dinero real, premios diarios ni ofertas con prisa. **No hay cofres** (Yei, 26-dic-2026).
 
@@ -169,7 +180,7 @@ Lógica en `js/juego/actividades.js`; pantallas en `js/interfaz/mapa.js` y `codi
 - **Hoy:** la Copa (Ferrum, 60 Cr), Vivero Hundido (Umbra, 40 Cr) y Astillero sin Mar (Ferrum, 70 Cr).
 - **Patrocinio:** Edda Krell paga el pase a cambio de la mitad de las coronas del premio. Si se pierde, nada que deber; la pieza y el título son siempre del jugador.
 - **Escenas:** `antes` y `repetir` acaban en el primer duelo; cada `victoria:<npc>`, en el siguiente; la última, sin duelo.
-- **Objetos clave** (`aventura/encargos.json`, `Game.Objetos`; idea de Yei, 27-dic-2026): cosas que pide un encargo y que se compran en las tiendas. Una escena abre el encargo con `[bandera: <id>=busca]` y lo cierra con `[bandera: <id>=listo]`; para saber si ya se tiene algo, `[si: objeto <id>]`. Solo están a la venta mientras hacen falta, y el Diario dice qué falta y dónde buscarlo. Siempre son opcionales: **la historia principal nunca exige pagar**. Cada encargo dice cuándo aparece (`abre`, un lugar superado), el texto de su botón dorado (`empezar`) y lo que comenta Ulu en el mapa (`aviso`). El primero es el ojo de Remiendo (botón, hilo y aguja), en `t1_c1_convocatoria.txt`: tras el capítulo 2, Mili está en el bosque, un espíritu suelto la asusta y Remiendo se vuelve gigante por primera vez. El Mercado nocturno lo atiende Lorne o Lotte según la mano: lo que se venda allí debe tenerlo cada uno. Un objeto nuevo necesita su dibujo en `Game.TiendaUI.icono`.
+- **Objetos clave** (`aventura/encargos.json`, `Game.Objetos`; idea de Yei, 27-dic-2026): cosas que pide un encargo y que se compran en las tiendas. Una escena abre el encargo con `[bandera: <id>=busca]` y lo cierra con `[bandera: <id>=listo]`; para saber si ya se tiene algo, `[si: objeto <id>]`. Solo están a la venta mientras hacen falta, y el Diario dice qué falta y dónde buscarlo. Siempre son opcionales: **la historia principal nunca exige un encargo**. Cada encargo dice cuándo aparece (`abre`, un lugar superado), el texto de su botón dorado (`empezar`) y lo que comenta Ulu en el mapa (`aviso`). El primero es el ojo de Remiendo (botón, hilo y aguja), en `t1_c1_convocatoria.txt`: tras el capítulo 2, Mili está en el bosque, un espíritu suelto la asusta y Remiendo se vuelve gigante por primera vez. El Mercado nocturno lo atiende Lorne o Lotte según la mano: lo que se venda allí debe tenerlo cada uno. Un objeto nuevo necesita su dibujo en `Game.TiendaUI.icono`.
 - **Figuras de una sola imagen** (`figuras` en `aventura/extras.json` → `Game.FIGURAS`): apariciones como Remiendo gigante. Entran y salen con `[entra: Remiendo centro]`, sin expresión, y nunca hablan. Imágenes de los Mentores en `img/aventura/mentores/`.
 - **Códice** (`aventura/codice.json`): objetos que no son cartas. `de` dice de dónde sale cada uno: `nodo` (superar un lugar), `actividad`, `tablon` o `tienda` con `precio` fijo. Imagen `img/aventura/codice/<id>.webp`. Es una pantalla aparte del Álbum (Yei). Nunca dice cuántas piezas hay. Se conserva en otra travesía y se llena solo para quien ya había superado un lugar.
 - **Tablón del Gremio** (Greenland y Plaza del reloj, tras el Camino a Ferrum): un encargo a la vista, que se cobra solo al cumplirlo en un duelo normal, y acertijos de un turno (`js/datos/acertijos.js`, formato de las lecciones de Aprende). Pagan la primera vez y se repiten gratis; todos resueltos dan una pieza. La prueba comprueba que cada acertijo tiene una sola casilla buena.

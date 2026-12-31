@@ -1,0 +1,51 @@
+# La estación de Umbra (Yei, 31-dic-2026): Penny Fairweather vende todos los billetes. El pasaje a Ferrum lo pide la historia y se paga una sola vez (Game.Economia.pasaje).
+# Se cuenta desde el mapa del mundo, con «Camino a Ferrum» ya superado. No es la carreta de Nell: ella no lleva pasajeros.
+[título: Asientos para Ferrum]
+
+=== antes
+[fondo: camino_ferrum]
+[música: umbra]
+Donde termina el bosque hay un andén con un solo banco, un carruaje y un tren que echa humo con muchas ganas.
+[entra: Penny (alegre) derecha]
+Penny (alegre): ¡Carruaje, tren, barco y barco volador! El carruaje llega. Los demás, además, presumen.
+Penny (alegre): Penny Fairweather. Me sé todos los horarios de memoria. Menos el de comer.
+Ulu (duda): ¿Y cuál te gusta más?
+Penny (duda): Ninguno. No he viajado nunca. Me mareo hasta en las sillas.
+Ulu (duda): Está sentada en el suelo. Pensé que era por gusto.
+[elección: pasaje_asiento]
+> ¿Y cómo sabes que llegan?
+> ¿Hay sitio para una lechuza?
+[si: opción 1]
+Penny (alegre): Porque vuelven. Y porque la gente que vuelve me cuenta cosas. Tengo tres libretas llenas de sitios.
+[si no]
+Penny (alegre): Las lechuzas no pagan. Si se posa en el sombrero de alguien, eso ya lo hablan entre ellos.
+[fin]
+Penny (neutral): A Ferrum, quince coronas. Ventanilla no cobro. Asomarse sí: es por las gorras.
+Ulu (habla): El camino enseña mucho. El asiento blando, también.
+[si: alcanza rayo]
+Penny (alegre): Se paga una vez y ya. La vuelta va incluida: si no volvieras, me quedaría sin saber cómo es.
+[si no]
+Penny (duda): Te faltan unas pocas. No pongas esa cara, que el tren se la cree y se retrasa.
+Penny (alegre): En la plaza siempre hay quien juega. Gana un par de duelos y te guardo el sitio.
+Ulu (habla): Un bolsillo vacío pesa poco. Es lo único bueno que tiene.
+[fin]
+
+=== repetir
+[fondo: camino_ferrum]
+[música: umbra]
+[entra: Penny (alegre) derecha]
+[si: alcanza rayo]
+[varía]
+Penny (alegre): ¿Carruaje o tren? El carruaje llega despeinado. El tren, con hollín. Elige peinado.
+[o]
+Penny (alegre): Quedan dos asientos y los dos miran hacia delante. Dicen que ayuda. Yo no lo he comprobado.
+[fin]
+[si no]
+[varía]
+Penny (neutral): Tu sitio sigue guardado. Le puse mi bufanda encima, para que no se lo lleve nadie.
+Penny (alegre): Un par de duelos, algo que ya no uses, un trabajito con Nell. Quince coronas se juntan pronto.
+[o]
+Penny (duda): El maquinista pregunta por ti. Le dije que estabas al caer. No le dije de dónde.
+Ulu (habla): Quien no llega hoy, llega con más ganas mañana.
+[fin]
+[fin]

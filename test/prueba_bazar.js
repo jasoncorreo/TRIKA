@@ -53,14 +53,14 @@ prueba('un tesoro de principio a fin: se compra, aparece en el mapa, Moxy está 
 
 prueba('billetes: solo a lugares que ya se conocen y se pueden pisar; cada red tiene los suyos; incluyen el primer viaje de pago; se gastan', () => {
 	const v = rico(); eq(B.destinos('nada', v), []); eq(B.viajar('tren', 'ferrum/plaza', v), false, 'sin billete');
-	for (const q of ['nell', 'edda_krell', 'lotte_brenn']) for (const x of hay(q, v, 'billete')) cierto(B.comprar(q, 'billete', x, v)); eq(Object.keys(v.billetes).sort(), ['barco', 'tren', 'volador']);
+	for (const q in G.NPCS) for (const x of hay(q, v, 'billete')) { eq(q, 'penny_fairweather', 'solo ella vende billetes'); cierto(B.comprar(q, 'billete', x, v)); } eq(Object.keys(v.billetes).sort(), ['barco', 'carruaje', 'tren', 'volador']);
 	cierto(B.destinos('tren', v).every(id => D.billetes.tren.red.indexOf(id) >= 0) && B.destinos('tren', v).length === 3); cierto(B.destinos('barco', v).indexOf('agua') >= 0 && B.destinos('barco', v).indexOf('isla') < 0, 'la isla aún no se conoce'); cierto(B.destinos('volador', v).length > 15 && B.destinos('volador', v).every(id => !A.nodo(id).region && id !== v.lugar));
 	const n = v.billetes.tren; cierto(B.viajar('tren', 'ferrum/plaza', v)); eq([v.lugar, v.billetes.tren || 0], ['ferrum/plaza', n - 1]); eq(B.viajar('volador', 'isla', v), false);
 	const w = rico(['bosque', 'umbra/molen', 'umbra/faroles', 'umbra/molino_greta', 'umbra/cruce', 'umbra/camino']), de = A.todos().filter(id => G.Economia.viaje(id, w) && A.estado(id, w) === 'abierto' && G.Atlas.conocimiento(id, w) === 'descubierto'); cierto(de.length, 'ningún viaje de pago que probar'); w.billetes = {volador: 1}; const cr = w.nudos; cierto(B.viajar('volador', de[0], w)); eq([w.nudos, G.Economia.viaje(de[0], w), w.billetes], [cr, 0, {}], 'pagado con el billete');
-	const m = rico(); m.billetes = {tren: B.MAX_BILLETES}; cierto(!B.comprar('nell', 'billete', 'tren', m), 'tope');
+	const m = rico(); m.billetes = {tren: B.MAX_BILLETES}; cierto(!B.comprar('penny_fairweather', 'billete', 'tren', m), 'tope');
 });
 
-prueba('la historia nunca exige comprar: ningún lugar de la historia principal depende de un mapa ni de una llave', () => {
+prueba('la historia solo pide un pasaje, nunca un objeto: ningún lugar de la historia principal depende de un mapa ni de una llave', () => {
 	const abre = JSON.stringify(A.todos().filter(id => A.nodo(id).capitulo).map(id => [A.nodo(id).abre, A.nodo(id).requiere])) + JSON.stringify([G.AVENTURA].concat(Object.values(G.AVENTURA_REGIONES)).map(g => g.RUTAS.map(r => [r.abre, r.corte])));
 	cierto(!/mapa:|compra:/.test(abre));
 });

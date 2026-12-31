@@ -154,7 +154,12 @@
    {"si": "vence:isaura_cobre", "t": "La campanita del cinturón es para que la grande no se sienta sola. Sin el auricular habla tan bajito que hay que acercarse. Por eso se lo pone."}]},
   {"id": "quincy_tack", "oficio": "Buhonero de mapas", "edad": "48 años", "lugar": "De paso", "paginas": [
    {"t": "Lleva el forro del abrigo lleno de mapas y un bigote que termina en dos espirales. Los dibuja él. «Caros, sí. Falsos, nunca». Viaja con Prisa, un perezoso de carga que no la tiene. Siempre está a punto de irse."},
-   {"si": {"o": ["mapa:umbra/templo", "mapa:cala", "mapa:ferrum/desvan", "mapa:pozo"]}, "t": "Fue a buscar un tesoro una sola vez y llegó segundo. Desde entonces dibuja el camino y deja que vayan otros."}]}
+   {"si": {"o": ["mapa:umbra/templo", "mapa:cala", "mapa:ferrum/desvan", "mapa:pozo"]}, "t": "Fue a buscar un tesoro una sola vez y llegó segundo. Desde entonces dibuja el camino y deja que vayan otros."}]},
+  {"id": "penny_fairweather", "oficio": "Vende los billetes", "edad": "31 años", "lugar": "Todas las estaciones", "paginas": [
+   {"t": "Se sabe de memoria todos los horarios: el del carruaje, el del tren, el del barco y el del barco volador. El de comer, no. Ventanilla no cobra. Asomarse sí: es por las gorras."},
+   {"si": "lugar:ferrum/plaza", "t": "No ha viajado nunca. Se marea hasta en las sillas. A quien vuelve le pide que se lo cuente todo, y lo apunta. Va por la tercera libreta."}]},
+  {"id": "monty_flick", "oficio": "Feriante, dice él", "edad": "36 años", "lugar": "Donde no lo busquen", "paginas": [
+   {"t": "Tres cartas de cartón, una mesa plegable y una manga muy ancha. Lleva tres relojes en un brazo y ninguno es suyo. No es mala persona: es alérgico a madrugar."}]}
  ],
  "mentores": [
   {"id": "ulu", "de": "", "nombre": "Ulu", "que": "Una lechuza de cristal", "paginas": [
