@@ -243,6 +243,9 @@ Game.filasAyudas = function() {
 	if (Game.Globos)   // AVENTURA (25-dic-2026): frases del rival durante el duelo
 		filas.push({texto: "Frases del rival (Aventura)", ayuda: "En Aventura, tu rival comenta la partida de vez en cuando", on: Game.Globos.activos(), js: "Game.Globos.alternar()",
 			hacer: function() { Game.Globos.alternar(); }});
+	if (Game.Adornos && Game.Adornos.hay())   // ADORNOS (30-dic-2026): lo comprado en la Aventura se ve en todos los modos; apagado, todo como siempre
+		filas.push({texto: "Adornos comprados", ayuda: "Tablero, fundas, bordes y Álbum que compraste en la Aventura. Se eligen en la Mochila", on: Game.Adornos.activos(), js: "Game.Adornos.alternar()",
+			hacer: function() { Game.Adornos.alternar(); }});
 	return filas;
 };
 

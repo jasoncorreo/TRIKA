@@ -1,5 +1,5 @@
 [
- {"id": "astilla", "nombre": "Astilla del molino viejo", "de": {"nodo": "umbra/molen"}, "texto": "Alguien la guardó en un trapo con harina. En las noches de viento cruje, como si el molino siguiera entero.", "pista": "En Molen todavía cruje algo."},
+ {"id": "astilla", "nombre": "Astilla del molino viejo", "de": {"nodo": "umbra/molen"}, "texto": "Alguien la guardó en un trapo con harina. En las noches de viento cruje, como si el molino siguiera entero.", "pista": "En Greenland todavía cruje algo."},
  {"id": "mecha", "nombre": "Mecha de Tam", "de": {"nodo": "umbra/faroles"}, "texto": "Lleva encendida desde aquella noche. Tam jura que no la sopla porque no quiere, no porque no pueda.", "pista": "Un farolero nunca tira una mecha buena."},
  {"id": "grano", "nombre": "El grano que no se muele", "de": {"nodo": "umbra/molino_greta"}, "texto": "Greta lo apartó de la tolva tres veces. La cuarta te lo dio a ti, para que dejara de volver.", "pista": "Greta separa a mano lo que brilla."},
  {"id": "candado", "nombre": "Candado partido", "de": {"nodo": "umbra/camino"}, "texto": "Pesa más roto que cerrado. En el ojo de la llave queda un hilo de luz que nadie sabe apagar.", "pista": "Algo se rompió en el Camino a Ferrum."},

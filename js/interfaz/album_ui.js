@@ -4,6 +4,7 @@
  * PANTALLA DEL ÁLBUM COLECCIONADOR (24-dic-2026): códice a pantalla completa (#album) con las colecciones, los filtros, la ficha de cada carta y
  * la ceremonia de revelado de las nuevas. Los datos son de Game.Album (js/juego/album.js); aquí solo se pintan.
  * Reglas de contenido: NUNCA se muestra el número de carta, de set o de criatura, ni totales (ni en title, aria-label o alt).
+ * Empieza sencillo (30-dic-2026): estadísticas, leyendas y familias se compran en las tiendas de la Aventura (AlbumUI.tiene); jugar nunca depende de ellas.
  * Las funciones html* devuelven texto (sin DOM) para poder probarlas en Node (test/prueba_album_ui.js).
  * AlbumUI.abrir({todo: true}) = «Vista de pruebas»: todo obtenido y estados simulados, solo en memoria.
  */
@@ -20,6 +21,10 @@ Game.AlbumUI = {
 	datos: null,       // datos del Álbum que se están mostrando
 	col: [],           // Game.Album.colecciones(datos)
 	filtros: null,
+	compras: null,     // Game.Album.compras(): lo que se ha ampliado
+	espacio: null,     // Game.Album.espacio(datos): sitio y cartas en depósito
+	familias: null,    // Game.Album.familias(datos), solo mientras se miran
+	porFamilia: false, // capítulos por familia en vez de por colección
 	abiertos: {},      // capítulos desplegados (por nombre de colección)
 	recien: {},        // ids recién revelados: conservan la insignia «Nueva» hasta cerrar
 	masFiltros: false,
@@ -67,6 +72,11 @@ Game.AlbumUI = {
 			'" onerror="this.onerror=null;this.src=\'basico/img/c/' + (+criatura || 0) + '.jpg\'">';
 	},
 
+	/** ¿Se tiene esa función del Álbum ("cronica", "leyendas" o "familias")? En la vista de pruebas, todas. */
+	tiene: function(id) { var U = Game.AlbumUI; return U.todo || !!U.compras && U.compras.f.indexOf(id) >= 0; },
+	/** Capítulos que se están mirando: colecciones o familias. */
+	capitulos: function() { var U = Game.AlbumUI; return U.porFamilia && U.familias || U.col; },
+
 	esNueva: function(f) { return !!(f.nueva || Game.AlbumUI.recien[f.id]); },
 
 	/** Una carta de la rejilla. `quieta` = no se abre (rejilla del revelado). */
@@ -79,40 +89,42 @@ Game.AlbumUI = {
 		tag = quieta ? "div" : "button";
 		pie = est === "vista" ? '<b class="al-nombre al-oculto">Vista</b>' : '<b class="al-nombre">' + U.esc(nombre) + '</b>';
 		return '<' + tag + ' class="' + clase + '"' + U.estiloRz(f) + (quieta ? '' : ' type="button" data-acc="ficha"') + ' data-id="' + f.id + '" aria-label="' +
-			U.esc((nombre || "Carta avistada") + ", " + f.rarezaNombre + (est === "perdida" ? ", perdida" : "") + (U.esNueva(f) ? ", nueva" : "")) + '">' +
+			U.esc((nombre || "Carta avistada") + ", " + f.rarezaNombre + (est === "perdida" ? ", perdida" : "") + (f.deposito ? ", en depósito" : "") + (U.esNueva(f) ? ", nueva" : "")) + '">' +
 			'<span class="al-arte">' + U.mini(f.criatura) + '</span>' +
 			'<span class="al-placa">' + pie + '<small class="al-rz">' + U.esc(f.rarezaNombre) + '</small></span>' +
 			(est === "perdida" ? '<span class="al-grieta" aria-hidden="true"></span><i class="al-marca">Perdida</i>' : '') +
 			(est === "obtenida" && f.foil ? '<span class="al-brillo" aria-hidden="true"></span>' : '') +
 			(U.esNueva(f) && est === "obtenida" ? '<i class="al-nueva">Nueva</i>' : '') +
+			(f.deposito ? '<i class="al-guardada">En depósito</i>' : '') +
 			'</' + tag + '>';
 	},
 
-	filtrosNuevos: function() { return {texto: "", rareza: "", elemento: "", nivel: "", estado: "", orden: "coleccion"}; },
+	filtrosNuevos: function() { return {texto: "", rareza: "", elemento: "", nivel: "", familia: "", estado: "", orden: "coleccion"}; },
 
 	/** ¿Hay algún filtro (no cuenta el orden)? Con filtros no se enseñan siluetas. */
 	filtrando: function() {
 		var f = Game.AlbumUI.filtros;
-		return !!(f && (f.texto || f.rareza !== "" || f.elemento !== "" || f.nivel !== "" || f.estado !== ""));
+		return !!(f && (f.texto || f.rareza !== "" || f.elemento !== "" || f.nivel !== "" || f.familia !== "" || f.estado !== ""));
 	},
 
 	/** ¿La carta (conocida) pasa los filtros? De las vistas no se sabe nombre, elemento ni nivel. */
 	pasa: function(x) {
 		var U = Game.AlbumUI, f = U.filtros;
 		if (!x.estado) return !U.filtrando();
-		if ((f.texto || f.elemento !== "" || f.nivel !== "") && x.estado === "vista") return false;
+		if ((f.texto || f.elemento !== "" || f.nivel !== "" || f.familia !== "") && x.estado === "vista") return false;
 		if (f.texto && U.normal(x.nombre).indexOf(U.normal(f.texto)) < 0) return false;
 		if (f.rareza !== "" && x.rareza !== +f.rareza) return false;
 		if (f.elemento !== "" && x.elementoId !== +f.elemento) return false;
 		if (f.nivel !== "" && x.nivel !== +f.nivel) return false;
+		if (f.familia !== "" && x.familias.indexOf(+f.familia) < 0) return false;
 		return !f.estado || x.estado === f.estado;
 	},
 
 	/** Las cartas conocidas que pasan los filtros, en el orden elegido (sin siluetas). Es la lista por la que se mueve la ficha. */
 	lista: function() {
-		var U = Game.AlbumUI, orden = U.filtros.orden, out = [], n = 0;
-		U.col.forEach(function(c) {
-			c.fichas.forEach(function(x) { if (x.estado && U.pasa(x)) out.push({f: x, i: n++}); });
+		var U = Game.AlbumUI, orden = U.filtros.orden, out = [], n = 0, ya = {};
+		(orden === "coleccion" ? U.capitulos() : U.col).forEach(function(c) {   // por familias, una carta puede salir dos veces: cuenta una
+			c.fichas.forEach(function(x) { if (x.estado && !ya[x.id] && U.pasa(x)) { ya[x.id] = 1; out.push({f: x, i: n++}); } });
 		});
 		if (orden !== "coleccion") {
 			var clave = {
@@ -143,7 +155,21 @@ Game.AlbumUI = {
 		Object.keys(r.porRareza || {}).map(Number).sort(function(a, b) { return a - b; }).forEach(function(n) {
 			h += dato(r.porRareza[n], U.esc(U.rarezaNombre(n)), ' style="--rz:' + U.esc(U.rarezaColor(n)) + '"');
 		});
-		return '<dl class="al-resumen">' + h + '</dl>';
+		return '<dl class="al-resumen">' + h + '</dl>' + U.htmlSitio();
+	},
+
+	/** Cuánto sitio queda y qué hay en depósito. En la vista de pruebas no hay límite. */
+	htmlSitio: function() {
+		var U = Game.AlbumUI, e = U.espacio;
+		if (U.todo || !e) return "";
+		if (e.guardadas) return '<p class="al-sitio lleno">' + (e.guardadas === 1 ? "Hay 1 carta tuya en depósito: Nell te la guarda" : "Hay " + e.guardadas + " cartas tuyas en depósito: Nell te las guarda") + " hasta que tengas páginas nuevas. Se venden en las tiendas de la Aventura.</p>";
+		return '<p class="al-sitio">' + (e.libres ? "Te " + (e.libres === 1 ? "queda sitio para 1 carta" : "queda sitio para " + e.libres + " cartas") + "." : "No queda sitio: la próxima carta esperará en depósito hasta que tengas páginas nuevas.") + "</p>";
+	},
+	/** Lo que aún se puede ampliar, en una línea (nada si ya está todo). Los libros de personajes y de Mentores no son de aquí: solo existen en la Aventura. */
+	htmlAmpliar: function(ids) {
+		var U = Game.AlbumUI, l = Game.BAZAR.album.funciones.filter(function(x) { return !U.tiene(x.id) && (ids || ["cronica", "leyendas", "familias"]).indexOf(x.id) >= 0; }).map(function(x) { return "<b>" + U.esc(x.nombre) + "</b>"; });
+		if (!l.length) return "";
+		return '<p class="al-ampliar"><span aria-hidden="true">✦</span> Se puede ampliar: ' + (l.length > 1 ? l.slice(0, -1).join(", ") + " y " + l[l.length - 1] : l[0]) + ", en las tiendas de la Aventura.</p>";
 	},
 
 	htmlFiltros: function() {
@@ -161,9 +187,18 @@ Game.AlbumUI = {
 			'<div class="al-busca"><input type="search" data-f="texto" placeholder="Buscar por nombre" aria-label="Buscar por nombre" autocomplete="off" spellcheck="false" value="' + U.esc(f.texto) + '">' +
 			'<button type="button" class="al-b al-toggle" data-acc="filtros" aria-expanded="' + (U.masFiltros ? "true" : "false") + '">Filtros</button></div>' +
 			'<div class="al-sels">' + sel("rareza", "Rareza", rz) + sel("elemento", "Elemento", el) + sel("nivel", "Nivel", nv) +
+			(U.tiene("familias") ? sel("familia", "Familia", [["", "Todas"]].concat(U.familiasMias())) : "") +
 			sel("estado", "Estado", [["", "Todos"], ["obtenida", "Obtenidas"], ["vista", "Vistas"], ["perdida", "Perdidas"]]) +
-			sel("orden", "Orden", U.ORDENES) +
-			'<button type="button" class="al-b al-limpiar" data-acc="limpiar">Limpiar</button></div></div>';
+			sel("orden", "Orden", U.ORDENES.filter(function(o) { return o[0] !== "usadas" || U.tiene("cronica"); }).map(function(o) { return o[0] === "coleccion" && U.porFamilia ? [o[0], "Por familia"] : o; })) +
+			'<button type="button" class="al-b al-limpiar" data-acc="limpiar">Limpiar</button></div></div>' +
+			(U.tiene("familias") ? '<div class="al-modo" role="group" aria-label="Cómo se agrupan"><button type="button" class="al-b' + (U.porFamilia ? "" : " activo") + '" data-acc="agrupar" data-arg="" aria-pressed="' + !U.porFamilia + '">Colecciones</button>' +
+				'<button type="button" class="al-b' + (U.porFamilia ? " activo" : "") + '" data-acc="agrupar" data-arg="1" aria-pressed="' + !!U.porFamilia + '">Familias</button></div>' : "");
+	},
+	/** Familias de las cartas que ya se tienen (o se tuvieron): [[n, nombre]], por orden alfabético. */
+	familiasMias: function() {
+		var hay = {};
+		Game.AlbumUI.col.forEach(function(c) { c.fichas.forEach(function(x) { if (x.estado && x.estado !== "vista") x.familias.forEach(function(n) { hay[n] = 1; }); }); });
+		return Object.keys(hay).map(function(n) { return [+n, Game.Album.familiaNombre(+n)]; }).sort(function(a, b) { return a[1] < b[1] ? -1 : 1; });
 	},
 
 	/** Un capítulo (colección). Cerrado no pinta sus cartas. */
@@ -184,7 +219,7 @@ Game.AlbumUI = {
 		var U = Game.AlbumUI, h;
 		if (!U.col.length)
 			return '<div class="al-vacio"><p class="al-vacio-t">Las páginas aún están en blanco.</p><p>Juega una partida contra la CPU o en red: las cartas que veas y ganes quedarán escritas aquí.</p></div>';
-		if (U.filtros.orden === "coleccion") h = U.col.map(U.htmlCapitulo).join("");
+		if (U.filtros.orden === "coleccion") h = U.capitulos().map(U.htmlCapitulo).join("");
 		else {
 			h = U.lista().map(function(x) { return U.htmlCarta(x); }).join("");
 			if (h) h = '<div class="al-rejilla">' + h + '</div>';
@@ -195,10 +230,10 @@ Game.AlbumUI = {
 	/** Pantalla entera (portada, filtros, colecciones y la capa de ficha / revelado). */
 	htmlPantalla: function() {
 		var U = Game.AlbumUI;
-		return '<div class="al-base"><div class="al-barra"><button type="button" class="al-b al-volver" data-acc="cerrar">‹ Volver</button>' +
+		return '<div class="al-base"><div class="al-cantos" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="al-barra"><button type="button" class="al-b al-volver" data-acc="cerrar">‹ Volver</button>' +
 			(U.todo ? '<span class="al-pruebas">Vista de pruebas</span>' : '') +
 			'<button type="button" class="al-b al-x" data-acc="cerrar" aria-label="Cerrar el Álbum">✕</button></div>' +
-			'<header class="al-portada"><h1>Álbum</h1><div class="al-orla" aria-hidden="true">◆</div>' + U.htmlResumen(Game.Album.resumen(U.datos)) + '</header>' +
+			'<header class="al-portada"><h1>Álbum</h1><div class="al-orla" aria-hidden="true">◆</div>' + U.htmlResumen(Game.Album.resumen(U.datos)) + U.htmlAmpliar() + '</header>' +
 			U.htmlFiltros() + '<div id="al-cuerpo">' + U.htmlCuerpo() + '</div></div><div class="al-capa" id="al-capa" hidden></div>';
 	},
 
@@ -239,7 +274,8 @@ Game.AlbumUI = {
 		v = f.valores || [];
 		elem = '<span class="al-elem">' + (f.elementoId ? '<img alt="" src="basico/img/e/' + f.elementoId + '.png">' : '<i class="al-neutro" aria-hidden="true">◇</i>') +
 			U.esc(M.ELEM_NOMBRE[f.elemento] || f.elemento) + '</span>';
-		h += '<h2>' + U.esc(f.nombre) + '</h2>' + rz + '<p class="al-col">' + U.esc(f.coleccion) + '</p>' +
+		h += '<h2>' + U.esc(f.nombre) + '</h2>' + rz + '<p class="al-col">' + U.esc(f.coleccion) + (U.tiene("familias") ? " · " + f.familias.map(function(n) { return U.esc(Game.Album.familiaNombre(n)); }).join(" · ") : "") + '</p>' +
+			(f.deposito ? '<p class="al-sitio lleno">En depósito: Nell te la guarda. Es tuya, pero no puede viajar contigo hasta que tengas páginas nuevas.</p>' : '') +
 			'<div class="al-atributos"><span class="al-estrellas" role="img" aria-label="Nivel ' + f.nivel + '">' + new Array(f.nivel + 1).join("★") +
 			'<i>' + new Array(6 - f.nivel).join("★") + '</i></span>' + elem + '</div>' +
 			'<div class="al-numeros"><div class="al-cruz" role="img" aria-label="Arriba ' + M.rank(v[0]).replace(/<[^>]*>/g, "") + ', derecha ' + M.rank(v[1]).replace(/<[^>]*>/g, "") +
@@ -247,17 +283,19 @@ Game.AlbumUI = {
 		for (i = 0; i < 4; i++) h += '<b class="al-v' + i + '">' + M.rank(v[i]) + '</b>';
 		h += '<i aria-hidden="true"></i></div><div class="al-coste"><b>' + f.coste + '</b><small>Coste de maná</small></div></div>' +
 			(f.habilidad ? '<section class="al-hab"><h3>Habilidad</h3><p>' + U.esc(f.habilidad) + '</p></section>' :
-				'<section class="al-hab sin"><h3>Habilidad</h3><p>Habilidad por revelar</p></section>') +
-			'<p class="al-lore">' + U.esc(f.lore || "Su historia aún no se ha escrito.") + '</p>';
-		U.ESTADISTICAS.forEach(function(s) {
+				'<section class="al-hab sin"><h3>Habilidad</h3><p>Habilidad por revelar</p></section>');
+		if (U.tiene("leyendas")) h += '<p class="al-lore">' + U.esc(f.lore || "Su historia aún no se ha escrito.") + '</p>';
+		if (U.tiene("cronica")) { U.ESTADISTICAS.forEach(function(s) {
 			var n = (f.stats && f.stats[s[0]]) || 0;
 			stats += '<div><dt>' + s[1] + '</dt><dd>' + (n || "—") + '</dd></div>';
 		});
 		for (i = 0; i < 5; i++) pips += '<i' + (i < f.afinidad ? ' class="si"' : '') + '></i>';
 		h += '<h3 class="al-sec">Crónica</h3><div class="al-afinidad"><span>Afinidad</span><span class="al-pips" role="img" aria-label="Afinidad ' +
 			(f.afinidad ? "marcada " + ["", "muy baja", "baja", "media", "alta", "muy alta"][f.afinidad] : "sin despertar") + '">' + pips + '</span></div>' +
-			'<dl class="al-stats">' + stats + '</dl><dl class="al-stats al-fechas"><div><dt>Primera vez vista</dt><dd>' + U.fecha(f.vista || f.obtenida) + '</dd></div>' +
+			'<dl class="al-stats">' + stats + '</dl>'; }
+		if (U.tiene("leyendas")) h += '<dl class="al-stats al-fechas"><div><dt>Primera vez vista</dt><dd>' + U.fecha(f.vista || f.obtenida) + '</dd></div>' +
 			'<div><dt>Obtenida</dt><dd>' + U.fecha(f.obtenida) + '</dd></div>' + (f.origen ? '<div><dt>Dónde</dt><dd>' + U.esc(f.origen) + '</dd></div>' : '') + '</dl>';
+		h += U.htmlAmpliar(["cronica", "leyendas"]);
 		return h + (todo ? U.htmlSimular(est) : '') + '</div></div>' + U.htmlNavegacion() + '</div>';
 	},
 
@@ -282,7 +320,7 @@ Game.AlbumUI = {
 		h = '<div class="al-revelado' + (r.vuelta ? ' vuelta' : '') + '"' + U.estiloRz(f) + ' role="dialog" aria-modal="true" aria-label="Carta nueva">' +
 			'<h2>Una carta nueva</h2><div class="al-escena"><span class="al-destello" aria-hidden="true"></span><span class="al-brasas" aria-hidden="true">' + brasas + '</span>' +
 			'<button type="button" class="al-giro" data-acc="voltear" aria-label="' + (r.vuelta ? U.esc(f.nombre + ", " + f.rarezaNombre) : "Revelar la carta") + '">' +
-			'<span class="al-cara al-dorso" aria-hidden="true"><img alt="" src="img/card-back.png"></span>' +
+			'<span class="al-cara al-dorso" aria-hidden="true"><i></i></span>' +
 			'<span class="al-cara al-frente' + (f.foil ? ' foil' : '') + '" aria-hidden="true"><span class="al-arte">' + U.grande(f.criatura) + '</span>' +
 			(f.foil ? '<span class="al-brillo"></span>' : '') + '</span></button></div>' +
 			'<div class="al-leyenda" aria-live="polite"><p class="al-pista">Toca la carta para revelarla</p>' +
@@ -307,7 +345,11 @@ Game.AlbumUI = {
 	cargar: function() {
 		var U = Game.AlbumUI;
 		if (!U.todo) U.datos = Game.Album.leer();
+		U.compras = Game.Album.compras();
+		U.espacio = Game.Album.espacio(U.datos, U.compras);
 		U.col = Game.Album.colecciones(U.datos);
+		if (!U.tiene("familias")) U.porFamilia = false;
+		U.familias = U.porFamilia ? Game.Album.familias(U.datos) : null;
 	},
 
 	/** Cambia el estado de una carta en los datos ficticios de la vista de pruebas (nada se guarda). */
@@ -340,7 +382,7 @@ Game.AlbumUI = {
 		U.todo = !!(opciones && opciones.todo);
 		U.datos = U.todo ? Game.Album.todas() : null;
 		U.filtros = U.filtrosNuevos();
-		U.masFiltros = false; U.ficha_ = 0; U.revelado = null; U.recien = {}; U.abiertos = {};
+		U.masFiltros = false; U.porFamilia = false; U.ficha_ = 0; U.revelado = null; U.recien = {}; U.abiertos = {};
 		U.cargar();
 		nuevas = U.todo ? [] : Game.Album.nuevas().filter(function(id) { var f = U.fichaDe(id); return f && f.estado === "obtenida"; });
 		U.col.forEach(function(c, i) {
@@ -364,7 +406,7 @@ Game.AlbumUI = {
 		var U = Game.AlbumUI, el = U.el();
 		if (!U.abiertoYa) return;
 		U.abiertoYa = false;
-		U.revelado = null; U.ficha_ = 0; U.datos = null; U.col = []; U.todo = false;
+		U.revelado = null; U.ficha_ = 0; U.datos = null; U.col = []; U.familias = null; U.todo = false;
 		if (el) { el.innerHTML = ""; el.hidden = true; }
 		U.sonar("PANEL_CLOSE");
 		if (U._foco && U._foco.focus) U._foco.focus();
@@ -484,7 +526,7 @@ Game.AlbumUI = {
 			U.abiertos[c] = !U.abiertos[c];
 			U.sonar("BUTTON");
 			sec = n.parentNode.parentNode;   // solo se rehace este capítulo
-			U.col.forEach(function(x) { if (x.nombre === c) sec.outerHTML = U.htmlCapitulo(x); });
+			U.capitulos().forEach(function(x) { if (x.nombre === c) sec.outerHTML = U.htmlCapitulo(x); });
 			Array.prototype.some.call(U.el().querySelectorAll(".al-cap-cab"), function(b) {
 				if (b.getAttribute("data-col") !== c) return false;
 				b.focus({preventScroll: true});
@@ -501,6 +543,14 @@ Game.AlbumUI = {
 			U.filtros = U.filtrosNuevos();
 			U.sonar("BUTTON");
 			U.repintar();
+			break;
+		case "agrupar":
+			U.porFamilia = !!arg;
+			U.filtros.orden = "coleccion";
+			U.sonar("BUTTON");
+			U.cargar();
+			U.repintar();
+			U.enfocar('.al-modo [aria-pressed="true"]');
 			break;
 		case "voltear": U.voltear(); break;
 		case "siguiente":

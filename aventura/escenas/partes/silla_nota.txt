@@ -1,0 +1,22 @@
+# La nota en la silla (texto de Yei, 30-dic-2026): se cuenta una vez, cuando ya están superados el hielo y el fuego.
+[fondo: crater]
+[música: fuego]
+[entra: Vesna (neutral) izquierda]
+[entra: Bardin (tristeza) derecha]
+Ya de noche, Bardin está sentado junto al fogón. Mira la silla vacía.
+Vesna (neutral): Según mis cálculos, podríamos llegar al Nexo del Este en seis días.
+Bardin (neutral): Cinco, si conocemos los atajos.
+Vesna (duda): ¿Los conoces?
+Bardin (alegre): Muchacha, yo les puse nombre.
+Vesna le entrega una mochila. Está preparada, con mucho cuidado, para un viaje de dos semanas.
+Vesna (neutral): He dejado instrucciones para atender la posada. También he calculado las raciones de Ascua.
+El pequeño dragón examina el contenido y protesta con una llamarada azul.
+Vesna (neutral): Son suficientes.
+Bardin calla un largo rato. Luego recoge el manto de la silla vacía y se lo echa sobre los hombros.
+Bardin (tristeza): ¿Y si vuelve mientras estoy fuera?
+Vesna abre su cuaderno, arranca una página y le ofrece el lápiz.
+Vesna (neutral): Déjale una nota.
+Bardin escribe unas pocas palabras y las deja sobre el asiento.
+«Salí a buscarte, muchacho. Esta vez me toca a mí llegar tarde».
+Ascua aplaude con las alas.
+[bandera: silla_nota=si]

@@ -28,33 +28,24 @@ prueba('datos: textos, imágenes y orígenes; nada dice cuántas piezas hay', ()
 	cierto(!/undefined|NaN|\d+ ?(de|\/) ?\d+|faltan? \d/.test(h), 'totales'); cierto((h.match(/\?\?\?/g) || []).length <= 3 * G.CodiceUI.SOMBRAS, 'siluetas');
 });
 
-prueba('copa: un pago, tres rondas, un premio; la pieza y el título una sola vez; repetir paga menos', () => {
-	base(); eq(U.acciones(COPA, A.leer()).map(a => a.k), ['inscribir', 'patrocinio']); eq(A.jugar(COPA), false, 'sin pase'); cierto(abona(COPA)); eq(A.leer().nudos, 140); eq(abona(COPA), false, 'dos pases');
-	let r = ronda(COPA, 1); eq([r.premio.total, r.actividad.ronda, r.encargo, A.leer().nudos], [0, 1, 0, 140]); cierto(!/revancha/.test(G.FinPartida.html(r, '')) && /Duelo 1 de 3/.test(G.FinPartida.html(r, '')));
-	eq([ronda(COPA, 0).actividad.fin, A.leer().actividad.e], [false, 1], 'el empate repite'); ronda(COPA, 1); eq(A.leer().actividad.e, 2); eq(X.rivalDe(COPA, A.leer()), 'isaura_cobre');
-	r = ronda(COPA, 1); eq([r.actividad.fin, r.actividad.total, A.leer().nudos, A.leer().actividad], [true, 240, 380, null]); eq(r.piezas.map(p => p.id), ['copa']); eq(A.leer().titulos, ['Campana de oro']); cierto(A.hecho(COPA, A.leer())); cierto(/Campana de oro/.test(G.FinPartida.html(r, '')) && /Copa de la Campana/.test(G.FinPartida.html(r, '')));
-	eq(A.alTerminar(res(COPA, 'isaura_cobre', 1, {id: 'r' + serie})), null, 'el mismo duelo otra vez'); eq(A.leer().nudos, 380);
-	r = A.alTerminar(res(COPA, 'isaura_cobre', 1, {id: 'suelto'})); eq([r.premio.total, r.actividad, A.leer().nudos], [0, null, 380], 'sin pase no hay premio');
-	abona(COPA); [1, 1, 1].forEach(g => { r = ronda(COPA, g); }); eq([r.actividad.total, r.piezas.length, r.actividad.titulo, A.leer().nudos], [120, 0, '', 440]);
-});
-
+// La Copa del Coliseo (cuadro de 16, rondas al mejor de tres) se prueba en prueba_torneo.js.
 prueba('perder termina la actividad sin más coste; cancelar antes de empezar devuelve todo; se puede seguir otro día', () => {
-	base(); abona(COPA); let v = A.leer(); cierto(X.cancelar(v)); eq([v.nudos, v.actividad], [200, null]); eq(X.cancelar(v), false);
-	base(); abona(COPA); ronda(COPA, 1); v = A.leer(); eq(X.cancelar(v), false, 'ya empezada'); eq(U.acciones(COPA, v).map(a => a.k)[0], 'ronda'); eq(A.limpiar(JSON.parse(JSON.stringify(v))).actividad, v.actividad, 'se guarda');
-	cierto(/Antes termina/.test(X.falta(VIVERO, v)) && !X.inscribir(VIVERO, v)); const r = ronda(COPA, -1); eq([r.premio.total, r.actividad.perdida, A.leer().nudos, A.leer().actividad], [0, true, 140, null]); cierto(/No debes nada/.test(G.FinPartida.html(r, '')));
+	base(); abona(BARCO); let v = A.leer(); cierto(X.cancelar(v)); eq([v.nudos, v.actividad], [200, null]); eq(X.cancelar(v), false);
+	base(); abona(BARCO); ronda(BARCO, 1); v = A.leer(); eq(X.cancelar(v), false, 'ya empezada'); eq(U.acciones(BARCO, v).map(a => a.k)[0], 'ronda'); eq(A.limpiar(JSON.parse(JSON.stringify(v))).actividad, v.actividad, 'se guarda');
+	cierto(/Antes termina/.test(X.falta(VIVERO, v)) && !X.inscribir(VIVERO, v)); const r = ronda(BARCO, -1); eq([r.premio.total, r.actividad.perdida, A.leer().nudos, A.leer().actividad], [0, true, 130, null]); cierto(/No debes nada/.test(G.FinPartida.html(r, '')));
 	base({nudos: 10}); eq(abona(VIVERO), false, 'sin fondos'); cierto(/Te faltan 30.Cr/.test(U.htmlActividad(VIVERO, A.leer())));
 	const roto = A.vacio(); eq(A.limpiar(Object.assign(roto, {actividad: {nodo: COPA, e: 9}, codice: ['nada', 'copa', 'copa'], acertijos: [3], encargos: -1})), Object.assign(A.vacio(), {codice: ['copa']}));
 });
 
 prueba('patrocinio: sin coronas se juega igual, media bolsa, ninguna deuda y el mérito es de quien juega; la fama abre, el dinero no', () => {
-	base({nudos: 0}); cierto(abona(COPA, true)); let r; [1, 1, 1].forEach(g => { r = ronda(COPA, g); }); eq([r.actividad.total, A.leer().nudos, r.piezas.length, r.actividad.titulo], [120, 120, 1, 'Campana de oro']);
-	base({nudos: 0}); abona(COPA, true); ronda(COPA, -1); eq(A.leer().nudos, 0); let v = A.leer(); X.inscribir(COPA, v, true); X.cancelar(v); eq(v.nudos, 0, 'cancelar no regala');
+	base({nudos: 0}); cierto(abona(COPA, true)); let r; for (let i = 0; i < 8; i++) r = ronda(COPA, 1); eq([r.actividad.total, A.leer().nudos, r.piezas.length, r.actividad.titulo], [300, 300, 1, 'Campana de oro']);
+	base({nudos: 0}); abona(COPA, true); ronda(COPA, -1); ronda(COPA, -1); eq(A.leer().nudos, 0); let v = A.leer(); X.inscribir(COPA, v, true); X.cancelar(v); eq(v.nudos, 0, 'cancelar no regala');
 	v = base({nudos: 9999}); v.contadores.ganadas = 1; eq([X.inscribir(COPA, v), X.inscribir(COPA, v, true)], [false, false]); cierto(/nombre conocido/.test(U.htmlActividad(COPA, v)));
 	eq(X.inscribir(VIVERO, base(), true), false, 'las expediciones no tienen patrocinador');
 });
 
 prueba('expediciones: escenas, piezas y premio; las escenas enlazan un duelo con el siguiente', () => {
-	for (const [id, pieza] of [[VIVERO, 'farol'], [BARCO, 'mascaron'], [COPA, 'copa']]) {
+	for (const [id, pieza] of [[VIVERO, 'farol'], [BARCO, 'mascaron']]) {
 		base(); abona(id); const n = A.nodo(id), S = G.ESCENAS[n.escena].s, fin = l => l.filter(o => o.o === 'duelo').map(o => o.q);
 		eq(fin(S.antes), [n.duelos[0]]); eq(fin(S.repetir), [n.duelos[0]]); n.duelos.forEach((q, i) => eq(fin(S['victoria:' + q]), n.duelos[i + 1] ? [n.duelos[i + 1]] : [], id + q));
 		let r; n.duelos.forEach(() => { r = ronda(id, 1); const p = A.escenaPendiente(A.leer()); cierto(p && /^victoria:/.test(p.sec), 'escena'); const v = A.leer(); v.vistas[p.escena + ':' + p.sec] = 1; v.pendiente = null; A.guardar(v); }); eq(r.piezas.map(p => p.id), [pieza]);
@@ -90,10 +81,42 @@ prueba('acertijos: la solución funciona y es la única; paga una vez; con todos
 	G.Tutorial.seg.superada = true; G.Tutorial.completar(); cierto(/\+25 Cr/.test(G.Tutorial.panelHtml()) && !/900/.test(G.Tutorial.panelHtml()), 'premio'); eq(JSON.stringify(G.Tutorial.progreso()), hechas); G.Tutorial.salir(); eq([G.Tutorial.actual, U.abierto(), U.hoja, T.resuelto('campanazo', A.leer())], [0, true, 'tablon', true]); U.cerrar(true);
 });
 
+prueba('objetos clave: el encargo de Remiendo se abre, se compra en tres tiendas con las dos manos, se entrega y no vuelve a cobrar', () => {
+	const O = G.Objetos, N = G.Novela, TI = G.TiendaUI, MOLEN = 'umbra/molen', TIENDAS = ['nell', 'edda_krell', 'lorne_vey', 'lotte_brenn'];
+	const habla = op => { const S = N.crear('t1_c1_convocatoria', 'repetir', A.leer(), {nodo: MOLEN, npc: 'milo'}), d = []; for (let i = 0; i < 200; i++) { const p = N.avanzar(S); if (p.tipo === 'di') d.push(p.t); else if (p.tipo === 'elige') N.elegir(S, op); else if (p.tipo === 'fin') { N.confirmar(S); return {t: d.join('\n'), duelo: p.duelo}; } } throw new Error('sin fin'); };
+	const datos = G.ENCARGOS.reduce((l, e) => l.concat(e.objetos), []); eq(new Set(datos.map(o => o.id)).size, datos.length, 'ids repetidos');
+	datos.forEach(o => { cierto(/^<svg/.test(TI.icono(o.id)), 'dibujo de ' + o.id); Object.keys(o.tiendas).forEach(q => cierto(G.NPCS[q].tienda && o.tiendas[q].length <= 120, o.id + ' ' + q)); });
+	for (const op of [0, 1]) {
+		// quien solo ha pasado el capítulo 1 todavía no lo conoce, y sin encargo nadie vende nada
+		base({superados: [MOLEN], banderas: {}}); let r = habla(op); cierto(!/Remiendo|ruge/.test(r.t) && r.duelo === 'milo'); eq([O.porEmpezar('milo', A.leer()), U.acciones(MOLEN, A.leer()).some(a => a.t === 'Buscar a Mili')], [null, false]); TIENDAS.forEach(q => eq(O.enVenta(q, A.leer()), []));
+		base({nudos: 44, banderas: {}, elecciones: {}}); eq([O.porEmpezar('', A.leer()).id, O.porEmpezar('nell', A.leer()), U.acciones(MOLEN, A.leer())[0].t], ['oso', null, 'Buscar a Mili']);
+		r = habla(op); cierto(/Después, ruge/.test(r.t) && r.t.indexOf('Después, ruge') < r.t.indexOf('vuelve a ser de trapo'), 'primero crece en el bosque'); eq(O.porEmpezar('', A.leer()), null); cierto(/Yo le digo Remiendo, porque está roto/.test(r.t), r.t); eq([A.leer().banderas.oso, r.duelo], ['busca', 'milo']);
+		cierto(!/Yo le digo Remiendo/.test(habla(op).t), 'no se repite el encargo'); let v = A.leer(), d = U.htmlDiario(v);
+		cierto(/El ojo de Remiendo/.test(d) && /Nell lleva botones/.test(d) && !/Lo tienes/.test(d), 'diario'); eq(TIENDAS.map(q => O.enVenta(q, v).map(o => o.id)), [['boton'], ['hilo'], ['aguja'], ['aguja']]);
+		TI.npc = 'nell'; TI.v = v; TI.datos = G.Album.leer(); TI.elegida = 0; cierto(/data-objeto="boton"/.test(TI.html(TI.surtido())) && !/undefined/.test(TI.html([])));
+		eq(O.comprar('edda_krell', 'boton', v), null, 'otra tienda'); eq([O.comprar('nell', 'boton', v).id, O.comprar('nell', 'boton', v), v.nudos], ['boton', null, 34]); eq(O.comprar('edda_krell', 'hilo', v).id, 'hilo');
+		eq([O.comprar('lorne_vey', 'aguja', v), v.nudos, O.porEntregar('milo', v)], [null, 19, null], 'sin coronas no hay aguja'); v.nudos = 20; eq(O.comprar(op ? 'lorne_vey' : 'lotte_brenn', 'aguja', v).id, 'aguja'); A.guardar(v);
+		v = A.leer(); eq([v.nudos, v.objetos, O.porEntregar('milo', v).id], [0, ['boton', 'hilo', 'aguja'], 'oso']); cierto(/Mili te espera en Greenland/.test(U.htmlDiario(v)));
+		const ac = U.acciones(MOLEN, v); eq([ac[0].t, ac.filter(a => a.oro).length], ['Arreglar a Remiendo', 1]);
+		const antes = v.npcs.milo && v.npcs.milo.c || 0; r = habla(op); v = A.leer(); cierto(/Te dio la pata/.test(r.t)); eq([v.banderas.oso, v.npcs.milo.c - antes], ['listo', 3]);
+		TIENDAS.forEach(q => eq(O.enVenta(q, v), [])); cierto(!/El ojo de Remiendo/.test(U.htmlDiario(v))); eq(U.acciones(MOLEN, v)[0].t === 'Arreglar a Remiendo', false);
+		const t2 = Array.from({length: 6}, () => habla(op).t).join('\n'); cierto(/los dos ojos bien puestos/.test(t2) && !/cuelga|Te dio la pata/.test(t2), 'después ya está arreglado');
+	}
+	eq(A.limpiar(Object.assign(A.vacio(), {objetos: ['boton', 'boton', 'xx', 3]})).objetos, ['boton']); const viejo = A.vacio(); delete viejo.objetos; eq(A.limpiar(viejo).objetos, []);
+	const w = base({objetos: ['boton'], banderas: {oso: 'busca'}}); w.vistas['cierre_t1:antes'] = 1; cierto(A.nuevaTravesia(w)); eq([w.objetos, w.banderas], [[], {}]);
+});
+
+prueba('Remiendo gigante: una sola imagen, entra solo en el bosque de Umbra y nunca habla', () => {
+	const F = G.FIGURAS.remiendo, h = G.NovelaUI.htmlFigura('remiendo', 'neutral'); cierto(fs.existsSync(path.join(__dirname, '..', F[1])) && h.indexOf(F[1]) > 0 && /nv-retrato/.test(h));
+	const R = require('../tools/escenas.js'), C = R.contexto(), mal = l => { const e = []; R.compilar('[título: x]\n=== antes\n' + l, 'x', C, e, {}); return e.join(); };
+	cierto(/no habla/.test(mal('Remiendo (neutral): Hola.')) && /sin expresiones/.test(mal('[entra: Remiendo (enojo) centro]'))); eq(mal('[entra: Remiendo centro]\nRemiendo gruñe.'), '');
+	let fondo = ''; R.recorrer(G.ESCENAS.t1_c1_convocatoria.s.repetir, o => { if (o.o === 'fondo') fondo = o.v; if (o.o === 'entra' && o.q === 'remiendo') eq(fondo, 'sendero_faroles'); });
+});
+
 prueba('economía: ningún torneo ni expedición da ganancia segura a quien pierde a menudo, y todo cabe en el saldo', () => {
 	const seg = v => v.nudos >= 0 && v.nudos === Math.floor(v.nudos); let x = 9; const az = () => (x = (x * 16807) % 2147483647) / 2147483647;
 	base({nudos: 60}); for (let i = 0; i < 400; i++) { const v = A.leer(), id = [COPA, VIVERO, BARCO][i % 3], cual = v.actividad ? v.actividad.nodo : id; if (!v.actividad) { if (!X.inscribir(id, v) && !X.inscribir(id, v, true)) continue; A.guardar(v); } ronda(cual, az() < 0.5 ? 1 : -1); cierto(seg(A.leer()), 'saldo'); }
-	for (const id in eco.actividades) { const a = X.de(id), n = A.nodo(id).duelos.length; cierto(a.repetir * Math.pow(0.6, n) < a.precio, id + ': renta segura al repetir'); }
+	for (const id in eco.actividades) { const a = X.de(id), p = a.torneo ? 0.6 * 0.6 * (3 - 2 * 0.6) : 0.6, n = X.rondas(id); cierto(a.repetir * Math.pow(p, n) < a.precio, id + ': renta segura al repetir'); }
 });
 
 console.log('Actividades: ' + ok + ' OK' + (fallas ? ', ' + fallas + ' FALLAS' : ''));

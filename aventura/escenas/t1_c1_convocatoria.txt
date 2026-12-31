@@ -8,9 +8,9 @@ Entre los sacos hay una niña pelirroja sentada, con una baraja vieja sobre las 
 Las gafas le quedan grandes. Los guantes, más.
 A su lado hay un oso de peluche muy viejo. Un ojo de botón le cuelga de un hilo.
 [entra: Mili (sorpresa) derecha]
-Mili (sorpresa): ¡Ah! Eres tú. ¿Esa lechuza acaba de estornudar?
+Mili (sorpresa): ¡Ah! Eres tú. ¿Esa lechuza acaba de estornudar? ¡Qué raroso!
 Ulu (celebra): Dos veces. Y también saluda. ¡Hola!
-Mili (alegre): ¡Yo sabía que el molino tenía algo! Estas cartas estaban en un saco.
+Mili (alegre): ¡Yo sabía que el molino tenía algo misterioso! Estas cartas estaban en un saco.
 Mili (neutral): Hay una que no sirve. La pongo y no hace nada. Mira.
 Te da una carta cubierta de harina. El dibujo casi no se ve.
 [sonido: CRYSTAL]
@@ -22,15 +22,15 @@ Ulu (duda): Esa no está rota. Está sellada. ¿La sientes?
 [si: opción 1]
 Esperas. La carta se entibia en tu palma, despacio, como una brasa bajo la harina.
 Ulu (habla): Las cartas no hablan, pero yo las siento. A esta algo la asusta.
-Mili (duda): ¿Por qué se quedó todo tan callado?
+Mili (duda): ¿Por qué se quedó todo tan calladoso?
 [si no]
 Mili (sorpresa): ¿Hay algo ahí? ¡Pero si es más flaca que una galleta!
 La carta pesa un poco más que hace un momento.
 [fin]
-Mili (alegre): ¡Juguemos! Si despierta contigo, es tuya. Total, es solo un juego.
+Mili (alegre): ¡Juguemos! ¡Va a ser divertidoso! Si despierta contigo, es tuya. Total, es solo un juego.
 Reparte las cartas antes de que contestes. Dos se le caen de los guantes.
 Luego sienta al oso de cara a ti.
-Mili (neutral): Él vigila. No se fía de nadie, pero ya se le pasará.
+Mili (neutral): Él vigila. Hoy está enojoso. No se fía de nadie, pero ya se le pasará.
 Ulu (duda): Ese peluche me está mirando. No, en serio. Me está mirando.
 Ulu (habla): El orbe azul es tu maná. El rojo, tu vida. Ninguno vuelve porque sí.
 Ulu (habla): Colocar una carta te cuesta su maná. Míralo antes de soltarla.
@@ -38,7 +38,7 @@ Ulu (habla): Si tu lado es mayor que el de la vecina, se voltea y pasa a ser tuy
 Ulu (duda): Mayor, ¿eh? El empate no mueve a nadie. Ni con cara de pena.
 Ulu (habla): Y ojo: una carta solo ataca al llegar. Elige bien dónde aterriza.
 [si: fama temible]
-Mili (sorpresa): En la panadería dicen que no pierdes nunca. ¿Puedes ir despacito?
+Mili (sorpresa): En la panadería dicen que no pierdes nunca. ¿Puedes ir despacioso?
 [si no]
 [si: travesía 2+]
 Mili (duda): ¿Ya jugamos esto? Me acuerdo de tus cejas con harina.
@@ -52,7 +52,7 @@ Mili (alegre): Yo casi nunca gano. Pero hoy desayuné dos veces. ¡Voy yo! ¿Voy
 [fondo: molino_interior]
 [música: vn_tranquila]
 [entra: Mili (sorpresa) derecha]
-Mili (sorpresa): ¡Ganaste! ¿Y despertó? ¿Qué hace? ¿Muerde?
+Mili (sorpresa): ¡Ganaste! ¡Qué grandioso! ¿Y despertó? ¿Qué hace? ¿Muerde?
 La carta se enciende en tu mano sin que nadie la juegue. La harina cae al suelo.
 [sonido: RARE_REVEAL]
 [entra: {molen} centro]
@@ -65,49 +65,144 @@ Ulu (habla): Ella presta el poder. Tú decides para qué. Eso es invocar.
 [fondo: molen_noche]
 [música: molen]
 [entra: Mili (alegre) izquierda]
-Mili (alegre): ¡Espera! Te vas, ¿verdad? Tienes harina hasta en las cejas.
+Mili (alegre): ¡Espera! Te vas, ¿verdad? Tienes harina hasta en las cejas. ¡Qué harinoso!
 Te pone en las manos un pan envuelto en un trapo.
 El trapo está tibio. Dentro del pan hay unas monedas pequeñas.
 Mili (alegre): Son cinco coronas. Juntaba para un trompo. Ya no lo quiero.
 [coronas: 5]
 Ulu (habla): Las coronas se ganan jugando. Estas, además, se cuidan.
 Mili abraza al oso. El botón suelto se balancea.
-Mili (duda): Se le va a caer el ojo. Y mi mamá no tiene otro botón igual.
+Mili (duda): Se le va a caer el ojo. ¡Eso es horroroso! Y mi mamá no tiene otro botón igual.
 Ulu (habla): En los caminos aparece de todo. Hasta botones.
-Mili (neutral): En la carreta de Nell hay de todo. Si tienes hambre, también.
+Mili (neutral): En la carreta de Nell hay de todo. ¡Y huele deliciososo!
 Mili (alegre): Vende cartas, faroles, cucharas... Mi mamá dice que no le preguntes el precio.
 [si: fama temible]
 Mili (sorpresa): En la panadería dicen que das miedo jugando. Yo les dije que comes pan.
 [si no]
 Mili (alegre): En la panadería dicen que vas a volver mañana. Yo les dije que no.
 [fin]
-Mili (neutral): Ah, y anoche una señora de anteojos preguntó por tu casa.
+Mili (neutral): ¿Y por qué vas tú?
+[elección: c1_motivo]
+> Para que alguien cuide de las cartas
+> Para ver hasta dónde puedo llegar
+> Todavía no lo sé
+[si: opción 1]
+Mili (alegre): Entonces lleva la tuya en el bolsillo de arriba. Ahí no se arruga.
+[fin]
+[si: opción 2]
+Mili (sorpresa): ¿Y si llegas al borde? Luego me cuentas si hay borde.
+[fin]
+[si: opción 3]
+Ulu (habla): Eso también vale. Se camina igual.
+[fin]
+Mili (neutral): Ah, y anoche pasó algo misterioso. Una señora de anteojos preguntó por tu casa.
 Mili (sorpresa): Antes de que se prendieran las luces. Ya sabía tu nombre.
 Ulu (duda): Uy, uy. Antes de las luces yo ni había despertado.
-Mili (neutral): Por el sendero de los faroles se llega a Umbra. De noche no me dejan ir.
+Mili (neutral): Por el sendero de los faroles se llega a Umbra. De noche no me dejan ir. Dicen que es peligroso.
 
 === derrota
 [fondo: molino_interior]
 [música: vn_tranquila]
 [entra: Mili (sorpresa) derecha]
-Mili (sorpresa): ¿Gané? ¿Yo? ¡Yo sabía! No, no sabía.
+Mili (sorpresa): ¿Gané? ¿Yo? ¡Qué victorioso! ¡Yo sabía! No, no sabía.
 Mili (alegre): La carta te espera en el saco. ¡Otra! ¡Otra!
 Ulu (habla): Mira el lado que toca al tuyo. Solo ese cuenta.
 Ulu (celebra): Un lado bajo pegado al borde no lo puede tocar nadie. Escóndelo ahí.
 
 === repetir
+# El encargo del oso (aventura/encargos.json, «oso»): tras el capítulo 2, Mili está en el bosque; ahí Remiendo se vuelve gigante por primera vez (Yei, 27-dic-2026).
+# Se cierra al llevar el botón, el hilo y la aguja. Es opcional.
 [fondo: molino_interior]
 [música: molen]
+[si: no bandera oso y superado umbra/faroles]
+El banco de Mili está vacío. Su pan, a medio comer, todavía echa humo.
+Ulu (duda): Dejó el pan. Mili no deja el pan. Y hay migas hacia el bosque.
+[fondo: sendero_faroles]
+[música: vn_tensa]
+Las migas se acaban entre los árboles. Algo grande respira ahí delante.
+[entra: Mili (sorpresa) derecha]
+Mili (sorpresa): ¡No te muevas! O sí. ¡Eso es monstruoso! Yo solo venía por moras.
+Ulu (habla): Es un espíritu suelto. Tiene tanto miedo como ella.
+Las ramas se parten. El espíritu sale corriendo, y Mili está en medio.
+El oso se le cae de los brazos.
+[sonido: HEARTBEAT]
+[sale: Mili]
+Las costuras crujen. El oso se pone de pie, y se sigue poniendo de pie.
+Se sube a Mili al hombro, con muchísimo cuidado. Después, ruge.
+[sonido: ELEM_TIERRA]
+[entra: Remiendo centro]
+Es más alto que los faroles. Garras, colmillos y dos ojos rojos.
+El espíritu frena, da media vuelta y se pierde entre los troncos.
+Ulu (duda): Se fue. Con ese oso delante, yo también me iría.
+Mili (alegre): ¡Hola! ¡Qué altoso! ¡Desde aquí arriba sí se ven las moras!
+Mili (neutral): A veces crece. ¿Tu lechuza no?
+Ulu (duda): Yo crezco por dentro.
+El oso te ha visto. Baja la cabeza hasta la tuya. Huele a harina y a trapo viejo.
+[elección: t1_oso_bosque]
+> Bajar las manos, muy despacio (confianza milo +1)
+> Sostenerle la mirada (respeto milo +1)
+[si: opción 1]
+El gruñido se apaga poco a poco. Para él, eso es casi un saludo.
+[si no]
+Ninguno de los dos parpadea. Al final resopla, y te despeina.
+[fin]
+[música: umbra]
+Echa a andar hacia Greenland con Mili al hombro. Ella canta. A él no parece molestarle.
+[fondo: molino_interior]
+[música: molen]
+[fin]
 [entra: Mili (alegre) derecha]
+[si: bandera oso=busca y objeto boton y objeto hilo y objeto aguja]
+Mili despeja la mesa de un soplido. Vuelan la harina y dos cartas.
+Mili (sorpresa): ¡El botón! ¡Y el hilo! ¡Y la aguja! ¡Qué pinchoso!
+Ulu (duda): Despacio. No te quita el ojo de encima. Bueno, el que le queda.
+[elección: t1_oso_coser]
+> Coserlo con mucho cuidado (confianza milo +1)
+> Guiar la mano de Mili (confianza milo +1)
+[si: opción 1]
+Das la primera puntada. El oso está tenso como una trampa. A la tercera, afloja.
+Mili (neutral): No le duele. Me lo habría dicho. Bueno, no. Pero se lo noto.
+[si no]
+Mili saca la lengua para apuntar mejor. Cada puntada le sale más torcida que la anterior.
+Mili (alegre): ¡Quedó chuecoso! Ahora se parece más a él.
+[fin]
+Remiendo mira a Mili con los dos ojos. Después te mira a ti, y no gruñe.
+Nadie lo ha movido, pero tiene una pata de trapo apoyada en tu mano.
+Mili (sorpresa): ¡Te dio la pata! ¡Eso no se lo hace a nadie! Ni a Tam, que le trajo galletas.
+Ulu (celebra): Confía en ti. No lo va a repetir, así que disfrútalo.
+[bandera: oso=listo]
+[confianza: milo +2]
+Mili (alegre): ¿Jugamos? Remiendo quiere mirar. Ahora ve por los dos lados.
+[si no]
+[si: no bandera oso y superado umbra/faroles]
+En la puerta, el oso vuelve a ser de trapo. El ojo de botón le cuelga hasta la boca.
+Mili (tristeza): Se le soltó más al crecer. Y si no ve, ¿cómo me cuida?
+Mili (duda): No sé cómo se llama. Nunca me lo ha dicho, es muy silencioso. Yo le digo Remiendo, porque está roto.
+Ulu (habla): Dice la verdad. Y el oso me gruñe, que también es una respuesta.
+Ulu (duda): Es un Mentor, como yo. Pero con mucho peor humor.
+[elección: t1_oso_ayuda]
+> Prometerle que lo van a arreglar (confianza milo +1)
+> Preguntarle a Remiendo qué necesita (confianza milo +1)
+[si: opción 1]
+Mili (alegre): ¿De verdad? ¿Hoy? ¿Ahora? ¿Y si es ahora?
+[si no]
+Te agachas a su altura. El oso no contesta, pero deja de vigilar la puerta.
+Mili (sorpresa): ¡Le caes regularoso! Eso es muchísimo.
+[fin]
+Mili (neutral): Greta dice que hacen falta tres cosas: un botón, hilo del bueno y una aguja.
+Ulu (habla): Nell vende botones. Lo demás habrá que buscarlo en Ferrum.
+[bandera: oso=busca]
+Mili (alegre): ¡Lo apunté en el pan! Mientras tanto, ¿jugamos?
+[si no]
 [varía]
-Mili (alegre): ¡Volviste! Estuve practicando contra la escoba. Le gané casi siempre.
+Mili (alegre): ¡Volviste! Estuve practicando contra la escoba. ¡Fue cansadoso! Le gané casi siempre.
 Mili (neutral): Es que la escoba no tiene cartas.
 [o]
 Mili (neutral): Ahora les hablo a mis cartas antes de jugar. Por si acaso.
 Ulu (celebra): Haces bien. Que no contesten no quiere decir que no sientan.
 [o]
 Mili te espera con medio pan en cada mano.
-Mili (alegre): Uno es tuyo. El otro también, si ganas.
+Mili (alegre): Uno es tuyo. ¡Está calentitoso! El otro también, si ganas.
 [o]
 [si: postura milo=aliado]
 Mili (alegre): Juego contra ti, pero te echo porras a ti. ¿Se puede?
@@ -116,8 +211,20 @@ Mili (duda): ¿Y la carta de la lucecita? ¿La cuidas? ¿Todavía brilla?
 [fin]
 Tu carta se entibia un momento, sin que Mili lo note.
 [o]
+[si: bandera oso=listo]
+Remiendo está sentado entre las dos barajas, con los dos ojos bien puestos.
+Mili (alegre): Te guardó el sitio bueno. A mí me dejó el banco cojo.
+Ulu (celebra): Hoy me saludó. Creo. Movió una oreja.
+[si no]
 El oso está sentado entre las dos barajas. El botón cuelga un poco más que ayer.
+[si: bandera oso=busca]
+Mili (duda): ¿Encontraste las cosas? ¿Las tres? ¿Dos? Con una también me pongo contenta.
+[si no]
 Mili (neutral): No lo toques todavía. Primero tiene que confiar en ti.
 Ulu (duda): Yo le dije hola. No me contestó. Muy educado no es.
+[fin]
+[fin]
+[fin]
+[fin]
 [fin]
 [duelo: milo]

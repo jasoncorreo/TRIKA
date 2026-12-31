@@ -57,7 +57,7 @@ Game.Globos = {
 		G.espera = "";
 		G.ultima = G.turnos;
 		if (!e) return;
-		e.innerHTML = '<b style="color:' + N.color + '">' + Game.Tutorial.esc(N.nombre) + "</b> " + Game.Tutorial.esc(texto);
+		e.innerHTML = '<b style="color:' + N.color + '">' + Game.Tutorial.esc(N.nombre) + "</b> " + (/^\(.*\)$/.test(texto) ? "<i>" + Game.Tutorial.esc(texto.slice(1, -1)) + "</i>" : Game.Tutorial.esc(texto));   // entre paréntesis: un gesto de quien no habla
 		e.className = Game.settings.REDUCED_FX ? "quieto" : "";
 		e.hidden = false;
 		G.visible = true;

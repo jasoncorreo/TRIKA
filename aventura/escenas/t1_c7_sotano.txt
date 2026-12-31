@@ -6,24 +6,37 @@
 [sonido: DRAG_BACK]
 La escalera del contrapeso baja mucho más de lo que sube la torre.
 [entra: Bram (alegre) izquierda]
-Bram (alegre): ¡Estatuas! Alguna mía tiene que haber. En adelanto.
+Bram (alegre): ¡Estatuas! Alguna de Bram tiene que haber. En adelanto.
 [entra: Tesa (neutral) izquierda]
 Tesa (neutral): Tres pedestales. Tres finalistas. La cuenta cierra.
 [fondo: estatua_sin_rostro]
 La tercera no tiene rostro. Sobre su hombro, tallada con cuidado, descansa una lechuza.
 [sonido: HEARTBEAT]
 Ulu (duda): ...
-Bram (sorpresa): Oye, lechuza, ¿esa es prima tuya?
+Bram (sorpresa): Oye, lechuza. Bram pregunta: ¿esa es prima tuya?
 Ulu no contesta. No hay chiste, ni medio.
 [fondo: sotano_estatuas]
 [sale: Bram]
 [entra: Cirel (neutral) derecha]
-Una anciana está sentada entre las sombras. Tiene escarcha en las pestañas, como si llevara horas.
+Una anciana está sentada entre las sombras. Tiene escarcha en la capa, como si llevara horas.
 [si: travesía 2+]
 Cirel (neutral): Ya te vi. Y antes también. Bajas más despacio que la otra vez.
 [si no]
 Cirel (neutral): Ya te vi. Mucho antes de que bajaras.
 [fin]
+[fondo: sotano_murales]
+Detrás de ella, la pared entera está pintada. Son murales, y son muy viejos.
+Una niña de guantes rojos reparte cartas. Un niño levanta un farol. Un jabalí duerme contra un molino.
+[si: bandera candado_lira=roto]
+Más allá, una mano parte un candado de hierro. Reconoces la mano. Es la tuya.
+[si no]
+Más allá, una mano cierra los dedos sobre un candado. Reconoces la mano. Es la tuya.
+[fin]
+Tesa (sorpresa): Esta pintura tiene siglos. Eso no está en el plano.
+Ulu (duda): Ese pan trenzado de ahí... me lo comí yo. La semana pasada.
+Cirel (neutral): Cuando nieva, cada copo cae exactamente donde debe caer, y en ningún otro lugar. Yo solo le quito el polvo.
+El último trozo de pared está cubierto con una manta. Cirel la estira un poco más.
+Cirel (alegre): Eso todavía no se mira. Sin prisa, sin prisa.
 Cirel (alegre): Y a ti, Tesa. De pequeña escondías tornillos bajo ese pedestal.
 Tesa (sorpresa): Nadie me vio bajar. Nunca.
 Cirel (neutral): Hubo un campeón. Entró al Centro y no ha salido. Eso cuentan.
@@ -35,6 +48,9 @@ Cirel (neutral): Vi una puerta cerrarse. Desde este lado. Las puertas no cuentan
 [si no]
 Cirel (neutral): Prudente. Las historias cortas caben mejor en el bolsillo.
 [fin]
+Tesa (neutral): ¿Y los sellos? ¿Por qué hay sellos?
+Cirel (neutral): Son más viejos que estas estatuas. Libres, los espíritus secaron mundos. Sellados, no.
+Cirel (tristeza): Nadie les preguntó su versión.
 Cirel (neutral): Antes de mover, mira lo que descansa. Lo del otro y lo tuyo.
 Cirel (neutral): Allí ves qué gastó. Y qué podría exhumar para pagarse algo grande.
 [si: fama temible]

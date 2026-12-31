@@ -4,7 +4,7 @@
  * MAPA DE AVENTURA (#aventura, 25-dic-2026): Jugar → Aventura. Dos niveles: el mundo y, dentro de él, las regiones con su propio grafo (Umbra, Ferrum).
  * Lugares y rutas encima de una imagen, la lechuza que camina por las rutas, la ficha del lugar (rival, postura, retos y lo que se puede hacer ahí) y el
  * Diario. La lógica está en js/juego/aventura.js; las escenas, en js/interfaz/novela_ui.js; las tiendas, en js/interfaz/tienda.js.
- * Teclado: flechas = lugar más cercano en esa dirección, Tab e Intro como siempre, D = Diario, C = Códice, Esc = volver. En vertical el mapa se desliza.
+ * Teclado: flechas = lugar más cercano en esa dirección, Tab e Intro como siempre, D = Diario, C = Códice, B = Mochila, Esc = volver. En vertical el mapa se desliza.
  * Umbra empieza bajo las nubes: lo que se sabe de cada lugar lo dice Game.Atlas (js/juego/atlas.js) y las dibuja Game.Nubes (js/grafica/nubes.js).
  * Nunca se dice cuántos lugares, hazañas o cartas hay: solo lo que ya se ha hecho o visto.
  */
@@ -16,7 +16,7 @@ Game.MapaUI = {
 	saludo: "",       // lo que dice la guía al abrir el mapa
 	noticias: [],     // hazañas, cartas y caminos nuevos: se leen en la ficha hasta que se elige otro lugar
 	apuesta: "",      // rival cuyo duelo con garantía se está enseñando antes de aceptarlo
-	hoja: "diario",   // lo que enseña el panel de encima: "diario" | "codice" | "tablon"
+	hoja: "diario",   // lo que enseña el panel de encima: "diario" | "codice" | "tablon" | "mochila" | "personajes" | "mentores"
 	pieza: "",        // pieza del Códice elegida
 	confirma: false,  // «Nueva travesía» pide dos pulsaciones
 
@@ -55,12 +55,12 @@ Game.MapaUI = {
 		if (r === region) return v.lugar;
 		return region ? A.grafo(region).INICIO : A.grafo(r).mundo;
 	},
-	MARCA: {copa: "♜", expedicion: "⚑", capitulo: "", pueblo: "⌂", opcional: "◦", secreto: "✦", salida: "➜", jefe: "⚡", final: "♛", region: "⛩", rival: ""},
+	MARCA: {tesoro: "✕", copa: "♜", expedicion: "⚑", capitulo: "", pueblo: "⌂", opcional: "◦", secreto: "✦", salida: "➜", jefe: "⚡", final: "♛", region: "⛩", rival: ""},
 	NOMBRE_ESTADO: {superado: "superado", abierto: "disponible", cerrado: "cerrado"},
 
 	/** HTML del mapa: imagen, rutas, lugares visibles y la lechuza. */
 	htmlMapa: function(region, v, elegido) {
-		var U = Game.MapaUI, A = Game.Aventura, g = A.grafo(region), h = [], n0 = g.NODOS[U.aqui(region, v)];
+		var U = Game.MapaUI, A = Game.Aventura, g = A.grafo(region), h = [], n0 = g.NODOS[U.aqui(region, v)], visita = A.visita(v), paso = Game.DePaso.lista(v);
 		h.push('<img src="' + g.IMAGEN + '" alt="Mapa de ' + U.esc(region ? g.nombre : "los mundos de TRIKA") + '" draggable="false"' + (region ? ' class="region"' : "") + '><svg class="av-rutas" viewBox="0 0 ' + g.ANCHO + " " + g.ALTO + '" aria-hidden="true">');
 		g.RUTAS.forEach(function(r, i) {
 			var c = U.claseRuta(r, v), d = U.trazo(g, r);
@@ -71,7 +71,7 @@ Game.MapaUI = {
 		h.push("</svg>");
 		Game.Atlas.pasos(region, v).forEach(function(p) { h.push(U.htmlPaso(p, g, v)); });
 		Object.keys(g.NODOS).forEach(function(id) {
-			var n = g.NODOS[id], e = A.estado(id, v), c = Game.Atlas.conocimiento(id, v);
+			var n = g.NODOS[id], e = A.estado(id, v), c = Game.Atlas.conocimiento(id, v), q = (paso.filter(function(x) { return x.nodo === id; })[0] || {}).npc;
 			if (c === "nada") return;
 			if (n.sellos && c === "descubierto") h.push(U.htmlBarrera(id, g, v));
 			if (c === "avistado") {   // una silueta encima de las nubes: ni su nombre ni qué es
@@ -79,10 +79,10 @@ Game.MapaUI = {
 					(v.destino === id ? ", marcado como destino" : "") + '"' + (id === elegido ? ' aria-current="true"' : "") + '><span aria-hidden="true">?</span>' + (id === elegido || v.destino === id ? '<em aria-hidden="true">' + U.esc(Game.Atlas.nombre(id, v)) + "</em>" : "") + "</button>");
 				return;
 			}
-			h.push('<button type="button" class="av-nodo ' + e + " t-" + n.tipo + (n.elemento ? " e-" + n.elemento : "") + (n.rotulo ? " " + n.rotulo : "") + (id === elegido ? " elegido" : "") + (v.destino === id ? " destino" : "") + (g.nubes && v.nuevos.indexOf(id) >= 0 && v.descubiertos.indexOf(id) >= 0 ? " porver" : "") + '" data-lugar="' + id + '" style="' + U.pos(g, n.x, n.y) + '" aria-label="' +
-				U.esc(n.nombre) + (n.capitulo ? ", capítulo " + n.capitulo : "") + ", " + U.NOMBRE_ESTADO[e] + '"' + (id === elegido ? ' aria-current="true"' : "") + '><span aria-hidden="true">' +
+			h.push('<button type="button" class="av-nodo ' + e + " t-" + n.tipo + (n.elemento ? " e-" + n.elemento : "") + (n.rotulo ? " " + n.rotulo : "") + (id === elegido ? " elegido" : "") + (v.destino === id ? " destino" : "") + (visita && visita.nodo === id ? " visita" : "") + (Game.Mercaderes.en(id, v) ? " mercader" : "") + (g.nubes && v.nuevos.indexOf(id) >= 0 && v.descubiertos.indexOf(id) >= 0 ? " porver" : "") + '" data-lugar="' + id + '" style="' + U.pos(g, n.x, n.y) + '" aria-label="' +
+				U.esc(n.nombre) + (n.capitulo ? ", capítulo " + n.capitulo : "") + ", " + U.NOMBRE_ESTADO[e] + (Game.Mercaderes.en(id, v) ? ", aquí está " + U.esc(Game.Mercaderes.visto(Game.Mercaderes.en(id, v), v) ? Game.Mercaderes.nombre(Game.Mercaderes.en(id, v)) : "un mercader de paso") : "") + (q ? ", de paso: " + U.esc(Game.DePaso.nombre(q)) : "") + '"' + (id === elegido ? ' aria-current="true"' : "") + '><span aria-hidden="true">' +
 				(e === "superado" ? "✓" : e === "cerrado" ? '<svg viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v9H5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>' : n.capitulo || U.MARCA[n.tipo] || "") +
-				'</span><em aria-hidden="true">' + U.esc(n.nombre) + "</em></button>");
+				'</span>' + (q ? '<i class="av-depaso" style="border-color:' + Game.NPCS[q].color + '" aria-hidden="true"><img src="img/aventura/caras/' + q + '.webp" alt=""></i>' : "") + '<em aria-hidden="true">' + U.esc(n.nombre) + "</em></button>");
 		});
 		h.push('<div id="av-ficha" style="' + U.pos(g, n0.x, n0.y) + '" aria-hidden="true">' + (Game.Trika ? Game.Trika.svg("habla", Game.Postura.mano(v)) : "") + "</div>");
 		return h.join("");
@@ -105,30 +105,39 @@ Game.MapaUI = {
 
 	/** Lo que se puede hacer en un lugar: [{k: orden, t: texto, npc, oro}]. */
 	acciones: function(id, v) {
-		var A = Game.Aventura, n = A.nodo(id), e = A.estado(id, v), sec, l = [], riv, npc;
+		var A = Game.Aventura, n = A.nodo(id), e = A.estado(id, v), sec, l = [], riv, npc, enc, reta = A.retador(id, v), visto = !!reta && A.retadorVisto(reta, v), feria = Game.Mercaderes.en(id, v), paso = Game.DePaso.en(id, v);
 		if (!/superado|abierto/.test(e)) return l;
-		if (Game.Economia.viaje(id, v)) return [{k: "viajar", t: "Viajar por " + Game.Economia.cr(Game.Economia.viaje(id, v)), oro: true, no: v.nudos < Game.Economia.viaje(id, v)}];
+		if (Game.Economia.viaje(id, v)) return [{k: "viajar", t: "Viajar por " + Game.Economia.cr(Game.Economia.viaje(id, v)), oro: true, no: v.nudos < Game.Economia.viaje(id, v)}].concat(Game.Bazar.billetesPara(id, v).map(function(t) { return {k: "billete", npc: t + "|" + id, t: "Usar un " + Game.BAZAR.billetes[t].nombre.toLowerCase()}; }));
 		if (Game.Actividades.de(id)) return Game.MapaUI.accionesActividad(id, v);
 		if (n.region) return [{k: "entrar", t: "Entrar en " + Game.AVENTURA_REGIONES[n.region].nombre, oro: true}];
 		sec = A.seccionDe(id, v);
 		if (/^(antes|otra_travesia)$/.test(sec)) l.push({k: "historia", t: n.capitulo ? "Empezar el capítulo" : n.npc ? "Acercarse" : "Explorar", oro: true});
 		else {
 			riv = A.rivales(id, v).filter(function(x) { return x !== n.practica; });
-			riv.forEach(function(x, i) { l.push({k: "combatir", npc: x, oro: !i, t: (e === "superado" ? "Volver a combatir" : "Combatir") + (riv.length > 1 ? ": " + A.npc(x).nombre : "")}); });
-			if (sec === "repetir") l.push({k: "historia", t: "Conversar", oro: !riv.length});
+			riv.forEach(function(x, i) { l.push({k: "combatir", npc: x, oro: !i, t: (e === "superado" ? "Volver a combatir" : "Combatir") + (riv.length > 1 || visto ? ": " + A.npc(x).nombre : "")}); });
+			npc = Game.Objetos.porEntregar(n.npc, v);
+			enc = n.npc && Game.Objetos.porEmpezar(n.npc, v);
+			if (sec === "repetir" && (npc || enc)) { l.forEach(function(x) { x.oro = false; }); l.unshift({k: "historia", t: npc ? npc.accion : enc.empezar, oro: true}); }
+			else if (sec === "repetir") l.push({k: "historia", t: "Conversar", oro: !riv.length});
 			if ((npc = A.tiendaDe(id, v))) l.push({k: "tienda", npc: npc, t: "Tienda: " + A.npc(npc).nombre});
+			if (reta && !visto) { l.forEach(function(x) { x.oro = false; }); l.unshift({k: "combatir", npc: reta.npc, t: reta.acercarse, oro: true}); }
+			else if (reta) { l.splice(riv.length, 0, {k: "combatir", npc: reta.npc, t: "Volver a combatir: " + A.npc(reta.npc).nombre}); riv.push(reta.npc); }
 			riv.forEach(function(x) { if (Game.Economia.profesional(x, v)) l.push({k: "garantia", npc: x, t: "Duelo con garantía" + (riv.length > 1 ? ": " + A.npc(x).nombre : "")}); });
 			if (npc && Game.Economia.hayTrabajo(npc, v)) l.push({k: "trabajo", npc: npc, t: "Trabajar por " + Game.Economia.cr(Game.ECONOMIA.recuperacion.trabajo)});
 			if (Game.Tablon.en(id, v)) l.push({k: "tablon", t: "Tablón del Gremio"});
 			if (n.practica) l.push({k: "combatir", npc: n.practica, t: "Practicar sin riesgo: " + A.npc(n.practica).nombre});
+			if (paso) l.splice(riv.length, 0, {k: "combatir", npc: paso, t: "Practicar: " + Game.DePaso.nombre(paso)});
 			if (n.lleva && e === "superado") l.push({k: "salir", t: "Salir hacia " + A.nodo(n.lleva).nombre});
 			if (n.escena) l.push({k: "recordar", t: "Recordar la historia"});
+			if (feria && Game.Mercaderes.visto(feria, v)) l.splice(Math.min(1, l.length), 0, {k: "mercader", npc: feria, t: "Tienda: " + Game.Mercaderes.nombre(feria)});
+			else if (feria) { l.forEach(function(x) { x.oro = false; }); l.unshift({k: "mercader", npc: feria, t: Game.Mercaderes.de(feria).acercarse, oro: true}); }
 		}
 		return l;
 	},
 
 	/** Torneo o expedición: pagar, seguir con la ronda que toca o cancelar. */
 	accionesActividad: function(id, v) {
+		if (Game.Torneo.de(id)) return Game.TorneoUI.acciones(id, v);
 		var A = Game.Actividades, E = Game.Economia, a = A.de(id), x = A.enCurso(id, v), n = Game.Aventura.nodo(id), l = [];
 		if (x) {
 			l.push({k: "ronda", oro: true, t: (n.tipo === "copa" ? "Ronda " + (x.e + 1) + ": " : x.e ? "Seguir: " : "Empezar: ") + Game.Aventura.npc(n.duelos[x.e]).nombre});
@@ -144,6 +153,7 @@ Game.MapaUI = {
 	htmlActividad: function(id, v) {
 		var U = Game.MapaUI, A = Game.Actividades, E = Game.Economia, a = A.de(id), n = Game.Aventura.nodo(id), x, p, falta, copa;
 		if (!a || Game.Aventura.estado(id, v) === "cerrado") return "";
+		if (Game.Torneo.de(id)) return Game.TorneoUI.htmlFicha(id, v);
 		x = A.enCurso(id, v); p = A.pieza(id); falta = A.falta(id, v); copa = n.tipo === "copa";
 		return '<ol class="av-rondas">' + n.duelos.map(function(q, i) {
 			var N = Game.NPCS[q], e = x && i < x.e ? "hecha" : x && i === x.e ? "toca" : "";
@@ -156,18 +166,24 @@ Game.MapaUI = {
 	},
 
 	htmlRival: function(id, v) {
-		if (Game.Actividades.de(id)) return "";
-		var U = Game.MapaUI, A = Game.Aventura, P = Game.Postura, n = A.nodo(id), q = A.npcDe(id, v), N = A.npc(q), r = v.npcs[q] || {}, h, por, reto, conoce, carta;
-		if (!N || !N.rango || A.estado(id, v) === "cerrado") return "";
-		conoce = P.conocido(q, v);
+		var U = Game.MapaUI, A = Game.Aventura, r = A.retador(id, v), q = Game.DePaso.en(id, v);
+		if (Game.Actividades.de(id) || A.estado(id, v) === "cerrado") return "";
+		return U.htmlFichaRival(id, A.npcDe(id, v), v) + (r ? U.htmlFichaRival(id, r.npc, v, !A.retadorVisto(r, v) && !(r.errante && v.npcs[r.npc] && v.npcs[r.npc].visto)) : "") +
+			(q ? '<p class="av-porque av-quien">' + Game.TorneoUI.cara(q) + "<span><b>De paso.</b> Acepta un duelo de práctica. No hace falta para la historia.</span></p>" + U.htmlFichaRival(id, q, v) : "");
+	},
+	/** Un rival: nivel, trato, duelos y lo que hay en juego. anonimo = todavía no se ha presentado. */
+	htmlFichaRival: function(id, q, v, anonimo) {
+		var U = Game.MapaUI, A = Game.Aventura, P = Game.Postura, n = A.nodo(id), N = A.npc(q), r = !anonimo && v.npcs[q] || {}, h, por, reto, conoce, carta;
+		if (!N || !N.rango) return "";
+		conoce = !anonimo && P.conocido(q, v) && !Game.DePaso.suelto(id, q);
 		por = conoce ? P.porque(q, v) : [];
-		reto = Game.Hitos.reto(id, q, v);
-		carta = A.retoDe(q);
-		h = "<dl><dt>Rival</dt><dd>" + U.esc(N.nombre) + "</dd><dt>Nivel</dt><dd>" + U.esc(Game.NIVELES_IA[N.rango].nombre) + ' <span class="av-estrellas">' + Game.Progreso.estrellasHtml(N.rango) + "</span></dd>";
+		reto = !anonimo && Game.Hitos.reto(id, q, v);
+		carta = !anonimo && A.retoDe(q);
+		h = "<dl><dt>Rival</dt><dd>" + (anonimo ? "No se ha presentado" : U.esc(N.nombre)) + "</dd><dt>Nivel</dt><dd>" + U.esc(Game.NIVELES_IA[N.rango].nombre) + ' <span class="av-estrellas">' + Game.Progreso.estrellasHtml(N.rango) + "</span></dd>";
 		if (conoce && n.npc !== "paso_*") h += '<dt>Contigo</dt><dd class="av-postura ' + P.de(q, v) + '">' + P.NOMBRE[P.de(q, v)] + "</dd>";
 		if (r.v || r.d) h += "<dt>Duelos</dt><dd>" + (r.v || 0) + (r.v === 1 ? " ganado, " : " ganados, ") + (r.d || 0) + (r.d === 1 ? " perdido" : " perdidos") + "</dd>";
 		h += U.htmlCondiciones(q, v);
-		return h + "</dl>" + (por.length ? '<p class="av-porque">' + por.map(U.esc).join(" ") + "</p>" : "") + (reto ? '<p class="av-reto"><b>Reto.</b> ' + U.esc(reto) + "</p>" : "") + (carta ? '<p class="av-reto"><b>Su carta.</b> ' + U.esc(A.RETOS[carta[0]].t) + "</p>" : "");
+		return h + "</dl>" + (por.length ? '<p class="av-porque">' + por.map(U.esc).join(" ") + "</p>" : "") + (reto ? '<p class="av-reto"><b>Reto.</b> ' + U.esc(reto) + "</p>" : "") + (carta ? '<p class="av-reto"><b>Su carta.</b> ' + U.esc(A.RETOS[carta[0]].t) + "</p>" : "") + (anonimo ? "" : Game.Mercaderes.htmlInforme(q, v));
 	},
 	/** Lo que está en juego en el siguiente duelo, siempre antes de aceptarlo. */
 	htmlCondiciones: function(npc, v) {
@@ -180,7 +196,7 @@ Game.MapaUI = {
 		var E = Game.Economia, p = E.viaje(id, v);
 		if (!p || Game.Aventura.estado(id, v) === "cerrado") return "";
 		return '<p class="av-reto"><b>Primer viaje.</b> Cuesta ' + E.cr(p) + " y se paga una sola vez: después vas y vuelves gratis. No hace falta para seguir la historia principal.</p>" +
-			(v.nudos < p ? '<p class="av-falta">Te faltan ' + E.cr(p - v.nudos) + ". Gana duelos o, si andas corto de coronas, busca trabajo en Molen o en la Plaza del reloj.</p>" : "");
+			(v.nudos < p ? '<p class="av-falta">Te faltan ' + E.cr(p - v.nudos) + ". Gana duelos o, si andas corto de coronas, busca trabajo en Greenland o en la Plaza del reloj.</p>" : "");
 	},
 	/** Duelo con garantía: todo lo que hay que saber antes de aceptarlo. */
 	htmlGarantia: function(npc, v) {
@@ -216,22 +232,29 @@ Game.MapaUI = {
 			}).join("") + "</div>");
 	},
 
-	/** Diario: fama, mano, personajes conocidos, hazañas, pistas y la siguiente travesía. */
+	/** Diario: fama, personajes conocidos, hazañas, pistas y la siguiente travesía. */
 	htmlDiario: function(v) {
-		var U = Game.MapaUI, A = Game.Aventura, P = Game.Postura, c = v.contadores, mano = P.mano(v), gente = Object.keys(Game.NPCS).filter(function(q) { return q !== "ulu" && !/^paso_/.test(q) && P.conocido(q, v); });
+		var U = Game.MapaUI, A = Game.Aventura, P = Game.Postura, c = v.contadores, gente = Object.keys(Game.NPCS).filter(function(q) { return q !== "ulu" && !/^paso_/.test(q) && P.conocido(q, v); });
 		var p = Game.Hitos.siguientePista(v), precio = Game.ECONOMIA.pista_de_secreto, h = [], cerrados;
 		var pendientes = v.pistas.filter(function(x) { return v.hitos.indexOf(x) < 0; }).map(Game.Hitos.buscar);
 		h.push('<div class="av-diario"><header><h2>Diario</h2><button type="button" data-av="cerrar-diario">Volver al mapa</button></header>');
-		h.push("<section><h3>Tu nombre</h3><p>" + P.FAMA[P.fama(v)] + ".</p><p>" + (mano === "abierta" ? "Tiendes la mano abierta: preguntas a los espíritus antes de llevarlos contigo." : mano === "cerrada" ? "Cierras la mano: mandas, y los espíritus obedecen." : "Aún no se sabe cómo tratas a los espíritus.") + "</p>" +
+		h.push("<section><h3>Tu nombre</h3><p>" + P.FAMA[P.fama(v)] + ".</p>" +
 			(v.titulos.length ? "<p>Te llaman: " + v.titulos.map(U.esc).join(", ") + ".</p>" : "") + "<p>" + c.ganadas + (c.ganadas === 1 ? " duelo ganado, " : " duelos ganados, ") + c.perdidas + (c.perdidas === 1 ? " perdido." : " perdidos.") + (v.travesia > 1 ? " Travesía " + v.travesia + "." : "") + "</p></section>");
 		h.push("<section><h3>Gente del camino</h3>" + (gente.length ? "<ul>" + gente.map(function(q) {
 			var r = v.npcs[q], N = Game.NPCS[q], por = P.porque(q, v);
 			return '<li><b style="color:' + N.color + '">' + U.esc(N.nombre) + '</b> <span class="av-postura ' + P.de(q, v) + '">' + P.NOMBRE[P.de(q, v)] + "</span>" + (r.v || r.d ? " <small>" + (r.v || 0) + "–" + (r.d || 0) + "</small>" : "") + (por.length ? "<br><small>" + por.map(U.esc).join(" ") + "</small>" : "") + "</li>";
 		}).join("") + "</ul>" : "<p>Todavía no conoces a nadie.</p>") + "</section>");
+		Game.Objetos.abiertos(v).forEach(function(e) {
+			h.push("<section><h3>" + U.esc(e.nombre) + "</h3><p>" + U.esc(Game.Objetos.completo(e, v) ? e.volver : e.texto) + '</p><ul class="av-objetos">' + e.objetos.map(function(o) {
+				var si = Game.Objetos.tiene(o.id, v);
+				return "<li" + (si ? ' class="si"' : "") + "><b>" + U.esc(o.nombre) + "</b><br><small>" + U.esc(si ? "Lo tienes." : o.pista) + "</small></li>";
+			}).join("") + "</ul></section>");
+		});
 		h.push("<section><h3>Hazañas</h3>" + (v.hitos.length ? "<ul>" + v.hitos.map(Game.Hitos.buscar).filter(Boolean).map(function(x) { return "<li>" + U.esc(x.nombre) + "</li>"; }).join("") + "</ul>" : "<p>Ninguna todavía. Algunas abren caminos.</p>") + "</section>");
 		if (v.llaves.length) h.push("<section><h3>Lo que puedes hacer en el mapa</h3><ul>" + v.llaves.map(function(k) { return "<li>" + U.esc(Game.Atlas.fraseLlave(k)) + "</li>"; }).join("") + "</ul></section>");
 		cerrados = Game.Atlas.regiones().reduce(function(l, q) { return l.concat(Game.Atlas.pasos(q, v).filter(function(x) { return !x.abierto; }).map(function(x) { return "<li>" + U.esc(x.c.nombre) + " <small>" + U.esc(A.grafo(q).nombre) + (x.listo ? " · ya puedes abrirlo" : "") + "</small></li>"; })); }, []);
 		if (cerrados.length) h.push("<section><h3>Pasos cerrados que has visto</h3><ul>" + cerrados.join("") + "</ul></section>");
+		h.push(Game.Mercaderes.html(v));
 		h.push("<section><h3>Pistas</h3>" + (pendientes.length ? "<ul>" + pendientes.map(function(x) { return "<li>" + U.esc(x.pista) + "</li>"; }).join("") + "</ul>" : "") +
 			(p ? "<p>" + U.esc(Game.GUIDE_NAME) + " sabe algo sobre un camino que no sale en el mapa.</p><button type=\"button\" data-av=\"pista\"" + (v.nudos < precio ? " disabled" : "") + ">Pedir una pista por " + precio + " Cr</button>" : "<p>" + U.esc(Game.GUIDE_NAME) + " no tiene nada más que contarte por ahora.</p>") + "</section>");
 		if (A.vista("cierre_t1", "antes", v)) h.push("<section><h3>Nueva travesía</h3><p>La historia vuelve a empezar y puede salir de otra manera. Conservas cartas, coronas, hazañas, títulos y los caminos ya abiertos; los personajes recuerdan tus duelos, pero no tus respuestas.</p><button type=\"button\" data-av=\"travesia\">" +
@@ -297,19 +320,26 @@ Game.MapaUI = {
 
 	/** Abre el mapa. `ir` = lugar que queda elegido (por defecto, donde está la lechuza). Si hay una escena pendiente, se cuenta primero. */
 	abrir: function(ir) {
-		var U = Game.MapaUI, A = Game.Aventura, e = U.el(), l = Game.GUIA_LINEAS;
+		var U = Game.MapaUI, A = Game.Aventura, e = U.el(), l = Game.GUIA_LINEAS, feria;
 		if (!e) return false;
 		U.v = A.leer();
 		U.andando = false;
 		U.noticias = [];
-		U.saludo = U.v.contadores.jugadas && !A.escenaPendiente(U.v) ? l.regreso[A.jugadas % l.regreso.length] : "";
-		e.innerHTML = '<div class="av-barra"><button type="button" id="av-volver" data-av="volver"></button><h1 id="av-titulo"></h1><span id="av-nudos"></span><button type="button" data-av="codice">Códice</button><button type="button" data-av="diario">Diario</button></div>' +
+		feria = Game.Mercaderes.sortear(U.v);
+		if ([Game.DePaso.preparar(U.v), A.sortearVisita(U.v), feria.cambia].some(Boolean)) A.guardar(U.v);
+		U.saludo = !U.v.contadores.jugadas || A.escenaPendiente(U.v) ? "" : U.recado() || l.regreso[A.jugadas % l.regreso.length];
+		e.innerHTML = '<div class="av-barra"><button type="button" id="av-volver" data-av="volver"></button><h1 id="av-titulo"></h1><span id="av-nudos"></span><button type="button" data-av="mochila">Mochila</button><button type="button" data-av="codice">Códice</button><button type="button" data-av="diario">Diario</button></div>' +
 			'<div class="av-cuerpo"><div class="av-marco"><div id="av-mapa"></div></div><section id="av-panel" aria-live="polite"></section></div><div id="av-diario" role="dialog" aria-modal="true" aria-label="Diario" hidden></div>';
 		e.hidden = false;
 		U.sonar("PANEL_OPEN");
 		U.apuesta = "";
+		U.noticias = feria.van.map(function(q) { return Game.Mercaderes.de(q).seVa; });
+		if (feria.llega.length && U.saludo) {   // acaba de llegar: se avisa antes que nada, salvo que espere un rival errante
+			l = Game.Mercaderes.aviso(feria.llega[feria.llega.length - 1], U.v);
+			if (A.visita(U.v) && !A.retadorVisto(A.visita(U.v), U.v)) U.noticias.push(l); else U.saludo = l;
+		}
 		if (U.v.apuesta) {   // se cerró el juego con el duelo a medias
-			U.noticias = ["Tu duelo quedó a medias: te devuelven la garantía, " + Game.Economia.cr(Game.Economia.devolver(U.v)) + "."];
+			U.noticias.push("Tu duelo quedó a medias: te devuelven la garantía, " + Game.Economia.cr(Game.Economia.devolver(U.v)) + ".");
 			A.guardar(U.v);
 		}
 		if ((l = Game.Codice.revisar(U.v)).length) { U.anunciar({piezas: l}, [], true); A.guardar(U.v); }
@@ -317,6 +347,21 @@ Game.MapaUI = {
 		U.ver(ir && A.nodo(ir) && Game.Atlas.conocimiento(ir, U.v) === "descubierto" ? ir : U.v.lugar);
 		U.seguir();
 		return true;
+	},
+	/** Usa un billete («tren|ferrum/plaza»): el vehículo cruza el mapa y te deja allí. */
+	usarBillete: function(x) {
+		var U = Game.MapaUI, p = x.split("|");
+		if (U.andando || !Game.Bazar.viajar(p[0], p[1], U.v)) return;
+		Game.Aventura.guardar(U.v);
+		U.cerrarDiario();
+		U.andando = true;
+		Game.MochilaUI.animar(p[0], function() { U.andando = false; U.saludo = ""; U.noticias = []; U.ver(p[1]); U.despejar(); });
+	},
+	/** Lo que la guía recuerda al volver: un encargo sin empezar o alguien que espera y aún no se ha ido a ver. "" = nada. */
+	recado: function() {
+		var A = Game.Aventura, x = A.visita(Game.MapaUI.v), l = [Game.Objetos.porEmpezar("", Game.MapaUI.v), A.retadorNuevo(Game.MapaUI.v)].filter(Boolean).concat(Game.Mercaderes.porVisitar(Game.MapaUI.v).map(function(q) { return {aviso: Game.Mercaderes.aviso(q, Game.MapaUI.v)}; }));
+		if (x) return A.retadorVisto(x, Game.MapaUI.v) ? "" : x.aviso;   // un encuentro raro: se avisa antes que nada
+		return l.length ? l[A.jugadas % l.length].aviso : "";
 	},
 	/** Enseña el mapa que contiene un lugar y lo elige. */
 	ver: function(id) {
@@ -433,6 +478,7 @@ Game.MapaUI = {
 			if (e) e.inert = false;
 			U.v = Game.Aventura.leer();
 			U.anunciar(dado, S && S.cartas);
+			if (!o.nodo) U.saludo = U.recado();   // tras el prólogo o el cierre de la temporada
 			if (alFin && alFin(fin)) return;
 			if (fin.duelo) { U.combatir(o.nodo, fin.duelo); return; }
 			U.ver(fin.ir && Game.Aventura.nodo(fin.ir) ? fin.ir : o.nodo || U.elegido);
@@ -450,13 +496,14 @@ Game.MapaUI = {
 	anunciar: function(dado, vistas, suma) {
 		var U = Game.MapaUI, l = suma ? U.noticias : [];
 		(dado && dado.piezas || []).forEach(function(p) { l.push("Pieza nueva en tu Códice: " + p.nombre + "."); });
+		(dado && dado.adornos || []).forEach(function(x) { l.push("Adorno nuevo en tu Mochila: " + Game.Bazar.de("adornos", x).nombre + "."); });
 		(dado && dado.hazanas || []).forEach(function(h) {
 			l.push("Hazaña: " + h.nombre + (h.nudos ? " (+" + h.nudos + " Cr)" : "") + (h.titulo ? ". Te llaman «" + h.titulo + "»" : "") + ".");
 			h.abre.forEach(function(x) { var n = Game.Aventura.nodo(x); if (n) l.push("Un camino nuevo: " + n.nombre + "."); });
 		});
 		(dado && dado.cartas || []).forEach(function(c) {
 			if ((vistas || []).indexOf(c.clave) >= 0) return;
-			l.push((c.repetida ? "Carta repetida: +" + c.repetida + " Cr." : "Carta nueva en tu Álbum: " + U.nombreCarta(c) + "."));
+			l.push((c.repetida ? "Carta repetida: +" + c.repetida + " Cr." : "Carta nueva en tu Álbum: " + U.nombreCarta(c) + (c.deposito ? ". No cabe: Nell te la guarda hasta que tengas páginas nuevas." : ".")));
 		});
 		U.noticias = l;
 	},
@@ -468,26 +515,51 @@ Game.MapaUI = {
 		U.ver(U.elegido);
 		U.despejar();
 	},
-	/** Combate pedido desde la ficha: quien practica contigo saluda antes (escena practica_<npc>). */
+	/** Un mercader de paso: la primera vez se presenta (la escena acaba en su tienda); después, directo a la tienda. */
+	visitarMercader: function(id, npc) {
+		var U = Game.MapaUI, r = Game.Mercaderes.de(npc);
+		if (!r || Game.Mercaderes.en(id, U.v) !== npc) return;
+		U.v.mercaderes[npc].v = 1;
+		Game.Aventura.guardar(U.v);
+		U.saludo = "";
+		if (!Game.Aventura.vista(r.escena, "antes", U.v) && U.contar({escena: r.escena, sec: "antes", nodo: id, npc: npc})) return;
+		Game.TiendaUI.abrir(npc, U.volverDeTienda);
+	},
+	/** Combate pedido desde la ficha: quien practica contigo (escena practica_<npc>) y el rival secreto del lugar tienen antes su escena. */
 	retar: function(id, npc) {
-		var e = "practica_" + npc;
+		var A = Game.Aventura, e = "practica_" + npc, r = A.retador(id, Game.MapaUI.v);
+		if (r && r.npc === npc && Game.MapaUI.contar({escena: r.escena, sec: A.retadorVisto(r, Game.MapaUI.v) ? "repetir" : "antes", nodo: id, npc: npc})) return;
 		if (npc && npc === Game.Aventura.nodo(id).practica && Game.ESCENAS[e] && Game.MapaUI.contar({escena: e, sec: "antes", nodo: id, npc: npc})) return;
 		Game.MapaUI.combatir(id, npc);
 	},
 	combatir: function(id, npc, garantia) {
 		var U = Game.MapaUI;
 		if (!/superado|abierto/.test(Game.Aventura.estado(id, U.v))) return;
+		if (U.presentar(id)) return;
 		U.sonar("BUTTON");
 		U.cerrar(true);
 		Game.Aventura.jugar(id, npc, garantia);
 	},
+	/** Torneo: antes de la primera partida de cada ronda, el anunciador la presenta y presenta al rival. Al acabar se juega. */
+	presentar: function(id) {
+		var U = Game.MapaUI, T = Game.Torneo, x = Game.Actividades.enCurso(id, U.v), q;
+		if (!x || !T.de(id) || !T.porPresentar(x)) return false;
+		q = T.rival(x);
+		return U.contar({escena: T.de(id).anuncio, sec: "ronda" + (x.e + 1), y: "presenta:" + q, nodo: id, npc: q}, function() {
+			x = Game.Actividades.enCurso(id, U.v);
+			if (x) { x.p = x.e + 1; Game.Aventura.guardar(U.v); }
+			return false;
+		});
+	},
 	/** Repaso: las secciones de la escena de este lugar que ya se vieron, seguidas. */
 	recordar: function(id) {
-		var U = Game.MapaUI, n = Game.Aventura.nodo(id), l = Object.keys(Game.ESCENAS[n.escena].s).filter(function(s) { return /^(antes|otra_travesia|victoria)/.test(s) && Game.Aventura.vista(n.escena, s, U.v); });
+		var U = Game.MapaUI, n = Game.Aventura.nodo(id), l = [n.escena].concat(n.retador ? n.retador.escena : []).reduce(function(t, e) {
+			return t.concat(Object.keys(Game.ESCENAS[e].s).filter(function(s) { return /^(antes|otra_travesia|victoria)/.test(s) && Game.Aventura.vista(e, s, U.v); }).map(function(s) { return [e, s]; }));
+		}, []);
 		var sigue = function() {
 			var s = l.shift();
 			if (!s) return false;
-			U.contar({escena: n.escena, sec: s, nodo: id, npc: "", repaso: true}, sigue);
+			U.contar({escena: s[0], sec: s[1], nodo: id, npc: "", repaso: true}, sigue);
 			return true;
 		};
 		sigue();
@@ -504,12 +576,12 @@ Game.MapaUI = {
 	},
 	/** La ronda que toca: la primera vez que se empieza, con su escena. */
 	ronda: function(id) {
-		var U = Game.MapaUI, x = Game.Actividades.enCurso(id, U.v), n = Game.Aventura.nodo(id), sec;
+		var U = Game.MapaUI, x = Game.Actividades.enCurso(id, U.v), n = Game.Aventura.nodo(id), riv = Game.Actividades.rivalDe(id, U.v), sec;
 		if (!x) return;
 		sec = x.e || x.jug ? "" : Game.Aventura.vista(n.escena, "antes", U.v) ? "repetir" : "antes";
 		U.sonar("BUTTON");
-		if (sec && U.contar({escena: n.escena, sec: sec, nodo: id, npc: n.duelos[0]})) return;
-		U.combatir(id, n.duelos[x.e]);
+		if (sec && U.contar({escena: n.escena, sec: sec, nodo: id, npc: riv})) return;
+		U.combatir(id, riv);
 	},
 	acertijo: function(i) {
 		var U = Game.MapaUI;
@@ -556,11 +628,15 @@ Game.MapaUI = {
 		else if (k === "aceptar") { U.apuesta = ""; U.combatir(id, npc, true); }
 		else if (k === "trabajo") { U.sonar("BUTTON"); U.contar({escena: "trabajo_" + npc, sec: "antes", nodo: id, npc: npc}); }
 		else if (k === "tienda") Game.TiendaUI.abrir(npc, U.volverDeTienda);
+		else if (k === "mercader") U.visitarMercader(id, npc);
 		else if (k === "salir") { U.sonar("BUTTON"); U.v.lugar = n.lleva; Game.Aventura.guardar(U.v); U.ver(n.lleva); }
 		else if (k === "ronda") U.ronda(id);
 		else if (k === "inscribir" || k === "patrocinio") U.actividad(Game.Actividades.inscribir(id, U.v, k === "patrocinio"), "[data-av=ronda]");
 		else if (k === "cancelar") U.actividad(Game.Actividades.cancelar(U.v), "[data-av=inscribir]");
-		else if (/^(codice|tablon)$/.test(k)) U.abrirHoja(k);
+		else if (/^(codice|tablon|mochila|personajes|mentores|cuadro)$/.test(k)) U.abrirHoja(k);
+		else if (k === "ficha") { U.sonar("BUTTON"); npc = [npc, U.pieza]; U.pieza = npc[0]; U.pintarDiario(npc[0] ? "[data-av=ficha]" : "[data-npc=" + npc[1] + "]", true); }
+		else if (k === "billete") U.usarBillete(npc);
+		else if (k === "adorno" && Game.Adornos.poner(npc, U.v.adornos)) { U.sonar("PICK"); U.pintarDiario("[data-npc=" + npc + "]"); }
 		else if (k === "acertijo") U.acertijo(+npc);
 		else if (k === "pieza") { U.sonar("BUTTON"); U.pieza = npc; U.pintarDiario("[data-npc=" + npc + "]"); }
 		else if (k === "diario") U.abrirDiario();
@@ -580,14 +656,15 @@ Game.MapaUI = {
 		U.pintarDiario("[data-av=cerrar-diario]");
 	},
 	abrirDiario: function() { Game.MapaUI.hoja = "diario"; Game.MapaUI.confirma = false; Game.MapaUI.sonar("PANEL_OPEN"); Game.MapaUI.pintarDiario("[data-av=cerrar-diario]"); },
-	pintarDiario: function(foco) {
+	pintarDiario: function(foco, arriba) {
 		var U = Game.MapaUI, d = U.el("av-diario"), e = U.el(), y, b;
 		if (!d) return;
 		y = d.scrollTop;
-		d.innerHTML = U.hoja === "diario" ? U.htmlDiario(U.v) : U.hoja === "codice" ? Game.CodiceUI.html(U.v, U.pieza) : Game.CodiceUI.htmlTablon(U.v);
-		if (d.setAttribute) d.setAttribute("aria-label", {diario: "Diario", codice: "Códice", tablon: "Tablón del Gremio"}[U.hoja]);
+		d.innerHTML = U.hoja === "diario" ? U.htmlDiario(U.v) : U.hoja === "mochila" ? Game.MochilaUI.html(U.v) : U.hoja === "codice" ? Game.CodiceUI.html(U.v, U.pieza) : U.hoja === "cuadro" ? Game.TorneoUI.htmlCuadro(U.v) : Game.Fichas.LIBROS[U.hoja] ? Game.Fichas.html(U.hoja, U.v, U.pieza) : Game.CodiceUI.htmlTablon(U.v);
+		if (d.setAttribute) d.setAttribute("aria-label", {diario: "Diario", codice: "Códice", tablon: "Tablón del Gremio", mochila: "Mochila", cuadro: "Cuadro del torneo"}[U.hoja] || Game.Fichas.LIBROS[U.hoja]);
 		d.hidden = false;
-		d.scrollTop = y;
+		if (U.hoja === "mochila") Game.MochilaUI.pintar(d);
+		d.scrollTop = arriba ? 0 : y;
 		if (e.querySelectorAll) Array.prototype.forEach.call(e.querySelectorAll(".av-barra, .av-cuerpo"), function(x) { x.inert = true; });
 		b = foco && d.querySelector && d.querySelector(foco);
 		if (b && b.focus) b.focus({preventScroll: true});
@@ -645,6 +722,7 @@ Game.MapaUI = {
 		if (U.diarioAbierto()) return false;
 		if (codigo === 68) { U.abrirDiario(); return true; }
 		if (codigo === 67) { U.abrirHoja("codice"); return true; }
+		if (codigo === 66) { U.abrirHoja("mochila"); return true; }
 		if (codigo >= 37 && codigo <= 40) { x = U.haciaDonde(U.elegido, codigo, U.v); if (x) U.elegir(x); return true; }
 		return false;
 	},

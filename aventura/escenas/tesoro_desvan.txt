@@ -1,0 +1,44 @@
+# Mapa del tesoro: un desván lleno de relojes.
+[título: ¿Quién es Tictac?]
+
+=== antes
+[fondo: galeria_horas]
+[música: moxy]
+Subes por una escalera que no está en el plano. En el desván suenan cien relojes, cada uno a su hora.
+[entra: Moxy (duda) derecha]
+Moxy (duda): ¡Shhh! Están hablando de mí.
+Matamoscas: Dicen tictac.
+Moxy (sorpresa): Tictac... ¿Quién es Tictac? ¡Seguro que me debe dinero!
+[incluye: moxy_presenta]
+Moxy (enojo): ¡Ajá! ¡Tú eres Tictac! ¡Tienes cara de Tictac!
+Matamoscas: No es Tictac.
+Moxy (alegre): ¡Eso lo decidirán las cartas!
+[duelo: doxy]
+
+=== victoria
+[fondo: galeria_horas]
+[música: moxy]
+[entra: Moxy (alegre) derecha]
+Moxy (alegre): Bueno, no eres Tictac. Tictac juega muchísimo peor.
+Matamoscas: Nunca jugaste con Tictac.
+Moxy (sorpresa): ¡Porque no se atreve!
+Los cien relojes dan la hora. Cada uno, la suya. Suena a aplauso.
+[incluye: moxy_se_va]
+
+=== derrota
+[fondo: galeria_horas]
+[música: moxy]
+[entra: Moxy (alegre) derecha]
+Moxy (alegre): ¡Gané! ¡Ya no me debes nada, Tictac! ¡Quedamos en paz!
+Matamoscas: Sigue sin ser Tictac.
+Moxy (tristeza): Dale recuerdos, entonces.
+[incluye: moxy_palomitas]
+
+=== repetir
+[fondo: galeria_horas]
+[música: moxy]
+[varía]
+Los relojes siguen a lo suyo. En la pared alguien dibujó a Tictac. Es un pato.
+[o]
+Un reloj marca las siete. Otro, las nueve. El tercero marca «sopa».
+[fin]

@@ -1,0 +1,13 @@
+# Ganaste: deja su premio y se esfuma.
+Moxy (alegre): ¡Toma, esto es tuyo! Era mío. O de alguien. ¡Ahora es tuyo!
+[varía]
+Moxy (sorpresa): ¡Me tengo que ir! ¡Hay que salvar al mundo de la influencia del gluten!
+Matamoscas: Yo quería pasar el día en casa.
+[o]
+Moxy (sorpresa): ¡Uy, qué tarde! ¡O qué temprano! ¡El gluten no se va a detener solo!
+Matamoscas: Nadie sabe qué es el gluten. Ella, la que menos.
+[fin]
+[sonido: ELEM_VIENTO]
+Matamoscas abre su libro y dibuja un círculo de luz violeta en el aire.
+[sale: Moxy]
+El círculo se cierra. Moxy ya no está. Su risa tarda un poco más en irse.

@@ -1,0 +1,205 @@
+{
+ "nota": "Álbum de personajes y Álbum de Mentores (30-dic-2026, idea de Yei). Solo sale quien ya se conoce (`si`; sin él, un personaje sale al conocerlo) y cada página, cuando la historia ya la contó. Condiciones: las de Game.Aventura.cumple, más «conoce:clave» y «vence:clave». Nada de spoilers: lo que un texto dice aquí tiene que haberse visto antes en una escena. `alias` = cómo se le llama mientras no se sabe su nombre (`nombre_si`). Los que aún no salen en la historia no se ponen. Se genera con npm run escenas.",
+ "personajes": [
+  {"id": "ulu", "oficio": "Mentora", "edad": "Siglos. No los cuenta", "lugar": "Contigo, siempre", "paginas": [
+   {"t": "Lechuza de cristal que cuidaba un tablero de piedra bajo la harina del molino de Greenland. Llevaba siglos esperando visita. Estornudó, dijo hola y desde entonces no se ha separado de ti."},
+   {"si": "lugar:umbra/faroles", "t": "Siente lo que sienten las cartas, y te lo cuenta sin adornos. Lo que te toca decidir a ti, no lo decide ella. Se le nota que a veces le cuesta."},
+   {"si": "lugar:ferrum/sotano", "t": "En el sótano de Ferrum hay una estatua sin rostro con una lechuza tallada en el hombro. Ulu la miró un momento antes de subir. No ha dicho nada, y Ulu siempre dice algo."}]},
+  {"id": "milo", "oficio": "Vecina de Greenland", "edad": "9 años", "lugar": "Greenland", "paginas": [
+   {"t": "Pelirroja, con pecas, gafas enormes y unos guantes que le quedan más enormes todavía. Encontró una baraja en un saco de harina y te retó antes de que contestaras. Para ella las cartas son un juego. El mejor de todos."},
+   {"si": "lugar:umbra/molen", "t": "Te dio un pan con cinco coronas dentro. Eran para un trompo. Dijo que ya no lo quería."},
+   {"si": {"o": ["bandera:oso=busca", "bandera:oso=listo"]}, "t": "Fue al bosque por moras y se topó con un espíritu suelto. No llegó a asustarse: su oso se encargó. Desde el hombro de un oso gigante, dice, las moras se ven mucho mejor."}]},
+  {"id": "tam", "oficio": "Farolero", "edad": "11 años", "lugar": "Sendero de los faroles", "paginas": [
+   {"t": "Guardia oficial de seis faroles torcidos. Lleva el pecho lleno de medallas que de cerca son chapas de botella, y lo anota todo en un parte."},
+   {"si": "lugar:umbra/faroles", "t": "Su mejor farol goteaba porque dentro vivía un espíritu de lluvia. Lo llevaba encerrado sin saberlo, y al descubrirlo fue el primero en bajar la vista."},
+   {"si": "vence:tam", "t": "Su hermano mayor está en la guerra. Tam cuida los faroles para que encuentre el camino cuando vuelva. Un día alguien le ofreció un candado para el farol. Dijo que lo iba a pensar."}]},
+  {"id": "greta", "oficio": "Molinera y antigua tabernera", "edad": "62 años", "lugar": "Molino de Greta", "paginas": [
+   {"t": "Aprendió a jugar detrás de una barra, donde se oye todo y se juega a todo. Debajo de su mesa de amasar hay dieciséis casillas. Primero se come y después se pierde."},
+   {"si": "lugar:umbra/molino_greta", "t": "Tuvo un niño. Una fiebre se lo llevó hace muchos años. No lo cuenta para que la consueles: lo cuenta porque Jengi se ríe igual que él."},
+   {"si": {"y": ["lugar:ferrum/torre", "lugar:veneno"]}, "t": "Ahora hay un túnel que llega hasta su molino desde Ferrum. Lo cavó un topo, y quien más lo usa jura que es por el pan."}]},
+  {"id": "nell", "oficio": "Buhonera", "edad": "40 años", "lugar": "Greenland", "paginas": [
+   {"t": "En su carro hay cartas, faroles, cucharas y una respuesta para todo. Llama «corazón» a quien compra, a quien no compra y a quien se queda mirando."},
+   {"si": "lugar:umbra/faroles", "t": "Dice que una carta dormida solo espera buenas manos. Por eso pregunta tanto antes de vender, y por eso guarda sin cobrar lo que a los demás no les cabe."}]},
+  {"id": "novato_del_torneo", "oficio": "Aspirante del torneo", "edad": "16 años", "lugar": "Greenland", "paginas": [
+   {"t": "Lo apunta todo en un cuaderno, también lo que no entiende. Sobre todo lo que no entiende. Su última estrategia era no soltar las cartas."},
+   {"si": "vence:novato_del_torneo", "t": "Quiere ganar un duelo, uno solo, para escribirlo en una carta a su casa. Mientras tanto te pide que no le ganes muy rápido, para tener algo largo que contar."}]},
+  {"id": "bram_kessel", "oficio": "Minero y aspirante al Trono", "edad": "19 años", "lugar": "Los caminos", "paginas": [
+   {"t": "Se anuncia a gritos como «Bram, el elegido». Nadie sabe quién lo eligió. Habla siempre en tercera persona, y todavía nadie le ha oído decir «yo»."},
+   {"si": "lugar:umbra/cruce", "t": "En Hollund, su pueblo, las minas se caen. Quiere el Trono para que eso no vuelva a pasar. Al contarlo casi no se le oye."},
+   {"si": "lugar:umbra/camino", "t": "Viaja contigo para vigilar la carta que te prestó. Eso dice él. El día que vio la primera carta con candado preguntó por qué estaba tan apagada, y no gritó."},
+   {"si": "lugar:ferrum/talleres", "t": "En los talleres hizo una cuenta y no la ha soltado: con un solo candado, la viga de Hollund habría aguantado."}]},
+  {"id": "maestra_odila", "oficio": "Maestra de actas de la Orden del Compás", "edad": "58 años", "lugar": "Donde haya algo que anotar", "paginas": [
+   {"t": "Lleva el libro de actas de la Convocatoria. Cuando fue a escribir tu nombre, ya estaba escrito y con la tinta seca. Lo encontró curioso y siguió tomando nota."},
+   {"si": "lugar:arena", "t": "Guarda una página sin número con pueblos donde los espíritus dejaron de contestar. Se puso triste al nombrar Salis: allí nadie anotó nada hasta que el mar entró en las casas."}]},
+  {"id": "rhea_vorn", "oficio": "Cazadora del Gremio del Cerrojo", "edad": "28 años", "lugar": "Camino a Ferrum", "paginas": [
+   {"t": "Red al hombro, saco en la mano y pocas palabras. Para ella un espíritu suelto es un dique roto, y a ella le pagan por tapar agujeros."},
+   {"si": "lugar:umbra/camino", "t": "Ya se iba cuando habló, sin darse la vuelta. El candado de aquella carta no era suyo: ya lo traía cuando la atrapó."}]},
+  {"id": "tesa", "oficio": "Mecánica del gran reloj", "edad": "18 años", "lugar": "Ferrum", "paginas": [
+   {"t": "Revisa engranajes que no están rotos en un reloj que siempre marca las siete. Habla poco y mide mucho. Lo que no entiende «no está en el plano»."},
+   {"si": "lugar:ferrum/plaza", "t": "Gastó una carta en el Vórtice, como quien hace una cuenta limpia, y la carta volvió brillando más que antes. Eso tampoco estaba en el plano."},
+   {"si": "lugar:ferrum/tejados", "t": "De niña subía a los tejados a no arreglar nada. Perdió el brazo en los engranajes del gran reloj, sacando a un niño que se había atascado. Él salió entero. El brazo de bronce fue lo primero que inventó."},
+   {"si": {"y": ["lugar:ferrum/torre", "mano:abierta"]}, "t": "En la torre, el reloj dio las ocho. Va desfasado tres minutos y mañana puede que se pare. Dice que es el peor trabajo de su vida, y que le encanta."},
+   {"si": {"y": ["lugar:ferrum/torre", "mano:cerrada"]}, "t": "En la torre, el reloj dio las ocho sin un segundo de más, y Tic dejó de marcar el compás. Tesa prometió detenerte el día que sepa cómo devolverles la luz."}]},
+  {"id": "edda_krell", "oficio": "Dueña de la Casa de Empeños", "edad": "66 años", "lugar": "Plaza del reloj", "paginas": [
+   {"t": "Todo lo que entra o sale de su puerta lleva recibo. También el día que un hombre con un cuervo le compró todos los candados. Lo cobró, lo anotó y no le gustó."},
+   {"si": "lugar:ferrum/sotano", "t": "Dice «contrato» como otros dicen «cariño». Lo que se empeña con ella vuelve limpio, engrasado y mejor doblado de como llegó."}]},
+  {"id": "otto", "oficio": "Relojero", "edad": "70 años", "lugar": "Ferrum", "paginas": [
+   {"t": "Lleva buscando su sombrero desde las siete. Lo lleva puesto. Debajo tiene otro más pequeño. Sirve el té a personas que ya se lo bebieron, varias veces."},
+   {"si": "vence:otto", "t": "Solo pierde la sonrisa al hablar del cementerio. Exhumar a quien descansa acorta la vida, y no quiere que lo olvides aunque a él se le olvide todo lo demás."},
+   {"si": "lugar:ferrum/relojeria", "t": "Su padre arreglaba relojes en un lado de la tienda y su madre hacía sombreros en el otro. Quiso tanto volver a aquel día que se le fueron cayendo los demás. Ahora dice que siempre es ahora."}]},
+  {"id": "cirel", "oficio": "Quien cuenta la versión oficial", "edad": "Nadie lo sabe", "lugar": "Sótano del reloj", "paginas": [
+   {"t": "Una anciana con escarcha en la capa, sentada entre murales muy viejos. Dice que ya te vio, mucho antes de que bajaras. No parece que sea una forma de hablar."},
+   {"si": "lugar:ferrum/sotano", "t": "En sus paredes está pintado lo que has hecho en el camino, con pintura de hace siglos. El último trozo lo tapa con una manta. «Eso todavía no se mira»."}]},
+  {"id": "corvin_dast", "oficio": "El hombre de los candados", "edad": "45 años", "lugar": "Ferrum", "paginas": [
+   {"t": "Alto, sereno, con un cuervo de hierro en el brazo. No grita, no amenaza y no tiene prisa. Ofrece un candado para cada espíritu y un mañana para todos los demás."},
+   {"si": "lugar:ferrum/talleres", "t": "En Fenmoor confiaban en los espíritus. El agua entró de noche y se llevó su casa, con todos los que dormían en ella. Tenía una mesa larga."},
+   {"si": {"y": ["lugar:ferrum/torre", "mano:abierta"]}, "t": "En la torre, Corax le dijo una sola palabra, muy bajo. Dast pidió que esa no. Nadie más la oyó."}]},
+  {"id": "hob_calder", "oficio": "Capataz de los talleres", "edad": "65 años", "lugar": "Ferrum", "paginas": [
+   {"t": "Ha servido la misma avena la misma mañana tantas veces que dejó de contarlas. La olla no se acaba nunca. La paciencia, casi."},
+   {"si": "lugar:ferrum/talleres", "t": "Tiene un hijo que madrugaba solo para ver salir el sol. Discutieron y se fue. Hob le debe unos cuantos amaneceres, y por eso quiere que mañana sea mañana."},
+   {"si": {"y": ["lugar:ferrum/torre", "lugar:veneno"]}, "t": "Ahora hay un túnel que va desde los talleres hasta el molino de Greta. Es por el pan. Lo repite mucho."}]},
+  {"id": "lotte_brenn", "oficio": "Cocinera y tendera del mercado nocturno", "edad": "34 años", "lugar": "Mercado nocturno", "paginas": [
+   {"t": "Vende cartas junto a una olla de sopa, y la sopa va primero. Reconoce de lejos una cara que no ha cenado."},
+   {"si": "bandera:sopa_pagada=si", "t": "Quisiste pagarle la sopa y no le gustó. La feria se levantó fiando, dice, porque alguien les fió antes."}]},
+  {"id": "lorne_vey", "oficio": "Tendero del Gremio del Cerrojo", "edad": "55 años", "lugar": "Mercado nocturno", "paginas": [
+   {"t": "Todo en su puesto tiene etiqueta, raya y garantía. Si un estuche tiembla, lo alinea sin mirarlo."},
+   {"si": "bandera:estuche_visto=si", "t": "Encontró a un espíritu temblando bajo un puente y le dio un estuche donde no llueve. Según el Gremio, eso es cuidar. Él se lo repite."}]},
+  {"id": "invocadora_tormentas", "oficio": "Guardiana de los pararrayos", "edad": "27 años", "lugar": "Campo de pararrayos", "paginas": [
+   {"t": "Cuenta hasta tres y el rayo cae donde ella quiere: en una vara de cobre, y no en la cocina de alguien. Habla de golpe, como el trueno, y después se queda calladita."},
+   {"si": "lugar:ferrum/pararrayos", "t": "De joven hacía bailar a los rayos para que la aplaudieran. Uno se le escapó y partió el campanario. La mandaron allí un año. Hace seis que lo cumplió y no se ha ido."}]},
+  {"id": "isaura_cobre", "oficio": "Dueña del Coliseo de la Campana", "lugar": "Coliseo de la Campana", "paginas": [
+   {"t": "Su coliseo es una fundición que ya no funde, con gradas vacías hasta el techo. Dice que la última vez que alguien peleó con la campana, ganó la campana."},
+   {"si": "vence:isaura_cobre", "t": "La campana llevaba once años sin sonar. Volvió a hacerlo el día que alguien la venció. Desde entonces es ella quien entrena."}]},
+  {"id": "rugo", "oficio": "La masa de músculos", "lugar": "Coliseo de la Campana", "paginas": [
+   {"t": "Grita cada jugada y no controla su furia: primero golpea la mesa y después mira qué carta era. En el Coliseo ya van por la séptima mesa."},
+   {"si": "vence:rugo", "t": "Impone mucho más de lo que cuesta ganarle. Cuando pierde se queda callado un momento, y ese silencio asusta más que los gritos."}]},
+  {"id": "lord_gideon", "oficio": "Antiguo general de guerra", "lugar": "Coliseo de la Campana", "paginas": [
+   {"t": "Lleva su armadura de batalla a todas partes, como recuerdo de sus victorias, y las cuenta sin que nadie pregunte. Las medallas suenan cuando se ríe."},
+   {"si": "vence:lord_gideon", "t": "Piensa como un gran estratega y juega con las cartas más flojas del torneo. Dice que son las mismas con las que ganó una guerra, y que no las cambia por nada."}]},
+  {"id": "lazuli", "oficio": "La adorable arlequín", "lugar": "Coliseo de la Campana", "paginas": [
+   {"t": "Encantadora y tramposa a partes iguales. Convierte cada jugada en un número de feria y le pide aplausos a la grada, también cuando pierde."},
+   {"si": "vence:lazuli", "t": "Antes de cada ronda le revisan las mangas, y siempre sale algo: una moneda, un pañuelo, una vez una gallina. Cartas, nunca. Con las cartas juega limpio, y le ofende que lo duden."}]},
+  {"id": "valeria", "oficio": "La máscara de bronce", "lugar": "Coliseo de la Campana", "paginas": [
+   {"t": "Nunca habla ni se quita la máscara. Nadie en el torneo ha visto su cara, y ya nadie apuesta sobre ella."},
+   {"si": "vence:valeria", "t": "Siempre defiende: cierra huecos y espera a que te canses. Si le ganas, se lleva el puño al pecho. Dicen que solo lo ha hecho cuatro veces."}]},
+  {"id": "candy_pop", "oficio": "La de los caramelos sospechosos", "lugar": "Coliseo de la Campana", "paginas": [
+   {"t": "Vibrante y rebelde, como su pelo de algodón de azúcar. Regala caramelos a sus rivales y se queda mirando a ver qué pasa."},
+   {"si": "vence:candy_pop", "t": "Nadie sabe de qué son los caramelos rojos. A quien se comió uno le salieron pecas azules durante una semana, y pidió otro."}]},
+  {"id": "ventisca", "oficio": "La que sonríe cuando pierde", "lugar": "Coliseo de la Campana", "paginas": [
+   {"t": "Sonríe cuando va perdiendo, y cuanto peor le va, más sonríe. A sus rivales les quita las ganas de ir ganando."},
+   {"si": "vence:ventisca", "t": "Creció donde el invierno dura diez meses. Allí, dice, quien se enfada pierde el calor, así que aprendió a sonreír cuando las cosas se tuercen."}]},
+  {"id": "rosalind", "oficio": "La que habla por los dos", "lugar": "Coliseo de la Campana", "paginas": [
+   {"t": "Habla demasiado: del tiempo, de sus rosas, de tu jugada y de la que tendrías que haber hecho. Es hermana de Rowan, y también contesta por él."},
+   {"si": "vence:rosalind", "t": "Los Blackwood cultivan rosas desde hace seis generaciones. Ella les habla para que crezcan. Rowan dice que crecen para no oírla. Bueno, lo dijo una vez."}]},
+  {"id": "ambar", "oficio": "La bárbara de las montañas", "lugar": "Coliseo de la Campana", "paginas": [
+   {"t": "Bajó de las montañas porque le dijeron que aquí había pelea. Resultó ser con cartas, y le gustó todavía más."},
+   {"si": "vence:ambar", "t": "Juega como Rugo, y los dos se llevan muy bien: entre ronda y ronda ven quién levanta más mesas. De momento van empatados."}]},
+  {"id": "honey", "oficio": "La niña de miel", "lugar": "Coliseo de la Campana", "paginas": [
+   {"t": "Dulce, literalmente dulce. Llama cariño a todo el mundo, también cuando te está ganando."},
+   {"si": "vence:honey", "t": "Viene con su abuela, que se sienta en la primera fila y teje. A quien haga trampas con Honey, la abuela le explica las reglas otra vez. Despacio."}]},
+  {"id": "billy", "oficio": "El vaquero de la máscara", "lugar": "Coliseo de la Campana", "paginas": [
+   {"t": "Habla como tejano y casi no se le entiende por la máscara de gas. Él cree que se explica perfectamente."},
+   {"si": "vence:billy", "t": "Lleva la máscara porque sus propias cartas de veneno le dan alergia. Lo contó una vez, con todo detalle. Nadie entendió nada."}]},
+  {"id": "gideon_pod", "oficio": "El defensor de las plantas", "lugar": "Coliseo de la Campana", "paginas": [
+   {"t": "Habla de las plantas y de por qué son superiores: no gritan, no llegan tarde y comen sol."},
+   {"si": "vence:gideon_pod", "t": "No tiene nada que ver con Lord Gideon, y le molesta que le pregunten. El general, en cambio, ya le ha contado tres batallas."}]},
+  {"id": "alistair", "oficio": "General en activo", "lugar": "Coliseo de la Campana", "paginas": [
+   {"t": "Todo son órdenes, partes y maniobras. Saluda antes de empezar y pide informe al terminar, también a su rival."},
+   {"si": "vence:alistair", "t": "De los que nadie quiere encontrarse en el sorteo. Lord Gideon y él se cuadran al cruzarse y luego discuten media hora sobre quién saludó primero."}]},
+  {"id": "rowan", "oficio": "El que habla poco", "lugar": "Coliseo de la Campana", "paginas": [
+   {"t": "Habla muy poco. Es hermano de Rosalind, así que tampoco le hace falta."},
+   {"si": "vence:rowan", "t": "En casa es él quien poda. Una vez dijo una frase entera, con verbo y todo. Rosalind la tiene escrita y enmarcada."}]},
+  {"id": "sparky", "oficio": "Mil palabras por minuto", "lugar": "Coliseo de la Campana", "paginas": [
+   {"t": "Habla mucho y muy rápido, con la adrenalina por las nubes. Empieza la frase siguiente antes de acabar la anterior."},
+   {"si": "vence:sparky", "t": "Lo echaron de tres bibliotecas y de un campanario. En el Coliseo lo quieren mucho: cuando se apagan los braseros, los enciende él con un dedo."}]},
+  {"id": "maren", "oficio": "Cazadora de tesoros", "edad": "24 años", "lugar": "Agua", "paginas": [
+   {"t": "Le pone precio a todo, hasta a los consejos, y luego los regala. Busca el mayor tesoro del mar y vigila de noche una costa de donde los espíritus se están yendo."},
+   {"si": "lugar:agua", "t": "Antes cada ola traía un espíritu al amanecer. Hay quien pagaría una fortuna por encontrarlos. Ella los buscaría gratis, y te pidió que no se lo dijeras a nadie."},
+   {"si": "lugar:arena", "t": "En la Arena se enteró de que su costa no es la única donde los espíritus dejan de contestar. No hay causa conocida. O no hay causa que se pueda escribir, dice ella."}]},
+  {"id": "invocador_viento", "oficio": "Cartero de las islas del cielo", "edad": "30 años", "lugar": "Viento", "paginas": [
+   {"t": "Vive colgado de una cuerda, tan tranquilo. Mantiene abiertas las rutas entre las islas y tiene una regla para las visitas: que no se caigan."},
+   {"si": "bandera:carta_viento=si", "t": "Llevó durante años una carta que decía «Entregar cuando el viento descanse». La buscaba a toda velocidad. Cuando por fin se detuvo, encontró el buzón. La carta era para él."}]},
+  {"id": "invocador_desierto", "oficio": "Guardián de los pozos", "edad": "60 años", "lugar": "Tierra", "paginas": [
+   {"t": "Ofrece siempre la mitad de su cantimplora. Suele estar vacía, pero la mitad es la mitad."},
+   {"si": "lugar:tierra", "t": "De joven cobraba hasta la última corona por decir dónde había agua. Se burló de una anciana que le ofreció medio dátil. Esa misma tarde la arena se lo quitó todo, y quien lo encontró fue ella. Le dio la mitad."}]},
+  {"id": "brann", "oficio": "Posadero", "edad": "52 años", "lugar": "Fuego", "paginas": [
+   {"t": "Junto a su fogón hay dos sillas, y una está ocupada aunque nadie se siente. Es de un muchacho que pagaba la cena con leña y perdía contra él todas las noches."},
+   {"si": "lugar:fuego", "t": "Aquel muchacho fue el último campeón. La primera noche que le ganó, Bardin le regaló su mejor carta. Al irse, el muchacho le dijo: «Cuando vuelva, te enseñaré a jugar de verdad, viejo». Bardin todavía se ríe, y todavía no ha quitado la silla."},
+   {"si": "bandera:silla_nota=si", "t": "Una noche dejó una nota en el asiento y se echó el manto sobre los hombros. «Salí a buscarte, muchacho. Esta vez me toca a mí llegar tarde»."}]},
+  {"id": "vesna", "oficio": "Calculista de la Orden del Compás", "edad": "33 años", "lugar": "Hielo", "paginas": [
+   {"t": "Ordena las piedras por tamaño y escribe lo que vas a contestar antes de preguntártelo. Contigo se equivocó, y lo anotó."},
+   {"si": "lugar:hielo", "t": "Revisó cada fila del duelo que perdió y no encontró su error. Según ella, eso era el error. Después se abrió una grieta que no estaba esa mañana, y de dentro salió una luz."},
+   {"si": {"y": ["lugar:hielo", "lugar:fuego"]}, "t": "Descartó ciento cuarenta y tres diseños de un puente hasta que Bardin puso el fuego. Al ciento cuarenta y cuatro le siguió una taza de chocolate, y una hoja arrancada de su cuaderno."}]},
+  {"id": "varek", "oficio": "Vigilante de la zona muerta", "edad": "Unos 40. Aparenta más", "lugar": "Veneno", "paginas": [
+   {"t": "Recorre un pantano sin reflejo con un farol turbio y la máscara colgada del pecho. Vigila un brote verde. Uno solo. Antes no vigilaba nada, por costumbre."},
+   {"si": "lugar:veneno", "t": "Cruzó por ahí con mucha razón y mucha prisa, y la tierra murió. Entonces había ranas. Se quedó porque no sabe si merece marcharse. Cuando al fin lo dijo en voz alta, cantó una."}]},
+  {"id": "oren", "oficio": "Custodio de los Nexos", "edad": "48 años", "lugar": "Los santuarios", "paginas": [
+   {"t": "Barre losas que ya están limpias. No es trabajo, dice: es conversación. Pide que saludes al santuario antes que a él."},
+   {"si": "lugar:nexoN", "t": "Junto al muro del norte hay dos escobas. Una es suya. La otra, cubierta de escarcha, es de alguien que se fue. A veces el eco dice «vuelve» con la voz de Oren, aunque él no haya abierto la boca."},
+   {"si": "lugar:nexoE", "t": "Tiene un hatillo atado y unas sandalias. Morlo le pregunta si van hacia alguien o huyen de algo. Oren lleva tres días con esa pregunta."}]},
+  {"id": "encadenador", "oficio": "Guardián de la isla sin nombre", "edad": "38 años", "lugar": "Isla sin nombre", "paginas": [
+   {"t": "Vive entre la niebla con filas de estuches de hierro. Habla bajito para no despertar a nadie. Si hubiera querido visitas, dice, habría puesto un camino."},
+   {"si": "lugar:isla", "t": "Quienes traían esas cartas tenían una cuota que cumplir y las habrían dejado en blanco. Con candado, al menos, siguen teniendo nombre. Entre los estuches hay uno vacío, abierto desde dentro."}]},
+  {"id": "doxy", "oficio": "Saqueadora profesional y excelente mecanógrafa", "edad": "26 años", "lugar": "Imposible saberlo", "paginas": [
+   {"t": "Moxy Woodvile Featherstonehaugh lleva orejas de liebre, busca tesoros que no recuerda y tiene un perro que es un sapo. Las cartas las ganó en una carrera contra una zanahoria. O contra un notario."},
+   {"si": "vence:doxy", "t": "No le importa perder. No está segura de haber perdido. Siempre se marcha a salvar el mundo de la influencia del gluten y deja un olor a palomitas con caramelo."}]},
+  {"id": "tik", "oficio": "Reportera de los caminos", "edad": "22 años", "lugar": "Donde haya noticia", "paginas": [
+   {"t": "La de rojo, casi siempre. Lleva cintas doradas, un espejo de mano y una golondrina en el broche que gira hacia donde está la noticia. Empieza todas las frases. Terminarlas es cosa de su hermana."},
+   {"si": "lugar:umbra/cruce", "t": "Escribe en un muro con tiza, y lo llama «el muro». Dice que tiene cientos de followers. Son dos patos, pero van muy bien peinados."}]},
+  {"id": "tok", "oficio": "Reportera de los caminos", "edad": "22 años", "lugar": "Al lado de Tik", "paginas": [
+   {"t": "La de azul, menos los martes. Lleva dos trenzas, una libreta y una pluma dorada, y remata lo que empieza su hermana. No son stalkers, aclara: una stalker lo hace gratis."},
+   {"si": "lugar:umbra/cruce", "t": "Comprueba cada noticia con tres fuentes. Dos son ellas. A la tercera la invitan a merendar."}]},
+  {"id": "anunciador", "oficio": "La voz de la Copa", "lugar": "Coliseo de la Campana", "paginas": [
+   {"t": "Presenta la Copa de la Campana y anuncia todo lo que pasa, también cuando no pasa nada. No sabe susurrar: lo intentó una vez y se oyó en la última fila."},
+   {"si": "vence:isaura_cobre", "t": "La campanita del cinturón es para que la grande no se sienta sola. Sin el auricular habla tan bajito que hay que acercarse. Por eso se lo pone."}]},
+  {"id": "quincy_tack", "oficio": "Buhonero de mapas", "edad": "48 años", "lugar": "De paso", "paginas": [
+   {"t": "Lleva el forro del abrigo lleno de mapas y un bigote que termina en dos espirales. Los dibuja él. «Caros, sí. Falsos, nunca». Viaja con Prisa, un perezoso de carga que no la tiene. Siempre está a punto de irse."},
+   {"si": {"o": ["mapa:umbra/templo", "mapa:cala", "mapa:ferrum/desvan", "mapa:pozo"]}, "t": "Fue a buscar un tesoro una sola vez y llegó segundo. Desde entonces dibuja el camino y deja que vayan otros."}]}
+ ],
+ "mentores": [
+  {"id": "ulu", "de": "", "nombre": "Ulu", "que": "Una lechuza de cristal", "paginas": [
+   {"t": "La tuya. «A ti te tocó la de las plumas», dijo, y pidió perdón por el estornudo. Cuando alguien despierta a las cartas, la Gran Voluntad le envía un Mentor. No todos se dejan ver. Ella es que no sabe esconderse."}]},
+  {"id": "remiendo", "de": "milo", "nombre": "Remiendo", "alias": "El oso de Mili", "nombre_si": {"o": ["bandera:oso=busca", "bandera:oso=listo"]}, "que": "Un oso de peluche viejo", "imagen": "oso", "paginas": [
+   {"t": "Tiene un ojo de botón colgando de un hilo y no se fía de nadie. Mili dice que hoy está «enojoso». Ulu jura que la miró. En serio: la miró."},
+   {"si": {"o": ["bandera:oso=busca", "bandera:oso=listo"]}, "imagen": "remiendo_gigante", "t": "Cuando Mili corre peligro se vuelve más alto que los faroles, se la sube al hombro con muchísimo cuidado y después ruge. Ella no sabe cómo se llama. Le dice Remiendo, porque está roto."},
+   {"si": "bandera:oso=listo", "t": "Le cosieron el ojo entre dos, y quedó torcido. Al terminar puso una pata de trapo en tu mano. Eso no se lo hace a nadie, ni a Tam, que le llevó galletas."}]},
+  {"id": "cerilla", "de": "tam", "nombre": "Cerilla", "que": "Una polilla de papel plegado", "paginas": [
+   {"t": "Tam le ordena «¡flanco izquierdo!» y ella se posa en el hombro derecho. Es exactamente la orden que le dio, según consta en el parte."}]},
+  {"id": "jengi", "de": "greta", "nombre": "Jengi", "que": "Una galleta de jengibre", "paginas": [
+   {"t": "Vive en la repisa del molino y se ríe tanto que se le caen las migas. No se come. Greta lo avisa a la entrada, por si acaso."},
+   {"si": "lugar:umbra/molino_greta", "t": "Desde que está Jengi, la casa volvió a hacer ruido. Greta a veces se queda mirándola y no dice por qué. A ti sí te lo dijo."}]},
+  {"id": "pyra", "de": "bram_kessel", "nombre": "Pyra", "que": "Una salamandra negra como el carbón", "paginas": [
+   {"t": "Viaja enroscada en un guante de Bram y avisa de todos los peligros, también de los que no existen. Los sitios vacíos le parecen los peores."},
+   {"si": "lugar:umbra/cruce", "t": "Está convencida de que Bram es el héroe más grande que ha existido. Lo vio ganar casi entero. Con un ojo."},
+   {"si": "lugar:ferrum/talleres", "t": "Cuando Bram se quedó callado delante de los candados, se le enroscó más fuerte. Por una vez no le pidió que tuviera cuidado."}]},
+  {"id": "rastro", "de": "rhea_vorn", "nombre": "", "alias": "Un lebrel de humo", "que": "Un perro que casi no está", "si": "lugar:umbra/camino", "imagen": "rastro", "paginas": [
+   {"t": "Se coló entre los mojones, detrás de Rhea, cuando ella soltó el saco. Por un instante se le vio mejor el lomo. Todavía no sabes cómo se llama."}]},
+  {"id": "tic", "de": "tesa", "nombre": "Tic", "que": "Un grillo de bronce", "paginas": [
+   {"t": "Marca el compás en la muñeca de Tesa. Con dos chasquidos dice bastante; con tres, exagera. Cuando deja de sonar, ella se da cuenta antes que nadie."}]},
+  {"id": "corax", "de": "corvin_dast", "nombre": "Corax", "alias": "Un cuervo de hierro", "nombre_si": "lugar:ferrum/talleres", "que": "Un cuervo con un candado en el pico", "paginas": [
+   {"t": "Va en el brazo de Dast y no hace ruido. No puede: lleva un candado en el pico."},
+   {"si": "lugar:ferrum/talleres", "t": "Antes de irse de los talleres golpeó el candado tres veces y te miró. Dast tuvo que llamarlo de nuevo. Nunca lo había hecho así."}]},
+  {"id": "trufa", "de": "hob_calder", "nombre": "Trufa", "que": "Un topo de hollín, casi ciego", "si": {"y": ["lugar:ferrum/torre", "lugar:veneno"]}, "paginas": [
+   {"t": "Cavó un túnel desde los talleres hasta el molino de Greta. Nadie le preguntó para qué. Hob, por si acaso, ya ha contestado que es por el pan."}]},
+  {"id": "big_ben", "de": "otto", "nombre": "Big Ben", "que": "Un caracol gigante con montura", "si": "lugar:ferrum/relojeria", "paginas": [
+   {"t": "Habla lentísimo, corre como nadie y siempre llega tarde. A Otto lo de llegar tarde le parece de mala educación. Tiene un sombrero muy pequeño, y tardó un minuto entero en agradecerlo."}]},
+  {"id": "coco", "de": "maren", "nombre": "Coco", "que": "Un mono cariblanco", "paginas": [
+   {"t": "Te revisó los bolsillos y salió corriendo, feliz, con una pelusa. Roba todo lo que ve y guarda lo que no vale nada."}]},
+  {"id": "volantin", "de": "invocador_viento", "nombre": "Volantín", "que": "Una ardilla voladora con plumas", "si": "bandera:carta_viento=si", "paginas": [
+   {"t": "Lleva una bufanda azafrán y años guardándole un secreto a Windcaller: conocía el camino a la isla del buzón. Quiso esperar a que él aprendiera a detenerse. Y a leer mapas."}]},
+  {"id": "heru", "de": "invocador_desierto", "nombre": "Heru", "que": "Un jerbo de arena", "si": "lugar:tierra", "paginas": [
+   {"t": "Dio dos saltitos en lo alto de la duna el día que Dunecaller aceptó tu mitad del agua. Nadie lo llamó. Ya estaba allí."}]},
+  {"id": "ascua", "de": "brann", "nombre": "Ascua", "que": "Un dragón pequeño", "paginas": [
+   {"t": "Cada vez que Bardin ganaba lo celebraba con fuego. Llevan tres juegos de cortinas."},
+   {"si": "bandera:silla_nota=si", "t": "Revisó las raciones que Vesna calculó para él y protestó con una llamarada azul. Eran suficientes. Cuando Bardin dejó la nota en la silla, aplaudió con las alas."}]},
+  {"id": "escarcha", "de": "vesna", "nombre": "", "alias": "El zorro de Vesna", "que": "Un zorro ártico de seis colas", "si": {"y": ["lugar:hielo", "lugar:fuego"]}, "imagen": "escarcha", "paginas": [
+   {"t": "Se queda digno e inmóvil como una estatua. En el hielo, su reflejo agita las seis colas. Vesna todavía no te lo ha presentado."}]},
+  {"id": "sibila", "de": "varek", "nombre": "Sibila", "que": "Una serpiente astuta", "si": "lugar:veneno", "paginas": [
+   {"t": "Hace una sola pregunta, y el pantano solo se abre a quien contesta la verdad. A Varek se la hizo delante de ti. Necesitó tres respuestas."}]},
+  {"id": "morlo", "de": "oren", "nombre": "Morlo", "que": "Una tortuga de piedra", "si": {"o": ["lugar:nexoO", "lugar:nexoE"]}, "paginas": [
+   {"t": "Rastrilla el jardín diminuto que lleva en el caparazón y contesta siempre con otra pregunta. Oren dice que así aprendió lo poco que sabe."}]},
+  {"id": "matamoscas", "de": "doxy", "nombre": "Matamoscas", "que": "Un sapo con sombrero", "paginas": [
+   {"t": "No es un perro. No tolera la lactosa. Se lo ha dicho a Moxy mil veces. Es el ser más pesimista de todos los caminos, y casi siempre tiene razón."},
+   {"si": "vence:doxy", "t": "Con su libro dibuja círculos de luz por los que se escapan de los líos. Él habría preferido pasar el día en casa."}]}
+ ]
+}

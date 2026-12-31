@@ -1,0 +1,18 @@
+# La última entrega de Windcaller (texto de Yei, 30-dic-2026): se cuenta una vez, cuando se le gana sin exhumar.
+Windcaller (duda): Podías haberles sacado un poquito más de maná. ¿Por qué no lo hiciste?
+Volantín, su ardilla, levanta las orejas. Las dos bufandas azafrán bajan despacio hasta tocar el suelo. El viento se detiene.
+Entre las nubes aparece una isla pequeña, cubierta de flores blancas. Tiene una sola casa y un buzón amarillo.
+Windcaller deja de sonreír. Saca del bolsillo una carta vieja, doblada por las esquinas, y la mira un largo rato.
+Windcaller (tristeza): «Entregar cuando el viento descanse». Años buscándola a toda velocidad.
+Windcaller (neutral): Bueno. Parece que tengo una última entrega pendiente.
+Volantín: La tarifa de envío ha subido bastante.
+Junto al buzón, le da la vuelta al sobre. Bajo una vieja estampilla hay un nombre. El suyo.
+«Querido compañero. Si algún día consigues llegar hasta aquí, habrás aprendido a detenerte.»
+«Hay dos hamacas detrás de la casa. La grande es mía.»
+Windcaller (sorpresa): ¿Cuántos años llevas planeando esto?
+Volantín: ¿Contando los que tardaste en aprender a leer mapas?
+Windcaller (alegre): He llevado miles de cartas diciéndole a la gente que alguien la esperaba en casa. Nunca imaginé que hubiera una para mí.
+Por primera vez en mucho tiempo, Windcaller se toma el día libre.
+Más atrás, entre la niebla, asoma otra isla. Oscura, sin una sola flor. Esa no tiene buzón.
+Ulu (duda): La cuerda tirante va hacia esa.
+[bandera: carta_viento=si]

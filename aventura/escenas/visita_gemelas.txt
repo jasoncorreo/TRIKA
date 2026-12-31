@@ -1,0 +1,34 @@
+# Tik y Tok (Yei, 30-dic-2026): gemelas, reporteras de los caminos. Aparecen al azar (Game.AVENTURA_MERCADERES). Esta escena es solo la primera vez; después se va directo a la tienda.
+# Su jerga es de internet, pero en un mundo sin internet todo es literal: el muro es un muro, y los followers las siguen a pie.
+[título: Última hora]
+
+=== antes
+[fondo: lugar]
+[música: tienda]
+En una piedra del camino, con tiza y letras enormes: «SÍGUENOS». La tiza todavía está fresca.
+[entra: Tik (alegre) izquierda]
+[entra: Tok (alegre) derecha]
+Tik (sorpresa): ¡Última hora! Tenemos delante a quien...
+Tok (alegre): ...despierta a las cartas. ¡En vivo!
+Ulu (duda): ¿Se puede de otra manera?
+Tik (alegre): Yo soy Tik, la de rojo.
+Tok (alegre): Yo soy Tok, la de rojo los martes.
+Tik (neutral): Recorremos los caminos y contamos lo que pasa. Tenemos cientos de...
+Tok (neutral): ...followers. Nos siguen a todas partes.
+Llegan dos patos y se ponen en fila detrás de ellas.
+Ulu (duda): Son dos. Y son patos.
+Tik (enojo): Cientos, si cuentas los de ayer.
+[elección: gemelas]
+> ¿Eso no es espiar a la gente?
+> ¿Y qué noticias traen?
+[si: opción 1]
+Tik (sorpresa): ¿Stalkers? ¿Nosotras?
+Tok (enojo): Una stalker lo hace gratis. Nosotras cobramos. Eso es periodismo.
+[si no]
+Tik (alegre): Rutas, secretos y chismes. Todo confirmado por...
+Tok (alegre): ...tres fuentes. Dos somos nosotras.
+[fin]
+Tik (neutral): Primera regla: nada de spoilers.
+Tok (neutral): Segunda regla: se paga antes de escuchar.
+Ulu (habla): El camino te lo enseño yo, y gratis. Lo suyo es por pura curiosidad.
+[tienda: Tik]

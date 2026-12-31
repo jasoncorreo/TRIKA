@@ -22,16 +22,20 @@ Alguien pregunta si de verdad subiste a la torre. Otro pide que no empiecen.
 
 [si: postura bram_kessel=aliado|rival]
 [entra: Bram (alegre) izquierda]
-Bram: ¡Obvio que me guardaste el mejor tronco! ¿No? Me lo quedo igual.
+Bram: ¡Obvio que le guardaste a Bram el mejor tronco! ¿No? Bram se lo queda igual.
 [si: fama temible]
-Bram (tristeza): En las minas preguntan si das miedo. Les digo que a ratos.
+Bram (tristeza): En las minas preguntan si das miedo. Bram les dice que a ratos.
 [fin]
+Bram (neutral): Y {prestamo} sigue siendo de Bram, ¿eh? No hay prisa.
 [sale: Bram]
 [si no]
-Falta Bram. A lo lejos alguien grita que él no necesita fogatas. Varias veces.
+Falta Bram. A lo lejos alguien grita que Bram no necesita fogatas. Varias veces.
 [fin]
 
 [si: mano abierta]
+[entra: Hob Calder (neutral) derecha]
+Hob Calder (neutral): Tuvimos dos martes seguidos. Al tercero, por fin, miércoles. Trufa me cavó un túnel hasta el molino. Es por el pan.
+[sale: Hob Calder]
 [si: postura tesa=aliado|rival]
 [entra: Tesa (neutral) izquierda]
 Tesa: El reloj atrasa. Cada espíritu tira a su ritmo. No pienso corregirlo. Mucho.
@@ -40,6 +44,9 @@ Tesa: El reloj atrasa. Cada espíritu tira a su ritmo. No pienso corregirlo. Muc
 Tesa mandó una nota. Dice que se revisa. No dice si se refiere al reloj o a ti.
 [fin]
 [si no]
+[entra: Hob Calder (alegre) izquierda]
+Hob Calder (alegre): Tres mañanas distintas. ¡Tres! Trufa me cavó un túnel hasta el molino de Greta. Es por el pan, ¿eh?
+[sale: Hob Calder]
 [si: postura tesa=aliado|rival]
 [entra: Tesa (enojo) derecha]
 Tesa: He venido a decirte que voy a abrir esos candados. Por las buenas, si quieres.
@@ -72,6 +79,7 @@ Dast no viene. Manda un estuche de hierro, vacío y sin cerrar.
 [si: postura greta=aliado|rival]
 [entra: Greta (alegre) izquierda]
 Greta: Criatura, estás en los huesos. Ganar no alimenta.
+Le ha guardado a Hob el bollo más grande. Los dos miran el fuego con muchísima atención.
 [sale: Greta]
 [si no]
 Greta no vino, pero alguien trajo sus bollos. Fríos. Con ella eso es un recado.
@@ -90,7 +98,8 @@ La carta de {candado} está junto a ti, a oscuras. Ulu ladea la cabeza, como qui
 
 [si: postura maren=aliado|rival]
 [entra: Maren (neutral) derecha]
-Maren: Las huellas siguen. Esta vez hay quien vigila conmigo. Aún me cuesta dejarle.
+Maren (alegre): Las huellas siguen. Vendí mi mejor mapa para pagar a quien vigila conmigo. ¡El peor negocio de mi vida! Ven a vernos.
+A tu lado, Coco ha dejado una pelusa, un corcho y media cuchara. Es todo su tesoro.
 [sale: Maren]
 [si no]
 De Maren llega una caracola. Si la soplas, no suena. Tal vez por eso la manda.
@@ -105,16 +114,20 @@ Vesna envía una tarjeta. Declina con puntualidad y señala que el fuego está t
 [fin]
 
 [si: postura brann=aliado|rival]
-[entra: Brann (neutral) derecha]
+[entra: Bardin (neutral) derecha]
 [si: bandera sitio_libre=si]
-Brann mira el sitio libre. No pregunta. Echa un leño de ese lado.
+Bardin mira el sitio libre. No pregunta. Echa un leño de ese lado.
 [si no]
-Brann: Corro cerrado. Está bien. En mi casa se deja sitio; en la tuya mandas tú.
+Bardin: Corro cerrado. Está bien. En mi casa se deja sitio; en la tuya mandas tú.
 [fin]
-Brann: Ya tengo una estrofa sobre ti. No sé todavía cómo acaba.
-[sale: Brann]
+Bardin: Ya tengo una estrofa sobre ti. No sé todavía cómo acaba.
+[si: bandera silla_nota=si]
+Bardin (alegre): Tantos años contando historias junto al fuego, y se me había olvidado cómo empezaban.
+Bardin (alegre): Basta con levantarse de la silla.
+[fin]
+[sale: Bardin]
 [si no]
-En el horizonte, el cráter sigue encendido. Brann no baja, pero deja verlo.
+En el horizonte, el cráter sigue encendido. Bardin no baja, pero deja verlo.
 [fin]
 
 [si: postura varek=aliado|rival]
@@ -123,6 +136,21 @@ Varek: Dos hojas. El brote. No es que haya venido a presumir.
 [sale: Varek]
 [si no]
 Un farol turbio pasa a lo lejos, no se acerca y sigue su ronda.
+[fin]
+
+Tam ha mandado un farol con una chapa prendida. Otto, una taza sin té: se le olvidó. En un tronco vacío hay escarcha: Cirel. Rhea Vorn pasa de largo, sin saco.
+La carreta de Nell deja un paquete tibio. Trapo de cuadros, harina.
+Dentro hay pan y una nota con letra muy grande:
+«El oso te guarda sitio. Yo también. Mili».
+Ulu (celebra): ¡Pan! Digo... qué detalle tan bonito.
+[si: elección c1_motivo=1]
+Ulu (habla): Le dijiste a Mili que ibas por las cartas. ¿Y ahora?
+[fin]
+[si: elección c1_motivo=2]
+Ulu (habla): Le dijiste a Mili que querías ver hasta dónde llegabas. ¿Y ahora?
+[fin]
+[si: elección c1_motivo=3]
+Ulu (habla): Le dijiste a Mili que no lo sabías. ¿Y ahora?
 [fin]
 
 [sonido: CRYSTAL]
@@ -135,6 +163,7 @@ Ulu (habla): Tus espíritus esperan en orden. Ninguno se ha movido. ¿Lo has not
 [si: travesía 2+]
 Ulu (celebra): Otra vuelta y otro corro. Aún me sorprendes. Poquito. Mucho.
 [fin]
+Ulu (habla): Pequeñas victorias, pequeñas derrotas. Cada quien decide cómo libra sus batallas.
 El torneo sigue. Muy arriba, las luces de la Convocatoria no se han apagado.
 Ulu (duda): Cuando vuelvas a sentarte aquí, ¿a quién quieres tener al lado?
 [superado]

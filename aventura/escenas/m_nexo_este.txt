@@ -9,6 +9,8 @@ La lava enrojece un lado del cielo. Las losas siguen frescas.
 Junto a su bastón hay un hatillo atado. Y unas sandalias.
 Ulu (duda): Oren... ¿eso son zapatos?
 Oren: Son una idea.
+«¿Van hacia alguien o huyen de algo?», pregunta Morlo, desde su jardín.
+Oren: Lleva tres días preguntándomelo.
 [si: superado nexoN]
 Oren: Viste las dos escobas. Ya sabes por qué pesa.
 [si no]
@@ -31,9 +33,9 @@ Oren (tristeza): Eso me digo cada mañana. Con otra voz sonaba menos triste.
 Oren: Si me ganas, me lo pienso en serio. No se lo digas al eco.
 [si no]
 [si: fama temible]
-Oren (enojo): Y tú no decides por mí a base de victorias. Siéntate.
+Oren: Una victoria no decide por nadie. Ni la tuya ni la mía. Siéntate conmigo.
 [si no]
-Oren: Antes de pensar en caminos, se defiende la casa.
+Oren: Antes de pensar en caminos, se barre la casa.
 [fin]
 [fin]
 [duelo: oren]

@@ -5,7 +5,9 @@
 [música: molen]
 Las aspas no giran. Algo ronca como un trueno.
 [entra: Greta (neutral) derecha]
-Greta (alegre): Adelante. Por la izquierda, que a la derecha hay colmillo.
+Greta (alegre): Adelante, criatura. Por la izquierda, que a la derecha hay colmillo.
+En la repisa, una galleta de jengibre gordita te saluda. Se ríe tanto que se le cae una miga.
+Greta (alegre): Esa es Jengi. Se ríe de todo. No se come.
 Un lomo de raíces y musgo, grande como la cocina, duerme contra las aspas. Es un espíritu suelto.
 Ulu (duda): Es enorme. ¿No se le puede pedir que ronque un poquito a la izquierda?
 Greta (neutral): Al que duerme no se le empuja. Se amasa mientras tanto.
@@ -31,6 +33,7 @@ Greta (alegre): Buenas manos. Demasiada fuerza, pero buenas.
 Greta (neutral): El pan no se apura. Pero las ganas se agradecen.
 [fin]
 Greta limpia la mesa de amasar. Debajo hay dieciséis casillas.
+Greta (alegre): Aprendí detrás de una barra. Fui tabernera. Allí se oye todo y se juega a todo.
 Greta (neutral): Tres tuyas o más en línea salen del tablero, como panes de la bandeja.
 Greta (neutral): Y cada una le quita una vida al de enfrente.
 Greta (alegre): Las cuatro esquinas a la vez ganan de golpe. Si los dos pasan de diez de vida.
@@ -64,7 +67,11 @@ Greta (sorpresa): Y me ganaste por las esquinas. La piedra te espera detrás del
 [si no]
 Greta (neutral): La piedra sigue esperando a quien junte sus cuatro santuarios.
 [fin]
-Greta (neutral): Las pozas de la luna están abajo. Practica ahí. Y mira bien quién pasa.
+Jengi se ríe con la boca llena de migas. Greta se queda mirándola.
+Greta (tristeza): Mi niño se reía así. Una fiebre se lo llevó, hace muchos años.
+Greta (neutral): Con Jengi, la casa volvió a hacer ruido.
+Ulu (habla): Lo que se ha querido mucho no se va del todo. Cambia de sitio.
+Greta (neutral): Las pozas de la luna están abajo. Practica ahí. Y un consejo: mira bien quién pasa.
 Las aspas vuelven a girar. Greta no deja de mirar el trozo de red.
 
 === derrota
@@ -88,6 +95,14 @@ Greta (alegre): Juega, que necesito distraerme.
 [o]
 Greta te pone un bollo en la mano sin preguntar.
 Greta (alegre): Vuelves con ganas. Eso ya es media receta.
+[o]
+[si: superado ferrum/torre]
+Greta (alegre): El capataz de Ferrum volvió a encargar pan. Dice que es por el pan.
+Jengi se tapa la boca para no reírse. No le sale.
+[si no]
+Greta (neutral): Un capataz de Ferrum me encargaba pan cada semana. Ya no escribe.
+Greta (neutral): No es que lleve la cuenta. Ocho semanas. A ver, juega.
+[fin]
 [o]
 [si: no hito greta_nexos]
 Greta (neutral): La piedra del claro pregunta por ti. Bueno, no habla mucho.

@@ -1,0 +1,9 @@
+[
+ {"id": "oso", "nombre": "El ojo de Remiendo", "quien": "milo", "texto": "A Remiendo se le cae un ojo. Mili quiere cosérselo antes de que lo pierda.", "volver": "Ya lo tienes todo. Mili te espera en Greenland.", "accion": "Arreglar a Remiendo",
+  "abre": "umbra/faroles", "empezar": "Buscar a Mili", "aviso": "Mili no está en el molino. Y el oso tampoco. ¿Pasamos por Greenland?",
+  "objetos": [
+   {"id": "boton", "nombre": "Botón de nácar", "texto": "Casi del mismo tamaño que el otro. Casi.", "precio": 10, "tiendas": {"nell": "¿Para un oso? Entonces este, corazón. Los demás se caen solos."}, "pista": "Nell lleva botones en su carro, en Greenland."},
+   {"id": "hilo", "nombre": "Carrete de hilo encerado", "texto": "No se rompe ni tirando entre dos.", "precio": 15, "tiendas": {"edda_krell": "Un carrete. Propósito declarado: oso. Lo anoto tal cual."}, "pista": "En Ferrum, la Casa de Empeños guarda hilo del bueno."},
+   {"id": "aguja", "nombre": "Aguja de plata", "texto": "Tan fina que la tela no se entera.", "precio": 20, "tiendas": {"lorne_vey": "Una aguja. Devuélvala limpia. O no la devuelva: está pagada.", "lotte_brenn": "Con esa cosí media feria. Trátela bien, que tiene mañas."}, "pista": "Las mejores agujas se venden de noche, en un mercado de Ferrum que no sale en el mapa."}
+  ]}
+]

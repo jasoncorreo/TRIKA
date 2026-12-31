@@ -1,0 +1,72 @@
+{
+ "nota": "Bazar de la Aventura (Yei, 30-dic-2026): mapas del tesoro, llaves, billetes, adornos, la carta de la vitrina y lo que da Moxy. Lógica: js/juego/bazar.js; dibujos de los adornos: js/grafica/adornos.js. Después de tocarlo, npm run escenas.",
+ "moxy": {"coronas": 150, "adornos": ["fun_lana", "bor_queso", "tab_templo", "ulu_sombrero", "alb_noche"]},
+ "mapa": {"precio": 600, "abre": "lugar:umbra/cruce", "cada": 4},
+ "mapas": [
+  {"lugar": "umbra/templo", "nombre": "Mapa del templo dormido", "abre": "lugar:umbra/pozas", "tiendas": ["quincy_tack"], "texto": "Una cruz roja en medio de Umbra y una nota: «No entrar». Con dos faltas de ortografía."},
+  {"lugar": "cala", "nombre": "Mapa de la cala sin nombre", "abre": "lugar:ferrum/plaza", "tiendas": ["quincy_tack"], "texto": "Huele a sal. Alguien dibujó un cofre y luego lo tachó con mucha rabia."},
+  {"lugar": "ferrum/desvan", "nombre": "Plano de un desván", "abre": "lugar:ferrum/sotano", "tiendas": ["quincy_tack"], "texto": "Un desván que no sale en el catastro. La escalera sí sale. Sube a ninguna parte."},
+  {"lugar": "pozo", "nombre": "Mapa del pozo que canta", "abre": "lugar:veneno", "tiendas": ["quincy_tack"], "texto": "Está dibujado en un pañuelo. Si lo acercas al oído, se oye un eco."}
+ ],
+ "llaves": [
+  {"id": "relojeria", "lugar": "ferrum/relojeria", "nombre": "Llave de la relojería", "abre": "lugar:ferrum/sotano", "tiendas": ["edda_krell"], "precio": 120, "texto": "Abre un local cerrado de la plaza. En el llavero pone «Sombreros y relojes»."}
+ ],
+ "billetes": {
+  "tren": {"nombre": "Billete de tren", "precio": 15, "tiendas": ["nell", "edda_krell"], "red": ["umbra/molen", "ferrum/plaza", "ferrum/talleres"], "texto": "Vapor y buenos asientos. Une Greenland con Ferrum."},
+  "barco": {"nombre": "Billete de barco", "precio": 45, "tiendas": ["edda_krell"], "red": ["agua", "isla", "ferrum/canales", "cala"], "texto": "De los canales a mar abierto. Paga también el primer viaje a la costa."},
+  "volador": {"nombre": "Billete de barco volador", "precio": 90, "tiendas": ["edda_krell", "lotte_brenn", "lorne_vey"], "red": [], "texto": "Velas arriba y nada debajo. Llega a cualquier lugar que ya puedas pisar."}
+ },
+ "album": {
+  "funciones": [
+   {"id": "cronica", "nombre": "Crónica de las cartas", "precio": 150, "tiendas": ["nell", "edda_krell"], "texto": "Cuántas veces jugó contigo cada carta, qué ganó y cuánto la quieres."},
+   {"id": "leyendas", "nombre": "Libro de leyendas", "precio": 150, "tiendas": ["nell", "edda_krell"], "texto": "Qué es cada criatura, y el día y el lugar en que la conseguiste."},
+   {"id": "familias", "nombre": "Álbumes por familia", "precio": 250, "abre": "lugar:umbra/camino", "tiendas": ["nell", "edda_krell"], "texto": "Dragones con dragones, demonios con demonios. Las bestias, aparte: muerden."},
+   {"id": "personajes", "nombre": "Álbum de personajes", "precio": 350, "abre": "lugar:umbra/faroles", "tiendas": ["nell", "edda_krell"], "texto": "El retrato y la historia de cada persona que ya conoces. Se escribe solo, según avanzas."},
+   {"id": "mentores", "nombre": "Álbum de Mentores", "precio": 450, "abre": "lugar:umbra/molino_greta", "tiendas": ["nell", "edda_krell"], "texto": "Los compañeros de otros invocadores, cuando se dejan ver. Algunos posan. Otros muerden la página."}
+  ],
+  "paginas": {"nombre": "Páginas nuevas", "cartas": 30, "precios": [60, 90, 120], "tiendas": ["nell", "edda_krell", "lotte_brenn", "lorne_vey"], "texto": "Sitio para treinta cartas más en tu Álbum."},
+  "huecos": {"nombre": "Estuche de mazo", "precios": [80, 120, 160], "tiendas": ["nell", "edda_krell"], "texto": "Para guardar un mazo más, además de los que ya caben."}
+ },
+ "vitrina": {"precio": 1500, "rareza": 5, "cada": 6, "tiendas": ["edda_krell", "lotte_brenn", "lorne_vey"]},
+ "adornos": [
+  {"id": "tab_luna", "tipo": "tablero", "nombre": "Tablero de luna", "precio": 300, "tiendas": ["lotte_brenn", "lorne_vey"], "texto": "Piedra azul con una luna en cada casilla."},
+  {"id": "tab_cobre", "tipo": "tablero", "nombre": "Tablero de cobre", "precio": 200, "tiendas": ["edda_krell"], "texto": "Hecho en los Talleres. Los engranajes no giran; ella dice que sí."},
+  {"id": "tab_musgo", "tipo": "tablero", "nombre": "Tablero de musgo", "precio": 160, "tiendas": ["nell"], "texto": "Verde y mullido. Huele a lluvia."},
+  {"id": "tab_mercado", "tipo": "tablero", "nombre": "Tablero del mercado", "precio": 240, "tiendas": ["lotte_brenn", "lorne_vey"], "texto": "Violeta y oro, como los toldos cuando se encienden los faroles."},
+  {"id": "tab_templo", "tipo": "tablero", "nombre": "Tablero del templo", "texto": "Losas de un templo muy antiguo. Moxy asegura que estaban sueltas."},
+  {"id": "tab_mapa", "tipo": "tablero", "nombre": "Tablero del mapa viejo", "precio": 450, "tiendas": ["quincy_tack"], "texto": "Pergamino, rumbos y una cruz roja en cada casilla. Quincy jura que ninguna es la buena."},
+  {"id": "fun_trigo", "tipo": "funda", "nombre": "Fundas de trigo", "precio": 60, "tiendas": ["nell"], "texto": "Espigas de Greenland, bordadas a mano."},
+  {"id": "fun_faroles", "tipo": "funda", "nombre": "Fundas de faroles", "precio": 120, "tiendas": ["nell"], "texto": "Los faroles de Umbra, encendidos toda la noche."},
+  {"id": "fun_remaches", "tipo": "funda", "nombre": "Fundas de chapa", "precio": 110, "tiendas": ["edda_krell"], "texto": "Remaches y un reloj parado en las siete en punto."},
+  {"id": "fun_olas", "tipo": "funda", "nombre": "Fundas de olas", "precio": 140, "tiendas": ["edda_krell"], "texto": "Una rosa de los vientos sobre un mar de escamas."},
+  {"id": "fun_estrellas", "tipo": "funda", "nombre": "Fundas de las cuatro luces", "precio": 220, "tiendas": ["lotte_brenn", "lorne_vey"], "texto": "Las cuatro luces de aquella noche, sobre un cielo sin luna."},
+  {"id": "fun_brasas", "tipo": "funda", "nombre": "Fundas de brasas", "precio": 180, "tiendas": ["lotte_brenn", "lorne_vey"], "texto": "Rojas como un fogón que no se apaga."},
+  {"id": "fun_engranajes", "tipo": "funda", "nombre": "Fundas de engranajes", "texto": "Las hizo una familia de Ferrum: él ponía los engranajes; ella, la tela."},
+  {"id": "fun_lana", "tipo": "funda", "nombre": "Fundas de lana enredada", "texto": "Nadie sabe para qué guardaba Moxy tanta lana. Ella tampoco."},
+  {"id": "fun_espiral", "tipo": "funda", "nombre": "Fundas de espiral", "precio": 280, "tiendas": ["quincy_tack"], "texto": "Una espiral de latón sobre verde jade. Si la miras mucho, da vueltas. Si la miras más, también tú."},
+  {"id": "bor_hiedra", "tipo": "borde", "nombre": "Borde de hiedra", "precio": 90, "tiendas": ["nell"], "texto": "Hojas y bayas alrededor de cada carta."},
+  {"id": "bor_cobre", "tipo": "borde", "nombre": "Borde de cobre viejo", "precio": 130, "tiendas": ["edda_krell"], "texto": "Metal martillado, con su verdín y todo."},
+  {"id": "bor_plata", "tipo": "borde", "nombre": "Borde de plata", "precio": 260, "tiendas": ["lotte_brenn", "lorne_vey"], "texto": "Hilo de plata y estrellas pequeñas."},
+  {"id": "bor_oro", "tipo": "borde", "nombre": "Borde de filigrana", "precio": 400, "tiendas": ["lotte_brenn", "lorne_vey"], "texto": "Oro trenzado en las cuatro esquinas. Presumido, pero bonito."},
+  {"id": "bor_queso", "tipo": "borde", "nombre": "Borde de queso", "texto": "Tiene agujeros. Matamoscas no quiere saber nada de él."},
+  {"id": "bor_vientos", "tipo": "borde", "nombre": "Borde de los cuatro vientos", "precio": 350, "tiendas": ["quincy_tack"], "texto": "Latón y una rosa de los vientos en cada esquina. Las cuatro apuntan al norte. Cada una al suyo."},
+  {"id": "alb_bosque", "tipo": "album", "nombre": "Álbum del bosque", "precio": 110, "tiendas": ["nell"], "texto": "Cuero verde y letras doradas."},
+  {"id": "alb_bitacora", "tipo": "album", "nombre": "Álbum de bitácora", "precio": 140, "tiendas": ["edda_krell"], "texto": "Azul de mar, con esquinas de metal."},
+  {"id": "alb_noche", "tipo": "album", "nombre": "Álbum violeta", "texto": "Moxy lo usaba para guardar migas. Está casi limpio."},
+  {"id": "aca_plata", "tipo": "acabado", "nombre": "Acabado de plata", "precio": 300, "tiendas": ["edda_krell", "lotte_brenn", "lorne_vey"], "texto": "Cantos y esquinas de plata para tu Álbum. Hay que pulirlos. Nadie los pule."},
+  {"id": "aca_oro", "tipo": "acabado", "nombre": "Acabado de oro", "precio": 500, "tiendas": ["lotte_brenn", "lorne_vey"], "texto": "Pan de oro en cada canto. Pesa más, pero se abre solo por la página buena."},
+  {"id": "aca_gemas", "tipo": "acabado", "nombre": "Acabado de piedras preciosas", "precio": 800, "tiendas": ["lotte_brenn", "lorne_vey"], "texto": "Un rubí, un zafiro, una esmeralda y un topacio, uno en cada esquina."},
+  {"id": "ulu_bufanda", "tipo": "ulu", "nombre": "Bufanda para Ulu", "precio": 40, "tiendas": ["nell"], "texto": "Roja y calentita. Ella dice que no la necesita. No se la quita."},
+  {"id": "ulu_gafas", "tipo": "ulu", "nombre": "Gafas de vuelo para Ulu", "precio": 70, "tiendas": ["edda_krell"], "texto": "Para mirar lejos y parecer importante."},
+  {"id": "ulu_gorro", "tipo": "ulu", "nombre": "Gorro de dormir para Ulu", "precio": 90, "tiendas": ["lotte_brenn", "lorne_vey"], "texto": "Con estrellas y borla. No garantiza que duerma."},
+  {"id": "ulu_sombrero", "tipo": "ulu", "nombre": "Sombrero de bruja para Ulu", "texto": "Era de Matamoscas. Tiene otro igual, y otro."}
+ ],
+ "chatarra": [
+  {"id": "borrador", "nombre": "Borrador desgastado", "texto": "Ya no borra. Mancha."},
+  {"id": "banana", "nombre": "Cáscara de banana", "texto": "Estaba en el suelo. La pisaste antes de guardarla."},
+  {"id": "manzana", "nombre": "Corazón de manzana", "texto": "Con dos mordiscos: uno de Moxy y otro muy pequeño, de sapo."},
+  {"id": "calcetin", "nombre": "Calcetín sin pareja", "texto": "Moxy jura que el otro se lo robó el sol."},
+  {"id": "lana", "nombre": "Nudo de lana", "texto": "No se puede deshacer. Lo has intentado."},
+  {"id": "tapon", "nombre": "Tapón de botella", "texto": "Matamoscas dice que era de un tesoro. Del tesoro no dice nada."}
+ ]
+}

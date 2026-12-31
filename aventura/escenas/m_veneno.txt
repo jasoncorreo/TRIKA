@@ -66,6 +66,20 @@ Varek: Una cerca. ¿Y quién decide cuándo se abre? Yo no me fiaría de mí.
 [fin]
 Del agua turbia sube un espíritu enorme. Rodea la hoja sin rozarla y se inclina ante ti.
 [sellar: veneno]
+Sibila, la serpiente que lleva en el brazo, baja despacio y mete la cabeza entre las piedras.
+Sibila: Tengo una pregunta para ti.
+Varek (duda): Qué desagradable novedad.
+Sibila: ¿Por qué sigues aquí?
+Varek (neutral): Para proteger el pantano.
+El agua no se mueve. Sibila solo abre el paso a quien le dice la verdad.
+Varek (neutral): Para reparar lo que hice.
+Nada.
+Varek (tristeza): Porque no sé si merezco marcharme.
+El pantano se abre ante él, muy despacio. Es la primera vez en muchos años.
+Entonces, entre los juncos, suena algo pequeño, torpe y familiar. Una rana.
+Varek se quita la máscara del pecho y se sienta a escuchar.
+Varek (alegre): Siempre detesté ese ruido.
+Sibila: Mentiroso.
 Varek: Pasa. Déjalo como lo hallaste.
 El brote tiene una hoja nueva. Varek no la había contado.
 
@@ -82,6 +96,8 @@ Ulu (habla): Deja sus cebos. Si capturar te deja un lado flojo al aire, piensa o
 [entra: Varek (neutral) derecha]
 [varía]
 Varek: El brote sigue. No preguntes mucho, que se crece.
+[o]
+Varek: Ten mucho cuidado cuando creas estar haciendo lo correcto. Fue entonces cuando yo dejé de escuchar.
 [o]
 Varek: Hoy huele casi a charco. Es una gran noticia, aunque no lo parezca.
 Ulu (celebra): ¡Enhorabuena por el charco! Lo digo en serio.

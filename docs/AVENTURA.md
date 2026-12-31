@@ -45,12 +45,16 @@ Rhea: Tengo tiempo. Poco.
 - Dos personajes no comparten sitio: si alguien habla mientras otro ocupa el suyo, `npm run escenas` da error.
 - Nada se guarda hasta que la escena acaba. Una respuesta no se vuelve a preguntar en la misma travesía.
 - El guardado apunta las respuestas por **posición**: en una elección ya publicada, añadir opciones al final y no reordenarlas.
+- **Las dos manos se turnan en pantalla:** en una elección entre mano abierta y cerrada, unas veces sale arriba una y otras la otra, siempre igual para el mismo id (`Game.NovelaUI.ordenOpciones`). En el guion se escriben en cualquier orden.
+- **La mano no se nombra ni se enseña** (Yei, 29-dic-2026): ni «mano abierta» o «mano cerrada» en un diálogo, ni iconos en las respuestas, ni en el diario. Lo comprueba `test/prueba_aventura.js`.
 
 ## Un personaje
 
 1. Ficha en `aventura/npcs.json`: nombre, región, `rango` (nivel de la CPU; sin él no combate), rasgos y frases por momento del duelo.
 2. En `aventura/extras.json`: nombre corto del tablero, color, `mazo` (número del mazo hecho del que parte; uno con todas sus ilustraciones), `elemento` (1-8; la mitad de sus cartas serán de ese elemento) e `ia` (su manera de jugar: `ofensivo` de 0 a 1 y `pesos`, que multiplican a los de su nivel). Después de tocarlos: `node test/medir_rivales.js --rivales <id>`; debe ganar entre el 35 % y el 65 %.
 3. Retratos en `img/aventura/personajes/<id>_<expresión>.webp` (las seis expresiones; se generan con `tools/arte/chatgpt/personajes.js`) y `npm run personajes`. Solo invocadores y bestias que acompañan: los espíritus de carta se ven con el dibujo de su carta. Sin retrato sale una figura en penumbra dibujada por código.
+
+**Figuras sin voz** (Remiendo gigante, Prisa): en `figuras` de `aventura/extras.json`, `[nombre, imagen, altura]`, y `"ancha"` al final si es un animal apaisado. Entran y salen de la escena con `[entra: …]`, tienen una sola imagen y `npm run escenas` no las deja hablar.
 
 ## Una carta en escena
 
@@ -74,15 +78,78 @@ Un mapa con `nubes: true` empieza cubierto: un lugar nuevo necesita `silueta` (c
 
 Un lugar con `practica: "<npc>"` ofrece un duelo suelto. Si existe `aventura/escenas/practica_<npc>.txt`, ese personaje saluda antes (sección `antes`, con `[varía]` para que cambie cada vez).
 
+Un lugar con `retador: {npc, escena, tras, aviso, acercarse}` guarda un **rival que espera** (hoy no lo usa ningún lugar): está allí cuando el lugar ya está superado y se contó la escena `tras`. Tiene escena propia (`antes`, `repetir`, `victoria` y `derrota`), no sustituye a los duelos de siempre y la historia nunca lo pide. La guía da el `aviso` al volver al mapa, y hasta que se le conoce la ficha enseña su nivel y lo que hay en juego, pero no su nombre (`Game.Aventura.retador`). En otra travesía hay que volver a llegar hasta él.
+
+### Moxy y los mapas del tesoro
+
+Moxy Woodvile (clave interna `doxy`) es una **rival errante** (decisión de Yei, 30-dic-2026; sustituye a la visita de una sola noche). No aporta nada a la historia: es el alivio cómico. Nunca se une al equipo. Se la encuentra de dos maneras:
+
+- **De paso** (`Game.AVENTURA_VISITAS`, `js/datos/aventura.js`): desde el capítulo 3 y a cualquier hora, en un lugar ya superado. Tras `cada` victorias desde el último encuentro hay un sorteo por victoria nueva (`dia`, `noche`, más `suma` por cada una de más: tarde o temprano sale). Espera ahí hasta que se juega un duelo decidido; la guía avisa. No cuenta como victoria del lugar ni tiene Revancha.
+- **Con un mapa del tesoro** (`mapas` en `aventura/bazar.json`): lo vende solo Quincy Tack, el buhonero de paso (más abajo), es caro, solo se puede tener uno a la vez y no siempre está a la venta (`mapa.cada` victorias después de usar uno, y solo cuando él aparece). Abre un lugar secreto de tipo `tesoro` (`abre: "mapa:<lugar>"`) donde ella llegó antes. **Un duelo por mapa.** Se puede volver a comprar el del mismo lugar cuando ya se conocen todos.
+
+Lo que pasa después lo decide `Game.Bazar.encuentro`: **si ganas**, siempre una carta Rara (con preferencia por las que no se venden; sin ninguna libre, `moxy.coronas`) y, mientras queden, un adorno exclusivo (`moxy.adornos`, en orden). **Si pierdes**, un trasto de `chatarra`, que se queda en la Mochila.
+
+**Añadir un tesoro:** el lugar y su ruta secreta en `js/datos/aventura.js`, su mapa en `bazar.json`, la escena `tesoro_<x>.txt` (`antes`, `victoria`, `derrota`, `repetir` sin duelo), su fondo y su sonido, y una línea de la guía si está en el mundo. Las partes comunes se meten con `[incluye: moxy_presenta]`, `[incluye: moxy_se_va]` y `[incluye: moxy_palomitas]` (`aventura/escenas/partes/`).
+
+### Mercaderes de paso: Tik y Tok, y Quincy Tack (30-dic-2026, pedido de Yei)
+
+Vendedores sin tienda fija. Datos en `Game.AVENTURA_MERCADERES` (`js/datos/aventura.js`), lógica en `js/juego/mercaderes.js`, prueba en `test/prueba_mercaderes.js`.
+
+- **Cuándo y dónde:** en un lugar superado, sin tienda, sin torneo y sin nadie más esperando. La primera vez llegan seguro en cuanto se supera `tras`; después, un sorteo por victoria nueva cuando pasan `cada` victorias desde que se fueron (`prob` más `suma` por cada una de más). Se quedan `queda` victorias. **Todo se cuenta en victorias, nunca en días reales.** La guía avisa al llegar y el mapa dice cuándo se han ido.
+- **Tik y Tok** (`tik`, con `con: "tok"` en `extras.json`): gemelas, reporteras de los caminos. Hablan con palabras de red social en un mundo sin red, así que todo es literal: el muro es un muro, los followers son dos patos. Una empieza la frase y la otra la termina: en sus textos, `lo de Tik | lo de Tok`.
+- **Lo que venden** (`aventura/chismes.json`): pistas de ruta (por dónde sigue la historia; Ulu también lo enseña, y gratis), secretos (la condición exacta de una hazaña o de algo escondido) y chismes (por gusto). Se ve el título y la clase antes de pagar. Lo comprado se relee en el Diario. Un secreto con `hito` queda apuntado como pista, y Ulu ya no lo cobra. Si cambia la condición de una hazaña, hay que cambiar su secreto: lo vigila la prueba.
+- **Reglas de los chismes:** solo cuentan lo que ya se sabe en ese punto de la historia, no insinúan nada que esté por venir, no dicen cuántas cosas hay ni dan ventaja en un duelo. La excepción, pedida por Yei, son los informes de rival.
+- **Informes de rival** (Yei, 31-dic-2026; clase `rival` de `chismes.json`, con `npc`): cómo juega cada uno de la Copa y por dónde se le gana. Tienen que decir la verdad de su `ia`, su mazo y sus elementos (`extras.json`): si cambia una cosa, se cambia la otra. Se venden desde que se conoce Ferrum, o antes si ya conoces a ese rival; primero el que te toca en el torneo, después los que andan de paso. No se vende el de alguien a quien ya venciste. Lo comprado se lee en su ficha del mapa y en el Diario. Precio provisional: 20 Cr.
+- **Comentan la Copa** (misma fecha; bloque `torneo.comentarios`): si ya las conoces, la ficha del Coliseo trae lo que dicen desde la grada de prensa según tu marcador. Entre rondas hablan de un duelo de verdad de la ronda anterior (`Game.Torneo.comentario`).
+- **Quincy Tack** (`quincy_tack`): el único que vende mapas del tesoro. Solo aparece si hay un mapa que vender, y en cada visita trae además una pieza exclusiva (tablero, fundas o borde). Conviene tener coronas ahorradas para cuando aparezca, y así lo dicen Ulu y él.
+- **Añadir otro:** su ficha en `npcs.json` (con `tienda`) y `extras.json`, una entrada en `Game.AVENTURA_MERCADERES`, una escena cuya sección `antes` termine en `[tienda: …]`, voz, figura y ficha del Álbum de personajes.
+
+## El bazar: objetos, billetes y adornos
+
+Pedido de Yei (30-dic-2026). Datos en `aventura/bazar.json` (`npm run escenas` los valida y los pasa a `Game.BAZAR`), lógica en `js/juego/bazar.js`, dibujos en `js/grafica/adornos.js`, pantalla en `js/interfaz/mochila.js` y `tienda.js`. **Precios provisionales.**
+
+| Qué | Para qué sirve |
+|---|---|
+| **Billetes** de tren, barco y barco volador | Viaje rápido, con su animación, a lugares descubiertos que ya se pueden pisar. Tren y barco tienen su red (`red`); el volador llega a todos. Incluye el primer viaje de pago a ese lugar. |
+| **Mapas del tesoro** | Abren un lugar secreto para un duelo con Moxy. Solo los vende Quincy Tack. |
+| **Llaves** (`abre: "compra:<id>"`) | Abren un lugar opcional. La primera, la relojería de la familia de Otto. |
+| **Adornos** | Tableros, fundas (el dorso), bordes, encuadernaciones del Álbum y cosas para Ulu. Solo cambian el dibujo. Se ven en todos los modos, en la pantalla de quien los compró (`trika.adornos`); en Aprende, no el tablero. Se apagan en «Efectos y ayudas». El borde tapa el metal del nivel, pero no los remaches ni el color del dueño. |
+| **Vitrina** | Una sola carta Muy rara, la cosa más cara de la tienda. Nunca es de un jefe, una hazaña ni la historia. Al comprarla tarda en haber otra. |
+
+Reglas: la historia principal **nunca exige comprar** (lo comprueban `npm run escenas`, `npm run atlas` y `test/prueba_bazar.js`), se sabe qué se compra y nada da ventaja en un duelo. Un adorno sin precio no se vende: lo da una escena con `[adorno: id]` o Moxy.
+
+### El Álbum que se amplía (30-dic-2026, pedido de Yei)
+
+El Álbum empieza sencillo y crece con coronas (`album` en `aventura/bazar.json`; guardado en `trika.aventura`, campo `album = {f, p, m}`). Siempre se ve, gratis, lo que hace falta para jugar: dibujo, nombre, rareza, valores, coste, elemento, nivel y habilidad. Se compra en la Aventura y vale en todos los modos.
+
+| Qué | Para qué | Cuándo sale |
+|---|---|---|
+| **Crónica de las cartas** | Estadísticas y afinidad de cada carta; ordenar por las más usadas | Desde el principio |
+| **Libro de leyendas** | Texto de la criatura, y cuándo y dónde se consiguió | Desde el principio |
+| **Álbumes por familia** | Dragones, demonios, criaturas del agua… como capítulos y como filtro (`Game.ALBUM.FAMILIAS`) | Al llegar al camino de Umbra |
+| **Álbum de personajes** | Retrato, datos e historia de quien ya se conoce | Capítulo 2 |
+| **Álbum de Mentores** | Lo mismo, con los Mentores que se han dejado ver | Capítulo 3 |
+| **Páginas nuevas** | Sitio para 30 cartas más; la última se puede repetir siempre | Desde el principio |
+| **Estuche de mazo** | Un hueco más para guardar mazos (hasta tres; hay 5 gratis) | Desde el principio |
+| **Acabados** | Plata, oro o piedras preciosas encima de cualquier cubierta (adorno `acabado`) | Según la tienda |
+
+**Sitio y depósito.** Caben `Game.ALBUM.SITIO` cartas (90). Las que no caben **no se pierden**: quedan en depósito, Nell las guarda y no pueden ir en un mazo de Aventura hasta tener páginas. Las del mazo inicial nunca van a depósito y las de la historia no ocupan sitio. Quien ya jugaba recibe de una vez el sitio que necesitan sus cartas y conserva todos sus mazos.
+
+**Libros de personajes y de Mentores** (`aventura/fichas.json` → `Game.FICHAS`; lógica en `js/juego/fichas.js`; se abren desde la Mochila). Nadie aparece antes de conocerlo, cada página tiene su condición (`si`) y un Mentor puede salir sin nombre (`alias`) hasta que se sepa. Nunca se dice cuántos faltan. Lo que ya se supo se guarda en `fichas` y no se olvida en otra travesía. Al escribir una escena nueva, añadir la página que descubre; una ficha solo cuenta lo que ya contó una escena. Dibujos de los Mentores: `img/aventura/mentores/`.
+
+Prueba: `test/prueba_ampliaciones.js`. Precios provisionales.
+
+La **Mochila** (botón del mapa o tecla B) enseña billetes, tu Álbum y sus libros, mapas, llaves, encargos, adornos y recuerdos. Nunca dice cuántos hay.
+
 ## Hazañas, coronas y tiendas
 
 - **Hazañas:** `aventura/hitos.json`. Cada una tiene una condición y abre un camino, da coronas, una carta o un título.
 - **Las coronas, los personajes y todo lo demás de la economía solo existen en la Aventura** (Yei, 26-dic-2026): el modo libre (Versus, dos jugadores y red) no gana ni gasta nada.
 - **Números:** `aventura/economia.json`. Después de cambiarlos, `npm run escenas` y `npm run economia` (simulador; supone probabilidades de ganar, no las mide).
-- **Colecciones de cada tienda:** `Game.Economia.SETS`. Solo se vende hasta Rara.
+- **Colecciones de cada tienda:** `Game.Economia.SETS`. Solo se vende hasta Rara, menos la carta única de la vitrina (Muy rara; «El bazar»).
 - **Antes de cada duelo** la ficha dice cuánto se gana y cuánto se pierde de verdad (`Economia.condiciones`). Perder o rendirse cuesta según el nivel del rival (`derrota`); practicar, nada.
 - **Sin deudas:** nunca se pierde más de lo que hay en la cartera; el resto lo perdona la Orden del Compás. Con tres derrotas seguidas (`recuperacion`) dejan de contar para la fama.
-- **Trabajo:** con menos de 40 Cr, las tenderas de Molen y de la Plaza ofrecen un encargo que paga siempre, sin duelo. Es la escena `trabajo_<tendera>.txt`; los id de sus elecciones empiezan por `trabajo_` y se vuelven a preguntar cada vez.
+- **Trabajo:** con menos de 40 Cr, las tenderas de Greenland y de la Plaza ofrecen un encargo que paga siempre, sin duelo. Es la escena `trabajo_<tendera>.txt`; los id de sus elecciones empiezan por `trabajo_` y se vuelven a preguntar cada vez.
 - **Duelo con garantía** (`garantia`): contra quien ya venciste, desde Guardián y con fama. Se apartan coronas; al ganar vuelven y el premio es doble, al perder se quedan allí, y con empate o si el duelo no termina se devuelven.
 - **Viajes** (`viajes`): el primer viaje a un destino opcional se paga; volver es gratis. Un lugar de la historia principal no puede costar: la prueba termina la temporada sin pagar ninguno.
 - Un duelo se cobra una sola vez: `alTerminar` descarta un `id` ya resuelto y guarda todo a la vez.
@@ -93,11 +160,19 @@ Un lugar con `practica: "<npc>"` ofrece un duelo suelto. Si existe `aventura/esc
 Lógica en `js/juego/actividades.js`; pantallas en `js/interfaz/mapa.js` y `codice_ui.js`. Prueba: `npm run test:actividades`.
 
 - **Actividad** = un lugar del mapa con `duelos: [npc, npc...]` (tipo `copa` o `expedicion`) y su entrada en `actividades` de `economia.json`: `precio`, `premio` (primera vez), `repetir` (las demás), `fama` mínima, `patrocinio` (quién puede pagar el pase) y `titulo`. Se paga una vez, al empezar; se cancela con devolución antes del primer duelo; se puede dejar entre duelos. Perder la termina sin más coste. Las rondas no pagan ni cobran.
-- **Hoy:** Copa de la Campana (Ferrum, 60 Cr, campeona Isaura Cobre), Vivero Hundido (Umbra, 40 Cr) y Astillero sin Mar (Ferrum, 70 Cr).
+- **Copa de la Campana: torneo de 16** (reglas de Yei, 30-dic-2026; `js/juego/torneo.js`, `js/interfaz/torneo_ui.js`, prueba `npm run test:torneo`): bloque `torneo` de su actividad en `economia.json`. Eliminación directa; quien juega es el 1, Isaura Cobre la 16 y solo se cruzan en la final; los otros 14 se sortean en cada inscripción. Cada ronda, al mejor de tres (`gana: 2`); se puede descansar entre partidas. Los duelos entre rivales los resuelve el juego con la `fuerza` de su nivel, y todo el cuadro sale de una semilla guardada (`v.actividad.s`): recargar o cancelar no cambia el sorteo. Quien pierde una ronda queda fuera y no puede volver hasta ganar `espera` duelos en otros sitios; después paga otra vez. Premio: coronas, la copa, el título y, la primera vez, una carta Muy rara (`carta`) que no se vende. Precio, premio, espera y carta: aprobados por Yei (31-dic-2026).
+- **El anunciador** (personaje y dibujo de Yei, 31-dic-2026; clave `anunciador`; dibujo y nombre, Felix Clarion, aprobados por Yei): presenta cada ronda y al rival que toca, una vez por ronda (`v.actividad.p`), y anuncia el resultado de cada partida en el recuadro final, en el lugar de la guía. **No participa**, ni juega, ni tiene Mentor. Debe actuar como un anunciador de verdad (Yei): levanta a la grada, anima a los dos lados y presenta a cada concursante como a una estrella, con su nombre al final. Quien juega es siempre el lado azul; el rival, el rojo. Escena `aventura/escenas/torneo_anuncio.txt`: secciones `ronda1` a `ronda4` y `presenta:<rival>`, que se cuentan seguidas (`Game.MapaUI.presentar`); frases cortas en `torneo.anuncios` de `chismes.json`. Broma fija: nadie le ha dicho cómo se llama quien juega. Un inscrito nuevo necesita su `presenta:` y su informe: lo exige `npm run escenas`.
+- **La jueza** (Yei, 31-dic-2026): la Maestra Odila es la autoridad del torneo. Tampoco participa. Al acabar una Copa da su veredicto junto a Felix, **siempre**, también cuando la escena del Coliseo ya se contó: secciones `fuera` (hay que volver a empezar desde octavos: «Aún tienes lecciones por aprender») y `campeon` («No dejas de sorprenderme») de la misma escena, con tres versiones cada una. Queda apuntado en `v.copa.d` hasta que se cuenta (`Game.Torneo.veredicto`, `Aventura.escenaPendiente`). Nunca levanta la voz: sus frases no llevan exclamaciones, y la prueba lo vigila.
+- **Rivales de paso** (pedido de Yei, 31-dic-2026; `js/juego/de_paso.js`, `Game.AVENTURA_DE_PASO`, prueba `test/prueba_de_paso.js`): los tres invocadores de paso aparecen al azar en lugares ya superados para un duelo de práctica. **Los 14 de la Copa solo están en la Copa** (Yei, 31-dic-2026, más tarde; `del_torneo` 0); los entrenadores nuevos los diseña Yei. Los tres de siempre siguen fijos en las Pozas y los Canales. Se ve su cara junto al lugar; pagan y cuestan como cualquier práctica, sin garantía, y no cuentan como victoria del lugar. Cambian cada pocas victorias y salen de una semilla guardada (`v.paso`). Los más fuertes esperan a que avances (`nivel`). Números provisionales.
+- **Escenas del torneo:** `antes`, `repetir`, `derrota`, `victoria:ronda1`, `victoria:ronda2`, `victoria:ronda3` y `victoria:<campeona>`. Las de ronda salen siempre. `[duelo: isaura_cobre]` al final lleva al duelo que toque: el rival lo dice el cuadro.
+- **Participantes:** 14 invocadores sin peso en la historia; sus Mentores no se enseñan (Yei). En `extras.json`, además de `elemento` e `ia`, admiten `elemento2`, `gusta` ({cartas: [ids]} o {lado: n}), `mana` (mazo flojo a propósito) e `ia: {azar: 1}` (cada partida, una manera distinta). Valeria no habla: sus frases van entre paréntesis y se muestran como gestos. Cascabel conserva la clave interna `lazuli` (así se llamaba antes de ser arlequín).
+- **Hoy:** la Copa (Ferrum, 60 Cr), Vivero Hundido (Umbra, 40 Cr) y Astillero sin Mar (Ferrum, 70 Cr).
 - **Patrocinio:** Edda Krell paga el pase a cambio de la mitad de las coronas del premio. Si se pierde, nada que deber; la pieza y el título son siempre del jugador.
 - **Escenas:** `antes` y `repetir` acaban en el primer duelo; cada `victoria:<npc>`, en el siguiente; la última, sin duelo.
+- **Objetos clave** (`aventura/encargos.json`, `Game.Objetos`; idea de Yei, 27-dic-2026): cosas que pide un encargo y que se compran en las tiendas. Una escena abre el encargo con `[bandera: <id>=busca]` y lo cierra con `[bandera: <id>=listo]`; para saber si ya se tiene algo, `[si: objeto <id>]`. Solo están a la venta mientras hacen falta, y el Diario dice qué falta y dónde buscarlo. Siempre son opcionales: **la historia principal nunca exige pagar**. Cada encargo dice cuándo aparece (`abre`, un lugar superado), el texto de su botón dorado (`empezar`) y lo que comenta Ulu en el mapa (`aviso`). El primero es el ojo de Remiendo (botón, hilo y aguja), en `t1_c1_convocatoria.txt`: tras el capítulo 2, Mili está en el bosque, un espíritu suelto la asusta y Remiendo se vuelve gigante por primera vez. El Mercado nocturno lo atiende Lorne o Lotte según la mano: lo que se venda allí debe tenerlo cada uno. Un objeto nuevo necesita su dibujo en `Game.TiendaUI.icono`.
+- **Figuras de una sola imagen** (`figuras` en `aventura/extras.json` → `Game.FIGURAS`): apariciones como Remiendo gigante. Entran y salen con `[entra: Remiendo centro]`, sin expresión, y nunca hablan. Imágenes de los Mentores en `img/aventura/mentores/`.
 - **Códice** (`aventura/codice.json`): objetos que no son cartas. `de` dice de dónde sale cada uno: `nodo` (superar un lugar), `actividad`, `tablon` o `tienda` con `precio` fijo. Imagen `img/aventura/codice/<id>.webp`. Es una pantalla aparte del Álbum (Yei). Nunca dice cuántas piezas hay. Se conserva en otra travesía y se llena solo para quien ya había superado un lugar.
-- **Tablón del Gremio** (Molen y Plaza del reloj, tras el Camino a Ferrum): un encargo a la vista, que se cobra solo al cumplirlo en un duelo normal, y acertijos de un turno (`js/datos/acertijos.js`, formato de las lecciones de Aprende). Pagan la primera vez y se repiten gratis; todos resueltos dan una pieza. La prueba comprueba que cada acertijo tiene una sola casilla buena.
+- **Tablón del Gremio** (Greenland y Plaza del reloj, tras el Camino a Ferrum): un encargo a la vista, que se cobra solo al cumplirlo en un duelo normal, y acertijos de un turno (`js/datos/acertijos.js`, formato de las lecciones de Aprende). Pagan la primera vez y se repiten gratis; todos resueltos dan una pieza. La prueba comprueba que cada acertijo tiene una sola casilla buena.
 - **Lo de mérito no se vende** ni sale al azar: la copa, los títulos, las piezas de las expediciones y la insignia solo se ganan.
 - **Sin hacer** (del documento de Yei): información y servicios de pago, sede y relaciones, y proyectos a largo plazo.
 

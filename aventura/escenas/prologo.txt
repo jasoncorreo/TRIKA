@@ -2,33 +2,37 @@
 [título: Las cuatro luces]
 
 === antes
+# Introducción (Yei, 29-dic-2026): se ve una sola vez, al empezar la primera travesía. Las siguientes usan «otra_travesia».
+[cuento: sí]
 [fondo: convocatoria_luces]
 [música: vn_tranquila]
-Noche en Molen. Cruje un aspa.
-Ulu (habla): ¿Ves esas cuatro luces? Se encendieron sobre los Nexos de todos los mundos.
-Un bosque violeta. Una torre de reloj.
-Ulu (habla): Es la Convocatoria.
-Ulu (habla): La Gran Voluntad busca a quien pueda sostener la magia en su lugar.
-[pausa]
-Ulu (duda): Algunos ya juran que el Trono es suyo.
+La magia es vida prestada. Se gasta al usarla, y alguien tiene que sostenerla.
+Ese alguien es la Gran Voluntad. Nadie le ha visto el rostro.
+Hace mucho, los espíritus andaban sueltos. Hoy viven sellados en cartas.
+Casi todos ven en ellas un dibujo bonito. Muy pocos sienten lo que hay dentro. Se les llama invocadores.
 [sonido: CRYSTAL]
-Cartas boca abajo. En cada reverso brillan hojas de oro y cuatro gemas.
-Ulu (habla): En cada carta hay un espíritu sellado. Presta su poder a quien lo llama.
-Ulu (habla): El maná es vida que corre. Cuando lo gastas, no vuelve sin más.
-Un remolino morado gira un instante y se apaga.
-Ulu (habla): Hay dos maneras de ser su maestro. Con la mano abierta, te prestan su poder.
-Ulu (duda): Con la mano cerrada, se lo exiges. Las dos ganan torneos.
-Ulu (celebra): Yo no voy a decidir por ti. Voy a volar a tu lado, que es más divertido.
+Cuando la Voluntad busca a quien la suceda, enciende cuatro luces en el cielo de todos los mundos. Es la Convocatoria.
+Llevaban muchos años apagadas. Hasta esta noche.
+Algunos ya juran que el Trono es suyo.
+[pausa]
+[fondo: molen_noche]
+[música: molen]
+Greenland es un pueblo de molinos. Huele a pan y nunca pasa nada.
+Aquí vives tú. Y hoy no puedes dormir.
+Algo te llama desde el molino viejo. No es una voz. Se parece a recordar un nombre.
+Te echas el abrigo encima y cruzas la plaza.
+[pausa]
 [fondo: molino_interior]
-La puerta del viejo molino se abre.
+La puerta está abierta. Nunca está abierta.
 [fondo: despertar_tablero]
 [sonido: RARE_REVEAL]
 Bajo la harina hay un tablero de piedra y oro. Dos ojos azules parpadean.
+[cuento: no]
 Ulu (duda): ¡Achís! Perdón. Cuánta harina.
 Ulu (habla): Tú sientes a las cartas, ¿verdad? Entonces eres tú.
-Ulu (habla): Muy pocos pueden llamarlas. Cuando alguien despierta, llega una guía.
-Ulu (celebra): La envía la Voluntad. A ti te tocó la de las plumas.
-Ulu (duda): No todas se dejan ver. Yo es que no sé esconderme.
+Ulu (habla): Muy pocos pueden llamarlas. Cuando alguien despierta, llega un Mentor.
+Ulu (celebra): Lo envía la Voluntad. A ti te tocó la de las plumas.
+Ulu (duda): No todos se dejan ver. Yo es que no sé esconderme.
 La lechuza sacude las alas y hace una reverencia.
 Ulu (celebra): ¡Hola! Soy Ulu y cuido este tablero. Llevo siglos esperando visita.
 [superado]
@@ -36,7 +40,7 @@ Ulu (celebra): ¡Hola! Soy Ulu y cuido este tablero. Llevo siglos esperando visi
 === otra_travesia
 [fondo: convocatoria_luces]
 [música: vn_tranquila]
-Noche en Molen. Cruje un aspa. Las cuatro luces se encienden.
+Noche en Greenland. Cruje un aspa. Las cuatro luces se encienden.
 Ulu (duda): Qué raro. Esto ya lo he soñado.
 [fondo: despertar_tablero]
 [sonido: RARE_REVEAL]
@@ -44,9 +48,9 @@ Dos ojos azules parpadean bajo la harina, antes de que toques la puerta.
 Ulu (duda): ¡Achís! Sí. En el sueño también estornudaba ahí.
 Ulu (habla): Soy Ulu. Aunque me parece que eso ya lo sabías.
 [si: mano cerrada]
-Ulu (duda): En el sueño tu mano iba cerrada. Aquí todavía no ha hecho nada.
+Ulu (duda): En el sueño tus cartas iban muy calladas. Aquí aún no te conocen.
 [si no]
-Ulu (habla): En el sueño tu mano iba abierta. Aquí todavía no ha hecho nada.
+Ulu (habla): En el sueño tus cartas brillaban solas. Aquí aún no te conocen.
 [fin]
 Ulu (celebra): Así que empecemos. Prometo no contarte el final. Casi no me acuerdo.
 [superado]

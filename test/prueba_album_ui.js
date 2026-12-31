@@ -79,7 +79,7 @@ prueba('pantalla: portada, resumen (perdidas solo si hay), capítulos plegables 
 });
 
 prueba('ficha de cada estado', () => {
-	preparar();
+	preparar(); U.compras = {f: ['cronica', 'leyendas', 'familias'], p: 0, m: 0};   // con todo comprado; lo sencillo, en prueba_ampliaciones.js
 	const o = U.htmlDetalle(U.fichaDe(obtenida.id)), p = U.htmlDetalle(U.fichaDe(perdida.id)), v = U.htmlDetalle(U.fichaDe(vista.id));
 	U.ESTADISTICAS.forEach(s => cierto(o.indexOf(s[1]) > 0, 'estadística ' + s[1]));
 	cierto(o.indexOf('Habilidad') > 0 && o.indexOf('Coste de maná') > 0 && o.indexOf('Afinidad') > 0 && /24 de diciembre de 2026/.test(o) && />—</.test(o), 'ficha completa');
@@ -132,7 +132,7 @@ prueba('revelado: boca abajo sin nombre, volteada con nombre; rejilla de todas; 
 	preparar();
 	const f = U.fichaDe(obtenida.id), r = {ids: [obtenida.id, perdida.id], i: 0, vuelta: false, todas: false};
 	const atras = U.htmlRevelado(r);
-	cierto(atras.indexOf('img/card-back.png') > 0 && atras.indexOf('Revelar todas') > 0 && atras.indexOf(U.esc(f.nombre)) < 0, 'boca abajo');
+	cierto(atras.indexOf('al-dorso') > 0 && /#album \.al-dorso i \{[^}]*--dorso, url\("img\/card-back\.png"\)/.test(require('fs').readFileSync(require('path').join(__dirname, '../styles.css'), 'utf8')) && atras.indexOf('Revelar todas') > 0 && atras.indexOf(U.esc(f.nombre)) < 0, 'boca abajo');
 	cierto((atras.match(/<i style="--x/g) || []).length <= 14, 'pocas brasas');
 	r.vuelta = true;
 	cierto(U.htmlRevelado(r).indexOf(U.esc(f.nombre)) > 0, 'volteada');

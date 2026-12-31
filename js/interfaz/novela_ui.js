@@ -47,8 +47,11 @@ Game.NovelaUI = {
 		nell: [0.98, 1.04, "ala", ""], edda_krell: [1, 0.8, "mono", "lentes"], lotte_brenn: [0.96, 1.12, "panuelo", ""], lorne_vey: [1, 0.86, "", "lentes"],
 		novato_del_torneo: [0.92, 0.78, "revuelto", ""], oren: [1.04, 1.16, "corto", "barba baston"], maren: [0.98, 0.92, "trenza", ""], invocador_viento: [1.02, 0.84, "corto", "panuelo"],
 		vesna: [1.04, 0.86, "mono", "cuello"], invocadora_tormentas: [1, 0.94, "puas", "baston"], brann: [1.08, 1.28, "corto", "barba"], invocador_desierto: [0.98, 0.86, "turbante", "barba"],
-		varek: [1.1, 0.9, "capucha", "farol"], encadenador: [1.04, 1.06, "capucha", ""], paso_curioso: [0.98, 0.9, "ala", ""], paso_calculista: [0.98, 0.88, "corto", "lentes"],
-		paso_veterano: [1, 1, "capucha", "baston"]
+		varek: [1.1, 0.9, "capucha", "farol"], encadenador: [1.04, 1.06, "capucha", ""], doxy: [0.98, 0.86, "mono", ""], tik: [0.96, 0.9, "melena", ""], tok: [0.96, 0.9, "trenza", ""], anunciador: [1.06, 0.94, "melena", ""], quincy_tack: [1.14, 0.84, "ala", "bigote"], paso_curioso: [0.98, 0.9, "ala", ""], paso_calculista: [0.98, 0.88, "corto", "lentes"],
+		paso_veterano: [1, 1, "capucha", "baston"],
+		rugo: [1.12, 1.4, "puas", ""], lord_gideon: [1.06, 1.36, "corto", "bigote"], lazuli: [1, 0.88, "arlequin", ""], valeria: [1.06, 1.08, "puas", "cuello"], candy_pop: [0.98, 0.84, "mono", ""],
+		ventisca: [1.06, 1, "trenza", "cuello"], rosalind: [1, 0.9, "ala", ""], ambar: [1.06, 1.12, "melena", ""], honey: [0.66, 0.7, "melena", ""], billy: [1.02, 1, "ala", "panuelo"],
+		gideon_pod: [1, 0.94, "revuelto", "panuelo"], alistair: [1.04, 1.08, "gorra", "bigote baston"], rowan: [1.04, 0.94, "ala", "cuello"], sparky: [0.94, 0.82, "puas", ""]
 	},
 	/** Ojos y boca según la expresión, centrados en (0, 0) y con los ojos a ±18. */
 	cara: function(e) {
@@ -76,6 +79,7 @@ Game.NovelaUI = {
 			gorra: '<path d="M96 122C98 84 128 74 158 76C190 78 206 98 204 122Z"/><path d="M92 122H172L166 134H84Q82 126 92 122Z"/>',
 			ala: '<path d="M112 108C110 62 126 52 150 52S190 62 188 108Z"/><ellipse cx="150" cy="110" rx="92" ry="16"/>',
 			panuelo: '<path d="M99 132C98 90 124 76 150 76S202 90 201 132C186 116 114 116 99 132Z"/><path d="M198 122L228 112L214 134L230 148L200 140Z"/>',
+			arlequin: '<path d="M101 146C94 108 116 92 150 92S206 108 199 146C190 122 176 116 150 116S110 122 101 146Z"/><path d="M118 104C92 74 66 88 56 126C78 112 92 114 104 128Z"/><path d="M182 104C208 74 234 88 244 126C222 112 208 114 196 128Z"/><path d="M118 104C120 66 144 42 186 38C172 58 178 82 182 104Q150 88 118 104Z"/><circle cx="55" cy="132" r="7"/><circle cx="245" cy="132" r="7"/><circle cx="191" cy="36" r="7"/>',
 			turbante: '<path d="M96 128C84 84 118 60 152 62S216 86 204 128C176 112 124 112 96 128Z"/><path d="M100 118Q150 82 200 104" fill="none" stroke="rgba(0,0,0,0.35)" stroke-width="5"/>',
 			capucha: '<path d="M84 262C70 150 92 60 150 56S230 150 216 262L190 226C202 146 190 104 150 104S98 146 110 226Z"/>'
 		};
@@ -101,7 +105,7 @@ Game.NovelaUI = {
 		return o.join("");
 	},
 	_n: 0,
-	/** Bestia astral sin ilustración: una luz con cara. */
+	/** Mentor sin ilustración: una luz con cara. */
 	chispa: function(q, e) {
 		var U = Game.NovelaUI, id = "ch" + (++U._n), tono = {pyra: "#ff8a4a", tic: "#d9a04a", corax: "#8b93b8", zenit: "#f0c95a", voluntad: "#f6e7c4"}[q] || "#a9c8ff";
 		return '<svg class="nv-chispa" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><defs><radialGradient id="' + id + '"><stop offset="0" stop-color="#fff8e0"/><stop offset="0.35" stop-color="' + tono + '"/><stop offset="1" stop-color="' + tono +
@@ -123,6 +127,8 @@ Game.NovelaUI = {
 	},
 	/** Figura de un personaje: ilustración, carta (los espíritus), luz o figura en penumbra. Los muy bajos se posan sobre el cuadro de texto (--sobre), que si no los taparía. */
 	htmlFigura: function(q, e) {
+		var F = Game.FIGURAS[q];
+		if (F) return '<img class="nv-retrato' + (F[3] ? ' ' + F[3] + '" src="' + F[1] + '"' : '" src="' + F[1] + '" style="height:' + Math.round(100 * F[2]) + '%"') + ' alt="" draggable="false">';   // aparición con una sola imagen: no habla
 		var U = Game.NovelaUI, N = Game.NPCS[q], c = Game.CARTAS_HISTORIA[q], arte = Game.personajeArte(q, e), alto = arte && Game.PERSONAJES_ARTE[q].alto || 1;
 		if (arte) return '<img class="nv-retrato" src="' + arte + '" style="height:' + Math.round(100 * alto) + '%' + (alto < 0.6 ? ';margin-bottom:var(--sobre)' : '') + '" alt="" draggable="false">';
 		if (c && !N) return U.htmlEspiritu(q, e);
@@ -139,14 +145,20 @@ Game.NovelaUI = {
 			'<div class="nv-centro"></div><div class="nv-caja" data-nv="seguir"><div class="nv-guia" aria-hidden="true"></div><div class="nv-nombre"></div><p class="nv-texto"></p><span class="nv-sigue" aria-hidden="true"></span></div>' +
 			'<p class="nv-lector" aria-live="polite"></p><div class="nv-hoja" hidden></div>';
 	},
-	/** Mano que marca una respuesta: abierta o cerrada. */
-	MANOS: {abierta: '<path d="M9 17 V7.5 a1.5 1.5 0 0 1 3 0 V15 M12 14 V5 a1.5 1.5 0 0 1 3 0 V15 M15 14.5 V6.5 a1.5 1.5 0 0 1 3 0 V16 M18 15 V10 a1.5 1.5 0 0 1 3 0 V19 C21 24 18.500 27 15 27 C11.500 27 10 25.500 8 22.500 L4.500 17.500 C3.500 15.500 6 14 7.500 15.800 L9 17.500"/>', cerrada: '<path d="M7 13 a2 2 0 0 1 4 0 V11.500 a2 2 0 0 1 4 0 v0.500 a2 2 0 0 1 4 0 v1 a2 2 0 0 1 4 0 V19 C23 24 20 27 15.500 27 C10.500 27 7 24 7 19 Z M11 13 V17 M15 12 V17 M19 13 V17 M7 17.500 C10 16 14 17 15 20"/>'},
-	htmlMano: function(m) {
-		return !m ? "" : '<svg class="nv-mano ' + m + '" viewBox="0 0 28 30" role="img" aria-label="Mano ' + m + '" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + Game.NovelaUI.MANOS[m] + "</svg>";
+	/**
+	 * Orden en pantalla de una elección, como posiciones del guion. Si enfrenta las dos manos, unas veces sale arriba la abierta y otras la cerrada
+	 * (decisión de Yei, 28-dic-2026), siempre igual para el mismo id. Lo que se guarda es la posición del guion.
+	 */
+	ordenOpciones: function(id, op) {
+		var orden = (op || []).map(function(o, i) { return i; }), con = orden.filter(function(i) { return op[i].m; }), a = con[0], b = con[con.length - 1], h = 0, i;
+		for (i = 0; i < String(id).length; i++) h = (h * 13 + String(id).charCodeAt(i)) % 9973;
+		if (con.length > 1 && (h >> 1) % 2) { orden[a] = b; orden[b] = a; }
+		return orden;
 	},
-	/** l: textos; op: las opciones de la escena, para saber qué mano marca cada una. */
-	htmlOpciones: function(l, op) {
-		return '<div class="nv-opciones" role="group" aria-label="Elige qué hacer">' + l.map(function(t, i) { return '<button type="button" data-opcion="' + i + '"><i>' + (i + 1) + "</i><span>" + Game.NovelaUI.esc(t) + "</span>" + Game.NovelaUI.htmlMano(op && op[i].m) + "</button>"; }).join("") + "</div>";
+	/** l: textos; op: las opciones de la escena; id: el de la elección. Nada en pantalla dice hacia qué mano inclina cada una (decisión de Yei, 29-dic-2026). */
+	htmlOpciones: function(l, op, id) {
+		var orden = op ? Game.NovelaUI.ordenOpciones(id, op) : l.map(function(t, i) { return i; });
+		return '<div class="nv-opciones" role="group" aria-label="Elige qué hacer">' + orden.map(function(i, n) { return '<button type="button" data-opcion="' + i + '"><i>' + (n + 1) + "</i><span>" + Game.NovelaUI.esc(l[i]) + "</span>" + "</button>"; }).join("") + "</div>";
 	},
 	/** Carta que entrega la historia: el canvas lo pinta `pintarCarta`. */
 	htmlCarta: function(p, tengo) {
@@ -191,7 +203,7 @@ Game.NovelaUI = {
 		U.ajustes = U.leerAjustes();
 		if (Game.Gestos) Game.Gestos.escena();
 		U.fondo = ""; U.musica = ""; U.foco = ""; U.capa = 0;
-		U.reparto(Game.ESCENAS[o.escena].s[o.sec]).forEach(U.precargar);
+		U.reparto(Game.ESCENAS[o.escena].s[o.sec].concat(Game.ESCENAS[o.escena].s[o.y] || [])).forEach(U.precargar);
 		if (typeof Image !== "undefined" && !U.pedidas[U.DORSO]) (U.pedidas[U.DORSO] = new Image()).src = U.DORSO;
 		e.innerHTML = U.htmlBase(S.titulo, S.repaso);
 		e.className = (U.quieto() ? "quieto " : "") + "letra" + U.ajustes.letra;
@@ -227,7 +239,7 @@ Game.NovelaUI = {
 		}
 		if (p.tipo === "di") { if (Game.Gestos) Game.Gestos.habla(p.q, p.e); U.decir(p, turno); return; }
 		if (p.tipo === "elige") {
-			if (centro) centro.innerHTML = U.htmlOpciones(p.l, p.op.l);
+			if (centro) centro.innerHTML = U.htmlOpciones(p.l, p.op.l, p.id);
 			if (caja) caja.className = caja.className.replace(/ ?eligiendo/, "") + " eligiendo";
 			b = U.uno(".nv-opciones button");
 			if (b && b.focus) b.focus({preventScroll: true});
@@ -287,7 +299,8 @@ Game.NovelaUI = {
 	/** Pide de antemano las caras de un personaje: así la primera reacción no parpadea. */
 	pedidas: {},
 	precargar: function(q) {
-		var a = Game.PERSONAJES_ARTE[q], P = Game.NovelaUI.pedidas;
+		var a = Game.PERSONAJES_ARTE[q], P = Game.NovelaUI.pedidas, F = Game.FIGURAS[q];
+		if (F && !P[F[1]] && typeof Image !== "undefined") (P[F[1]] = new Image()).src = F[1];
 		if (a && typeof Image !== "undefined") a.e.forEach(function(e) { var r = Game.personajeArte(q, e); if (!P[r]) (P[r] = new Image()).src = r; });
 	},
 	/** Los personajes que entran en una escena (también en sus ramas). */
@@ -339,7 +352,7 @@ Game.NovelaUI = {
 	/** Escribe una línea letra a letra. */
 	decir: function(p, turno) {
 		var U = Game.NovelaUI, caja = U.uno(".nv-caja"), n = U.uno(".nv-nombre"), lector = U.uno(".nv-lector"), g = U.uno(".nv-guia"), esGuia = p.q === "ulu", ms = U.quieto() ? 0 : U.VELOCIDADES[U.ajustes.vel][1], N = Game.NPCS[p.q];
-		if (caja) caja.className = "nv-caja" + (p.q ? (p.q === "tu" ? " tu" : "") : " narra") + (esGuia ? " guia" : "");
+		if (caja) caja.className = "nv-caja" + (p.q ? (p.q === "tu" ? " tu" : "") : U.S.cuento ? " narra cuento" : " narra") + (esGuia ? " guia" : "");
 		if (n) { n.textContent = p.q ? Game.Aventura.nombreDe(p.q) : ""; if (n.style) n.style.borderColor = (N && N.color) || ""; }
 		if (g) g.innerHTML = Game.Trika.svg(esGuia ? p.e : "habla", U.S.mano || Game.Postura.mano(U.S.v));
 		if (lector) lector.textContent = (p.q ? Game.Aventura.nombreDe(p.q) + ": " : "") + p.t;
@@ -390,7 +403,7 @@ Game.NovelaUI = {
 		if (!U.S || !U.paso || U.paso.tipo === "elige") return;
 		do { p = Game.Novela.avanzar(U.S); if (p.tipo === "di") d = p; } while (p.tipo === "di" || p.tipo === "pausa" || p.tipo === "nudos");
 		if (p.tipo === "elige") {   // la última frase se queda a la vista: sin ella no se sabe qué se está contestando
-			if (d) U.decir(d, 0);
+			if (d) { U.decir(d, 0); U.foco = d.q; }   // y en el celular se ve a quien la dijo
 			U.letras = U.texto.length;
 			U.pintarTexto();
 		}
@@ -451,7 +464,7 @@ Game.NovelaUI = {
 		var U = Game.NovelaUI, l, i, a;
 		if (U.hoja()) { if (c === 27) U.cerrarHoja(); return c === 27; }
 		if (U.paso && U.paso.tipo === "elige") {
-			if (c >= 49 && c <= 51) { U.elegir(c - 49); return true; }
+			if (c >= 49 && c <= 51) { U.elegir(U.ordenOpciones(U.paso.id, U.paso.op.l)[c - 49]); return true; }
 			if (c >= 37 && c <= 40) {
 				l = U.el().querySelectorAll ? Array.prototype.slice.call(U.el().querySelectorAll(".nv-opciones button")) : [];
 				a = l.indexOf(document.activeElement);

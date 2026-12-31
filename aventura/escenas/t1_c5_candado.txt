@@ -5,13 +5,13 @@
 [música: vn_tensa]
 [entra: Bram (alegre) izquierda]
 [entra: Pyra (neutral) centro]
-Bram (alegre): ¡Obvio que ese humo es Ferrum! Huele a sopa de tornillos.
-Pyra (neutral): Huele a tus botas.
+Bram (alegre): ¡Obvio que ese humo es Ferrum! Bram huele sopa de tornillos.
+Pyra (duda): Huele a peligro. ¿Y si llegamos mañana? ¿O nunca?
 Mojones oxidados. Redes rotas. La torre, todavía muy lejos.
 [entra: Rhea Vorn (neutral) derecha]
 Una red cuelga de su hombro. Algo pequeño tiembla dentro de un saco.
 Rhea Vorn (neutral): Gremio del Cerrojo. Un espíritu suelto es un dique roto.
-Bram (enojo): ¡Los espíritus no son pescado!
+Bram (enojo): ¡Los espíritus no son pescado! ¡Hasta Bram lo sabe!
 Rhea Vorn (neutral): No. El pescado no inunda pueblos.
 [si: fama temible]
 Rhea Vorn (neutral): Sé quién eres. El Gremio ya pregunta cuánto pesas en una red.
@@ -31,6 +31,12 @@ Rhea Vorn (tristeza): Llegué tarde a un pueblo. Una sola vez. Con eso alcanza.
 Rhea Vorn (neutral): Tienes pies firmes. Eso no abre sacos.
 [fin]
 Rhea Vorn (enojo): ¿Quieren el saco? Gánenlo.
+[sonido: BANISH]
+Un remolino morado gira en el aire, pequeño como una taza.
+Ulu (habla): Ese es el Vórtice. Refinar una carta de tu mano te da maná.
+Ulu (habla): La carta va al Destierro. En ese combate ya no vuelve.
+Ulu (habla): En la arena, la Voluntad rehace el sello al terminar.
+Ulu (duda): Fuera de la arena, no. La carta queda en blanco para siempre.
 Ulu (duda): No me gusta esa red. Juega con calma, que yo miro los hilos.
 [duelo: rhea_vorn]
 
@@ -42,25 +48,21 @@ Ulu (duda): No me gusta esa red. Juega con calma, que yo miro los hilos.
 [entra: Rhea Vorn (neutral) derecha]
 Rhea Vorn (neutral): Ahí tienen el saco. Ya inventaré algo para el informe.
 [sale: Rhea Vorn]
+Un lebrel de humo se cuela entre los mojones, detrás de ella. Por un instante se le ve mejor el lomo.
 [fondo: camino_ferrum]
 [música: vn_tranquila]
 [entra: {candado} (candado) centro]
 Dentro del saco hay una carta con un candado de hierro. El sello no brilla.
-Bram (tristeza): Oye... ¿por qué está tan apagada?
+Bram (tristeza): Bram no entiende... ¿por qué está tan apagada?
 Ulu (duda): {candado}. El candado la hace obedecer. Pero yo ya no la siento.
-[sonido: BANISH]
-Un remolino morado gira en el aire, pequeño como una taza.
-Ulu (habla): Ese es el Vórtice. Refinar una carta de tu mano te da maná.
-Ulu (habla): La carta va al Destierro. En ese combate ya no vuelve.
-Ulu (habla): En la arena, la Voluntad rehace el sello al terminar.
-Ulu (duda): Fuera de la arena, no. La carta queda en blanco para siempre.
-Pyra (neutral): Y nadie la está refinando hoy. Lo de hoy es un candado.
+Pyra (tristeza): No está en blanco. Está encerrada. Yo ahí dentro me moriría de miedo.
 [sale: Pyra]
 [entra: Rhea Vorn (neutral) derecha]
 Rhea ya se iba. Habla sin darse la vuelta.
 Rhea Vorn (neutral): Ese candado no es mío. Ya lo traía cuando la atrapé.
 [sale: Rhea Vorn]
 Bram (sorpresa): ¿Entonces quién...?
+Ulu (habla): Una puerta cerrada protege. Y también encierra.
 Ulu (habla): Puedes romperlo o dejarlo. Tú decides.
 [elección: c5_candado]
 > Romper el candado (mano abierta; confianza bram_kessel +2; bandera candado_lira=roto)
@@ -78,9 +80,9 @@ Bram abre la boca, mira la carta y la vuelve a cerrar.
 [fin]
 [carta: candado]
 [si: postura bram_kessel=enemigo|desden]
-Bram (neutral): Camino contigo. No me pidas que sonría.
+Bram (neutral): Bram camina contigo. No le pidas que sonría.
 [si no]
-Bram (neutral): Vamos. Ese reloj no se va a arreglar solo.
+Bram (neutral): Bram dice que vamos. Ese reloj no se va a arreglar solo.
 [fin]
 [pausa]
 [fondo: camino_ferrum]
@@ -89,11 +91,11 @@ La loma termina de golpe. Abajo, por fin, Ferrum.
 Humo de cobre, tejados de chapa y una torre con un reloj enorme. Marca las siete.
 [entra: Bram (sorpresa) izquierda]
 [entra: Pyra (neutral) centro]
-Bram (sorpresa): En Hollund me dijeron que ese reloj nunca falla.
+Bram (sorpresa): En Hollund le dijeron a Bram que ese reloj nunca falla.
 El minutero tiembla, avanza un paso... y vuelve a las siete.
 Desde abajo sube una voz cansada: «Buenos días. Hay avena. Otra vez».
-Pyra (neutral): Está atardeciendo.
-Bram (tristeza): ¿Cuántas veces habrán desayunado lo mismo?
+Pyra (sorpresa): ¡Pero si está atardeciendo! No me gusta. No me gusta nada.
+Bram (tristeza): ¿Cuántas veces habrán desayunado lo mismo? A Bram le da pena.
 [si: bandera candado_lira=roto]
 De la carta de {candado} sale un soplo hacia el valle. Abajo, sola, suena una campana.
 Ulu (duda): Alguien ahí dentro sigue despierto.

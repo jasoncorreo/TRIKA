@@ -1,0 +1,46 @@
+# Lugar opcional: lo abre la llave que vende Edda Krell. Trasfondo de Otto (Yei, 30-dic-2026): padre relojero, madre sombrerera; lo que importa es el presente.
+[título: Sombreros y relojes]
+
+=== antes
+[fondo: casa_empenos]
+[música: vn_tranquila]
+[sonido: PANEL_OPEN]
+La llave gira a la tercera. Huele a aceite y a fieltro. Media tienda hace tictac; la otra media está llena de sombreros.
+[entra: Otto (sorpresa) derecha]
+Otto (sorpresa): ¡Clientes! ¿O el cliente soy yo? Espera. Yo conozco esta puerta.
+Otto (neutral): Mi padre arreglaba relojes en ese lado. Mi madre hacía sombreros en este. Yo dormía en medio.
+Otto (alegre): Este me lo hicieron entre los dos. Ella, la copa. Él, el reloj. Nunca se pusieron de acuerdo en la altura.
+Se quita el sombrero y lo mira. Por una vez no pierde el hilo.
+Otto (tristeza): Quise tanto volver a aquel día que se me fueron cayendo los otros. Uno aquí, otro allá.
+Ulu (duda): ¿Y ahora?
+Otto (neutral): Ahora sé que la hora nos llega a todos. No es triste. Por eso vale la de hoy.
+[elección: t1_relojeria_hora]
+> Preguntarle qué hora es (confianza otto +1)
+> Quedarte un rato escuchando los relojes (respeto otto +1)
+[si: opción 1]
+Otto saca su reloj de bolsillo y, esta vez, lo lee.
+Otto (alegre): Es ahora. Siempre es ahora. Qué despiste el mío.
+[si no]
+Cada reloj va a lo suyo. Otto cierra los ojos y sonríe.
+Otto (alegre): ¿Lo oyes? Lo de ayer ya sonó. Lo de mañana, todavía no. Esto, sí.
+[fin]
+Dos cuernos asoman despacísimo por la puerta. Es Big Ben. «Ya... lle... ga... mos...», dice.
+Otto (enojo): ¡Tarde! ¡Con lo que corre este caracol, y siempre tarde!
+Otto (alegre): Toma. Las hicieron ellos, para jugar los domingos. Me hace ilusión que vuelvan a salir.
+[sonido: RARE_REVEAL]
+[adorno: fun_engranajes]
+Te da un paquete de fundas para tus cartas. Los engranajes son de él; las costuras, de ella.
+[superado]
+
+=== repetir
+[fondo: casa_empenos]
+[música: vn_tranquila]
+[entra: Otto (alegre) derecha]
+[varía]
+Otto (alegre): Abrí un rato. No vendo nada. Solo me gusta oír la campanilla.
+[o]
+Otto (sorpresa): ¿Las siete? No, no. Aquí las siete son solo una de tantas.
+[o]
+Otto le quita el polvo a un sombrero muy pequeño. Le queda bien a Big Ben. Tarda un minuto entero en agradecerlo.
+[fin]
+[superado]

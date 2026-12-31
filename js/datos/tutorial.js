@@ -26,7 +26,7 @@ Game.LECCIONES = (function() {
 			mano: [K(6, 2, 6, 5), K(2, 5, 4, 5), K(2, 4, 7, 7)],
 			tablero: {6: A(5, 2, 6, 3), 11: R(4, 5, 2, 5)},
 			pasos: [
-				{texto: "Soy " + Game.GUIDE_NAME + ", tu lechuza astral. Las cartas son espíritus; el tablero, el mundo."},
+				{texto: "Soy " + Game.GUIDE_NAME + ", tu Mentora. Las cartas son espíritus; el tablero, el mundo."},
 				{texto: "TRIKA va de capturar cartas y formar líneas para dejar al rival sin vida.", resaltar: {zona: "tablero"}},
 				{texto: "Tú juegas con las azules. Tu mano está aquí abajo.", resaltar: {zona: "mano"}},
 				{texto: "Las rojas son del rival. Su mano no se ve: sería hacer trampa.", resaltar: {casilla: 11}},

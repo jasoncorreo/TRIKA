@@ -5,56 +5,59 @@
 [fondo: costa]
 [música: vn_tensa]
 Barcas en la arena, redes secas. Un banco de caracolas que nadie hace sonar.
-[entra: Maren (neutral) derecha]
-Maren: Chist. Estoy llamando a uno que antes se encendía al amanecer.
+[entra: Maren (alegre) derecha]
+Un mono con chaleco te revisa los bolsillos, se queda con una pelusa y sale corriendo, feliz.
+Maren (alegre): ¡Coco! ¡Devuelve eso! Ah, es una pelusa. Quédatela. ¡Hola! Soy Maren, y ando detrás de un tesoro.
 Sopla una caracola. El mar hace lo suyo y nada más.
+Maren (tristeza): Antes, al amanecer, toda esta orilla brillaba: un espíritu en cada ola. Ni el oro brilla así.
 Maren (tristeza): Cada marea vuelven menos. Y mira el suelo.
 Una hilera de huellas cruza la arena mojada. No son de bota ni de pie.
 [sonido: ELEM_AGUA]
 Ulu (duda): No vienen de tierra. Salen del agua... y regresan.
-Maren (sorpresa): Llevo noches vigilando el camino. El camino.
+Maren (sorpresa): ¡Y yo, ocho noches vigilando el camino! El camino.
 [elección: agua_huellas]
 > Seguir las huellas hasta donde cubra (confianza maren +1; mano abierta)
 > Cercar la orilla para que nada entre ni salga (respeto maren +1; mano cerrada)
 [si: opción 1]
-Maren: Con la marea alta nos ahogamos. Con la baja voy contigo. Bien pensado, a medias.
+Maren (alegre): ¡Al agua! Pero con la marea baja, que con la alta nos ahogamos. Consejo gratis.
 [si no]
 Maren: Una cerca también deja fuera a los que quieran volver. Pero yo dormiría algo.
 [fin]
 [si: fama novel]
-Maren (alegre): Me han dicho que pierdes bastante. Perfecto, me hacía falta subir el ánimo.
+Maren (alegre): Me han dicho que pierdes bastante. ¡Perfecto! Apuesto por mí.
 [fin]
 [si: fama temible]
 Maren: Me han contado cómo ganas. Si eres tú quien se los lleva, te lo noto en las cartas.
 [fin]
-Maren: Quiero verte jugar antes de enseñarte nada más. Sin trampas.
+Maren (alegre): Primero jugamos. A la gente se la conoce en la mesa. Y sin trampas, ¿eh? Lo digo por Coco.
 [duelo: maren]
 
 === victoria
 [fondo: costa]
 [música: vn_tranquila]
 [entra: Maren (neutral) derecha]
-Maren: Empatamos un lado y esperé que la carta se viniera. No se vino.
+Maren: Empatamos un lado y esperé que la carta se viniera. ¡Hasta le ofrecí una moneda!
 Ulu (habla): El empate no mueve a nadie. Ni la marea.
 [si: postura maren=aliado|rival]
-Maren (alegre): Me ganaste y no me ha dado ganas de tirarte al agua. Eso es mucho.
+Maren (alegre): ¡Me ganaste y no me han dado ganas de tirarte al agua! Eso vale oro.
 [si no]
 [si: postura maren=amenaza]
 Maren: Juegas como una red de arrastre. Déjame acostumbrarme.
 [si no]
-Maren: Vale. Juegas. Aún no sé qué más haces.
+Maren (alegre): ¡Vale! Juegas de verdad. Aún no sé qué más haces.
 [fin]
 [fin]
 La caracola que ella dejó caer se llena de luz. Dentro, sin un sonido, hay una carta.
 [carta: agua]
-Maren (sorpresa): Esa no es de las mías. Ha salido del agua ahora mismo.
+Maren (sorpresa): Esa no es de las mías. Ha salido del agua ahora mismo. Y te ha elegido sin cobrar.
 Junto a las huellas viejas hay una nueva. Todavía se está llenando.
+Maren: Hay quien pagaría una fortuna por encontrarlos. Yo los buscaría gratis. No se lo digas a nadie.
 
 === derrota
 [fondo: costa]
 [música: vn_tranquila]
 [entra: Maren (neutral) derecha]
-Maren (alegre): Gané. Perdona. Llevaba demasiado sin que algo saliera bien.
+Maren (alegre): ¡Gané! Perdona. Llevaba demasiado sin que algo saliera bien.
 Ulu (habla): Solo voltea si tu lado es mayor. Con un empate, busca otra casilla.
 
 === repetir
@@ -62,15 +65,15 @@ Ulu (habla): Solo voltea si tu lado es mayor. Con un empate, busca otra casilla.
 [música: vn_tranquila]
 [entra: Maren (neutral) derecha]
 [varía]
-Maren: Marea baja. Tenemos hasta que me mojen los tobillos.
+Maren (alegre): ¡Marea baja! Tenemos hasta que se me mojen las botas. Son caras.
 [o]
-Maren: Anoche no dormí. Aprovéchate, es la única ventaja que regalo.
+Maren: Anoche no dormí. Aprovéchate: es la única ventaja que regalo. Las demás las vendo.
 Ulu (duda): No regala nada. Ni la mires así.
 [o]
 [si: postura maren=aliado]
-Maren (alegre): Te guardé pescado. Primero juegas, que se me olvida ser rival.
+Maren (alegre): Te guardé pescado. ¡Gratis! No sé qué me pasa contigo. Juega, que se me olvida ser rival.
 [si no]
-Maren: Revancha. La arena ya borró el marcador, yo no.
+Maren (alegre): ¡Revancha! La arena ya borró el marcador. Yo no.
 [fin]
 [fin]
 [duelo: maren]

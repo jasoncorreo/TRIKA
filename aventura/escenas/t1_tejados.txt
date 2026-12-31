@@ -27,7 +27,13 @@ Tesa (neutral): No te encariñes con el sitio antes de mirarlo.
 [música: vn_tranquila]
 [entra: Tesa (sorpresa) derecha]
 Tesa se sienta en la cornisa. Mira la ciudad, el tablero, la ciudad.
-Tesa (neutral): De niña subía aquí a no arreglar nada.
+Tesa (neutral): De niña subía aquí a no arreglar nada. Trepaba antes que los gatos.
+Mira su brazo de bronce. Con el frío, las bobinas sueltan chispas pequeñas.
+Tesa (tristeza): El de antes se quedó en los engranajes del gran reloj. Había un niño atascado. Él salió entero.
+Tesa (neutral): Este lo hice yo. Fue lo primero que inventé.
+Ulu (habla): Y el niño ya será mayor. Eso también lo hiciste tú.
+Tesa (duda): La gente me da ventaja cuando juega. O pena. Tú no me has dado ninguna de las dos.
+Tesa no contesta. Tic se le acerca un poco más a la muñeca.
 [sonido: ELEM_VIENTO]
 Resbala en la escarcha, cae sentada y Tic chasquea como una matraca.
 Se le escapa una sonrisa. Dura lo justo para que la veas.

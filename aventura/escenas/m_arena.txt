@@ -21,7 +21,7 @@ Greta ha traído pan. Se oye a alguien pedirle un trozo en plena ceremonia.
 Vesna ocupa un asiento exacto, con un sobre cerrado en el regazo.
 [fin]
 [si: postura brann=aliado|rival]
-Brann ha subido con su propia silla. Ha subido dos.
+Bardin ha subido con su propia silla. Ha subido dos.
 [fin]
 [si: fama temible]
 En las gradas hay huecos alrededor de tu lado. Nadie quiere sentarse cerca.
@@ -29,11 +29,11 @@ En las gradas hay huecos alrededor de tu lado. Nadie quiere sentarse cerca.
 [si: fama novel]
 Media grada pregunta quién eres. La otra media aprovecha para comer.
 [fin]
-[entra: Maren (neutral) derecha]
+[entra: Maren (alegre) derecha]
 [si: superado agua]
-Maren: Aquí estamos. No mires mucho arriba, que se me nota que yo tampoco duermo.
+Maren (alegre): ¡Aquí estamos! Dicen que el premio brilla. He venido por el premio. Y por lo otro.
 [si no]
-Maren: Soy Maren. Vengo de una costa donde los espíritus dejan de contestar.
+Maren (alegre): ¡Soy Maren! Vengo por el oro. Y por una costa donde los espíritus dejan de contestar.
 [fin]
 Maestra Odila: Consta en actas. Su aldea figura junto a otras, con la misma anotación.
 [sonido: HEARTBEAT]
@@ -48,9 +48,9 @@ Maren: El mío ya está asustado. Solo que sin saber de qué.
 Odila acaricia el lomo del libro. Luego asiente: en voz alta, pero después del duelo.
 [si no]
 Maestra Odila: Prudente. La tendrá gane quien gane. La Orden cumple lo que anota.
-Maren (enojo): La tendremos. Las dos personas. No empieces a guardar cosas sin mí.
+Maren (enojo): La tendremos a medias, como un buen botín. No empieces a guardar cosas sin mí.
 [fin]
-Maren: Primero el duelo. Si me distraigo, pierdo, y no quiero regalarte nada.
+Maren (alegre): ¡Primero el duelo! Si me distraigo, pierdo, y yo no regalo nada.
 [duelo: maren]
 
 === victoria
@@ -87,7 +87,7 @@ Ulu (duda): Mira las gradas. Alguien acaba de dejar su asiento.
 [fondo: arena]
 [música: arena]
 [entra: Maren (neutral) derecha]
-Maren: Gané. No celebro mucho, que la grada me pone nerviosa.
+Maren (alegre): ¡Gané! ¡Y con público! ¿Esto se cobra aparte?
 [si: fama temible]
 Alguien en las gradas suspira de alivio. No hace falta mirar quién.
 [fin]
@@ -98,13 +98,13 @@ Ulu (habla): Ella mueve la presión de lado a lado. Cierra un flanco antes de ab
 [música: arena]
 [entra: Maren (neutral) derecha]
 [varía]
-Maren: La arena vacía impresiona menos. Mentira, impresiona igual.
+Maren: La arena vacía impresiona menos. Y las entradas se venden fatal.
 [o]
 Maren: He vuelto a leer la página. No mejora.
 Ulu (habla): Juega. Pensar entre carta y carta también cuenta.
 [o]
 [si: postura maren=aliado|rival]
-Maren (alegre): Sin grada, sin actas. Tú y yo. Así me gusta.
+Maren (alegre): Sin grada, sin actas y sin apuesta. Solo por jugar contigo. Qué raro. Me gusta.
 [si no]
 Maren: Quiero la revancha mientras aún me acuerdo de tus trucos.
 [fin]

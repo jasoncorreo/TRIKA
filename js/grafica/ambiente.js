@@ -20,7 +20,8 @@ Game.Ambiente = (function() {
 		"umbra/molen": "bosque", "umbra/faroles": "bosque", "umbra/quemado": "veneno", "umbra/molino_greta": "bosque", "umbra/claro": "nexo", "umbra/pozas": "agua",
 		"umbra/atajo_rio": "agua", "umbra/cruce": "bosque", "umbra/vivero": "bosque", "umbra/camino": "tierra",
 		"ferrum/plaza": "rayo", "ferrum/sotano": "nexo", "ferrum/tejados": "rayo", "ferrum/canales": "agua", "ferrum/mercado": "nexo", "ferrum/talleres": "fuego",
-		"ferrum/pararrayos": "rayo", "ferrum/torre": "rayo", "ferrum/galeria": "nexo", "ferrum/coliseo": "arena", "ferrum/astillero": "tierra"};
+		"ferrum/pararrayos": "rayo", "ferrum/torre": "rayo", "ferrum/galeria": "nexo", "ferrum/coliseo": "arena", "ferrum/astillero": "tierra",
+		cala: "agua", pozo: "tierra", "umbra/templo": "nexo", "ferrum/desvan": "rayo", "ferrum/relojeria": "rayo"};
 	A.OTROS = ["isla", "victoria", "derrota"];
 	/** El tapete de siempre (img/board-mat.jpg, sin paisaje): las partidas de entrenamiento. */
 	A.BASICO = "basico";

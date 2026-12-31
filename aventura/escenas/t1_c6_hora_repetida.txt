@@ -6,7 +6,7 @@
 [sonido: LESSON_STEP]
 El gran reloj marca las siete. Un panadero saca su pan, lo huele, lo mete y lo vuelve a sacar.
 [entra: Bram (alegre) izquierda]
-Bram (alegre): ¡Qué ciudad! Llevo tres desayunos y ninguno cuenta.
+Bram (alegre): ¡Qué ciudad! Bram lleva tres desayunos y ninguno cuenta.
 [si: travesía 2+]
 Ulu (duda): Otra vez las siete. Y esta vez yo también me acuerdo.
 [si no]
@@ -15,7 +15,7 @@ Ulu (duda): Ese panadero ya sacó ese pan. Lo vi. Y lo vi. Y lo... uy.
 [entra: Tesa (neutral) derecha]
 Una mecánica revisa engranajes. En su muñeca, un grillo de bronce marca el compás.
 Tesa (neutral): Cuidado con los pies. Ese engranaje estaba contado.
-Bram (alegre): ¡Tranquila! Llegó el elegido.
+Bram (alegre): ¡Tranquila! Llegó Bram, el elegido.
 Tesa (neutral): No está en el plano.
 [si: fama temible]
 Tesa (neutral): Y tú. Te conozco de oídas. Dicen que tus rivales recogen rápido.
@@ -35,7 +35,7 @@ Tesa (sorpresa): Alguien que pregunta antes de tocar. Fallan todas. Ninguna est�
 Tic chasquea dos veces. Tesa mira al grillo, luego te mira a ti.
 Tesa (neutral): Estorbas. Duelo. Tic mide: doce turnos tuyos, o seis minutos.
 Tesa (neutral): Gana dentro de eso y te digo dónde pasar el rato sin estorbar.
-Bram (alegre): ¡Obvio que puede! Lo entrené yo. Mirando.
+Bram (alegre): ¡Obvio que puede! Entrenó con Bram. Bram miraba.
 [duelo: tesa]
 
 === victoria: tesa
@@ -59,7 +59,11 @@ Saca una libreta. Escribe una palabra, la subraya y la tapa con el pulgar.
 [si no]
 Tesa (neutral): Correcto. Primero lo que está roto. Creo que sé cuál de las dos cosas es.
 [fin]
+Tesa (neutral): He revisado los planos enteros. El reloj está bien.
+Tesa (neutral): Fuera anochece y amanece. Aquí la hora no pasa: vuelve a las siete.
+Tesa (tristeza): Lo que se ha parado es otra cosa. Y no viene en el plano.
 [sale: Tesa]
+Un hombre alto cruza la plaza con un cuervo de hierro. El cuervo lleva un candado en el pico.
 [fondo: casa_empenos]
 En la plaza, la puerta de la Casa de Empeños está abierta.
 [entra: Edda Krell (neutral) derecha]
@@ -67,7 +71,9 @@ Edda Krell (neutral): Casa de Empeños. Hoy un señor con un cuervo compró todo
 [sale: Edda Krell]
 [fondo: plaza_reloj]
 [entra: Otto (neutral) derecha]
-Un relojero menudo te acerca una silla. Sobre la mesa, tu taza ya está servida.
+Un relojero menudo, con un sombrero de copa torcido, te acerca una silla. Tu taza ya está servida.
+Otto (sorpresa): ¿Alguien ha visto mi sombrero? Lo busco desde las siete.
+Lo lleva puesto. Nadie se atreve a decírselo.
 Otto (neutral): Mi libreta dice: «Hoy viene alguien que las despierta». Es mi letra. No recuerdo haberlo escrito.
 Otto (neutral): Exhumar a un caído da maná. Su poder sigue dormido y a ti te cuesta 1 de vida.
 Otto (neutral): Cada profanación te acorta la vida. Anota esto.
@@ -91,10 +97,10 @@ Otto (neutral): Quien me gane con más de diez de vida, o con los tres trazos, v
 [fondo: plaza_reloj]
 [música: vn_tranquila]
 [entra: Otto (neutral) derecha]
-Otto se quita una lente, luego otra. Debajo hay una más.
-Otto (alegre): Bien dada esa cuerda. Ni un diente suelto.
+Otto se quita el sombrero para felicitarte. Debajo lleva otro, más pequeño.
+Otto (alegre): Bien dada esa cuerda. Yo iba a hacer otra cosa, pero se me olvidó cuál.
 [entra: Bram (alegre) izquierda]
-Bram (alegre): ¿Y mi té? Llevo media hora de siete esperando.
+Bram (alegre): ¿Y el té de Bram? Bram lleva media hora de siete esperando.
 Otto (neutral): Ya lo bebiste. Varias veces.
 [sale: Bram]
 Saca una carta del chaleco, entre dos cadenas. Dentro, un autómata suelta una chispa por cada bobina.

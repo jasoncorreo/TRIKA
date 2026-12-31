@@ -1,0 +1,44 @@
+# Mapa del tesoro: Moxy cava donde no es.
+[título: Un cofre muy blando]
+
+=== antes
+[fondo: costa]
+[música: moxy]
+La marea baja deja a la vista una cala pequeña. Alguien cava con un cucharón.
+[entra: Moxy (alegre) derecha]
+Moxy (alegre): ¡Cofre! ¡Toqué cofre!
+Matamoscas: Tocaste mi pie.
+Moxy (sorpresa): ¿Y está lleno de oro?
+Matamoscas: De reuma.
+[incluye: moxy_presenta]
+Moxy (sorpresa): ¡Un momento! ¿Vienes a robarme el agujero? ¡Rápido, Matamoscas, haz de palmera!
+El sapo levanta los brazos sin ninguna ilusión.
+Moxy (alegre): ¡Lo jugamos! ¡Quien gane se queda con el agujero!
+[duelo: doxy]
+
+=== victoria
+[fondo: costa]
+[música: moxy]
+[entra: Moxy (tristeza) derecha]
+Moxy (tristeza): El agujero es tuyo. Riégalo los martes. Le gusta que le hablen.
+Llega una ola y lo tapa.
+Moxy (sorpresa): ¡Se escapó! ¡Ya se siente en casa!
+[incluye: moxy_se_va]
+
+=== derrota
+[fondo: costa]
+[música: moxy]
+[entra: Moxy (alegre) derecha]
+Moxy (alegre): ¡Es mío! ¡Matamoscas, agarra el agujero, que nos lo llevamos!
+Matamoscas: ¿Por dónde?
+Moxy (duda): Por los bordes, claro. Qué perro tan poco práctico.
+[incluye: moxy_palomitas]
+
+=== repetir
+[fondo: costa]
+[música: moxy]
+[varía]
+La cala está vacía. Hay veintisiete agujeros y un cucharón doblado.
+[o]
+Una ola se lleva el último agujero. En la arena queda la huella de un sapo que no quería venir.
+[fin]

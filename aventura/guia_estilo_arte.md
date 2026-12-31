@@ -10,7 +10,7 @@ Como referencia de estilo conviene usar las cartas del autómata del reloj y del
 
 | Lugar | Colores principales | Luz |
 |---|---|---|
-| Molen | harina #E8DDC4, teja #A65A3A, madera #6B4A2F, índigo #2B2E55 | luna fría y faroles cálidos |
+| Greenland | harina #E8DDC4, teja #A65A3A, madera #6B4A2F, índigo #2B2E55 | luna fría y faroles cálidos |
 | Umbra (Bosque) | musgo #2F4A33, violeta #4B3A6B, ámbar #E0A83A | crepúsculo perpetuo y luciérnagas |
 | Ferrum | cobre #B06A3B, verdín #4F8A78, hollín #2E2A28, naranja #E58A2E | ventanas cálidas contra cielo frío |
 | Agua | azul hondo #1F4E6B, turquesa #4FA3A5, espuma #DCE8E4 | difusa y húmeda |

@@ -6,13 +6,16 @@
 [música: santuarios]
 Piedra clara, ni una brizna de hierba. Alguien barre una losa que ya está limpia.
 [entra: Oren (neutral) derecha]
-Oren: Quítate el polvo.
+Oren (alegre): Qué alegría. Quítate el polvo. Y la prisa.
 Ulu (habla): Se refiere a las botas. Creo. Sacude todo, por si acaso.
 [si: superado nexoN]
-Oren: Tú ya estuviste en el norte. Allí enseñan a limpiarse peor.
+Oren: Ya estuviste en el norte. Traes escarcha en las botas y menos ruido en la cabeza.
 [si no]
-Oren: Antes que a mí, se saluda al santuario.
+Oren: Antes que a mí, saluda al santuario. Yo solo barro.
 [fin]
+A sus pies, una tortuga de piedra rastrilla el jardín diminuto que lleva en el caparazón.
+«¿Quién ha llegado: tus pies o tú?», pregunta la tortuga, sin levantar la vista.
+Oren: Se llama Morlo. Contesta siempre con otra pregunta. Así aprendí lo poco que sé.
 [elección: nexo_o_saludo]
 > Saludar y esperar a que la piedra conteste (confianza oren +2; mano abierta)
 > Saludar como manda la costumbre, sin añadir nada (respeto oren +1; mano cerrada)
@@ -26,10 +29,10 @@ Oren (sorpresa): Palabras justas. Aun así, hacía mucho que no se encendía ant
 [fin]
 Ulu (duda): Yo no he hecho nada. Lo digo porque me está mirando a mí.
 [si: fama temible]
-Oren (enojo): Dicen que ganas mucho. Aquí eso no abre ninguna puerta.
+Oren: Dicen que ganas mucho. En una taza llena ya no cabe el té. Déjale un poco de sitio.
 [fin]
 [si: fama novel]
-Oren: Traes pocas victorias y la piedra igual responde. No te lo creas demasiado.
+Oren (alegre): Traes pocas victorias y la piedra igual responde. A ella no le gusta contar.
 [fin]
 Oren: Aquí ningún elemento toma partido. Si pierdes, no culpes al paisaje.
 [duelo: oren]
@@ -38,7 +41,7 @@ Oren: Aquí ningún elemento toma partido. Si pierdes, no culpes al paisaje.
 [fondo: nexo]
 [música: santuarios]
 [entra: Oren (neutral) derecha]
-Oren: Me moviste. La piedra lo anota y yo disimulo.
+Oren: Me moviste. Gracias. Llevaba mucho tiempo quieto en el mismo error.
 [si: mano abierta]
 Oren: Tus espíritus sirven sin que los empujes. Se nota en el suelo.
 [si no]
@@ -55,7 +58,8 @@ Oren ya se ha puesto a barrer. No contesta.
 [fondo: nexo]
 [música: santuarios]
 [entra: Oren (neutral) derecha]
-Oren: Siéntate. La piedra no tiene prisa y yo barro despacio.
+Oren: Que hayas tropezado y caído no significa que vayas por el camino equivocado.
+Oren (alegre): Siéntate un momento. La piedra no tiene prisa.
 Ulu (habla): En la esquina solo te atacan por dos lados. Guarda ahí los números altos.
 
 === repetir
@@ -63,7 +67,7 @@ Ulu (habla): En la esquina solo te atacan por dos lados. Guarda ahí los número
 [música: santuarios]
 [entra: Oren (neutral) derecha]
 [varía]
-Oren: Barrí las losas. Procura no notarlo mucho.
+Oren: Barrí las losas. El viento las ensuciará y mañana barreré otra vez. No es trabajo: es conversación.
 Ulu (celebra): ¡Yo lo noto! Brillan. Un poquito.
 [o]
 Oren: Vuelves. La piedra me avisó antes que tus pasos.
@@ -71,7 +75,7 @@ Oren: Vuelves. La piedra me avisó antes que tus pasos.
 [si: postura oren=aliado|rival]
 Oren (alegre): Dejé la escoba apartada para que puedas sentarte.
 [si no]
-Oren: Saluda primero. Ya sabes a quién.
+Oren: Respira primero. Luego saluda. Ya sabes a quién.
 [fin]
 [fin]
 [duelo: oren]

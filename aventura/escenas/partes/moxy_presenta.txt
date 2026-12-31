@@ -1,0 +1,15 @@
+# Quién es Moxy: entera la primera vez; después, como si nunca te hubiera visto. Se mete en las escenas con [incluye: moxy_presenta].
+[si: bandera moxy]
+Moxy (alegre): ¡Tú! ¡Te conozco! ¡No me digas nada! ¿Quién eres?
+Matamoscas: Ya jugaron. Te gusta. Te lo anoté en la mano.
+[si no]
+Moxy (alegre): ¡Hola! ¡Soy Moxy Woodvile Featherstonehaugh, la saqueadora de leyenda! Y una excelente mecanógrafa.
+Moxy (duda): No sé lo que significa eso último. Pero si supiera leer, seguro que sería buena en eso.
+Moxy (alegre): Y este de aquí es Matamoscas, mi fiel perro acompañante.
+Ulu (duda): Eso no es un perro.
+Moxy (enojo): ¡Qué cruel eres! Él no tiene la culpa de ser feíto. Es un poco diferente, nada más.
+Moxy (tristeza): Fue una mala operación de anginas.
+Moxy (alegre): ¡Pero es el mejor modelo de bufandas que hay!
+El sapo cierra los ojos con muchísima dignidad. Se nota que no es la primera vez.
+[bandera: moxy=si]
+[fin]

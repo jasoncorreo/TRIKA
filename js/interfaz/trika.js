@@ -4,6 +4,7 @@
  * LA GUÍA (se llama Game.GUIDE_NAME): lechuza de cristal soplado, pintada (img/ulu; diseño del 26-dic-2026, que sustituye a la dibujada con polígonos).
  * La usan el globo de Aprende TRIKA (js/juego/tutorial.js), los Consejos (js/interfaz/consejos.js), la ficha del mapa y la novela de la Aventura.
  * Game.Trika.svg(gesto, mano): mano "cerrada" = cristal violeta y bordes de plata (Aventura); gesto = "habla" | "celebra" (alas arriba, brillo) | "duda" (cabeza ladeada).
+ * adorno = id de lo que lleva puesto (js/grafica/adornos.js); sin él, el comprado en la Aventura, y solo con la cara de «habla» o «duda».
  * Vive con CSS (styles.css, «.trika»): respira, parpadea y, dentro de algo con la clase «habla», mueve el pico. Quieta con REDUCED_FX.
  * Game.Trika.sello(bloque): insignia de lección superada (medallón dorado con una estrella de cristal; el color cambia con el bloque).
  */
@@ -14,23 +15,23 @@ Game.Trika = {
 	/** Dónde va cada imagen en un marco de 100 x 112: [archivo, x, y, ancho, alto]. Las caras de «habla» comparten postura y se encienden encima. */
 	ARTE: {
 		azul: {
-			habla: ["img/ulu/azul_habla.webp", 1.4, 0, 97.2, 112],
-			canta: ["img/ulu/azul_canta.webp", 1.4, 0, 97.2, 112],
-			parpadea: ["img/ulu/azul_parpadea.webp", 1.4, 0, 97.2, 112],
-			celebra: ["img/ulu/azul_celebra.webp", -10.9, -7.9, 122.3, 119.9],
-			duda: ["img/ulu/azul_duda.webp", 6.5, -6.8, 100.9, 118.8]
+			habla: ["img/ulu/azul_habla.webp", 11.2, 0, 77.6, 112],
+			canta: ["img/ulu/azul_canta.webp", 11.2, 0, 77.6, 112],
+			parpadea: ["img/ulu/azul_parpadea.webp", 11.2, 0, 77.6, 112],
+			celebra: ["img/ulu/azul_celebra.webp", -41, -99.6, 183.8, 211.6],
+			duda: ["img/ulu/azul_duda.webp", 3.8, -41, 87.2, 153]
 		},
 		violeta: {
-			habla: ["img/ulu/violeta_habla.webp", 7.6, 0, 84.8, 112],
-			canta: ["img/ulu/violeta_canta.webp", 7.6, 0, 84.8, 112],
-			parpadea: ["img/ulu/violeta_parpadea.webp", 7.6, 0, 84.8, 112],
-			celebra: ["img/ulu/violeta_celebra.webp", -12.3, -11.1, 125.4, 123.1],
-			duda: ["img/ulu/violeta_duda.webp", 6.4, -7.8, 102.5, 119.8]
+			habla: ["img/ulu/violeta_habla.webp", 14, 0, 72, 112],
+			canta: ["img/ulu/violeta_canta.webp", 14, 0, 72, 112],
+			parpadea: ["img/ulu/violeta_parpadea.webp", 14, 0, 72, 112],
+			celebra: ["img/ulu/violeta_celebra.webp", -19.6, -49.4, 139.9, 161.4],
+			duda: ["img/ulu/violeta_duda.webp", 12.1, -9.7, 70.3, 121.7]
 		}
 	},
 
 	/** SVG de la lechuza (viewBox 0 0 100 112). Cada llamada usa ids propios: dos figuras en la página no se pisan los degradados. */
-	svg: function(gesto, mano) {
+	svg: function(gesto, mano, adorno) {
 		var G = Game.Trika, g = (gesto === "celebra" || gesto === "duda") ? gesto : "habla", id = "tk" + (++G._n), o = [], color = mano === "cerrada" ? "violeta" : "azul", A = G.ARTE[color];
 		var brillo = color === "violeta" ? "#d9dcf6" : "#ffe9a8", metal = color === "violeta" ? "#c9cede" : "#e9c98a";
 		var pinta = function(cual, clase) {
@@ -41,7 +42,7 @@ Game.Trika = {
 			"<defs><radialGradient id=\"" + id + "c\" cx=\"0.5\" cy=\"0.5\" r=\"0.5\"><stop offset=\"0\" stop-color=\"" + brillo + "\" stop-opacity=\"0.8\"/><stop offset=\"1\" stop-color=\"" + brillo + "\" stop-opacity=\"0\"/></radialGradient></defs>");
 		if (g === "celebra") o.push("<circle cx=\"50\" cy=\"56\" r=\"60\" fill=\"url(#" + id + "c)\" class=\"trika-brillo\"/>");
 		o.push("<g class=\"trika-cuerpo\">");
-		if (g === "habla") o.push(pinta("habla", "trika-cara"), pinta("canta", "trika-canta"), pinta("parpadea", "trika-parpadea"));
+		if (g === "habla") o.push(pinta("habla", "trika-cara"), pinta("canta", "trika-canta"), pinta("parpadea", "trika-parpadea"), Game.Adornos ? Game.Adornos.ulu(adorno) : "");
 		else if (A[g]) o.push(pinta(g, "trika-cara"));
 		else o.push("<g transform=\"" + (g === "duda" ? "rotate(-9 50 90)" : "translate(0 -4)") + "\">" + pinta("habla", "trika-cara") + "</g>");
 		o.push("</g>");

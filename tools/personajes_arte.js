@@ -2,10 +2,12 @@
 // La altura relativa (niños más bajos) sale de tools/arte/chatgpt/indicaciones_personajes.txt.
 'use strict';
 const fs = require('fs'), path = require('path');
-const RAIZ = path.join(__dirname, '..'), DIR = path.join(RAIZ, 'img/aventura/personajes'), SALIDA = path.join(RAIZ, 'js/datos/personajes_arte.js');
+const RAIZ = path.join(__dirname, '..'), DIR = path.join(RAIZ, 'img/aventura/personajes'), SALIDA = path.join(RAIZ, 'js/datos/personajes_arte.js'), CARAS = path.join(RAIZ, 'img/aventura/caras');
+/** Altura de los participantes del torneo (30-dic-2026): no están en las indicaciones porque salen de las imágenes que entregó Yei. */
+const ALTURAS = {rugo: 1.02, lord_gideon: 1.1, lazuli: 1.04, valeria: 1.1, candy_pop: 1.02, ventisca: 1.08, rosalind: 1.04, ambar: 1.08, honey: 0.7, billy: 1.04, gideon_pod: 1, alistair: 1.06, rowan: 1.06, sparky: 0.94};
 const EXPRESIONES = ['neutral', 'alegre', 'enojo', 'sorpresa', 'tristeza', 'duda'];
 function indice() {
-	const alturas = {}, por = {}, malos = [];
+	const alturas = Object.assign({}, ALTURAS), por = {}, malos = [];
 	fs.readFileSync(path.join(__dirname, 'arte/chatgpt/indicaciones_personajes.txt'), 'utf8').trim().split('\n').forEach(l => { const p = l.split('|'); alturas[p[0].trim()] = +p[1]; });
 	(fs.existsSync(DIR) ? fs.readdirSync(DIR) : []).sort().forEach(f => {
 		const m = /^([a-z_]+)_([a-z]+)\.webp$/.exec(f);
@@ -13,12 +15,12 @@ function indice() {
 		(por[m[1]] = por[m[1]] || []).push(m[2]);
 	});
 	const datos = {};
-	Object.keys(por).sort().forEach(id => { datos[id] = { alto: alturas[id] || 1, e: EXPRESIONES.filter(e => por[id].indexOf(e) >= 0) }; });
+	Object.keys(por).sort().forEach(id => { datos[id] = { alto: alturas[id] || 1, e: EXPRESIONES.filter(e => por[id].indexOf(e) >= 0) }; if (fs.existsSync(path.join(CARAS, id + '.webp'))) datos[id].c = 1; });
 	return { datos, malos };
 }
 function texto(datos) {
 	return '// Generado por tools/personajes_arte.js (npm run personajes). No editar a mano.\n' +
-		'// {id del NPC: {alto: altura relativa en pantalla, e: expresiones con imagen}}; archivo: img/aventura/personajes/<id>_<expresión>.webp\n' +
+		'// {id del NPC: {alto: altura relativa en pantalla, e: expresiones con imagen, c: 1 si tiene cara para el cuadro del torneo}}; archivos: img/aventura/personajes/<id>_<expresión>.webp e img/aventura/caras/<id>.webp\n' +
 		'var Game = Game || {};\nGame.PERSONAJES_ARTE = {' + Object.keys(datos).map(id => '\n\t' + id + ': ' + JSON.stringify(datos[id])).join(',') + '\n};\n' +
 		'/** Imagen de un NPC con esa expresión; si falta, la neutral; si no tiene ninguna, "". */\n' +
 		'Game.personajeArte = function (id, expresion) {\n\tvar a = Game.PERSONAJES_ARTE[id];\n\tif (!a) return "";\n' +

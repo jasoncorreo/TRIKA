@@ -1,0 +1,302 @@
+# El anunciador y la jueza de la Copa (Yei, 31-dic-2026). Se cuentan seguidas la sección de la ronda y la de quien te toca (Game.MapaUI.presentar).
+# «fuera» y «campeon» van detrás de la escena del Coliseo (Game.Torneo.veredicto): Odila es la autoridad y la jueza.
+# Felix: anunciador de verdad. Levanta a la grada, trata a cada participante como a la estrella y anima también a quien pierde. Quien juega es el lado azul; el rival, el rojo.
+# Broma fija: nadie le dice cómo se llama quien juega. Odila lo sabe, porque está en las actas. Las respuestas de los rivales son sus voces aprobadas.
+[título: Copa de la Campana]
+
+=== ronda1
+[fondo: coliseo]
+[música: arena]
+[entra: Felix Clarion (alegre) derecha]
+[varía]
+Felix Clarion (alegre): ¡Damas, caballeros y gato de la última fila! ¡Quiero oír esas gradas!
+Los bancos retumban. Cae un poco de polvo del techo.
+Felix Clarion (neutral): Eso fue un bostezo. Otra vez. ¡QUIERO OÍR ESAS GRADAS!
+Ahora sí. Se oye hasta en la plaza.
+Felix Clarion (alegre): ¡Así! ¡Soy Felix Clarion, y esto es la Copa de la Campana!
+[o]
+Felix Clarion (alegre): ¡Han vuelto! ¡Yo también! ¡Es mi trabajo, pero me hace la misma ilusión!
+Felix Clarion (neutral): A este lado, la grada que más grita. A este otro, la que lo va a intentar.
+Las dos gradas gritan a la vez. Empatan.
+[fin]
+Felix Clarion (alegre): ¡Dieciséis invocadores! ¡Una sola Copa! ¡Octavos de final! Y para que todo sea justo… ¡la jueza!
+[entra: Maestra Odila (neutral) izquierda]
+Odila no levanta la voz. El Coliseo entero se calla igual.
+Maestra Odila (neutral): Pasa quien gane dos partidas. Quien pierda la ronda queda fuera. Que conste en actas.
+Felix Clarion (neutral): Qué elegancia. Yo habría tardado diez minutos, con tambor.
+[sale: Maestra Odila]
+Felix Clarion (alegre): ¡En el lado azul! ¡Su viaje empezó en Greenland, entre molinos! ¡Siente a las cartas y nunca llega sin su lechuza de cristal!
+Felix Clarion (neutral): No me han dado su nombre. No importa. Hoy se lo aprenden ustedes gritando.
+Felix Clarion (alegre): ¡Un aplauso enorme para…! ¡TÚ!
+
+=== ronda2
+[fondo: coliseo]
+[música: arena]
+[entra: Felix Clarion (alegre) derecha]
+Felix Clarion (alegre): ¡Cuartos de final! ¡Quedan ocho! ¡Los otros ocho están en la grada, y quiero un aplauso para cada uno!
+La grada aplaude ocho veces. Alguien cuenta mal, y son nueve.
+Felix Clarion (alegre): ¡En el lado azul! ¡Entró sin hacer ruido, y ya hay quien corea sus jugadas!
+Felix Clarion (neutral): Pregunté su nombre en la entrada. Me dijeron: «¿Quién?». Después de hoy, no lo preguntan más.
+Felix Clarion (alegre): ¡Vuelve a la mesa…! ¡TÚ!
+
+=== ronda3
+[fondo: coliseo]
+[música: arena]
+[entra: Felix Clarion (alegre) derecha]
+Felix Clarion (alegre): ¡Semifinal! ¡Cuatro nombres! ¡Dos mesas! ¡Y una grada que no se ha sentado en toda la Copa!
+[entra: Maestra Odila (neutral) izquierda]
+Felix Clarion (neutral): Jueza, una duda técnica. ¿Usted sabe cómo se llama quien juega en el lado azul?
+Maestra Odila (neutral): Por supuesto. Está en actas.
+Felix Clarion (neutral): ¿Y me lo podría decir?
+Maestra Odila (alegre): Podría. Hay un formulario.
+[sale: Maestra Odila]
+Felix Clarion (alegre): ¡No hay tiempo para formularios! ¡En el lado azul, a dos partidas de la gran final…! ¡TÚ!
+
+=== ronda4
+[fondo: coliseo]
+[música: arena]
+[entra: Felix Clarion (alegre) derecha]
+Felix Clarion (neutral): Dos sillas. Una mesa. Y yo, que llevo toda la Copa guardando esta voz.
+Felix Clarion (alegre): ¡LA! ¡GRAN! ¡FINAL!
+El polvo del techo cae como si fuera confeti.
+[entra: Maestra Odila (neutral) izquierda]
+Maestra Odila (neutral): Las dos partes han llegado hasta aquí por mérito propio. Que conste. Y que conste bien.
+[sale: Maestra Odila]
+Felix Clarion (neutral): En el lado azul… No. Esta vez no lo digo yo. Dilo tú, Coliseo.
+Todo el Coliseo, a la vez: «¡TÚ!».
+
+=== fuera
+[fondo: coliseo]
+[música: arena]
+[entra: Felix Clarion (alegre) derecha]
+Felix Clarion (neutral): Deja la Copa, pero no la deja en silencio. No en mi Coliseo.
+Felix Clarion (alegre): ¡TODO EL MUNDO DE PIE!
+La grada se levanta. Aplauden como si hubieras ganado.
+[entra: Maestra Odila (neutral) izquierda]
+[varía]
+Maestra Odila (neutral): Queda asentado. Una derrota no se borra. Se estudia.
+Maestra Odila (alegre): Aún tienes lecciones por aprender. No es un reproche. Es lo mejor de esta página.
+[o]
+Maestra Odila (neutral): Un detalle. Miraste mucho tus cartas y poco a quien tenías enfrente. Tiene arreglo.
+Maestra Odila (neutral): Aún te quedan lecciones por aprender. Me alegra que hayas venido a buscarlas.
+[o]
+Maestra Odila (neutral): Otra vez tú. Bien. La constancia también se anota.
+Maestra Odila (alegre): Aún te queda alguna lección. Permíteme precisar: menos que la última vez.
+[fin]
+Maestra Odila (neutral): El reglamento es claro. Quien cae vuelve a empezar: desde octavos y con otro sorteo.
+Felix Clarion (alegre): ¡Traducción: te guardo el sitio! ¡Y la voz!
+
+=== campeon
+[fondo: coliseo]
+[música: arena]
+[entra: Felix Clarion (alegre) derecha]
+Felix Clarion (neutral): Tenemos… Un segundo. Me he quedado sin voz. No me había pasado nunca.
+El Coliseo entero espera. Felix respira hondo.
+Felix Clarion (alegre): ¡LA COPA! ¡DE LA CAMPANA! ¡ES PARA…! ¡TÚ!
+[entra: Maestra Odila (duda) izquierda]
+[varía]
+Maestra Odila (duda): No dejas de sorprenderme.
+Maestra Odila (alegre): Esto es muy interesante. Que conste en actas. Con letra grande, por una vez.
+[o]
+Maestra Odila (neutral): Una vez puede ser suerte. Dos, no. Tendré que abrir otra página.
+Maestra Odila (alegre): Sigues sorprendiéndome. Qué interesante.
+[o]
+Maestra Odila (duda): He dejado de anotar pronósticos sobre ti. Ninguno acierta.
+Maestra Odila (alegre): Me parece de lo más interesante.
+[fin]
+Felix Clarion (alegre): ¡Eso, en ella, es un grito! ¡Que alguien lo enmarque!
+
+=== presenta:rugo
+Felix Clarion (alegre): ¡En el lado rojo! ¡Siete mesas rotas y ninguna disculpa! ¡Juega igual que entra: llevándose la puerta por delante!
+Felix Clarion (alegre): ¡La furia de la primera fila! ¡El terror de los carpinteros! ¡Rugo…! ¡«EL ROJO»!
+[entra: Rugo «El rojo» (alegre) izquierda]
+La grada golpea los bancos al ritmo de sus pasos.
+Rugo «El rojo» (alegre): ¡RUGO! ¡ROJO! ¡HOLA!
+[varía]
+Felix Clarion (alegre): ¡Que gane quien mejor juegue! ¡Y que nadie se vaya sin su aplauso! ¡Barajen! ¡Respiren! ¡JUEGUEN!
+[o]
+Felix Clarion (alegre): ¿Están listos? ¡No los oigo! ¿ESTÁN LISTOS? ¡Barajen! ¡Respiren! ¡JUEGUEN!
+[fin]
+[duelo: rugo]
+
+=== presenta:lord_gideon
+Felix Clarion (alegre): ¡En el lado rojo! ¡Cuarenta medallas, una espada y el bigote mejor peinado del Coliseo!
+Felix Clarion (alegre): ¡Un estratega de los que ya no quedan! ¡Todo el mundo de pie, que él nunca se sienta! ¡LORD GIDEON!
+[entra: Lord Gideon (neutral) izquierda]
+Se oyen las medallas antes que los pasos.
+Lord Gideon (neutral): Descanse. Yo llevo de pie desde la última guerra.
+[varía]
+Felix Clarion (alegre): ¡Que gane quien mejor juegue! ¡Y que nadie se vaya sin su aplauso! ¡Barajen! ¡Respiren! ¡JUEGUEN!
+[o]
+Felix Clarion (alegre): ¿Están listos? ¡No los oigo! ¿ESTÁN LISTOS? ¡Barajen! ¡Respiren! ¡JUEGUEN!
+[fin]
+[duelo: lord_gideon]
+
+=== presenta:lazuli
+Felix Clarion (alegre): ¡En el lado rojo! ¡Viene de todas las ferias y de ninguna casa! ¡Los ocho elementos en la baraja y un gato de oro en el cetro!
+Felix Clarion (alegre): ¡No aparten la vista! ¡O apártenla, que es lo que ella quiere! ¡La reina del truco! ¡CASCABEL!
+[entra: Cascabel (alegre) izquierda]
+Cuando acaban los aplausos, media grada se busca el reloj.
+Cascabel (alegre): ¡Pasa, pasa! ¡La función está por empezar!
+[varía]
+Felix Clarion (alegre): ¡Que gane quien mejor juegue! ¡Y que nadie se vaya sin su aplauso! ¡Barajen! ¡Respiren! ¡JUEGUEN!
+[o]
+Felix Clarion (alegre): ¿Están listos? ¡No los oigo! ¿ESTÁN LISTOS? ¡Barajen! ¡Respiren! ¡JUEGUEN!
+[fin]
+[duelo: lazuli]
+
+=== presenta:valeria
+Felix Clarion (neutral): En el lado rojo… Nadie sabe de dónde viene. Nadie le ha visto la cara. Y nadie ha cruzado su defensa sin sudar.
+Felix Clarion (alegre): ¡La muralla del torneo! ¡La máscara de bronce! ¡VALERIA!
+[entra: Valeria (neutral) izquierda]
+La máscara se vuelve hacia él, muy despacio. Felix da un paso atrás.
+[varía]
+Felix Clarion (alegre): ¡Que gane quien mejor juegue! ¡Y que nadie se vaya sin su aplauso! ¡Barajen! ¡Respiren! ¡JUEGUEN!
+[o]
+Felix Clarion (alegre): ¿Están listos? ¡No los oigo! ¿ESTÁN LISTOS? ¡Barajen! ¡Respiren! ¡JUEGUEN!
+[fin]
+[duelo: valeria]
+
+=== presenta:candy_pop
+Felix Clarion (alegre): ¡En el lado rojo! ¡Pelo de algodón de azúcar y bolsillos que nadie se atreve a revisar! ¡Jamás ha jugado dos partidas iguales!
+Felix Clarion (alegre): ¡Si les ofrece el caramelo rojo, digan que no! ¡Si es el verde, corran! ¡CANDY POP!
+[entra: Candy Pop (alegre) izquierda]
+Llueven caramelos. La primera fila se tapa la boca.
+Candy Pop (alegre): ¿Un caramelo? El rojo no. Bueno, sí. El rojo.
+[varía]
+Felix Clarion (alegre): ¡Que gane quien mejor juegue! ¡Y que nadie se vaya sin su aplauso! ¡Barajen! ¡Respiren! ¡JUEGUEN!
+[o]
+Felix Clarion (alegre): ¿Están listos? ¡No los oigo! ¿ESTÁN LISTOS? ¡Barajen! ¡Respiren! ¡JUEGUEN!
+[fin]
+[duelo: candy_pop]
+
+=== presenta:ventisca
+Felix Clarion (alegre): ¡En el lado rojo! ¡Cartas de hielo, y una sonrisa que da más frío que las cartas!
+Felix Clarion (alegre): ¡Si la ven sonreír, es que va perdiendo! ¡Si la ven seria, preocúpense! ¡Abríguense! ¡VENTISCA!
+[entra: Ventisca (neutral) izquierda]
+En los braseros, las llamas se encogen un poco.
+Ventisca (neutral): ¿Tienes frío? Yo tampoco.
+[varía]
+Felix Clarion (alegre): ¡Que gane quien mejor juegue! ¡Y que nadie se vaya sin su aplauso! ¡Barajen! ¡Respiren! ¡JUEGUEN!
+[o]
+Felix Clarion (alegre): ¿Están listos? ¡No los oigo! ¿ESTÁN LISTOS? ¡Barajen! ¡Respiren! ¡JUEGUEN!
+[fin]
+[duelo: ventisca]
+
+=== presenta:rosalind
+Felix Clarion (alegre): ¡En el lado rojo! ¡Seis generaciones de rosales, un vestido de rosas y una historia para cada carta!
+Felix Clarion (alegre): ¡Habla más que yo! ¡Más que YO! ¡Rápido, antes de que empiece! ¡ROSALIND BLACKWOOD!
+[entra: Rosalind Blackwood (alegre) izquierda]
+Felix intenta añadir algo. No le dan ocasión.
+Rosalind Blackwood (alegre): ¡Qué gusto! Siéntate, que te cuento.
+[varía]
+Felix Clarion (alegre): ¡Que gane quien mejor juegue! ¡Y que nadie se vaya sin su aplauso! ¡Barajen! ¡Respiren! ¡JUEGUEN!
+[o]
+Felix Clarion (alegre): ¿Están listos? ¡No los oigo! ¿ESTÁN LISTOS? ¡Barajen! ¡Respiren! ¡JUEGUEN!
+[fin]
+[duelo: rosalind]
+
+=== presenta:ambar
+Felix Clarion (alegre): ¡En el lado rojo! ¡Bajó de la montaña a pie, en línea recta y sin rodear nada! ¡La montaña todavía se está recuperando!
+Felix Clarion (alegre): ¡Cartas de tierra! ¡Risa de avalancha! ¡Sujeten lo que quieran conservar! ¡ÁMBAR!
+[entra: Ámbar (alegre) izquierda]
+Se ríe. De las vigas cae más polvo.
+Ámbar (alegre): ¡Tú! ¡Siéntate! ¡O de pie, da igual!
+[varía]
+Felix Clarion (alegre): ¡Que gane quien mejor juegue! ¡Y que nadie se vaya sin su aplauso! ¡Barajen! ¡Respiren! ¡JUEGUEN!
+[o]
+Felix Clarion (alegre): ¿Están listos? ¡No los oigo! ¿ESTÁN LISTOS? ¡Barajen! ¡Respiren! ¡JUEGUEN!
+[fin]
+[duelo: ambar]
+
+=== presenta:honey
+Felix Clarion (neutral): En el lado rojo… Un momento. Su abuela está en primera fila y me ha pedido que no grite.
+Felix Clarion (alegre): ¡Lo siento, señora, es más fuerte que yo! ¡Nueve años! ¡Toda la miel del mundo! ¡HONEY!
+[entra: Honey (alegre) izquierda]
+La abuela aplaude. La fila entera aplaude con ella, por si acaso.
+Honey (alegre): ¡Hola, cariño!
+[varía]
+Felix Clarion (alegre): ¡Que gane quien mejor juegue! ¡Y que nadie se vaya sin su aplauso! ¡Barajen! ¡Respiren! ¡JUEGUEN!
+[o]
+Felix Clarion (alegre): ¿Están listos? ¡No los oigo! ¿ESTÁN LISTOS? ¡Barajen! ¡Respiren! ¡JUEGUEN!
+[fin]
+[duelo: honey]
+
+=== presenta:billy
+Felix Clarion (alegre): ¡En el lado rojo! ¡Directo desde el desierto, con sombrero, máscara de gas y un mazo lleno de veneno!
+Felix Clarion (alegre): Le pregunté cómo quería que lo presentara. Dijo: «Mmf, partner». ¡Pues eso! ¡BILLY THE MASK!
+[entra: Billy the Mask (neutral) izquierda]
+Alguien lo traduce para la grada. Alguien traduce al traductor.
+Billy the Mask (neutral): Howdy, mmf.
+[varía]
+Felix Clarion (alegre): ¡Que gane quien mejor juegue! ¡Y que nadie se vaya sin su aplauso! ¡Barajen! ¡Respiren! ¡JUEGUEN!
+[o]
+Felix Clarion (alegre): ¿Están listos? ¡No los oigo! ¿ESTÁN LISTOS? ¡Barajen! ¡Respiren! ¡JUEGUEN!
+[fin]
+[duelo: billy]
+
+=== presenta:gideon_pod
+Felix Clarion (alegre): ¡En el lado rojo! ¡Riega la mesa antes de sentarse! ¡Juega como un jardín: despacio, y cuando miras ya no queda sitio!
+Felix Clarion (alegre): ¡Y no, no es pariente de Lord Gideon! ¡Se lo he preguntado dos veces! ¡GIDEON POD!
+[entra: Gideon Pod (neutral) izquierda]
+En el borde de la mesa acaba de salir un brote.
+Gideon Pod (neutral): No pises eso. Es musgo y llegó antes que tú.
+[varía]
+Felix Clarion (alegre): ¡Que gane quien mejor juegue! ¡Y que nadie se vaya sin su aplauso! ¡Barajen! ¡Respiren! ¡JUEGUEN!
+[o]
+Felix Clarion (alegre): ¿Están listos? ¡No los oigo! ¿ESTÁN LISTOS? ¡Barajen! ¡Respiren! ¡JUEGUEN!
+[fin]
+[duelo: gideon_pod]
+
+=== presenta:alistair
+Felix Clarion (alegre): ¡En el lado rojo! ¡Uno de los favoritos! ¡Mide cada hueco! ¡Pasa revista a su mazo, y el mazo se pone firme!
+Felix Clarion (alegre): ¡Esas espaldas, rectas! ¡El general Alistair PENDELTON!
+[entra: General Alistair Pendelton (neutral) izquierda]
+La segunda fila se cuadra sin saber por qué.
+General Alistair Pendelton (neutral): Identifíquese, recluta. Bien. Siéntese.
+[varía]
+Felix Clarion (alegre): ¡Que gane quien mejor juegue! ¡Y que nadie se vaya sin su aplauso! ¡Barajen! ¡Respiren! ¡JUEGUEN!
+[o]
+Felix Clarion (alegre): ¿Están listos? ¡No los oigo! ¿ESTÁN LISTOS? ¡Barajen! ¡Respiren! ¡JUEGUEN!
+[fin]
+[duelo: alistair]
+
+=== presenta:rowan
+Felix Clarion (alegre): ¡En el lado rojo! ¡El mayor de los Blackwood! ¡Rosas, bosque y ni una palabra de más!
+Felix Clarion (neutral): Me dio su presentación por escrito. Es una hoja en blanco. La voy a leer con sentimiento.
+Felix mira la hoja, respira hondo y se emociona de verdad.
+Felix Clarion (alegre): ¡ROWAN BLACKWOOD!
+[entra: Rowan Blackwood (neutral) izquierda]
+Rowan Blackwood (neutral): Hm.
+[varía]
+Felix Clarion (alegre): ¡Que gane quien mejor juegue! ¡Y que nadie se vaya sin su aplauso! ¡Barajen! ¡Respiren! ¡JUEGUEN!
+[o]
+Felix Clarion (alegre): ¿Están listos? ¡No los oigo! ¿ESTÁN LISTOS? ¡Barajen! ¡Respiren! ¡JUEGUEN!
+[fin]
+[duelo: rowan]
+
+=== presenta:sparky
+Felix Clarion (alegre): ¡En el lado rojo! ¡Rápido como…! ¿Dónde está? ¡Estaba aquí! ¡Ahí! ¡No, allí!
+Felix Clarion (alegre): ¡Diecisiete años y ni un minuto quieto! ¡Aparten todo lo que sea de metal! ¡SPARKY!
+[entra: Sparky (alegre) izquierda]
+Los faroles de la tercera grada se encienden solos.
+Sparky (alegre): ¡Hola! ¡Hola! ¿Ya dije hola?
+[varía]
+Felix Clarion (alegre): ¡Que gane quien mejor juegue! ¡Y que nadie se vaya sin su aplauso! ¡Barajen! ¡Respiren! ¡JUEGUEN!
+[o]
+Felix Clarion (alegre): ¿Están listos? ¡No los oigo! ¿ESTÁN LISTOS? ¡Barajen! ¡Respiren! ¡JUEGUEN!
+[fin]
+[duelo: sparky]
+
+=== presenta:isaura_cobre
+Felix Clarion (neutral): En el lado rojo… No necesita presentación. Se la doy igual, porque es un honor.
+Felix Clarion (alegre): ¡Levantó este Coliseo donde solo quedaba un horno apagado! ¡La dueña de la campana! ¡La campeona! ¡ISAURA COBRE!
+[entra: Isaura Cobre (alegre) izquierda]
+Nadie se queda en su asiento. Ella saluda primero a la última fila.
+Isaura Cobre (alegre): ¡Más alto, que no te oye la última fila!
+[varía]
+Felix Clarion (alegre): ¡Que gane quien mejor juegue! ¡Y que nadie se vaya sin su aplauso! ¡Barajen! ¡Respiren! ¡JUEGUEN!
+[o]
+Felix Clarion (alegre): ¿Están listos? ¡No los oigo! ¿ESTÁN LISTOS? ¡Barajen! ¡Respiren! ¡JUEGUEN!
+[fin]
+[duelo: isaura_cobre]

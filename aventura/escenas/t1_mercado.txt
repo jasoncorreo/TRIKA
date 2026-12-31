@@ -19,6 +19,7 @@ Un estuche pequeño tiembla. Lorne lo alinea sin mirarlo.
 [si: opción 1]
 Lorne Vey (tristeza): Temblaba más cuando andaba suelto. Lo encontré bajo un puente, solo.
 Lorne Vey (neutral): Dentro no llueve. Según el Gremio, eso es cuidar.
+Ulu (habla): Lo cree de verdad. Eso no lo hace cierto.
 [si no]
 Lorne Vey (alegre): Qué gusto. Casi nadie respeta el milímetro.
 El estuche deja de temblar. O ya no se nota.

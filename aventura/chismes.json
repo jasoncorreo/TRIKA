@@ -1,0 +1,106 @@
+{
+ "nota": "Lo que venden Tik y Tok (Yei, 30-dic-2026). Clases: historia (por dónde seguir), secreto (la condición exacta de algo que no sale en el mapa) y chisme (solo por gusto). `si`: cuándo se puede vender; `hasta`: cuándo deja de servir. Condiciones: las de Game.Fichas.cumple. `hito`: la hazaña que cuenta; se deja de vender al lograrla y queda apuntada como pista. Texto: «lo que dice Tik | lo que remata Tok». Nada de spoilers, ni de cuántas cosas hay, ni de lo que pasa en la historia. Desde el 31-dic-2026 (Yei) también venden informes de cómo juegan los del torneo (clase «rival», con `npc`): lo que dicen tiene que ser verdad (aventura/extras.json, «ia»). `torneo`: lo que comentan desde la grada de prensa y lo que dice el anunciador al acabar cada partida. Lo que cuentan tiene que saberse ya en ese punto de la historia. Lógica: js/juego/mercaderes.js; se genera con npm run escenas.",
+ "clases": {
+  "historia": {"nombre": "Pista de ruta", "texto": "Por dónde sigue la historia. Ulu también lo enseña, y gratis.", "precio": 10, "a_la_vez": 1},
+  "secreto": {"nombre": "Secreto", "texto": "La manera exacta de conseguir algo que no se explica.", "precio": 45, "a_la_vez": 2},
+  "rival": {"nombre": "Informe de rival", "texto": "Cómo juega alguien de la Copa y por dónde se le gana.", "precio": 20, "a_la_vez": 2},
+  "chisme": {"nombre": "Chisme", "texto": "No sirve para nada. Se disfruta igual.", "precio": 10, "a_la_vez": 2}
+ },
+ "lista": [
+  {"id": "ruta_molino", "clase": "historia", "si": "lugar:umbra/faroles", "hasta": "lugar:umbra/molino_greta", "titulo": "Adónde lleva el sendero", "texto": "Al final de los faroles hay un molino. Se huele antes de verlo. | La molinera juega en la mesa de amasar. Cena primero: perder con hambre duele el doble."},
+  {"id": "ruta_cruce", "clase": "historia", "si": "lugar:umbra/molino_greta", "hasta": "lugar:umbra/cruce", "titulo": "Quién grita en el cruce", "texto": "Pasado el molino, en el cruce de caminos, hay un minero que grita su propio nombre. | No hace falta buscarlo. Te encuentra él. Y te encuentra medio bosque."},
+  {"id": "ruta_camino", "clase": "historia", "si": "lugar:umbra/cruce", "hasta": "lugar:umbra/camino", "titulo": "Una red en el camino", "texto": "El camino a Ferrum lo vigila una cazadora con una red y un saco. | No viene por ti: viene por lo que anda suelto. Pero estás en medio, y eso para ella cuenta."},
+  {"id": "ruta_plaza", "clase": "historia", "si": "lugar:umbra/camino", "hasta": "lugar:ferrum/plaza", "titulo": "La ciudad de las siete", "texto": "En Ferrum son las siete. Por la mañana, las siete. Por la noche, también. | Entra por la plaza y pregunta a quien arregla el reloj. Habla poco, pero todo lo que dice sirve."},
+  {"id": "ruta_sotano", "clase": "historia", "si": "lugar:ferrum/plaza", "hasta": "lugar:ferrum/sotano", "titulo": "Debajo del reloj", "texto": "Todo el mundo mira la cara del reloj. Lo interesante está debajo. | Hay una escalera. Lleva abrigo: nuestra fuente subió con escarcha en las cejas."},
+  {"id": "ruta_talleres", "clase": "historia", "si": "lugar:ferrum/sotano", "hasta": "lugar:ferrum/talleres", "titulo": "La avena que no se acaba", "texto": "En los talleres dan de desayunar. Lo mismo. La misma mañana. Todas las veces. | Pregunta por el capataz. Es el que sirve la avena y no la mira."},
+  {"id": "ruta_torre", "clase": "historia", "si": "lugar:ferrum/talleres", "hasta": "lugar:ferrum/torre", "titulo": "Lo que hay arriba", "texto": "De los talleres se sube a la Torre del Reloj. No queda otra: hemos probado las demás puertas. | Lleva tu mejor mazo. Arriba te espera alguien que no se va a apartar."},
+  {"id": "ruta_nexos", "clase": "historia", "si": "lugar:ferrum/torre", "hasta": {"y": ["lugar:nexoO", "lugar:nexoN", "lugar:nexoE"]}, "titulo": "La barrera de la Arena", "texto": "La Arena está cerrada con tres sellos, y cada sello lo guarda un santuario: oeste, norte y este. | Al del este se llega desde los rayos. En Ferrum, el Campo de pararrayos. La guardiana cuenta hasta tres."},
+  {"id": "ruta_arena", "clase": "historia", "si": {"y": ["lugar:nexoO", "lugar:nexoN", "lugar:nexoE"]}, "hasta": "lugar:arena", "titulo": "Entradas para la Arena", "texto": "¡Los tres sellos brillan! ¡La Arena está abierta! ¡Es la noticia del año! | Hay gradas y habrá público. Peina el mazo. Nosotras estaremos en primera fila, narrando."},
+  {"id": "ruta_veneno", "clase": "historia", "si": "lugar:arena", "hasta": "lugar:veneno", "titulo": "Un farol en el pantano", "texto": "En el pantano hay un farol turbio que se mueve solo por las noches. | No se mueve solo: lo lleva alguien. Ve a hablar con él. Nosotras no nos atrevimos, y eso nos dolió en el orgullo."},
+
+  {"id": "sec_quemado", "clase": "secreto", "si": "lugar:umbra/faroles", "hito": "tam_contrarreloj", "titulo": "Lo que se apaga con un farol", "texto": "Gánale a Tam en diez turnos tuyos, o en menos. Cuéntalos: él los cuenta. | Entonces se deja ver un claro junto al sendero. Huele a quemado. Es que está quemado."},
+  {"id": "sec_claro", "clase": "secreto", "si": "lugar:umbra/molino_greta", "hito": "greta_nexos", "titulo": "Un claro detrás del molino", "texto": "Gana a Greta con las cuatro esquinas del tablero a la vez. Las cuatro. Con tres lo probamos y no. | Y hazlo pronto: en cuanto alguien baja a diez de vida, las esquinas ya no valen. Después mira detrás del molino."},
+  {"id": "sec_atajo", "clase": "secreto", "si": "lugar:umbra/pozas", "hito": "pozas_tres", "titulo": "El río sabe un atajo", "texto": "Gana tres duelos en las Pozas de la luna. Contra quien sea. | Al tercero ya eres de la casa, y a la gente de la casa le enseñan por dónde se cruza el río."},
+  {"id": "sec_limpia", "clase": "secreto", "si": "lugar:umbra/cruce", "hito": "mano_limpia", "titulo": "Un título que no se compra", "texto": "Gana diez duelos sin exhumar ninguna carta. No tienen que ser seguidos. | Te ponen un nombre bonito y caen unas coronas. Nosotras lo pedimos sin jugar. Dijeron que no."},
+  {"id": "sec_galeria", "clase": "secreto", "si": "lugar:ferrum/plaza", "hito": "otto_maestria", "titulo": "Una puerta que ayer no estaba", "texto": "Gana a Otto con once de vida o más, o con una Tríada. Sin despeinarte, como dice él. | Luego vuelve al sótano del reloj. Habrá una puerta nueva. Con Otto cerca, «nueva» es mucho decir."},
+  {"id": "sec_tejados", "clase": "secreto", "si": "lugar:ferrum/plaza", "hito": "tesa_contrarreloj", "titulo": "Lo que se ve desde arriba", "texto": "Gana a Tesa en doce turnos tuyos, o en menos de seis minutos. De un reloj que ande. | Te enseñará por dónde se sube a los tejados. No mires abajo. Mira a Tesa: allí arriba casi sonríe."},
+  {"id": "sec_mercado", "clase": "secreto", "si": "lugar:ferrum/canales", "hito": "canales_cinco", "titulo": "Dónde se cena en Ferrum", "texto": "Gana cinco duelos en los Canales y alguien te dirá al oído dónde se cena. | Es un mercado que solo abre de noche. No lo escribas en ningún muro, que nos retiran la mesa."},
+  {"id": "sec_relojeria", "clase": "secreto", "si": "lugar:ferrum/sotano", "hasta": "compra:relojeria", "titulo": "El local cerrado de la plaza", "texto": "En la plaza de Ferrum hay un local cerrado. La llave la tiene Edda, en la Casa de Empeños. | La vende. En el llavero pone «Sombreros y relojes». De quién era no lo decimos: eso sí sería un spoiler."},
+  {"id": "sec_corriente", "clase": "secreto", "si": "lugar:viento", "hito": "viento_tres", "titulo": "Una corriente hacia el hielo", "texto": "Gana tres duelos en las islas del viento y el viento te reconoce. | Entonces se abre una ruta que va directa al hielo. Sujétate el sombrero. Nosotras ya perdimos dos."},
+  {"id": "sec_isla", "clase": "secreto", "si": "lugar:viento", "hito": "isla_revelada", "titulo": "Lo que tapa la niebla", "texto": "Gana en las islas del viento sin exhumar ni una sola carta. | Se levanta la niebla y aparece una isla que nadie quiso apuntar. Quien vive allí no quiere followers. Nos lo dijo dos veces."},
+  {"id": "sec_puente", "clase": "secreto", "si": {"o": ["lugar:hielo", "lugar:fuego"]}, "hito": "ceniza_helada", "titulo": "La colaboración del año", "texto": "Pasa por el hielo y pasa por el fuego. Gana en los dos sitios. | Entonces se abre algo nuevo entre los dos. ¡Una colab! De quién, no lo decimos. Pero lo supimos primero."},
+
+  {"id": "riv_rugo", "clase": "rival", "npc": "rugo", "si": {"o": ["lugar:ferrum/plaza", "conoce:rugo"]}, "hasta": "vence:rugo", "titulo": "Cómo juega Rugo", "texto": "Rugo pone siempre la carta que más pega. Siempre. | Y no mira lo que deja abierto. Cúbrete, espera a que la suelte y contesta por su lado bajo."},
+  {"id": "riv_lord_gideon", "clase": "rival", "npc": "lord_gideon", "si": {"o": ["lugar:ferrum/plaza", "conoce:lord_gideon"]}, "hasta": "vence:lord_gideon", "titulo": "Cómo juega Lord Gideon", "texto": "Lord Gideon tapa huecos y arma líneas como nadie. | Pero trae el mazo más barato del torneo. En un choque de números ganas tú. Busca el choque."},
+  {"id": "riv_lazuli", "clase": "rival", "npc": "lazuli", "si": {"o": ["lugar:ferrum/plaza", "conoce:lazuli"]}, "hasta": "vence:lazuli", "titulo": "Cómo juega Cascabel", "texto": "Cascabel lleva cartas de los ocho elementos. No busques un patrón: no hay. | Lo que busca es capturar. No le enseñes lados bajos, por mucho que te distraiga."},
+  {"id": "riv_valeria", "clase": "rival", "npc": "valeria", "si": {"o": ["lugar:ferrum/plaza", "conoce:valeria"]}, "hasta": "vence:valeria", "titulo": "Cómo juega Valeria", "texto": "Valeria prefiere tapar antes que capturar. Hueco que ve, hueco que cierra. | Arma pocas líneas, así que tienes tiempo. Júntalas tú, y guarda una carta alta para abrirle la muralla."},
+  {"id": "riv_candy_pop", "clase": "rival", "npc": "candy_pop", "si": {"o": ["lugar:ferrum/plaza", "conoce:candy_pop"]}, "hasta": "vence:candy_pop", "titulo": "Cómo juega Candy Pop", "texto": "Candy Pop cambia de plan en cada partida. Lo medimos: no hay dos iguales. | Fíjate en sus tres primeras cartas. Ahí se ve qué plan le tocó hoy."},
+  {"id": "riv_ventisca", "clase": "rival", "npc": "ventisca", "si": {"o": ["lugar:ferrum/plaza", "conoce:ventisca"]}, "hasta": "vence:ventisca", "titulo": "Cómo juega Ventisca", "texto": "Ventisca juega con hielo, y cada partida trae un plan distinto. | Las casillas de hielo la ayudan. Ocúpaselas pronto, aunque tu carta pierda un punto."},
+  {"id": "riv_rosalind", "clase": "rival", "npc": "rosalind", "si": {"o": ["lugar:ferrum/plaza", "conoce:rosalind"]}, "hasta": "vence:rosalind", "titulo": "Cómo juega Rosalind Blackwood", "texto": "Rosalind lleva bosque y tierra, y ningún plan fijo. | Habla para que no pienses. Tú asiente y quítale las casillas de bosque y de tierra."},
+  {"id": "riv_ambar", "clase": "rival", "npc": "ambar", "si": {"o": ["lugar:ferrum/plaza", "conoce:ambar"]}, "hasta": "vence:ambar", "titulo": "Cómo juega Ámbar", "texto": "Ámbar juega como Rugo, pero con cartas de tierra. De frente y sin mirar. | Deja los lados al aire. Y si hay libre una casilla de tierra, la va a querer."},
+  {"id": "riv_honey", "clase": "rival", "npc": "honey", "si": {"o": ["lugar:ferrum/plaza", "conoce:honey"]}, "hasta": "vence:honey", "titulo": "Cómo juega Honey", "texto": "Honey improvisa en cada partida. Es de las más fáciles del cuadro… | …hasta que te confías. No le regales nada por educación. Su abuela lo respetará."},
+  {"id": "riv_billy", "clase": "rival", "npc": "billy", "si": {"o": ["lugar:ferrum/plaza", "conoce:billy"]}, "hasta": "vence:billy", "titulo": "Cómo juega Billy the Mask", "texto": "Billy lleva cartas de veneno y juega con calma: tapa y captura. | Nos explicó su estrategia entera. No entendimos nada. Quítale las casillas de veneno."},
+  {"id": "riv_gideon_pod", "clase": "rival", "npc": "gideon_pod", "si": {"o": ["lugar:ferrum/plaza", "conoce:gideon_pod"]}, "hasta": "vence:gideon_pod", "titulo": "Cómo juega Gideon Pod", "texto": "Gideon Pod arma líneas con cartas de bosque, sin prisa ninguna. | Córtasela en la segunda carta. En la tercera ya te está hablando de raíces."},
+  {"id": "riv_alistair", "clase": "rival", "npc": "alistair", "si": {"o": ["lugar:ferrum/plaza", "conoce:alistair"]}, "hasta": "vence:alistair", "titulo": "Cómo juega el general Pendelton", "texto": "El general lo hace todo bien: tapa, captura y arma líneas. | Es de los más duros del cuadro. Ni un lado bajo mirando a un hueco. Ni uno."},
+  {"id": "riv_rowan", "clase": "rival", "npc": "rowan", "si": {"o": ["lugar:ferrum/plaza", "conoce:rowan"]}, "hasta": "vence:rowan", "titulo": "Cómo juega Rowan Blackwood", "texto": "Rowan lleva bosque y tierra, y cambia de plan sin avisar. | Le preguntamos qué plan tocaba hoy. Dijo «hm». Mira sus primeras cartas: hablan más que él."},
+  {"id": "riv_sparky", "clase": "rival", "npc": "sparky", "si": {"o": ["lugar:ferrum/plaza", "conoce:sparky"]}, "hasta": "vence:sparky", "titulo": "Cómo juega Sparky", "texto": "Sparky ataca en cuanto ve un lado bajo. Cartas de rayo y cero paciencia. | Ponle un cebo: una carta barata con el lado bajo a la vista. Va a ir. Y detrás, tú."},
+  {"id": "riv_isaura_cobre", "clase": "rival", "npc": "isaura_cobre", "si": {"o": ["lugar:ferrum/plaza", "conoce:isaura_cobre"]}, "hasta": "vence:isaura_cobre", "titulo": "Cómo juega Isaura Cobre", "texto": "Isaura va de frente y busca tres en línea, con cartas de tierra. | Córtale la tercera casilla y se queda sin campana. Es una forma de hablar. Nos cae bien."},
+
+  {"id": "chi_novato", "clase": "chisme", "si": "conoce:novato_del_torneo", "titulo": "El chico del cuaderno", "texto": "El del cuaderno nos pidió una entrevista. ¡A nosotras! Trajo cuarenta preguntas. | Treinta y nueve eran cómo se agarran las cartas. La última era si podíamos ganarle despacio."},
+  {"id": "chi_tam", "clase": "chisme", "si": "conoce:tam", "titulo": "Una condecoración", "texto": "Tam nos puso una medalla al mérito informativo. | Es una chapa de botella. Lloramos las dos. Fue muy profesional."},
+  {"id": "chi_nell", "clase": "chisme", "si": "conoce:nell", "titulo": "El peso de una mochila", "texto": "Nell jura que su mochila va llena de cartas. La pesamos cuando no miraba. | La mitad son cucharas. No vende ninguna. ¿Para quién son? Seguimos investigando."},
+  {"id": "chi_greta", "clase": "chisme", "si": "lugar:umbra/molino_greta", "titulo": "Las cuentas del molino", "texto": "Greta apunta en la pared quién le debe una partida. Se le acabó la pared. | Ahora apunta en el techo. Para pagar hay que tumbarse."},
+  {"id": "chi_bram", "clase": "chisme", "si": "lugar:umbra/cruce", "titulo": "Un club de fans", "texto": "Bram tiene club de fans. Con reuniones y todo. Fuimos a una. | Es el presidente, el tesorero y el que aplaude. Aplaude muy bien, eso sí."},
+  {"id": "chi_odila", "clase": "chisme", "si": "conoce:maestra_odila", "titulo": "Un comentario con tiza roja", "texto": "La Maestra Odila nos dejó un comentario en el muro. ¡Un comentario! | Eran todas las faltas, corregidas con tiza roja. Nos puso un siete. No lo pensamos borrar nunca."},
+  {"id": "chi_rhea", "clase": "chisme", "si": "lugar:umbra/camino", "titulo": "Quien perdió a sus followers", "texto": "A Rhea la seguían siete. Ya no la sigue nadie. | Se dio la vuelta con la red. Los soltó enseguida, pero no dijo ni una palabra. Eso es lo que da miedo."},
+  {"id": "chi_tesa", "clase": "chisme", "si": "lugar:ferrum/plaza", "titulo": "Dos grados a la izquierda", "texto": "Tesa midió a nuestros followers. Dice que caminan torcidos, dos grados a la izquierda. | Los enderezó. Ahora van perfectos. Es humillante: eran así de nacimiento."},
+  {"id": "chi_otto", "clase": "chisme", "si": "conoce:otto", "titulo": "Reporteras del año", "texto": "Otto nos dio el premio a las reporteras del año. ¡Con té! | Nos lo ha dado siete veces. Siempre se sorprende de que ganemos. Nosotras también."},
+  {"id": "chi_edda", "clase": "chisme", "si": "conoce:edda_krell", "titulo": "La entrevista más cara", "texto": "Edda nos cobró por entrar, por preguntar y por el silencio de después. | Con recibo. El recibo iba aparte."},
+  {"id": "chi_hob", "clase": "chisme", "si": "lugar:ferrum/talleres", "titulo": "Crítica gastronómica", "texto": "Le pusimos cinco estrellas a la avena de Hob Calder. En el muro, bien grandes. | Vino a borrarlas él mismo. Dice que no quiere que venga más gente."},
+  {"id": "chi_isaura", "clase": "chisme", "si": "conoce:isaura_cobre", "titulo": "La grada de prensa", "texto": "Isaura nos reservó una grada entera del Coliseo. La de prensa. | La prensa somos nosotras. Nos sentamos muy separadas, para que se vea llena."},
+  {"id": "chi_maren", "clase": "chisme", "si": "lugar:agua", "titulo": "El peor negocio de la costa", "texto": "Maren nos vendió un consejo. A la media hora nos devolvió las coronas. | Y nos dio otro consejo, gratis. No se lo digas a ella, que se cree durísima."},
+  {"id": "chi_viento", "clase": "chisme", "si": "lugar:viento", "titulo": "Un DM con retraso", "texto": "Windcaller nos alcanzó un DM, colgado de una cuerda. Un DM es una carta que llega sola, por paloma. | La paloma se había jubilado. La carta era de nuestra abuela. Decía: «Abríguense». Era verano."},
+  {"id": "chi_vesna", "clase": "chisme", "si": "lugar:hielo", "titulo": "Nuestros números, en exclusiva", "texto": "Le pedimos a Vesna que calculara cuántos followers tendremos el año que viene. | No nos gustó. Le pedimos otro cálculo. Salió lo mismo, con decimales."},
+  {"id": "chi_bardin", "clase": "chisme", "si": "lugar:fuego", "titulo": "Lo que se cena junto al volcán", "texto": "En la posada de Bardin no hay carta de platos. Preguntas qué hay y te dice «esto». | Repetimos tres veces. No tenemos nada malo que contar. Es la peor noticia de nuestra carrera."},
+  {"id": "chi_varek", "clase": "chisme", "si": "lugar:veneno", "titulo": "Entrevista en el pantano", "texto": "Dicen que en el pantano volvió a cantar una rana. Fuimos a entrevistarla. | Dijo «croac». Tres fuentes lo confirman: mi hermana, yo y la rana."},
+  {"id": "chi_oren", "clase": "chisme", "si": "conoce:oren", "titulo": "Primero, el santuario", "texto": "Oren nos hizo saludar al santuario antes que a él. Dijimos: «¡Hola, santuario!». | El eco contestó: «¡Hola!». Es la fuente más educada que hemos tenido."},
+  {"id": "chi_moxy", "clase": "chisme", "si": "conoce:doxy", "titulo": "Nos han bloqueado", "texto": "Moxy nos bloqueó. Así, sin explicaciones: puso una piedra en mitad del camino. | Era una piedra pequeña. Se quedó del otro lado, saludando."},
+  {"id": "chi_quincy", "clase": "chisme", "si": "conoce:quincy_tack", "titulo": "Los bolsillos de Quincy", "texto": "Contamos los bolsillos del abrigo de Quincy Tack. Quería cobrarnos por contar. | Le ofrecimos publicidad. Se rió tanto que se le desrizó el bigote. Un lado."}
+ ],
+ "torneo": {
+  "comentarios": {
+   "inicio": [
+    "¡En vivo desde la grada de prensa! | La grada de prensa somos nosotras. Hoy vinimos las dos.",
+    "Hicimos una encuesta: ¿quién gana la Copa? | Votaron dos patos. Empate técnico.",
+    "¡Dieciséis nombres y una sola campana! | Hay gente que vino por el gato. Lo confirmamos: vino mucha."],
+   "paliza": [
+    "¡{gana} pasa de ronda sin perder ni una partida! | Le pedimos unas palabras a {pierde}. Dijo dos. No se pueden publicar.",
+    "Dos partidas y a casa: sigue {gana}, se va {pierde}. | El titular ya lo tenemos. Nos falta el resto de la noticia."],
+   "renida": [
+    "¡{gana} y {pierde} necesitaron tres partidas! Me comí las uñas. | Las mías.",
+    "Por los pelos: {gana} sigue y {pierde} se queda en la grada. | Lo dibujamos en el muro, viñeta a viñeta. Salimos nosotras en todas."],
+   "uno_cero": [
+    "¡Vas ganando! Tu nombre sube en tendencias. | Tendencias es una cuerda. Sube si tiras."],
+   "cero_uno": [
+    "Empiezas perdiendo. ¡Drama! ¡El público adora el drama! | Yo no. Remonta, que ya pinté el titular."],
+   "uno_uno": [
+    "¡Uno a uno! ¡El muro está que arde! | No arde. Apoyé el farol."],
+   "final": [
+    "¡La final! ¡Contra Isaura! ¡Y nosotras en primera fila! | En primera fila había un herrero. Ahora estamos en sus rodillas."]},
+  "anuncios": {
+   "gana": [
+    "¡Punto para el lado azul! ¡Una más y pasa de ronda! ¡Que se oiga esa grada!",
+    "¡Esa es del lado azul! ¡Una partida más! ¡Que nadie se levante, ni a por pan!"],
+   "pierde": [
+    "¡Esta es para {rival}! ¡Arriba esa cabeza, lado azul! ¡Una partida no es una ronda!",
+    "¡{rival} se lleva la partida! ¡Pero la mesa sigue puesta! ¡Vamos, lado azul!"],
+   "empata": [
+    "¡Empate! ¡Nadie respira! Yo, un poco. ¡Se repite!"],
+   "pasa": [
+    "¡El lado azul pasa de ronda! ¡Y un aplauso enorme para {rival}, que lo dejó todo en la mesa!",
+    "¡A la siguiente ronda! ¡{rival}, ha sido un honor anunciarte!"],
+   "fuera": [
+    "¡{rival} pasa de ronda! ¡Y el lado azul se despide de pie! ¡Quiero oír ese aplauso!"],
+   "campeon": [
+    "¡Se acabó! ¡La Copa de la Campana se queda en el lado azul! ¡Que alguien me traiga agua!"]}}
+}

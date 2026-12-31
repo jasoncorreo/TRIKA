@@ -16,6 +16,8 @@
  *   viajes: destinos cuyo primer viaje ya se pagó | apuesta {nodo, npc, n}: garantía apartada del duelo en curso | ultimo: id del último duelo cobrado
  *   descubiertos, zonas, pasos, llaves, sellos, nuevos, destino, contenido: lo que se sabe del mapa (Game.Atlas, js/juego/atlas.js)
  *   actividad, codice, encargos, acertijos: Game.Actividades, Game.Codice y Game.Tablon (js/juego/actividades.js)
+ *   visita {id, nodo, n}: rival errante que espera en un lugar (Game.AVENTURA_VISITAS), o null | visitas {id: {g, s, n}}: victorias al último encuentro, al último
+ *   sorteo y encuentros jugados | adornos, billetes, compras, mapas, mapa, mapasN, mapaDesde, vitrina, chatarra: Game.Bazar (js/juego/bazar.js)
  *   tiendas (Game.Economia) | travesia (1, 2...)
  */
 Game.Aventura = {
@@ -39,13 +41,13 @@ Game.Aventura = {
 	/** ¿Terminado en esta travesía? Una región, cuando se supera su último lugar. */
 	hecho: function(id, v) {
 		var n = Game.Aventura.nodo(id);
-		return !!n && v.superados.indexOf(n.region ? Game.AVENTURA_REGIONES[n.region].fin : id) >= 0;
+		return !!n && v.superados.indexOf(n.region ? Game.AVENTURA_REGIONES[n.region].fin : id) >= 0 && v.mapa !== id;   // con otro mapa del mismo tesoro, vuelve a estar por hacer
 	},
 	/** ¿Deja pasar? (hecho ahora o en una travesía anterior) */
 	superado: function(id, v) { return v.previos.indexOf(id) >= 0 || Game.Aventura.hecho(id, v); },
 	/**
 	 * Condición declarativa (puro): sin condición, sí; {y: [...]} todas; {o: [...]} alguna; "lugar:id" superado; "llave:id" (Game.AVENTURA_LLAVES);
-	 * "paso:id" abierto; "bandera:clave=valor"; "decision:mano" ya se eligió; "mano:abierta"; y sin prefijo, una hazaña.
+	 * "paso:id" abierto; "bandera:clave=valor"; "decision:mano" ya se eligió; "mano:abierta"; "mapa:lugar" y "compra:llave" se compraron (Game.Bazar); y sin prefijo, una hazaña.
 	 */
 	cumple: function(c, v) {
 		var A = Game.Aventura, i, k, x;
@@ -58,6 +60,8 @@ Game.Aventura = {
 			case "lugar": return A.superado(x, v);
 			case "llave": return v.llaves.indexOf(x) >= 0;
 			case "paso": return v.pasos.indexOf(x) >= 0;
+			case "mapa": return v.mapas.indexOf(x) >= 0;
+			case "compra": return v.compras.indexOf(x) >= 0;
 			case "decision": return !!v[x];
 			case "mano": return v.mano === x;
 			case "bandera": return String(v.banderas[x.split("=")[0]]) === x.split("=")[1];
@@ -70,7 +74,7 @@ Game.Aventura = {
 	estado: function(id, v) {
 		var A = Game.Aventura, n = A.nodo(id), g, si = function(x) { return A.superado(x, v); }, region;
 		if (!n) return "oculto";
-		if (n.abre && v.hitos.indexOf(n.abre) < 0) return "oculto";
+		if (n.abre && !A.cumple(n.abre, v)) return "oculto";
 		if (A.hecho(id, v)) return "superado";
 		region = A.regionDe(id);
 		g = A.grafo(region);
@@ -119,6 +123,7 @@ Game.Aventura = {
 	npcDe: function(id, v) {
 		var A = Game.Aventura, n = A.nodo(id);
 		if (Game.Actividades.de(id)) return Game.Actividades.rivalDe(id, v) || n.duelos[0];
+		if (n.tipo === "tesoro") return v.mapa === id ? n.npc : "";   // un duelo por mapa
 		if (n.npcSegunMano) return n.npcSegunMano[Game.Postura.mano(v) || "abierta"];
 		if (n.duelos) return n.duelos[Math.min(v.duelo[id] || 0, n.duelos.length - 1)];
 		return n.npc === "paso_*" ? A.dePaso(id, v) : n.npc || "";
@@ -130,6 +135,47 @@ Game.Aventura = {
 		if (n.practica) l.push(n.practica);
 		return l;
 	},
+	/** Rival secreto que espera en un lugar (campo `retador`: {npc, escena, tras, aviso, acercarse}), ya superado, cuando se ha contado la escena `tras`; o el errante que está de paso. null si no hay nadie. */
+	retador: function(id, v) {
+		var A = Game.Aventura, r = (A.nodo(id) || {}).retador, x = A.visita(v);
+		if (x && x.nodo === id) return x;
+		return r && A.hecho(id, v) && A.vista(r.tras, "antes", v) ? r : null;
+	},
+	/** ¿Se ha ido ya a verlo? Con un errante, en este encuentro. */
+	retadorVisto: function(r, v) { return Game.Aventura.vista(r.escena, "antes", v) > (r.errante ? v.visita.n : 0); },
+	/** El que ya espera y todavía no se ha ido a ver, o null. */
+	retadorNuevo: function(v) {
+		var A = Game.Aventura;
+		return A.todos().map(function(id) { return A.retador(id, v); }).filter(function(r) { return r && !A.retadorVisto(r, v); })[0] || null;
+	},
+	/** Escena que cuenta los duelos de un lugar contra ese rival. */
+	escenaDe: function(id, npc) { var n = Game.Aventura.nodo(id), x = Game.AVENTURA_VISITAS[npc]; return x && n.tipo !== "tesoro" ? x.escena : n.retador && n.retador.npc === npc ? n.retador.escena : n.escena; },
+
+	// ---------------------------------------------------------------- rivales errantes (Game.AVENTURA_VISITAS)
+	ahora: function() { return new Date(); },
+	azar: function() { return Math.random(); },
+	/** ¿Es de noche en el reloj de quien juega? h = [desde, hasta]. */
+	esNoche: function(h) { var x = Game.Aventura.ahora().getHours(); return x >= h[0] || x < h[1]; },
+	/** El errante que espera en algún lugar: {npc, escena, aviso, acercarse, nodo, errante}, o null. */
+	visita: function(v) {
+		var A = Game.Aventura, x = v.visita, r = x && Game.AVENTURA_VISITAS[x.id];
+		return r ? {npc: r.npc, escena: r.escena, aviso: r.aviso.replace("{lugar}", A.nodo(x.nodo).nombre), acercarse: r.acercarse, nodo: x.nodo, errante: 1} : null;
+	},
+	/** ¿Aparece alguien? Un sorteo por victoria nueva, cuando ya han pasado bastantes desde el último encuentro. Cambia `v` y dice si hay que guardarlo. */
+	sortearVisita: function(v) {
+		var A = Game.Aventura, g = v.contadores.ganadas;
+		return !v.visita && Object.keys(Game.AVENTURA_VISITAS).some(function(id) {
+			var r = Game.AVENTURA_VISITAS[id], x = v.visitas[id] || {g: 0, s: 0, n: 0}, van = g - x.g - r.cada, l;
+			if (!A.superado(r.tras, v) || van < 0 || g <= x.s) return false;
+			l = A.todos().filter(function(q) { var n = A.nodo(q); return A.hecho(q, v) && !n.region && n.tipo !== "tesoro" && !Game.Actividades.de(q) && !A.retador(q, v) && !Game.Mercaderes.en(q, v); });
+			if (!l.length) return false;
+			x.s = g;
+			v.visitas[id] = x;
+			if (A.azar() < (A.esNoche(r.horas) ? r.noche : r.dia) + r.suma * van) v.visita = {id: id, nodo: l[Math.floor(A.azar() * l.length)], n: A.vista(r.escena, "antes", v)};
+			return true;
+		});
+	},
+
 	tiendaDe: function(id, v) { var t = Game.Aventura.nodo(id).tienda; return !t ? "" : (typeof t === "string" ? t : t[Game.Postura.mano(v) || "abierta"]); },
 	/** Música o cualquier otro campo que depende de la mano. */
 	segunMano: function(x, v) { return !x || typeof x === "string" ? x || "" : x[Game.Postura.mano(v) || "abierta"]; },
@@ -140,14 +186,16 @@ Game.Aventura = {
 	seccionDe: function(id, v) {
 		var A = Game.Aventura, n = A.nodo(id), E = Game.ESCENAS[n.escena], primera;
 		if (!E) return "";
+		if (n.tipo === "tesoro") return v.mapa !== id ? "repetir" : A.vista(n.escena, "antes", v) ? "" : "antes";
 		primera = v.travesia > 1 && E.s.otra_travesia ? "otra_travesia" : "antes";
 		if (!A.vista(n.escena, "antes", v) && !A.vista(n.escena, "otra_travesia", v)) return primera;
 		return A.hecho(id, v) && E.s.repetir ? "repetir" : "";
 	},
 	/** Escena suelta que toca al abrir el mapa: {escena, sec} o null. Primero la que se ganó y no se vio; luego, prólogo y cierre de la temporada. */
 	escenaPendiente: function(v) {
-		var A = Game.Aventura, p = v.pendiente, n = p && A.nodo(p.nodo);
-		if (n && Game.ESCENAS[n.escena] && Game.ESCENAS[n.escena].s[p.sec]) return {escena: n.escena, sec: p.sec, nodo: p.nodo, npc: p.npc};
+		var A = Game.Aventura, p = v.pendiente, e = p && A.nodo(p.nodo) && A.escenaDe(p.nodo, p.npc);
+		if (e && Game.ESCENAS[e] && Game.ESCENAS[e].s[p.sec]) return {escena: e, sec: p.sec, nodo: p.nodo, npc: p.npc};
+		if ((e = Game.Torneo.veredicto(v))) return e;
 		if (!A.vista("prologo", "antes", v) && !A.vista("prologo", "otra_travesia", v)) return {escena: "prologo", sec: v.travesia > 1 ? "otra_travesia" : "antes", nodo: "", npc: ""};
 		if (A.temporada(v) && !A.vista("cierre_t1", "antes", v)) return {escena: "cierre_t1", sec: "antes", nodo: "", npc: ""};
 		return null;
@@ -159,7 +207,8 @@ Game.Aventura = {
 	vacio: function() {
 		return {formato: 3, contenido: Game.Atlas.CONTENIDO, superados: [], previos: [], descubiertos: [], zonas: [], pasos: [], llaves: [], sellos: [], nuevos: [], destino: "", lugar: Game.AVENTURA.INICIO, nudos: 0, hitos: [], pistas: [], titulos: [],
 			contadores: {jugadas: 0, ganadas: 0, perdidas: 0, racha: 0, perdonadas: 0, exhumadas: 0, victorias_sin_exhumar: 0, porNodo: {}},
-			npcs: {}, banderas: {}, elecciones: {}, tendencia: 0, mano: "", manoPrevia: "", duelo: {}, vistas: {}, pendiente: null, viajes: [], apuesta: null, ultimo: "", actividad: null, codice: [], encargos: 0, acertijos: [], tiendas: {}, travesia: 1};
+			npcs: {}, banderas: {}, elecciones: {}, tendencia: 0, mano: "", manoPrevia: "", duelo: {}, vistas: {}, pendiente: null, viajes: [], apuesta: null, ultimo: "", actividad: null, codice: [], objetos: [], encargos: 0, acertijos: [], visita: null, visitas: {}, tiendas: {},
+			adornos: [], billetes: {}, compras: [], mapas: [], mapa: "", copa: {s: 0, hasta: 0, d: ""}, mapasN: 0, mapaDesde: 0, vitrina: 0, chatarra: {}, album: {f: [], p: 0, m: 0}, fichas: [], mercaderes: {}, chismes: [], paso: 0, travesia: 1};
 	},
 	/** Guardado del formato 1 ({vencidos, lugar, respuestas}): lo ganado se conserva y Umbra y Ferrum quedan por jugar. */
 	migrar: function(r) {
@@ -198,6 +247,17 @@ Game.Aventura = {
 		var lista = function(l, vale) { var o = []; if (Array.isArray(l)) l.forEach(function(x) { if (vale(x) && o.indexOf(x) < 0) o.push(x); }); return o; };
 		var mapa = function(o, clave, valor) { var s = {}, x; if (o && typeof o === "object") for (x in o) if (clave(x) && valor(o[x])) s[x] = o[x]; return s; };
 		var nodo = function(x) { return !!A.nodo(x); }, cuenta = function(x) { return num(x, 0, 1e9); }, hito = function(x) { return !!Game.Hitos.buscar(x); };
+		v.adornos = lista(r.adornos, function(x) { return typeof x === "string" && !!Game.Bazar.de("adornos", x); });   // lo comprado, antes que los lugares: abre algunos
+		v.compras = lista(r.compras, function(x) { return typeof x === "string" && !!Game.Bazar.de("llaves", x); });
+		v.mapas = lista(r.mapas, function(x) { return typeof x === "string" && !!Game.Bazar.mapaDe(x); });
+		v.mapa = v.mapas.indexOf(r.mapa) >= 0 ? r.mapa : "";
+		["mapasN", "mapaDesde", "vitrina"].forEach(function(x) { if (cuenta(r[x])) v[x] = r[x]; });
+		v.billetes = mapa(r.billetes, function(x) { return Object.prototype.hasOwnProperty.call(Game.BAZAR.billetes, x); }, function(x) { return num(x, 1, Game.Bazar.MAX_BILLETES); });
+		v.chatarra = mapa(r.chatarra, function(x) { return !!Game.Bazar.de("chatarra", x); }, function(x) { return num(x, 1, 1e6); });
+		if (r.album && typeof r.album === "object") v.album = {f: lista(r.album.f, function(x) { return Game.BAZAR.album.funciones.some(function(q) { return q.id === x; }); }),
+			p: num(r.album.p, 0, 99) ? r.album.p : 0, m: num(r.album.m, 0, Game.BAZAR.album.huecos.precios.length) ? r.album.m : 0};
+		v.fichas = lista(r.fichas, function(x) { return typeof x === "string" && Game.Fichas.valida(x); });
+		v.chismes = lista(r.chismes, function(x) { return typeof x === "string" && !!Game.Mercaderes.buscar(x); });
 		v.superados = lista(r.superados, nodo);
 		v.previos = lista(r.previos, nodo);
 		v.hitos = lista(r.hitos, hito);
@@ -210,9 +270,15 @@ Game.Aventura = {
 		v.viajes = lista(r.viajes, function(x) { return Object.prototype.hasOwnProperty.call(Game.ECONOMIA.viajes, x); });
 		v.ultimo = texto(r.ultimo) ? r.ultimo : "";
 		if (r.apuesta && nodo(r.apuesta.nodo) && A.npc(r.apuesta.npc) && num(r.apuesta.n, 1, 1e4)) v.apuesta = {nodo: r.apuesta.nodo, npc: r.apuesta.npc, n: r.apuesta.n};
-		if (r.actividad && nodo(r.actividad.nodo) && Game.Actividades.de(r.actividad.nodo) && num(r.actividad.e, 0, A.nodo(r.actividad.nodo).duelos.length - 1))
+		if (r.actividad && nodo(r.actividad.nodo) && Game.Actividades.de(r.actividad.nodo) && num(r.actividad.e, 0, Game.Actividades.rondas(r.actividad.nodo) - 1)) {
 			v.actividad = {nodo: r.actividad.nodo, e: r.actividad.e, pago: num(r.actividad.pago, 0, 1e4) ? r.actividad.pago : 0, pat: r.actividad.pat ? 1 : 0, jug: r.actividad.jug || r.actividad.e ? 1 : 0};
+			if (Game.Torneo.de(v.actividad.nodo)) {
+				k = {nodo: v.actividad.nodo, e: v.actividad.e, pago: v.actividad.pago, pat: v.actividad.pat, jug: v.actividad.jug, s: r.actividad.s, w: r.actividad.w, l: r.actividad.l, p: r.actividad.p};
+				v.actividad = Game.Torneo.limpiar(k, r.contadores && cuenta(r.contadores.jugadas) ? r.contadores.jugadas : 0);
+			}
+		}
 		v.codice = lista(r.codice, function(x) { return !!Game.Codice.buscar(x); });
+		v.objetos = lista(r.objetos, function(x) { return typeof x === "string" && !!Game.Objetos.buscar(x); });
 		v.encargos = cuenta(r.encargos) ? r.encargos : 0;
 		v.acertijos = lista(r.acertijos, function(x) { return Game.ACERTIJOS.some(function(a) { return a.id === x; }); });
 		v.pistas = lista(r.pistas, hito);
@@ -222,6 +288,7 @@ Game.Aventura = {
 			for (k in v.contadores) if (cuenta(r.contadores[k])) v.contadores[k] = r.contadores[k];
 			v.contadores.porNodo = mapa(r.contadores.porNodo, nodo, cuenta);
 		}
+		if (r.copa && typeof r.copa === "object") v.copa = {s: num(r.copa.s, 0, Game.Torneo.MAXIMO) ? r.copa.s : 0, hasta: cuenta(r.copa.hasta) ? Math.min(r.copa.hasta, v.contadores.ganadas + 50) : 0, d: /^(fuera|campeon)$/.test(r.copa.d) ? r.copa.d : ""};
 		for (k in r.npcs || {}) if (A.npc(k) && r.npcs[k]) v.npcs[k] = mapa(r.npcs[k], function(x) { return /^(v|d|p|c|r|u|visto)$/.test(x); }, function(x) { return num(x, -99, 1e6); });
 		v.banderas = mapa(r.banderas, texto, texto);
 		v.elecciones = mapa(r.elecciones, texto, function(x) { return num(x, 0, 2); });
@@ -230,7 +297,18 @@ Game.Aventura = {
 		v.tendencia = num(r.tendencia, -999, 999) ? r.tendencia : 0;
 		v.mano = /^(abierta|cerrada)$/.test(r.mano) ? r.mano : "";
 		v.manoPrevia = /^(abierta|cerrada)$/.test(r.manoPrevia) ? r.manoPrevia : "";
+		for (k in r.visitas || {}) if (Object.prototype.hasOwnProperty.call(Game.AVENTURA_VISITAS, k) && r.visitas[k]) v.visitas[k] = {g: cuenta(r.visitas[k].g) ? r.visitas[k].g : 0, s: cuenta(r.visitas[k].s) ? r.visitas[k].s : 0, n: cuenta(r.visitas[k].n) ? r.visitas[k].n : 0};
+		if (r.visita && Object.prototype.hasOwnProperty.call(Game.AVENTURA_VISITAS, r.visita.id) && nodo(r.visita.nodo) && cuenta(r.visita.n) && A.hecho(r.visita.nodo, v)) v.visita = {id: r.visita.id, nodo: r.visita.nodo, n: r.visita.n};
+		Game.Mercaderes.ids().forEach(function(id) {
+			var x = r.mercaderes && r.mercaderes[id], o;
+			if (!x || typeof x !== "object") return;
+			o = v.mercaderes[id] = {g: cuenta(x.g) ? x.g : 0, s: cuenta(x.s) ? x.s : -1, n: cuenta(x.n) ? x.n : 0, nodo: "", hasta: 0, v: 0, a: ""};
+			if (!nodo(x.nodo) || !A.hecho(x.nodo, v) || !cuenta(x.hasta) || Game.Mercaderes.en(x.nodo, v)) return;
+			o.nodo = x.nodo; o.hasta = Math.min(x.hasta, v.contadores.ganadas + Game.Mercaderes.de(id).queda); o.v = x.v ? 1 : 0; o.a = typeof x.a === "string" && Game.Bazar.de("adornos", x.a) ? x.a : "";
+		});
+		for (k in Game.AVENTURA_VISITAS) delete v.banderas[k];   // «va en tu equipo», de cuando se unía (29-dic-2026)
 		v.travesia = num(r.travesia, 1, 9999) ? r.travesia : 1;
+		v.paso = num(r.paso, 0, Game.Torneo.MAXIMO) ? r.paso : 0;
 		for (k in r.tiendas || {}) if (A.npc(k) && r.tiendas[k])
 			v.tiendas[k] = {m: cuenta(r.tiendas[k].m) ? r.tiendas[k].m : 0, s: cuenta(r.tiendas[k].s) ? r.tiendas[k].s : -1, ids: lista(r.tiendas[k].ids, cuenta).slice(0, 20)};
 		if (r.pendiente && nodo(r.pendiente.nodo) && texto(r.pendiente.sec)) v.pendiente = {nodo: r.pendiente.nodo, sec: r.pendiente.sec, npc: A.npc(r.pendiente.npc) ? r.pendiente.npc : ""};
@@ -252,28 +330,34 @@ Game.Aventura = {
 	},
 	borrar: function() {
 		try { window.localStorage.removeItem(Game.Aventura.CLAVE); } catch (e) { /* nada */ }
+		if (Game.Adornos) Game.Adornos.cargar();   // ya no se tiene ninguno
 		Game.Aventura.salir();
 	},
 	/** Pruebas → Aventura → «Reiniciar modo historia»: todo desde el prólogo; el Álbum, los mazos y el récord de Versus no se tocan. */
 	pedirReinicio: function() {
 		if (typeof window === "undefined" || typeof window.confirm !== "function") return false;
-		if (!window.confirm("La historia volverá a empezar desde el prólogo: se borran los lugares superados, las decisiones, las hazañas, los títulos y las coronas.\nSe conservan las cartas del Álbum, los mazos y el récord de Versus.\n¿Reiniciar el modo historia?")) return false;
+		if (!window.confirm("La historia volverá a empezar desde el prólogo: se borran los lugares superados, las decisiones, las hazañas, los títulos, las coronas, los billetes, los mapas y los adornos comprados.\nSe conservan las cartas del Álbum, los mazos y el récord de Versus.\n¿Reiniciar el modo historia?")) return false;
 		Game.Aventura.borrar();
 		return true;
 	},
 	salir: function() { Game.Aventura.actual = null; Game.Aventura.rival = ""; },
 
-	/** Otra travesía: la historia vuelve a empezar con las caras ya conocidas. Cartas, nudos, hazañas, títulos y lo descubierto del mapa se conservan. */
+	/** Otra travesía: la historia vuelve a empezar con las caras ya conocidas. Cartas, nudos, hazañas, títulos, compras y lo descubierto del mapa se conservan. */
 	nuevaTravesia: function(v) {
 		var A = Game.Aventura, k;
 		if (!A.vista("cierre_t1", "antes", v)) return false;
+		Game.Fichas.recordar(v);
 		A.ids("").forEach(function(id) { if (A.superado(id, v) && v.previos.indexOf(id) < 0) v.previos.push(id); });
-		v.superados = [];
+		v.superados = v.superados.filter(function(id) { return A.nodo(id).tipo === "tesoro"; });
 		v.manoPrevia = Game.Postura.mano(v);
 		v.mano = "";
 		v.tendencia = 0;
-		v.banderas = {}; v.elecciones = {}; v.duelo = {}; v.vistas = {};
+		v.banderas = {};
+		v.visita = null;
+		for (k in v.mercaderes) { v.mercaderes[k].nodo = ""; v.mercaderes[k].g = v.contadores.ganadas; }
+		v.elecciones = {}; v.duelo = {}; v.vistas = {}; v.objetos = [];
 		v.pendiente = null;
+		v.copa.d = "";
 		Game.Actividades.cancelar(v);
 		v.actividad = null;
 		v.lugar = Game.AVENTURA.INICIO;
@@ -307,10 +391,10 @@ Game.Aventura = {
 		if (!Game.Album.obtener(id, Date.now(), origen)) { x.repetida = Game.ECONOMIA.carta_repetida; v.nudos += x.repetida; }
 		return x;
 	},
-	/** Entrega una carta cualquiera que aún no se tiene. @return {{clave, id, nombre, repetida}|null} null si ya se tenía */
+	/** Entrega una carta cualquiera que aún no se tiene. @return {{clave, id, nombre, repetida, deposito}|null} null si ya se tenía; deposito = no cabe en el Álbum y espera en la tienda */
 	entregar: function(id, origen) {
 		var k = Game.CRIATURA_DE[id];
-		return Game.Album.estado(id) !== "obtenida" && Game.Album.obtener(id, Date.now(), origen) ? {clave: "", id: id, nombre: k ? k.nombre : "", repetida: 0} : null;
+		return Game.Album.estado(id) !== "obtenida" && Game.Album.obtener(id, Date.now(), origen) ? {clave: "", id: id, nombre: k ? k.nombre : "", repetida: 0, deposito: Game.Album.enDeposito(id)} : null;
 	},
 	/**
 	 * Retos de las cartas que guarda cada rival (Game.REPARTO.rivales, desde aventura/reparto.json; decisión de Yei, 26-dic-2026): la primera, al vencerlo;
@@ -373,14 +457,18 @@ Game.Aventura = {
 	/**
 	 * Mazo de un personaje: el hecho de su set con la mitad de las cartas cambiadas por otras de su elemento (n.elemento), del mismo maná (±1) y el nivel más
 	 * parecido, para que se note quién es sin cambiar su fuerza. Primero salen las cartas sin ilustración y, si queda alguna, se cambia por la más parecida
-	 * de las disponibles. Siempre el mismo. @return {Array<number>} ids
+	 * de las disponibles. Siempre el mismo. n.elemento2: un segundo elemento; n.gusta: cartas que prefiere, {cartas: [ids]} o {lado: n} (las que tienen un lado
+	 * así de alto); n.mana: maná total de un mazo flojo a propósito. @return {Array<number>} ids
 	 */
 	mazoDe: function(n) {
 		var cat = Game.CARTAS || [], l = Engine.mazoHecho(cat, n.mazo).slice(), tope = Engine.rule(Game, "MAX_DECK_MANA"), dentro = {}, total = 0, propias = 0, meta, mana, es;
 		mana = function(c) { return Math.floor((c.ranks[0] + c.ranks[1] + c.ranks[2] + c.ranks[3]) / 4); };
-		es = function(c) { return Game.Aventura.elementoDe(c) === n.elemento; };
+		es = function(c) {
+			var e = Game.Aventura.elementoDe(c), g = n.gusta || {};
+			return !!e && (e === n.elemento || e === n.elemento2) || !!g.cartas && g.cartas.indexOf(c.id) >= 0 || !!g.lado && Math.max.apply(null, c.ranks) >= g.lado;
+		};
 		l.forEach(function(c) { dentro[c.id] = 1; total += mana(c); if (es(c)) propias++; });
-		meta = n.elemento ? Math.round(l.length * Game.Aventura.PARTE_ELEMENTO) : 0;
+		meta = n.elemento || n.gusta ? Math.round(l.length * Game.Aventura.PARTE_ELEMENTO) : 0;
 		cat.filter(function(c) { return es(c) && !dentro[c.id] && Game.cartaDisponible(c.id); }).forEach(function(c) {
 			var i, mejor = -1, nota = 1e9, d, x;
 			if (propias >= meta) return;
@@ -409,17 +497,38 @@ Game.Aventura = {
 			dentro[mejor.id] = 1;
 			l[i] = mejor;
 		});
+		if (n.mana) Game.Aventura.aflojar(l, n.mana, mana);
 		return l.map(function(c) { return c.id; });
+	},
+	/** Baja el maná de un mazo hasta `meta` cambiando sus cartas más caras por otras disponibles del mismo elemento que cuestan 1 o 2 menos. */
+	aflojar: function(l, meta, mana) {
+		var dentro = {}, total = 0, tope = 10, i, c, d;
+		var barata = function(v) {
+			return (Game.CARTAS || []).filter(function(x) { return !dentro[x.id] && mana(v) - mana(x) > 0 && mana(v) - mana(x) <= 2 && Game.Aventura.elementoDe(x) === Game.Aventura.elementoDe(v) && Game.cartaDisponible(x.id); })[0];
+		};
+		l.forEach(function(x) { dentro[x.id] = 1; total += mana(x); });
+		while (total > meta && tope > 1) {
+			for (i = 0; i < l.length && total > meta; i++) {
+				if (mana(l[i]) !== tope || !(c = barata(l[i]))) continue;
+				d = mana(l[i]) - mana(c);
+				dentro[c.id] = 1;
+				l[i] = c;
+				total -= d;
+			}
+			tope--;
+		}
 	},
 	/** Número del elemento de una carta del catálogo (0 = sin elemento). */
 	elementoDe: function(c) { return typeof c.element === "string" ? Engine.ELEMENTS[c.element] || 0 : c.element || 0; },
 	/**
 	 * Manera de jugar del rival en curso (n.ia: {ofensivo, pesos}), encima de su nivel: cambia lo que valora, no lo lista que es. Los pesos multiplican a los del
-	 * nivel. Los pesos de cada quien se miden con test/medir_rivales.js. @param {object} ia la recién creada con createAI
+	 * nivel; {azar: 1} = cada partida saca una manera distinta (Game.Aventura.ESTILOS). Los pesos de cada quien se miden con test/medir_rivales.js. @param {object} ia la recién creada con createAI
 	 */
+	ESTILOS: [{ofensivo: 0.8, pesos: {line: 1.3, capture: 1.2}}, {pesos: {threat: 1.6, capture: 0.9}}, {pesos: {capture: 1.4}}, {pesos: {line: 1.5, threat: 0.8}}],
 	darEstilo: function(ia, n) {
 		var b = ia && ia.nivel, e = n && n.ia, r, k;
 		if (!b || !e) return ia;
+		if (e.azar) e = Game.Aventura.ESTILOS[Math.floor(Game.Aventura.azar() * Game.Aventura.ESTILOS.length) % Game.Aventura.ESTILOS.length];
 		r = {};
 		for (k in b) r[k] = b[k];
 		if (e.ofensivo) r.ofensivo = Math.max(b.ofensivo || 0, e.ofensivo);
@@ -441,19 +550,20 @@ Game.Aventura = {
 	 * {lugar, npc, ganador, primera, premio, abre: [lugares], hazanas, cartas, escena: hay una escena por ver}.
 	 */
 	alTerminar: function(r) {
-		var A = Game.Aventura, v = A.leer(), n = A.nodo(r.nodo), c = v.contadores, g = 0, p, E, sec, practica, x, x0, antes, clave, act;
+		var A = Game.Aventura, v = A.leer(), n = A.nodo(r.nodo), c = v.contadores, g = 0, p, E, esc, sec, practica, x, x0, antes, clave, act, vis = Game.AVENTURA_VISITAS[r.npc], suelto = Game.DePaso.suelto(r.nodo, r.npc);
 		if (!n || !A.npc(r.npc) || (r.id && r.id === v.ultimo)) return null;
 		if (r.id) v.ultimo = r.id;
-		var o = {lugar: r.nodo, npc: r.npc, ganador: r.ganador, nuevos: [], primera: false, premio: null, abre: [], hazanas: [], cartas: [], reto: "", animo: false, escena: false, actividad: null, encargo: 0, piezas: []};
+		var o = {lugar: r.nodo, npc: r.npc, ganador: r.ganador, nuevos: [], primera: false, premio: null, abre: [], hazanas: [], cartas: [], reto: "", animo: false, escena: false, actividad: null, encargo: 0, piezas: [], anuncio: null};
 		A.jugadas++;
-		E = Game.ESCENAS[n.escena];
+		esc = A.escenaDe(r.nodo, r.npc);
+		E = Game.ESCENAS[esc];
 		practica = r.npc === n.practica;
 		p = v.npcs[r.npc] || (v.npcs[r.npc] = {});
 		antes = A.todos().filter(function(id) { return /superado|abierto/.test(A.estado(id, v)); });
 		if (v.apuesta && v.apuesta.nodo === r.nodo && v.apuesta.npc === r.npc) { g = v.apuesta.n; v.apuesta = null; } else Game.Economia.devolver(v);
 		act = !!Game.Actividades.de(r.nodo);   // sus rondas ni pagan ni cobran: todo va en el premio final
 		if (act) o.premio = {total: 0, mueve: 0, base: 0, factor: 0, estilo: 0, perdonado: 0, garantia: 0, detalle: []};
-		else o.premio = Game.Economia.premio(r, A.npc(r.npc).rango, (g ? p.p : p.v) || 0, /^paso_/.test(r.npc) || practica, {practica: practica, garantia: g, saldo: v.nudos});
+		else o.premio = Game.Economia.premio(r, A.npc(r.npc).rango, (g ? p.p : p.v) || 0, Game.Economia.esPaso(r.npc) || practica, {practica: practica, garantia: g, saldo: v.nudos});
 		v.nudos += o.premio.mueve;
 		if (g && r.ganador > 0) p.p = (p.p || 0) + 1;
 		c.jugadas++;
@@ -465,7 +575,7 @@ Game.Aventura = {
 			c.racha = 0;
 			p.v = (p.v || 0) + 1;
 			if (!r.exhumaciones) c.victorias_sin_exhumar++;
-			if (!practica) {
+			if (!practica && !vis && !suelto) {
 				c.porNodo[r.nodo] = (c.porNodo[r.nodo] || 0) + 1;
 				if (!act && !A.hecho(r.nodo, v)) {
 					x = n.duelos ? n.duelos.indexOf(r.npc) + 1 : 1;
@@ -480,15 +590,25 @@ Game.Aventura = {
 			o.animo = c.racha >= Game.ECONOMIA.recuperacion.derrotas_seguidas;
 			p.d = (p.d || 0) + 1;
 		}
+		if (vis && r.ganador) {
+			o.moxy = Game.Bazar.encuentro(r, v);
+			if (o.moxy.carta) o.cartas.push(o.moxy.carta);
+		}
 		if (act && (o.actividad = Game.Actividades.resolver(r.nodo, r.ganador, v))) {
 			if (o.actividad.fin && !A.hecho(r.nodo, v)) { v.superados.push(r.nodo); o.primera = true; }
 			if (o.actividad.pieza) o.piezas.push(o.actividad.pieza);
 			if (o.actividad.titulo) o.titulo = o.actividad.titulo;
+			x0 = Game.Torneo.de(r.nodo);
+			if (x0 && x0.anunciador) o.anuncio = [x0.anunciador, Game.Torneo.anuncio(o.actividad.torneo, r.ganador, r.npc, o.actividad.fin, v.contadores.jugadas)];
+			x0 = o.actividad.fin && x0;
+			if (x0 && x0.carta && (x0 = A.entregar(x0.carta, n.nombre))) o.cartas.push(x0);   // la del torneo, la primera vez que se gana
+			if (Game.Torneo.veredicto(v)) o.escena = true;   // la jueza habla siempre que se acaba una Copa
 		} else if (!act && !practica) o.encargo = Game.Tablon.cobrar(r, v);
 		o.piezas = o.piezas.concat(Game.Codice.revisar(v));
-		if (E && !practica && r.ganador && !(act && !o.actividad)) {   // escena de después: la primera victoria y la primera derrota de cada lugar
-			sec = r.ganador > 0 ? (E.s["victoria:" + r.npc] ? "victoria:" + r.npc : "victoria") : "derrota";
-			if (E.s[sec] && !A.vista(n.escena, sec, v) && !(v.pendiente && /^victoria/.test(v.pendiente.sec))) { v.pendiente = {nodo: r.nodo, sec: sec, npc: r.npc}; o.escena = true; }
+		if (E && !practica && !suelto && r.ganador && !(act && !o.actividad)) {   // escena de después: la primera victoria y la primera derrota de cada lugar
+			x = o.actividad && o.actividad.torneo;   // en un torneo cuentan las rondas, no cada partida; las de ánimo salen siempre
+			sec = x && !o.actividad.fin ? (x.pasa ? "victoria:ronda" + o.actividad.ronda : x.fuera ? "derrota" : "") : r.ganador > 0 ? (E.s["victoria:" + r.npc] ? "victoria:" + r.npc : "victoria") : "derrota";
+			if (E.s[sec] && (vis || (x && x.siguiente) || !A.vista(esc, sec, v)) && !(v.pendiente && /^victoria/.test(v.pendiente.sec))) { v.pendiente = {nodo: r.nodo, sec: sec, npc: r.npc}; o.escena = true; }
 		}
 		if (o.primera && n.carta && !(E && Game.Novela.entrega(E, n.carta)) && (x0 = A.darCarta(n.carta, v, n.nombre))) o.cartas.push(x0);
 		o.hazanas = A.hazanas(v, r);

@@ -1,0 +1,31 @@
+# Quincy Tack (Yei, 30-dic-2026): el buhonero de los mapas del tesoro. Aparece al azar y no siempre (Game.AVENTURA_MERCADERES). Esta escena es solo la primera vez.
+# Es el único que vende mapas. Lo que trae es caro: la escena aconseja ahorrar. Viaja en un perezoso de carga, Prisa: un animal corriente, como un caballo. No habla ni tiene magia (Yei, 30-dic-2026).
+[título: Caros, sí. Falsos, nunca]
+
+=== antes
+[fondo: lugar]
+[música: tienda]
+Un hombre altísimo abre su abrigo en mitad del camino. El forro está lleno de mapas, sujetos con alfileres.
+[entra: Prisa izquierda]
+Detrás, un perezoso enorme cargado de alforjas mastica una hoja. La misma desde hace rato.
+[entra: Quincy (alegre) derecha]
+Quincy (alegre): Buenas. Quincy Tack. No puedo quedarme. Llevo Prisa.
+Quincy (neutral): Prisa es él. El de la hoja.
+Ulu (duda): ¿Es tu Mentor?
+Quincy (alegre): Es un perezoso. Yo no invoco nada: yo dibujo. Él carga, come y duerme. Hoy ya comió.
+Ulu (duda): ¿Esos mapas son de verdad?
+Quincy (enojo): Caros, sí. Falsos, nunca.
+Quincy (neutral): Cada uno lleva a un tesoro. Yo los dibujo y los vendo. Ir, que vaya otro.
+Ulu (duda): ¿Y por qué no vas tú?
+Quincy (duda): Fui una vez. Llegué segundo. Había una mujer con orejas de liebre y un perro rarísimo.
+Quincy (sorpresa): Siempre llega primero. Y nunca sabe adónde.
+[elección: buhonero]
+> ¿Volverás mañana?
+> Eso cuesta mucho.
+[si: opción 1]
+Quincy (alegre): Mañana estaré donde no me busques. Si ves algo que te guste, hoy es el día.
+[si no]
+Quincy (alegre): Muchísimo. Por eso todavía me quedan. Ahorra, y la próxima vez me verás de frente.
+[fin]
+Ulu (habla): Guardemos siempre unas coronas. Por si aparece otra vez.
+[tienda: Quincy]

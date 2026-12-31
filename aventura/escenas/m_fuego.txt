@@ -1,87 +1,112 @@
-# Fuego: Brann. Guarda la silla de alguien que no conoció.
+# Fuego: Bardin (antes Brann). Guarda la silla del último campeón, a quien enseñó a jugar (texto de Yei, 30-dic-2026).
 [título: La silla junto al fogón]
 
 === antes
 [fondo: crater]
 [música: fuego]
-Un fogón a la boca del volcán. Dos sillas. Solo una tiene la madera gastada.
-[entra: Brann (neutral) derecha]
-Brann: Arrima la silla. Esa no. Esa está ocupada.
+Una posada pequeña al pie del volcán. Junto al fogón hay dos sillas.
+En una descansa un manto de lana color ceniza. Tiene el borde encendido y no se quema.
+[entra: Bardin (neutral) derecha]
+Bardin: Arrima la silla. Esa no. Esa está ocupada.
 Ulu (duda): Está vacía.
-Brann: Está ocupada desde antes de mi abuela. Del último campeón.
+Bardin: Es de un muchacho que pagaba la cena con leña. Aquí aprendió a jugar.
+Bardin (alegre): Perdía contra mí todas las noches. Ascua lo celebraba con fuego. Tres juegos de cortinas.
+Bardin: Luego fue el último campeón.
 [si: fama novel]
-Brann (alegre): Pierdes mucho, dicen. Come algo primero, que así nadie gana.
+Bardin (alegre): Pierdes mucho, dicen. Come algo primero, que así nadie gana.
 [fin]
 [si: fama temible]
-Brann: Traes fama de arrasar. En mi casa se entra sin eso puesto.
+Bardin: Traes fama de arrasar. En mi casa se entra sin eso puesto.
 [fin]
-Brann: Antes de jugar pregunto. ¿Para qué quieres llegar al Centro?
+Bardin: Antes de jugar pregunto. ¿Para qué quieres llegar al Centro?
 [elección: fuego_centro]
 > Para que cada espíritu pueda elegir (mano abierta; confianza brann +1)
 > Para que nadie vuelva a perder lo suyo (mano cerrada; confianza brann +1)
 [si: opción 1]
-Brann: Las canciones alegres dicen que aquel quería eso. Las tristes, que lo quiso tarde.
+Bardin: Las canciones dicen que el muchacho quería eso. Yo solo le oí pedir más sopa.
 [si no]
-Brann: Hay quien canta que aquel decía lo mismo. Y quien lo niega a gritos.
+Bardin: Hay quien canta que él quería lo mismo. A mí me hablaba de ganarme.
 [fin]
 [sonido: ELEM_FUEGO]
 Las llamas se inclinan, todas a la vez, hacia la lechuza.
-Brann (sorpresa): Eso no lo hace con las visitas.
+Bardin (sorpresa): Eso no lo hace con las visitas.
 Ulu (duda): Será la corriente.
-No hay corriente. Brann lo sabe y no insiste.
-Brann: Juega. Tres en fila arden y queman vida. Enséñame tu lumbre.
+No hay corriente. Bardin lo sabe y no insiste.
+Bardin: Juega. Tres en fila arden y queman vida. Enséñame tu lumbre.
 [duelo: brann]
 
 === victoria
 [fondo: crater]
 [música: fuego]
-[entra: Brann (neutral) derecha]
-Brann: Tres llamas seguidas y mi fila salió del tablero. Con mi vida detrás.
+[entra: Bardin (neutral) derecha]
+Bardin: Tres llamas seguidas y mi fila salió del tablero. Con mi vida detrás.
 [elección: fuego_silla]
 > Preguntar por qué guarda la silla si nadie vuelve (confianza brann +1)
 > Echar leña al fuego sin preguntar (respeto brann +1)
 [si: opción 1]
-Brann: Entró al Centro y no salió. No sé más. Nadie sabe más.
-Brann (tristeza): Si la quito, es que ya lo he decidido yo. No me toca.
+Bardin: Entró al Centro y no salió. No sé más. Nadie sabe más.
+Bardin (tristeza): Si la quito, es que ya no lo espero.
 [si no]
-Brann (alegre): Así se entra en una casa.
+Bardin (alegre): Así se entra en una casa.
 [fin]
+Bardin: La primera noche que él me ganó, le regalé mi mejor carta. Es costumbre de la casa.
+Bardin (alegre): Al irse me dijo: «Cuando vuelva, te enseñaré a jugar de verdad, viejo». Todavía me río.
 [si: postura brann=aliado|rival]
-Brann: Otra, con confianza. Si un día no vuelves, ¿quién te guarda el sitio?
+Bardin: Otra, con confianza. Si un día no vuelves, ¿quién te guarda el sitio?
 [elección: fuego_sitio]
 > Alguien que viaja conmigo (confianza brann +2; mano abierta)
 > No hará falta: volveré con todo en su lugar (respeto brann +1; mano cerrada)
 [si: opción 1]
-Brann: Dile que es su turno de leña. Que no disimule.
+Bardin: Dile que es su turno de leña. Que no disimule.
 [si no]
-Brann: Eso suena a canción. A las del principio, que acaban a medias.
+Bardin: Eso suena a canción. A las del principio, que acaban a medias.
 [fin]
 [fin]
 Las cenizas se levantan solas. En medio del remolino, algo respira, al rojo.
 [sellar: fuego]
-Ulu no mira la carta. Mira la silla gastada, mucho rato.
+Ulu no mira la carta. Mira la silla vacía, mucho rato.
+[si: superado hielo]
+Alguien se acerca con un cuaderno bajo el brazo, esquivando las brasas en línea recta.
+[entra: Vesna (neutral) izquierda]
+[incluye: hielo_fuego]
+[pausa]
+[incluye: silla_nota]
+[fin]
 
 === derrota
 [fondo: crater]
 [música: fuego]
-[entra: Brann (alegre) derecha]
-Brann: No hay vergüenza. Aquí se vuelve con las cejas chamuscadas.
+[entra: Bardin (alegre) derecha]
+Bardin: No hay vergüenza. Aquí se vuelve con las cejas chamuscadas.
 Ulu (habla): Corta sus filas. Voltea una de sus dos cartas antes de que llegue la tercera.
 
 === repetir
 [fondo: crater]
 [música: fuego]
-[entra: Brann (neutral) derecha]
+[entra: Bardin (neutral) derecha]
+[si: superado hielo y no bandera silla_nota]
+[incluye: silla_nota]
+[sale: Vesna]
+[fin]
 [varía]
-Brann: Eché leña. La silla de siempre, no.
-Brann: Entre este fuego y el hielo hay ceniza fría. Quien pisa los dos, la encuentra.
+Bardin: Eché leña. La silla de siempre, no.
+Bardin: Entre este fuego y el hielo hay ceniza fría. Quien pisa los dos, la encuentra.
 [o]
-Brann: Anoche canté la canción entera. Me sobró una estrofa y no sé de quién es.
+Bardin: Anoche canté la canción entera. Me sobró una estrofa y no sé de quién es.
+[o]
+Una viajera pregunta si el campeón se fue solo de aquí. Bardin echa otro leño y cuenta otra cosa.
+[o]
+[si: bandera silla_nota=si]
+La nota sigue sobre la silla. El manto lo lleva Bardin puesto.
+Bardin (alegre): Salimos al alba. Vesna ha pesado la mochila cuatro veces.
+[si no]
+Bardin: Conozco tantas historias del muchacho que no me caben en un invierno.
+[fin]
 [o]
 [si: postura brann=aliado]
-Brann (alegre): Traje una tercera silla. La estrenas si me ganas. O si no.
+Bardin (alegre): Traje una tercera silla. La estrenas si me ganas. O si no.
 [si no]
-Brann: El fuego pregunta por tu lechuza. Yo solo transmito.
+Bardin: El fuego pregunta por tu lechuza. Yo solo transmito.
 [fin]
 [fin]
 [duelo: brann]

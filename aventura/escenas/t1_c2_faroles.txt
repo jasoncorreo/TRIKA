@@ -6,6 +6,10 @@
 Un sendero de faroles torcidos. Casi todos están a oscuras.
 [entra: Tam (enojo) derecha]
 Tam (enojo): ¡Alto! Identifíquese. Es mi turno de guardia.
+Lleva el pecho lleno de medallas. De cerca, son chapas de botella. El ojo morado sí es de verdad.
+Tam (enojo): ¡Cerilla! ¡Flanco izquierdo!
+Una polilla de papel da tres vueltas a su gorra y se le posa en el hombro derecho.
+Tam (neutral): Es exactamente la orden que le di.
 Tam (neutral): Seis faroles apagados. Y aparece alguien con una carta que brilla sola. ¡Sospechoso!
 [si: fama temible]
 Tam (sorpresa): Además, ya me contaron cómo juegas. Voy a anotar que no tengo miedo.
@@ -76,6 +80,13 @@ Tam (neutral): Dos bastan. Que descanse. Yo acompaño al panadero con mi vara.
 Alzas la carta. Los seis faroles se secan de golpe y prenden parejos. El sello tiembla un poco.
 Tam (alegre): ¡Sendero completo! El panadero llega con todos los dedos del pie.
 [fin]
+Ulu (duda): ¿Y ese ojo? No te lo hizo un farol.
+Tam (enojo): Unos niños dijeron que mi guardia es un juego. Cumplí con mi deber.
+Tam (tristeza): Mi hermano está en la guerra de verdad. Él no se habría dejado dar.
+Tam (neutral): Le pregunté por qué pelean. Dijo que me lo cuenta cuando se entere.
+Tam (neutral): Yo cuido los faroles. Para que encuentre el camino cuando vuelva.
+Ulu (habla): Valiente es quien enciende la luz aunque le tiemble la mano.
+Tam se endereza una chapa del pecho. Tarda un poco en volver a hablar.
 Tam (neutral): Otra cosa. Ayer alguien me ofreció un candado para este farol.
 Tam (tristeza): Traía una red al hombro. Le dije que lo iba a pensar.
 
@@ -97,6 +108,10 @@ Tam (alegre): Pase al tablero.
 [o]
 Tam (neutral): Reincidencia anotada. Adelante, que mi guardia no dura todo el año.
 Tam (alegre): La última derrota la archivé muy al fondo.
+[o]
+Tam (enojo): ¡Cerilla! ¡Posición de ataque!
+Cerilla se ha dormido en su gorra.
+Tam (alegre): Perfecto. Es exactamente la orden que le di. Al tablero.
 [o]
 [si: bandera farol_somna=descansa]
 Tam (neutral): Ya prenden cuatro de seis. Tu carta viene cuando quiere y seca otro.

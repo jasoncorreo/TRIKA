@@ -10,13 +10,14 @@
  *   y `sonidos` (los pedidos desde el paso anterior).
  */
 Game.Novela = {
-	/** o: {nodo, npc (rival de la escena), repaso}. null si no existe la sección. */
+	/** o: {nodo, npc (rival de la escena), repaso, y: otra sección de la misma escena que se cuenta a continuación}. null si no existe la sección. */
 	crear: function(escena, sec, v, o) {
 		var E = Game.ESCENAS[escena], S;
 		o = o || {};
 		if (!E || !E.s[sec]) return null;
 		S = {escena: escena, sec: sec, titulo: E.t, nodo: o.nodo || "", npc: o.npc || "", repaso: !!o.repaso, v: JSON.parse(JSON.stringify(v)), pila: [{l: E.s[sec], i: 0}],
-			fondo: "", musica: "", figuras: {i: null, c: null, d: null}, sonidos: [], mano: "", opcion: 0, espera: null, cartas: [], fin: null, historial: []};
+			fondo: "", musica: "", figuras: {i: null, c: null, d: null}, sonidos: [], cuento: 0, mano: "", opcion: 0, espera: null, cartas: [], adornos: [], fin: null, historial: []};
+		if (o.y && E.s[o.y]) S.pila.unshift({l: E.s[o.y], i: 0});
 		S.veces = S.v.vistas[escena + ":" + sec] || 0;
 		return S;
 	},
@@ -32,12 +33,14 @@ Game.Novela = {
 			case "bandera": return c[2] ? v.banderas[c[1]] === c[2] : !!v.banderas[c[1]];
 			case "hito": return v.hitos.indexOf(c[1]) >= 0;
 			case "postura": return c[2].indexOf(Game.Postura.de(c[1], v)) >= 0;
+			case "perfil": return c[2].indexOf(Game.Perfil.de(c[1], v)) >= 0;
 			case "fama": return c[1].indexOf(Game.Postura.fama(v)) >= 0;
 			case "visita": n = S.veces + 1; return c[2] ? n >= c[1] : n === c[1];
 			case "travesia": return c[2] ? v.travesia >= c[1] : v.travesia === c[1];
 			case "vencio": return !!(v.npcs[c[1]] && v.npcs[c[1]].v);
 			case "trasDerrota": n = v.npcs[S.npc || (S.nodo && A.npcDe(S.nodo, v))]; return !!n && n.u === -1;
 			case "superado": return A.superado(c[1], v);
+			case "objeto": return Game.Objetos.tiene(c[1], v);
 		}
 		return false;
 	},
@@ -86,8 +89,9 @@ Game.Novela = {
 				case "varia": S.pila.push({l: o.l[S.veces % o.l.length], i: 0}); break;
 				case "entra": N.quitar(S, o.q); S.figuras[o.p] = {q: o.q, e: o.e}; break;
 				case "sale": N.quitar(S, o.q); break;
-				case "fondo": S.fondo = o.v; S.figuras = {i: null, c: null, d: null}; break;
+				case "fondo": S.fondo = o.v === "lugar" ? N.fondoDe(S.nodo) : o.v; S.figuras = {i: null, c: null, d: null}; break;
 				case "musica": S.musica = o.v; break;
+				case "cuento": S.cuento = o.v; break;
 				case "sonido": S.sonidos.push(o.v); break;
 				case "pausa": return {tipo: "pausa"};
 				case "duelo":
@@ -102,6 +106,7 @@ Game.Novela = {
 					S.cartas.push(o.v);
 					return {tipo: "carta", clave: o.v, id: Game.Aventura.cartaHistoria(o.v), nombre: Game.Aventura.nombreCarta(o.v), sellar: !!o.s};
 				case "nudos": if (!S.repaso) { S.v.nudos += o.v; return {tipo: "nudos", n: o.v}; } break;
+				case "adorno": if (!S.repaso && Game.Bazar.dar(o.v, S.v)) S.adornos.push(o.v); break;
 				case "hito": if (!S.repaso) Game.Hitos.conceder(Game.Hitos.buscar(o.v), S.v); break;
 				case "bandera": S.v.banderas[o.k] = o.v; break;
 				case "confianza": case "respeto": N.sumar(S.v, o.q, o.o === "confianza" ? "c" : "r", o.n); break;
@@ -114,10 +119,20 @@ Game.Novela = {
 		S.fin = {tipo: "fin", duelo: "", tienda: (!S.repaso && S.tienda) || "", ir: (!S.repaso && S.ir) || ""};
 		return S.fin;
 	},
+	/** Fondo del lugar donde ocurre ([fondo: lugar]): el primero de su propia escena. */
+	fondoDe: function(id) {
+		var n = Game.Aventura.nodo(id), E = n && Game.ESCENAS[n.escena], l = E ? E.s.antes.filter(function(o) { return o.o === "fondo" && o.v !== "lugar"; }) : [];
+		return l.length ? l[0].v : "cruce_caminos";
+	},
 	/** La guía dice cómo juega el rival antes del duelo (decisión de Yei, 26-dic-2026), hasta que le ganas por primera vez. "" = nada que decir. */
 	aviso: function(S, npc) {
 		var A = Game.Aventura, n;
-		if (npc === "paso_*") npc = S.npc && Game.NPCS[S.npc] ? S.npc : S.nodo && A.npcDe(S.nodo, S.v);
+		if (npc && S.nodo && Game.Actividades.de(S.nodo)) {
+			n = Game.Torneo.de(S.nodo);
+			if (n && S.escena && S.escena !== n.anuncio && S.v.actividad && Game.Torneo.porPresentar(S.v.actividad)) return "";   // lo dirá tras la presentación
+			npc = A.npcDe(S.nodo, S.v);   // en un torneo el rival lo dice el cuadro
+		}
+		else if (npc === "paso_*") npc = S.npc && Game.NPCS[S.npc] ? S.npc : S.nodo && A.npcDe(S.nodo, S.v);
 		n = npc && S.v.npcs[npc];
 		return n && n.v ? "" : npc && Game.NPCS[npc] && Game.NPCS[npc].aviso || "";
 	},
@@ -150,10 +165,11 @@ Game.Novela = {
 
 	/** Acabó la escena: guarda la copia, entrega las cartas y apunta las hazañas. @return {{cartas, hazanas}} */
 	confirmar: function(S) {
-		var A = Game.Aventura, v = S.v, n = S.nodo && A.nodo(S.nodo), k = S.escena + ":" + S.sec, o = {cartas: [], hazanas: [], piezas: []};
+		var A = Game.Aventura, v = S.v, n = S.nodo && A.nodo(S.nodo), k = S.escena + ":" + S.sec, o = {cartas: [], hazanas: [], piezas: [], adornos: S.adornos};
 		if (S.repaso) return o;
 		v.vistas[k] = (v.vistas[k] || 0) + 1;
-		if (v.pendiente && n && n.escena === S.escena && v.pendiente.sec === S.sec) v.pendiente = null;
+		if (v.pendiente && n && A.escenaDe(v.pendiente.nodo, v.pendiente.npc) === S.escena && v.pendiente.sec === S.sec) v.pendiente = null;
+		if (v.copa.d === S.sec && n && Game.Torneo.de(S.nodo) && Game.Torneo.de(S.nodo).anuncio === S.escena) v.copa.d = "";
 		if (S.nodo) v.lugar = S.nodo;
 		if (/^trabajo_/.test(S.escena)) Object.keys(v.elecciones).forEach(function(x) { if (/^trabajo_/.test(x)) delete v.elecciones[x]; });   // la próxima vez se vuelve a preguntar
 		S.cartas.forEach(function(c) { var x = A.darCarta(c, v, (n && n.nombre) || S.titulo); if (x) o.cartas.push(x); });

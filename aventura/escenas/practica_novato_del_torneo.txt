@@ -1,4 +1,4 @@
-# Práctica en Molen: Rookie, antes del duelo (Game.MapaUI la busca por el nombre del archivo: practica_<npc>)
+# Práctica en Greenland: Rookie, antes del duelo (Game.MapaUI la busca por el nombre del archivo: practica_<npc>)
 [título: Práctica junto a la fuente]
 
 === antes

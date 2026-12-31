@@ -1,0 +1,46 @@
+# Mapa del tesoro: un pozo con eco.
+[título: Una amiga en el pozo]
+
+=== antes
+[fondo: desierto]
+[música: moxy]
+En mitad de la arena hay un pozo. Dos orejas largas asoman por el borde: el resto está dentro, gritando.
+Moxy (alegre): ¡Hola!
+Del fondo sube una voz: «¡Hola!».
+[entra: Moxy (sorpresa) derecha]
+Moxy (sorpresa): ¡Matamoscas! ¡Hay otra Moxy ahí abajo!
+Matamoscas: Con una ya me parecía excesivo.
+Moxy (alegre): ¡Es listísima! ¡Está de acuerdo conmigo en todo!
+[incluye: moxy_presenta]
+Moxy (duda): Ella dice que juguemos. Bueno, lo dije yo primero. ¡Pero ella también!
+[duelo: doxy]
+
+=== victoria
+[fondo: desierto]
+[música: moxy]
+[entra: Moxy (tristeza) derecha]
+Moxy (tristeza): Perdimos. Las dos. Ella está destrozada.
+Matamoscas: Es agua.
+Moxy (alegre): ¡Y se llama Agua! ¡Qué nombre tan bonito!
+[incluye: moxy_se_va]
+
+=== derrota
+[fondo: desierto]
+[música: moxy]
+[entra: Moxy (alegre) derecha]
+Moxy (alegre): ¡Ganamos!
+Del fondo sube una voz: «¡Ganamos!».
+Matamoscas: Ahora hay dos. Estoy perdido.
+Del fondo sube otra: «Estoy perdido».
+Moxy (sorpresa): ¡También hay otro Matamoscas!
+[incluye: moxy_palomitas]
+
+=== repetir
+[fondo: desierto]
+[música: moxy]
+[varía]
+Te asomas al pozo. Está hondo y fresco. Alguien bajó un queso atado a un hilo de lana.
+[o]
+Dices «hola» muy bajito. El pozo tarda un poco. «¡Saqueadora profesional!», contesta.
+Ulu (duda): Vámonos.
+[fin]

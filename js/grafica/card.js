@@ -124,7 +124,9 @@ Card.drawBack = function(x, y, s) {
 	ctx.save();
 	Card.facePath(ctx, x - side / 2, y - side / 2, side, r);
 	ctx.clip();
-	Game.Image.CARD_BACK.drawScaledCentered(x, y, s);
+	var funda = Game.Adornos && Game.Adornos.dorso(side);   // la comprada en la Aventura (js/grafica/adornos.js)
+	if (funda) ctx.drawImage(funda, x - side / 2, y - side / 2, side, side);
+	else Game.Image.CARD_BACK.drawScaledCentered(x, y, s);
 	ctx.restore();
 	ctx.save();
 	ctx.lineWidth = Math.max(side * 0.008, 1);
@@ -233,7 +235,7 @@ function lienzoCarta(px) {
  * @param {float} length the size on screen (px)
  */
 Card.cara = function(owner, level, length) {
-	var px = Math.max(Math.round(length), 8), key = (owner == Game.PLAYER ? "a" : "r") + level + "_" + px;
+	var px = Math.max(Math.round(length), 8), key = (owner == Game.PLAYER ? "a" : "r") + level + "_" + px + (Game.Adornos ? Game.Adornos.puesto("borde") : "");
 	var c = Card._cache[key];
 	if (c) return c;
 	if (Card._cacheN > 150) Card.vaciarCache();
@@ -274,6 +276,7 @@ Card.cara = function(owner, level, length) {
 		m.beginPath(); Card.trazoRedondo(m, f + t / 2, f + t / 2, side - t, r - t / 2);
 		m.stroke();
 	}
+	if (Game.Adornos) Game.Adornos.borde(m, f, side, r, t);   // el comprado en la Aventura, encima del metal; debajo quedan la banda del dueño y los remaches del nivel
 	// rivets: as many as the level, centered on the lower border
 	var rr = px * 0.0105, sp = px * 0.045, ry = f + side - t / 2, x0 = px / 2 - sp * (level - 1) / 2;
 	for (var i = 0; i < level; i++) {

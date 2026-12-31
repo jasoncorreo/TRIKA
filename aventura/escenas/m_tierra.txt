@@ -47,6 +47,18 @@ Dunecaller: Si oyes de otro sitio que se seca, vuelve a decírmelo.
 Del pozo sube una columna de polvo, firme como un pilar. Dentro, algo te mira.
 [sellar: tierra]
 Dunecaller (alegre): Esa sí traía agua. Poca. No la tires.
+Se sienta bajo la palmera que da sombra al pozo.
+Dunecaller (neutral): De joven cobraba hasta la última corona por decir dónde había agua.
+Dunecaller: Una vieja me ofreció medio dátil por llevarla. Me reí y seguí mi camino.
+Dunecaller (tristeza): Esa tarde la arena se lo llevó todo. Me encontró ella. Partió el dátil y me dio la mitad.
+Dunecaller (neutral): Un hombre rico me habría dado una corona. Aquella vieja me dio medio mundo.
+Ulu (duda): ¿Y el hueso?
+Dunecaller mira hacia arriba, a las hojas. No hace falta que conteste.
+Apoya las manos en las rodillas para levantarse. Hoy le cuesta un poco más que de costumbre.
+Le ofreces tu cantimplora. La mitad.
+El viejo te observa. Mira la cantimplora. Vuelve a mirarte, como si recordara a alguien.
+Dunecaller (alegre): Buen trato.
+Bebe un sorbo y acepta tu mano. Heru, su jerbo, da dos saltitos en lo alto de la duna.
 
 === derrota
 [fondo: desierto]

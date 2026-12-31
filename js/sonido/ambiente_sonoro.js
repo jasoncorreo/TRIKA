@@ -15,7 +15,7 @@ Game.SONIDO_DE_FONDO = {
 	claro_santuarios: "bosque", pozas_luna: "pozas", atajo_rio: "arroyo", cruce_caminos: "bosque", camino_ferrum: "altura",
 	plaza_reloj: "reloj", casa_empenos: "tienda", sotano_estatuas: "sotano", galeria_horas: "reloj", tejados: "altura", canales: "canal", coliseo: "arena", vivero_entrada: "bosque", vivero_fondo: "agua", astillero_dique: "taller", astillero_bodega: "sotano",
 	mercado_abierta: "mercado", mercado_cerrada: "mercado", talleres: "taller", pararrayos: "tormenta", cima_tormenta: "tormenta", cima_calma: "altura",
-	convocatoria_luces: "noche", despertar_tablero: "nexo", espiritu_candado: "nexo", estatua_sin_rostro: "sotano",
+	convocatoria_luces: "noche", despertar_tablero: "nexo", espiritu_candado: "nexo", estatua_sin_rostro: "sotano", sotano_murales: "sotano",
 	final_mano_abierta: "bosque", final_mano_cerrada: "altura",
 	costa: "mar", islas_cielo: "altura", isla_niebla: "isla", glaciar: "hielo", crater: "volcan", desierto: "desierto", zona_muerta: "pantano",
 	// fondos de batalla
@@ -27,7 +27,7 @@ Game.SONIDO_DE_LUGAR = {
 	"umbra/molen": "noche", "umbra/faroles": "noche", "umbra/quemado": "quemado", "umbra/molino_greta": "molino", "umbra/pozas": "pozas",
 	"umbra/atajo_rio": "arroyo", "umbra/camino": "altura",
 	"ferrum/plaza": "reloj", "ferrum/sotano": "sotano", "ferrum/tejados": "altura", "ferrum/canales": "canal", "ferrum/coliseo": "arena", "ferrum/astillero": "taller", "umbra/vivero": "bosque", "ferrum/mercado": "mercado",
-	"ferrum/talleres": "taller", "ferrum/galeria": "reloj"
+	"ferrum/talleres": "taller", "ferrum/galeria": "reloj", "umbra/templo": "bosque", "ferrum/desvan": "reloj", "ferrum/relojeria": "tienda"
 };
 
 /**
@@ -41,7 +41,9 @@ Game.VOZ_DE = {
 	edda_krell: ["mujer", 0.84], lotte_brenn: ["mujer", 1.02], maren: ["mujer", 1], vesna: ["mujer", 1.04], invocadora_tormentas: ["mujer", 1.08],
 	bram_kessel: ["hombre", 1.08], otto: ["hombre", 0.96], hob_calder: ["hombre", 0.88], corvin_dast: ["hombre", 0.94], ivo_sarn: ["hombre", 1.12],
 	lorne_vey: ["hombre", 1.04], oren: ["hombre", 0.92], invocador_viento: ["hombre", 1.06], brann: ["hombre", 0.8], invocador_desierto: ["hombre", 0.9],
-	varek: ["hombre", 0.86], encadenador: ["hombre", 0.83], paso_curioso: ["hombre", 1.14], paso_calculista: ["mujer", 0.94], paso_veterano: ["hombre", 0.87]
+	varek: ["hombre", 0.86], encadenador: ["hombre", 0.83], doxy: ["mujer", 1.1], tik: ["mujer", 1.16], tok: ["mujer", 1.05], anunciador: ["hombre", 1.06], quincy_tack: ["hombre", 0.98], paso_curioso: ["hombre", 1.14], paso_calculista: ["mujer", 0.94], paso_veterano: ["hombre", 0.87],
+	rugo: ["hombre", 0.8], lord_gideon: ["hombre", 0.86], lazuli: ["mujer", 1.09], candy_pop: ["mujer", 1.12], ventisca: ["mujer", 0.96], rosalind: ["mujer", 1.03], ambar: ["mujer", 0.84], honey: ["nino", 1.14],
+	billy: ["hombre", 0.92], gideon_pod: ["hombre", 1.1], alistair: ["hombre", 0.9], rowan: ["hombre", 1], sparky: ["nino", 0.98]
 };
 
 Game.Sonoro = (function() {

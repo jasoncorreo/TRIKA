@@ -39,7 +39,7 @@ prueba('la correspondencia que pidió el usuario: molino, bosque, volcán y mar'
 });
 prueba('todos los personajes tienen voz, y no hay voces de personajes que no existen', () => {
 	const {G} = mundo();
-	assert.deepStrictEqual(Object.keys(datos.NPCS).filter(k => !G.VOZ_DE[k]), []);
+	assert.deepStrictEqual(Object.keys(datos.NPCS).filter(k => !G.VOZ_DE[k] && !/^\(/.test(datos.NPCS[k].f.al_ganar[0])), []);   // quien solo hace gestos no lleva voz
 	assert.deepStrictEqual(Object.keys(G.VOZ_DE).filter(k => !datos.NPCS[k]), []);
 });
 prueba('los archivos de la lista existen y, si hay alguno, están todos los lugares y voces', () => {

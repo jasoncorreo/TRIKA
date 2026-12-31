@@ -114,7 +114,7 @@
      "threat": 1.2
     }
    },
-   "aviso": "Cuenta cada punto de maná y casi nunca exhuma. Con tiempo, se le acaba."
+   "aviso": "Parece despistado, pero cuenta cada punto de maná y casi nunca exhuma."
   },
   "hob_calder": {
    "corto": "HOB",
@@ -294,7 +294,7 @@
    "aviso": "Vive de los bonos y de las jugadas enormes. No le dejes montar una."
   },
   "brann": {
-   "corto": "BRANN",
+   "corto": "BARDIN",
    "mazo": 70,
    "prefiere": "",
    "color": "#a8432a",
@@ -350,7 +350,48 @@
      "capture": 2.4
     }
    },
-   "aviso": "Quiere capturarlo todo. Que cada carta tuya le cueste."
+   "aviso": "Quiere capturarlo todo. Que cada carta tuya le cueste.",
+   "secreto": true
+  },
+  "doxy": {
+   "corto": "MOXY",
+   "mazo": 100,
+   "prefiere": "abierta",
+   "color": "#a56be0",
+   "elemento": 0,
+   "secreto": true,
+   "ia": {
+    "ofensivo": 0.4,
+    "pesos": {
+     "line": 1.4
+    }
+   },
+   "aviso": "Con ella no sé si miente. Ten cuidado: no tengo ni idea de cómo juega."
+  },
+  "tik": {
+   "corto": "TIK",
+   "mazo": 0,
+   "prefiere": "abierta",
+   "color": "#e0525a",
+   "con": "tok"
+  },
+  "tok": {
+   "corto": "TOK",
+   "mazo": 0,
+   "prefiere": "abierta",
+   "color": "#5b9bea"
+  },
+  "anunciador": {
+   "corto": "FELIX",
+   "mazo": 0,
+   "prefiere": "abierta",
+   "color": "#c23a78"
+  },
+  "quincy_tack": {
+   "corto": "QUINCY",
+   "mazo": 0,
+   "prefiere": "cerrada",
+   "color": "#5fa889"
   },
   "paso_curioso": {
    "corto": "CAMINANTE",
@@ -401,6 +442,194 @@
     }
    },
    "aviso": "Va de frente y busca líneas. Córtale la tercera casilla y se enfría."
+  },
+  "rugo": {
+   "corto": "RUGO",
+   "mazo": 8,
+   "prefiere": "",
+   "color": "#c0392b",
+   "gusta": {
+    "lado": 10
+   },
+   "ia": {
+    "ofensivo": 1,
+    "pesos": {
+     "capture": 1.5,
+     "line": 1.4,
+     "threat": 0.3
+    }
+   },
+   "aviso": "Pega muy fuerte y no mira dónde. Cúbrete y déjalo gastar sus cartas grandes."
+  },
+  "lord_gideon": {
+   "corto": "GIDEON",
+   "mazo": 100,
+   "prefiere": "",
+   "color": "#d9a92f",
+   "mana": 245,
+   "ia": {
+    "pesos": {
+     "threat": 1.3,
+     "line": 1.2
+    }
+   },
+   "aviso": "Piensa de maravilla, pero sus cartas son flojas. En un choque directo ganas tú."
+  },
+  "lazuli": {
+   "corto": "CASCABEL",
+   "mazo": 64,
+   "prefiere": "",
+   "color": "#c9474f",
+   "gusta": {"cartas": [1158, 1333, 1424, 1475, 1539, 2125, 2147, 2166, 2277, 2469, 2482, 3272, 3586, 3815, 3888, 4463, 4687, 5133, 5135, 5288, 5627, 5754, 6349, 6363, 6743, 7869, 8138, 8416, 8444, 8568, 8572, 8726]},
+   "ia": {
+    "pesos": {
+     "capture": 1.3,
+     "threat": 1.1
+    }
+   },
+   "aviso": "Cartas de todos los elementos. Si te dice «mira aquí», mira para el otro lado."
+  },
+  "valeria": {
+   "corto": "VALERIA",
+   "mazo": 70,
+   "prefiere": "",
+   "color": "#8a6335",
+   "ia": {
+    "pesos": {
+     "threat": 1.9,
+     "capture": 0.8,
+     "line": 0.8
+    }
+   },
+   "aviso": "Se encierra y espera. Ten paciencia y busca sus lados bajos."
+  },
+  "candy_pop": {
+   "corto": "CANDY POP",
+   "mazo": 11,
+   "prefiere": "",
+   "color": "#ef6fae",
+   "ia": {
+    "azar": 1
+   },
+   "aviso": "Ni ella sabe qué hará. Y no aceptes el caramelo rojo. El verde, menos."
+  },
+  "ventisca": {
+   "corto": "VENTISCA",
+   "mazo": 84,
+   "prefiere": "",
+   "color": "#b8302a",
+   "elemento": 5,
+   "ia": {
+    "azar": 1
+   },
+   "aviso": "Cartas de hielo y un plan distinto cada vez. Si sonríe, es que vas bien."
+  },
+  "rosalind": {
+   "corto": "ROSALIND",
+   "mazo": 47,
+   "prefiere": "",
+   "color": "#b01c2c",
+   "elemento": 8,
+   "elemento2": 3,
+   "ia": {
+    "azar": 1
+   },
+   "aviso": "Bosque y tierra, sin plan fijo. Habla para distraerte: tú cuenta las casillas."
+  },
+  "ambar": {
+   "corto": "ÁMBAR",
+   "mazo": 1,
+   "prefiere": "",
+   "color": "#e0a020",
+   "elemento": 3,
+   "ia": {
+    "ofensivo": 1,
+    "pesos": {
+     "capture": 1.5,
+     "line": 1.4,
+     "threat": 0.3
+    }
+   },
+   "aviso": "Juega como un alud: de frente y sin mirar. Cúbrete y contesta después."
+  },
+  "honey": {
+   "corto": "HONEY",
+   "mazo": 6,
+   "prefiere": "",
+   "color": "#f0c030",
+   "ia": {
+    "azar": 1
+   },
+   "aviso": "Va de flor en flor, sin plan. Muy dulce, pero cuidado con el aguijón."
+  },
+  "billy": {
+   "corto": "BILLY",
+   "mazo": 47,
+   "prefiere": "",
+   "color": "#6f8a4a",
+   "elemento": 7,
+   "ia": {
+    "pesos": {
+     "threat": 1.2,
+     "capture": 1.1
+    }
+   },
+   "aviso": "Cartas de veneno. No intentes entenderlo: mira el tablero."
+  },
+  "gideon_pod": {
+   "corto": "POD",
+   "mazo": 11,
+   "prefiere": "",
+   "color": "#7fb83a",
+   "elemento": 8,
+   "ia": {
+    "pesos": {
+     "line": 1.2,
+     "threat": 1.1
+    }
+   },
+   "aviso": "Cartas de bosque y paciencia de jardinero. Córtale la línea antes de que crezca."
+  },
+  "alistair": {
+   "corto": "PENDELTON",
+   "mazo": 100,
+   "prefiere": "",
+   "color": "#7a2a40",
+   "ia": {
+    "pesos": {
+     "threat": 1.4,
+     "line": 1.3,
+     "capture": 1.2
+    }
+   },
+   "aviso": "De los más difíciles del sorteo: calcula cada hueco. No le regales ninguno."
+  },
+  "rowan": {
+   "corto": "ROWAN",
+   "mazo": 84,
+   "prefiere": "",
+   "color": "#a31f2a",
+   "elemento": 8,
+   "elemento2": 3,
+   "ia": {
+    "azar": 1
+   },
+   "aviso": "Bosque y tierra, y casi ninguna pista. Cada partida la juega distinta."
+  },
+  "sparky": {
+   "corto": "SPARKY",
+   "mazo": 1,
+   "prefiere": "",
+   "color": "#f2b632",
+   "elemento": 4,
+   "ia": {
+    "ofensivo": 0.8,
+    "pesos": {
+     "line": 1.3,
+     "capture": 1.2
+    }
+   },
+   "aviso": "Cartas de rayo y muchísima prisa. Espera a que se equivoque solo."
   }
  },
  "npcs_propios": [],
@@ -496,16 +725,29 @@
    117
   ]
  },
+ "figuras": {
+  "remiendo": [
+   "Remiendo",
+   "img/aventura/mentores/remiendo_gigante.webp",
+   1.12
+  ],
+  "prisa": [
+   "Prisa",
+   "img/aventura/figuras/prisa.webp",
+   1,
+   "ancha"
+  ]
+ },
  "fondos": {
   "molino_interior": [
-   "Viejo molino de Molen",
+   "Viejo molino de Greenland",
    "#1d2740",
    "#4a3526",
    "#15100d",
    "img/aventura/fondos/molino_interior.jpg"
   ],
   "molen_noche": [
-   "Molen de noche",
+   "Greenland de noche",
    "#1b1f45",
    "#5a4a3a",
    "#14131c",
@@ -587,6 +829,13 @@
    "#33404c",
    "#0b0f14",
    "img/aventura/fondos/sotano_estatuas.webp"
+  ],
+  "sotano_murales": [
+   "Murales del sótano",
+   "#1b2a3c",
+   "#4a4436",
+   "#0b0f14",
+   "img/aventura/fondos/sotano_murales.webp"
   ],
   "galeria_horas": [
    "Galería de las horas detenidas",
@@ -793,6 +1042,10 @@
   ]
  },
  "musica": {
+  "moxy": [
+   "menu3",
+   "menu2"
+  ],
   "mapa": [
    "calma1",
    "calma4",

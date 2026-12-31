@@ -1,0 +1,103 @@
+# Moxy errante (Yei, 30-dic-2026): aparece de vez en cuando en cualquier lugar ya superado. No aporta nada a la historia: es un alivio cómico.
+# La clave interna sigue siendo «doxy». Cada encuentro cuenta una variante. Lo que da y lo que deja: Game.Bazar.encuentro (aventura/bazar.json).
+[título: Alguien discute con un sapo]
+
+=== antes
+[fondo: lugar]
+[música: moxy]
+[varía]
+Una mujer con orejas de liebre pelea con una puerta y una ganzúa oxidada. La puerta no tiene pared. Un sapo con sombrero sostiene el farol.
+[entra: Moxy (duda) derecha]
+Moxy (duda): Oye, Matamoscas, ¿te imaginas qué se sentiría ser un NPC en un videojuego?
+Matamoscas: No tengo idea de qué es un NPC.
+Moxy (alegre): ¡Yo tampoco! Pero sería genial, ¿no?
+Matamoscas: ¿Y dónde queda ese lugar llamado videojuego?
+Moxy (alegre): ¡Ni idea! Pero sería divertido ir, ¿no crees?
+Matamoscas: No. Ya nos prohibieron la entrada en muchos sitios. No quiero hacer más larga la lista.
+La ganzúa se parte. Los dos miran hacia ti a la vez.
+[o]
+Una mujer con orejas de liebre corre en círculos. Lleva un calcetín en cada mano y otro en la oreja.
+[entra: Moxy (enojo) derecha]
+Moxy (enojo): ¡El sol me robó un calcetín! ¡Otra vez! ¡A plena luz del día!
+Matamoscas: Lo llevas en la oreja.
+Moxy (sorpresa): ¡Eso es justo lo que diría el sol!
+[o]
+Alguien vacía sus bolsillos en el suelo: lana, lana, una cuchara, más lana.
+[entra: Moxy (enojo) derecha]
+Moxy (enojo): ¡Los duendes! ¡Se me meten de noche en los bolsillos y me enredan la lana!
+Matamoscas: ¿Y para qué guardas lana?
+Moxy (duda): Para... para...
+Moxy (alegre): ¡Para los duendes!
+[o]
+[entra: Moxy (alegre) derecha]
+Moxy (alegre): ¿Quién es un buen chico? ¡Toma, queso!
+Matamoscas: Soy un sapo. Y no tolero la lactosa. Te lo dije mil veces.
+Moxy (tristeza): Pobrecito. Cuando tiene hambre, ladra raro.
+El sapo mira el queso. El queso, de algún modo, también lo mira a él.
+[o]
+[entra: Moxy (alegre) derecha]
+Ulu (duda): Perdona... Esas orejas, ¿son tuyas?
+Moxy (alegre): ¡Claro! ¡Las gané apostando! En una carrera, contra una zanahoria.
+Matamoscas: La semana pasada fue contra un notario.
+Moxy (sorpresa): ¡El notario iba montado en la zanahoria!
+[o]
+Una mujer con orejas de liebre estudia un mapa del revés. No es un mapa. Es una servilleta.
+[entra: Moxy (alegre) derecha]
+Moxy (alegre): ¡Aquí! ¡Se cava aquí! ¡Hay una equis!
+Matamoscas: Es un fideo.
+Moxy (sorpresa): ¡Un fideo en forma de equis! ¡Eso vale el doble!
+[fin]
+[incluye: moxy_presenta]
+[varía]
+Moxy (alegre): ¿Amigo o enemigo? ¡Da igual! ¡Si te gano, me quedo con tus zapatos!
+[o]
+Moxy (alegre): ¡Juguemos! Si gano, me das tu sombra. Si pierdo, me la prestas.
+[o]
+Moxy (alegre): ¡Una partida! ¡Rápido! ¡Antes de que se despierten las piedras!
+[fin]
+[duelo: doxy]
+
+=== repetir
+[fondo: lugar]
+[música: moxy]
+[entra: Moxy (alegre) derecha]
+[varía]
+Moxy (sorpresa): ¡Volviste! ¿O no te fuiste? ¿O fui yo?
+Matamoscas: Por favor, juega. Es la única manera de que se calle.
+[o]
+Moxy (alegre): Matamoscas apostó contra mí. ¡Qué perro tan leal!
+[fin]
+[duelo: doxy]
+
+=== victoria
+[fondo: lugar]
+[música: moxy]
+[entra: Moxy (sorpresa) derecha]
+[varía]
+Moxy (sorpresa): ¡Perdí! ¡Qué bien! Espera... ¿Es bueno perder?
+Matamoscas: No.
+[o]
+Moxy (alegre): ¡Te dejé ganar! ¿O me dejé perder? ¡Una de las dos la hice yo!
+Matamoscas: Ninguna.
+[o]
+Moxy (tristeza): Se acabó. Mi carrera de mecanógrafa, por los suelos.
+Matamoscas: Era un juego de cartas.
+[fin]
+[incluye: moxy_se_va]
+
+=== derrota
+[fondo: lugar]
+[música: moxy]
+[entra: Moxy (alegre) derecha]
+[varía]
+Moxy (alegre): ¡Gané! ¡Los zapatos! ¡Dame los zapatos! ...No, quédatelos. Tengo los pies en otra parte.
+Matamoscas: Los tiene en los guantes.
+[o]
+Moxy (sorpresa): ¿Gané yo? ¿Seguro? ¡Matamoscas, apúntalo! ¡Con dibujos!
+Matamoscas: Ya lo apunté. Está triste, el dibujo.
+[o]
+Moxy (alegre): ¡Victoria! ¡Que toque la orquesta!
+Matamoscas croa una vez. Muy bajito. Por compromiso.
+[fin]
+Moxy (alegre): ¡Adiós, persona! ¡Cuida bien de tus rodillas!
+[incluye: moxy_palomitas]

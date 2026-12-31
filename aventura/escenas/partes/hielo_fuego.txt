@@ -1,0 +1,14 @@
+# El camino entre el hielo y el fuego (texto de Yei, 30-dic-2026): se cuenta donde se gana al segundo de los dos. Abre la «Ruta de la ceniza helada».
+Vesna (neutral): Intento tender un puente de hielo que aguante el calor de aquí al lado. Ciento cuarenta y tres diseños descartados.
+Bardin (alegre): Yo llevo semanas enfriando un camino de roca fundida. A soplidos.
+Se quedan callados. A ninguno se le había ocurrido pedirle ayuda al otro.
+[sonido: ELEM_FUEGO]
+El fuego moldea la piedra y el hielo la enfría. Antes del anochecer, la ruta entre las dos tierras queda abierta.
+Vesna (neutral): Ciento cuarenta y cuatro.
+Bardin (duda): ¿Qué cosa?
+Vesna (alegre): La solución que no había considerado.
+Bardin le ofrece una taza de chocolate caliente.
+Bardin (alegre): ¿Tenías planes para esta tarde?
+Vesna abre su cuaderno, mira una página llena de anotaciones y arranca la hoja.
+Vesna (neutral): Ahora no.
+A sus pies, su zorro de seis colas no se mueve, digno como una estatua. En el hielo, su reflejo las agita todas.

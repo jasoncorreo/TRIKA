@@ -14,6 +14,7 @@ t.sb.document.getElementById = el;
 const almacen = {};
 G.__ls = {getItem: k => (k in almacen ? almacen[k] : null), setItem: (k, v) => { almacen[k] = String(v); }, removeItem: k => { delete almacen[k]; }};
 t.global('window.localStorage = Game.__ls');
+const alas = (h, d) => { A.ahora = () => new Date(2026, 11, d || 29, h, 30); }; alas(12);   // de día: ninguna visita rara se cuela en las demás pruebas
 const limpio = () => { for (const k in almacen) delete almacen[k]; A.salir(); G.Progreso.partida = null; };
 const recorre = (l, f) => l.forEach(o => { f(o); if (o.o === 'si') { recorre(o.a, f); recorre(o.b, f); } if (o.o === 'varia') o.l.forEach(x => recorre(x, f)); });
 const resumen = (nodo, npc, ganador, mas) => Object.assign({nodo, npc, ganador, motivo: 'vida', turnosPropios: 14, segundosActivos: 900, vidaFinal: 6, exhumaciones: 1}, mas);
@@ -75,11 +76,11 @@ prueba('datos: rutas entre lugares que existen, rivales con nivel, escenas, mús
 			(n.requiere || []).forEach(x => cierto(A.nodo(x), id + ' requiere ' + x));
 			if (n.region) { cierto(G.AVENTURA_REGIONES[n.region] && A.nodo(G.AVENTURA_REGIONES[n.region].fin), id); continue; }
 			cierto(G.ESCENAS[n.escena], id + ' sin escena');
-			[].concat(n.npc && n.npc !== 'paso_*' ? n.npc : [], n.duelos || [], n.practica || [], Object.values(n.npcSegunMano || {})).forEach(q => cierto(G.NPCS[q] && G.NIVELES_IA[G.NPCS[q].rango], id + ': rival ' + q));
+			[].concat(n.npc && n.npc !== 'paso_*' ? n.npc : [], n.duelos || [], n.practica || [], n.retador ? n.retador.npc : [], Object.values(n.npcSegunMano || {})).forEach(q => cierto(G.NPCS[q] && G.NIVELES_IA[G.NPCS[q].rango], id + ': rival ' + q));
 			[].concat(typeof n.tienda === 'object' ? Object.values(n.tienda) : n.tienda || []).forEach(q => cierto(G.NPCS[q].tienda && G.Economia.SETS[q], id + ': tienda ' + q));
 			[].concat(typeof n.musica === 'object' ? Object.values(n.musica) : n.musica || []).forEach(m => cierto(G.MUSICA_LUGARES[m], id + ': música ' + m));
 			if (n.carta) cierto(G.CARTAS_HISTORIA[n.carta], id + ': carta ' + n.carta);
-			if (n.abre) cierto(H.buscar(n.abre), id + ': hazaña ' + n.abre);
+			if (n.abre) cierto(/^(mapa|compra):/.test(n.abre) || H.buscar(n.abre), id + ': hazaña ' + n.abre);   // lo que abre una compra lo comprueba tools/escenas.js
 		}
 	}
 	for (const k in G.CARTAS_HISTORIA) cierto(A.cartaHistoria(k) && G.cartaDisponible(A.cartaHistoria(k)), 'carta sin asignar o sin imagen: ' + k);
@@ -94,7 +95,7 @@ prueba('datos: rutas entre lugares que existen, rivales con nivel, escenas, mús
 prueba('escenas: todos los sonidos existen y el secreto de la saga no aparece en ningún texto', () => {
 	for (const e in G.ESCENAS) for (const s in G.ESCENAS[e].s) recorre(G.ESCENAS[e].s[s], o => {
 		if (o.o === 'sonido') cierto(G.Sound[o.v] || G.SONIDO_VARIANTES[o.v], e + ': sonido ' + o.v);
-		if (o.o === 'fondo') cierto(G.FONDOS[o.v], e + ': fondo ' + o.v);
+		if (o.o === 'fondo') cierto(o.v === 'lugar' || G.FONDOS[o.v], e + ': fondo ' + o.v);
 		if (o.o === 'musica') cierto(G.MUSICA_LUGARES[o.v], e + ': música ' + o.v);
 	});
 	{ const fs = require('fs'), l = require('path').join(__dirname, '../aventura/lore/prohibidos.txt'), todo = JSON.stringify([G.ESCENAS, G.NPCS, G.HITOS]).toLowerCase(); if (fs.existsSync(l)) for (const p of fs.readFileSync(l, 'utf8').split(/\r?\n/).filter(Boolean)) cierto(todo.indexOf(p.toLowerCase()) < 0, 'palabra reservada del lore'); }
@@ -146,7 +147,7 @@ prueba('guardado: del formato antiguo se conserva lo ganado; lo dañado se ignor
 prueba('los espíritus de las cartas no juegan: ninguno es rival, tendero ni práctica, y todo rival es un invocador', () => {
 	const esp = Object.keys(G.CARTAS_HISTORIA).filter(k => G.CARTAS_HISTORIA[k][1]), mapas = [G.AVENTURA].concat(Object.values(G.AVENTURA_REGIONES)); let n = 0;
 	eq(esp.filter(k => G.NPCS[k]), [], 'un espíritu en la lista de invocadores');
-	mapas.forEach(g => Object.values(g.NODOS).forEach(o => [o.npc, o.practica].concat(o.duelos || [], Object.values(o.npcSegunMano || {}), typeof o.tienda === 'object' ? Object.values(o.tienda || {}) : o.tienda).filter(Boolean).forEach(q => { n++; cierto(q === 'paso_*' || G.NPCS[q], q + ' no es un invocador'); })));
+	mapas.forEach(g => Object.values(g.NODOS).forEach(o => [o.npc, o.practica, o.retador && o.retador.npc].concat(o.duelos || [], Object.values(o.npcSegunMano || {}), typeof o.tienda === 'object' ? Object.values(o.tienda || {}) : o.tienda).filter(Boolean).forEach(q => { n++; cierto(q === 'paso_*' || G.NPCS[q], q + ' no es un invocador'); })));
 	cierto(n > 20, 'lugares revisados'); cierto(/nv-espiritu/.test(G.NovelaUI.htmlFigura('molen', 'neutral')) && !/nv-candado/.test(G.NovelaUI.htmlFigura('molen', 'neutral')) && /nv-candado/.test(G.NovelaUI.htmlFigura('candado', 'candado')), 'una carta se ve como carta, y con candado se nota');
 });
 
@@ -186,7 +187,7 @@ prueba('rivales: la mitad del mazo es de su elemento, el mazo es legal, y su man
 	for (const q in G.NPCS) {
 		const n = G.NPCS[q]; if (!n.mazo || !n.rango) continue;
 		const l = A.mazoDe(n), base = E.mazoHecho(G.CARTAS, n.mazo), r = G.Mazos.estado(l); cierto(r.valido, q + ': mazo ilegal'); cierto(l.every(id => G.cartaDisponible(id)) && new Set(l).size === l.length, q + ': carta sin ilustración o repetida'); eq(l.length, base.length, q); eq(A.mazoDe(n), l, q + ': siempre el mismo');
-		if (n.elemento) { con++; cierto(l.filter(id => A.elementoDe(G.Album.carta(id)) === n.elemento).length >= Math.round(l.length / 2), q + ': no se nota su elemento'); } else base.forEach((c, i) => { if (G.cartaDisponible(c.id)) eq(l[i], c.id, q); });
+		if (n.elemento) { con++; cierto(l.filter(id => [n.elemento, n.elemento2].indexOf(A.elementoDe(G.Album.carta(id))) >= 0).length >= Math.round(l.length / 2), q + ': no se nota su elemento'); } else if (!n.gusta && !n.mana) base.forEach((c, i) => { if (G.cartaDisponible(c.id)) eq(l[i], c.id, q); });
 		const ia = {nivel: G.NIVELES_IA[n.rango]}; A.darEstilo(ia, n);
 		if (n.ia) cierto(ia.nivel !== G.NIVELES_IA[n.rango] && Object.keys(n.ia.pesos || {}).every(k => ia.nivel.pesos[k] >= 0), q + ': sin estilo'); else cierto(ia.nivel === G.NIVELES_IA[n.rango], q);
 	}
@@ -210,7 +211,7 @@ prueba('combate: premio en nudos, escena de victoria una sola vez y con su carta
 	r = A.alTerminar(resumen('umbra/molen', 'milo', 1, {exhumaciones: 0, vidaFinal: 15})); eq([r.primera, r.escena, r.premio.total], [true, true, 20 * 3 + 10]); cierto(r.abre.indexOf('umbra/faroles') >= 0, 'abre Faroles');
 	A.alTerminar(resumen('umbra/molen', 'milo', -1)); eq(A.escenaPendiente(A.leer()).sec, 'victoria', 'la victoria sigue pendiente');
 	const c = contar('t1_c1_convocatoria', 'victoria', {nodo: 'umbra/molen', npc: 'milo'}); eq(c.dado.cartas.map(x => [x.clave, x.repetida]), [['molen', 0]]);
-	const a = G.Album.leer().cartas[A.cartaHistoria('molen')]; eq([a.e, a.o], ['o', 'Molen'], 'en el Álbum, con su origen'); eq(G.Album.ficha(A.cartaHistoria('molen')).origen, 'Molen');
+	const a = G.Album.leer().cartas[A.cartaHistoria('molen')]; eq([a.e, a.o], ['o', 'Greenland'], 'en el Álbum, con su origen'); eq(G.Album.ficha(A.cartaHistoria('molen')).origen, 'Greenland');
 	const nudos = A.leer().nudos, otra = A.leer(); eq([A.darCarta('molen', otra, 'x').repetida, otra.nudos], [30, nudos + 30], 'repetida: nudos');
 	eq(A.alTerminar(resumen('umbra/molen', 'milo', 1)).escena, false, 'ya vista'); eq(A.alTerminar(resumen('umbra/molen', 'milo', 0)).premio.total, G.ECONOMIA.empate, 'empate');
 	eq(A.alTerminar(resumen('umbra/molen', 'milo', -1, {motivo: 'rendicion'})).premio.total, -5, 'rendirse cuesta lo mismo que perder');
@@ -305,7 +306,7 @@ prueba('mapa: lugares, estados y secretos sin delatar; ficha con rival, requisit
 	limpio(); contar('prologo', 'antes'); let v = A.leer(), h = U.htmlMapa('', v, 'agua'); const mal = /undefined|NaN|\[object/;
 	cierto(!/Isla|Claro quemado/.test(h) && /Bosque, disponible/.test(h) && /Un rumor de olas, entre nubes/.test(h) && !/Arena|Nexo|Fuego|Ferrum/.test(h) && !mal.test(h), 'mundo');
 	cierto(/Entrar en Umbra/.test(U.htmlPanel('bosque', v)) && /Una barrera la cierra/.test(U.htmlPanel('arena', v)) && !/Maren/.test(U.htmlPanel('arena', v)), 'fichas');
-	h = U.htmlMapa('umbra', v, 'umbra/molen'); cierto(/Molen, capítulo 1, disponible/.test(h) && !/Claro|Atajo/.test(h) && !mal.test(h), 'región');
+	h = U.htmlMapa('umbra', v, 'umbra/molen'); cierto(/Greenland, capítulo 1, disponible/.test(h) && !/Claro|Atajo/.test(h) && !mal.test(h), 'región');
 	eq(U.acciones('umbra/molen', v).map(a => a.k), ['historia']); contar('t1_c1_convocatoria', 'antes', {nodo: 'umbra/molen', npc: 'milo'}); A.alTerminar(resumen('umbra/molen', 'milo', 1)); contar('t1_c1_convocatoria', 'victoria', {nodo: 'umbra/molen', npc: 'milo'}); v = A.leer();
 	eq(U.acciones('umbra/molen', v).map(a => a.k + (a.npc ? ':' + a.npc : '')), ['combatir:milo', 'historia', 'tienda:nell', 'combatir:novato_del_torneo', 'recordar']); cierto(/1 ganado, 0 perdidos/.test(U.htmlPanel('umbra/molen', v)), 'récord');
 	eq([U.haciaDonde('bosque', 37, v), U.haciaDonde('umbra/molen', 39, v) !== null, U.haciaDonde('agua', 37, v)], ['nexoO', true, null]);
@@ -323,12 +324,101 @@ prueba('pantallas: el mapa cuenta la escena pendiente, la escena lleva al combat
 	for (const q in G.NPCS) for (const e of ['neutral', 'alegre', 'enojo', 'sorpresa', 'tristeza', 'duda']) cierto(!/undefined|NaN/.test(NU.htmlFigura(q, e)), 'figura ' + q);
 });
 
-prueba('práctica: Rookie saluda antes, cada vez distinto; las respuestas enseñan su mano; el premio se desglosa', () => {
+prueba('práctica: Rookie saluda antes, cada vez distinto; las respuestas no delatan su mano; el premio se desglosa', () => {
 	limpio(); const o = {nodo: 'umbra/molen', npc: 'novato_del_torneo'}, a = contar('practica_novato_del_torneo', 'antes', o), b = contar('practica_novato_del_torneo', 'antes', o);
 	eq([a.fin.duelo, a.dicho.join() === b.dicho.join(), A.leer().superados], ['novato_del_torneo', false, []]);
-	const h = NU.htmlOpciones(['x', 'y', 'z'], [{m: 'abierta'}, {m: 'cerrada'}, {}]); eq([h.split('<svg').length, /Mano abierta/.test(h), /Mano cerrada/.test(h), /undefined/.test(h)], [3, true, true, false]);
+	const h = NU.htmlOpciones(['x', 'y', 'z'], [{m: 'abierta'}, {m: 'cerrada'}, {}]); eq([h.split('<button').length, /<svg|mano|abierta|cerrada|undefined/i.test(h)], [4, false]);
 	const p = G.Economia.premio(resumen('x', 'milo', 1, {vidaFinal: 12, exhumaciones: 0}), 'APRENDIZ', 0, false); eq([p.detalle.length, p.detalle.reduce((s, y) => s + y[1], 0)], [3, p.total]);
 	eq(G.Economia.premio(resumen('x', 'milo', 1, {motivo: 'triada', vidaFinal: 12, exhumaciones: 0}), 'APRENDIZ', 3, false).detalle.reduce((s, y) => s + y[1], 0), G.Economia.premio(resumen('x', 'milo', 1, {motivo: 'triada', vidaFinal: 12, exhumaciones: 0}), 'APRENDIZ', 3, false).total);
+});
+
+prueba('las dos manos se turnan arriba en pantalla, siempre igual, y se guarda la posición del guion', () => {
+	let n = 0, abierta = 0;
+	for (const e in G.ESCENAS) for (const s in G.ESCENAS[e].s) recorre(G.ESCENAS[e].s[s], o => {
+		if (o.o !== 'elige') return;
+		const orden = NU.ordenOpciones(o.id, o.l); eq(orden.slice().sort(), o.l.map((x, i) => i), o.id); eq(NU.ordenOpciones(o.id, o.l), orden);
+		if (!o.l.some(x => x.m)) return eq(orden, o.l.map((x, i) => i), 'sin manos no se mueve ' + o.id);
+		n++; if (o.l[orden.find(i => o.l[i].m)].m === 'abierta') abierta++;
+	});
+	cierto(n >= 20 && Math.abs(abierta - n / 2) <= n * 0.15, 'reparto ' + abierta + ' de ' + n);
+	const op = [{m: 'abierta'}, {m: 'cerrada'}], id = ['c2_farol_somna', 'c5_candado', 't1_c6_piezas', 't1_c6_descanso'].find(i => NU.ordenOpciones(i, op)[0] === 1);
+	cierto(/data-opcion="1"><i>1<\/i><span>B<.*data-opcion="0"><i>2<\/i><span>A</.test(NU.htmlOpciones(['A', 'B'], op, id)), 'el botón guarda la posición del guion');
+	const antes = [NU.paso, NU.elegir]; let dada = null; NU.paso = {tipo: 'elige', id, l: ['A', 'B'], op: {l: op}}; NU.elegir = i => { dada = i; };
+	try { NU.tecla(49); eq(dada, 1, 'la tecla 1 elige la de arriba'); NU.tecla(50); eq(dada, 0); } finally { NU.paso = antes[0]; NU.elegir = antes[1]; }
+});
+
+prueba('las dos manos son invisibles: ni en los textos, ni en las respuestas, ni en el diario', () => {
+	const nombra = /mano (abierta|cerrada)|dos manos|dos maneras de ser/i;
+	for (const e in G.ESCENAS) for (const s in G.ESCENAS[e].s) recorre(G.ESCENAS[e].s[s], o => (o.o === 'di' ? [o] : o.o === 'elige' ? o.l : []).forEach(x => cierto(!nombra.test(x.t), e + ': ' + x.t)));
+	['abierta', 'cerrada', ''].forEach(m => { limpio(); const v = A.leer(); v.mano = m; const h = U.htmlDiario(v); cierto(/Tu nombre/.test(h) && !/undefined/.test(h) && !/la mano|cómo tratas a los espíritus\.<\/p>/.test(h), 'diario ' + m); });
+});
+
+prueba('introducción: se ve una sola vez, cuenta el mundo y tu pueblo antes de que hable Ulu, y va centrada', () => {
+	limpio(); eq(A.escenaPendiente(A.leer()), {escena: 'prologo', sec: 'antes', nodo: '', npc: ''});
+	const S = N.crear('prologo', 'antes', A.leer()), intro = []; let p; do { p = N.avanzar(S); if (p.tipo === 'di' && !p.q) { intro.push(p.t); eq(S.cuento, 1, p.t); } } while (!p.q);
+	eq([p.q, S.cuento], ['ulu', 0], 'Ulu llega con la caja de siempre');
+	['magia es vida prestada', 'Gran Voluntad', 'sellados en cartas', 'invocadores', 'Convocatoria', 'Trono', 'Greenland es un pueblo', 'Aquí vives tú', 'molino viejo'].forEach(x => cierto(intro.join(' ').indexOf(x) >= 0, 'falta ' + x));
+	cierto(intro.length <= 16, 'corta: ' + intro.length);
+	contar('prologo', 'antes'); eq(A.escenaPendiente(A.leer()), null, 'no vuelve a salir');
+	const v = A.leer(); v.vistas['cierre_t1:antes'] = 1; cierto(A.nuevaTravesia(v)); eq(A.escenaPendiente(v).sec, 'otra_travesia', 'la siguiente travesía no la repite');
+	const antes = [NU.S, NU.uno], caja = {className: ''}; NU.S = {cuento: 1, v, mano: ''}; NU.uno = q => q === '.nv-caja' ? caja : null;
+	try { NU.decir({q: '', e: '', t: 'x'}, 0); eq(caja.className, 'nv-caja narra cuento'); NU.decir({q: 'ulu', e: 'habla', t: 'x'}, 0); eq(caja.className, 'nv-caja guia'); } finally { NU.S = antes[0]; NU.uno = antes[1]; }
+});
+
+prueba('hilos de la temporada: motivo del viaje, Bram ante el trato, dos precios en la torre y la nota de Mili', () => {
+	const linea = (r, x) => r.dicho.some(d => d.indexOf(x) >= 0);
+	[['por las cartas', 'Se camina'], ['hasta dónde', 'Se camina'], ['no lo sabías', 'nada']].forEach(([x], i) => {
+		limpio(); const c1 = contar('t1_c1_convocatoria', 'victoria', {nodo: 'umbra/molen'}, p => p.id === 'c1_motivo' ? i : 0); eq(linea(c1, 'Se camina igual'), i === 2);
+		cierto(linea(contar('t1_c4_cruce', 'victoria', {nodo: 'umbra/cruce'}), 'Tu lechuza dice'), 'Bram recuerda el motivo ' + i);
+		const f = contar('cierre_t1', 'antes', {nodo: 'x'}); cierto(linea(f, x) && linea(f, '¿Y ahora?') && linea(f, 'El oso te guarda sitio'), 'cierre ' + i);
+	});
+	limpio(); cierto(!linea(contar('cierre_t1', 'antes', {nodo: 'x'}), '¿Y ahora?'), 'una travesía ya empezada, sin motivo, no lo menciona');
+	[0, 1].forEach(m => {
+		limpio(); const c8 = contar('t1_c8_trato', 'victoria', {nodo: 'x'}, p => p.id === 'trato_mano' ? m : 0); eq([linea(c8, 'Bram va contigo. Pero'), linea(c8, 'Bram habría firmado')], [m === 0, m === 1]);
+		const c9 = contar('t1_c9_torre', 'victoria:' + (m ? 'tesa' : 'corvin_dast'), {nodo: 'x'}); eq([linea(c9, 'olla de avena'), linea(c9, 'Pan de mañana')], [m === 0, m === 1]); cierto(!linea(c9, 'conoces esa voz'));
+	});
+});
+
+prueba('rival que espera en un lugar (campo retador, con datos de prueba): solo tras su escena; duelo, cartas, revancha y otra travesía', () => {
+	limpio(); const T = 'ferrum/torre', I = 'ivo_sarn', v = A.vacio(), dice = t => ({o: 'di', q: I, e: 'neutral', t}), abre = [{o: 'fondo', v: 'plaza_reloj'}, {o: 'entra', q: I, e: 'neutral', p: 'd'}];
+	A.nodo(T).retador = {npc: I, escena: 'reto_prueba', tras: 'cierre_t1', aviso: 'Hay luz en la Torre del Reloj.', acercarse: 'Acercarse a la mesa'};
+	G.ESCENAS.reto_prueba = {t: 'Prueba', s: {antes: abre.concat(dice('Antes.'), {o: 'duelo', q: I}), repetir: abre.concat(dice('Otra vez.'), {o: 'duelo', q: I}), victoria: abre.concat(dice('Ganaste.')), derrota: abre.concat(dice('Perdiste.'))}};
+	const suyos = v => U.acciones(T, v).filter(x => x.npc === I).map(x => x.t), sigue = () => { for (let i = 0; i < 400 && NU.abierta(); i++) if (NU.paso.tipo === 'elige') NU.elegir(0); else NU.saltar(); };
+	A.ids('ferrum').forEach(id => { if (!/tejados|mercado|galeria/.test(id)) v.superados.push(id); }); v.superados.push('veneno'); v.mano = 'abierta'; v.contadores.jugadas = 9; v.vistas['prologo:antes'] = v.vistas['t1_c9_torre:antes'] = 1;
+	eq([A.retador(T, v), A.retadorNuevo(v), suyos(v)], [null, null, []], 'antes del cierre no está'); cierto(!/presentado|Ivo/.test(U.htmlPanel(T, v)), 'ni se insinúa'); A.guardar(v);
+	U.abrir(T); eq(NU.S.escena, 'cierre_t1'); sigue(); cierto(/Torre del Reloj/.test(U.saludo), 'la guía avisa al acabar el cierre');
+	let h = U.htmlPanel(T, U.v); cierto(/No se ha presentado/.test(h) && !/Ivo/.test(h) && /Hechicero/.test(h) && h.split('Si pierdes').length === 3, 'sin nombre, pero con lo que hay en juego'); eq(U.acciones(T, U.v).filter(x => x.oro).map(x => x.npc), [I]);
+	eq(A.npcDe(T, U.v), 'corvin_dast', 'el duelo de siempre sigue ahí'); U.ver(T); U.accion('combatir', I); eq([NU.S.escena, NU.S.sec], ['reto_prueba', 'antes']); sigue(); eq([A.actual, A.rival, A.nivel()], [T, I, 'HECHICERO']);
+	let r = A.alTerminar(resumen(T, I, -1)); cierto(r.escena && !r.primera && r.premio.mueve <= 0); eq([A.leer().pendiente, A.escenaPendiente(A.leer()).escena], [{nodo: T, sec: 'derrota', npc: I}, 'reto_prueba']); U.abrir(T); eq([NU.S.escena, NU.S.sec], ['reto_prueba', 'derrota']); sigue(); eq(A.leer().pendiente, null);
+	eq(suyos(U.v), ['Volver a combatir: Ivo Sarn']); cierto(/Ivo Sarn/.test(U.htmlPanel(T, U.v))); U.accion('combatir', I); eq(NU.S.sec, 'repetir'); sigue();
+	r = A.alTerminar(resumen(T, I, 1)); eq(r.cartas.map(x => x.id), [G.CARTAS ? G.REPARTO.rivales[I][0][1] : 0], 'la primera de sus cartas'); U.abrir(T); eq([NU.S.escena, NU.S.sec], ['reto_prueba', 'victoria']); sigue(); eq(A.leer().vistas['t1_c9_torre:victoria'], undefined, 'la escena de la torre no se toca');
+	eq(U.acciones(T, U.v).filter(x => x.k === 'garantia').some(x => x.npc === I), G.Economia.profesional(I, U.v)); U.accion('recordar'); const vio = []; for (let i = 0; i < 900 && NU.abierta(); i++) { if (vio.indexOf(NU.S.escena + ':' + NU.S.sec) < 0) vio.push(NU.S.escena + ':' + NU.S.sec); NU.saltar(); } eq(vio, ['t1_c9_torre:antes', 'reto_prueba:antes', 'reto_prueba:victoria']);
+	const w = A.leer(); cierto(A.nuevaTravesia(w)); eq([A.retador(T, w), suyos(w), w.npcs[I].v], [null, [], 1], 'en otra travesía hay que volver a terminarla'); U.cerrar(true);
+	delete A.nodo(T).retador; delete G.ESCENAS.reto_prueba;
+});
+
+prueba('Moxy errante: desde el capítulo 3, tras unas victorias y en un lugar ya superado; espera, no da victorias al lugar, premia o deja un trasto, y vuelve otro día', () => {
+	const D = 'doxy', R = G.AVENTURA_VISITAS[D], azar = A.azar, suyas = v => A.todos().filter(id => U.acciones(id, v).some(x => x.npc === D)), listo = () => { limpio(); const v = A.vacio(); v.superados.push('umbra/molen', 'umbra/faroles', 'umbra/molino_greta'); v.contadores.jugadas = v.contadores.ganadas = R.cada; ['prologo', 't1_c1_convocatoria', 't1_c2_faroles', 't1_c3_molino_greta'].forEach(e => { v.vistas[e + ':antes'] = v.vistas[e + ':victoria'] = 1; }); return v; };
+	const sigue = () => { for (let i = 0; i < 400 && NU.abierta(); i++) if (NU.paso.tipo === 'elige') NU.elegir(0); else NU.saltar(); };
+	try {
+		alas(12); A.azar = () => 0; let v = A.vacio(); v.contadores.ganadas = 50; eq(A.sortearVisita(v), false, 'antes del capítulo 3, no'); v = listo(); v.contadores.ganadas = R.cada - 1; eq(A.sortearVisita(v), false, 'pocas victorias');
+		v = listo(); A.azar = () => R.dia; cierto(A.sortearVisita(v) && !v.visita && !A.sortearVisita(v), 'un sorteo por victoria'); v = listo(); alas(22); cierto(A.sortearVisita(v) && v.visita, 'de noche es más fácil'); alas(12);
+		v = listo(); A.azar = () => 0.98; let n = 0; while (!v.visita && n++ < 40) { v.contadores.ganadas++; A.sortearVisita(v); } cierto(v.visita && n < 20, 'tarde o temprano sale: ' + n);
+		A.azar = () => 0;
+		for (const gana of [1, -1]) {
+			A.guardar(listo()); U.abrir('umbra/molen'); cierto(/^En Greenland hay alguien discutiendo con un sapo/.test(U.saludo), 'la guía avisa: ' + U.saludo); eq(suyas(U.v), ['umbra/molen']); cierto(/ visita/.test(U.htmlMapa('umbra', U.v, '')), 'se ve en el mapa'); let h = U.htmlPanel('umbra/molen', U.v); cierto(/No se ha presentado/.test(h) && !/Moxy/.test(h), 'sin nombre');
+			U.accion('combatir', D); eq([NU.S.escena, NU.S.sec, G.Novela.fondoDe('umbra/molen')], ['visita_doxy', 'antes', NU.S.fondo], 'en el lugar'); sigue(); eq([A.actual, A.rival], ['umbra/molen', D]); eq(A.leer().banderas.moxy, 'si', 'ya se presentó');
+			let r = A.alTerminar(resumen('umbra/molen', D, 0)); eq(r.moxy, undefined, 'un empate no decide'); cierto(/Revancha/.test(G.FinPartida.htmlAventura(r)) && A.leer().visita);
+			const cr = A.leer().nudos; r = A.alTerminar(resumen('umbra/molen', D, gana)); h = G.FinPartida.htmlAventura(r); v = A.leer(); cierto(!/Revancha|undefined/.test(h) && !/quitado|perdiste \d/i.test(h), h);
+			if (gana > 0) { eq([r.moxy.carta && G.CARTA_DE ? 1 : 1, r.moxy.adorno.id, v.adornos], [1, G.BAZAR.moxy.adornos[0], [G.BAZAR.moxy.adornos[0]]]); eq(G.Album.ficha(r.moxy.carta.id || r.moxy.carta, G.Album.leer()).rareza, 4, 'siempre una Rara'); cierto(v.nudos >= cr); } else { eq([v.chatarra, v.adornos], [{[G.BAZAR.chatarra[0].id]: 1}, []]); cierto(/Borrador desgastado/.test(h) && /Recuerdos de Moxy/.test(G.MochilaUI.html(v))); }
+			eq([v.contadores.porNodo['umbra/molen'], v.visita, v.visitas.doxy.n], [undefined, null, 1], 'no cuenta como victoria del lugar, y se fue'); U.abrir(''); eq([NU.S.escena, NU.S.sec], ['visita_doxy', gana > 0 ? 'victoria' : 'derrota']); sigue();
+			v = A.leer(); eq([A.sortearVisita(v), suyas(v)], [false, []], 'hoy no vuelve'); v.contadores.ganadas += R.cada; cierto(A.sortearVisita(v) && v.visita, 'otro día, sí'); A.guardar(v); eq(A.limpiar(JSON.parse(JSON.stringify(v))), v, 'guardado');
+			U.abrir('umbra/molen'); cierto(/sapo/.test(U.saludo) && /Moxy/.test(U.htmlPanel('umbra/molen', U.v)), 'ya se sabe quién es'); U.accion('combatir', D); eq(NU.S.sec, 'antes', 'cada encuentro se cuenta'); sigue(); r = A.alTerminar(resumen('umbra/molen', D, gana)); v = A.leer();
+			eq(gana > 0 ? v.adornos : Object.keys(v.chatarra), gana > 0 ? G.BAZAR.moxy.adornos.slice(0, 2) : G.BAZAR.chatarra.slice(0, 2).map(x => x.id), 'otro premio, otro trasto'); U.abrir(''); eq(NU.S.sec, gana > 0 ? 'victoria' : 'derrota', 'la despedida, también cada vez'); sigue(); U.cerrar(true);
+			v = A.leer(); v.vistas['cierre_t1:antes'] = 1; cierto(A.nuevaTravesia(v)); eq([v.visita, v.adornos.length, v.banderas.moxy], [null, gana > 0 ? 2 : 0, undefined], 'otra travesía: lo ganado se queda');
+		}
+		v = listo(); v.adornos = G.BAZAR.moxy.adornos.slice(); v.visita = {id: D, nodo: 'umbra/molen', n: 0}; const libres = G.Bazar.libres; G.Bazar.libres = () => []; try { const o = G.Bazar.encuentro({npc: D, nodo: 'umbra/molen', ganador: 1}, v); eq([o.carta, o.adorno, o.nudos], [null, null, G.BAZAR.moxy.coronas], 'sin nada nuevo que dar: coronas'); } finally { G.Bazar.libres = libres; }
+	} finally { A.azar = azar; alas(12); }
 });
 
 prueba('novela: el NPC cambia de cara con un fundido y la escena pide antes los retratos de su reparto', () => {
@@ -409,6 +499,16 @@ prueba('viajes: se pagan una vez, volver es gratis y la historia principal se te
 prueba('trabajo de recuperación: solo sin blanca, paga lo suyo acertando o no, y se vuelve a preguntar', () => {
 	limpio(); const X = G.Economia, n = G.ECONOMIA.recuperacion; let v = A.leer(); for (const q of ['nell', 'edda_krell']) { v.nudos = 0; cierto(X.hayTrabajo(q, v)); v.nudos = n.con_menos_de; cierto(!X.hayTrabajo(q, v)); }
 	for (const [q, nodo] of [['nell', 'umbra/molen'], ['edda_krell', 'ferrum/plaza']]) for (let i = 0; i < 6; i++) { v = A.leer(); v.nudos = 0; A.guardar(v); let pregunta = 0; contar('trabajo_' + q, 'antes', {nodo, npc: q}, () => { pregunta++; return i % 2; }); eq([A.leer().nudos, pregunta], [n.trabajo, 1], q + i); cierto(!Object.keys(A.leer().elecciones).some(x => /^trabajo/.test(x))); }
+});
+
+prueba('Bardin: la nota de la silla sale una sola vez, al superar el segundo de los dos (fuego o hielo), o al volver si faltaba', () => {
+	const NOTA = '«Salí a buscarte, muchacho. Esta vez me toca a mí llegar tarde».', ganados = l => { const v = A.limpiar({}); v.superados = l.slice(); return v; };
+	const ver = (escena, seccion, nodo, v) => { const S = G.Novela.crear(escena, seccion, v, {nodo, npc: nodo === 'fuego' ? 'brann' : 'vesna'}); const l = []; let p, n = 0; while ((p = G.Novela.avanzar(S)).tipo !== 'fin' && n++ < 300) { if (p.tipo === 'di') l.push(p.t); if (p.tipo === 'elige') G.Novela.elegir(S, 0); } v.banderas = S.v.banderas; return l.filter(x => x === NOTA).length; };
+	eq(G.NPCS.brann.nombre, 'Bardin');
+	eq(ver('m_fuego', 'victoria', 'fuego', ganados([])), 0, 'sin el hielo no hay nota');
+	let v = ganados(['hielo']); eq(ver('m_fuego', 'victoria', 'fuego', v), 1); eq(v.banderas.silla_nota, 'si'); v.superados.push('fuego'); eq(ver('m_fuego', 'repetir', 'fuego', v), 0, 'no se repite');
+	eq(ver('m_hielo', 'victoria', 'hielo', ganados(['fuego'])), 1, 'también si el segundo es el hielo');
+	v = ganados(['fuego', 'hielo']); eq(ver('m_fuego', 'repetir', 'fuego', v), 1, 'quien ya había ganado a los dos la ve al volver'); eq(ver('m_fuego', 'repetir', 'fuego', v), 0);
 });
 
 prueba('modo libre (Versus, dos jugadores, red): ni coronas, ni personajes, ni recorrido', () => {

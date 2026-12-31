@@ -4,7 +4,8 @@
 [fondo: cima_tormenta]
 [música: vn_tensa]
 [sonido: LIGHTNING]
-La escalera sube entre engranajes parados. Arriba, en un sello del tamaño de una campana, duerme {torre}.
+La escalera sube entre engranajes que avanzan un diente y vuelven. Arriba, en un sello del tamaño de una campana, duerme {torre}.
+Ulu (habla): Nadie sube una torre entera. Se sube un peldaño, y luego otro.
 Ulu (habla): Mira el sello: tres trazos. Línea acostada, línea de pie y línea cruzada.
 Ulu (habla): Con los tres al terminar tu jugada, ganas. Una línea rival los apaga.
 [si: bandera farol_somna=descansa]
@@ -15,9 +16,9 @@ Abajo, a lo lejos, los faroles brillan todos iguales, secos como huesos.
 [fin]
 [entra: Bram (neutral) izquierda]
 [si: postura bram=aliado|rival]
-Bram (alegre): Yo sujeto el contrapeso. Si te caes, fue plan mío que no te cayeras.
+Bram (alegre): Bram sujeta el contrapeso. Si no te caes, fue plan de Bram.
 [si no]
-Bram (neutral): Vine a mirar. Solo a mirar. Bueno, traje una cuerda.
+Bram (neutral): Bram vino a mirar. Solo a mirar. Bueno, Bram trajo una cuerda.
 [fin]
 [si: postura hob_calder=aliado]
 Desde la plaza, la cuadrilla golpea ollas. Hob grita tu apuesta entera.
@@ -37,6 +38,7 @@ Tesa (alegre): Yo cuento los turnos. Tú juega. Funciona o no, pero contigo.
 [si no]
 Tesa (neutral): No somos amigos. Somos dos con la misma avería. Juega.
 [fin]
+Corvin Dast (neutral): La esperanza hace mucho ruido. Yo solo traigo silencio.
 Corvin Dast (neutral): La confianza no detiene el agua.
 [duelo: corvin_dast]
 [si no]
@@ -78,21 +80,23 @@ Corvin Dast (neutral): Gracias por no mirarme.
 [sale: Corvin Dast]
 [fondo: final_mano_abierta]
 [sonido: CRYSTAL]
-El reloj arranca. Se adelanta, duda, se atrasa. Cada espíritu empuja cuando quiere.
+Abajo dan las ocho. El reloj se adelanta, duda, se atrasa. Cada espíritu empuja cuando quiere.
 Tesa (alegre): Va desfasado. Tres minutos. Es el peor trabajo de mi vida. Me encanta.
+Tesa (neutral): Mañana puede que se pare. Y habrá que volver a pedírselo.
+[entra: Hob Calder (neutral) derecha]
+Hob ha subido la escalera entera con la olla en brazos. Mira la esfera. Mira la olla.
+Hob Calder (neutral): Guardo la olla de avena. Por si acaso.
+[sale: Hob Calder]
 [entra: {torre} derecha]
-El sello de la torre se enciende entero y cae en tus manos, ya carta. Por fin es mañana.
+El sello de la torre se enciende entero y cae en tus manos, ya carta. Es mañana. Al menos hoy.
 [carta: torre]
 Los caldereros izan el Estandarte de Ferrum y te lo ponen en las manos.
 La Voluntad: Uno de ustedes empieza a entender.
 Ulu (duda): ...
-Tesa (sorpresa): ¿«Uno»? ¿Cuál? Ulu, tú conoces esa voz.
+Tesa (sorpresa): ¿«Uno»? ¿Cuál?
 Ulu no dice nada. Se acurruca.
 [sale: Tesa]
 [sale: {torre}]
-[entra: Ivo Sarn (neutral) derecha]
-Al pie de la torre, un aprendiz de forja sostiene una carta completamente en blanco.
-Ivo Sarn (neutral): Esto era un espíritu. En Aurea ya no se devuelven.
 
 === victoria: tesa
 [fondo: cima_calma]
@@ -102,9 +106,14 @@ Ivo Sarn (neutral): Esto era un espíritu. En Aurea ya no se devuelven.
 [sonido: BANISH]
 Los candados se cierran a la vez. Un solo golpe, limpio. Después, nada.
 [fondo: final_mano_cerrada]
-El reloj anda. Ni un segundo de más. No se oye ni el vapor.
-Corvin Dast (neutral): Escucha. Nadie corre. Nadie se ahoga.
-Tesa (tristeza): Nadie hace nada. Tic no quiere marcar el compás.
+El reloj anda. Ni un segundo de más.
+Abajo suenan las ocho. La plaza entera se echa a gritar.
+[entra: Hob Calder (alegre) centro]
+Hob Calder (alegre): Pan de mañana. Huélelo. Huele a mañana.
+[sale: Hob Calder]
+Corvin Dast (neutral): Escucha. Gritan, y nadie se ahoga.
+Tesa mira a Tic. Tic no marca el compás.
+Tesa (tristeza): Abajo cantan. Aquí arriba no contesta nadie.
 Tesa (enojo): Voy a detenerte. No hoy. Cuando sepa cómo devolverles la luz.
 [elección: t1_c9_tesa]
 > Ofrecerle quedarse a afinarlo (confianza tesa +1; bandera tesa_oferta=si)
@@ -121,13 +130,10 @@ La carta de {torre} baja hasta tu mano a la hora exacta. Obedece. No brilla.
 El gremio iza el Estandarte de Ferrum. Aplauden a la hora exacta.
 La Voluntad: Uno de ustedes empieza a entender.
 Ulu (duda): ...
-Corvin Dast (sorpresa): ¿Uno? Búho, tú conoces esa voz.
+Corvin Dast (sorpresa): ¿Uno? Aquí somos más. ¿Cuál?
 Ulu no dice nada.
 [sale: Corvin Dast]
 [sale: {torre}]
-[entra: Ivo Sarn (neutral) derecha]
-Al pie de la torre, un aprendiz de forja sostiene una carta completamente en blanco.
-Ivo Sarn (neutral): Esto era un espíritu. En Aurea ya no se devuelven.
 
 === derrota
 [fondo: cima_tormenta]

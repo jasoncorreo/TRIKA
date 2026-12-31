@@ -38,12 +38,19 @@ Stormcaller (neutral): Silencio. Hacía mucho que no lo oía.
 Stormcaller (alegre): Y la siete aguantó. Tienes buen pulso.
 [fin]
 Se sienta en un barril. Se le cierran los ojos a media frase.
+Stormcaller (tristeza): De joven los hacía bailar para que me aplaudieran. Uno se me escapó y partió el campanario.
+Stormcaller (tristeza): No hubo heridos. Pero nadie aplaudió. Gritaban.
+Stormcaller (neutral): Me mandaron un año aquí. Hace seis que lo cumplí.
 Stormcaller (tristeza): Si me duermo y cae uno... ¿quién cuenta hasta tres?
 [si: mano abierta]
 Tus cartas se encienden y cada espíritu toma una vara. Basta con que abras la mano.
 [si no]
 Ordenas guardia. Cada espíritu toma una vara y no se mueve de ella.
 [fin]
+Cae un rayo. Cae otro. Ninguno llega al valle, y ella no ha movido un dedo.
+Stormcaller (sorpresa): El campo está en buenas manos. Y no son las mías.
+Mira hacia el Paso de las tormentas y se ríe. Después se queda calladita.
+Stormcaller (duda): Siempre quise saber cómo se ven los relámpagos desde el otro lado de esas montañas.
 Ella sonríe, ya casi dormida, y te pone una carta tibia en la palma.
 [carta: pararrayos]
 Stormcaller (neutral): Vino con un rayo que no venía de las nubes. Vino de arriba de las nubes.
@@ -71,5 +78,8 @@ Stormcaller (alegre): Dormí una hora entera. No cayó nada raro. ¡Revancha!
 [fin]
 [o]
 Stormcaller (neutral): La vara siete pregunta por ti. Es broma. No tanto.
+[o]
+Cuenta las luces encendidas del valle. Luego las cuenta otra vez.
+Stormcaller (alegre): Antes quería que todos miraran al cielo. Ahora me gusta que puedan seguir durmiendo.
 [fin]
 [duelo: invocadora_tormentas]

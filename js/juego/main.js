@@ -770,6 +770,7 @@ function Game() {
 		drawManoOscura(Game.PLAYER, playerHand.length);   // la mano de quien espera se ve oscurecida (solo visual)
 		drawManoOscura(Game.OPPONENT, opponentHand.length);
 
+		if (Game.Adornos) Game.Adornos.tablero(jaws.context);   // tablero comprado en la Aventura: solo el dibujo
 		// living elemental cells (below the cards)
 		Game.FX.drawBoardCells(state.elements, board, nexusCells());   // Nexo cells: the tile itself gets a subtle violet tint (elemental cells keep their original look)
 		Game.FX.drawAmbient(state.elements, board);
@@ -2956,7 +2957,7 @@ function Game() {
 			ctx.rotate(e * Math.PI * 6 * ((s.owner == Game.PLAYER) ? 1 : -1));
 			ctx.scale(scale, scale);
 			if (!s.faceUp && !Game.isHandVisible(s.owner) && Game.Image.CARD_BACK !== undefined)
-				Game.Image.CARD_BACK.drawAt(-L / 2, -L / 2);   // hidden cards are swallowed face down
+				Card.drawBack(0, 0, 1);   // hidden cards are swallowed face down
 			else
 				s.card.draw(-L / 2, -L / 2);
 			ctx.restore();

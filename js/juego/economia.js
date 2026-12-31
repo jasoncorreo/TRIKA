@@ -46,15 +46,18 @@ Game.Economia = {
 	},
 	/** Lo que se puede ganar y perder en el siguiente duelo contra un rival, antes de aceptarlo: {gana, primera, pierde, garantia}. */
 	condiciones: function(npc, v, practica, garantia) {
-		var E = Game.Economia, N = Game.NPCS[npc], x = v.npcs[npc] || {}, paso = /^paso_/.test(npc) || !!practica, g = garantia ? E.garantiaDe(npc) : 0, ya = g ? x.p || 0 : x.v || 0;
+		var E = Game.Economia, N = Game.NPCS[npc], x = v.npcs[npc] || {}, paso = E.esPaso(npc) || !!practica, g = garantia ? E.garantiaDe(npc) : 0, ya = g ? x.p || 0 : x.v || 0;
 		var p = function(q) { return E.premio({ganador: q, motivo: "", vidaFinal: 0, exhumaciones: 1}, N.rango, ya, paso, {practica: practica, garantia: g, saldo: v.nudos}).total; };
 		return {gana: p(1), primera: !g && !ya && !paso, pierde: -p(-1) || 0, garantia: g};
 	},
 
+	/** Invocador de paso, genérico o del torneo: paga siempre lo mismo y no acepta duelos con garantía. */
+	esPaso: function(npc) { return Game.DePaso.es(npc); },
+
 	// ---------------------------------------------------------------- duelos con garantía, viajes y recuperación
 	garantiaDe: function(npc) { var N = Game.NPCS[npc]; return (N && Game.ECONOMIA.garantia[N.rango]) || 0; },
 	/** ¿Ese rival acepta ya un duelo con garantía? Lo abre la fama, no el dinero: hace falta haberle ganado y que se empiece a hablar de ti. */
-	profesional: function(npc, v) { return !!Game.Economia.garantiaDe(npc) && !/^paso_/.test(npc) && !!(v.npcs[npc] && v.npcs[npc].v) && Game.Postura.fama(v) !== "novel"; },
+	profesional: function(npc, v) { return !!Game.Economia.garantiaDe(npc) && !Game.Economia.esPaso(npc) && !Game.AVENTURA_VISITAS[npc] && !!(v.npcs[npc] && v.npcs[npc].v) && Game.Postura.fama(v) !== "novel"; },
 	/** Aparta la garantía en `v` (se guarda con el duelo). @return {boolean} */
 	reservar: function(nodo, npc, v) {
 		var n = Game.Economia.garantiaDe(npc);
@@ -88,7 +91,7 @@ Game.Economia = {
 	/** 12500 → «12 500 Cr». */
 	cr: function(n) { return String(n).replace(/\B(?=(\d{3})+$)/g, "\u00a0") + "\u00a0Cr"; },
 	/** Cartas que da la historia: solo se ganan, no se venden. */
-	soloSeGana: function(id) { var c = Game.CRIATURA_DE[id], k; if (c) for (k in Game.CARTAS_HISTORIA) if (Game.CARTAS_HISTORIA[k][0] === c.id) return true; return false; },   // CARTAS_HISTORIA guarda la criatura, no la carta
+	soloSeGana: function(id) { var c = Game.CRIATURA_DE[id], k; for (k in Game.ECONOMIA.actividades) if (Game.ECONOMIA.actividades[k].torneo && Game.ECONOMIA.actividades[k].torneo.carta === id) return true; if (c) for (k in Game.CARTAS_HISTORIA) if (Game.CARTAS_HISTORIA[k][0] === c.id) return true; return false; },   // CARTAS_HISTORIA guarda la criatura, no la carta
 	/**
 	 * ¿Se vende en las tiendas? Las que van con un mazo (mientras Yei decide cómo se consigue un mazo entero) y, de las demás, solo las del reparto
 	 * (Game.REPARTO.tienda): el resto se gana en duelos y eventos.

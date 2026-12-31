@@ -55,4 +55,4 @@ async function hilo(){while(cola.length||vivos){while(Date.now()<pausa)await esp
 		if(u&&u.primary.used_percent>=98){pausa=u.primary.resets_at*1000+60000;log('Cupo casi agotado: espero hasta '+new Date(pausa).toTimeString().slice(0,5));}}
 	vivos--;}}
 if(require.main!==module)module.exports={todas,pedido,rutaRef};
-else{log('INICIO '+cola.length+' escenarios, '+H+' hilos');Promise.all([...Array(H)].map((_,k)=>espera(k*2500).then(hilo))).then(()=>log('FIN'));}
+else{require('./comun.js').ocupar('escenarios');log('INICIO '+cola.length+' escenarios, '+H+' hilos');Promise.all([...Array(H)].map((_,k)=>espera(k*2500).then(hilo))).then(()=>log('FIN'));}

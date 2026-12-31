@@ -60,7 +60,7 @@ function revisar(R, K) {
 		R.sets[s].evento.forEach(x => una(x, 'eventos de ' + s));
 		R.sets[s].tienda.forEach(x => premio(una(x, 'tienda de ' + s), x, 'tienda de ' + s));
 	});
-	Object.keys(G.NPCS).forEach(q => { if (G.NPCS[q].rango && !R.rivales[q] && q !== 'isaura_cobre') err.push('falta lo que guarda ' + q); });
+	Object.keys(G.NPCS).forEach(q => { if (G.NPCS[q].rango && !R.rivales[q] && ['isaura_cobre', 'doxy'].indexOf(q) < 0 && !Object.values(G.ECONOMIA.actividades).some(a => a.torneo && a.torneo.inscritos.indexOf(q) >= 0)) err.push('falta lo que guarda ' + q); });
 	Object.keys(R.rivales).forEach(q => {
 		if (!G.NPCS[q] || !G.NPCS[q].rango) err.push(q + ' no es un rival');
 		R.rivales[q].forEach((x, i) => { if (RETOS.indexOf(x[0]) < 0 || (x[0] === 'vencer') !== (i === 0)) err.push(q + ': reto mal escrito, ' + x[0]); premio(una(x[1], q), x[1], q); });

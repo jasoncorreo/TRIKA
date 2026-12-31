@@ -62,3 +62,6 @@ tools/arte/originales/
 
 # Propuesta «el mundo vivo» (25-dic-2026): música, lugares y voces pendientes de aprobar (tools/sonido/preparar_mundo.py)
 tools/sonido/propuesta_mundo/
+
+# Muestras de música y efectos de la Aventura (26-dic-2026), pendientes de aprobar (tools/sonido/preparar_aventura.py)
+tools/sonido/propuesta_aventura/

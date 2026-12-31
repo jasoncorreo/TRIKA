@@ -58,6 +58,15 @@ Vesna: La Orden dice lo mismo. Ojalá me bastara oírlo una vez más.
 De la única grieta del glaciar sube una luz blanca. Se queda delante de ti, esperando.
 [sellar: hielo]
 Vesna (sorpresa): Esa grieta no estaba esta mañana.
+[si: superado fuego]
+Por el camino llega Bardin, con dos tazas humeantes.
+[entra: Bardin (alegre) izquierda]
+[incluye: hielo_fuego]
+[pausa]
+[sale: Vesna]
+[sale: Bardin]
+[incluye: silla_nota]
+[fin]
 
 === derrota
 [fondo: glaciar]
@@ -72,6 +81,9 @@ Ulu (habla): Mira el elemento de la casilla antes del número. Un 1 de menos dec
 [entra: Vesna (neutral) derecha]
 [varía]
 Vesna: He vuelto a ordenar las piedras. Por usted. No pregunte.
+[o]
+Vesna: Calculé diecisiete aperturas para jugar contra Bardin. Hizo una decimoctava.
+Vesna (enojo): En la siguiente partida trajo chocolate y olvidó las cartas. Insoportable.
 [o]
 Vesna: Traigo un sobre nuevo. Esta vez no se abre hasta el final.
 Ulu (celebra): ¡Me muero de ganas! De abrirlo yo, claro.

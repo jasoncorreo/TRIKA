@@ -65,6 +65,7 @@ Una instrucción por línea; `#` al principio = comentario. Secciones con `=== n
 | `[varía]` … `[o]` … `[fin]` | Bloques que rotan con cada visita |
 | `[duelo: npc]` | Acaba la sección y empieza el duelo |
 | `[carta: id]` `[nudos: n]` `[hito: id]` `[bandera: x=y]` `[confianza: npc +1]` | Entregas y memoria |
+| `[cuento: sí]` `[cuento: no]` | La narración sale centrada sobre la ilustración, sin caja ni guía, hasta que se apaga. Es para la introducción |
 | `[decisión: mano]` | Fija la mano de la travesía con la última elección |
 | `[superado]` | El nodo cuenta como superado sin duelo |
 | `[tienda: npc]` `[ir: nodo]` `[pausa]` | |
@@ -109,7 +110,7 @@ Con los precios de Yei del 25-dic-2026. Desde el 26-dic-2026 solo se vende hasta
 ### Inventos de los guionistas que Yei debe aprobar o cambiar
 
 - `m_arena`: la Orden ya tenía anotados otros lugares con espíritus que no contestan (el de más peso). `m_isla`: el Chainbinder esconde cartas de cazadores con cuota.
-- Oren barría con una mujer que se fue al torneo; Varek cruzó la zona muerta con prisa y la empeoró; Vesna dejó una grieta sin marcar; la silla de Brann viene de antes de su abuela.
+- Oren barría con una mujer que se fue al torneo; Varek cruzó la zona muerta con prisa y la empeoró; Vesna dejó una grieta sin marcar; la silla de Bardin es la de un muchacho al que enseñó a jugar.
 - Umbra: la señora de anteojos que pregunta tu nombre, el candado que Tam casi compra, la red sobre el Dire Boar y el candado del capítulo 5 que Rhea no puso.
 - `cierre_t1` supone que la mano de la travesía es la decidida en el capítulo 8 (`v.mano`).
 - Ferrum: actas con una hoja cortada, un silencio pedido por el público, un finalista que trae agua, Cirel y la Tesa niña, la libreta de Otto, los candados comprados a Edda y el origen de la carta de Pararrayos.

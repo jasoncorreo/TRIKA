@@ -7,7 +7,7 @@
 Escarcha en el aire, piedra seca bajo los pies. Aquí cada susurro vuelve entero.
 [entra: Oren (neutral) derecha]
 [si: superado nexoO]
-Oren: Otra vez tú. El santuario del oeste habla bien de tus botas.
+Oren (alegre): Qué alegría verte. El santuario del oeste habla bien de tus botas.
 [si no]
 Oren: Baja la voz. Este santuario repite lo que oye.
 [fin]
@@ -19,15 +19,15 @@ Oren (tristeza): Ahora, no.
 > Preguntar a quién se lo dijo (confianza oren +1; mano abierta)
 > Hacer como que no se ha oído (respeto oren +1; mano cerrada)
 [si: opción 1]
-Oren: A alguien que barría mejor que yo. Se fue a buscar torneo. Hasta ahí llego.
+Oren: A mi maestra. Barría mejor que yo. Se fue a buscar torneo. Hasta ahí llego.
 [si no]
 Oren (sorpresa): ...Gracias. Casi todo el que oye eso quiere abrirlo.
 [fin]
 [si: fama temible]
-Oren (enojo): Vienes ganando fuerte. Las esquinas no se asustan.
+Oren: Vienes ganando fuerte. El trueno también, y la montaña sigue ahí.
 [fin]
 [si: fama novel]
-Oren: Pierdes a menudo, me cuentan. Bien. Aún miras el suelo.
+Oren (alegre): Pierdes a menudo, me cuentan. Bien. Quien tropieza aprende dónde están las piedras.
 [fin]
 Oren: Cuatro esquinas tuyas a la vez y se acabó. Mientras los dos sigan enteros.
 Ulu (habla): Si alguien baja a 10 de vida o menos, los santuarios se apagan. No vuelven.
@@ -66,6 +66,10 @@ Oren: He practicado el silencio. El santuario no ha notado diferencia.
 [o]
 Oren: Juguemos bajito.
 Ulu (celebra): ¡Bajito! Ji, ji... Perdón.
+[o]
+Oren: Mi maestra me dejó una pregunta. ¿Cuál era tu rostro antes de que nacieran tus padres?
+Ulu (duda): ¿Y la respuesta?
+Oren (alegre): Todavía barro.
 [o]
 [si: tras derrota]
 Oren: El santuario recuerda cómo perdiste. Yo prefiero ver cómo vuelves.

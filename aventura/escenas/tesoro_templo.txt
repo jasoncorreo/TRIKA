@@ -1,0 +1,48 @@
+# Mapa del tesoro: el diálogo de la puerta es de Yei (30-dic-2026), tal cual.
+[título: Una puerta secreta]
+
+=== antes
+[fondo: claro_santuarios]
+[música: moxy]
+El mapa termina en un templo que el bosque se comió. Alguien empuja la puerta con la cabeza.
+[entra: Moxy (alegre) derecha]
+Moxy (alegre): ¡Matamoscas! ¡Encontré una puerta secreta!
+Matamoscas: Magnífico. La última tenía dientes.
+Moxy (alegre): ¡Esta no tiene dientes!
+Matamoscas: Todavía.
+Moxy (duda): ¿Entramos?
+Matamoscas: Preferiría vivir.
+Moxy (alegre): ¡Eso es un sí!
+Matamoscas: Eso es exactamente lo contrario de un sí.
+Moxy (sorpresa): ¡Hay alguien detrás de nosotros! ¿Amigo o enemigo? Da igual, ¡si le gano me quedo con sus zapatos!
+[incluye: moxy_presenta]
+[duelo: doxy]
+
+=== victoria
+[fondo: claro_santuarios]
+[música: moxy]
+[entra: Moxy (sorpresa) derecha]
+Moxy (sorpresa): ¡Perdí! Bueno, pero la puerta es mía. ¡Yo la vi primero!
+La puerta se abre un dedo. Por la rendija asoma un diente.
+Matamoscas: «Todavía», dije.
+La puerta se vuelve a cerrar, con educación.
+[incluye: moxy_se_va]
+
+=== derrota
+[fondo: claro_santuarios]
+[música: moxy]
+[entra: Moxy (alegre) derecha]
+Moxy (alegre): ¡Gané! ¡Matamoscas, sus zapatos! ¿De qué número son?
+Matamoscas: Llevas puestos dos pares.
+Moxy (sorpresa): ¡Por eso soy tan alta!
+[incluye: moxy_palomitas]
+
+=== repetir
+[fondo: claro_santuarios]
+[música: umbra]
+[varía]
+El templo duerme. La puerta está cerrada. En el marco hay marcas de orejas.
+[o]
+Tocas la puerta. Del otro lado, alguien o algo se relame.
+Ulu (duda): ¿Nos vamos? Yo voto que nos vamos.
+[fin]

@@ -4,18 +4,15 @@
 [fondo: talleres]
 [música: talleres]
 [entra: Corvin Dast (neutral) derecha]
-Sobre el brazo de un hombre alto, un cuervo de hierro sostiene un candado en el pico.
-Corvin Dast (neutral): Un candado para cada espíritu de Ferrum. El reloj no vuelve a fallar.
+Es el hombre de la plaza. En su brazo, el cuervo de hierro sigue con el candado en el pico.
+Corvin Dast (neutral): Un candado para cada espíritu de Ferrum. Y las siete no se repiten más.
 [entra: Tesa (neutral) izquierda]
 Tesa (neutral): Los números salen. Los revisé toda la noche. Toda la siete.
-Corvin Dast (neutral): En Fenmoor confiábamos. El agua entró mientras dormíamos.
+Tesa (neutral): Si todos empujan a la vez, la hora pasa. Con candado empujan. Sin él, hay que pedírselo.
+Corvin Dast (neutral): En Fenmoor confiábamos. El agua entró de noche. Se llevó mi casa, y a todos los que dormían en ella.
 Corvin Dast (tristeza): Yo tenía una casa con una mesa larga. La confianza no detuvo nada.
 [sale: Corvin Dast]
-[entra: Otto (neutral) derecha]
-Otto (neutral): Una cosa antes de jugar. La Voluntad sostiene a quien va perdiendo.
-Otto (neutral): Con 5 de vida o menos, el maná extra de tus jugadas llega doblado.
-Otto (neutral): No te salva. Te deja seguir en la mesa para salvarte tú.
-[sale: Otto]
+Ulu (duda): No miente. Lo de la mesa es verdad. Por eso me preocupa.
 [entra: Hob Calder (neutral) derecha]
 [si: fama temible]
 Hob Calder (neutral): A ver, muchachada, guarden las tazas. Aquí viene quien no sabe perder.
@@ -23,7 +20,12 @@ Hob Calder (neutral): A ver, muchachada, guarden las tazas. Aquí viene quien no
 [si: fama novel]
 Hob Calder (neutral): ¿Tú? Bueno. Siéntate, que hay avena. Para el golpe.
 [fin]
-Hob Calder (enojo): Yo no quiero candados ni discursos. Quiero que mañana sea mañana.
+Hob Calder (neutral): Regla de cualquier mesa: la Voluntad sostiene a quien va perdiendo.
+Hob Calder (neutral): Con 5 de vida o menos, el maná extra de tus jugadas llega doblado.
+Hob Calder (alegre): Es como la avena. No te salva. Te deja seguir en la mesa.
+Hob Calder (tristeza): Fui soldado. Al otro lado también daban avena. La misma. Eso no te lo cuentan.
+Hob Calder (neutral): Candados o discursos, me da igual. Quiero que mañana sea mañana.
+Hob Calder (tristeza): Tengo un hijo. Discutimos y se fue. Madrugaba solo para ver salir el sol. Le debo unos cuantos amaneceres.
 [elección: t1_c8_respuesta]
 > Preguntar a los espíritus (mano abierta)
 > Asegurar el reloj (mano cerrada)
@@ -34,6 +36,9 @@ Tesa (sorpresa): ¿Preguntarles? No está en el plano... pero se revisa.
 Tesa (tristeza): Con candado funcionaría. Creo. Tic no está chasqueando.
 [fin]
 Hob Calder (neutral): Bonito. A ver si se sostiene sobre la piedra.
+Hob Calder (neutral): Si ganas, la cuadrilla acepta lo que digas. Aunque me duela.
+Hob Calder (neutral): Si gano yo, hoy mismo suben los candados.
+Hob Calder (neutral): Quien se sienta a la mesa cumple. Aquí y en todas partes.
 [duelo: hob_calder]
 
 === victoria
@@ -48,19 +53,29 @@ Silba hacia las calderas. Un capataz joven trae una carta envuelta en un trapo.
 [entra: {caldera} izquierda]
 Del sello sube un vapor espeso que huele a caldo.
 Hob Calder (neutral): {caldera}. Nos calentó el café todos estos años. Todos estos hoy. Cuídalo.
+Hob Calder (alegre): Otra de su clase ocupa el sitio. Esta quiere ver mundo.
 [carta: caldera]
 [sale: {caldera}]
 [entra: Tesa (neutral) izquierda]
 [entra: Corvin Dast (neutral) derecha]
 Corvin Dast (neutral): Hob. ¿Cuántas veces has servido ese desayuno?
 Hob Calder (tristeza): Dejé de contar cuando la cuadrilla dejó de preguntar qué día era.
+Corvin Dast (neutral): Quien deja de esperar deja de discutir. Por eso he venido hoy, y no antes.
 Corvin Dast (neutral): Con llave, despierta mañana. No quizá. Mañana.
+Ulu (duda): Ese hierro lo conozco. Es el del camino.
+Corvin Dast (neutral): Los dejé en los caminos. Alguien iba a necesitarlos.
 Tesa (enojo): Gasté mi {chispa} y volvió brillando más. Con un candado no habría brillado nada.
 Corvin Dast (neutral): ¿Y si alguno no quiere servir? ¿Se lo explicas tú a Hob?
 Tesa tarda en contestar. Aprieta la libreta.
 Tesa (tristeza): Sí. Se lo explico. Y sirve avena otra semana. O muchas. No tengo garantía.
 Corvin Dast (tristeza): En Fenmoor tampoco la había. Por eso vine a traer una.
-Hob Calder (neutral): A mí no me miren. Que decida quien los siente.
+Hob Calder (neutral): A mí no me miren. Perdí, y cumplo. Que decida quien los siente.
+[sale: Hob Calder]
+[entra: Bram (tristeza) centro]
+Bram (tristeza): Un candado. Uno. Y la viga de Hollund aguantaba. Bram no puede dejar de pensarlo.
+Pyra se le enrosca más fuerte en el guante. Por una vez, no le pide que tenga cuidado.
+[sale: Bram]
+[entra: Hob Calder (neutral) centro]
 Ulu (duda): Yo veo hilos, pero este nudo lo atas tú.
 [elección: trato_mano]
 > Ir con Tesa y llamarlos sin candado (mano abierta; confianza tesa +2; confianza corvin_dast -1)
@@ -85,6 +100,9 @@ La carta sigue a oscuras un buen rato. Tesa no la aprieta.
 [entra: {chispa} derecha]
 Tesa (sorpresa): Prendió. ¿Y mañana?
 Ulu (habla): Mañana lo llamas otra vez. Así funciona.
+[entra: Bram (neutral) centro]
+Bram (neutral): Bram va contigo. Pero Bram se lo va a preguntar mucho tiempo.
+[sale: Bram]
 [fin]
 [si: mano cerrada]
 Te pones junto a Dast. Hob suelta el aire como una caldera que por fin descarga.
@@ -103,6 +121,9 @@ La carta de {candado}, que ya no lleva candado, baja su luz.
 [fin]
 Tesa (neutral): Te espero en la torre. No para ayudarte.
 [sale: Tesa]
+[entra: Bram (tristeza) centro]
+Bram (tristeza): Bram habría firmado. Por eso Bram no te lo reprocha.
+[sale: Bram]
 [sonido: WARNING]
 Corax golpea el candado tres veces. Dast frunce el ceño: nunca lo había hecho así.
 [fin]
@@ -112,7 +133,7 @@ Ulu (duda): ¿Tres golpes? Entre tú y yo, eso sonó a palabra.
 [fondo: talleres]
 [música: talleres]
 [entra: Hob Calder (neutral) derecha]
-Hob Calder (neutral): Perdiste. Tranqui, mañana es hoy: tienes el turno entero.
+Hob Calder (neutral): Perdiste. Ya subían los candados, y han vuelto a dar las siete. Siéntate otra vez.
 Hob Calder (alegre): Come algo. Con hambre se juega torcido.
 Ulu (habla): Él empuja por el centro. Rodéalo y busca sus lados bajos.
 
@@ -136,5 +157,8 @@ Hob Calder (alegre): La muchachada puso sus vales a tu favor. No me los hagas pe
 [o]
 Hob Calder (neutral): A ver, muchachada, hagan sitio.
 Hob Calder (alegre): La olla no hierve nunca. Hay tiempo de sobra.
+[o]
+Hob Calder (alegre): En el ejército aprendí dos cosas: a jugar a las cartas y a no querer volver al ejército.
+Hob Calder (alegre): Un consejo: elige siempre la mesa donde se reparte pan.
 [fin]
 [duelo: hob_calder]

@@ -64,7 +64,7 @@ function validar(G) {
 	});
 
 	// Todo conseguido: superados, hazañas, llaves y pasos
-	const completo = () => Object.assign(A.vacio(), {superados: todos.slice(), hitos: hazanas.slice(), llaves: llaves.slice(), pasos: cortes().map(x => x.c.id), mano: 'abierta'});
+	const completo = () => Object.assign(A.vacio(), {superados: todos.slice(), hitos: hazanas.slice(), llaves: llaves.slice(), pasos: cortes().map(x => x.c.id), mano: 'abierta', mapas: G.BAZAR.mapas.map(x => x.lugar), compras: G.BAZAR.llaves.map(x => x.id)});
 
 	// Condiciones que no se cumplen ni con todo conseguido (las banderas dependen de las escenas: no se juzgan)
 	intenta('las condiciones', () => {
@@ -107,7 +107,7 @@ function validar(G) {
 	intenta('los pasos con llave', () => cortes().filter(x => x.c.llave).forEach(x => {
 		const v = completo();
 		v.pasos = [];
-		v.hitos = todos.map(id => A.nodo(id).abre).filter(c => typeof c === 'string');   // solo las hazañas que descubren lugares, no las que abren rutas
+		v.hitos = todos.map(id => A.nodo(id).abre).filter(c => typeof c === 'string' && c.indexOf(':') < 0);   // solo las hazañas que descubren lugares, no las que abren rutas
 		if (A.rutaAbierta(x.r, v)) return;
 		const p = T.paso(x.c.id, v);
 		if (!p || !p.listo) return mal('El paso «' + x.c.id + '» no queda listo ni con todas las llaves y todo superado');

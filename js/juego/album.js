@@ -14,6 +14,13 @@
  * PARTIDA EN RED recargada o reconectada: main.js vuelve a crear la partida (empezar) y repite las acciones pasando sus eventos por alEventos,
  * así que la cuenta en memoria se reconstruye entera; si esa partida ya se había guardado (`contadas`), no se suma otra vez.
  *
+ * AMPLIACIONES (pedido de Yei, 30-dic-2026): el Álbum empieza sencillo y se amplía con coronas en las tiendas de la Aventura (Game.BAZAR.album, js/juego/bazar.js).
+ * Lo comprado vive en el guardado de la Aventura (v.album = {f: [funciones], p: páginas, m: huecos de mazo}) y vale en todos los modos. Funciones: "cronica"
+ * (estadísticas y afinidad), "leyendas" (texto, fechas y origen) y "familias" (dragones, demonios...). Lo que hace falta para jugar (valores, coste, elemento,
+ * nivel, habilidad) nunca se vende. Los contadores se anotan siempre, se vean o no.
+ * SITIO: `sitio` = cartas que caben sin comprar nada (Game.ALBUM.SITIO; quien ya tenía más cuando se puso el límite conserva el suyo). Las que no caben están «en
+ * depósito»: siguen siendo tuyas y no se pierden, pero no pueden ir en un mazo de la Aventura hasta tener páginas. Las de la historia no ocupan sitio.
+ *
  * FUTURO (no construido): un PERFIL sustituiría la lectura y escritura de `leer`/`guardar`; los NPC y el MAPA darían cartas con `obtener`/`ver`
  * (o quitarían con `perder`); el LORE ampliado entraría en `ficha().lore`.
  */
@@ -32,7 +39,11 @@ Game.ALBUM = {
 		{nombre: "Infrecuente", color: "#5f8fb0"},
 		{nombre: "Rara", color: "#8a6fc0"},
 		{nombre: "Muy rara", color: "#b0567a"}],
-	FOIL_DESDE: 4         // rareza desde la que la carta brilla
+	FOIL_DESDE: 4,        // rareza desde la que la carta brilla
+	SITIO: 90,            // cartas que caben al empezar: las 60 iniciales y 30 más (Yei, 30-dic-2026)
+	// familias por tipo de criatura (tipo de la base, 1-15) y, aparte, todas las del agua
+	FAMILIAS: [null, "Aberraciones", "Bestias", "Celestiales", "Constructos", "Dragones", "Elementales", "Feéricos", "Gigantes", "Humanoides", "Monstruosidades", "Limos", "Demonios", "Plantas", "No-muertos", "Otras criaturas"],
+	FAMILIA_AGUA: "Criaturas del agua"
 };
 
 Game.Album = {
@@ -49,7 +60,7 @@ Game.Album = {
 
 	// ---------------------------------------------------------------- guardado
 
-	vacio: function(ahora) { return {formato: Game.Album.FORMATO, creado: ahora || Date.now(), cartas: {}}; },
+	vacio: function(ahora) { return {formato: Game.Album.FORMATO, creado: ahora || Date.now(), sitio: Game.ALBUM.SITIO, cartas: {}}; },
 
 	/** Datos válidos a partir de cualquier cosa (lo dañado o desconocido se ignora). */
 	limpiar: function(r) {
@@ -57,6 +68,7 @@ Game.Album = {
 		var entero = function(y) { return typeof y === "number" && isFinite(y) && y >= 0 && y === Math.floor(y); };
 		if (!r || typeof r !== "object") return d;
 		if (entero(r.creado) && r.creado) d.creado = r.creado;
+		if (entero(r.sitio) && r.sitio >= d.sitio) d.sitio = r.sitio;
 		if (r.cartas && typeof r.cartas === "object")
 			for (k in r.cartas) {
 				x = r.cartas[k];
@@ -88,7 +100,15 @@ Game.Album = {
 	leer: function() {
 		var A = Game.Album, r = null;
 		try { r = JSON.parse(window.localStorage.getItem(A.CLAVE) || "null"); } catch (e) { r = null; }
-		if (r && typeof r === "object") return A.limpiar(r);
+		if (r && typeof r === "object") {
+			var viejo = A.limpiar(r), extra;
+			if (r.sitio === undefined) {   // de antes del límite: nadie pierde sitio para lo que ya tenía
+				extra = A.ocupan(viejo).length - viejo.sitio;
+				if (extra > 0) viejo.sitio += Math.ceil(extra / Game.BAZAR.album.paginas.cartas) * Game.BAZAR.album.paginas.cartas;
+				A.guardar(viejo);
+			}
+			return viejo;
+		}
 		var ahora = Date.now(), d = A.vacio(ahora);
 		Game.ALBUM.INICIALES.forEach(function(set) {
 			Engine.mazoHecho(Game.CARTAS || [], set).forEach(function(c) {
@@ -102,7 +122,7 @@ Game.Album = {
 	/** Copia para llevarla a una cuenta o a otro aparato. */
 	exportar: function() {
 		var d = Game.Album.leer();
-		return {tipo: Game.Album.TIPO, formato: d.formato, creado: d.creado, cartas: d.cartas};
+		return {tipo: Game.Album.TIPO, formato: d.formato, creado: d.creado, sitio: d.sitio, cartas: d.cartas};
 	},
 
 	/** Suma una copia exportada: gana el mejor estado (o > p > v), las fechas más antiguas y los contadores mayores. */
@@ -126,6 +146,7 @@ Game.Album = {
 			}
 		}
 		d.creado = Math.min(d.creado, o.creado);
+		d.sitio = Math.max(d.sitio, o.sitio);
 		A.guardar(d);
 		return true;
 	},
@@ -134,6 +155,43 @@ Game.Album = {
 		try { window.localStorage.removeItem(Game.Album.CLAVE); } catch (e) { /* nada */ }
 		Game.Album.partida = null;
 		Game.Album.ultimo = null;
+	},
+
+	// ---------------------------------------------------------------- ampliaciones
+
+	/** Lo comprado en la Aventura: {f: [funciones], p: páginas, m: huecos de mazo}. */
+	compras: function() { return Game.Aventura ? Game.Aventura.leer().album : {f: [], p: 0, m: 0}; },
+	/** Cartas del mazo con el que empieza todo el mundo: {id: true}. Nunca van a depósito, aunque el reloj del aparato haya cambiado. */
+	iniciales: function() {
+		var A = Game.Album, k = Game.ALBUM.INICIALES.join();
+		if (A._ini && A._ini.k === k) return A._ini.l;
+		A._ini = {k: k, l: {}};
+		Game.ALBUM.INICIALES.forEach(function(set) { Engine.mazoHecho(Game.CARTAS || [], set).forEach(function(c) { A._ini.l[c.id] = true; }); });
+		return A._ini.l;
+	},
+	/** Cartas obtenidas que ocupan sitio: las iniciales y, detrás, de la más antigua a la más nueva (las de la historia no ocupan). */
+	ocupan: function(datos) {
+		var ini = Game.Album.iniciales();
+		return Object.keys(datos.cartas).map(Number).filter(function(id) { return datos.cartas[id].e === "o" && Game.Album.disponible(id) && !Game.Economia.soloSeGana(id); })
+			.sort(function(a, b) { return (ini[b] ? 1 : 0) - (ini[a] ? 1 : 0) || (datos.cartas[a].obtenida || 0) - (datos.cartas[b].obtenida || 0) || a - b; });
+	},
+	/** Cuántas caben: {sitio, libres, deposito: {id: true}, guardadas}. compras: Game.Album.compras() si ya se tiene. */
+	espacio: function(datos, compras) {
+		var A = Game.Album, r = {sitio: 0, libres: 0, deposito: {}, guardadas: 0}, l;
+		datos = datos || A.leer();
+		if (datos.ficticio) return r;
+		l = A.ocupan(datos);
+		r.sitio = datos.sitio + (compras || A.compras()).p * Game.BAZAR.album.paginas.cartas;
+		r.libres = Math.max(0, r.sitio - l.length);
+		l.slice(r.sitio).forEach(function(id) { r.deposito[id] = true; r.guardadas++; });
+		return r;
+	},
+	enDeposito: function(id) { return !!Game.Album.espacio().deposito[id]; },
+	/** Cartas que pueden ir en un mazo de la Aventura: {id: true}. */
+	utiles: function() {
+		var A = Game.Album, d = A.leer(), dep = A.espacio(d).deposito, u = {}, id;
+		for (id in d.cartas) if (d.cartas[id].e === "o" && !dep[id]) u[id] = true;
+		return u;
 	},
 
 	// ---------------------------------------------------------------- consulta
@@ -160,11 +218,11 @@ Game.Album = {
 		var A = Game.Album;
 		if (!A.disponible(id)) return null;
 		datos = datos || A.leer();
-		return A.fichaDe(A.carta(id), datos, A.maxJugadas(datos));
+		return A.fichaDe(A.carta(id), datos, A.maxJugadas(datos), A.espacio(datos).deposito);
 	},
 
-	/** La ficha de una carta disponible (maximo: maxJugadas(datos), ya calculado). */
-	fichaDe: function(card, datos, maximo) {
+	/** La ficha de una carta disponible (maximo: maxJugadas(datos) y dep: espacio(datos).deposito, ya calculados). */
+	fichaDe: function(card, datos, maximo, dep) {
 		var A = Game.Album, estado = A.estado(card.id, datos), coleccion = (Game.COLECCIONES && Game.COLECCIONES[card.set - 1]) || "";
 		if (!estado) return {id: card.id, estado: "", set: card.set, coleccion: coleccion};
 		var g = datos.cartas[card.id], rareza = Game.rarezaVisible(card.rarity), r = Game.ALBUM.RAREZAS[rareza] || {nombre: "", color: ""};
@@ -172,7 +230,7 @@ Game.Album = {
 		var f = {id: card.id, estado: estado, set: card.set, coleccion: coleccion, rareza: rareza, rarezaNombre: r.nombre, color: r.color,
 			foil: rareza >= Game.ALBUM.FOIL_DESDE, criatura: criatura ? criatura.id : 0, vista: g.vista || null,
 			nombre: null, nivel: null, elemento: null, elementoId: null, valores: null, coste: null, lore: null, habilidad: null, nueva: false,
-			stats: null, obtenida: null, origen: "", afinidad: null};
+			stats: null, obtenida: null, origen: "", afinidad: null, deposito: false, familias: []};
 		if (estado === "vista") return f;
 		var s, stats = {}, elemento = String(card.element || "NEUTRAL").toUpperCase();
 		for (s in A.STATS) stats[s] = (g.n && g.n[A.STATS[s]]) || 0;
@@ -185,6 +243,8 @@ Game.Album = {
 		f.lore = (criatura && criatura.descrip) || "";
 		f.habilidad = card.hability || "";
 		f.nueva = !!g.nueva;
+		f.deposito = !!(dep && dep[card.id]);
+		f.familias = A.familiasDe(card);
 		f.stats = stats;
 		f.obtenida = g.obtenida || null;
 		f.origen = g.o || "";
@@ -194,32 +254,59 @@ Game.Album = {
 
 	/** Las colecciones en las que ya hay alguna carta conocida: sus cartas, unas pocas siluetas y cuánto se ha descubierto. */
 	colecciones: function(datos) {
-		var A = Game.Album;
-		datos = datos || A.leer();
-		var porSet = {}, maximo = A.maxJugadas(datos), lista = [];
+		var porSet = {};
 		(Game.CARTAS || []).forEach(function(c) {
 			if (c.set && Game.cartaDisponible(c.id)) (porSet[c.set] = porSet[c.set] || []).push(c);
 		});
-		Object.keys(porSet).map(Number).sort(function(a, b) { return a - b; }).forEach(function(set) {
-			var cartas = porSet[set].slice().sort(function(a, b) { return a.id - b.id; }), conocidas = [], ocultas = [], obtenidas = 0;
+		return Game.Album.capitulos(datos, Object.keys(porSet).map(Number).sort(function(a, b) { return a - b; }).map(function(set) {
+			return {n: set, set: set, nombre: (Game.COLECCIONES && Game.COLECCIONES[set - 1]) || "", cartas: porSet[set]};
+		}));
+	},
+
+	/** Familias de una carta: la de su tipo de criatura y, si es de agua, también la del agua (0). */
+	familiasDe: function(card) {
+		var k = Game.CRIATURA_DE && Game.CRIATURA_DE[card.id], l = [k && Game.ALBUM.FAMILIAS[k.tipo] ? k.tipo : 15];
+		if (card.element === "AGUA") l.push(0);
+		return l;
+	},
+	familiaNombre: function(n) { return n ? Game.ALBUM.FAMILIAS[n] : Game.ALBUM.FAMILIA_AGUA; },
+	/** Lo mismo que `colecciones`, por familias. Las cartas solo vistas no salen: diría qué son antes de conseguirlas. */
+	familias: function(datos) {
+		var A = Game.Album, por = {}, i, l = [];
+		(Game.CARTAS || []).forEach(function(c) {
+			if (Game.cartaDisponible(c.id)) A.familiasDe(c).forEach(function(n) { (por[n] = por[n] || []).push(c); });
+		});
+		for (i = 0; i <= 15; i++) if (por[i]) l.push({n: 200 + i, familia: i, nombre: A.familiaNombre(i), cartas: por[i]});
+		return A.capitulos(datos, l.sort(function(a, b) { return a.nombre < b.nombre ? -1 : 1; }), true);
+	},
+
+	/** Capítulos del Álbum a partir de grupos [{n, nombre, cartas, set | familia}]. sinVistas: las cartas solo avistadas cuentan como no descubiertas. */
+	capitulos: function(datos, grupos, sinVistas) {
+		var A = Game.Album, lista = [], maximo, dep;
+		datos = datos || A.leer();
+		maximo = A.maxJugadas(datos);
+		dep = A.espacio(datos).deposito;
+		grupos.forEach(function(q) {
+			var cartas = q.cartas.slice().sort(function(a, b) { return a.id - b.id; }), conocidas = [], ocultas = [], obtenidas = 0;
 			cartas.forEach(function(c) {
 				var g = datos.cartas[c.id];
+				if (g && sinVistas && g.e === "v") g = null;
 				(g ? conocidas : ocultas).push(c);
 				if (g && g.e === "o") obtenidas++;
 			});
 			if (!conocidas.length) return;
 			conocidas.sort(function(a, b) { return "opv".indexOf(datos.cartas[a.id].e) - "opv".indexOf(datos.cartas[b.id].e) || a.id - b.id; });   // obtenidas, perdidas y vistas
 			// de 3 a 5 siluetas, siempre las mismas mientras no cambie lo que se conoce (no dicen cuántas faltan)
-			var siluetas = Math.min(ocultas.length, 3 + ((set * 7919 + conocidas.length * 104729) >>> 0) % 3);
+			var siluetas = Math.min(ocultas.length, 3 + ((q.n * 7919 + conocidas.length * 104729) >>> 0) % 3);
 			var medidor = Math.round(obtenidas / cartas.length * 20) / 20, completa = obtenidas === cartas.length;
 			if (!completa) medidor = Math.min(medidor, 0.95);
-			lista.push({set: set, nombre: (Game.COLECCIONES && Game.COLECCIONES[set - 1]) || "",
-				fichas: conocidas.concat(ocultas.slice(0, siluetas)).map(function(c) { return A.fichaDe(c, datos, maximo); }),
+			lista.push({set: q.set || 0, familia: q.familia === undefined ? null : q.familia, clave: (q.set ? "c" : "f") + q.n, nombre: q.nombre,
+				fichas: conocidas.map(function(c) { return A.fichaDe(c, datos, maximo, dep); }).concat(ocultas.slice(0, siluetas).map(function(c) { return {id: c.id, estado: "", set: c.set, coleccion: q.set ? q.nombre : ""}; })),
 				medidor: medidor,
 				tiene: obtenidas > 0,
 				grado: completa ? "Completa" : (!obtenidas ? "Por descubrir" : (medidor <= 0.25 ? "Primeros hallazgos" : (medidor < 0.65 ? "En camino" : "Muy avanzada")))});
 		});
-		// primero las colecciones con cartas propias; después, las que solo se han avistado
+		// primero los capítulos con cartas propias; después, los que solo se han avistado
 		return lista.filter(function(c) { return c.tiene; }).concat(lista.filter(function(c) { return !c.tiene; }));
 	},
 

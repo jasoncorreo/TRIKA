@@ -9,12 +9,15 @@
  *   v.actividad = {nodo, e: ronda (0...), pago: lo que costó, pat: 1 si lo pagó el patrocinador, jug: 1 si ya se jugó} o null.
  *   Ganar una ronda no da coronas ni perderla las quita: todo va en el premio final. Perder una ronda la termina, sin más coste.
  *   El mérito (la pieza del Códice y el título) es siempre de quien juega, y solo se da una vez.
+ *   Con `torneo` (el Coliseo, 30-dic-2026) los rivales no son fijos: salen de un cuadro de 16 y cada ronda es al mejor de varias (js/juego/torneo.js).
  * CÓDICE (Game.CODICE, aventura/codice.json): objetos que no son cartas. v.codice = ids obtenidos, en orden. Nunca se dice cuántos hay.
  * TABLÓN (Game.ECONOMIA.tablon): un encargo a la vista, que se cobra solo al cumplirlo en un duelo, y acertijos (Game.ACERTIJOS).
  */
 Game.Actividades = {
 	FAMAS: ["novel", "promesa", "temible"],
 	de: function(id) { var l = Game.ECONOMIA.actividades; return Object.prototype.hasOwnProperty.call(l, id) ? l[id] : null; },
+	/** Rondas que hay que ganar. */
+	rondas: function(id) { return Game.Torneo.de(id) ? Game.Torneo.RONDAS.length : Game.Aventura.nodo(id).duelos.length; },
 	/** La que está en marcha en ese lugar, o null. */
 	enCurso: function(id, v) { return v.actividad && v.actividad.nodo === id ? v.actividad : null; },
 	pieza: function(id) { return Game.CODICE.filter(function(p) { return p.de.actividad === id; })[0] || null; },
@@ -26,9 +29,10 @@ Game.Actividades = {
 	},
 	/** Por qué no se puede empezar ("" = se puede; el dinero se mira aparte). */
 	falta: function(id, v) {
-		var A = Game.Actividades, a = A.de(id), F = A.FAMAS;
+		var A = Game.Actividades, a = A.de(id), F = A.FAMAS, n;
 		if (v.actividad && v.actividad.nodo !== id) return "Antes termina lo que empezaste en " + Game.Aventura.nodo(v.actividad.nodo).nombre + ".";
 		if (a.fama && F.indexOf(Game.Postura.fama(v)) < F.indexOf(a.fama)) return "Aquí solo se entra con un nombre conocido: gana más duelos y vuelve.";
+		if (Game.Torneo.de(id) && (n = Game.Torneo.espera(v))) return "Quedaste fuera de la última Copa. Podrás inscribirte en la próxima cuando ganes " + n + (n === 1 ? " duelo más" : " duelos más") + " en cualquier lugar.";
 		return "";
 	},
 	/** Paga el pase (o lo paga el patrocinador) y deja la actividad lista en la primera ronda. */
@@ -37,6 +41,10 @@ Game.Actividades = {
 		if (!a || v.actividad || A.falta(id, v) || !/superado|abierto/.test(Game.Aventura.estado(id, v)) || (pat ? !a.patrocinio : v.nudos < a.precio)) return false;
 		if (!pat) v.nudos -= a.precio;
 		v.actividad = {nodo: id, e: 0, pago: pat ? 0 : a.precio, pat: pat ? 1 : 0, jug: 0};
+		if (Game.Torneo.de(id)) {
+			v.actividad.s = v.copa.s = v.copa.s || Game.Torneo.sortear();
+			v.actividad.w = v.actividad.l = 0;
+		}
 		return true;
 	},
 	/** Antes del primer duelo se puede cancelar y se devuelve lo pagado. @return {boolean} */
@@ -46,15 +54,21 @@ Game.Actividades = {
 		v.actividad = null;
 		return true;
 	},
-	rivalDe: function(id, v) { var x = Game.Actividades.enCurso(id, v); return x ? Game.Aventura.nodo(id).duelos[x.e] : ""; },
+	rivalDe: function(id, v) { var x = Game.Actividades.enCurso(id, v); return !x ? "" : Game.Torneo.de(id) ? Game.Torneo.rival(x) : Game.Aventura.nodo(id).duelos[x.e]; },
 	/**
-	 * Resultado de una ronda. Cambia `v` y devuelve {ronda, rondas, fin: true si se ganó entera, perdida, total: coronas del premio, pat, pieza, titulo}
+	 * Resultado de una ronda. Cambia `v` y devuelve {ronda, rondas, fin: true si se ganó entera, perdida, total: coronas del premio, pat, pieza, titulo,
+	 * torneo: lo de Game.Torneo.partida o null}
 	 * o null si ahí no había nada en marcha.
 	 */
 	resolver: function(id, ganador, v) {
 		var A = Game.Actividades, x = A.enCurso(id, v), a = A.de(id), o, p;
 		if (!x) return null;
-		o = {ronda: x.e + 1, rondas: Game.Aventura.nodo(id).duelos.length, fin: false, perdida: ganador < 0, total: 0, pat: x.pat, pieza: null, titulo: ""};
+		o = {ronda: x.e + 1, rondas: A.rondas(id), fin: false, perdida: ganador < 0, total: 0, pat: x.pat, pieza: null, titulo: "", torneo: null};
+		if (Game.Torneo.de(id)) {   // una partida no es una ronda: solo cuenta la que la cierra
+			p = o.torneo = Game.Torneo.partida(x, ganador, v);
+			o.perdida = p.fuera;
+			ganador = p.pasa ? 1 : p.fuera ? -1 : 0;
+		}
 		if (ganador < 0) v.actividad = null;
 		else if (ganador > 0 && ++x.e >= o.rondas) {
 			o.fin = true;
@@ -93,6 +107,34 @@ Game.Codice = {
 		Game.Codice.dar(p.id, v);
 		return p;
 	}
+};
+
+/**
+ * OBJETOS CLAVE (idea de Yei, 27-dic-2026): cosas que pide un encargo opcional y que se compran en las tiendas. Datos: Game.ENCARGOS (aventura/encargos.json).
+ * Un encargo se abre con [bandera: <id>=busca] y se cierra con [bandera: <id>=listo]; las escenas preguntan con [si: objeto <id>]. Solo se venden mientras hacen falta.
+ * La historia principal nunca los exige. Lo comprado va en v.objetos; en otra travesía el encargo vuelve a empezar.
+ */
+Game.Objetos = {
+	abiertos: function(v) { return Game.ENCARGOS.filter(function(e) { return v.banderas[e.id] === "busca"; }); },
+	buscar: function(id) { var r = null; Game.ENCARGOS.forEach(function(e) { e.objetos.forEach(function(o) { if (o.id === id) r = o; }); }); return r; },
+	tiene: function(id, v) { return v.objetos.indexOf(id) >= 0; },
+	/** Lo que esa tienda vende ahora mismo para tus encargos. */
+	enVenta: function(npc, v) {
+		return Game.Objetos.abiertos(v).reduce(function(l, e) { return l.concat(e.objetos.filter(function(o) { return !!o.tiendas[npc] && !Game.Objetos.tiene(o.id, v); })); }, []);
+	},
+	/** @return {Object|null} el objeto comprado */
+	comprar: function(npc, id, v) {
+		var o = Game.Objetos.enVenta(npc, v).filter(function(x) { return x.id === id; })[0];
+		if (!o || v.nudos < o.precio) return null;
+		v.nudos -= o.precio;
+		v.objetos.push(o.id);
+		return o;
+	},
+	completo: function(e, v) { return e.objetos.every(function(o) { return Game.Objetos.tiene(o.id, v); }); },
+	/** Encargo que esa persona (o cualquiera, sin npc) tiene para ti y aún no ha empezado, o null. */
+	porEmpezar: function(npc, v) { return Game.ENCARGOS.filter(function(e) { return (!npc || e.quien === npc) && !v.banderas[e.id] && Game.Aventura.superado(e.abre, v); })[0] || null; },
+	/** Encargo que ya se puede entregar a esa persona, o null. */
+	porEntregar: function(npc, v) { return Game.Objetos.abiertos(v).filter(function(e) { return e.quien === npc && Game.Objetos.completo(e, v); })[0] || null; }
 };
 
 Game.Tablon = {

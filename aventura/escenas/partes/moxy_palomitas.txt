@@ -1,0 +1,11 @@
+# Perdiste: se esfuma igual y deja un trasto.
+[sonido: ELEM_VIENTO]
+Matamoscas abre su libro y dibuja un círculo de luz violeta en el aire.
+[sale: Moxy]
+El círculo se cierra. En el suelo queda algo. No es un tesoro.
+Huele a palomitas de maíz con caramelo.
+[varía]
+Ulu (duda): ¿No te parece raro? De pronto huele a palomitas de maíz.
+[o]
+Ulu (duda): Otra vez las palomitas. Yo no digo nada. Pero tengo hambre.
+[fin]

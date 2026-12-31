@@ -24,6 +24,7 @@ window.onload = function() {
 	Game.loadHelp();
 	Game.isMuted = Game.Sound.silencioGuardado();   // Opciones → Sonido → Silencio
 	if (Game.Vida) Game.Vida.setup();   // efectos de los menús y la Aventura (js/grafica/vida.js)
+	if (Game.Adornos) Game.Adornos.cargar();   // tablero, fundas y bordes comprados en la Aventura
 	if (Game.Ambiente) Game.Ambiente.setup();   // después de leer la opción «Fondos pintados»
 	Game.updateHelpDisplay();
 	Game.updateRuleDisplay();

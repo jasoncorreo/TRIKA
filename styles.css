@@ -366,7 +366,7 @@ html { height: 100%; overflow: hidden; }
 #auction .rostro { position: absolute; z-index: 0; right: -34%; bottom: 0; height: 300px; opacity: .92; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .8)); -webkit-mask-image: linear-gradient(#000 62%, transparent); mask-image: linear-gradient(#000 62%, transparent); pointer-events: none; }
 #auction .sobre { position: relative; z-index: 1; width: 100%; height: 190px; transition: transform .5s cubic-bezier(.2, .8, .3, 1.2), filter .4s, opacity .4s; animation: subasta-tiembla .18s ease-in-out infinite alternate; }
 #auction .sobre .cara { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-#auction .sobre .tapa { left: 50%; right: auto; width: 150px; margin-left: -75px; inset-block: 20px; border-radius: 12px; background: url("img/card-back.png") center / cover no-repeat; box-shadow: 0 0 34px 6px var(--luz); }
+#auction .sobre .tapa { left: 50%; right: auto; width: 150px; margin-left: -75px; inset-block: 20px; border-radius: 12px; background: var(--dorso, url("img/card-back.png")) center / cover no-repeat; box-shadow: 0 0 34px 6px var(--luz); }
 #auction .sobre .tapa span { font-size: 3.4em; color: #ffe9b8; text-shadow: 0 0 12px #000, 0 2px 4px #000; }
 /* giro plano (sin 3D: nunca se ve al revés ni en espejo): el sobre se estrecha con el «?», cambia de cara y se ensancha con el número */
 #auction .sobre .abre { display: none; }
@@ -416,7 +416,7 @@ html { height: 100%; overflow: hidden; }
 #auction .mini.elegible:focus-visible { outline: 2px solid #ffe9b8; outline-offset: 2px; }
 #auction .mini.sel { transform: translateY(calc(var(--baja, 0px) - 16px)) rotate(var(--giro, 0deg)); }
 #auction .mini.sel canvas { opacity: 0; }
-#auction .mini.sel::before, #auction .dorso { background: url("img/card-back.png") center / cover no-repeat; border-radius: 8%; }
+#auction .mini.sel::before, #auction .dorso { background: var(--dorso, url("img/card-back.png")) center / cover no-repeat; border-radius: 8%; }
 #auction .mini.sel::before { content: ""; position: absolute; inset: 6.5%; box-shadow: 0 0 20px rgba(255, 214, 120, .55); }
 #auction .mini.sel span { visibility: hidden; }
 #auction .mini.sel span.n { visibility: visible; top: 50%; left: 50%; width: 1.7em; line-height: 1.7em; transform: translate(-50%, -50%); font-size: 1.3em; color: #2a1c05; background: radial-gradient(circle at 35% 30%, #ffe9b0, #c0933c); border-radius: 50%; box-shadow: 0 2px 8px rgba(0, 0, 0, .7); }
@@ -1097,7 +1097,7 @@ input, textarea { -webkit-touch-callout: default; -webkit-user-select: text; use
 	#album .al-filtros { display: flex; gap: 10px; align-items: end; }
 	#album .al-busca { flex: 0 0 250px; }
 	#album .al-toggle { display: none; }
-	#album .al-sels { display: grid; flex: 1; margin-top: 0; grid-template-columns: repeat(5, minmax(0, 1fr)) auto; }
+	#album .al-sels { display: grid; flex: 1; margin-top: 0; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); }
 }
 
 #album .al-cap { margin-bottom: 10px; border: 1px solid #332b1b; border-radius: 4px; background: rgba(14, 12, 13, 0.72); }
@@ -1229,6 +1229,7 @@ input, textarea { -webkit-touch-callout: default; -webkit-user-select: text; use
 #album .al-cara { position: absolute; inset: 0; display: flex; padding: 10px; border-radius: 10px; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 #album .al-dorso { align-items: center; justify-content: center; border: 3px double var(--oro); background: radial-gradient(circle, #3a2c12, #120d07 70%); box-shadow: inset 0 0 0 7px #0d0a06, inset 0 0 0 8px #6b5526; }
 #album .al-dorso img { width: 82%; height: auto; }
+#album .al-dorso i { display: block; width: 82%; height: 0; padding-bottom: 82%; background: var(--dorso, url("img/card-back.png")) center / cover no-repeat; }
 #album .al-frente { transform: rotateY(180deg); border: 3px solid var(--rz); background: #0d0b0d; }
 #album .al-frente.foil { border-style: double; border-width: 6px; }
 #album .al-frente .al-arte { width: 100%; }
@@ -1280,6 +1281,12 @@ input, textarea { -webkit-touch-callout: default; -webkit-user-select: text; use
 #aventura .av-nodo span { position: absolute; inset: 0; border-radius: 50%; display: grid; place-items: center; font-size: clamp(13px, 1.6vw, 26px); line-height: 1; background: radial-gradient(circle at 35% 28%, rgba(255, 255, 255, 0.4), transparent 46%), var(--c); box-shadow: 0 0 0 3px #f6ecd2, 0 3px 10px 3px rgba(0, 0, 0, 0.6); text-shadow: 0 1px 3px #000; }
 #aventura .av-nodo span svg { width: 52%; height: 52%; }
 #aventura .av-nodo em { position: absolute; top: calc(100% + 5px); left: 50%; transform: translateX(-50%); width: max-content; max-width: 150px; padding: 1px 8px; border-radius: 9px; background: rgba(14, 13, 22, 0.8); color: #f2e8cf; font-style: normal; font-size: clamp(13px, 1vw, 15px); line-height: 1.25; pointer-events: none; }
+#aventura .av-nodo.mercader span { box-shadow: 0 0 0 5px #ffd27a, 0 0 22px 12px rgba(255, 186, 92, 0.85), 0 0 60px 28px rgba(255, 150, 60, 0.45); }   /* un mercader de paso */
+#aventura .av-nodo.visita span { box-shadow: 0 0 0 5px #c08cff, 0 0 22px 14px rgba(160, 84, 255, 0.95), 0 0 70px 34px rgba(140, 60, 255, 0.6); }   /* visita rara de esta noche */
+#aventura .av-nodo .av-depaso { position: absolute; right: -38%; top: -38%; box-sizing: border-box; width: 78%; min-width: 24px; aspect-ratio: 1; overflow: hidden; border: 2px solid #d9cba4; border-radius: 50%; background: #1d2030; box-shadow: 0 2px 7px 2px rgba(0, 0, 0, 0.65); }   /* alguien de paso con quien practicar (Game.DePaso) */
+#aventura .av-nodo .av-depaso img { display: block; width: 100%; height: 100%; object-fit: cover; }
+#av-panel .av-quien { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+#av-panel .av-quien .tn-cara { width: 48px; height: 48px; }
 #aventura .av-nodo.arriba em { top: auto; bottom: calc(100% + 5px); }
 #aventura .av-nodo.e-FUEGO { --c: #b8431f; } #aventura .av-nodo.e-AGUA { --c: #1f6fa8; } #aventura .av-nodo.e-TIERRA { --c: #96632c; } #aventura .av-nodo.e-RAYO { --c: #6a57b8; }
 #aventura .av-nodo.e-HIELO { --c: #4c93b0; } #aventura .av-nodo.e-VIENTO { --c: #5f8f86; } #aventura .av-nodo.e-VENENO { --c: #6d7a1f; } #aventura .av-nodo.e-BOSQUE { --c: #3f7a37; }
@@ -1308,6 +1315,8 @@ input, textarea { -webkit-touch-callout: default; -webkit-user-select: text; use
 #av-panel .av-guia b { color: #8fc4ff; }
 #av-panel .av-porque { color: #b9bdca; font-size: 15px; }
 #av-panel .av-reto b { color: #f0cf7a; }
+#av-panel .av-prensa { padding: 8px 10px; border-left: 0; border-radius: 8px; background: rgba(226, 126, 170, .12); }
+#av-panel .av-prensa i { font-style: normal; color: #f3a9c6; }
 #av-panel .av-falta { color: #f1b8a0; }
 #av-panel .av-garantia { margin-top: 12px; padding: 12px 14px 0; border: 1px solid #b8903f; border-radius: 8px; background: rgba(184, 144, 63, .1); }
 #av-panel .av-garantia h3 { margin: 0 0 6px; font-size: 1.05em; color: #f0cf7a; }
@@ -1322,7 +1331,7 @@ input, textarea { -webkit-touch-callout: default; -webkit-user-select: text; use
 #av-panel .av-acciones { display: grid; gap: 10px; position: sticky; bottom: -18px; padding: 8px 0 18px; background: #1b2030; }
 #av-panel button.oro, #tienda button.oro, #novela button.oro { color: #f6e7b8; background: linear-gradient(#6a5424, #45360f); border-color: #d4b05a; }
 #av-panel button:disabled, .av-diario button:disabled, #tienda button:disabled { opacity: 0.5; cursor: default; }
-#av-diario { position: absolute; inset: 0; z-index: 5; overflow-y: auto; background: rgba(8, 9, 15, 0.94); }
+#av-diario { position: absolute; inset: 0; z-index: 5; overflow-y: auto; background: rgba(8, 9, 15, 0.98); }
 #av-diario[hidden] { display: none; }
 .av-diario { box-sizing: border-box; width: min(760px, 100%); margin: 0 auto; padding: 20px 22px 40px; }
 .av-diario header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
@@ -1363,6 +1372,7 @@ input, textarea { -webkit-touch-callout: default; -webkit-user-select: text; use
 #novela .nv-fig.calla { filter: brightness(0.48) saturate(0.7); }
 #novela .nv-fig.habla { z-index: 2; filter: drop-shadow(0 0 18px rgba(255, 226, 160, 0.28)); }
 #novela .nv-retrato { display: block; height: 100%; max-width: 100%; object-fit: contain; object-position: bottom; }
+#novela .nv-retrato.ancha { flex: none; width: 138%; max-width: none; height: auto; }
 #novela .nv-retrato.encima { position: absolute; left: 0; right: 0; bottom: 0; margin: 0 auto; opacity: 0; transition: opacity 0.25s; }
 #novela .nv-retrato.encima.ver { opacity: 1; }
 #novela .nv-silueta { display: block; height: 92%; max-width: 100%; }
@@ -1392,6 +1402,13 @@ input, textarea { -webkit-touch-callout: default; -webkit-user-select: text; use
 #novela .nv-texto { margin: 0; font-size: calc(21px * var(--letra)); line-height: 1.42; height: 100%; overflow-y: auto; }
 #novela .nv-caja.narra .nv-texto { font-style: italic; color: #d9d3c4; }
 #novela .nv-resto { visibility: hidden; }
+/* Introducción ([cuento: sí]): el texto, centrado sobre la ilustración, y toda la pantalla avanza. La guía aún no ha aparecido. */
+#novela .nv-caja.cuento { left: 0; top: 0; bottom: 0; width: 100%; height: auto; max-height: none; transform: none; display: flex; align-items: center; justify-content: center; padding: 76px 7vw 64px; border: 0; border-radius: 0; box-shadow: none; text-align: center; background: radial-gradient(ellipse 78% 46% at 50% 50%, rgba(13, 12, 24, 0.86), rgba(13, 12, 24, 0.5) 62%, rgba(13, 12, 24, 0.12)); }
+#novela .nv-caja.cuento .nv-guia { display: none; }
+#novela .nv-caja.cuento .nv-texto { width: min(820px, 100%); height: auto; max-height: 100%; font-size: calc(28px * var(--letra)); line-height: 1.5; font-style: normal; color: #f8eed6; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9); }
+#novela .nv-caja.cuento .nv-sigue { right: calc(50% - 7px); bottom: calc(28px + env(safe-area-inset-bottom, 0px)); }
+@media (max-aspect-ratio: 1/1) { #novela .nv-caja.cuento .nv-texto { font-size: calc(23px * var(--letra)); } }
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) { #novela .nv-caja.cuento { padding: 48px 7vw 40px; } #novela .nv-caja.cuento .nv-texto { font-size: calc(20px * var(--letra)); } #novela .nv-caja.cuento .nv-sigue { bottom: 14px; } }
 #novela .nv-sigue { position: absolute; right: 22px; bottom: 16px; width: 13px; height: 13px; background: #f0d48c; transform: rotate(45deg); opacity: 0; }
 #novela .nv-sigue.listo { opacity: 1; animation: nvSigue 1.1s ease-in-out infinite; }
 @keyframes nvSigue { 50% { opacity: 0.35; } }
@@ -1407,8 +1424,6 @@ input, textarea { -webkit-touch-callout: default; -webkit-user-select: text; use
 #novela .nv-opciones button:hover, #novela .nv-opciones button:focus-visible { background: #4a3a78; }
 #novela .nv-opciones i { flex: none; width: 26px; height: 26px; border-radius: 50%; background: #cdb372; color: #16142a; font-style: normal; font-size: 15px; line-height: 26px; text-align: center; }
 #novela .nv-opciones span { flex: 1; }
-#novela .nv-mano { flex: none; width: 26px; height: 28px; color: #9fd0ff; }
-#novela .nv-mano.cerrada { color: #c3a5f0; }
 #novela .nv-carta { text-align: center; }
 #novela .nv-carta canvas { display: block; width: min(300px, 44vh); height: min(300px, 44vh); margin: 0 auto; filter: drop-shadow(0 0 26px rgba(255, 220, 140, 0.6)); animation: nvCarta 0.7s ease-out; }
 @keyframes nvCarta { from { transform: scale(0.6) rotate(-6deg); opacity: 0; } }
@@ -1464,6 +1479,7 @@ input, textarea { -webkit-touch-callout: default; -webkit-user-select: text; use
 	#novela { --sobre: calc(min(204px + 60px * (var(--letra) - 1) * 4, 46vh) + 2.6vh - 193px + env(safe-area-inset-bottom, 0px)); }
 	#novela .nv-fig, #novela .nv-fig.i, #novela .nv-fig.c, #novela .nv-fig.d { left: 2%; right: auto; width: 96%; height: calc(100% - 300px - env(safe-area-inset-top, 0px)); bottom: 190px; }
 	#novela .nv-fig.esta:not(.foco) { opacity: 0; }
+	#novela .nv-retrato.ancha { width: 104%; }
 	#novela .nv-espiritu { margin-bottom: 11vh; }
 	#novela .nv-chispa { margin-bottom: 14vh; }
 	#novela .nv-barra { flex-wrap: wrap; gap: 6px; }
@@ -1497,7 +1513,7 @@ input, textarea { -webkit-touch-callout: default; -webkit-user-select: text; use
 @media (prefers-reduced-motion: reduce) { #novela *, #novela { animation: none !important; transition: none !important; } }
 
 /* ---------- AVENTURA: tienda (js/interfaz/tienda.js) y frases del rival (js/interfaz/globos.js) ---------- */
-#tienda { position: fixed; inset: 0; z-index: 17; overflow-y: auto; background: rgba(8, 8, 14, 0.95); color: #e2dccb; font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif; font-size: 16px; line-height: 1.4; }
+#tienda { position: fixed; inset: 0; z-index: 17; overflow-y: auto; background: rgba(8, 8, 14, 0.98); color: #e2dccb; font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif; font-size: 16px; line-height: 1.4; }
 #tienda[hidden] { display: none; }
 #tienda .ti-caja { box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; width: min(1120px, 100%); min-height: 100%; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top, 0px)) 18px calc(18px + env(safe-area-inset-bottom, 0px)); }
 #tienda header { display: flex; align-items: center; gap: 16px; }
@@ -1506,6 +1522,7 @@ input, textarea { -webkit-touch-callout: default; -webkit-user-select: text; use
 #tienda .ti-tendero { display: flex; align-items: flex-end; gap: 16px; }
 #tienda .ti-figura { flex: none; width: 128px; height: 150px; overflow: hidden; border-radius: 8px; background: linear-gradient(#3d3350, #1b1826); }
 #tienda .ti-figura .nv-silueta { display: block; width: 100%; height: auto; margin-top: -8px; }
+#tienda .ti-tendero.dos .nv-retrato { display: block; width: 100%; height: 190% !important; object-fit: cover; object-position: 50% 0; }
 #tienda .ti-tendero p { margin: 0 0 10px; padding: 14px 18px; border-radius: 10px; background: #1f2234; font-size: 18px; }
 #tienda .ti-cartas { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
 #tienda .ti-cartas button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 8px; background: #1b2030; }
@@ -1533,6 +1550,50 @@ input, textarea { -webkit-touch-callout: default; -webkit-user-select: text; use
 #av-panel .av-rondas li.toca { color: #f6e7b8; }
 #av-panel .av-rondas li.toca:before { background: #6a5424; border-color: #d4b05a; }
 #av-panel .av-rondas li.hecha:before { content: "✓"; background: #2f4a3a; border-color: #7fae88; }
+/* Torneo del Coliseo (30-dic-2026; js/interfaz/torneo_ui.js): la ficha y el cuadro de 16 */
+.tn-cara { display: inline-flex; align-items: center; justify-content: center; flex: none; box-sizing: border-box; width: 34px; height: 34px; overflow: hidden; border: 2px solid #6b6040; border-radius: 50%; background: #2a3044; color: #f6e7b8; font-size: 16px; line-height: 1; }
+.tn-cara img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.tn-cara.yo { border-color: #6aa6e8; background: #1d3a5f; color: #cfe4ff; }
+#av-panel .tn-cruce { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin: 0 0 14px; padding: 12px 10px; border-radius: 10px; background: #141828; text-align: center; }
+#av-panel .tn-cruce > div { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+#av-panel .tn-cruce .tn-cara { width: 64px; height: 64px; font-size: 28px; }
+#av-panel .tn-cruce b { font-weight: 400; line-height: 1.2; }
+#av-panel .tn-cruce p { flex: none; width: 82px; margin: 14px 0 0; color: #a9aec0; font-size: 14px; }
+#av-panel .tn-cruce p small { display: block; margin-top: 4px; font-size: 22px; color: #f0cf7a; }
+.tn-marcas { display: flex; gap: 5px; }
+.tn-marcas i { width: 10px; height: 10px; border: 1px solid #b8903f; border-radius: 50%; }
+.tn-marcas i.si { background: #f0cf7a; }
+.av-cuadro { width: min(1180px, 100%); }
+.tn-cuadro { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 26px; }
+.tn-ronda { display: flex; flex-direction: column; min-width: 0; }
+.tn-ronda h3 { margin: 6px 0 10px; font-size: 17px; text-align: center; }
+.tn-ronda.toca h3 { color: #ffd766; }
+.tn-ronda.falta h3 { color: #8d92a5; }
+.tn-ronda > div { flex: 1; display: flex; flex-direction: column; justify-content: space-around; gap: 10px; }
+.tn-duelo { position: relative; border: 1px solid #343a50; border-radius: 8px; background: #171c2a; }
+.tn-duelo.mio { border-color: #d4b05a; box-shadow: 0 0 0 1px #d4b05a; }
+.tn-ronda:not(:last-child) .tn-duelo:after { content: ""; position: absolute; left: 100%; top: 50%; width: 26px; border-top: 1px solid #4a4433; }
+.tn-lado { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 2px 10px 2px 6px; color: #d8d2c2; }
+.tn-lado + .tn-lado { border-top: 1px solid #2b3044; }
+.tn-lado b { flex: 1; min-width: 0; font-weight: 400; font-size: 15px; line-height: 1.15; overflow-wrap: anywhere; }
+.tn-lado em { font-style: normal; color: #a9aec0; }
+.tn-lado.gana b, .tn-lado.gana em { color: #f0cf7a; }
+.tn-lado.pierde { opacity: .5; }
+.tn-lado.yo b { color: #cfe4ff; }
+.tn-lado.nadie { padding-left: 14px; color: #757b90; font-size: 15px; }
+@media (min-width: 861px) and (max-height: 960px) {   /* que el cuadro entero quepa sin desplazarse */
+	.av-cuadro { padding-top: 10px; padding-bottom: 14px; }
+	.tn-ronda h3 { margin: 2px 0 8px; }
+	.tn-ronda > div { gap: 6px; }
+	.tn-lado { min-height: 32px; padding-top: 0; padding-bottom: 0; }
+	.tn-lado .tn-cara { width: 28px; height: 28px; font-size: 14px; }
+}
+@media (max-width: 860px) {
+	.tn-cuadro { display: block; }
+	.tn-ronda h3 { margin: 20px 0 8px; text-align: left; }
+	.tn-ronda:not(:last-child) .tn-duelo:after { display: none; }
+	.tn-ronda.falta .tn-duelo:not(:first-child) { display: none; }
+}
 .av-codice .cx-intro { margin: 0 0 14px; color: #b9bdca; }
 .av-codice .cx-ficha { display: flex; align-items: center; margin: 0 0 16px; padding: 14px; border: 1px solid #6b604a; border-radius: 10px; background: radial-gradient(circle at 90px 50%, rgba(212, 176, 90, .2), transparent 220px), #171c2a; }
 .av-codice .cx-ficha img { width: 150px; height: 150px; margin-right: 18px; object-fit: contain; flex: none; }
@@ -1555,10 +1616,16 @@ input, textarea { -webkit-touch-callout: default; -webkit-user-select: text; use
 #tienda .ti-pieza { display: flex; align-items: center; margin: 0 0 12px; padding: 8px 12px; border: 1px solid #6b604a; border-radius: 8px; background: rgba(184, 144, 63, .1); }
 #tienda .ti-pieza img { width: 64px; height: 64px; margin-right: 12px; object-fit: contain; }
 #tienda .ti-pieza p { flex: 1; margin: 0; }
+#tienda .ti-objeto { border-color: #d4b05a; background: rgba(212, 176, 90, .18); }
+#tienda .ti-objeto svg { flex: none; width: 56px; height: 56px; margin-right: 12px; }
+.av-diario .av-objetos .si b:after { content: " ✓"; color: #9fcfa6; }
 #fin-partida .fin-pieza img { display: block; width: 96px; height: 96px; margin: 4px auto; object-fit: contain; }
 @media (max-width: 480px) {
 	.av-codice .cx-piezas { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
 	.av-codice .cx-ficha img { width: 104px; height: 104px; margin-right: 12px; }
+	#tienda .ti-pieza { flex-wrap: wrap; }
+	#tienda .ti-pieza p { flex: 1 1 60%; }
+	#tienda .ti-pieza button { flex: 1 1 100%; margin-top: 10px; }
 	#aventura .av-barra { gap: 7px; padding-left: 8px; padding-right: 8px; }
 	#aventura .av-barra h1 { font-size: 17px; }
 	#aventura .av-barra button { padding: 6px 8px; font-size: 15px; white-space: nowrap; }
@@ -1618,3 +1685,112 @@ input, textarea { -webkit-touch-callout: default; -webkit-user-select: text; use
 #aventura .av-barrera.completa.fin { display: none; }
 @keyframes avBarrera { 0% { opacity: 1; transform: translate(-50%, -52%) scale(1); } 30% { opacity: 1; transform: translate(-50%, -52%) scale(1.12); } 100% { opacity: 0; transform: translate(-50%, -52%) scale(1.6); } }
 @media (prefers-reduced-motion: reduce) { #aventura .av-paso img, #aventura .av-paso.listo::after, #av-mapa path.trazo, #aventura .av-barrera, #aventura .av-barrera img { animation: none !important; } }
+
+/* ==================== BAZAR DE LA AVENTURA (30-dic-2026): tienda por estantes, Mochila, viaje rápido y adornos ==================== */
+#tienda .ti-estantes { display: flex; flex-wrap: wrap; gap: 8px; }
+#tienda .ti-estantes button[aria-pressed=true] { color: #1a1622; background: #f0cf7a; border-color: #f0cf7a; }
+#tienda .ti-vitrina { display: flex; align-items: center; gap: 20px; padding: 14px 18px; border: 2px solid #d4b05a; border-radius: 10px; background: radial-gradient(ellipse at 18% 50%, rgba(255, 226, 150, 0.22), rgba(60, 44, 90, 0.35) 60%); }
+#tienda .ti-vitrina canvas { flex: none; width: 170px; height: auto; }
+#tienda .ti-vitrina h2 { margin: 0 0 6px; font-size: 20px; font-weight: 400; color: #f0cf7a; }
+#tienda .ti-vitrina p { margin: 0 0 10px; }
+.mo-adornos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+#tienda .mo-adornos button, .av-diario .mo-adornos button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 10px; text-align: center; background: #1b2030; }
+#tienda .mo-adornos button[aria-pressed=true], .av-diario .mo-adornos button[aria-pressed=true] { border-color: #ffd766; box-shadow: 0 0 0 3px #ffd766; }
+.mo-adornos canvas { width: 116px; height: 116px; }
+.mo-adornos .mo-ulu { display: grid; place-items: center; width: 116px; height: 116px; }
+.mo-adornos .mo-ulu svg { width: 84px; height: auto; overflow: visible; }
+.mo-adornos b { font-weight: 400; color: #f2e8cf; }
+.mo-adornos small { color: #b8b09c; font-size: 14px; line-height: 1.3; }
+.mo-adornos span:last-child { margin-top: auto; color: #f0cf7a; }
+.mochila h4 { margin: 14px 0 8px; font-weight: 400; color: #d9ccae; }
+.av-diario .mo-lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.av-diario .mo-lista li { display: flex; align-items: center; gap: 12px; margin: 0; padding: 8px 12px; border: 1px solid #4a4636; border-radius: 8px; background: rgba(255, 255, 255, 0.03); }
+.av-diario .mo-lista li.toca { border-color: #ffd766; }
+.mo-lista svg, .mo-billete svg { flex: none; width: 48px; height: 48px; }
+.mo-billete { display: flex; align-items: flex-start; gap: 14px; margin: 0 0 14px; }
+.mo-billete p { margin: 0 0 8px; }
+.mo-destinos { display: flex; flex-wrap: wrap; gap: 8px; }
+.av-viaje { position: absolute; inset: 0; z-index: 6; overflow: hidden; background: rgba(8, 9, 15, 0.45); animation: moVelo 1.5s ease-in-out both; }
+.av-viaje i { position: absolute; left: -22%; top: 42%; width: 18%; animation: moCruza 1.5s cubic-bezier(.45, .05, .55, .95) both; }
+.av-viaje i svg { display: block; width: 100%; height: auto; animation: moMece 0.75s ease-in-out infinite alternate; }
+.av-viaje.tren i { top: 62%; } .av-viaje.tren i svg { animation-duration: 0.18s; } .av-viaje.volador i { top: 20%; }
+@keyframes moVelo { 0%, 100% { opacity: 0; } 18%, 82% { opacity: 1; } }
+@keyframes moCruza { to { left: 104%; } }
+@keyframes moMece { from { transform: translateY(-3%) rotate(-2deg); } to { transform: translateY(3%) rotate(2deg); } }
+#aventura .av-nodo.t-tesoro { --c: #b8433a; width: 4.6%; }
+#aventura .av-nodo.t-tesoro.superado { --c: #6b6470; }
+/* Álbum: encuadernaciones */
+/* Álbum que se amplía (30-dic-2026): sitio, depósito, familias y acabados */
+#album .al-sitio, #album .al-ampliar { margin: 10px auto 0; max-width: 640px; text-align: center; font-size: 0.86em; line-height: 1.45; color: var(--tenue); }
+#album .al-sitio.lleno { color: #f0c9a0; border: 1px solid #7a5230; border-radius: 4px; padding: 8px 12px; background: rgba(60, 34, 16, 0.45); }
+#album .al-ampliar b { font-weight: normal; color: var(--oro-claro); }
+#album .al-ampliar span { color: var(--oro); }
+#album .al-ficha .al-sitio, #album .al-ficha .al-ampliar { text-align: left; margin-left: 0; margin-bottom: 10px; }
+#album .al-modo { display: flex; justify-content: center; gap: 8px; padding: 0 0 14px; }
+#album .al-guardada { position: absolute; left: 0; right: 0; top: 0; padding: 3px 4px; font-style: normal; font-size: 0.62em; letter-spacing: 0.08em; text-align: center; text-transform: uppercase; color: #f6dcc0; background: rgba(60, 34, 16, 0.88); }
+#album .al-carta .al-guardada + .al-nueva { top: 22px; }
+#album .al-cantos { position: sticky; top: 0; height: 0; z-index: 5; max-width: none; pointer-events: none; display: none; }
+#album .al-cantos i { position: fixed; width: clamp(44px, 9vw, 92px); height: clamp(44px, 9vw, 92px); clip-path: polygon(0 0, 100% 0, 76% 12%, 58% 30%, 48% 48%, 30% 58%, 12% 76%, 0 100%); background: linear-gradient(135deg, var(--m1), var(--m2) 45%, var(--m3)); }
+#album .al-cantos i::after { content: ""; position: absolute; left: 13%; top: 13%; width: 24%; height: 24%; border-radius: 50%; background: radial-gradient(circle at 32% 28%, #fff 0 9%, var(--g, var(--m2)) 26%, var(--g, var(--m3)) 100%); box-shadow: 0 0 0 2px var(--m3), 0 0 0 4px var(--m1); }
+#album .al-cantos i:nth-child(1) { left: 0; top: 0; }
+#album .al-cantos i:nth-child(2) { right: 0; top: 0; transform: scaleX(-1); }
+#album .al-cantos i:nth-child(3) { right: 0; bottom: 0; transform: scale(-1, -1); }
+#album .al-cantos i:nth-child(4) { left: 0; bottom: 0; transform: scaleY(-1); }
+[data-acabado] #album .al-cantos { display: block; }
+[data-acabado] #album::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 4; border: 5px solid; border-image: linear-gradient(135deg, var(--m1), var(--m2) 30%, var(--m3) 52%, var(--m2) 70%, var(--m1)) 1; }
+[data-acabado] #album .al-barra { padding-left: 30px; padding-right: 30px; }
+[data-acabado=aca_plata] #album { --m1: #ffffff; --m2: #b9c3d0; --m3: #57626f; --oro: #aab6c4; --oro-claro: #eef3f8; }
+[data-acabado=aca_oro] #album { --m1: #fff3c4; --m2: #e0b04a; --m3: #7a5316; --oro: #dcae4c; --oro-claro: #ffeab0; }
+[data-acabado=aca_gemas] #album { --m1: #fff0c0; --m2: #d8a84a; --m3: #6b4813; --oro: #d8a84a; --oro-claro: #ffe9b0; }
+[data-acabado=aca_gemas] #album .al-cantos i:nth-child(1) { --g: #e0324a; }
+[data-acabado=aca_gemas] #album .al-cantos i:nth-child(2) { --g: #3a7bff; }
+[data-acabado=aca_gemas] #album .al-cantos i:nth-child(3) { --g: #ffb52e; }
+[data-acabado=aca_gemas] #album .al-cantos i:nth-child(4) { --g: #2fbf71; }
+#tienda .ti-sitio { margin: 0 0 12px; font-size: 15px; color: #b8b09c; }
+/* Álbum de personajes y Álbum de Mentores */
+.av-fichas header { margin-bottom: 14px; }
+.av-fichas .fi-rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px; }
+.av-diario.av-fichas .fi-rejilla button { display: flex; flex-direction: column; align-items: stretch; gap: 3px; padding: 8px 8px 10px; text-align: center; background: #1b2030; border: 1px solid #5c5134; }
+.av-diario.av-fichas .fi-rejilla button:hover { border-color: #d4b05a; background: #232a3d; }
+.av-fichas .fi-rejilla b { margin-top: 6px; font-weight: 400; font-size: 17px; line-height: 1.2; color: #f2e8cf; }
+.av-fichas .fi-rejilla small { font-size: 14px; line-height: 1.25; }
+.av-fichas .fi-foto { display: block; overflow: hidden; border: 3px solid #d9cba4; border-radius: 3px; background: radial-gradient(circle at 50% 35%, #4b4a5c, #1c1d2a 78%); }
+.av-fichas .fi-rejilla .fi-foto { aspect-ratio: 1; }
+.av-fichas .fi-foto img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 4%; }
+.av-fichas.personajes .fi-rejilla .fi-foto img { height: 210%; }
+.av-fichas .fi-foto svg { display: block; width: 100%; height: auto; }
+.av-fichas.mentores .fi-foto img { object-fit: contain; object-position: 50% 50%; box-sizing: border-box; padding: 6%; }
+.av-fichas .fi-ficha { display: flex; gap: 22px; align-items: flex-start; }
+.av-fichas .fi-ficha .fi-foto { flex: 0 0 min(270px, 38%); }
+.av-fichas .fi-ficha h3 { margin: 0 0 8px; font-size: 26px; color: #f0cf7a; }
+.av-fichas .fi-ficha dl { margin: 0 0 14px; }
+.av-fichas .fi-ficha dl div { display: flex; gap: 10px; padding: 5px 0; border-bottom: 1px solid #2b3044; }
+.av-fichas .fi-ficha dt { flex: 0 0 84px; color: #a9aec0; }
+.av-fichas .fi-ficha dd { margin: 0; }
+.av-fichas .fi-ficha blockquote { margin: 0 0 14px; padding: 0; font-style: italic; color: #e9c98a; }
+.av-fichas .fi-ficha p { line-height: 1.55; }
+.av-fichas .fi-mas { color: #a9aec0; font-style: italic; }
+@media (max-width: 599px) {
+	.av-fichas .fi-rejilla { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+	.av-fichas .fi-ficha { display: block; }
+	.av-fichas .fi-ficha .fi-foto { width: 62%; margin: 0 auto 14px; }
+}
+[data-album=alb_bosque] #album { --oro: #a9b45a; --oro-claro: #e4e6a8; --tenue: #8f9a78; background: radial-gradient(ellipse at 50% -10%, #1f3a22 0%, #0d160e 45%, #050805 100%); }
+[data-album=alb_bitacora] #album { --oro: #8fb4c4; --oro-claro: #dfeef2; --tinta: #cfdde0; --tenue: #7f949c; background: radial-gradient(ellipse at 50% -10%, #17405a 0%, #0a1822 45%, #04080c 100%); }
+[data-album=alb_noche] #album { --oro: #c48ad8; --oro-claro: #f2d2f6; --tinta: #dccbe4; --tenue: #9a86a6; background: radial-gradient(ellipse at 50% -10%, #45205c 0%, #170c20 45%, #08050c 100%); }
+@media (max-aspect-ratio: 1/1) {
+	#aventura .av-nodo.t-tesoro { width: 7%; }
+	#tienda .ti-vitrina { flex-direction: column; text-align: center; gap: 8px; }
+	.mo-adornos { grid-template-columns: repeat(2, 1fr); }
+	.av-viaje i { width: 30%; left: -34%; }
+}
+/* Mercaderes de paso: noticias compradas, en el Diario; dos tenderas en la tienda */
+.av-noticiero li { margin-bottom: 12px; line-height: 1.5; }
+.av-noticiero small { color: #a9aec0; }
+.av-noticiero i { font-style: normal; color: #ffd27a; }
+#tienda .ti-tendero.dos { gap: 10px; }
+#tienda .ti-tendero p b { color: #ffd27a; }
+@media (max-aspect-ratio: 1/1) {
+	#tienda .ti-tendero.dos { flex-wrap: wrap; justify-content: center; }
+	#tienda .ti-tendero.dos p { flex: 1 1 100%; }
+}
