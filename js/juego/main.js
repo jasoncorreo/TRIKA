@@ -356,6 +356,7 @@ function Game() {
 	function actReal(action) {
 		var previo = Game.Historial ? Game.Historial.antes(state, action) : null;
 		var events = Engine.apply(state, action).events;
+		if (Game.modo === "cpu" && Game.Imposible.activo) events = Game.Imposible.vuelco(state, events);   // AVENTURA: derrota programada (js/juego/imposible.js)
 		if (previo) Game.Historial.anotar(state, action, events, previo);   // historial de partidas (solo observa)
 		return handleEvents(events);
 	}
@@ -1942,9 +1943,11 @@ function Game() {
 			alAzar = Game.Mazos.completarAzar(options.seed, completos, personas);
 			if (completos.player || completos.opponent) options.mazosIds = completos;
 		}
+		if (Game.modo === "cpu" && Game.Imposible.activo) options = Game.Imposible.opciones(options);   // AVENTURA: derrota programada, los mismos mazos en otro orden
 		state = Engine.createGame(options);
 		for (lado in alAzar) { state.deckInfo[lado].fuente = "aleatorio"; state.deckInfo[lado].set = alAzar[lado] || undefined; }
-		if (Game.Historial) Game.Historial.empezar(state, Game.modo, options);
+		if (Game.Historial && Game.modo === "cpu" && Game.Imposible.activo) Game.Historial.actual = null;   // no es una partida que sirva para medir
+		else if (Game.Historial) Game.Historial.empezar(state, Game.modo, options);
 		if (leccion && !leccion.real && !Game.Tutorial.montar(state, escena) && window.console && console.warn)
 			console.warn("TRIKA (Aprende): la escena no se pudo montar del todo: falta alguna carta en los mazos");
 		if (leccion) Game.Tutorial.empezar(state);
@@ -1952,7 +1955,7 @@ function Game() {
 		if (Game.Globos) Game.Globos.reiniciar();
 		if (Game.FinPartida) Game.FinPartida.ocultar();
 		if (Game.Progreso) { if (Game.modo === "cpu") Game.Progreso.empezar(Game.settings.AI_OPPONENT, state); else Game.Progreso.partida = null; }
-		if (Game.Album) Game.Album.empezar(state, Game.modo);
+		if (Game.Album) Game.Album.empezar(state, Game.modo === "cpu" && Game.Imposible.prueba ? "pruebas" : Game.modo);
 		if (Game.Ambiente) Game.Ambiente.partida(state.seed);   // fondo pintado según el lugar o la semilla
 		if (window.console && console.info) {
 			console.info("TRIKA: partida con semilla " + state.seed + " (añade ?seed=" + state.seed + " a la dirección para repetirla)");
@@ -2711,6 +2714,10 @@ function Game() {
 	function drawLoseReason() {
 		if (state.anulada) {   // red: se desconectaron los dos
 			drawFinalText("Partida anulada");
+			return;
+		}
+		if (state.loseReason === "imposible") {
+			drawFinalText(Game.Imposible.TEXTO);
 			return;
 		}
 		var r = state.loseReason, who = (state.loser === Game.PLAYER) ? "El azul" : "El rojo";

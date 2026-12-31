@@ -194,6 +194,8 @@ Game.Titulo = {
 		else if (btn.getAttribute("data-reiniciar-historia") !== null) {   // solo la Aventura; el Álbum y lo demás se conservan (js/juego/aventura.js)
 			if (Game.Aventura.pedirReinicio()) T.textoReiniciar("Historia reiniciada");
 		}
+		else if (btn.getAttribute("data-duelo-imposible") !== null)
+			Game.Imposible.probar();   // Pruebas → Aventura: ver la derrota programada, sin guardar nada (js/juego/imposible.js)
 		else if (btn.getAttribute("data-basico") !== null)
 			window.location.href = "basico/index.html";   // versión ultraligera, en su propia página (basico/)
 		else if (btn.getAttribute("data-mis-estadisticas") !== null)

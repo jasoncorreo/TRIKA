@@ -90,7 +90,7 @@ function compilar(texto, id, C, err, elecciones) {
 		if (l[0] !== '[') l = l.replace(/\{([a-z_]+)\}/g, (t, k) => { if (k === 'guia') return t; if (!C.nombreDe[k]) mal('no existe la carta de la historia «' + t + '»'); return C.nombreDe[k] || t; });
 		if ((m = /^===\s*(antes|victoria|derrota|repetir|otra_travesia|ronda[1-4]|presenta|fuera|campeon)(?::\s*(\S+))?\s*$/.exec(l))) {   // rondaN y presenta: el anunciador de un torneo; fuera y campeon: el veredicto de la jueza
 			if (pila.length > 1) mal('sección nueva con un bloque sin [fin]');
-			sec = m[1] + (m[2] ? ':' + (m[1] === 'victoria' && /^ronda[123]$/.test(m[2]) ? m[2] : npc(m[2])) : '');   // rondaN: tras ganar esa ronda de un torneo
+			sec = m[1] + (m[2] ? ':' + (m[1] === 'victoria' && /^ronda[123]$/.test(m[2]) || m[1] === 'derrota' && m[2] === 'vuelco' ? m[2] : npc(m[2])) : '');   // rondaN: tras ganar esa ronda de un torneo; derrota:vuelco = en un duelo imposible, cuando quien juega iba a ganar
 			if (E.s[sec]) mal('sección repetida: ' + sec);
 			E.s[sec] = []; pila = [{ops: E.s[sec], tipo: 'sec'}]; ult = null; continue;
 		}
@@ -133,6 +133,7 @@ function compilar(texto, id, C, err, elecciones) {
 				elecciones[v] = id; ult = pon(k === 'trile' ? {o: 'elige', id: v, l: [], j: 1} : {o: 'elige', id: v, l: []}); continue;
 			}
 			if (k === 'duelo') { pon({o: 'duelo', q: v === 'paso_*' ? v : npc(v)}); continue; }
+			if (k === 'duelo imposible') { pon({o: 'duelo', q: npc(v), f: 1}); continue; }   // derrota programada (js/juego/imposible.js)
 			if (k === 'carta' || k === 'sellar') { if (!C.extras.cartas[v]) mal('no existe la carta de la historia «' + v + '»'); pon(k === 'sellar' ? {o: 'carta', v, s: 1} : {o: 'carta', v}); continue; }   // sellar = un espíritu suelto entra en la carta (animación)
 			if (k === 'nudos' || k === 'coronas') { if (!(+v > 0 && +v <= 100)) mal('coronas fuera de 1-100'); pon({o: 'nudos', v: +v}); continue; }
 			if (k === 'bolsa') { if (!C.pasajes[v]) mal('no existe el pasaje «' + v + '» (aventura/economia.json)'); pon({o: 'bolsa', v}); continue; }
@@ -180,6 +181,7 @@ function construir(soloArchivos) {
 			const s = esc[nd.escena].s, rivales = nd.duelos || (nd.npcSegunMano ? [nd.npcSegunMano.abierta, nd.npcSegunMano.cerrada] : nd.npc ? [nd.npc] : []), hay = [];
 			Object.keys(s).forEach(k => recorrer(s[k], op => { if (op.o === 'duelo') hay.push(op.q); if (op.o === 'superado') hay.push('superado'); }));
 			rivales.forEach(r => { if (hay.indexOf(r) < 0) err.push(nd.escena + ': falta [duelo: ' + r + ']'); });
+			Object.keys(s).forEach(k => recorrer(s[k], op => { if (op.o !== 'duelo' || !op.f) return; if (k !== 'antes') err.push(nd.escena + ' (' + k + '): [duelo imposible] solo va en la sección antes: después, el duelo es normal'); if (rivales.indexOf(op.q) < 0 || nd.tipo === 'copa' || nd.tipo === 'expedicion') err.push(nd.escena + ': [duelo imposible] necesita al rival del lugar, fuera de la Copa y las expediciones'); }));
 			if (rivales.length) { if (!s.derrota) err.push(nd.escena + ': falta === derrota'); if (!s.victoria && !rivales.every(r => s['victoria:' + r])) err.push(nd.escena + ': falta === victoria'); }
 			else if (hay.indexOf('superado') < 0) err.push(nd.escena + ': sin duelo, falta [superado]');
 			const ret = nd.retador, x = ret && esc[ret.escena];
@@ -311,11 +313,11 @@ const CAB = '// GENERADO por tools/escenas.js (npm run escenas) desde aventura/:
 /** El nombre de la guía va como ficha: su única fuente es Game.GUIDE_NAME (js/datos/personajes.js). */
 const sinNombre = s => s.replace(/\bUlu\b/g, '{guia}').replace(/\bULU\b/g, '{GUIA}');
 function escribir(r) {
-	const C = r.C, npcs = {}, x = C.extras;
+	const C = r.C, npcs = {}, x = C.extras, MAZOS = json('aventura/mazos.json').mazos;   // tools/mazos_npc.js los arma y los comprueba
 	C.npcs.forEach(n => {
 		const e = x.npcs[n.id], o = {nombre: n.nombre.replace(/^Invocador de paso: (.)/, (m, a) => a.toUpperCase()), region: n.region, rango: n.rango, guia: n.guia ? n.guia.split(',')[0] : '', quien: n.motivacion, rasgos: n.rasgos, mano: n.ante_la_mano, f: n.frases};
 		if (n.tienda) o.tienda = n.tienda;
-		npcs[n.id] = Object.assign(o, {corto: e.corto, mazo: e.mazo, prefiere: e.prefiere, color: e.color}, e.aviso ? {aviso: e.aviso} : {}, e.elemento ? {elemento: e.elemento} : {}, e.elemento2 ? {elemento2: e.elemento2} : {}, e.gusta ? {gusta: e.gusta} : {}, e.mana ? {mana: e.mana} : {}, e.secreto ? {secreto: 1} : {}, e.con ? {con: e.con} : {}, e.ia ? {ia: e.ia} : {});
+		npcs[n.id] = Object.assign(o, {corto: e.corto, mazo: e.mazo, prefiere: e.prefiere, color: e.color}, e.aviso ? {aviso: e.aviso} : {}, e.elemento ? {elemento: e.elemento} : {}, e.elemento2 ? {elemento2: e.elemento2} : {}, e.gusta ? {gusta: e.gusta} : {}, e.mana ? {mana: e.mana} : {}, MAZOS[n.id] ? {cartas: MAZOS[n.id].map(q => parseInt(q, 10))} : {}, e.secreto ? {secreto: 1} : {}, e.con ? {con: e.con} : {}, e.ia ? {ia: e.ia} : {});
 	});
 	const J = o => sinNombre(JSON.stringify(o)), lista = (n, o) => n + ' = {\n' + Object.keys(o).map(k => '\t' + J(k) + ': ' + J(o[k])).join(',\n') + '\n};\n';
 	fs.writeFileSync(path.join(RAIZ, 'js/datos/npcs.js'), CAB + lista('Game.NPCS', npcs) + lista('Game.VOCES', VOCES) + lista('Game.CARTAS_HISTORIA', x.cartas) + lista('Game.FONDOS', x.fondos) + lista('Game.FIGURAS', x.figuras) + lista('Game.MUSICA_LUGARES', x.musica) +

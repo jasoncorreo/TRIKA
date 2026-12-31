@@ -344,7 +344,7 @@ Game.Aventura = {
 		Game.Aventura.borrar();
 		return true;
 	},
-	salir: function() { Game.Aventura.actual = null; Game.Aventura.rival = ""; },
+	salir: function() { Game.Aventura.actual = null; Game.Aventura.rival = ""; Game.Imposible.preparar(false); },
 
 	/** Otra travesía: la historia vuelve a empezar con las caras ya conocidas. Cartas, nudos, hazañas, títulos, compras y lo descubierto del mapa se conservan. */
 	nuevaTravesia: function(v) {
@@ -448,9 +448,10 @@ Game.Aventura = {
 		A.guardar(v);
 		A.actual = id;
 		A.rival = npc;
+		Game.Imposible.preparar(Game.Imposible.toca(id, npc, v));   // ¿una derrota que pide la historia?
 		return Game.elegirModo("cpu");
 	},
-	nivel: function() { var n = Game.Aventura.npc(Game.Aventura.rival); return n && Game.NIVELES_IA[n.rango] ? n.rango : "APRENDIZ"; },
+	nivel: function() { if (Game.Imposible.activo) return Game.Imposible.NIVEL; var n = Game.Aventura.npc(Game.Aventura.rival); return n && Game.NIVELES_IA[n.rango] ? n.rango : "APRENDIZ"; },
 	/** Parte del mazo de un rival que es de su elemento. */
 	PARTE_ELEMENTO: 0.5,
 	/** Mazo del rival en curso, o null (uno al azar). */
@@ -459,12 +460,13 @@ Game.Aventura = {
 		return l.length ? l : null;
 	},
 	/**
-	 * Mazo de un personaje: el hecho de su set con la mitad de las cartas cambiadas por otras de su elemento (n.elemento), del mismo maná (±1) y el nivel más
+	 * Mazo de un personaje: el suyo (n.cartas, de aventura/mazos.json; Yei, 31-dic-2026: cada rival, el suyo). Sin él, su patrón: el hecho de su set con la mitad de las cartas cambiadas por otras de su elemento (n.elemento), del mismo maná (±1) y el nivel más
 	 * parecido, para que se note quién es sin cambiar su fuerza. Primero salen las cartas sin ilustración y, si queda alguna, se cambia por la más parecida
 	 * de las disponibles. Siempre el mismo. n.elemento2: un segundo elemento; n.gusta: cartas que prefiere, {cartas: [ids]} o {lado: n} (las que tienen un lado
 	 * así de alto); n.mana: maná total de un mazo flojo a propósito. @return {Array<number>} ids
 	 */
 	mazoDe: function(n) {
+		if (n.cartas) return n.cartas.slice();
 		var cat = Game.CARTAS || [], l = Engine.mazoHecho(cat, n.mazo).slice(), tope = Engine.rule(Game, "MAX_DECK_MANA"), dentro = {}, total = 0, propias = 0, meta, mana, es;
 		mana = function(c) { return Math.floor((c.ranks[0] + c.ranks[1] + c.ranks[2] + c.ranks[3]) / 4); };
 		es = function(c) {
@@ -557,6 +559,7 @@ Game.Aventura = {
 		var A = Game.Aventura, v = A.leer(), n = A.nodo(r.nodo), c = v.contadores, g = 0, p, E, esc, sec, practica, x, x0, antes, clave, act, vis = Game.AVENTURA_VISITAS[r.npc], suelto = Game.DePaso.suelto(r.nodo, r.npc);
 		if (!n || !A.npc(r.npc) || (r.id && r.id === v.ultimo)) return null;
 		if (r.id) v.ultimo = r.id;
+		if (Game.Imposible.activo) return Game.Imposible.terminar(r, v);   // derrota programada: ni coronas ni fama, y la historia sigue
 		var o = {lugar: r.nodo, npc: r.npc, ganador: r.ganador, nuevos: [], primera: false, premio: null, abre: [], hazanas: [], cartas: [], reto: "", animo: false, escena: false, actividad: null, encargo: 0, piezas: [], anuncio: null};
 		A.jugadas++;
 		esc = A.escenaDe(r.nodo, r.npc);

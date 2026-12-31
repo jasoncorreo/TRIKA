@@ -183,15 +183,19 @@ prueba('las cartas no hablan: ninguna línea de diálogo es de un espíritu, no 
 	const err = []; gen.compilar('# t1_c1_convocatoria\n=== antes\n{molen}: Hola.\n', 't1_c1_convocatoria', gen.contexto(), err, {}); cierto(err.some(x => /las cartas no hablan/.test(x)), JSON.stringify(err));
 });
 
-prueba('rivales: la mitad del mazo es de su elemento, el mazo es legal, y su manera de jugar no cambia el nivel de los demás', () => {
+prueba('rivales: cada uno lleva su propio mazo, legal y con su elemento, con las cartas que guarda, y su manera de jugar no cambia el nivel de los demás', () => {
 	const antes = JSON.stringify(G.NIVELES_IA); let con = 0;
 	for (const q in G.NPCS) {
 		const n = G.NPCS[q]; if (!n.mazo || !n.rango) continue;
-		const l = A.mazoDe(n), base = E.mazoHecho(G.CARTAS, n.mazo), r = G.Mazos.estado(l); cierto(r.valido, q + ': mazo ilegal'); cierto(l.every(id => G.cartaDisponible(id)) && new Set(l).size === l.length, q + ': carta sin ilustración o repetida'); eq(l.length, base.length, q); eq(A.mazoDe(n), l, q + ': siempre el mismo');
-		if (n.elemento) { con++; cierto(l.filter(id => [n.elemento, n.elemento2].indexOf(A.elementoDe(G.Album.carta(id))) >= 0).length >= Math.round(l.length / 2), q + ': no se nota su elemento'); } else if (!n.gusta && !n.mana) base.forEach((c, i) => { if (G.cartaDisponible(c.id)) eq(l[i], c.id, q); });
+		const l = A.mazoDe(n), base = A.mazoDe(Object.assign({}, n, {cartas: null})); cierto(n.cartas && E.mazoDeIds(l, G.CARTAS, G).valid, q + ': mazo ilegal'); cierto(l.every(id => G.CRIATURA_DE[id]) && new Set(l).size === l.length, q + ': carta sin criatura o repetida'); eq(l.length, base.length, q);
+		(G.REPARTO.rivales[q] || []).filter(x => !G.Economia.soloSeGana(x[1])).forEach(x => cierto(l.indexOf(x[1]) >= 0, q + ' no lleva una carta que guarda: ' + x[1])); eq(A.mazoDe(n), l, q + ': siempre el mismo');
+		if (n.elemento) { con++; cierto(l.filter(id => [n.elemento, n.elemento2].indexOf(A.elementoDe(G.Album.carta(id))) >= 0).length >= Math.round(l.length * 0.42), q + ': no se nota su elemento'); }
 		const ia = {nivel: G.NIVELES_IA[n.rango]}; A.darEstilo(ia, n);
 		if (n.ia) cierto(ia.nivel !== G.NIVELES_IA[n.rango] && Object.keys(n.ia.pesos || {}).every(k => ia.nivel.pesos[k] >= 0), q + ': sin estilo'); else cierto(ia.nivel === G.NIVELES_IA[n.rango], q);
 	}
+	const M = require('../tools/mazos_npc.js'), D = JSON.parse(fs.readFileSync(path.join(raiz, 'aventura/mazos.json'), 'utf8')); eq(M.comprobar(D, G, E), [], 'aventura/mazos.json');
+	for (const q in D.mazos) eq(G.NPCS[q].cartas, D.mazos[q].map(x => parseInt(x, 10)), q + ': falta npm run escenas');
+	cierto(M.comprobar({mazos: Object.assign({}, D.mazos, {milo: D.mazos.tam})}, G, E).length > 0, 'dos mazos iguales no valen');
 	cierto(con >= 18, 'con elemento: ' + con); eq(JSON.stringify(G.NIVELES_IA), antes, 'los niveles no se tocan'); eq(A.darEstilo({}, G.NPCS.tam), {}, 'una IA sin nivel queda igual');
 });
 

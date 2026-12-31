@@ -9,7 +9,7 @@
  */
 
 // <generado por tools/pwa.js (npm run pwa): no editar a mano>
-var VERSION = "311226.1409";
+var VERSION = "311226.1543";
 var HUELLA_MEDIOS = "f3aefd42c497";
 var PRECACHE = [
 	"basico/basico.css",
@@ -139,6 +139,7 @@ var PRECACHE = [
 	"js/juego/fichas.js",
 	"js/juego/historial.js",
 	"js/juego/hitos.js",
+	"js/juego/imposible.js",
 	"js/juego/inicio.js",
 	"js/juego/main.js",
 	"js/juego/mercaderes.js",

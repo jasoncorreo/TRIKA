@@ -33,6 +33,8 @@ Game.FinPartida = {
 		var A = Game.Aventura, G = Game.GUIA_LINEAS, n = A.nodo(r.lugar), N = A.npc(r.npc), esc = Game.Tutorial.esc, g = r.ganador, p = r.premio, l, h = [], nuevas = [], t = r.actividad && r.actividad.torneo;   // t: marcador de un torneo
 		var habla = function(quien, texto) { return /^\(.*\)$/.test(texto) ? "<p class=\"fin-frase\"><b>" + esc(quien) + "</b> <i>" + esc(texto.slice(1, -1)) + "</i></p>" : texto ? "<p class=\"fin-frase\"><b>" + esc(quien) + ":</b> «" + esc(texto) + "»</p>" : ""; };
 		h.push("<div class=\"fin-caja " + (g > 0 ? "gana" : (g < 0 ? "pierde" : "empata")) + "\"><p class=\"fin-rival\"><b>" + esc(N.nombre) + "</b> <span>" + Game.Progreso.estrellasHtml(N.rango) + " " + esc(Game.NIVELES_IA[N.rango].nombre) + "</span></p>");
+		if (r.imposible)   // derrota programada: la historia sigue desde aquí, sin revancha
+			return h.join("") + habla(N.nombre, A.frase(r.npc, "al_ganar", A.jugadas)) + "<p>Esta derrota no te quita coronas ni fama.</p><div class=\"fin-botones\"><button type=\"button\" class=\"oro\" data-fin=\"mapa\">" + (r.escena ? "Seguir la historia" : "Volver al mapa") + "</button></div></div>";
 		if (g) {
 			l = G[(g > 0 ? "victoria" : "derrota") + (N.rango === "APRENDIZ" ? "Aprendiz" : "")];
 			h.push(habla(N.nombre, A.frase(r.npc, g > 0 ? "al_perder" : "al_ganar", A.jugadas)) + (t && r.anuncio ? "" : habla(Game.GUIDE_NAME, l[A.jugadas % l.length])));

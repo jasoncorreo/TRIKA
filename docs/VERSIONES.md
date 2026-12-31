@@ -4,6 +4,7 @@ Cada compilación queda aquí (la más nueva arriba). Se hace con `npm run compi
 
 | Versión | Fecha y hora (Costa Rica) | Qué cambió | Pruebas |
 |---|---|---|---|
+| 311226.1543 | 2026-12-31 15:43 | Aventura: cada rival lleva su propio mazo, legal y sin cartas de acceso limitado; duelo imposible de ganar para una derrota que pida la historia (se prueba en Pruebas → Aventura) | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 311226.1409 | 2026-12-31 14:09 | Aventura: pasaje a Ferrum (15 Cr, carruaje o tren), Penny Fairweather vende todos los billetes, las tiendas compran adornos y trastos, y un embaucador con tres cartas saca del apuro una sola vez a quien no puede pagar el pasaje | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 311226.1249 | 2026-12-31 12:49 | Rosalind Blackwood con el diseño nuevo de Yei: alas de mariposa, melena larga y vestido sin los adornos anteriores | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 311226.1205 | 2026-12-31 12:05 | Los participantes de la Copa ya no aparecen por el mundo: solo están en la Copa. En los lugares superados salen los tres invocadores de paso de siempre | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |

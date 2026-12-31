@@ -75,9 +75,9 @@ prueba('pantalla: ficha y cuadro sin adelantar resultados, con caras o iniciales
 prueba('rivales: cada uno con su nivel, su mazo y su manera; quien no habla solo hace gestos', () => {
 	const mana = l => l.reduce((s, id) => s + Math.floor(G.CARTAS[id - 1].ranks.reduce((a, b) => a + b) / 4), 0), max = l => l.filter(id => Math.max(...G.CARTAS[id - 1].ranks) === 10).length;
 	const mazo = q => A.mazoDe(G.NPCS[q]), el = (q, l) => mazo(q).filter(id => l.indexOf(A.elementoDe(G.CARTAS[id - 1])) >= 0).length / mazo(q).length;
-	for (const q of cfg.inscritos) { const n = G.NPCS[q], l = mazo(q); cierto(G.Mazos.estado(l).valido, q); cierto(n.aviso && n.ia && G.Fichas, q); }
+	for (const q of cfg.inscritos) { const n = G.NPCS[q], l = mazo(q); cierto(E.mazoDeIds(l, G.CARTAS, G).valid, q); cierto(n.aviso && n.ia && G.Fichas, q); }
 	cierto(mana(mazo('lord_gideon')) <= 246 && mana(mazo('alistair')) > 290, 'Lord Gideon juega con cartas flojas: ' + mana(mazo('lord_gideon'))); cierto(max(mazo('rugo')) >= 30, 'Rugo, fuerza bruta: ' + max(mazo('rugo')));
-	for (const [q, l] of [['ventisca', [5]], ['billy', [7]], ['gideon_pod', [8]], ['sparky', [4]], ['ambar', [3]], ['rosalind', [8, 3]], ['rowan', [8, 3]]]) cierto(el(q, l) >= .49, q + ' ' + el(q, l));
+	for (const [q, l] of [['ventisca', [5]], ['billy', [7]], ['gideon_pod', [8]], ['sparky', [4]], ['ambar', [3]], ['rosalind', [8, 3]], ['rowan', [8, 3]]]) cierto(el(q, l) >= .42, q + ' ' + el(q, l));
 	for (let k = 1; k <= 8; k++) cierto(mazo('lazuli').filter(id => A.elementoDe(G.CARTAS[id - 1]) === k).length >= 3, 'Cascabel trae todos los elementos: ' + k); eq(JSON.stringify(G.NPCS.rugo.ia), JSON.stringify(G.NPCS.ambar.ia), 'Ámbar juega como Rugo');
 	for (const q of ['valeria']) for (const m in G.NPCS[q].f) G.NPCS[q].f[m].forEach(x => cierto(/^\(.*\)$/.test(x), q + ': ' + x));
 	const estilos = new Set(), azar = A.azar; let k = 0; A.azar = () => (k++ % 4) / 4; for (let i = 0; i < 4; i++) estilos.add(JSON.stringify(A.darEstilo({nivel: G.NIVELES_IA.GUARDIAN}, G.NPCS.candy_pop).nivel.pesos)); A.azar = azar; eq(estilos.size, 4, 'al azar');
