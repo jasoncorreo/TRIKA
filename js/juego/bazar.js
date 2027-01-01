@@ -82,6 +82,7 @@ Game.Bazar = {
 			if (vende(b)) l.push({k: "billete", id: t, nombre: b.nombre, texto: b.texto, precio: b.precio, hay: v.billetes[t] || 0, no: (v.billetes[t] || 0) >= Game.Bazar.MAX_BILLETES});
 		}
 		B.adornos.forEach(function(x) { if (vende(x) && Game.Mercaderes.trae(npc, x.id, v)) l.push({k: "adorno", id: x.id, tipo: x.tipo, nombre: x.nombre, texto: x.texto, precio: x.precio, tengo: v.adornos.indexOf(x.id) >= 0}); });
+		l.forEach(function(x) { x.precio = Game.Economia.rebajado(npc, x.precio, v); });
 		return Game.Mercaderes.noticias(npc, v).concat(l);
 	},
 	/** Compra una de esas cosas. @return {Object|null} lo comprado, o null si no se podía */
@@ -89,11 +90,12 @@ Game.Bazar = {
 		var A = Game.Aventura, x = Game.Bazar.enVenta(npc, v).filter(function(q) { return q.k === k && q.id === id; })[0];
 		if (!x || x.tengo || x.no || v.nudos < x.precio) return null;
 		v.nudos -= x.precio;
+		if (k !== "chisme") Game.Economia.gastarRebaja(npc, v);
 		if (k === "adorno") v.adornos.push(id);
 		else if (k === "billete") v.billetes[id] = (v.billetes[id] || 0) + 1;
 		else if (k === "llave") v.compras.push(id);
 		else if (k === "funcion") v.album.f.push(id);
-		else if (k === "chisme") Game.Mercaderes.apuntar(id, v);
+		else if (k === "chisme") x.dice = Game.Mercaderes.contar(npc, id, v);
 		else if (k === "paginas") v.album.p++;
 		else if (k === "huecos") v.album.m++;
 		else {
@@ -106,6 +108,16 @@ Game.Bazar = {
 	},
 
 	// ---------------------------------------------------------------- vender
+	/**
+	 * Plato del día de la cocinera (Yei, 31-dic-2026): forma + ingrediente al azar y un remate que depende de cómo le va a quien juega. Raro, nunca asqueroso.
+	 * Solo es una frase: no se compra ni hace nada.
+	 */
+	plato: function(npc, v) {
+		var P = Game.BAZAR.platos, toma = function(l) { return l[Math.min(l.length - 1, Math.floor(Game.Aventura.azar() * l.length))]; }, r;
+		if (P.npc !== npc) return "";
+		r = v.contadores.racha > 0 ? "perdiendo" : v.nudos < Game.ECONOMIA.recuperacion.con_menos_de ? "sin_coronas" : Game.Aventura.esNoche([20, 6]) ? "noche" : "siempre";
+		return "Hoy hay " + toma(P.formas) + " " + toma(P.ingredientes) + ". " + toma(P.remates[r]);
+	},
 	/** Lo que una tienda te compra: [{k: "adorno" | "trasto", id, nombre, texto, precio, hay}]. Lo ganado como premio (sin precio de tienda) no se vende. */
 	vendibles: function(v) {
 		var B = Game.BAZAR, V = B.venta;

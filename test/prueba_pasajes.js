@@ -73,14 +73,14 @@ prueba('Monty: los dos primeros intentos fallan y el tercero se gana, se contest
 prueba('la bolsa: solo paga el pasaje; no compra nada más, se gasta antes que lo tuyo y no sobrevive al viaje', () => {
 	const v = partida(4, {bolsa: 15}); v.vistas['pasaje_ferrum:antes'] = 1; eq(claves('rayo', v), ['pasaje:carruaje', 'pasaje:tren', 'taquilla']); cierto(/con la bolsa/.test(U.acciones('rayo', v)[0].t) && /solo para este viaje/.test(U.htmlPanel('rayo', v)) && /Bolsa para el pasaje/.test(G.MochilaUI.html(v)));
 	eq(U.acciones('ferrum/plaza', v).map(a => !!a.no), [false], 'también vista desde dentro');
-	for (const q in G.NPCS) for (const x of B.enVenta(q, v)) if (x.precio > 4) eq(B.comprar(q, x.k, x.id, v), null, q + x.id); eq([X.viajar('agua', v), X.renovar('nell', v), v.nudos, v.bolsa], [false, false, 4, 15]); cierto(X.hayTrabajo('nell', v));
+	for (const q in G.NPCS) for (const x of B.enVenta(q, v)) if (x.precio > 4) eq(B.comprar(q, x.k, x.id, v), null, q + x.id); eq([X.viajar('agua', v), X.renovar('nell', v), v.nudos, v.bolsa], [false, false, 4, 15]); cierto(X.hayTrabajo('edda_krell', v));
 	cierto(X.viajar('rayo', v)); eq([v.nudos, v.bolsa, v.viajes], [4, 0, ['rayo']]); eq(claves('rayo', v), ['entrar']);
 	const l = o => A.limpiar(JSON.parse(JSON.stringify(Object.assign(partida(0), o)))).bolsa; eq([l({bolsa: 15}), l({bolsa: 9999}), l({bolsa: 'x'}), l({bolsa: 15, viajes: ['rayo']})], [15, 0, 0, 0], 'guardado');
 });
 
-prueba('nadie se queda atascado: sin una corona, un duelo fácil o un trabajo pagan el pasaje', () => {
-	const g = X.premio({ganador: 1, motivo: '', vidaFinal: 0, exhumaciones: 1}, 'APRENDIZ', 50, true).total; cierto(g >= P.precio, 'un duelo de práctica da ' + g); cierto(G.ECONOMIA.recuperacion.trabajo >= P.precio && X.hayTrabajo('nell', partida(0)));
-	cierto(U.acciones('umbra/molen', partida(0)).some(a => a.k === 'trabajo')); cierto(U.acciones('umbra/molen', partida(0)).some(a => a.k === 'combatir'));
+prueba('nadie se queda atascado: sin una corona, un duelo fácil paga el pasaje (Nell ya no da trabajo; Yei, 31-dic-2026)', () => {
+	const g = X.premio({ganador: 1, motivo: '', vidaFinal: 0, exhumaciones: 1}, 'APRENDIZ', 50, true).total; cierto(g >= P.precio, 'un duelo de práctica da ' + g);
+	cierto(!U.acciones('umbra/molen', partida(0)).some(a => a.k === 'trabajo')); cierto(U.acciones('umbra/molen', partida(0)).some(a => a.k === 'combatir'));
 });
 
 prueba('ni Penny ni Monty son invocadores: sin Mentor, sin nivel y sin duelos', () => {

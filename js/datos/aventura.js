@@ -127,7 +127,7 @@ Game.AVENTURA_VISITAS = {
 Game.AVENTURA_DE_PASO = {torneo: "ferrum/coliseo", cada: 4, maximo: 3, lugares_por_puesto: 8, prob: 0.6, del_torneo: 0, nivel: {GUARDIAN: "umbra/molino_greta", HECHICERO: "ferrum/sotano"}};
 Game.AVENTURA_MERCADERES = {
 	tik: {vende: "noticias", escena: "visita_gemelas", tras: "umbra/faroles", cada: 3, queda: 4, prob: 0.35, suma: 0.2, aviso: "En {lugar} ondean unas cintas doradas, y no hay viento. Creo que nos han visto.", acercarse: "Ver quién grita «última hora»", seVa: "Tik y Tok se fueron detrás de otra noticia. Volverán."},
-	quincy_tack: {vende: "mapas", escena: "visita_buhonero", tras: "umbra/cruce", cada: 5, queda: 4, prob: 0.3, suma: 0.15, aviso: "¡El de los mapas está en {lugar}! No se queda mucho.", acercarse: "Ver qué lleva en el abrigo", seVa: "Quincy Tack ya siguió su camino. Volverá: conviene tener unas coronas guardadas."}
+	quincy_tack: {vende: "mapas", escena: "visita_buhonero", tras: "umbra/cruce", cada: 5, queda: 4, prob: 0.3, suma: 0.15, aviso: "¡El de los mapas está en {lugar}! Él todavía no lo sabe.", acercarse: "Ver qué lleva en el abrigo", seVa: "Quincy Tack se fue hacia el puerto. O eso cree. Volverá: conviene tener unas coronas guardadas."}
 };
 
 /**

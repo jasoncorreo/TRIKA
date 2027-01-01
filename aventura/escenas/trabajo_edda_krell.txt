@@ -6,6 +6,24 @@
 [música: tienda]
 [entra: Edda Krell (neutral) derecha]
 Edda Krell (neutral): Sin fondos. Lo noto por cómo pisa. La Orden costea el inventario: siéntese.
+Edda Krell (neutral): Antes, por si le interesa, tengo otras maneras.
+[varía]
+Mira a Ulu por encima de las gafas. Saca la balanza pequeña.
+Edda Krell (neutral): Por la lechuza le doy una fortuna. De cristal, bien conservada, habla. Un poco demasiado.
+Ulu (duda): ¡¿Cómo que una fortuna?! ¡¿CUÁNTA?! Digo... ¡que no! ¡Dile que no!
+Le dices que no.
+Edda Krell (neutral): Lástima. Ya tenía la etiqueta escrita.
+[o]
+Edda Krell (neutral): Compro dientes. No ponga esa cara: por eso los he visto. Están en muy buen estado.
+Cierras la boca. Le dices que no sin abrirla, y no es fácil.
+Edda Krell (neutral): Piénselo. Tiene muchos.
+[o]
+Edda Krell (neutral): ¿Y sus amigos? Con la mitad me conformo. Elija usted la mitad.
+Ulu (duda): ¿La mitad de cada uno o la mitad de todos?
+Edda Krell (duda): Buena pregunta. No la había tasado.
+Le dices que ni la mitad de uno.
+Edda Krell (neutral): Como quiera. Al inventario, entonces.
+[fin]
 [varía]
 Edda Krell (neutral): Tres cartas en fila, retiradas del tablero. ¿Cuánta vida anoto en contra del rival?
 [elección: trabajo_edda_linea]

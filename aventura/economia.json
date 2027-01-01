@@ -52,6 +52,8 @@
  "pasajes": {
   "rayo": {"precio": 15, "asientos": ["carruaje", "tren"], "escena": "pasaje_ferrum", "rescate": "embaucador", "derrotas": 2}
  },
+ "regateo": {"npc": "nell", "prob": 0.35, "rebaja": 0.2},
+ "simetria": {"npc": "lorne_vey", "prob": 0.1, "rareza_max": 2},
  "recuperacion": {
   "trabajo": 20,
   "con_menos_de": 40,

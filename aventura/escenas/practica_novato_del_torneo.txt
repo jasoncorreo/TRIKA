@@ -11,7 +11,9 @@ Rookie (neutral): Según mis apuntes, esto empieza con un saludo. Saludo.
 Ulu (celebra): Práctica sin apuro. Prueba cosas raras. Yo no le cuento a nadie.
 [o]
 Rookie (alegre): Estudié toda la noche. Bueno, media. Bueno, abrí el cuaderno.
-Rookie (neutral): No me ganes muy rápido, porfa. Quiero escribir una carta larga.
+Rookie (neutral): No me ganes muy rápido, porfa. Quiero escribirles una carta larga a mis superiores.
+Rookie (alegre): Me dijeron que esperara aquí. Seguro que ya están por contestar.
+Ulu (duda): ...Seguro que les encanta la letra.
 [o]
 Rookie (neutral): Hoy probé una estrategia nueva: no soltar las cartas.
 Rookie (sorpresa): Ah. Para jugar hay que soltarlas. Ay, ay.
@@ -25,5 +27,10 @@ Ulu (habla): Ya va por el segundo cuaderno. Yo diría que promete.
 [o]
 Rookie (neutral): Apunté: no dejar el lado bajo mirando hacia fuera. O hacia dentro.
 Rookie (alegre): Apunté las dos, por si acaso.
+[o]
+Rookie (tristeza): Hoy no sé si jugar. A lo mejor no sirvo para esto.
+Algo diminuto y furioso sale volando de su olla y se le planta en la oreja. Es Brizna, y le dice una sola palabra.
+Rookie (sorpresa): ¡Sí! ¡Sí, señora! ¡Juego! ¡Claro que sirvo!
+Ulu (habla): Lo ha llamado por su nombre. El de verdad. No, no te lo voy a decir.
 [fin]
 [duelo: novato_del_torneo]

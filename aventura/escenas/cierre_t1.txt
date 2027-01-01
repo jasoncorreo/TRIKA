@@ -104,11 +104,9 @@ Bardin (alegre): Basta con levantarse de la silla.
 En el horizonte, el cráter sigue encendido. Bardin no baja, pero deja verlo.
 [fin]
 [si: postura varek=aliado|rival]
-[entra: Varek (alegre) izquierda]
-Varek: Dos hojas. El brote. No es que haya venido a presumir.
-[sale: Varek]
+Varek no deja su pantano. Manda un frasco de agua, clara por primera vez en años, y una nota: «Dos hojas. No es por presumir».
 [si no]
-Un farol turbio pasa a lo lejos, no se acerca y sigue su ronda.
+Muy lejos, donde el pantano, una luz turbia hace su ronda. No sale de allí. Es su casa.
 [fin]
 
 [pausa]

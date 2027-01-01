@@ -45,6 +45,7 @@ Game.TiendaUI = {
 		if (p) h += '<div class="ti-pieza"><img src="' + Game.CodiceUI.imagen(p) + '" alt=""><p><b>' + esc(p.nombre) + "</b><br>Pieza única para tu Códice.</p><button type=\"button\" data-ti=\"pieza\"" + (T.v.nudos < p.de.precio ? " disabled" : "") + ">Comprar por " + Game.Economia.cr(p.de.precio) + "</button></div>";
 		h += '<footer><p>' + (c && !c.vendida ? "<b>" + esc(k ? k.nombre : "") + "</b> · " + esc(T.rareza(c.id)) : l.length ? "Elige una carta para verla de cerca." : "") + "</p>" +
 			'<button type="button" class="oro" data-ti="comprar"' + (c && !c.vendida ? "" : " disabled") + ">" + (c && !c.vendida ? "Comprar por " + Game.Economia.cr(c.precio) : "Comprar") + "</button>" +
+			(Game.Economia.puedeRegatear(T.npc, T.v) ? '<button type="button" data-ti="regatear">Regatear</button>' : "") +
 			'<button type="button" data-ti="renovar"' + (l.length && T.v.nudos >= renovar ? "" : " disabled") + ">Ver otras por " + renovar + " Cr</button></footer>";
 		return h + "</div>";
 	},
@@ -131,6 +132,7 @@ Game.TiendaUI = {
 		[npc].concat(Game.NPCS[npc].con || []).forEach(function(q) { (T.v.npcs[q] || (T.v.npcs[q] = {})).visto = 1; });
 		Game.Aventura.guardar(T.v);
 		T.dice = T.frase(T.surtido().length || Game.Bazar.enVenta(npc, T.v).length ? "bienvenida" : "sin_existencias");
+		if (Game.Aventura.azar() < 0.6) T.dice = Game.Bazar.plato(npc, T.v) || T.dice;
 		if (m) m.inert = true;
 		e.hidden = false;
 		Game.MapaUI.sonar("PANEL_OPEN");
@@ -158,7 +160,9 @@ Game.TiendaUI = {
 			T.pintar("[data-ti=comprar]");
 			return;
 		}
+		no = Game.Economia.simetria(T.npc, T.v, Game.CARTAS, function(x) { return x === id || T.tengo(x); });
 		T.llevar(id);
+		if (no) { T.llevar(no); T.dice = T.frase("simetria"); T.pintar("[data-ti=cerrar]"); }
 	},
 	/** Una carta ya pagada pasa al Álbum. */
 	llevar: function(id) {
@@ -191,7 +195,7 @@ Game.TiendaUI = {
 		else if (k === "bazar") {
 			if (!(x = Game.Bazar.comprar(T.npc, q[0], q[1], T.v))) return;
 			Game.Aventura.guardar(T.v);
-			T.dice = q[0] === "chisme" ? Game.Mercaderes.buscar(q[1]).texto : T.frase("compra");   // lo que se paga a Tik y Tok es que lo cuenten
+			T.dice = q[0] === "chisme" ? x.dice : T.frase("compra");   // lo que se paga a Tik y Tok es que lo cuenten
 			Game.MapaUI.sonar(/^(mapa|funcion)$/.test(q[0]) ? "RARE_REVEAL" : "BUTTON");
 			T.pintar(q[0] === "adorno" ? '[data-objeto="' + objeto + '"]' : "[data-ti=cerrar]");
 		}
@@ -202,6 +206,12 @@ Game.TiendaUI = {
 			T.pintar("[data-ti=cerrar]");
 		}
 		else if (k === "comprar") T.comprar();
+		else if (k === "regatear" && Game.Economia.puedeRegatear(T.npc, T.v)) {
+			T.dice = T.frase(Game.Economia.regatear(T.npc, T.v) ? "regateo_si" : "regateo_no");
+			Game.Aventura.guardar(T.v);
+			Game.MapaUI.sonar(T.v.tiendas[T.npc].d ? "MANA_GAIN" : "BUTTON");
+			T.pintar("[data-ti=cerrar]");
+		}
 		else if (k === "pieza" && (k = Game.Codice.comprar(T.npc, T.v))) {
 			T.dado.piezas = (T.dado.piezas || []).concat(k);
 			Game.Aventura.guardar(T.v);

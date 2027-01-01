@@ -268,7 +268,8 @@ function mercaderes(C, esc, err) {
 		if (r.aviso.length > MAX.ulu || r.aviso.indexOf('{lugar}') < 0 || !r.acercarse || !r.seVa || veta(r.aviso + r.acercarse + r.seVa)) err.push('mercader ' + k + ': textos (aviso, máximo ' + MAX.ulu + ' letras)');
 	});
 	Object.keys(C.extras.npcs).forEach(k => { const c = C.extras.npcs[k].con; if (c && !C.npcIds.has(c)) err.push('extras.json: ' + k + ': no existe su pareja ' + c); });
-	Object.keys(D.clases).forEach(k => { const c = D.clases[k]; if (!c.nombre || !c.texto || !(c.precio > 0 && c.precio <= 100) || !(c.a_la_vez > 0)) mal('clase ' + k); });
+	Object.keys(D.clases).forEach(k => { const c = D.clases[k]; if (!c.nombre || !c.texto || !(c.precio > 0 && c.precio <= (k === 'paradero' ? 400 : 100)) || !(c.a_la_vez > 0 || c.sorpresa)) mal('clase ' + k); });
+	Object.keys(M).concat('doxy').forEach(k => { const p = String((D.paraderos || {})[k] || '').split(' | '); if (k !== 'tik' && (p.length !== 2 || p.some(q => !q || q.length > MAX.dialogo) || p.join('').indexOf('{lugar}') < 0 || veta(p.join(' ')))) mal('paradero de ' + k); });
 	D.lista.forEach(x => {
 		if (ids[x.id]) mal('repetido: ' + x.id); ids[x.id] = 1;
 		const p = String(x.texto).split(' | ');

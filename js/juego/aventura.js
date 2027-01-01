@@ -175,13 +175,23 @@ Game.Aventura = {
 		return !v.visita && Object.keys(Game.AVENTURA_VISITAS).some(function(id) {
 			var r = Game.AVENTURA_VISITAS[id], x = v.visitas[id] || {g: 0, s: 0, n: 0}, van = g - x.g - r.cada, l;
 			if (!A.superado(r.tras, v) || van < 0 || g <= x.s) return false;
-			l = A.todos().filter(function(q) { var n = A.nodo(q); return A.hecho(q, v) && !n.region && n.tipo !== "tesoro" && !Game.Actividades.de(q) && !A.retador(q, v) && !Game.Mercaderes.en(q, v); });
+			l = A.sitiosVisita(v);
 			if (!l.length) return false;
 			x.s = g;
 			v.visitas[id] = x;
-			if (A.azar() < (A.esNoche(r.horas) ? r.noche : r.dia) + r.suma * van) v.visita = {id: id, nodo: l[Math.floor(A.azar() * l.length)], n: A.vista(r.escena, "antes", v)};
+			if (A.azar() < (A.esNoche(r.horas) ? r.noche : r.dia) + r.suma * van) A.ponerVisita(id, v);
 			return true;
 		});
+	},
+	/** Lugares donde puede esperar un errante. */
+	sitiosVisita: function(v) {
+		var A = Game.Aventura;
+		return A.todos().filter(function(q) { var n = A.nodo(q); return A.hecho(q, v) && !n.region && n.tipo !== "tesoro" && !Game.Actividades.de(q) && !A.retador(q, v) && !Game.Mercaderes.en(q, v); });
+	},
+	/** Lo deja esperando en uno de esos lugares, al azar. */
+	ponerVisita: function(id, v) {
+		var A = Game.Aventura, l = A.sitiosVisita(v);
+		if (l.length) v.visita = {id: id, nodo: l[Math.min(l.length - 1, Math.floor(A.azar() * l.length))], n: A.vista(Game.AVENTURA_VISITAS[id].escena, "antes", v)};
 	},
 
 	tiendaDe: function(id, v) { var t = Game.Aventura.nodo(id).tienda; return !t ? "" : (typeof t === "string" ? t : t[Game.Postura.mano(v) || "abierta"]); },
@@ -316,13 +326,13 @@ Game.Aventura = {
 			if (!x || typeof x !== "object") return;
 			o = v.mercaderes[id] = {g: cuenta(x.g) ? x.g : 0, s: cuenta(x.s) ? x.s : -1, n: cuenta(x.n) ? x.n : 0, nodo: "", hasta: 0, v: 0, a: ""};
 			if (!nodo(x.nodo) || !A.hecho(x.nodo, v) || !cuenta(x.hasta) || Game.Mercaderes.en(x.nodo, v)) return;
-			o.nodo = x.nodo; o.hasta = Math.min(x.hasta, v.contadores.ganadas + Game.Mercaderes.de(id).queda); o.v = x.v ? 1 : 0; o.a = typeof x.a === "string" && Game.Bazar.de("adornos", x.a) ? x.a : "";
+			o.nodo = x.nodo; o.hasta = Math.min(x.hasta, v.contadores.ganadas + Game.Mercaderes.de(id).queda); o.v = x.v ? 1 : 0; o.a = typeof x.a === "string" && Game.Bazar.de("adornos", x.a) ? x.a : ""; if (x.p) o.p = 1;
 		});
 		for (k in Game.AVENTURA_VISITAS) delete v.banderas[k];   // «va en tu equipo», de cuando se unía (29-dic-2026)
 		v.travesia = num(r.travesia, 1, 9999) ? r.travesia : 1;
 		v.paso = num(r.paso, 0, Game.Torneo.MAXIMO) ? r.paso : 0;
 		for (k in r.tiendas || {}) if (A.npc(k) && r.tiendas[k])
-			v.tiendas[k] = {m: cuenta(r.tiendas[k].m) ? r.tiendas[k].m : 0, s: cuenta(r.tiendas[k].s) ? r.tiendas[k].s : -1, ids: lista(r.tiendas[k].ids, cuenta).slice(0, 20)};
+			v.tiendas[k] = {m: cuenta(r.tiendas[k].m) ? r.tiendas[k].m : 0, s: cuenta(r.tiendas[k].s) ? r.tiendas[k].s : -1, ids: lista(r.tiendas[k].ids, cuenta).slice(0, 20), r: cuenta(r.tiendas[k].r) ? r.tiendas[k].r : 0, d: r.tiendas[k].d ? 1 : 0};
 		if (r.pendiente && nodo(r.pendiente.nodo) && texto(r.pendiente.sec)) v.pendiente = {nodo: r.pendiente.nodo, sec: r.pendiente.sec, npc: A.npc(r.pendiente.npc) ? r.pendiente.npc : ""};
 		if (nodo(r.lugar) && /superado|abierto/.test(A.estado(r.lugar, v))) v.lugar = r.lugar;
 		if (A.regionDe(v.lugar) && Game.Economia.viaje(v.lugar, v)) v.viajes.push(Game.Economia.tramo(v.lugar));   // ya estaba al otro lado antes de que hubiera pasaje

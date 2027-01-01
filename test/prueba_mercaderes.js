@@ -32,9 +32,9 @@ prueba('Quincy: solo aparece si tiene un mapa que vender; es el único que los v
 });
 
 prueba('noticias: solo de lo que ya se conoce, pocas a la vez, sin repetir, y una pista de la historia hasta el final', () => {
-	for (let i = 2; i < HISTORIA.length; i++) { const v = partida(HISTORIA.slice(0, i)), l = M.noticias('tik', v), h = l.filter(x => x.clase === 'historia'); eq(h.length, 1, HISTORIA[i]); const x = M.buscar(h[0].id); cierto(!G.Fichas.cumple(x.hasta, v), x.id); for (const k in D.clases) cierto(l.filter(q => q.clase === k).length <= D.clases[k].a_la_vez); }
+	for (let i = 2; i < HISTORIA.length; i++) { const v = partida(HISTORIA.slice(0, i)), l = M.noticias('tik', v), h = l.filter(x => x.clase === 'historia'); eq(h.length, 1, HISTORIA[i]); const x = M.buscar(h[0].id); cierto(!G.Fichas.cumple(x.hasta, v), x.id); for (const k in D.clases) cierto(l.filter(q => q.clase === k).length <= (D.clases[k].a_la_vez || 1)); }
 	eq(noticias(partida(HISTORIA)).filter(x => /^ruta/.test(x)), [], 'terminada la historia, no hay más pistas de ruta');
-	const v = partida(HISTORIA.slice(0, 2)); let n = 0; while (M.noticias('tik', v).length && n++ < 60) { const x = M.noticias('tik', v)[0], c = v.nudos; cierto(B.comprar('tik', 'chisme', x.id, v)); eq(v.nudos, c - x.precio); cierto(noticias(v).indexOf(x.id) < 0); } cierto(n > 1 && n < 20); eq(new Set(v.chismes).size, n); eq(B.comprar('tik', 'chisme', v.chismes[0], v), null, 'dos veces, no');
+	const v = partida(HISTORIA.slice(0, 2)); let n = 0; while (M.noticias('tik', v).some(x => x.id[0] !== '*') && n++ < 60) { const x = M.noticias('tik', v).filter(x => x.id[0] !== '*')[0], c = v.nudos; cierto(B.comprar('tik', 'chisme', x.id, v)); eq(v.nudos, c - x.precio); cierto(noticias(v).indexOf(x.id) < 0); } cierto(n > 1 && n < 20); eq(new Set(v.chismes).size, n); eq(B.comprar('tik', 'chisme', v.chismes[0], v), null, 'dos veces, no');
 	const p = partida(HISTORIA.slice(0, 2), 9); eq(B.comprar('tik', 'chisme', noticias(p)[0], p), null, 'sin coronas'); cierto(M.noticias('nell', p).length === 0);
 });
 
@@ -58,6 +58,31 @@ prueba('en pantalla: aviso, marca en el mapa, presentación la primera vez, dos 
 	a = U.acciones('umbra/faroles', U.v); cierto(a[0].k !== 'mercader' && a.some(q => q.k === 'mercader' && q.t === 'Tienda: Tik y Tok')); U.accion('mercader', 'tik'); cierto(T.abierta() && !NU.abierta(), 'la segunda vez, directo'); T.cerrar();
 	const w = A.leer(); w.contadores.ganadas += R.tik.queda; A.guardar(w); U.cerrar(true); U.abrir(''); cierto(/se fueron detrás de otra noticia/.test(U.noticias.join(' ')), 'se dice que ya no están'); U.cerrar(true);
 	const q = partida(HISTORIA.slice(0, 4).concat('umbra/pozas')); A.guardar(q); con(0, () => U.abrir('umbra/cruce')); const donde = U.v.mercaderes.quincy_tack.nodo; U.ver(donde); U.accion('mercader', 'quincy_tack'); eq(NU.S.escena, 'visita_buhonero'); cierto(JSON.stringify(G.ESCENAS.visita_buhonero).indexOf('"prisa"') > 0 && /nv-retrato ancha/.test(NU.htmlFigura('prisa')) && fs.existsSync(path.join(__dirname, '..', G.FIGURAS.prisa[1])) && !G.NPCS.prisa, 'Prisa sale, pero no es un personaje: no habla'); sigue(); h = els.tienda.innerHTML; cierto(T.npc === 'quincy_tack' && /Mapa del templo dormido/.test(h) && /Un mapa sirve para un duelo/.test(h) && !/undefined/.test(h)); T.accion('estante', 'adornos'); cierto(/Tablero del mapa viejo/.test(els.tienda.innerHTML)); T.cerrar(); U.cerrar(true);
+});
+
+prueba('chisme de Tok: sale al azar, a veces es un secreto de verdad y a veces mentira, y nadie avisa', () => {
+	const v = partida(HISTORIA), falsos = D.lista.filter(x => x.falso), id = '*chisme'; con(0, () => M.sortear(v)); cierto(falsos.length >= 5 && falsos.every(x => x.clase === 'chisme' && !x.hito)); cierto(noticias(v).indexOf(id) >= 0);
+	let x = con(0, () => B.comprar('tik', 'chisme', id, v)); eq(M.buscar(v.chismes[0]).clase, 'secreto', 'con suerte, uno útil'); eq(x.dice, M.buscar(v.chismes[0]).texto); eq(v.nudos, 1e4 - D.clases.chisme.precio);
+	x = con(0.99, () => B.comprar('tik', 'chisme', id, v)); eq(M.buscar(v.chismes[1]).clase, 'chisme'); let n = 0; while (noticias(v).indexOf(id) >= 0 && n++ < 90) con(0.99, () => B.comprar('tik', 'chisme', id, v)); cierto(M.rumores(v).length === 0 && falsos.filter(q => G.Fichas.cumple(q.si, v)).every(q => v.chismes.indexOf(q.id) >= 0), 'salen todos');
+	const h = M.html(v); cierto(!/falso|Secreto<|Chisme<|inventad/i.test(h.replace(/<br>.*?<\/li>/g, '')), 'el Diario no dice cuáles eran ciertos');
+});
+
+prueba('paradero: caro, uno por visita, y quien nombra está donde dice', () => {
+	for (const [suerte, quien] of [[0, 'doxy'], [0.99, 'quincy_tack']]) {
+		const v = partida(HISTORIA.concat('umbra/pozas')); con(0, () => M.sortear(v)); v.mercaderes.quincy_tack.nodo = ''; v.visita = null; eq(M.errantes('tik', v), ['doxy', 'quincy_tack']); cierto(D.clases.paradero.precio >= 200);
+		const x = con(suerte, () => B.comprar('tik', 'chisme', '*paradero', v)), nodo = quien === 'doxy' ? v.visita && v.visita.nodo : v.mercaderes.quincy_tack.nodo; cierto(nodo && x.dice.indexOf(A.nodo(nodo).nombre) > 0 && x.dice.indexOf('{') < 0, quien); cierto(noticias(v).indexOf('*paradero') < 0, 'uno por visita');
+		const w = A.limpiar(JSON.parse(JSON.stringify(v))); eq([w.visita, w.mercaderes.tik, w.mercaderes.quincy_tack.nodo, noticias(w).indexOf('*paradero')], [v.visita, v.mercaderes.tik, v.mercaderes.quincy_tack.nodo, -1], 'se guarda');
+	}
+	const v = partida(HISTORIA); con(0, () => M.sortear(v)); v.nudos = 100; eq(B.comprar('tik', 'chisme', '*paradero', v), null, 'sin coronas, nada'); cierto(!v.mercaderes.tik.p);
+});
+
+prueba('regateo con Nell, platos de Lotte y simetría de Lorne', () => {
+	const E = G.Economia, v = partida(HISTORIA), no = () => false, s = q => E.surtido(q, v, G.CARTAS, no), antes = s('nell').map(x => x.precio), ad = B.enVenta('nell', v).filter(x => x.k === 'adorno')[0];
+	cierto(!E.puedeRegatear('edda_krell', v) && E.puedeRegatear('nell', v)); eq(con(0.99, () => E.regatear('nell', v)), false); cierto(!E.puedeRegatear('nell', v), 'un intento por victoria'); eq(s('nell').map(x => x.precio), antes); v.contadores.ganadas++;
+	eq(con(0, () => E.regatear('nell', v)), true); cierto(B.enVenta('nell', v).filter(x => x.id === ad.id)[0].precio === Math.round(ad.precio * 0.8)); eq(A.limpiar(JSON.parse(JSON.stringify(v))).tiendas.nell.d, 1); B.comprar('nell', 'adorno', ad.id, v); eq(v.nudos, 1e4 - Math.round(ad.precio * 0.8)); eq(v.tiendas.nell.d, 0, 'vale para una compra');
+	eq(B.plato('nell', v), ''); const p = G.BAZAR.platos, vio = new Set(); for (let i = 0; i < 60; i++) vio.add(B.plato('lotte_brenn', v)); cierto(vio.size > 20); v.contadores.racha = 2; const z = B.plato('lotte_brenn', v); cierto(p.remates.perdiendo.some(x => z.indexOf(x) > 0), 'el remate depende de cómo te va');
+	const l = s('lorne_vey'); eq(E.comprar('lorne_vey', l[l.length - 1].id, v, G.CARTAS, no), ''); eq(con(0.5, () => E.simetria('lorne_vey', v, G.CARTAS, no)), 0); const g = con(0, () => E.simetria('lorne_vey', v, G.CARTAS, no)), c = v.nudos; cierto(g && g !== l[l.length - 1].id && s('lorne_vey').filter(x => x.id === g)[0].vendida); eq(v.nudos, c, 'es un regalo'); eq(con(0, () => E.simetria('nell', v, G.CARTAS, no)), 0);
+	for (const q of ['nell', 'lotte_brenn', 'lorne_vey']) { A.guardar(partida(HISTORIA)); con(0, () => T.abrir(q)); const h = els.tienda.innerHTML; cierto(/data-ti="regatear"/.test(h) === (q === 'nell') && /Hoy hay sopa de/.test(h) === (q === 'lotte_brenn') && !/undefined/.test(h), q); if (q === 'nell') { con(0, () => T.accion('regatear')); cierto(!/data-ti="regatear"/.test(els.tienda.innerHTML) && /corazón|emperador/.test(T.dice)); } T.cerrar(); }
 });
 
 prueba('guardado: lo dañado se descarta; en otra travesía se van y lo comprado se queda', () => {

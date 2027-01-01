@@ -111,7 +111,8 @@ Felix Clarion (alegre): ¡En el lado rojo! ¡Siete mesas rotas y ninguna disculp
 Felix Clarion (alegre): ¡La furia de la primera fila! ¡El terror de los carpinteros! ¡Rugo…! ¡«EL ROJO»!
 [entra: Rugo «El rojo» (alegre) izquierda]
 La grada golpea los bancos al ritmo de sus pasos.
-Rugo «El rojo» (alegre): ¡RUGO! ¡ROJO! ¡HOLA!
+Rugo «El rojo» (alegre): ¡RUGO ENTRA! ¡RUGO SALUDA! ¡RUGO SE SIENTA!
+Pone la baraja de un golpe y acerca la cara hasta tocar la mesa. La mesa cruje.
 [varía]
 Felix Clarion (alegre): ¡Que gane quien mejor juegue! ¡Y que nadie se vaya sin su aplauso! ¡Barajen! ¡Respiren! ¡JUEGUEN!
 [o]
@@ -125,6 +126,8 @@ Felix Clarion (alegre): ¡Un estratega de los que ya no quedan! ¡Todo el mundo 
 [entra: Lord Gideon (neutral) izquierda]
 Se oyen las medallas antes que los pasos.
 Lord Gideon (neutral): Descanse. Yo llevo de pie desde la última guerra.
+Mira su baraja muy serio.
+Lord Gideon (neutral): ¡Tropa, a formar!
 [varía]
 Felix Clarion (alegre): ¡Que gane quien mejor juegue! ¡Y que nadie se vaya sin su aplauso! ¡Barajen! ¡Respiren! ¡JUEGUEN!
 [o]
@@ -137,7 +140,8 @@ Felix Clarion (alegre): ¡En el lado rojo! ¡Viene de todas las ferias y de ning
 Felix Clarion (alegre): ¡No aparten la vista! ¡O apártenla, que es lo que ella quiere! ¡La reina del truco! ¡CASCABEL!
 [entra: Cascabel (alegre) izquierda]
 Cuando acaban los aplausos, media grada se busca el reloj.
-Cascabel (alegre): ¡Pasa, pasa! ¡La función está por empezar!
+Cascabel (alegre): ¿Qué hace una carta en el mar? ¡Nada! ¿Lo pillas? ¡Nada!
+En la grada se oye una tos. Ella hace una reverencia como si la hubieran ovacionado.
 [varía]
 Felix Clarion (alegre): ¡Que gane quien mejor juegue! ¡Y que nadie se vaya sin su aplauso! ¡Barajen! ¡Respiren! ¡JUEGUEN!
 [o]
@@ -162,7 +166,7 @@ Felix Clarion (alegre): ¡En el lado rojo! ¡Pelo de algodón de azúcar y bolsi
 Felix Clarion (alegre): ¡Si les ofrece el caramelo rojo, digan que no! ¡Si es el verde, corran! ¡CANDY POP!
 [entra: Candy Pop (alegre) izquierda]
 Llueven caramelos. La primera fila se tapa la boca.
-Candy Pop (alegre): ¿Un caramelo? El rojo no. Bueno, sí. El rojo.
+Candy Pop (alegre): ¿Un caramelo, mi turroncito? El rojo no. Bueno, sí. El rojo.
 [varía]
 Felix Clarion (alegre): ¡Que gane quien mejor juegue! ¡Y que nadie se vaya sin su aplauso! ¡Barajen! ¡Respiren! ¡JUEGUEN!
 [o]
@@ -174,8 +178,9 @@ Felix Clarion (alegre): ¿Están listos? ¡No los oigo! ¿ESTÁN LISTOS? ¡Baraj
 Felix Clarion (alegre): ¡En el lado rojo! ¡Cartas de hielo, y una sonrisa que da más frío que las cartas!
 Felix Clarion (alegre): ¡Si la ven sonreír, es que va perdiendo! ¡Si la ven seria, preocúpense! ¡Abríguense! ¡VENTISCA!
 [entra: Ventisca (neutral) izquierda]
+Ventisca (neutral): Ja. Ja. Ja.
 En los braseros, las llamas se encogen un poco.
-Ventisca (neutral): ¿Tienes frío? Yo tampoco.
+Ventisca (neutral): ¿Tienes frío? Bien. Frío es maestro.
 [varía]
 Felix Clarion (alegre): ¡Que gane quien mejor juegue! ¡Y que nadie se vaya sin su aplauso! ¡Barajen! ¡Respiren! ¡JUEGUEN!
 [o]
@@ -188,7 +193,7 @@ Felix Clarion (alegre): ¡En el lado rojo! ¡Seis generaciones de rosales, un ve
 Felix Clarion (alegre): ¡Habla más que yo! ¡Más que YO! ¡Rápido, antes de que empiece! ¡ROSALIND BLACKWOOD!
 [entra: Rosalind Blackwood (alegre) izquierda]
 Felix intenta añadir algo. No le dan ocasión.
-Rosalind Blackwood (alegre): ¡Qué gusto! Siéntate, que te cuento.
+Rosalind Blackwood (alegre): Qué placer tan exquisito. Siéntese, se lo ruego, que le cuento.
 [varía]
 Felix Clarion (alegre): ¡Que gane quien mejor juegue! ¡Y que nadie se vaya sin su aplauso! ¡Barajen! ¡Respiren! ¡JUEGUEN!
 [o]
@@ -201,7 +206,7 @@ Felix Clarion (alegre): ¡En el lado rojo! ¡Bajó de la montaña a pie, en lín
 Felix Clarion (alegre): ¡Cartas de tierra! ¡Risa de avalancha! ¡Sujeten lo que quieran conservar! ¡ÁMBAR!
 [entra: Ámbar (alegre) izquierda]
 Se ríe. De las vigas cae más polvo.
-Ámbar (alegre): ¡Tú! ¡Siéntate! ¡O de pie, da igual!
+Ámbar (alegre): ¡Tú sentarse! ¡O quedarse de pie! ¡Dar igual!
 [varía]
 Felix Clarion (alegre): ¡Que gane quien mejor juegue! ¡Y que nadie se vaya sin su aplauso! ¡Barajen! ¡Respiren! ¡JUEGUEN!
 [o]
@@ -241,6 +246,7 @@ Felix Clarion (alegre): ¡Y no, no es pariente de Lord Gideon! ¡Se lo he pregun
 [entra: Gideon Pod (neutral) izquierda]
 En el borde de la mesa acaba de salir un brote.
 Gideon Pod (neutral): No pises eso. Es musgo y llegó antes que tú.
+Ulu (duda): Creo que no está de mal humor. Creo que esa es su cara.
 [varía]
 Felix Clarion (alegre): ¡Que gane quien mejor juegue! ¡Y que nadie se vaya sin su aplauso! ¡Barajen! ¡Respiren! ¡JUEGUEN!
 [o]
@@ -267,7 +273,9 @@ Felix Clarion (neutral): Me dio su presentación por escrito. Es una hoja en bla
 Felix mira la hoja, respira hondo y se emociona de verdad.
 Felix Clarion (alegre): ¡ROWAN BLACKWOOD!
 [entra: Rowan Blackwood (neutral) izquierda]
-Rowan Blackwood (neutral): Hm.
+Rowan se inclina ante la grada, ante la jueza y ante ti. Por ese orden.
+Rowan Blackwood (neutral): Un honor.
+Felix Clarion (alegre): ¡Dos palabras! ¡Hoy está que se sale!
 [varía]
 Felix Clarion (alegre): ¡Que gane quien mejor juegue! ¡Y que nadie se vaya sin su aplauso! ¡Barajen! ¡Respiren! ¡JUEGUEN!
 [o]
@@ -281,6 +289,8 @@ Felix Clarion (alegre): ¡Diecisiete años y ni un minuto quieto! ¡Aparten todo
 [entra: Sparky (alegre) izquierda]
 Los faroles de la tercera grada se encienden solos.
 Sparky (alegre): ¡Hola! ¡Hola! ¿Ya dije hola?
+Te tiende la mano. Le salta un párpado, y entre los dedos, una chispa.
+Ulu (duda): Saluda desde aquí. Con la cabeza. Hazme caso.
 [varía]
 Felix Clarion (alegre): ¡Que gane quien mejor juegue! ¡Y que nadie se vaya sin su aplauso! ¡Barajen! ¡Respiren! ¡JUEGUEN!
 [o]

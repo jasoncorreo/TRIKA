@@ -3,7 +3,9 @@
 /**
  * MERCADERES DE PASO (Yei, 30-dic-2026): sin tienda fija. De vez en cuando aparecen en un lugar ya superado, se quedan unas victorias y se van. Datos en
  * Game.AVENTURA_MERCADERES (js/datos/aventura.js) y Game.CHISMES (aventura/chismes.json). Todo puro: `v` = guardado de Aventura.
- *   Tik y Tok     venden pistas de la historia, secretos y chismes; lo comprado se relee en el Diario (v.chismes)
+ *   Tik y Tok     venden pistas de la historia, secretos, informes y chismes; lo comprado se relee en el Diario (v.chismes)
+ *                 (Yei, 31-dic-2026) el chisme de Tok sale al azar: a veces es un secreto de verdad y a veces se lo inventa (`falso`), y nadie avisa.
+ *                 El paradero de Tik es caro: quien nombra (Moxy o Quincy) aparece de verdad en el lugar que dice. Uno por visita.
  *   Quincy Tack   el único que vende mapas del tesoro, y en cada visita trae una pieza que no tiene nadie más
  * Reglas: se cuenta en victorias, nunca en días reales. La historia no los exige, se ve qué se compra antes de pagar, y nada da ventaja en un duelo.
  * Guardado: v.mercaderes {id: {g: victorias al irse, s: victoria del último sorteo, n: visitas, nodo: dónde está o "", hasta: victoria en que se va, v: 1 si
@@ -52,14 +54,20 @@ Game.Mercaderes = {
 			x.s = g;
 			o.cambia = true;
 			if (x.n && A.azar() >= r.prob + r.suma * pasan) return;
-			x.nodo = l[Math.min(l.length - 1, Math.floor(A.azar() * l.length))];
-			x.hasta = g + r.queda;
-			x.v = 0;
-			x.a = M.pieza(id, x.n, v);
-			x.n++;
+			M.poner(id, v, l[Math.min(l.length - 1, Math.floor(A.azar() * l.length))]);
 			o.llega.push(id);
 		});
 		return o;
+	},
+	/** Lo instala en ese lugar, con su pieza y sus victorias por delante. */
+	poner: function(id, v, nodo) {
+		var g = v.contadores.ganadas, x = v.mercaderes[id] || (v.mercaderes[id] = {g: g, s: g, n: 0, nodo: "", hasta: 0, v: 0, a: ""});
+		x.nodo = nodo;
+		x.hasta = g + Game.Mercaderes.de(id).queda;
+		x.v = 0;
+		delete x.p;
+		x.a = Game.Mercaderes.pieza(id, x.n, v);
+		x.n++;
 	},
 	/** El adorno que trae en esta visita: el primero de los suyos que no se tiene, empezando cada vez por uno distinto. */
 	pieza: function(id, n, v) {
@@ -74,15 +82,48 @@ Game.Mercaderes = {
 	buscar: function(id) { return Game.CHISMES.lista.filter(function(c) { return c.id === id; })[0] || null; },
 	/** Noticias a la venta ahora: unas pocas de cada clase, de lo que ya se conoce y todavía sirve. Se ve el título y la clase antes de pagar. */
 	noticias: function(id, v) {
-		var r = Game.Mercaderes.de(id), D = Game.CHISMES, F = Game.Fichas, l = [];
+		var r = Game.Mercaderes.de(id), D = Game.CHISMES, l = [];
 		if (!r || r.vende !== "noticias") return l;
 		Object.keys(D.clases).forEach(function(k) {
 			var c = D.clases[k];
+			if (c.sorpresa) {   // no se elige: se paga y se escucha
+				if (k === "paradero" ? Game.Mercaderes.errantes(id, v).length : Game.Mercaderes.rumores(v).length) l.push({k: "chisme", id: "*" + k, clase: k, nombre: c.nombre, texto: c.texto, precio: c.precio});
+				return;
+			}
 			Game.Mercaderes.ordenar(D.lista, k, v).filter(function(x) {
-				return x.clase === k && v.chismes.indexOf(x.id) < 0 && F.cumple(x.si, v) && !(x.hasta && F.cumple(x.hasta, v)) && !(x.hito && v.hitos.indexOf(x.hito) >= 0);
+				return x.clase === k && Game.Mercaderes.sirve(x, v);
 			}).slice(0, c.a_la_vez).forEach(function(x) { l.push({k: "chisme", id: x.id, clase: k, nombre: x.titulo, texto: c.nombre + ". " + c.texto, precio: c.precio}); });
 		});
 		return l;
+	},
+	/** ¿Se puede contar ahora esa noticia? */
+	sirve: function(x, v) { var F = Game.Fichas; return v.chismes.indexOf(x.id) < 0 && F.cumple(x.si, v) && !(x.hasta && F.cumple(x.hasta, v)) && !(x.hito && v.hitos.indexOf(x.hito) >= 0); },
+	/** Chismes que Tok aún no te ha contado. */
+	rumores: function(v) { return Game.CHISMES.lista.filter(function(x) { return x.clase === "chisme" && Game.Mercaderes.sirve(x, v); }); },
+	/** Quién podría aparecer si Tik cuenta dónde para: [npc]. Ninguno si ya se le compró esta vez o si ya están todos a la vista. */
+	errantes: function(id, v) {
+		var M = Game.Mercaderes, A = Game.Aventura, x = v.mercaderes[id], l = [], q = v.mercaderes.quincy_tack;
+		if (!x || x.p) return l;
+		if (!v.visita && A.superado(Game.AVENTURA_VISITAS.doxy.tras, v) && A.sitiosVisita(v).length) l.push("doxy");
+		if (!(q && q.nodo) && A.hecho(M.de("quincy_tack").tras, v) && M.surtido("quincy_tack", v) && M.sitios(v).length) l.push("quincy_tack");
+		return l;
+	},
+	/** Lo que se oye al pagar una noticia: la aplica en `v` y devuelve «Tik | Tok». Las que no se eligen se sortean aquí. */
+	contar: function(npc, id, v) {
+		var M = Game.Mercaderes, A = Game.Aventura, D = Game.CHISMES, toma = function(l) { return l[Math.min(l.length - 1, Math.floor(A.azar() * l.length))]; }, l, q;
+		if (id === "*paradero") {
+			q = toma(M.errantes(npc, v));
+			v.mercaderes[npc].p = 1;
+			if (q === "doxy") A.ponerVisita("doxy", v);
+			else M.poner(q, v, toma(M.sitios(v)));
+			return D.paraderos[q].replace("{lugar}", A.nodo(q === "doxy" ? v.visita.nodo : v.mercaderes[q].nodo).nombre);
+		}
+		if (id === "*chisme") {
+			l = A.azar() < D.clases.chisme.acierta ? D.lista.filter(function(x) { return x.clase === "secreto" && M.sirve(x, v); }) : [];
+			id = toma(l.length ? l : M.rumores(v)).id;
+		}
+		M.apuntar(id, v);
+		return M.buscar(id).texto;
 	},
 	/** Los informes de rivales empiezan por quien te toca ahora en el torneo y siguen por quien anda de paso; lo demás, en su orden. */
 	ordenar: function(l, clase, v) {
@@ -119,7 +160,7 @@ Game.Mercaderes = {
 		var esc = Game.Tutorial.esc, M = Game.Mercaderes, l = v.chismes.map(M.buscar).filter(Boolean).reverse();
 		if (!l.length) return "";
 		return "<section><h3>Lo que cuentan " + esc(M.nombre("tik")) + '</h3><ul class="av-noticiero">' + l.map(function(x) {
-			return "<li><b>" + esc(x.titulo) + "</b> <small>" + esc(Game.CHISMES.clases[x.clase].nombre) + "</small>" + M.voces("tik", x.texto).map(function(p) { return "<br>" + (p[0] ? "<i>" + esc(p[0]) + ":</i> " : "") + esc(p[1]); }).join("") + "</li>";
+			return "<li><b>" + esc(x.titulo) + "</b>" + (/^(chisme|secreto)$/.test(x.clase) ? "" : " <small>" + esc(Game.CHISMES.clases[x.clase].nombre) + "</small>") + M.voces("tik", x.texto).map(function(p) { return "<br>" + (p[0] ? "<i>" + esc(p[0]) + ":</i> " : "") + esc(p[1]); }).join("") + "</li>";
 		}).join("") + "</ul></section>";
 	}
 };

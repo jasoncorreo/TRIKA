@@ -211,9 +211,9 @@ Game.MapaUI = {
 		if (!p || Game.Aventura.estado(id, v) === "cerrado") return "";
 		if (Game.ECONOMIA.pasajes[E.tramo(id)]) return '<p class="av-reto"><b>Pasaje.</b> Cuesta ' + E.cr(p) + " y se paga una sola vez: después vas y vuelves gratis. En carruaje o en tren se llega al mismo sitio.</p>" +
 			(v.bolsa ? '<p class="av-porque">' + Game.GUIDE_NAME + " guarda una bolsa de " + E.cr(v.bolsa) + " que es solo para este viaje.</p>" : "") +
-			(E.alcanza(id, v) ? "" : '<p class="av-falta">Te faltan ' + E.cr(p - v.nudos - v.bolsa) + ". Gana un duelo, vende en la tienda de Nell algo que no uses o pídele trabajo.</p>");
+			(E.alcanza(id, v) ? "" : '<p class="av-falta">Te faltan ' + E.cr(p - v.nudos - v.bolsa) + ". Gana un duelo o vende en la tienda de Nell algo que no uses.</p>");
 		return '<p class="av-reto"><b>Primer viaje.</b> Cuesta ' + E.cr(p) + " y se paga una sola vez: después vas y vuelves gratis. No hace falta para seguir la historia principal.</p>" +
-			(v.nudos < p ? '<p class="av-falta">Te faltan ' + E.cr(p - v.nudos) + ". Gana duelos o, si andas corto de coronas, busca trabajo en Greenland o en la Plaza del reloj.</p>" : "");
+			(v.nudos < p ? '<p class="av-falta">Te faltan ' + E.cr(p - v.nudos) + ". Gana duelos o, si andas corto de coronas, busca trabajo en la Plaza del reloj.</p>" : "");
 	},
 	/** Duelo con garantía: todo lo que hay que saber antes de aceptarlo. */
 	htmlGarantia: function(npc, v) {

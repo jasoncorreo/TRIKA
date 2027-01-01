@@ -31,4 +31,5 @@ Tok (alegre): ...tres fuentes. Dos somos nosotras.
 Tik (neutral): Primera regla: nada de spoilers.
 Tok (neutral): Segunda regla: se paga antes de escuchar.
 Ulu (habla): El camino te lo enseño yo, y gratis. Lo suyo es por pura curiosidad.
+Ulu (duda): Una lo cuenta todo más grande. La otra... me suena a verdad y a mentira a la vez.
 [tienda: Tik]

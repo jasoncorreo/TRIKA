@@ -971,7 +971,7 @@
     "temple": 65
    },
    "motivacion": "Vender bien y que cada carta dormida caiga en buenas manos.",
-   "voz": "Alegre y parlanchina, de vendedora de camino que llama a todos «corazón».",
+   "voz": "Alegre y parlanchina. Llama a todos «corazón», ama un buen negocio y exagera sobre todo lo que vende.",
    "muletillas": [
     "Corazón",
     "Precio de amiga",
@@ -1026,12 +1026,14 @@
      "Oigo tintinear coronas. Tengo un oído finísimo para eso.",
      "Escoge con calma. La que te guiñe el ojo, esa.",
      "¿Qué se le ofrece a quien viene con coronas?",
-    "Las cucharas suben, corazón. Todo lo que es de metal se lo lleva la guerra."
+     "Las cucharas suben, corazón. Todo lo que es de metal se lo lleva la guerra.",
+     "¿Esa piedra del camino? También se vende. Es una piedra muy viajada."
     ],
     "compra": [
-     "Se la confío. No la compre: cuídela.",
-     "Buen ojo. Esa lleva rato esperando.",
-     "Buena compra es la que quieres hasta cuando no te sirve."
+     "¡Excelente elección! Perteneció al mismísimo emperador de Kasiniestan.",
+     "Eso no se lo vendería a cualquiera, corazón. Cura los males del corazón. Casi todos.",
+     "Bendecido por los monjes taolines. Da larga vida a quien lo compra. A quien lo mira, no.",
+     "Se lo dejo porque me agrada. No podría deshacerme de algo tan maravilloso con cualquiera."
     ],
     "sin_nudos": [
      "Sin coronas no hay trato, corazón. Ni con esa carita.",
@@ -1040,6 +1042,15 @@
     "sin_existencias": [
      "De esa ya no me queda. Mañana camino más.",
      "El bolso amaneció vacío. Pasa después."
+    ],
+    "regateo_si": [
+     "Ay, corazón, me arruinas. Venga: a lo próximo que te lleves le quito un poco. Un poco.",
+     "¿Tú de quién aprendiste? Trato hecho. Pero no se lo cuentes al emperador."
+    ],
+    "regateo_no": [
+     "Te lo dejo por dos… no, no, no. Te lo dejo por lo que pone. Es un artículo sagrado.",
+     "Buen intento, corazón. Yo regateaba en la cuna. El precio se queda donde está.",
+     "¿Rebajarlo? ¡Si esto debería costar el doble! Agradéceme que no lo cambie."
     ]
    }
   },
@@ -1114,7 +1125,7 @@
     "bienvenida": [
      "Casa de Empeños. Todo tasado, nada regalado.",
      "Mire sin tocar. Toque con recibo.",
-    "Me han empeñado medallas de los dos bandos. Pesan lo mismo."
+     "Me han empeñado medallas de los dos bandos. Pesan lo mismo."
     ],
     "compra": [
      "Vendido. Aquí su recibo y su espíritu.",
@@ -1200,7 +1211,10 @@
    "tienda": {
     "bienvenida": [
      "Feria de los Caldereros. Aquí no hay llave.",
-     "Cartas dormidas junto al calorcito. Elija sin miedo."
+     "Cartas dormidas junto al calorcito. Elija sin miedo.",
+     "Hoy hay frituras de dedos de pescado. Sí, ya sé que no tienen. Por eso son tan caras.",
+     "¿Filete de espárrago? Muy hecho, al punto o asustado.",
+     "Mi mamá me contaba cuentos de espíritus. Yo los echo a la olla. Los cuentos, no los espíritus."
     ],
     "compra": [
      "Trátela bien y ella sola te cuenta su nombre.",
@@ -1234,7 +1248,7 @@
     "temple": 80
    },
    "motivacion": "Vender con garantía y que ninguna carta salga del orden del Gremio.",
-   "voz": "Suave, ordenada y algo pomposa, de funcionario que adora las etiquetas.",
+   "voz": "Suave, ordenado y algo pomposo. No soporta que nada se mueva de su sitio.",
    "muletillas": [
     "Con garantía",
     "Bien cerradito",
@@ -1286,11 +1300,14 @@
    "tienda": {
     "bienvenida": [
      "Mercancía bien cerradita. Obedece a la primera.",
-     "Cartas dormidas, clasificadas y con etiqueta."
+     "Cartas dormidas, clasificadas y con etiqueta.",
+     "No, no, no lo toque. Ya lo tocó. Un momento, que lo limpio.",
+     "Cuarenta llaves a la izquierda, cuarenta a la derecha. Si respira, hágalo en el centro."
     ],
     "compra": [
      "Excelente elección. Sin ruidos ni sorpresas.",
-     "Entregada con garantía del Gremio."
+     "Entregada con garantía del Gremio.",
+     "Se lleva una. Ahora hay un hueco. No pasa nada. No pasa nada. Lo tapo."
     ],
     "sin_nudos": [
      "Sus coronas no bastan. No hacemos excepciones.",
@@ -1299,6 +1316,9 @@
     "sin_existencias": [
      "Existencia agotada. Llene la lista de espera.",
      "Cajón vacío, pero muy bien cerrado."
+    ],
+    "simetria": [
+     "Una a su derecha… y nada a su izquierda. No. No puedo. Llévese esta también, se lo ruego."
     ]
    }
   },
@@ -1311,7 +1331,7 @@
    "guia": "Brizna, un hada celosa. Se esconde en la olla de Rookie y le tira del pelo a quien se acerca demasiado. Si él pierde, le echa la culpa al suelo.",
    "espiritu_emblematico": null,
    "edad_aprox": "16 años",
-   "aspecto": "Muchacho flaco con una olla por casco y una armadura prestada a la que le faltan piezas: las completa con chatarra de cocina atada con cuerda. Capa nueva que le queda larga y mochila repleta. Sonríe nervioso, muy orgulloso de su equipo.",
+   "aspecto": "Muchacho flaco con una olla por casco y una armadura hecha con las partes que sobraban: lo que falta lo completa con chatarra de cocina atada con cuerda. Capa nueva que le queda larga y mochila repleta. Sonríe nervioso, muy orgulloso de su equipo.",
    "rasgos": {
     "calidez": 70,
     "orgullo": 40,
@@ -1319,7 +1339,7 @@
     "humor": 60,
     "temple": 15
    },
-   "motivacion": "Ganar al menos un duelo para escribirlo en una carta a su casa.",
+   "motivacion": "Ganar al menos un duelo para contárselo por carta a sus superiores.",
    "voz": "Nerviosa, con dudas a media frase y ánimo sincero.",
    "muletillas": [
     "Según mis apuntes",
@@ -1354,7 +1374,7 @@
     ],
     "al_ganar": [
      "¿Gané? ¿De verdad? ¿Me firmas algo?",
-     "Primera carta a casa: ¡gané!"
+     "Carta a mis superiores: ¡gané!"
     ],
     "al_perder": [
      "Bien. Apunto: no dejar el cuatro al aire.",
@@ -1719,7 +1739,7 @@
    "guia": "Ascua, un mini dragón. Vuela y lanza un fuego azul que no se apaga y bolas de fuego que explotan. También echa humo para esconder a Bardin y ponerlo a salvo.",
    "espiritu_emblematico": null,
    "edad_aprox": "52 años",
-   "aspecto": "Hombre enorme de barba rojiza canosa, túnica de cuero oscuro y brazos con viejas marcas de hollín. Cuida un fogón encendido frente a la boca de un volcán, con mirada serena.",
+   "aspecto": "Hombre muy bajito y muy ancho, de barba rojiza canosa, túnica de cuero oscuro y brazos con viejas marcas de hollín. Cuida un fogón encendido frente a la boca de un volcán, con mirada serena.",
    "rasgos": {
     "calidez": 80,
     "orgullo": 60,
@@ -2288,7 +2308,7 @@
     "temple": 45
    },
    "motivacion": "Contar lo que pasa antes de que termine de pasar.",
-   "voz": "Rápida y teatral. Empieza las frases y confía en que su hermana las termine. Usa palabras de red social en un mundo sin red: todo es literal.",
+   "voz": "Rápida, teatral y muy sensacionalista: todo es la noticia del siglo. Empieza las frases y confía en que su hermana las termine. Todo lo dice en palabras de red social, y todo es literal.",
    "muletillas": [
     "¡Última hora!",
     "En exclusiva",
@@ -2375,7 +2395,7 @@
     "temple": 60
    },
    "motivacion": "Comprobar lo que cuenta su hermana. Suele ser verdad, y eso la preocupa.",
-   "voz": "Termina las frases de Tik, un poco más seca y siempre con el remate. Se toma el oficio muy en serio.",
+   "voz": "Termina las frases de Tik, más seca y con el remate. Se sabe todos los chismes, y los que no se sabe se los inventa.",
    "muletillas": [
     "Confirmado",
     "Tres fuentes",
@@ -2443,11 +2463,11 @@
     "temple": 80
    },
    "motivacion": "Dibujar bien los sitios a los que ya no piensa ir.",
-   "voz": "Encantadora y con un pie en la salida. Habla como si acabara de recoger. Nunca baja un precio y nunca miente sobre lo que vende.",
+   "voz": "Encantadora, con acento francés y siempre a punto de irse, aunque nunca sabe hacia dónde: dibuja mapas y se pierde en todas partes. Nunca baja un precio y nunca miente sobre lo que vende.",
    "muletillas": [
-    "Caros, sí. Falsos, nunca",
-    "No me quedo mucho",
-    "A buen mapa, buen precio"
+    "Caros, sí. Falsos, jamais",
+    "Mon ami",
+    "¿Por dónde se va al puerto?"
    ],
    "ante_la_mano": {
     "abierta": "Llevas las cartas como quien lleva una vela. Bien. Los sitios de mis mapas son oscuros.",
@@ -2455,8 +2475,8 @@
    },
    "frases": {
     "saludo": [
-     "¡Qué oportuno! Ya me iba.",
-     "Pasa, pasa. No me siento, que luego me cuesta."
+     "¡Mon ami! ¿Esto es el puerto? ¿No? Voilà, otra vez.",
+     "Pasa, pasa. No me siento, que luego no encuentro la salida."
     ],
     "antes_del_duelo": [
      "¿Un duelo? No tengo tiempo. Nunca tengo tiempo.",
@@ -2493,15 +2513,16 @@
    },
    "tienda": {
     "bienvenida": [
-     "Qué suerte. Media hora más y no me ves.",
-     "Mira sin miedo. Pagar ya es otra cosa.",
-     "Caros, sí. Falsos, nunca.",
-     "Hoy estoy aquí. Mañana, ni yo lo sé. Aprovecha."
+     "¡Mon ami! ¿Voy bien para el puerto? Hace tres días que lo tengo a la derecha.",
+     "Perdón, ¿esto es Ferrum? Oh là là. Ferrum era más grande.",
+     "Los mapas son perfectos. El que se pierde soy yo.",
+     "Caros, sí. Falsos, jamais.",
+     "Busco el norte. Lo dejé por aquí. Mientras tanto, mira, mira."
     ],
     "compra": [
-     "Buena elección. Dóblalo por donde estaba doblado.",
-     "Tuyo. Si llegas y ya hay alguien, no digas que te mandé yo.",
-     "A buen mapa, buen precio. Buen viaje."
+     "Buena elección, mon ami. Dóblalo por donde estaba doblado.",
+     "Voilà. Si llegas, cuéntame cómo se hace.",
+     "A buen mapa, buen precio. Bon voyage. ¿Yo? Yo voy hacia… allí. Creo."
     ],
     "sin_nudos": [
      "Te faltan coronas. Ahorra: yo vuelvo. Cuándo, no lo sé.",
@@ -2530,7 +2551,7 @@
     "temple": 5
    },
    "motivacion": "Gritar más fuerte que la campana.",
-   "voz": "A gritos. Habla de sí mismo por su nombre.",
+   "voz": "Grita todo lo que hace, mientras lo hace, y habla de sí mismo por su nombre. Pone las cartas golpeando la mesa, casi con la cara dentro.",
    "muletillas": [
     "¡ROJO!",
     "¡RUGO!"
@@ -2542,26 +2563,26 @@
    },
    "frases": {
     "saludo": [
-     "¡RUGO! ¡ROJO! ¡HOLA!"
+     "¡RUGO ENTRA! ¡RUGO SE SIENTA! ¡HOLA!"
     ],
     "antes_del_duelo": [
-     "¡CARTA GRANDE! ¡MESA PEQUEÑA!",
+     "¡RUGO BARAJA! ¡RUGO SE CORTA UN DEDO! ¡NO DUELE!",
      "¡RUGO NO PIENSA! ¡RUGO PONE!"
     ],
     "al_capturar": [
-     "¡MÍA! ¡ROJA TAMBIÉN!",
-     "¡AAAH! ¡ESTA!"
+     "¡RUGO GOLPEA! ¡RUGO SE LA LLEVA!",
+     "¡RUGO MIRA DE CERCA! ¡MUY DE CERCA! ¡MÍA!"
     ],
     "al_dominar_zona": [
-     "¡UNA! ¡DOS! ¡MUCHAS!",
-     "¡LÍNEA! ¡LÍNEA ROJA!"
+     "¡RUGO CUENTA! ¡UNA! ¡DOS! ¡MUCHAS!",
+     "¡RUGO HACE LÍNEA! ¡LÍNEA ROJA!"
     ],
     "al_recibir_dano": [
-     "¡COSQUILLAS!",
+     "¡A RUGO LE DUELE! ¡RUGO LO DICE GRITANDO!",
      "¡ESO LE DOLIÓ A LA MESA!"
     ],
     "al_ganar": [
-     "¡GANA RUGO! ¿GANA RUGO? ¡GANA RUGO!",
+     "¡RUGO GANA! ¡RUGO SALTA! ¡RUGO ROMPE EL SUELO!",
      "¡OTRA! ¡ARREGLEN LA MESA!"
     ],
     "al_perder": [
@@ -2588,7 +2609,7 @@
     "temple": 80
    },
    "motivacion": "Que alguien le pregunte por fin por sus batallas.",
-   "voz": "Solemne y de usted. Todo le recuerda a una batalla.",
+   "voz": "Solemne y de usted. Da órdenes a sus cartas como si fueran sus tropas.",
    "muletillas": [
     "En la guerra",
     "Se lo cuento luego"
@@ -2603,19 +2624,19 @@
      "Descanse. Yo llevo de pie desde la última guerra."
     ],
     "antes_del_duelo": [
-     "Con peores cartas gané batallas mejores.",
-     "Esto me recuerda a un asedio. Se lo cuento luego."
+     "¡Tropa, a formar! Usted no, usted siéntese.",
+     "Con peores soldados gané batallas mejores. ¡Firmes!"
     ],
     "al_capturar": [
-     "Maniobra de manual. El manual lo escribí yo.",
-     "Flanco tomado. Y con un soldado raso."
+     "¡Caballería, por el flanco! Así. Descanse, soldado.",
+     "¡Tomen esa posición! Y con un soldado raso."
     ],
     "al_dominar_zona": [
-     "Formación cerrada, como en los viejos tiempos.",
-     "Tres cartas débiles juntas dejan de ser débiles."
+     "¡Cierren filas! Tres soldados flojos juntos dejan de ser flojos.",
+     "¡En línea! ¡La barbilla alta, segunda carta!"
     ],
     "al_recibir_dano": [
-     "Esta armadura ha aguantado cosas peores.",
+     "¡Que nadie retroceda! Bueno, usted sí. Con dignidad.",
      "Buen golpe. Se lo contaré a mis medallas."
     ],
     "al_ganar": [
@@ -2646,12 +2667,12 @@
     "temple": 45
    },
    "motivacion": "Que toda la grada se ponga de pie, aunque sea para buscar su reloj.",
-   "voz": "De presentadora de feria: anuncia cada jugada como un número y pide aplausos.",
+   "voz": "De presentadora de feria: anuncia cada jugada como un número, cuenta chistes malísimos y pide aplausos.",
    "muletillas": [
     "¡Aplausos!",
-    "Nada por aquí…"
+    "¿Lo pillas?"
    ],
-   "estilo_de_juego": "Cartas de todos los elementos, un truco detrás de otro.",
+   "estilo_de_juego": "Al azar: ni ella sabe qué número viene después.",
    "ante_la_mano": {
     "abierta": "¡Qué manos tan honestas! Para la magia no sirven. Para ganarme, a lo mejor sí.",
     "cerrada": "¡Puño cerrado! ¿Qué escondes ahí? ¿Una moneda? ¿Es mía?"
@@ -2661,19 +2682,19 @@
      "¡Pasa, pasa! ¡La función está por empezar!"
     ],
     "antes_del_duelo": [
-     "¿Has visto esta carta? Pues mírala bien, que ya no está.",
-     "Damas, caballeros y gallinas: ¡el gran número de hoy!"
+     "¿Qué hace una carta en el mar? ¡Nada! ¿Lo pillas? ¡Nada!",
+     "¿Qué le dice una casilla a otra? ¡Nos vemos en la esquina!"
     ],
     "al_capturar": [
      "Nada por aquí, nada por allá… ¡y tu carta, conmigo!",
-     "¡Tachán! ¿Y esos aplausos?"
+     "¡Tachán! No tenía ni idea de que eso funcionaba."
     ],
     "al_dominar_zona": [
-     "¡Tres de una vez, y sin red!",
+     "¡Tres de una vez, y sin red! ¡Y sin querer!",
      "¡Redoble! ¿Nadie trajo un tambor?"
     ],
     "al_recibir_dano": [
-     "¡Eso no estaba en el ensayo!",
+     "¡Eso no estaba en el ensayo! ¡Ni el ensayo estaba!",
      "¡Qué buen truco! ¿Me lo enseñas?"
     ],
     "al_ganar": [
@@ -2682,7 +2703,7 @@
     ],
     "al_perder": [
      "¡Un aplauso para mí, que perdí precioso!",
-     "Y ahora, público querido, la arlequín… ¡desaparece!"
+     "¿Cuál es el colmo de una arlequín? ¡Perder la gracia! Yo solo perdí la partida."
     ]
    }
   },
@@ -2761,43 +2782,43 @@
     "temple": 30
    },
    "motivacion": "Ver qué cara pones con el caramelo rojo.",
-   "voz": "Rápida, chispeante y rebelde.",
+   "voz": "Dulce de verdad: cada frase lleva azúcar. Dulcecito, caramelito, mi turroncito.",
    "muletillas": [
-    "¿Un caramelo?",
-    "¡Pop!"
+    "Caramelito",
+    "Mi turroncito"
    ],
    "estilo_de_juego": "Al azar: cada partida, una idea distinta.",
    "ante_la_mano": {
-    "abierta": "Tus cartas están de buen humor. Qué ricas.",
-    "cerrada": "¡Uy, qué cara! ¿Un caramelo?"
+    "abierta": "Tus cartas están de buen humor, dulcecito. Qué ricas.",
+    "cerrada": "¡Uy, qué cara tan amarga! ¿Un caramelo, mi turroncito?"
    },
    "frases": {
     "saludo": [
-     "¡Pop! ¡Gente nueva!"
+     "¡Hola, dulcecito! ¡Gente nueva!"
     ],
     "antes_del_duelo": [
-     "¿Un caramelo? El rojo no. Bueno, sí. El rojo.",
-     "Elige tú mi primera carta. ¡Es broma! ¿O no?"
+     "¿Un caramelo, mi turroncito? El rojo no. Bueno, sí. El rojo.",
+     "Elige tú mi primera carta, caramelito. ¡Es broma! ¿O no?"
     ],
     "al_capturar": [
-     "¡Ñam! Digo… mía.",
-     "Esta sabe a fresa."
+     "¡Ñam! Digo… mía, dulzura.",
+     "Esta sabe a fresa, caramelito."
     ],
     "al_dominar_zona": [
-     "¡Tres sabores juntos!",
-     "¡Miren, sin querer!"
+     "¡Tres sabores juntos! ¡Me empalago!",
+     "¡Miren, sin querer! ¡Qué pastelito de jugada!"
     ],
     "al_recibir_dano": [
-     "¡Ay! ¿Eso era ácido?",
+     "¡Ay! ¿Eso era ácido, turroncito?",
      "Se me pegó el azúcar del susto."
     ],
     "al_ganar": [
-     "Gané. No me pregunten cómo, que no lo sé.",
-     "¿Ves? Era el rojo."
+     "Gané, dulcecito. No me preguntes cómo.",
+     "¿Ves, caramelito? Era el rojo."
     ],
     "al_perder": [
-     "Toma, un caramelo de consolación. Para mí.",
-     "Perdí, pero con burbujas."
+     "Me empalagas de lo bien que juegas.",
+     "Perdí, mi turroncito, pero con burbujas."
     ]
    }
   },
@@ -2819,43 +2840,43 @@
     "temple": 85
    },
    "motivacion": "Perder contra alguien que valga la pena.",
-   "voz": "Tranquila y contenta, sobre todo cuando no debería.",
+   "voz": "Fría y breve, con acento de donde el invierno dura diez meses: se come los artículos. Risa lenta que inquieta. Solo cree en el poder de las cartas.",
    "muletillas": [
-    "Qué bien",
-    "Sigue así"
+    "Ja. Ja. Ja.",
+    "Frío es maestro"
    ],
    "estilo_de_juego": "Hielo y sorpresas.",
    "ante_la_mano": {
-    "abierta": "Qué calidez. Se te va a derretir la mesa.",
-    "cerrada": "Mano fría. Me siento en casa."
+    "abierta": "Tú cuidas cartas como flores. Flores mueren en invierno.",
+    "cerrada": "Mano fría. Poder necesita mano fría."
    },
    "frases": {
     "saludo": [
-     "¿Tienes frío? Yo tampoco."
+     "¿Tienes frío? Bien. Frío es maestro."
     ],
     "antes_del_duelo": [
-     "Espero que vayas ganando pronto.",
-     "Hace frío aquí, ¿no? Qué bien."
+     "Suerte no existe. Existe poder de cartas.",
+     "Ja. Ja. Ja. Siéntate. Silla está helada."
     ],
     "al_capturar": [
-     "Vaya. Esto me pone seria.",
-     "Se congeló ella sola."
+     "Carta débil. Ahora es mía. Ahora aprende.",
+     "Hielo no pide permiso."
     ],
     "al_dominar_zona": [
-     "Uy. Voy ganando. Qué aburrido.",
-     "Tres de hielo. Cuidado al pisar."
+     "Voy ganando. Qué aburrido.",
+     "Tres de hielo. No pises."
     ],
     "al_recibir_dano": [
-     "Sigue así. Me encanta.",
-     "Vas ganando. Qué bien."
+     "Ja. Ja. Ja. Más. Sigue así.",
+     "Vas ganando. Por fin, partida interesante."
     ],
     "al_ganar": [
-     "Gané. No me mires, que hoy no sonrío.",
-     "Se acabó lo divertido."
+     "Gané. Hoy no sonrío.",
+     "Poder de cartas habló. Tú escuchaste tarde."
     ],
     "al_perder": [
-     "La mejor tarde del año.",
-     "¿Otra? ¿Me ganas otra vez?"
+     "Ja. Ja. Ja. Mejor tarde de año.",
+     "Tus cartas tienen poder. Tú, todavía no sé."
     ]
    }
   },
@@ -2877,43 +2898,43 @@
     "temple": 40
    },
    "motivacion": "Terminar una frase antes de que acabe el duelo.",
-   "voz": "Sin pausa, de una cosa a otra. También contesta por su hermano.",
+   "voz": "Elegantísima y muy educada. Ama la belleza y habla sin pausa, con frases largas y bien peinadas. También contesta por su hermano.",
    "muletillas": [
-    "Rowan opina lo mismo",
-    "Perdona, sigue"
+    "Qué exquisitez",
+    "Rowan opina lo mismo"
    ],
    "estilo_de_juego": "Al azar, casi siempre a media frase.",
    "ante_la_mano": {
-    "abierta": "Qué buenos modales con las cartas, díselo a Rowan, bueno, ya se lo digo yo.",
-    "cerrada": "Un poco seca esa mano. Como la tierra en agosto, que por cierto…"
+    "abierta": "Qué modales tan exquisitos con sus cartas. Rowan opina lo mismo.",
+    "cerrada": "Con permiso: a esa mano le falta un poco de primavera."
    },
    "frases": {
     "saludo": [
-     "¡Qué gusto! Siéntate, que te cuento."
+     "Qué placer tan exquisito. Siéntese, se lo ruego, que le cuento."
     ],
     "antes_del_duelo": [
-     "Rowan ya dijo todo lo que tenía que decir, que es nada. Empecemos.",
-     "Yo pondría esa. No, la otra. Perdona, sigue."
+     "Rowan ya dijo todo lo que tenía que decir, que es nada. ¿Empezamos, si es tan amable?",
+     "Qué carta tan bella tiene usted. Sería una lástima no quedármela."
     ],
     "al_capturar": [
-     "¡Ay, me la quedo! Quedará preciosa junto a las rosas.",
+     "Discúlpeme, me la llevo. Quedará preciosa junto a las rosas.",
      "Rowan dice que lo vio venir. Lo dijo con la ceja."
     ],
     "al_dominar_zona": [
-     "Tres juntas, como las rosas, que solas se aburren.",
-     "¡Mira qué ramo!"
+     "Tres juntas, como en un ramo. Qué exquisitez.",
+     "La simetría es una forma de cortesía."
     ],
     "al_recibir_dano": [
-     "Muy grosero por tu parte. Y muy buena jugada.",
-     "¡Mi seto!"
+     "Qué jugada tan bella. Me ha destrozado el seto, pero qué belleza.",
+     "Con todo respeto: ay."
     ],
     "al_ganar": [
-     "Gané hablando. Rowan decía que no se podía.",
-     "Te dejo una rosa y tres consejos. Cuatro."
+     "Ha sido un honor, de verdad. Y un placer, que es más bonito.",
+     "Permítame dejarle una rosa y tres consejos. Cuatro."
     ],
     "al_perder": [
-     "Me quedé sin palabras. Espera. No, ya volvieron.",
-     "Se lo contaré a Rowan. No dirá nada, como siempre."
+     "Me ha dejado sin palabras. Un momento. No, ya volvieron.",
+     "Perder contra alguien con ese gusto casi no es perder."
     ]
    }
   },
@@ -2935,43 +2956,43 @@
     "temple": 35
    },
    "motivacion": "Encontrar abajo una pelea como las de arriba.",
-   "voz": "Fuerte y directa, con risa de avalancha.",
+   "voz": "Directa y fuerte. Habla con los verbos en infinitivo. Risa de avalancha.",
    "muletillas": [
     "En mi montaña",
     "¡JA!"
    ],
    "estilo_de_juego": "Fuerza bruta, igual que Rugo, con cartas de tierra.",
    "ante_la_mano": {
-    "abierta": "Hablas a las cartas como a las cabras. Bien hecho.",
-    "cerrada": "Agarras fuerte. En la montaña se agarra fuerte."
+    "abierta": "Tú hablar a cartas como a cabras. Hacer bien.",
+    "cerrada": "Tú agarrar fuerte. En montaña agarrar fuerte."
    },
    "frases": {
     "saludo": [
-     "¡Tú! ¡Siéntate! ¡O de pie, da igual!"
+     "¡Tú sentarse! ¡O quedarse de pie! ¡Dar igual!"
     ],
     "antes_del_duelo": [
-     "¡En mi montaña esto se hace con piedras!",
-     "¿Cartas? Bien. Las cartas también se tiran."
+     "¡En mi montaña esto hacerse con piedras!",
+     "¿Cartas? Bien. Cartas también poderse tirar."
     ],
     "al_capturar": [
-     "¡Cayó!",
-     "Esa ya es de la montaña."
+     "¡Caer!",
+     "Esa ya ser de la montaña."
     ],
     "al_dominar_zona": [
-     "¡Alud!",
-     "Tres piedras hacen muro. Tres cartas, también."
+     "¡Venir alud!",
+     "Tres piedras hacer muro. Tres cartas, también."
     ],
     "al_recibir_dano": [
-     "¡JA! ¡Eso es pegar!",
-     "Mi abuela pega más fuerte."
+     "¡JA! ¡Eso ser pegar!",
+     "Mi abuela pegar más fuerte."
     ],
     "al_ganar": [
-     "¡Suban esa mesa a la montaña!",
-     "Buen combate. ¿Comemos?"
+     "¡Subir esa mesa a la montaña!",
+     "Buen combate. ¿Comer?"
     ],
     "al_perder": [
-     "Pegas como la nieve: sin ruido y mucha.",
-     "Bajé para esto. ¡Valió la pena!"
+     "Tú pegar como nieve: no oírse, y ser mucha.",
+     "Yo bajar para esto. ¡Valer la pena!"
     ]
    }
   },
@@ -3109,7 +3130,7 @@
     "temple": 65
    },
    "motivacion": "Que las plantas reciban el respeto que merecen.",
-   "voz": "Serio y categórico. Todo lo compara con una planta, y la planta gana.",
+   "voz": "Serio y categórico. Parece siempre de mal humor, pero no lo está. Todo lo compara con una planta, y la planta gana.",
    "muletillas": [
     "Una planta nunca",
     "Es botánica básica"
@@ -3167,7 +3188,7 @@
     "temple": 95
    },
    "motivacion": "Terminar una campaña sin una sola baja.",
-   "voz": "Militar: órdenes, partes y maniobras.",
+   "voz": "Militar, metódico y de una disciplina inquebrantable: órdenes, partes y maniobras.",
    "muletillas": [
     "Recluta",
     "Proceda"
@@ -3225,42 +3246,43 @@
     "temple": 90
    },
    "motivacion": "Volver a casa antes de la cena.",
-   "voz": "Muy pocas palabras. A veces, ninguna.",
+   "voz": "Muy pocas palabras, y todas correctas. Se inclina antes de cada duelo.",
    "muletillas": [
+    "Un honor",
     "Hm."
    ],
    "estilo_de_juego": "Al azar, sin avisar.",
    "ante_la_mano": {
-    "abierta": "Bien.",
+    "abierta": "Bien hecho.",
     "cerrada": "Hm."
    },
    "frases": {
     "saludo": [
-     "Hm."
+     "(Se inclina.) Un honor."
     ],
     "antes_del_duelo": [
-     "Empieza.",
-     "Hm. Vamos."
+     "Cuando usted guste.",
+     "(Se inclina.) Empecemos."
     ],
     "al_capturar": [
-     "Mía.",
-     "Hm. Sí."
+     "Con permiso.",
+     "Hm. Mía. Disculpe."
     ],
     "al_dominar_zona": [
      "Tres.",
      "Florece."
     ],
     "al_recibir_dano": [
-     "Auch.",
-     "Hm. Bien."
+     "Merecido.",
+     "Hm. Bien jugado."
     ],
     "al_ganar": [
-     "Ya.",
+     "Gracias por la partida.",
      "Buen duelo. He hablado de más."
     ],
     "al_perder": [
-     "Ganaste.",
-     "Rosalind te lo contará."
+     "(Se inclina.) Mejor que yo.",
+     "Rosalind se lo contará."
     ]
    }
   },
@@ -3282,7 +3304,7 @@
     "temple": 10
    },
    "motivacion": "Que el día tenga más horas y más rápidas.",
-   "voz": "Rapidísimo, a trompicones. Se contesta solo.",
+   "voz": "Rapidísimo, a trompicones. Se contesta solo. Le salta un párpado cada pocas palabras: son muchas descargas.",
    "muletillas": [
     "¡Vamos!",
     "¿Ya?"
@@ -3297,8 +3319,8 @@
      "¡Hola! ¡Hola! ¿Ya dije hola?"
     ],
     "antes_del_duelo": [
-     "¿Empezamos? ¿Ya? ¡Ya empecé! ¿Viste eso? ¡Otra!",
-     "¡Holaquétalvamosvamosvamos!"
+     "¡Choca esa mano! ¡No! ¡No la choques! ¡Bueno, tú verás!",
+     "¿Empezamos? ¿Ya? ¡Ya empecé! ¡No te estoy guiñando el ojo, es el párpado!"
     ],
     "al_capturar": [
      "¡Zas! ¡Mía! ¡Siguiente!",

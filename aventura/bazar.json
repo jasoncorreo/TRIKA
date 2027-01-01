@@ -62,6 +62,15 @@
   {"id": "ulu_gorro", "tipo": "ulu", "nombre": "Gorro de dormir para Ulu", "precio": 90, "tiendas": ["lotte_brenn", "lorne_vey"], "texto": "Con estrellas y borla. No garantiza que duerma."},
   {"id": "ulu_sombrero", "tipo": "ulu", "nombre": "Sombrero de bruja para Ulu", "texto": "Era de Matamoscas. Tiene otro igual, y otro."}
  ],
+ "platos": {"npc": "lotte_brenn",
+  "formas": ["sopa de", "frituras de", "filete de", "estofado de", "pastel de", "crema de", "ensalada templada de", "albóndigas de"],
+  "ingredientes": ["cartílago de iguana", "dedos de pescado", "espárrago", "orejas de repollo", "rodilla de zanahoria", "suspiro de cebolla", "codo de caracol", "nube de ayer", "pestañas de calabaza", "eco de garbanzo", "sombra de tomate", "bigotes de lenteja"],
+  "remates": {
+   "perdiendo": ["Va muy bien para las derrotas. Repite, anda.", "Después de perder se come el doble. Es la ley de la olla."],
+   "sin_coronas": ["Guarda esas coronas. Hoy el plato va por la casa.", "Come primero. De dinero no se habla con la boca llena."],
+   "noche": ["De noche sabe distinto. No sé a qué, pero distinto.", "Receta de mi mamá. La contaba como un cuento, y yo la apunté."],
+   "siempre": ["No preguntes de dónde lo saco. De la huerta. Casi todo.", "Lo inventé esta mañana. Mañana ya será tradición.", "Lleva sal, paciencia y un poquito de miedo."]
+  }},
  "venta": {"factor": 0.5, "trasto": 6},
  "chatarra": [
   {"id": "borrador", "nombre": "Borrador desgastado", "texto": "Ya no borra. Mancha."},

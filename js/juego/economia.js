@@ -75,7 +75,7 @@ Game.Economia = {
 	},
 	/**
 	 * PASAJES (Yei, 31-dic-2026): Game.ECONOMIA.pasajes. Los pide la historia, se pagan una sola vez y volver es gratis. Nadie se queda atascado: siempre hay duelos
-	 * que pagan, trabajo, cosas que vender (Game.Bazar.vendibles) y, si aun así no alcanza, un rescate (Game.Economia.rescate).
+	 * que pagan, trabajo en Ferrum, cosas que vender (Game.Bazar.vendibles) y, si aun así no alcanza, un rescate (Game.Economia.rescate).
 	 * Tramo que hay que pagar para llegar a un lugar: él mismo o, si está dentro de una región con pasaje, esa región.
 	 */
 	tramo: function(id) {
@@ -149,7 +149,7 @@ Game.Economia = {
 		};
 		l = catalogo.filter(function(c) {
 			return sets.indexOf(c.set) >= 0 && E.seVende(c) && Game.cartaDisponible(c.id) && (vendidas.indexOf(c.id) >= 0 || !tengo(c.id));
-		}).map(function(c) { return {id: c.id, rareza: c.rarity, precio: E.precio(c.rarity), vendida: vendidas.indexOf(c.id) >= 0, o: orden(c.id)}; });
+		}).map(function(c) { return {id: c.id, rareza: c.rarity, precio: E.rebajado(npc, E.precio(c.rarity), v), vendida: vendidas.indexOf(c.id) >= 0, o: orden(c.id)}; });
 		l.sort(function(a, b) { return a.o - b.o; });
 		var toma = function(min, max) {
 			for (i = 0; i < l.length; i++) if (l[i].rareza >= min && l[i].rareza <= max && out.indexOf(l[i]) < 0) { out.push(l[i]); return; }
@@ -168,7 +168,33 @@ Game.Economia = {
 		t = v.tiendas[npc] || (v.tiendas[npc] = {});
 		if (t.s !== serie) { t.s = serie; t.ids = []; }
 		t.ids.push(id);
+		E.gastarRebaja(npc, v);
 		return "";
+	},
+	/**
+	 * REGATEO (Yei, 31-dic-2026; Game.ECONOMIA.regateo): solo con Nell y una vez entre victoria y victoria. Si sale, la próxima compra cuesta menos; si no, el
+	 * precio se queda igual. Guardado en v.tiendas.nell: r = victorias + 1 en el último intento, d = 1 si hay una rebaja sin usar.
+	 */
+	puedeRegatear: function(npc, v) { var t = v.tiendas[npc] || {}; return Game.ECONOMIA.regateo.npc === npc && !t.d && t.r !== v.contadores.ganadas + 1; },
+	/** @return {boolean} si aceptó */
+	regatear: function(npc, v) {
+		var t;
+		if (!Game.Economia.puedeRegatear(npc, v)) return false;
+		t = v.tiendas[npc] || (v.tiendas[npc] = {});
+		t.r = v.contadores.ganadas + 1;
+		t.d = Game.Aventura.azar() < Game.ECONOMIA.regateo.prob ? 1 : 0;
+		return !!t.d;
+	},
+	rebajado: function(npc, precio, v) { return precio && v.tiendas[npc] && v.tiendas[npc].d && Game.ECONOMIA.regateo.npc === npc ? Math.max(1, Math.round(precio * (1 - Game.ECONOMIA.regateo.rebaja))) : precio; },
+	gastarRebaja: function(npc, v) { if (v.tiendas[npc]) v.tiendas[npc].d = 0; },
+	/** Lorne no soporta un hueco (Yei, 31-dic-2026): muy de vez en cuando regala otra carta barata al comprarle una. @return {number} su id, o 0 */
+	simetria: function(npc, v, catalogo, tengo) {
+		var E = Game.Economia, S = Game.ECONOMIA.simetria, c;
+		if (S.npc !== npc || Game.Aventura.azar() >= S.prob) return 0;
+		c = E.surtido(npc, v, catalogo, tengo).filter(function(x) { return !x.vendida && x.rareza <= S.rareza_max; })[0];
+		if (!c) return 0;
+		v.tiendas[npc].ids.push(c.id);
+		return c.id;
 	},
 	/** Renueva el surtido pagando. @return {boolean} */
 	renovar: function(npc, v) {

@@ -515,8 +515,8 @@ prueba('viajes: se pagan una vez, volver es gratis y la historia principal solo 
 });
 
 prueba('trabajo de recuperación: solo sin blanca, paga lo suyo acertando o no, y se vuelve a preguntar', () => {
-	limpio(); const X = G.Economia, n = G.ECONOMIA.recuperacion; let v = A.leer(); for (const q of ['nell', 'edda_krell']) { v.nudos = 0; cierto(X.hayTrabajo(q, v)); v.nudos = n.con_menos_de; cierto(!X.hayTrabajo(q, v)); }
-	for (const [q, nodo] of [['nell', 'umbra/molen'], ['edda_krell', 'ferrum/plaza']]) for (let i = 0; i < 6; i++) { v = A.leer(); v.nudos = 0; A.guardar(v); let pregunta = 0; contar('trabajo_' + q, 'antes', {nodo, npc: q}, () => { pregunta++; return i % 2; }); eq([A.leer().nudos, pregunta], [n.trabajo, 1], q + i); cierto(!Object.keys(A.leer().elecciones).some(x => /^trabajo/.test(x))); }
+	limpio(); const X = G.Economia, n = G.ECONOMIA.recuperacion; let v = A.leer(); v.nudos = 0; cierto(X.hayTrabajo('edda_krell', v) && !X.hayTrabajo('nell', v), 'Nell ya no da trabajo (Yei, 31-dic-2026)'); v.nudos = n.con_menos_de; cierto(!X.hayTrabajo('edda_krell', v));
+	for (const [q, nodo] of [['edda_krell', 'ferrum/plaza']]) for (let i = 0; i < 6; i++) { v = A.leer(); v.nudos = 0; A.guardar(v); let pregunta = 0; contar('trabajo_' + q, 'antes', {nodo, npc: q}, () => { pregunta++; return i % 2; }); eq([A.leer().nudos, pregunta], [n.trabajo, 1], q + i); cierto(!Object.keys(A.leer().elecciones).some(x => /^trabajo/.test(x))); }
 });
 
 prueba('Bardin: la nota de la silla sale una sola vez, al superar el segundo de los dos (fuego o hielo), o al volver si faltaba', () => {

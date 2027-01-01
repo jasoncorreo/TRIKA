@@ -18,11 +18,11 @@
    {"si": "lugar:umbra/molino_greta", "t": "Tuvo un niño. Una fiebre se lo llevó hace muchos años. No lo cuenta para que la consueles: lo cuenta porque Jengi se ríe igual que él."},
    {"si": {"y": ["lugar:ferrum/torre", "lugar:veneno"]}, "t": "Ahora hay un túnel que llega hasta su molino desde Ferrum. Lo cavó un topo, y quien más lo usa jura que es por el pan."}]},
   {"id": "nell", "oficio": "Buhonera", "edad": "40 años", "lugar": "Greenland", "paginas": [
-   {"t": "En su carro hay cartas, faroles, cucharas y una respuesta para todo. Llama «corazón» a quien compra, a quien no compra y a quien se queda mirando."},
+   {"t": "En su carro hay cartas, faroles, cucharas y una respuesta para todo. Según ella, la mitad perteneció a un emperador. Llama «corazón» a quien compra, a quien no compra y a quien se queda mirando."},
    {"si": "lugar:umbra/faroles", "t": "Dice que una carta dormida solo espera buenas manos. Por eso pregunta tanto antes de vender, y por eso guarda sin cobrar lo que a los demás no les cabe."}]},
   {"id": "novato_del_torneo", "oficio": "Aspirante del torneo", "edad": "16 años", "lugar": "Greenland", "paginas": [
    {"t": "Lo apunta todo en un cuaderno, también lo que no entiende. Sobre todo lo que no entiende. Su última estrategia era no soltar las cartas."},
-   {"si": "vence:novato_del_torneo", "t": "Quiere ganar un duelo, uno solo, para escribirlo en una carta a su casa. Mientras tanto te pide que no le ganes muy rápido, para tener algo largo que contar."}]},
+   {"si": "vence:novato_del_torneo", "t": "Quiere ganar un duelo, uno solo, para contárselo por carta a sus superiores. Le dijeron que esperara, y espera. Todavía no han contestado. Mientras tanto te pide que no le ganes muy rápido, para tener algo largo que contar."}]},
   {"id": "bram_kessel", "oficio": "Minero y aspirante al Trono", "edad": "19 años", "lugar": "Los caminos", "paginas": [
    {"t": "Se anuncia a gritos como «Bram, el elegido». Nadie sabe quién lo eligió. Habla siempre en tercera persona, y todavía nadie le ha oído decir «yo»."},
    {"si": "lugar:umbra/cruce", "t": "En Hollund, su pueblo, las minas se caen. Quiere el Trono para que eso no vuelva a pasar. Al contarlo casi no se le oye."},
@@ -74,7 +74,7 @@
    {"t": "Grita cada jugada y no controla su furia: primero golpea la mesa y después mira qué carta era. En el Coliseo ya van por la séptima mesa."},
    {"si": "vence:rugo", "t": "Impone mucho más de lo que cuesta ganarle. Cuando pierde se queda callado un momento, y ese silencio asusta más que los gritos."}]},
   {"id": "lord_gideon", "oficio": "Antiguo general de guerra", "lugar": "Coliseo de la Campana", "paginas": [
-   {"t": "Lleva su armadura de batalla a todas partes, como recuerdo de sus victorias, y las cuenta sin que nadie pregunte. Las medallas suenan cuando se ríe."},
+   {"t": "Coloca sus cartas dándoles órdenes, como si fueran su tropa. Lleva su armadura de batalla a todas partes, como recuerdo de sus victorias, y las cuenta sin que nadie pregunte. Las medallas suenan cuando se ríe."},
    {"si": "vence:lord_gideon", "t": "Piensa como un gran estratega y juega con las cartas más flojas del torneo. Dice que son las mismas con las que ganó una guerra, y que no las cambia por nada."}]},
   {"id": "lazuli", "oficio": "La adorable arlequín", "lugar": "Coliseo de la Campana", "paginas": [
    {"t": "Encantadora y tramposa a partes iguales. Convierte cada jugada en un número de feria y le pide aplausos a la grada, también cuando pierde."},
@@ -86,10 +86,10 @@
    {"t": "Vibrante y rebelde, como su pelo de algodón de azúcar. Regala caramelos a sus rivales y se queda mirando a ver qué pasa."},
    {"si": "vence:candy_pop", "t": "Nadie sabe de qué son los caramelos rojos. A quien se comió uno le salieron pecas azules durante una semana, y pidió otro."}]},
   {"id": "ventisca", "oficio": "La que sonríe cuando pierde", "lugar": "Coliseo de la Campana", "paginas": [
-   {"t": "Sonríe cuando va perdiendo, y cuanto peor le va, más sonríe. A sus rivales les quita las ganas de ir ganando."},
+   {"t": "Solo cree en el poder de las cartas. Se ríe cuando va perdiendo, y cuanto peor le va, más despacio se ríe. A sus rivales les quita las ganas de ir ganando."},
    {"si": "vence:ventisca", "t": "Creció donde el invierno dura diez meses. Allí, dice, quien se enfada pierde el calor, así que aprendió a sonreír cuando las cosas se tuercen."}]},
   {"id": "rosalind", "oficio": "La que habla por los dos", "lugar": "Coliseo de la Campana", "paginas": [
-   {"t": "Habla demasiado: del tiempo, de sus rosas, de tu jugada y de la que tendrías que haber hecho. Es hermana de Rowan, y también contesta por él."},
+   {"t": "Ama la belleza y tiene unos modales impecables. Habla muchísimo: de sus rosas, de tu jugada y de la que habría sido más elegante. Es hermana de Rowan, y también contesta por él."},
    {"si": "vence:rosalind", "t": "Los Blackwood cultivan rosas desde hace seis generaciones. Ella les habla para que crezcan. Rowan dice que crecen para no oírla. Bueno, lo dijo una vez."}]},
   {"id": "ambar", "oficio": "La bárbara de las montañas", "lugar": "Coliseo de la Campana", "paginas": [
    {"t": "Bajó de las montañas porque le dijeron que aquí había pelea. Resultó ser con cartas, y le gustó todavía más."},
@@ -101,16 +101,16 @@
    {"t": "Habla como tejano y casi no se le entiende por la máscara de gas. Él cree que se explica perfectamente."},
    {"si": "vence:billy", "t": "Lleva la máscara porque sus propias cartas de veneno le dan alergia. Lo contó una vez, con todo detalle. Nadie entendió nada."}]},
   {"id": "gideon_pod", "oficio": "El defensor de las plantas", "lugar": "Coliseo de la Campana", "paginas": [
-   {"t": "Habla de las plantas y de por qué son superiores: no gritan, no llegan tarde y comen sol."},
+   {"t": "Habla de las plantas y de por qué son superiores: no gritan, no llegan tarde y comen sol. Parece siempre de mal humor. No lo está: es su cara."},
    {"si": "vence:gideon_pod", "t": "No tiene nada que ver con Lord Gideon, y le molesta que le pregunten. El general, en cambio, ya le ha contado tres batallas."}]},
   {"id": "alistair", "oficio": "General en activo", "lugar": "Coliseo de la Campana", "paginas": [
-   {"t": "Todo son órdenes, partes y maniobras. Saluda antes de empezar y pide informe al terminar, también a su rival."},
+   {"t": "Metódico y de una disciplina inquebrantable. Todo son órdenes, partes y maniobras. Saluda antes de empezar y pide informe al terminar, también a su rival."},
    {"si": "vence:alistair", "t": "De los que nadie quiere encontrarse en el sorteo. Lord Gideon y él se cuadran al cruzarse y luego discuten media hora sobre quién saludó primero."}]},
   {"id": "rowan", "oficio": "El que habla poco", "lugar": "Coliseo de la Campana", "paginas": [
-   {"t": "Habla muy poco. Es hermano de Rosalind, así que tampoco le hace falta."},
+   {"t": "Habla muy poco y siempre con educación. Se inclina antes de cada duelo. Es hermano de Rosalind, así que hablar más tampoco le hace falta."},
    {"si": "vence:rowan", "t": "En casa es él quien poda. Una vez dijo una frase entera, con verbo y todo. Rosalind la tiene escrita y enmarcada."}]},
   {"id": "sparky", "oficio": "Mil palabras por minuto", "lugar": "Coliseo de la Campana", "paginas": [
-   {"t": "Habla mucho y muy rápido, con la adrenalina por las nubes. Empieza la frase siguiente antes de acabar la anterior."},
+   {"t": "Habla mucho y muy rápido, y le salta un párpado: son muchas descargas. Si te ofrece la mano, saluda desde lejos."},
    {"si": "vence:sparky", "t": "Lo echaron de tres bibliotecas y de un campanario. En el Coliseo lo quieren mucho: cuando se apagan los braseros, los enciende él con un dedo."}]},
   {"id": "maren", "oficio": "Cazadora de tesoros", "edad": "24 años", "lugar": "Agua", "paginas": [
    {"t": "Le pone precio a todo, hasta a los consejos, y luego los regala. Busca el mayor tesoro del mar y vigila de noche una costa de donde los espíritus se están yendo."},
@@ -123,7 +123,7 @@
    {"t": "Ofrece siempre la mitad de su cantimplora. Suele estar vacía, pero la mitad es la mitad."},
    {"si": "lugar:tierra", "t": "De joven cobraba hasta la última corona por decir dónde había agua. Se burló de una anciana que le ofreció medio dátil. Esa misma tarde la arena se lo quitó todo, y quien lo encontró fue ella. Le dio la mitad."}]},
   {"id": "brann", "oficio": "Posadero", "edad": "52 años", "lugar": "Fuego", "paginas": [
-   {"t": "Junto a su fogón hay dos sillas, y una está ocupada aunque nadie se siente. Es de un muchacho que pagaba la cena con leña y perdía contra él todas las noches."},
+   {"t": "Es muy bajito, y cocina subido a un cajón. Junto a su fogón hay dos sillas, y una está ocupada aunque nadie se siente. Es de un muchacho que pagaba la cena con leña y perdía contra él todas las noches."},
    {"si": "lugar:fuego", "t": "Aquel muchacho fue el último campeón. La primera noche que le ganó, Bardin le regaló su mejor carta. Al irse, el muchacho le dijo: «Cuando vuelva, te enseñaré a jugar de verdad, viejo». Bardin todavía se ríe, y todavía no ha quitado la silla."},
    {"si": "bandera:silla_nota=si", "t": "Una noche dejó una nota en el asiento y se echó el manto sobre los hombros. «Salí a buscarte, muchacho. Esta vez me toca a mí llegar tarde»."}]},
   {"id": "vesna", "oficio": "Calculista de la Orden del Compás", "edad": "33 años", "lugar": "Hielo", "paginas": [
@@ -132,7 +132,7 @@
    {"si": {"y": ["lugar:hielo", "lugar:fuego"]}, "t": "Descartó ciento cuarenta y tres diseños de un puente hasta que Bardin puso el fuego. Al ciento cuarenta y cuatro le siguió una taza de chocolate, y una hoja arrancada de su cuaderno."}]},
   {"id": "varek", "oficio": "Vigilante de la zona muerta", "edad": "Unos 40. Aparenta más", "lugar": "Veneno", "paginas": [
    {"t": "Recorre un pantano sin reflejo con un farol turbio y la máscara colgada del pecho. Vigila un brote verde. Uno solo. Antes no vigilaba nada, por costumbre."},
-   {"si": "lugar:veneno", "t": "Cruzó por ahí con mucha razón y mucha prisa, y la tierra murió. Entonces había ranas. Se quedó porque no sabe si merece marcharse. Cuando al fin lo dijo en voz alta, cantó una."}]},
+   {"si": "lugar:veneno", "t": "Cruzó por ahí con mucha razón y mucha prisa, y la tierra murió. Entonces había ranas. Se quedó porque no sabía si merecía marcharse. Cuando al fin lo dijo en voz alta, cantó una. Ahora el pantano es su casa, y él lo protege."}]},
   {"id": "oren", "oficio": "Custodio de los Nexos", "edad": "48 años", "lugar": "Los santuarios", "paginas": [
    {"t": "Barre losas que ya están limpias. No es trabajo, dice: es conversación. Pide que saludes al santuario antes que a él."},
    {"si": "lugar:nexoN", "t": "Junto al muro del norte hay dos escobas. Una es suya. La otra, cubierta de escarcha, es de alguien que se fue. A veces el eco dice «vuelve» con la voz de Oren, aunque él no haya abierto la boca."},
@@ -153,7 +153,7 @@
    {"t": "Presenta la Copa de la Campana y anuncia todo lo que pasa, también cuando no pasa nada. No sabe susurrar: lo intentó una vez y se oyó en la última fila."},
    {"si": "vence:isaura_cobre", "t": "La campanita del cinturón es para que la grande no se sienta sola. Sin el auricular habla tan bajito que hay que acercarse. Por eso se lo pone."}]},
   {"id": "quincy_tack", "oficio": "Buhonero de mapas", "edad": "48 años", "lugar": "De paso", "paginas": [
-   {"t": "Lleva el forro del abrigo lleno de mapas y un bigote que termina en dos espirales. Los dibuja él. «Caros, sí. Falsos, nunca». Viaja con Prisa, un perezoso de carga que no la tiene. Siempre está a punto de irse."},
+   {"t": "Lleva el forro del abrigo lleno de mapas y un bigote que termina en dos espirales. Los dibuja él. «Caros, sí. Falsos, jamais». Viaja con Prisa, un perezoso de carga que no la tiene. Se pierde en todas partes: siempre va hacia el puerto."},
    {"si": {"o": ["mapa:umbra/templo", "mapa:cala", "mapa:ferrum/desvan", "mapa:pozo"]}, "t": "Fue a buscar un tesoro una sola vez y llegó segundo. Desde entonces dibuja el camino y deja que vayan otros."}]},
   {"id": "penny_fairweather", "oficio": "Vende los billetes", "edad": "31 años", "lugar": "Todas las estaciones", "paginas": [
    {"t": "Se sabe de memoria todos los horarios: el del carruaje, el del tren, el del barco y el del barco volador. El de comer, no. Ventanilla no cobra. Asomarse sí: es por las gorras."},
