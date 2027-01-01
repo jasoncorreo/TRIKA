@@ -207,6 +207,12 @@ Baja la escalera contando los peldaños. En cada uno se detiene y mira hacia arr
 [fin]
 [sonido: CRYSTAL]
 Tarda en llegarles el ruido de la plaza. Es un grito enorme, de gente que había aprendido a no pasar de siete.
+# la ilustración se ve sola y vuelve la cima: así no salen dos Tesas a la vez (Yei, 31-dic-2026)
+[si: mano abierta]
+[fondo: cima_calma]
+[si no]
+[fondo: cima_violeta]
+[fin]
 [entra: Tesa (tristeza) izquierda]
 [si: mano abierta]
 Los engranajes avanzan un diente. Un espíritu empuja antes de tiempo. Otro se retrasa.

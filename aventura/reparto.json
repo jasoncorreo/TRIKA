@@ -393,6 +393,20 @@
    ["figura", "5500 Oni"]
   ]
  },
+ "entrenadores": {
+  "hamish_bacon": "9008 Bee Bear",
+  "cedric": "8036 Rainbow Serpent",
+  "coralie_fisher": "7724 Abaia",
+  "ruby_holloway": "5801 Gulping Goblin",
+  "locke": "1506 Fetch",
+  "belladonna_flamel": "3407 Liquid Mimic",
+  "thomas_vance": "4917 Astral Ascetic",
+  "rusty_hamish": "7618 Brimstone Salamander",
+  "owen_smith": "578 Hobgoblin",
+  "nora_croft": "1794 Mimic",
+  "otis_boone": "4306 Goonch",
+  "cassandra": "5651 Okiku"
+ },
  "hazanas": {
   "rumbo_a_ferrum": "2586 Dune Gullet",
   "pozas_tres": "4809 Thing in the Sack",

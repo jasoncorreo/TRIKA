@@ -16,7 +16,7 @@ Game.Ambiente = (function() {
 	A.BATALLA = ["bosque", "agua", "fuego", "tierra", "rayo", "hielo", "viento", "veneno", "nexo", "arena"];
 	/** Lugar de la Aventura (mundo y regiones) → fondo. */
 	A.LUGARES = {bosque: "bosque", agua: "agua", fuego: "fuego", tierra: "tierra", rayo: "rayo", hielo: "hielo", viento: "viento", veneno: "veneno",
-		nexoO: "nexo", nexoN: "nexo", nexoE: "nexo", arena: "arena", isla: "isla",
+		nexoO: "nexo", nexoN: "nexo", nexoE: "nexo", arena: "arena", isla: "isla", vuelta: "tierra",
 		"umbra/molen": "bosque", "umbra/faroles": "bosque", "umbra/quemado": "veneno", "umbra/molino_greta": "bosque", "umbra/claro": "nexo", "umbra/pozas": "agua",
 		"umbra/atajo_rio": "agua", "umbra/cruce": "bosque", "umbra/vivero": "bosque", "umbra/camino": "tierra",
 		"ferrum/plaza": "rayo", "ferrum/sotano": "nexo", "ferrum/tejados": "rayo", "ferrum/canales": "agua", "ferrum/mercado": "nexo", "ferrum/talleres": "fuego",

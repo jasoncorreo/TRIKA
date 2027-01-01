@@ -6,7 +6,7 @@
 [fondo: cruce_caminos]
 [música: vn_tranquila]
 [incluye: grupo_cierre]
-Desde la torre no juegas como antes. Llevas las cartas en el fondo de la bolsa. Ulu te lo nota y se calla.
+Desde aquella noche no has vuelto a sacar una carta. Siguen en el fondo de la bolsa. Ulu te lo nota y se calla.
 En el cruce, un camino sube hacia Greenland. Desde aquí se ven las aspas. En tu cama nadie depende de lo que decidas.
 [entra: Mili (neutral) centro]
 Mili no pregunta si es hoy, ni si es ahora. Te da la mano, con el guante puesto, y espera contigo.
@@ -20,6 +20,7 @@ Ulu (duda): Este fuego me suena. Las caras alrededor, no tanto.
 [si no]
 Ulu (habla): Siéntate. Hoy no se camina. Se mira quién ha venido.
 [fin]
+Nadie habla del hombre de la capucha. Pero el corro está más apretado que otras noches.
 [si: fama temible]
 El corro deja un hueco ancho a tu lado. Nadie lo comenta. Se nota.
 [fin]
@@ -196,6 +197,7 @@ La de {candado} aviva el fuego a soplidos, siempre a destiempo.
 La de {candado} se queda sobre la manta, con su candado. Pero está vuelta hacia las demás.
 [fin]
 La de {molen} se mete en la capucha de Mili y se duerme. Ninguna ha venido porque la llamaras.
+Te acuerdas de lo que dijo el de la capucha. Puede que tuviera razón. Ellas han venido igual.
 Ulu (duda): Eso no pasa. Eso no pasa nunca.
 Las mira mucho rato. Después cuenta los bollos que quedan.
 Ulu (celebra): Una ha robado pan. No voy a decir cuál.

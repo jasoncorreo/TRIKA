@@ -7,6 +7,8 @@
  *                 (Yei, 31-dic-2026) el chisme de Tok sale al azar: a veces es un secreto de verdad y a veces se lo inventa (`falso`), y nadie avisa.
  *                 El paradero de Tik es caro: quien nombra (Moxy o Quincy) aparece de verdad en el lugar que dice. Uno por visita.
  *   Quincy Tack   el único que vende mapas del tesoro, y en cada visita trae una pieza que no tiene nadie más
+ *   Celia         (Yei, 31-dic-2026) lee las cartas por unas coronas: la primera lectura es siempre la misma y se cuenta en una escena; las demás, al azar,
+ *                 como un horóscopo (Game.LECTURAS, aventura/lecturas.json). No dan pistas ni ventajas. Guardado: v.lecturas [ids], con «destino» la primera
  * Reglas: se cuenta en victorias, nunca en días reales. La historia no los exige, se ve qué se compra antes de pagar, y nada da ventaja en un duelo.
  * Guardado: v.mercaderes {id: {g: victorias al irse, s: victoria del último sorteo, n: visitas, nodo: dónde está o "", hasta: victoria en que se va, v: 1 si
  * ya se le visitó esta vez, a: adorno que trae}}, v.chismes [ids]. En otra travesía se van, pero lo comprado se queda.
@@ -32,7 +34,7 @@ Game.Mercaderes = {
 		});
 	},
 	/** ¿Trae algo que vender? */
-	surtido: function(id, v) { return Game.Mercaderes.de(id).vende === "mapas" ? !!Game.Bazar.mapaNuevo(v) : Game.Mercaderes.noticias(id, v).length > 0; },
+	surtido: function(id, v) { return Game.Mercaderes.de(id).vende === "lecturas" ? true : Game.Mercaderes.de(id).vende === "mapas" ? !!Game.Bazar.mapaNuevo(v) : Game.Mercaderes.noticias(id, v).length > 0; },
 	/**
 	 * Al abrir el mapa: se van los que ya cumplieron y, una vez por victoria nueva, se sortea si llega alguno. La primera vez llega seguro. Cambia `v`.
 	 * @return {{cambia: boolean, llega: string[], van: string[]}}
@@ -83,6 +85,7 @@ Game.Mercaderes = {
 	/** Noticias a la venta ahora: unas pocas de cada clase, de lo que ya se conoce y todavía sirve. Se ve el título y la clase antes de pagar. */
 	noticias: function(id, v) {
 		var r = Game.Mercaderes.de(id), D = Game.CHISMES, l = [];
+		if (r && r.vende === "lecturas") return [{k: "lectura", id: "lectura", clase: "lectura", nombre: Game.LECTURAS.nombre, texto: Game.LECTURAS.texto, precio: Game.LECTURAS.precio}];
 		if (!r || r.vende !== "noticias") return l;
 		Object.keys(D.clases).forEach(function(k) {
 			var c = D.clases[k];
@@ -124,6 +127,24 @@ Game.Mercaderes = {
 		}
 		M.apuntar(id, v);
 		return M.buscar(id).texto;
+	},
+	// ---------------------------------------------------------------- lecturas de Celia
+	lectura: function(id) { return Game.LECTURAS.lista.filter(function(x) { return x.id === id; })[0] || null; },
+	/** Una lectura ya pagada: la apunta en `v`. La primera es «destino»; las demás, al azar y sin repetir hasta haberlas oído todas. @return {{t: string, destino: boolean}} */
+	leer: function(v) {
+		var A = Game.Aventura, L = Game.LECTURAS.lista, ult = v.lecturas[v.lecturas.length - 1], l, x;
+		if (v.lecturas.indexOf("destino") < 0) { v.lecturas = ["destino"]; return {t: Game.LECTURAS.destino, destino: true}; }
+		l = L.filter(function(q) { return v.lecturas.indexOf(q.id) < 0; });
+		if (!l.length) { v.lecturas = ["destino"]; l = L.filter(function(q) { return q.id !== ult; }); }
+		x = l[Math.min(l.length - 1, Math.floor(A.azar() * l.length))];
+		v.lecturas.push(x.id);
+		return {t: x.t, destino: false};
+	},
+	/** Para el Diario: la primera lectura y las tres últimas. */
+	htmlLecturas: function(v) {
+		var esc = Game.Tutorial.esc, l = v.lecturas.slice(1).slice(-3).reverse().map(Game.Mercaderes.lectura).filter(Boolean);
+		if (!v.lecturas.length) return "";
+		return "<section><h3>Lo que leyó Celia</h3><p>" + esc(Game.LECTURAS.destino) + "</p>" + (l.length ? '<ul class="av-noticiero">' + l.map(function(x) { return "<li>" + esc(x.t) + "</li>"; }).join("") + "</ul>" : "") + "</section>";
 	},
 	/** Los informes de rivales empiezan por quien te toca ahora en el torneo y siguen por quien anda de paso; lo demás, en su orden. */
 	ordenar: function(l, clase, v) {

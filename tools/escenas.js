@@ -35,7 +35,7 @@ function contexto() {
 	vm.runInContext(leer('js/datos/criaturas.js'), sb); G.CRIATURAS.forEach(c => { criaturas[c.id] = c; });
 	Object.keys(extras.cartas).forEach(k => { quien['{' + k + '}'] = k; nombreDe[k] = (criaturas[extras.cartas[k][0]] || {}).nombre || ''; });
 	Object.keys(extras.atrezo).forEach(k => { nombreDe[k] = (criaturas[extras.atrezo[k]] || {}).nombre || ''; });   // cartas que solo se enseñan (las de Monty): se nombran, pero ni se ganan ni entran en escena
-	npcs.forEach(n => { quien[simple(n.nombre)] = n.id; quien[n.id] = n.id; });
+	npcs.forEach(n => { if (n.nombre !== '???') quien[simple(n.nombre)] = n.id; quien[n.id] = n.id; });   // a quien no ha dicho su nombre se le escribe por su clave
 	Object.keys(extras.figuras).forEach(k => { quien[simple(extras.figuras[k][0])] = k; });   // apariciones con una sola imagen (Remiendo gigante): entran y salen, no hablan
 	Object.keys(VOCES).forEach(k => { if (!quien[k]) quien[k] = k; quien[simple(VOCES[k])] = quien[simple(VOCES[k])] || k; });
 	Object.keys(ALIAS).forEach(k => { quien[k] = ALIAS[k]; });
@@ -89,7 +89,7 @@ function compilar(texto, id, C, err, elecciones) {
 		if (PROHIBIDO.test(l)) mal('nombre que no puede salir: «' + PROHIBIDO.exec(l)[0] + '»');
 		if (/^\{[a-z_]+\}(?: \([^)]+\))?:/.test(l) && !/^\{guia\}/.test(l)) { mal('las cartas no hablan: lo que siente ' + l.split(/[ :]/)[0] + ' lo cuentan Ulu o la narración'); continue; }
 		if (l[0] !== '[') l = l.replace(/\{([a-z_]+)\}/g, (t, k) => { if (k === 'guia') return t; if (!C.nombreDe[k]) mal('no existe la carta de la historia «' + t + '»'); return C.nombreDe[k] || t; });
-		if ((m = /^===\s*(antes|victoria|derrota|repetir|otra_travesia|ronda[1-4]|presenta|fuera|campeon)(?::\s*(\S+))?\s*$/.exec(l))) {   // rondaN y presenta: el anunciador de un torneo; fuera y campeon: el veredicto de la jueza
+		if ((m = /^===\s*(antes|victoria|derrota|repetir|otra_travesia|ronda[1-4]|presenta|fuera|campeon|lectura)(?::\s*(\S+))?\s*$/.exec(l))) {   // rondaN y presenta: el anunciador de un torneo; fuera y campeon: el veredicto de la jueza
 			if (pila.length > 1) mal('sección nueva con un bloque sin [fin]');
 			sec = m[1] + (m[2] ? ':' + (m[1] === 'victoria' && /^ronda[123]$/.test(m[2]) || m[1] === 'derrota' && m[2] === 'vuelco' ? m[2] : npc(m[2])) : '');   // rondaN: tras ganar esa ronda de un torneo; derrota:vuelco = en un duelo imposible, cuando quien juega iba a ganar
 			if (E.s[sec]) mal('sección repetida: ' + sec);
@@ -154,13 +154,16 @@ function compilar(texto, id, C, err, elecciones) {
 			if (k === 'superado' || k === 'pausa') { pon({o: k}); continue; }
 			mal('marca desconocida: ' + l); continue;
 		}
-		if ((m = /^([A-ZÁÉÍÓÚÑ][^:().!?¿¡«»,]{1,38}?)(?: \(([^)]+)\))?: (.+)$/.exec(l)) && (m[2] || C.quien[simple(m[1])])) {
+		if ((m = /^([A-ZÁÉÍÓÚÑ][^:().!?¿¡«»,]{1,38}?)(?: \(([^)]+)\))?: (.+)$/.exec(l)) && (m[2] || C.quien[simple(m[1])]) ||
+			(m = /^([a-z][a-z0-9_]*)(?: \(([^)]+)\))?: (.+)$/.exec(l)) && (m[2] || C.npcIds.has(m[1])) ||
+			(m = /^(\?\?\?|[^:({]{1,38}?)(?: \(([^)]+)\))?: (.+)$/.exec(l)) && C.quien[simple(m[1])]) {   // «???», Rugo «El rojo»; por su clave, quien aún no ha dicho su nombre
 			const q = quien(m[1]); if (C.extras.figuras[q]) { mal('«' + m[1] + '» no habla'); continue; }
 			const e = gesto(q, m[2]), max = q === 'ulu' ? MAX.ulu : MAX.dialogo;
 			if (m[3].length > max) mal('línea de ' + m[1] + ' con ' + m[3].length + ' letras (máximo ' + max + ')');
 			pon({o: 'di', q, e, t: m[3]}); continue;
 		}
 		if (l.length > MAX.narracion) mal('narración de ' + l.length + ' letras (máximo ' + MAX.narracion + ')');
+		if (/^[^.:]{1,40} \([a-zñ]+\): /.test(l) || /^\?\?\?/.test(l)) mal('parece un diálogo y saldría como narración: ' + l.slice(0, 40));
 		pon(naipe ? {o: 'di', t: l, n: naipe} : {o: 'di', t: l}); naipe = 0;
 	}
 	if (pila.length > 1) mal('falta [fin]');
@@ -188,8 +191,8 @@ function construir(soloArchivos) {
 			const s = esc[nd.escena].s, rivales = nd.duelos || (nd.npcSegunMano ? [nd.npcSegunMano.abierta, nd.npcSegunMano.cerrada] : nd.npc ? [nd.npc] : []), hay = [];
 			Object.keys(s).forEach(k => recorrer(s[k], op => { if (op.o === 'duelo') hay.push(op.q); if (op.o === 'superado') hay.push('superado'); }));
 			rivales.forEach(r => { if (hay.indexOf(r) < 0) err.push(nd.escena + ': falta [duelo: ' + r + ']'); });
-			Object.keys(s).forEach(k => recorrer(s[k], op => { if (op.o !== 'duelo' || !op.f) return; if (k !== 'antes') err.push(nd.escena + ' (' + k + '): [duelo imposible] solo va en la sección antes: después, el duelo es normal'); if (rivales.indexOf(op.q) < 0 || nd.tipo === 'copa' || nd.tipo === 'expedicion') err.push(nd.escena + ': [duelo imposible] necesita al rival del lugar, fuera de la Copa y las expediciones'); }));
-			if (rivales.length) { if (!s.derrota) err.push(nd.escena + ': falta === derrota'); if (!s.victoria && !rivales.every(r => s['victoria:' + r])) err.push(nd.escena + ': falta === victoria'); }
+			Object.keys(s).forEach(k => recorrer(s[k], op => { if (op.o !== 'duelo') return; if (nd.unica && !op.f) err.push(nd.escena + ': el lugar es `unica`: su duelo va con [duelo imposible]'); if (!op.f) return; if (k !== 'antes') err.push(nd.escena + ' (' + k + '): [duelo imposible] solo va en la sección antes: después, el duelo es normal'); if (rivales.indexOf(op.q) < 0 || nd.tipo === 'copa' || nd.tipo === 'expedicion') err.push(nd.escena + ': [duelo imposible] necesita al rival del lugar, fuera de la Copa y las expediciones'); }));
+			if (rivales.length) { if (!s.derrota) err.push(nd.escena + ': falta === derrota'); if (!s.victoria && !nd.unica && !rivales.every(r => s['victoria:' + r])) err.push(nd.escena + ': falta === victoria'); }
 			else if (hay.indexOf('superado') < 0) err.push(nd.escena + ': sin duelo, falta [superado]');
 			const ret = nd.retador, x = ret && esc[ret.escena];
 			if (ret && (!x || !esc[ret.tras] || !C.npcIds.has(ret.npc) || !['antes', 'repetir', 'victoria', 'derrota'].every(k => x.s[k]))) err.push(id + ': retador: npc, escena (antes, repetir, victoria y derrota) o tras');
@@ -271,13 +274,16 @@ function mercaderes(C, esc, err) {
 	const M = C.G.AVENTURA_MERCADERES, D = json('aventura/chismes.json'), mal = m => err.push('chismes.json: ' + m), ids = {}, veta = s => PROHIBIDO.test(s) || RESERVADAS.some(p => s.toLowerCase().indexOf(p.toLowerCase()) >= 0);
 	Object.keys(M).forEach(k => {
 		const r = M[k], s = (esc[r.escena] || {s: {}}).s.antes; let t = 0; if (s) recorrer(s, op => { if (op.o === 'tienda' && op.q === k) t = 1; });
-		if (!(C.npcs.find(x => x.id === k) || {}).tienda || !C.nodos[r.tras] || !(r.cada > 0) || !(r.queda > 0) || !(r.prob > 0 && r.prob <= 1) || !(r.suma > 0) || !/^(noticias|mapas)$/.test(r.vende)) err.push('mercader ' + k + ': tienda, lugar «tras», cada, queda o probabilidad');
+		if (!(C.npcs.find(x => x.id === k) || {}).tienda || !C.nodos[r.tras] || !(r.cada > 0) || !(r.queda > 0) || !(r.prob > 0 && r.prob <= 1) || !(r.suma > 0) || !/^(noticias|mapas|lecturas)$/.test(r.vende)) err.push('mercader ' + k + ': tienda, lugar «tras», cada, queda o probabilidad');
 		if (!t) err.push('mercader ' + k + ': la escena ' + r.escena + ' tiene que terminar en su tienda');
 		if (r.aviso.length > MAX.ulu || r.aviso.indexOf('{lugar}') < 0 || !r.acercarse || !r.seVa || veta(r.aviso + r.acercarse + r.seVa)) err.push('mercader ' + k + ': textos (aviso, máximo ' + MAX.ulu + ' letras)');
 	});
 	Object.keys(C.extras.npcs).forEach(k => { const c = C.extras.npcs[k].con; if (c && !C.npcIds.has(c)) err.push('extras.json: ' + k + ': no existe su pareja ' + c); });
 	Object.keys(D.clases).forEach(k => { const c = D.clases[k]; if (!c.nombre || !c.texto || !(c.precio > 0 && c.precio <= (k === 'paradero' ? 400 : 100)) || !(c.a_la_vez > 0 || c.sorpresa)) mal('clase ' + k); });
-	Object.keys(M).concat('doxy').forEach(k => { const p = String((D.paraderos || {})[k] || '').split(' | '); if (k !== 'tik' && (p.length !== 2 || p.some(q => !q || q.length > MAX.dialogo) || p.join('').indexOf('{lugar}') < 0 || veta(p.join(' ')))) mal('paradero de ' + k); });
+	Object.keys(M).filter(k => M[k].vende === 'mapas').concat('doxy').forEach(k => { const p = String((D.paraderos || {})[k] || '').split(' | '); if ((p.length !== 2 || p.some(q => !q || q.length > MAX.dialogo) || p.join('').indexOf('{lugar}') < 0 || veta(p.join(' ')))) mal('paradero de ' + k); });
+	const L = json('aventura/lecturas.json'), vistas = {};   // las lecturas de Celia
+	if (!(L.precio > 0 && L.precio <= 100) || !L.nombre || !L.texto || !L.destino || L.destino.length > MAX.dialogo || veta(L.nombre + L.texto + L.destino) || !(esc.visita_celia || {s: {}}).s.lectura) err.push('lecturas.json: precio, textos o la escena de la primera lectura');
+	L.lista.forEach(x => { if (!x.id || vistas[x.id] || x.id === 'destino' || !x.t || x.t.length > MAX.dialogo || veta(x.t)) err.push('lecturas.json: ' + x.id + ': repetida, vacía, larga o con una palabra que no va'); vistas[x.id] = 1; });
 	D.lista.forEach(x => {
 		if (ids[x.id]) mal('repetido: ' + x.id); ids[x.id] = 1;
 		const p = String(x.texto).split(' | ');
@@ -330,7 +336,7 @@ function escribir(r) {
 	});
 	const J = o => sinNombre(JSON.stringify(o)), lista = (n, o) => n + ' = {\n' + Object.keys(o).map(k => '\t' + J(k) + ': ' + J(o[k])).join(',\n') + '\n};\n';
 	fs.writeFileSync(path.join(RAIZ, 'js/datos/npcs.js'), CAB + lista('Game.NPCS', npcs) + lista('Game.VOCES', VOCES) + lista('Game.CARTAS_HISTORIA', x.cartas) + lista('Game.FONDOS', x.fondos) + lista('Game.FIGURAS', x.figuras) + lista('Game.MUSICA_LUGARES', x.musica) +
-		'Game.HITOS = ' + J(C.hitos) + ';\nGame.ECONOMIA = ' + J(json('aventura/economia.json')) + ';\nGame.CODICE = ' + J(json('aventura/codice.json')) + ';\nGame.ENCARGOS = ' + J(C.encargos) + ';\nGame.BAZAR = ' + J(Object.assign({}, C.bazar, {nota: undefined})) + ';\nGame.CHISMES = ' + J(Object.assign({}, json('aventura/chismes.json'), {nota: undefined})) + ';\nGame.FICHAS = ' + J(Object.assign({}, json('aventura/fichas.json'), {nota: undefined})) + ';\nGame.REPARTO = ' + J(require('./reparto.js').paraJuego(json('aventura/reparto.json'))) + ';\nGame.conGuia(Game.NPCS); Game.conGuia(Game.HITOS); Game.conGuia(Game.VOCES); Game.conGuia(Game.BAZAR); Game.conGuia(Game.FICHAS); Game.conGuia(Game.CHISMES);\n', 'utf8');
+		'Game.HITOS = ' + J(C.hitos) + ';\nGame.ECONOMIA = ' + J(json('aventura/economia.json')) + ';\nGame.CODICE = ' + J(json('aventura/codice.json')) + ';\nGame.ENCARGOS = ' + J(C.encargos) + ';\nGame.BAZAR = ' + J(Object.assign({}, C.bazar, {nota: undefined})) + ';\nGame.CHISMES = ' + J(Object.assign({}, json('aventura/chismes.json'), {nota: undefined})) + ';\nGame.LECTURAS = ' + J(Object.assign({}, json('aventura/lecturas.json'), {nota: undefined})) + ';\nGame.FICHAS = ' + J(Object.assign({}, json('aventura/fichas.json'), {nota: undefined})) + ';\nGame.REPARTO = ' + J(require('./reparto.js').paraJuego(json('aventura/reparto.json'))) + ';\nGame.conGuia(Game.NPCS); Game.conGuia(Game.HITOS); Game.conGuia(Game.VOCES); Game.conGuia(Game.BAZAR); Game.conGuia(Game.FICHAS); Game.conGuia(Game.CHISMES); Game.conGuia(Game.LECTURAS);\n', 'utf8');
 	fs.writeFileSync(path.join(RAIZ, 'js/datos/escenas.js'), CAB + lista('Game.ESCENAS', r.esc) + 'Game.conGuia(Game.ESCENAS);\n', 'utf8');
 }
 module.exports = {construir, compilar, contexto, recorrer, tapados};

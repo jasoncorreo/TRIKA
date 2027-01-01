@@ -136,7 +136,7 @@ Game.MapaUI = {
 			if (paso) l.splice(riv.length, 0, {k: "combatir", npc: paso, t: "Practicar: " + Game.DePaso.nombre(paso)});
 			if (n.lleva && e === "superado") l.push({k: "salir", t: "Salir hacia " + A.nodo(n.lleva).nombre});
 			if (n.escena) l.push({k: "recordar", t: "Recordar la historia"});
-			if (feria && Game.Mercaderes.visto(feria, v)) l.splice(Math.min(1, l.length), 0, {k: "mercader", npc: feria, t: "Tienda: " + Game.Mercaderes.nombre(feria)});
+			if (feria && Game.Mercaderes.visto(feria, v)) l.splice(Math.min(1, l.length), 0, {k: "mercader", npc: feria, t: Game.Mercaderes.de(feria).boton || "Tienda: " + Game.Mercaderes.nombre(feria)});
 			else if (feria) { l.forEach(function(x) { x.oro = false; }); l.unshift({k: "mercader", npc: feria, t: Game.Mercaderes.de(feria).acercarse, oro: true}); }
 		}
 		return l;
@@ -274,6 +274,7 @@ Game.MapaUI = {
 		cerrados = Game.Atlas.regiones().reduce(function(l, q) { return l.concat(Game.Atlas.pasos(q, v).filter(function(x) { return !x.abierto; }).map(function(x) { return "<li>" + U.esc(x.c.nombre) + " <small>" + U.esc(A.grafo(q).nombre) + (x.listo ? " · ya puedes abrirlo" : "") + "</small></li>"; })); }, []);
 		if (cerrados.length) h.push("<section><h3>Pasos cerrados que has visto</h3><ul>" + cerrados.join("") + "</ul></section>");
 		h.push(Game.Mercaderes.html(v));
+		h.push(Game.Mercaderes.htmlLecturas(v));
 		h.push("<section><h3>Pistas</h3>" + (pendientes.length ? "<ul>" + pendientes.map(function(x) { return "<li>" + U.esc(x.pista) + "</li>"; }).join("") + "</ul>" : "") +
 			(p ? "<p>" + U.esc(Game.GUIDE_NAME) + " sabe algo sobre un camino que no sale en el mapa.</p><button type=\"button\" data-av=\"pista\"" + (v.nudos < precio ? " disabled" : "") + ">Pedir una pista por " + precio + " Cr</button>" : "<p>" + U.esc(Game.GUIDE_NAME) + " no tiene nada más que contarte por ahora.</p>") + "</section>");
 		if (A.vista("cierre_t1", "antes", v)) h.push("<section><h3>Nueva travesía</h3><p>La historia vuelve a empezar y puede salir de otra manera. Conservas cartas, coronas, hazañas, títulos y los caminos ya abiertos; los personajes recuerdan tus duelos, pero no tus respuestas.</p><button type=\"button\" data-av=\"travesia\">" +

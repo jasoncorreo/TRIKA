@@ -10,7 +10,7 @@ function validar(G) {
 	const mal = t => { if (errores.indexOf(t) < 0) errores.push(t); };
 	const mapas = T.regiones().map(q => ({q, g: A.grafo(q), nombre: q || 'mundo'}));
 	const todos = A.todos(), llaves = Object.keys(G.AVENTURA_LLAVES), hazanas = G.HITOS.map(h => h.id);
-	const secreto = id => !!A.nodo(id).abre;
+	const secreto = id => !!A.nodo(id).abre && !A.nodo(id).capitulo;   // un capítulo que aparece solo (el camino de vuelta) no es un secreto: lo descubre la historia
 	const cortes = () => [].concat(...mapas.map(m => T.cortesDe(m.q).map(x => Object.assign({g: m.g}, x))));
 	const intenta = (que, f) => { try { f(); } catch (e) { mal('No se pudo comprobar ' + que + ': ' + e.message); } };
 

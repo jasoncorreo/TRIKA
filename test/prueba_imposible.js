@@ -52,7 +52,22 @@ prueba('historia: el lugar queda superado, sin coronas ni fama ni racha; despué
 		}
 		empezar(); const antes = JSON.stringify(almacen); I.preparar(true, true); cierto(!A.alTerminar({id: 'p', nodo: id, npc, ganador: -1}).escena); eq(JSON.stringify(almacen), antes);
 	} finally { esc.s = guardada; I.preparar(false); }
-	eq(Object.keys(G.ESCENAS).filter(e => /"f":1/.test(JSON.stringify(G.ESCENAS[e]))), [], 'hoy ninguna escena lo usa: lo decide Yei');
+	eq(Object.keys(G.ESCENAS).filter(e => /"f":1/.test(JSON.stringify(G.ESCENAS[e]))), ['t1_c11_camino'], 'solo donde lo pidió Yei');
+});
+prueba('el camino de vuelta (capítulo 11): aparece tras la torre y la zona muerta, se pierde siempre, no se repite y la temporada no se cierra sin él', () => {
+	const id = 'vuelta', q = 'encapuchado', esc = 't1_c11_camino', v = A.vacio(), falta = x => { const w = A.limpiar(JSON.parse(JSON.stringify(v))); w.superados = ['ferrum/torre', 'veneno'].filter(y => y !== x); return A.estado(id, w); };
+	eq([falta('veneno'), falta('ferrum/torre'), falta('')], ['oculto', 'oculto', 'abierto']); v.superados = ['ferrum/torre', 'veneno']; v.nudos = 40; v.vistas['prologo:antes'] = 1; cierto(!A.temporada(v) && !A.escenaPendiente(v), 'el cierre espera');
+	cierto(I.toca(id, q, v)); A.guardar(v); cierto(A.jugar(id, q)); cierto(I.activo); eq(A.nivel(), 'LEYENDA'); I.volcado = true; const r = A.alTerminar({id: 'camino', nodo: id, npc: q, ganador: -1, turnosPropios: 9, segundosActivos: 90}), w = A.leer();
+	cierto(r.imposible && !r.premio); eq([w.nudos, w.contadores.perdidas, w.pendiente.sec], [40, 0, 'derrota:vuelco']); w.pendiente = null; cierto(A.temporada(w)); eq(A.escenaPendiente(w).escena, 'cierre_t1');
+	eq(A.rivales(id, w), [], 'sin revancha'); cierto(!G.MapaUI.acciones(id, w).some(a => a.k === 'combatir' && a.npc === q)); A.salir(); A.guardar(w); cierto(!A.jugar(id, q)); A.salir();
+	eq(G.NPCS[q].nombre, '???'); const t = JSON.stringify(G.ESCENAS[esc]); cierto(/¿Creíste que eras especial\?/.test(t) && /Ese es el problema de todos: creen que tienen algo especial\./.test(t) && /Una decepción, como los otros\./.test(t)); cierto(!G.ESCENAS[esc].s.victoria);
+	cierto(G.ESCENAS[esc].s.derrota.concat(G.ESCENAS[esc].s['derrota:vuelco'], G.ESCENAS[esc].s.antes).filter(o => o.q === 'ulu').every(o => /^…$/.test(o.t)), 'Ulu se queda callada');
+});
+prueba('camino de vuelta: lo que dice él es diálogo, con sus tres caras y «???» como nombre; su clave nunca sale escrita', () => {
+	const s = G.ESCENAS.t1_c11_camino.s, todas = [].concat(...Object.values(s)), suyas = todas.filter(o => o.o === 'di' && o.q === 'encapuchado');
+	eq(Array.from(new Set(suyas.map(o => o.e))).sort(), ['duda', 'enojo', 'neutral']); cierto(suyas.length >= 11, 'frases: ' + suyas.length); eq(A.nombreDe('encapuchado'), '???');
+	for (const k in G.ESCENAS) for (const x in G.ESCENAS[k].s) G.ESCENAS[k].s[x].forEach(o => cierto(!/^[a-z_]+( \([a-zñ]+\))?: /.test(o.t || ''), k + ': una clave a la vista: ' + o.t));
+	eq(G.PERSONAJES_ARTE.encapuchado.e, ['neutral', 'enojo', 'duda']);
 });
 prueba('escenas: [duelo imposible: x] y === derrota: vuelco se entienden', () => {
 	const gen = require('../tools/escenas.js'), err = [], esc = gen.compilar('[título: x]\n=== antes\n[duelo imposible: greta]\n=== derrota: vuelco\n[pausa]\n', 'x', gen.contexto(), err, {});

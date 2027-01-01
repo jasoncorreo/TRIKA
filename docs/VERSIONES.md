@@ -4,6 +4,17 @@ Cada compilación queda aquí (la más nueva arriba). Se hace con `npm run compi
 
 | Versión | Fecha y hora (Costa Rica) | Qué cambió | Pruebas |
 |---|---|---|---|
+| 311226.2230 | 2026-12-31 22:30 | Aventura: las frases de ??? y de Rugo salen como diálogo, con su nombre, y no como narración | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
+| 311226.2226 | 2026-12-31 22:26 | Aventura: retrato del encapuchado del camino de vuelta, con tres caras; sus frases salen como diálogo y no como narración | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
+| 311226.2221 | 2026-12-31 22:21 | Aventura: Cassandra tiene cinco caras y regala su carta; la lechuza negra aparece en el camino de vuelta, también en el celular | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
+| 311226.2215 | 2026-12-31 22:15 | Aventura: capítulo 11, un encuentro en el camino de vuelta (duelo imposible de ganar); fondo violeta en la torre | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
+| 311226.2202 | 2026-12-31 22:02 | Aventura: los dos finales de la torre, repintados con la Tesa actual | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
+| 311226.2158 | 2026-12-31 21:58 | Aventura: cada entrenador regala una carta la primera vez que le ganas; si ya le habías ganado, en tu próxima victoria | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
+| 311226.2155 | 2026-12-31 21:55 | Aventura: la adivina Cassandra entrena en las Pozas de la luna | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
+| 311226.2150 | 2026-12-31 21:50 | Aventura: Celia, lectora de cartas de paso; por unas coronas lee las cartas: la primera vez, un aviso sobre lo que te espera, y después un horóscopo distinto cada vez | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
+| 311226.2143 | 2026-12-31 21:43 | Aventura: el cocinero de los entrenadores pasa a llamarse Rusty Cobb | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
+| 311226.2139 | 2026-12-31 21:39 | Aventura: dos entrenadores cambian de nombre, Finch (el ladrón) y Nora Crowe (la saqueadora) | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
+| 311226.2135 | 2026-12-31 21:35 | Aventura: los diez entrenadores que faltaban ya tienen cara de sorpresa, tristeza y duda | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 311226.2111 | 2026-12-31 21:11 | Aventura: Belladonna copia tu forma de jugar (mira tus últimos 5 duelos contra la CPU y, desde 3, elige ataque, defensa o líneas); en la ficha de cada entrenador, Ulu avisa de cómo juega | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 311226.2103 | 2026-12-31 21:03 | Aventura: once entrenadores diseñados por Yei, cada uno fijo en un lugar del mapa ya superado (5 en Umbra y 6 en Ferrum), para practicar cuando se quiera; cada uno con su retrato, su mazo y su manera de jugar; no cuentan para la historia | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 311226.1954 | 2026-12-31 19:54 | Aventura: retrato de Monty Flick con sus cinco caras y sus tres cartas de TRIKA; frases de la taquilla de Penny al día | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |

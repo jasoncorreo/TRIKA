@@ -81,7 +81,7 @@ prueba('datos: rutas entre lugares que existen, rivales con nivel, escenas, mús
 			[].concat(typeof n.tienda === 'object' ? Object.values(n.tienda) : n.tienda || []).forEach(q => cierto(G.NPCS[q].tienda && G.Economia.SETS[q], id + ': tienda ' + q));
 			[].concat(typeof n.musica === 'object' ? Object.values(n.musica) : n.musica || []).forEach(m => cierto(G.MUSICA_LUGARES[m], id + ': música ' + m));
 			if (n.carta) cierto(G.CARTAS_HISTORIA[n.carta], id + ': carta ' + n.carta);
-			if (n.abre) cierto(/^(mapa|compra):/.test(n.abre) || H.buscar(n.abre), id + ': hazaña ' + n.abre);   // lo que abre una compra lo comprueba tools/escenas.js
+			if (n.abre) cierto(typeof n.abre === 'object' ? n.capitulo && n.abre.y.every(c => A.nodo(c.replace('lugar:', ''))) : /^(mapa|compra):/.test(n.abre) || H.buscar(n.abre), id + ': hazaña ' + n.abre);   // lo que abre una compra lo comprueba tools/escenas.js
 		}
 	}
 	for (const k in G.CARTAS_HISTORIA) cierto(A.cartaHistoria(k) && G.cartaDisponible(A.cartaHistoria(k)), 'carta sin asignar o sin imagen: ' + k);
@@ -402,7 +402,7 @@ prueba('rival que espera en un lugar (campo retador, con datos de prueba): solo 
 	A.nodo(T).retador = {npc: I, escena: 'reto_prueba', tras: 'cierre_t1', aviso: 'Hay luz en la Torre del Reloj.', acercarse: 'Acercarse a la mesa'};
 	G.ESCENAS.reto_prueba = {t: 'Prueba', s: {antes: abre.concat(dice('Antes.'), {o: 'duelo', q: I}), repetir: abre.concat(dice('Otra vez.'), {o: 'duelo', q: I}), victoria: abre.concat(dice('Ganaste.')), derrota: abre.concat(dice('Perdiste.'))}};
 	const suyos = v => U.acciones(T, v).filter(x => x.npc === I).map(x => x.t), sigue = () => { for (let i = 0; i < 400 && NU.abierta(); i++) if (NU.paso.tipo === 'elige') NU.elegir(0); else NU.saltar(); };
-	A.ids('ferrum').forEach(id => { if (!/tejados|mercado|galeria/.test(id)) v.superados.push(id); }); v.superados.push('veneno'); v.mano = 'abierta'; v.contadores.jugadas = 9; v.vistas['prologo:antes'] = v.vistas['t1_c9_torre:antes'] = 1;
+	A.ids('ferrum').forEach(id => { if (!/tejados|mercado|galeria/.test(id)) v.superados.push(id); }); v.superados.push('veneno', 'vuelta'); v.mano = 'abierta'; v.contadores.jugadas = 9; v.vistas['prologo:antes'] = v.vistas['t1_c9_torre:antes'] = 1;
 	eq([A.retador(T, v), A.retadorNuevo(v), suyos(v)], [null, null, []], 'antes del cierre no está'); cierto(!/presentado|Ivo/.test(U.htmlPanel(T, v)), 'ni se insinúa'); A.guardar(v);
 	U.abrir(T); eq(NU.S.escena, 'cierre_t1'); sigue(); cierto(/Torre del Reloj/.test(U.saludo), 'la guía avisa al acabar el cierre');
 	let h = U.htmlPanel(T, U.v); cierto(/No se ha presentado/.test(h) && !/Ivo/.test(h) && /Hechicero/.test(h) && h.split('Si pierdes').length === 3, 'sin nombre, pero con lo que hay en juego'); eq(U.acciones(T, U.v).filter(x => x.oro).map(x => x.npc), [I]);
@@ -439,6 +439,15 @@ prueba('Moxy errante: desde el capítulo 3, tras unas victorias y en un lugar ya
 	} finally { A.azar = azar; alas(12); }
 });
 
+prueba('novela: en el celular, al narrar se ve a la figura que acaba de entrar sola; si entran dos, todo sigue igual', () => {
+	const viejo = {S: NU.S, foco: NU.foco, uno: NU.uno}, quien = {i: '', c: 'milo', d: 'encapuchado'};
+	NU.uno = s => { const p = (/^\.nv-fig\.(\w)$/.exec(s) || [])[1]; return p ? {getAttribute: k => k === 'data-quien' ? quien[p] : '', setAttribute: () => {}, innerHTML: '', className: '', querySelector: () => null, querySelectorAll: () => []} : null; };
+	try {
+		NU.foco = 'milo'; NU.S = {figuras: {i: {q: 'lechuza_negra', e: 'neutral'}, c: {q: 'milo', e: 'alegre'}, d: {q: 'encapuchado', e: 'neutral'}}};
+		NU.figuras(''); eq(NU.foco, 'lechuza_negra'); quien.i = 'lechuza_negra'; NU.figuras('milo'); eq(NU.foco, 'milo', 'quien habla manda'); NU.figuras(''); eq(NU.foco, 'milo', 'después sigue el último que habló');
+		quien.i = quien.c = quien.d = ''; NU.foco = ''; NU.S = {figuras: {i: {q: 'liebre_blanca', e: 'neutral'}, c: null, d: {q: 'mujer_liebre', e: 'neutral'}}}; NU.figuras(''); eq(NU.foco, 'mujer_liebre');
+	} finally { NU.S = viejo.S; NU.foco = viejo.foco; NU.uno = viejo.uno; }
+});
 prueba('novela: el NPC cambia de cara con un fundido y la escena pide antes los retratos de su reparto', () => {
 	const antes = G.PERSONAJES_ARTE, creada = ruta => { const n = {className: 'nv-retrato', src: ruta, getAttribute: () => n.src, setAttribute: (k, v) => { n.src = v; }, cloneNode: () => creada(n.src)}; return n; };
 	const d = {hijos: [creada('img/aventura/personajes/tesa_neutral.webp')], querySelectorAll: () => d.hijos, appendChild: n => { n.parentNode = d; d.hijos.push(n); }, removeChild: n => { d.hijos = d.hijos.filter(x => x !== n); }}; d.hijos[0].parentNode = d;
@@ -457,6 +466,8 @@ prueba('novela: el personaje aludido pone cara al oír la respuesta y nadie habl
 	const T = require('../tools/escenas.js'), op = l => T.tapados(l, {i: '', c: '', d: ''}, {}, []), entra = (q, p) => ({o: 'entra', q, p, e: 'neutral'}), di = q => ({o: 'di', q, t: 'x'});
 	eq(op([entra('a', 'd'), entra('b', 'd'), di('a')]), [['a', 'b']]); eq(op([entra('a', 'd'), {o: 'sale', q: 'a'}, entra('b', 'd'), di('b')]), []); eq(op([entra('a', 'd'), entra('b', 'd'), entra('a', 'i'), di('a')]), [], 'vuelve a entrar');
 	eq(T.construir(null).err, [], 'las escenas compilan');
+	const di2 = [], mira = o => { if (!o || typeof o !== 'object') return; if (o.o === 'di') di2.push(o); for (const k in o) mira(o[k]); }; mira(G.ESCENAS); cierto(di2.filter(o => o.q === 'sombra').length >= 10 && di2.some(o => o.q === 'rugo'), '«???» y los nombres con comillas hablan');
+	eq(di2.filter(o => !o.q && /^(\?\?\?|[^.:]{1,40} \([a-zñ]+\): )/.test(o.t)).map(o => o.t), [], 'un diálogo no sale como narración'); const mal2 = []; T.compilar('[título: x]\n=== antes\nNadie Conocido (alegre): hola\n¡Raro! (alegre): hola\n', 'x', T.contexto(), mal2, {}); cierto(mal2.length >= 2, 'el validador avisa');
 });
 
 prueba('volver al mapa tras haber jugado: la guía saluda, comenta el lugar y despide cada final, en los cuatro niveles', () => {

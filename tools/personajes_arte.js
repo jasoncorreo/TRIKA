@@ -6,7 +6,9 @@ const RAIZ = path.join(__dirname, '..'), DIR = path.join(RAIZ, 'img/aventura/per
 /** Altura de los participantes del torneo (30-dic-2026): no están en las indicaciones porque salen de las imágenes que entregó Yei. */
 const ALTURAS = {rugo: 1.02, lord_gideon: 1.1, lazuli: 1.04, valeria: 1.1, candy_pop: 1.02, ventisca: 1.08, rosalind: 1.04, ambar: 1.08, honey: 0.7, billy: 1.04, gideon_pod: 1, alistair: 1.06, rowan: 1.06, sparky: 0.94};
 /** Los entrenadores del mundo (31-dic-2026), igual: diseños de Yei. */
-Object.assign(ALTURAS, {hamish_bacon: 0.98, cedric: 1.04, coralie_fisher: 1.02, ruby_holloway: 1, locke: 1, belladonna_flamel: 1, thomas_vance: 1.1, rusty_hamish: 1.1, owen_smith: 1.06, nora_croft: 1, otis_boone: 1.02});
+Object.assign(ALTURAS, {hamish_bacon: 0.98, cedric: 1.04, cassandra: 1, coralie_fisher: 1.02, ruby_holloway: 1, locke: 1, belladonna_flamel: 1, thomas_vance: 1.1, rusty_hamish: 1.1, owen_smith: 1.06, nora_croft: 1, otis_boone: 1.02});
+/** Quien espera en el camino de vuelta (diseño de Yei, 31-dic-2026): con más altura, la capucha queda bajo los botones en el celular. */
+ALTURAS.encapuchado = 1;
 const EXPRESIONES = ['neutral', 'alegre', 'enojo', 'sorpresa', 'tristeza', 'duda'];
 function indice() {
 	const alturas = Object.assign({}, ALTURAS), por = {}, malos = [];

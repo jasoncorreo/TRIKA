@@ -1,0 +1,24 @@
+# Lo que dice al irse (frases de Yei, 31-dic-2026). A Mili no le dice nada: no explicar por qué.
+encapuchado (neutral): ¿Creíste que eras especial?
+encapuchado (neutral): Ese es el problema de todos: creen que tienen algo especial.
+encapuchado (enojo): Una decepción, como los otros.
+Recoge su baraja sin mirarla. En todo el duelo no ha llegado a sentarse.
+[entra: Bram (tristeza) izquierda]
+encapuchado (neutral): Tú gritas para no oírte.
+Bram no contesta. Es la primera vez.
+[sale: Bram]
+[entra: Maren (enojo) izquierda]
+encapuchado (neutral): Tú cuentas monedas. Es más fácil que contar a quién perdiste.
+Maren cierra la mano sobre las cinco cartas.
+[sale: Maren]
+[entra: Mili (duda) centro]
+A Mili la mira más rato. A ella no le dice nada.
+encapuchado (neutral): Vuelvan a casa. Cierren la puerta. No servirá, pero se duerme mejor.
+[sale: encapuchado]
+Se va por donde ustedes venían, sin prisa. La lechuza negra lleva la cabeza vuelta. Mira a Ulu hasta que ya no se la ve.
+Vuelven los grillos.
+Mili (duda): Ulu, ¿quién era?
+Ulu (duda): …
+Esperas. Ulu no dice nada más en toda la noche.
+[sale: Mili]
+Recoges las cartas del suelo. Las guardas en el fondo de la bolsa, debajo de todo.

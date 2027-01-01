@@ -19,8 +19,8 @@ const base = (sup, mas) => {
 const GUARDA = Object.assign({}, T);
 const botones = (id, v) => U.acciones(id, v).filter(b => b.npc === T[id]);
 
-prueba('once entrenadores, uno por lugar, en lugares que existen; el mazo de cada uno es legal, propio y sin cartas de acceso limitado', () => {
-	eq([LUGARES.length, new Set(LUGARES.map(id => T[id])).size], [11, 11]); eq(LUGARES.filter(id => !A.nodo(id)), []);
+prueba('doce entrenadores, uno por lugar, en lugares que existen; el mazo de cada uno es legal, propio y sin cartas de acceso limitado', () => {
+	eq([LUGARES.length, new Set(LUGARES.map(id => T[id])).size], [12, 12]); eq(LUGARES.filter(id => !A.nodo(id)), []);
 	for (const id of LUGARES) {
 		const q = T[id], n = G.NPCS[q], l = A.mazoDe(n); cierto(n && n.rango && n.aviso && n.cartas, q); cierto([1, 3, 5].reduce((s, i) => s + parseInt(n.color.substr(i, 2), 16) * [0, .3, 0, .59, 0, .11][i], 0) > 95, 'color legible sobre fondo oscuro: ' + q); eq(n.corto, n.nombre.split(' ')[0].toUpperCase(), 'nombre del marcador: ' + q); cierto(E.mazoDeIds(l, G.CARTAS, G).valid, q); eq(l.filter(c => G.CARTAS[c - 1].rarity > 3), [], q);
 		eq([P.lugarDe(q), P.es(q), P.suelto(id, q), n.guia, n.tienda], [id, true, true, '', undefined], q); cierto((n.duelos || []).indexOf(q) < 0 && P.torneo().indexOf(q) < 0, q);
@@ -45,7 +45,7 @@ prueba('duelo: paga y cobra como un invocador de paso, sin garantía, y no toca 
 		const fin = (g, x) => A.alTerminar({id: x, nodo: id, npc: q, ganador: g, motivo: 'vida', turnosPropios: 30, vidaFinal: 5, exhumaciones: 1}), antes = A.leer();
 		let r = fin(-1, 'p'); eq([r.premio.total, r.escena], [-c.pierde, false], q); r = fin(1, 'g'); const d = A.leer();
 		eq([r.premio.total, r.escena, r.primera, r.abre, d.pendiente, d.contadores.porNodo, d.superados, d.vistas, d.npcs[q].v, d.duelo], [paga, false, false, [], null, antes.contadores.porNodo, antes.superados, antes.vistas, 1, antes.duelo], q);
-		eq(r.cartas.filter(x => x.rival), [], q + ' no guarda cartas'); eq([G.Economia.profesional(q, d), A.npcDe(id, d)], [false, rival], q);
+		eq(r.cartas.filter(x => x.rival).map(x => x.id), G.REPARTO.entrenadores[q] ? [G.REPARTO.entrenadores[q]] : [], q + ': su regalo'); eq([G.Economia.profesional(q, d), A.npcDe(id, d)], [false, rival], q);
 	}
 });
 prueba('Belladonna copia: mira los últimos 5 duelos contra la CPU, empieza con 3 y elige ataque, defensa o líneas; sin datos, equilibrada', () => {
@@ -72,5 +72,17 @@ prueba('pantalla: su cara en el mapa, la ficha dice que es opcional, sin Mentor 
 	}
 	for (const f of ['js/juego', 'js/interfaz', 'js/datos/aventura.js']) { const d = path.join(raiz, f); (fs.statSync(d).isDirectory() ? fs.readdirSync(d).map(x => path.join(d, x)) : [d]).forEach(x => { const s = fs.readFileSync(x, 'utf8'); for (const id of LUGARES) cierto(s.indexOf(G.NPCS[T[id]].nombre) < 0, x + ': ' + T[id]); }); }
 });
+prueba('regalo: una carta la primera vez que se le gana, también a quien ya le había ganado; con dibujo, de su mazo, hasta Infrecuente y de nadie más', () => {
+	const E_ = G.REPARTO.entrenadores, R = G.REPARTO, otras = new Set([].concat(R.tienda, ...Object.values(R.rivales).map(l => l.map(x => x[1])), Object.values(R.hazanas))); let n = 0;
+	for (const q in E_) {
+		const id = E_[q], c = G.CARTAS[id - 1], lugar = P.lugarDe(q); cierto(lugar && A.mazoDe(G.NPCS[q]).indexOf(id) >= 0 && G.cartaDisponible(id) && c.rarity <= 3 && !otras.has(id) && !G.Economia.soloSeGana(id) && !(c.mazo && G.ALBUM.INICIALES.indexOf(c.set) >= 0), q + ' ' + id);
+		const v = base(TODO); v.npcs[q] = {visto: 1, v: 2}; A.guardar(v); G.Album.borrar && G.Album.borrar(); cierto(G.Album.estado(id) !== 'obtenida', q); cierto(/Gana el duelo y te confiará/.test(U.htmlFichaRival(lugar, q, v)), 'se anuncia: ' + q);
+		const gana = (g, k) => A.alTerminar({id: q + k, nodo: lugar, npc: q, ganador: g, motivo: 'life', turnosPropios: 14, segundosActivos: 300, vidaFinal: 3, exhumaciones: 2}), antes = A.leer().nudos;
+		eq(gana(-1, 'a').cartas.filter(x => x.id === id), [], 'perder no la da'); let r = gana(1, 'b'); eq(r.cartas.filter(x => x.rival).map(x => x.id), [id], q); cierto(r.premio.mueve > 0 && A.leer().nudos > antes - 60, 'las coronas, igual'); eq(G.Album.estado(id), 'obtenida');
+		eq(gana(1, 'c').cartas.filter(x => x.rival), [], 'solo una vez'); cierto(!/te confiará/.test(U.htmlFichaRival(lugar, q, A.leer())), 'ya no se anuncia'); n++;
+	}
+	eq(n, 12); eq(Object.keys(E_).filter(q => R.rivales[q]), []);
+});
+
 console.log('Entrenadores: ' + ok + ' OK' + (fallas ? ', ' + fallas + ' fallidas' : ''));
 process.exit(fallas ? 1 : 0);

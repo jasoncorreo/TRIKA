@@ -60,10 +60,18 @@ function revisar(R, K) {
 		R.sets[s].evento.forEach(x => una(x, 'eventos de ' + s));
 		R.sets[s].tienda.forEach(x => premio(una(x, 'tienda de ' + s), x, 'tienda de ' + s));
 	});
-	Object.keys(G.NPCS).forEach(q => { if (G.NPCS[q].rango && !R.rivales[q] && ['isaura_cobre', 'doxy'].indexOf(q) < 0 && !G.DePaso.lugarDe(q) && !Object.values(G.ECONOMIA.actividades).some(a => a.torneo && a.torneo.inscritos.indexOf(q) >= 0)) err.push('falta lo que guarda ' + q); });
+	Object.keys(G.NPCS).forEach(q => { if (G.NPCS[q].rango && !R.rivales[q] && ['isaura_cobre', 'doxy', 'encapuchado'].indexOf(q) < 0 && !G.DePaso.lugarDe(q) && !Object.values(G.ECONOMIA.actividades).some(a => a.torneo && a.torneo.inscritos.indexOf(q) >= 0)) err.push('falta lo que guarda ' + q); });
 	Object.keys(R.rivales).forEach(q => {
 		if (!G.NPCS[q] || !G.NPCS[q].rango) err.push(q + ' no es un rival');
 		R.rivales[q].forEach((x, i) => { if (RETOS.indexOf(x[0]) < 0 || (x[0] === 'vencer') !== (i === 0)) err.push(q + ': reto mal escrito, ' + x[0]); premio(una(x[1], q), x[1], q); });
+	});
+	// cada entrenador del mundo regala una, la primera vez que se le gana (lista de Yei, 31-dic-2026). Puede ir también con un mazo hecho, pero no con el inicial
+	Object.keys(R.entrenadores || {}).forEach(q => {
+		const x = R.entrenadores[q], id = num(x), c = K.carta(id), d = 'entrenador ' + q;
+		if (!G.DePaso.lugarDe(q)) err.push(d + ' no existe');
+		if (!c || !G.cartaDisponible(id) || c.rarity > 3 || K.historia.has(id) || (c.mazo && G.ALBUM.INICIALES.indexOf(c.set) >= 0)) { err.push(d + ': ' + x + ' no vale de regalo'); return; }
+		if (vista[id]) err.push('la carta ' + x + ' está en ' + vista[id] + ' y en ' + d);
+		vista[id] = d;
 	});
 	const eventos = [].concat(...Object.keys(R.sets).map(s => R.sets[s].evento.map(num))), dadas = [];
 	Object.keys(R.hazanas).forEach(h => {
@@ -75,9 +83,10 @@ function revisar(R, K) {
 	});
 	return err;
 }
-/** Lo que necesita el juego: {tienda: [ids], rivales: {quién: [[reto, id]]}, hazanas: {hazaña: id}}. */
+/** Lo que necesita el juego: {tienda: [ids], rivales: {quién: [[reto, id]]}, entrenadores: {quién: id}, hazanas: {hazaña: id}}. */
 function paraJuego(R) {
-	const o = {tienda: [].concat(...Object.keys(R.sets).map(s => R.sets[s].tienda.map(num))), rivales: {}, hazanas: {}};
+	const o = {tienda: [].concat(...Object.keys(R.sets).map(s => R.sets[s].tienda.map(num))), rivales: {}, entrenadores: {}, hazanas: {}};
+	Object.keys(R.entrenadores || {}).forEach(q => { o.entrenadores[q] = num(R.entrenadores[q]); });
 	Object.keys(R.rivales).forEach(q => { o.rivales[q] = R.rivales[q].map(x => [x[0], num(x[1])]); });
 	Object.keys(R.hazanas).forEach(h => { o.hazanas[h] = num(R.hazanas[h]); });
 	return o;

@@ -47,13 +47,13 @@ Game.NovelaUI = {
 		nell: [0.98, 1.04, "ala", ""], edda_krell: [1, 0.8, "mono", "lentes"], lotte_brenn: [0.96, 1.12, "panuelo", ""], lorne_vey: [1, 0.86, "", "lentes"],
 		novato_del_torneo: [0.92, 0.78, "revuelto", ""], oren: [1.04, 1.16, "corto", "barba baston"], maren: [0.98, 0.92, "trenza", ""], invocador_viento: [1.02, 0.84, "corto", "panuelo"],
 		vesna: [1.04, 0.86, "mono", "cuello"], invocadora_tormentas: [1, 0.94, "puas", "baston"], brann: [1.08, 1.28, "corto", "barba"], invocador_desierto: [0.98, 0.86, "turbante", "barba"],
-		varek: [1.1, 0.9, "capucha", "farol"], encadenador: [1.04, 1.06, "capucha", ""], doxy: [0.98, 0.86, "mono", ""], tik: [0.96, 0.9, "melena", ""], tok: [0.96, 0.9, "trenza", ""], penny_fairweather: [0.95, 0.96, "gorra", "panuelo"], monty_flick: [1.04, 0.82, "ala", "bigote"], anunciador: [1.06, 0.94, "melena", ""], quincy_tack: [1.14, 0.84, "ala", "bigote"], paso_curioso: [0.98, 0.9, "ala", ""], paso_calculista: [0.98, 0.88, "corto", "lentes"],
+		varek: [1.1, 0.9, "capucha", "farol"], encadenador: [1.04, 1.06, "capucha", ""], encapuchado: [1.12, 0.96, "capucha", "baston"], doxy: [0.98, 0.86, "mono", ""], tik: [0.96, 0.9, "melena", ""], tok: [0.96, 0.9, "trenza", ""], penny_fairweather: [0.95, 0.96, "gorra", "panuelo"], monty_flick: [1.04, 0.82, "ala", "bigote"], anunciador: [1.06, 0.94, "melena", ""], quincy_tack: [1.14, 0.84, "ala", "bigote"], celia: [0.92, 1, "panuelo", ""], paso_curioso: [0.98, 0.9, "ala", ""], paso_calculista: [0.98, 0.88, "corto", "lentes"],
 		paso_veterano: [1, 1, "capucha", "baston"],
 		rugo: [1.12, 1.4, "puas", ""], lord_gideon: [1.06, 1.36, "corto", "bigote"], lazuli: [1, 0.88, "arlequin", ""], valeria: [1.06, 1.08, "puas", "cuello"], candy_pop: [0.98, 0.84, "mono", ""],
 		ventisca: [1.06, 1, "trenza", "cuello"], rosalind: [1, 0.9, "ala", ""], ambar: [1.06, 1.12, "melena", ""], honey: [0.66, 0.7, "melena", ""], billy: [1.02, 1, "ala", "panuelo"],
 		gideon_pod: [1, 0.94, "revuelto", "panuelo"], alistair: [1.04, 1.08, "gorra", "bigote baston"], rowan: [1.04, 0.94, "ala", "cuello"], sparky: [0.94, 0.82, "puas", ""],
 		hamish_bacon: [0.98, 1.06, "capucha", ""], cedric: [1.02, 1.1, "ala", "bigote"], coralie_fisher: [1, 0.98, "trenza", "baston"], ruby_holloway: [1, 1.06, "melena", ""], locke: [1, 0.84, "revuelto", ""], belladonna_flamel: [1, 0.9, "melena", "panuelo"],
-		thomas_vance: [1.1, 1.1, "turbante", "barba baston"], rusty_hamish: [1.08, 1.4, "turbante", "barba"], owen_smith: [1.04, 1.3, "corto", "barba"], nora_croft: [1, 0.9, "melena", "cuello"], otis_boone: [1.02, 1, "panuelo", "baston"]
+		cassandra: [1, 0.96, "capucha", ""], thomas_vance: [1.1, 1.1, "turbante", "barba baston"], rusty_hamish: [1.08, 1.4, "turbante", "barba"], owen_smith: [1.04, 1.3, "corto", "barba"], nora_croft: [1, 0.9, "melena", "cuello"], otis_boone: [1.02, 1, "panuelo", "baston"]
 	},
 	/** Ojos y boca según la expresión, centrados en (0, 0) y con los ojos a ±18. */
 	cara: function(e) {
@@ -354,10 +354,13 @@ Game.NovelaUI = {
 	},
 	/** Pone al día a los personajes: habla = a quién se ilumina. */
 	figuras: function(habla) {
-		var U = Game.NovelaUI, S = U.S, alguna = false, foco = "";
+		var U = Game.NovelaUI, S = U.S, alguna = false, foco = "", nuevas;
+		if (habla === "sombra") habla = "mujer_liebre";   // «???»: si está en escena, se ilumina ella
 		["i", "c", "d"].forEach(function(p) { if (S.figuras[p] && S.figuras[p].q === habla) alguna = true; });
 		["c", "d", "i"].forEach(function(p) { if (S.figuras[p] && (!foco || S.figuras[p].q === U.foco)) foco = S.figuras[p].q; });
 		if (!alguna) ["i", "d", "c"].forEach(function(p) { if (S.figuras[p] && Game.CARTAS_HISTORIA[S.figuras[p].q]) foco = S.figuras[p].q; });   // al narrar, la carta en escena manda
+		nuevas = ["i", "c", "d"].filter(function(p) { var d = U.uno(".nv-fig." + p); return S.figuras[p] && d && d.getAttribute("data-quien") !== S.figuras[p].q; });
+		if (!alguna && nuevas.length === 1 && Game.FIGURAS[S.figuras[nuevas[0]].q]) foco = S.figuras[nuevas[0]].q;   // y quien no habla se ve al entrar, mientras se cuenta cómo es
 		U.foco = alguna ? habla : foco;   // de pie, en el celular, solo se ve a uno: quien habla o el último que habló
 		["i", "c", "d"].forEach(function(p) {
 			var d = U.uno(".nv-fig." + p), f = S.figuras[p], clave;

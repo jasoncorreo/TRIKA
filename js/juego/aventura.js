@@ -139,7 +139,7 @@ Game.Aventura = {
 	/** Rivales entre los que se puede elegir: el que toca; con el lugar superado, todos los suyos; y el de práctica. */
 	rivales: function(id, v) {
 		if (Game.Actividades.de(id)) return [Game.Aventura.npcDe(id, v)];
-		var A = Game.Aventura, n = A.nodo(id), toca = A.npcDe(id, v), l = n.duelos && A.hecho(id, v) ? n.duelos.slice() : toca ? [toca] : [];
+		var A = Game.Aventura, n = A.nodo(id), toca = n.unica && A.hecho(id, v) ? "" : A.npcDe(id, v), l = n.duelos && A.hecho(id, v) ? n.duelos.slice() : toca ? [toca] : [];
 		if (n.practica) l.push(n.practica);
 		return l;
 	},
@@ -222,15 +222,15 @@ Game.Aventura = {
 		if (A.temporada(v) && !A.vista("cierre_t1", "antes", v)) return {escena: "cierre_t1", sec: "antes", nodo: "", npc: ""};
 		return null;
 	},
-	/** ¿Se han cruzado la torre y la zona muerta en esta travesía? */
-	temporada: function(v) { return Game.Aventura.hecho("ferrum/torre", v) && Game.Aventura.hecho("veneno", v); },
+	/** ¿Se han cruzado en esta travesía la torre, la zona muerta y el camino de vuelta (capítulo 11)? */
+	temporada: function(v) { return ["ferrum/torre", "veneno", "vuelta"].every(function(id) { return Game.Aventura.hecho(id, v); }); },
 
 	// ---------------------------------------------------------------- guardado
 	vacio: function() {
 		return {formato: 3, contenido: Game.Atlas.CONTENIDO, superados: [], previos: [], descubiertos: [], zonas: [], pasos: [], llaves: [], sellos: [], nuevos: [], destino: "", lugar: Game.AVENTURA.INICIO, nudos: 0, hitos: [], pistas: [], titulos: [],
 			contadores: {jugadas: 0, ganadas: 0, perdidas: 0, racha: 0, perdonadas: 0, exhumadas: 0, victorias_sin_exhumar: 0, porNodo: {}},
 			npcs: {}, banderas: {}, elecciones: {}, tendencia: 0, mano: "", manoPrevia: "", duelo: {}, vistas: {}, pendiente: null, viajes: [], apuesta: null, ultimo: "", actividad: null, codice: [], objetos: [], encargos: 0, acertijos: [], visita: null, visitas: {}, tiendas: {},
-			adornos: [], billetes: {}, compras: [], mapas: [], mapa: "", copa: {s: 0, hasta: 0, d: ""}, bolsa: 0, mapasN: 0, mapaDesde: 0, vitrina: 0, chatarra: {}, album: {f: [], p: 0, m: 0}, fichas: [], mercaderes: {}, chismes: [], paso: 0, travesia: 1};
+			adornos: [], billetes: {}, compras: [], mapas: [], mapa: "", copa: {s: 0, hasta: 0, d: ""}, bolsa: 0, mapasN: 0, mapaDesde: 0, vitrina: 0, chatarra: {}, album: {f: [], p: 0, m: 0}, fichas: [], mercaderes: {}, chismes: [], lecturas: [], paso: 0, travesia: 1};
 	},
 	/** Guardado del formato 1 ({vencidos, lugar, respuestas}): lo ganado se conserva y Umbra y Ferrum quedan por jugar. */
 	migrar: function(r) {
@@ -280,6 +280,8 @@ Game.Aventura = {
 			p: num(r.album.p, 0, 99) ? r.album.p : 0, m: num(r.album.m, 0, Game.BAZAR.album.huecos.precios.length) ? r.album.m : 0};
 		v.fichas = lista(r.fichas, function(x) { return typeof x === "string" && Game.Fichas.valida(x); });
 		v.chismes = lista(r.chismes, function(x) { return typeof x === "string" && !!Game.Mercaderes.buscar(x); });
+		v.lecturas = lista(r.lecturas, function(x) { return x === "destino" || !!Game.Mercaderes.lectura(x); });
+		if (v.lecturas.length && v.lecturas[0] !== "destino") v.lecturas = ["destino"].concat(v.lecturas.filter(function(x) { return x !== "destino"; }));
 		v.superados = lista(r.superados, nodo);
 		v.previos = lista(r.previos, nodo);
 		v.hitos = lista(r.hitos, hito);
@@ -432,8 +434,10 @@ Game.Aventura = {
 		rapido: {c: {turnos_propios_max: 10}, t: "Gana en 10 turnos tuyos o menos y te confiará otra carta."},
 		figura: {c: {cualquiera: [{motivo: "nexos"}, {motivo: "triada"}]}, t: "Gana por los Nexos o por la Tríada y te confiará otra carta."}
 	},
+	/** Lo que guarda alguien: los rivales, varias cartas por retos; un entrenador del mundo, una sola, al vencerlo por primera vez (lista de Yei, 31-dic-2026). */
+	guarda: function(npc) { var R = Game.REPARTO, e = R.entrenadores[npc]; return R.rivales[npc] || (e ? [["vencer", e]] : []); },
 	/** El siguiente reto de un rival: [reto, id de la carta], o null si ya te lo dio todo. */
-	retoDe: function(npc) { return (Game.REPARTO.rivales[npc] || []).filter(function(x) { return Game.Album.estado(x[1]) !== "obtenida"; })[0] || null; },
+	retoDe: function(npc) { return Game.Aventura.guarda(npc).filter(function(x) { return Game.Album.estado(x[1]) !== "obtenida"; })[0] || null; },
 	/** Carta que se gana con esta victoria (como mucho una por duelo), o null. */
 	cartaDeRival: function(r) {
 		var x = r.ganador > 0 ? Game.Aventura.retoDe(r.npc) : null;
@@ -462,7 +466,7 @@ Game.Aventura = {
 			npc = Game.Actividades.rivalDe(id, v);
 			if (npc) v.actividad.jug = 1;
 		}
-		if (!A.npc(npc) || !A.npc(npc).rango || Game.Economia.viaje(id, v)) return false;
+		if (!A.npc(npc) || !A.npc(npc).rango || Game.Economia.viaje(id, v) || A.nodo(id) && A.nodo(id).unica && A.hecho(id, v)) return false;
 		Game.Economia.devolver(v);   // la de un duelo que se quedó a medias
 		if (garantia && !Game.Economia.reservar(id, npc, v)) return false;
 		v.lugar = id;

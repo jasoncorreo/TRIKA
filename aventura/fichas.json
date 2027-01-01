@@ -116,6 +116,8 @@
    {"t": "Cuida cerdos en Greenland y lleva siempre a uno bajo el brazo. Antes de cada jugada le pide consejo. Casi nunca le hace caso."}]},
   {"id": "cedric", "oficio": "Hombre orquesta", "lugar": "Sendero de los faroles", "paginas": [
    {"t": "No sabe tocar bajito ni jugar callado. Saluda con un acorde a todo el que pasa por el sendero, y los faroles ya se han acostumbrado."}]},
+  {"id": "cassandra", "oficio": "Adivina", "lugar": "Pozas de la luna", "paginas": [
+   {"t": "Lee el reflejo de la luna en las pozas. Contesta preguntas que todavía no le has hecho y tropieza cada noche con el mismo escalón."}]},
   {"id": "coralie_fisher", "oficio": "Pescadora", "lugar": "Atajo del río", "paginas": [
    {"t": "Pesca en el atajo del río. Habla poco porque espanta a los peces, también cuando no hay peces."}]},
   {"id": "ruby_holloway", "oficio": "Tabernera", "lugar": "Cruce de caminos", "paginas": [
@@ -174,6 +176,8 @@
   {"id": "anunciador", "oficio": "La voz de la Copa", "lugar": "Coliseo de la Campana", "paginas": [
    {"t": "Presenta la Copa de la Campana y anuncia todo lo que pasa, también cuando no pasa nada. No sabe susurrar: lo intentó una vez y se oyó en la última fila."},
    {"si": "vence:isaura_cobre", "t": "La campanita del cinturón es para que la grande no se sienta sola. Sin el auricular habla tan bajito que hay que acercarse. Por eso se lo pone."}]},
+  {"id": "celia", "oficio": "Lectora de cartas", "edad": "70 años", "lugar": "De paso", "paginas": [
+   {"t": "Monta su mesa en mitad del camino y baraja con los ojos cerrados. Lee las cartas a quien pague. No explica lo que sale, no lo corrige y no devuelve coronas."}]},
   {"id": "quincy_tack", "oficio": "Buhonero de mapas", "edad": "48 años", "lugar": "De paso", "paginas": [
    {"t": "Lleva el forro del abrigo lleno de mapas y un bigote que termina en dos espirales. Los dibuja él. «Caros, sí. Falsos, jamais». Viaja con Prisa, un perezoso de carga que no la tiene. Se pierde en todas partes: siempre va hacia el puerto."},
    {"si": {"o": ["mapa:umbra/templo", "mapa:cala", "mapa:ferrum/desvan", "mapa:pozo"]}, "t": "Fue a buscar un tesoro una sola vez y llegó segundo. Desde entonces dibuja el camino y deja que vayan otros."}]},

@@ -14,6 +14,7 @@
  *   abre puede ser también una condición compuesta: {y: [...]}, {o: [...]}, "lugar:umbra/cruce", "llave:agua", "paso:puente", "bandera:x=y", "mano:abierta",
  *          "mapa:cala" (se compró su mapa del tesoro), "compra:relojeria" (se compró esa llave; Game.Bazar)
  *   nivel: {rival: nivel de la IA en ese lugar}, si no es el suyo de siempre (Maren, en la costa) | taquilla: quien vende allí los billetes
+ *   unica: su duelo no se repite (el del camino de vuelta, que es imposible de ganar: Game.Imposible)
  *   nubes, claro, zona, silueta, muestra, sellos y callada: lo que se sabe del mapa (Game.Atlas, js/juego/atlas.js; docs/ATLAS.md)
  */
 Game.AVENTURA = {
@@ -33,10 +34,12 @@ Game.AVENTURA = {
 		arena: {nombre: "Arena de la Gran Voluntad", x: 926, y: 284, claro: 150, silueta: "Un anillo de piedra", sellos: ["nexoO", "nexoN", "nexoE"], zona: [900, 330, 230], tipo: "rival", npc: "maren", elemento: "ARENA", escena: "m_arena", carta: "arena", requiere: ["nexoO", "nexoN", "nexoE"], musica: "arena", texto: "El centro del torneo."},
 		fuego: {nombre: "Fuego", x: 1312, y: 150, silueta: "Un resplandor rojo", zona: [1290, 170, 210], tipo: "rival", npc: "brann", elemento: "FUEGO", escena: "m_fuego", carta: "fuego", musica: "fuego", texto: "Volcán y lava. El hogar del último campeón."},
 		tierra: {nombre: "Tierra", x: 1318, y: 690, silueta: "Dunas hasta el mar", zona: [1330, 720, 260], tipo: "rival", npc: "invocador_desierto", elemento: "TIERRA", escena: "m_tierra", carta: "tierra", texto: "Montañas y desierto. Nada se desperdicia."},
-		veneno: {nombre: "Veneno", x: 800, y: 800, silueta: "Una mancha violeta", zona: [[800, 810, 260], [690, 470, 230], [1000, 470, 170]], tipo: "rival", npc: "varek", elemento: "VENENO", escena: "m_veneno", carta: "veneno", requiere: ["arena"], musica: "veneno", texto: "Pantanos y zona muerta."}
+		veneno: {nombre: "Veneno", x: 800, y: 800, silueta: "Una mancha violeta", zona: [[800, 810, 260], [690, 470, 230], [1000, 470, 170]], tipo: "rival", npc: "varek", elemento: "VENENO", escena: "m_veneno", carta: "veneno", requiere: ["arena"], musica: "veneno", texto: "Pantanos y zona muerta."},
+		vuelta: {nombre: "El camino de vuelta", x: 742, y: 468, claro: 100, tipo: "capitulo", capitulo: 11, abre: {y: ["lugar:ferrum/torre", "lugar:veneno"]}, npc: "encapuchado", unica: true, elemento: "NEUTRAL", escena: "t1_c11_camino", fondo: "tierra", musica: "vn_tensa", texto: "De Ferrum a casa. Hoy no cantan los grillos."}
 	},
 	RUTAS: [
 		{de: "bosque", a: "agua", curva: -70}, {de: "bosque", a: "nexoO"}, {de: "bosque", a: "rayo", nombre: "Camino de los pararrayos", abre: "rumbo_a_ferrum", curva: 60},
+		{de: "rayo", a: "vuelta", secreta: true, curva: 30}, {de: "vuelta", a: "bosque", secreta: true, curva: -30},
 		{de: "bosque", a: "cala", secreta: true, curva: 20}, {de: "veneno", a: "pozo", secreta: true, curva: 25}, {de: "tierra", a: "pozo", secreta: true, curva: -20},
 		{de: "bosque", a: "veneno", nombre: "Sendero de la ciénaga", curva: -40}, {de: "agua", a: "nexoO", curva: -30}, {de: "agua", a: "viento", nombre: "La corriente", curva: -40},
 		{de: "viento", a: "isla", secreta: true}, {de: "viento", a: "hielo", nombre: "Corriente alta", abre: "viento_tres", curva: -20,
@@ -128,15 +131,16 @@ Game.AVENTURA_DE_PASO = {torneo: "ferrum/coliseo", cada: 4, maximo: 3, lugares_p
 /**
  * ENTRENADORES DEL MUNDO (diseñados por Yei, 31-dic-2026: «como los entrenadores que aparecen sueltos en el mapa de Pokémon»): {lugar: quién entrena ahí}. Cada uno está siempre en
  * su sitio, desde que ese lugar queda superado. Duelo opcional de práctica: paga y cobra como un invocador de paso y no cuenta para la historia (Game.DePaso).
- * Lugares aprobados por Yei. Las Pozas de la luna esperan al suyo: basta con añadirlo aquí.
+ * Lugares aprobados por Yei. En las Pozas de la luna, ganar a quien entrena no cuenta para la hazaña del lugar: esa es de quienes están de paso.
  */
 Game.AVENTURA_ENTRENADORES = {
-	"umbra/molen": "hamish_bacon", "umbra/faroles": "cedric", "umbra/atajo_rio": "coralie_fisher", "umbra/cruce": "ruby_holloway", "umbra/camino": "locke",
+	"umbra/molen": "hamish_bacon", "umbra/faroles": "cedric", "umbra/pozas": "cassandra", "umbra/atajo_rio": "coralie_fisher", "umbra/cruce": "ruby_holloway", "umbra/camino": "locke",
 	"ferrum/plaza": "belladonna_flamel", "ferrum/canales": "thomas_vance", "ferrum/mercado": "rusty_hamish", "ferrum/talleres": "owen_smith", "ferrum/tejados": "nora_croft", "ferrum/pararrayos": "otis_boone"
 };
 Game.AVENTURA_MERCADERES = {
 	tik: {vende: "noticias", escena: "visita_gemelas", tras: "umbra/faroles", cada: 3, queda: 4, prob: 0.35, suma: 0.2, aviso: "En {lugar} ondean unas cintas doradas, y no hay viento. Creo que nos han visto.", acercarse: "Ver quién grita «última hora»", seVa: "Tik y Tok se fueron detrás de otra noticia. Volverán."},
-	quincy_tack: {vende: "mapas", escena: "visita_buhonero", tras: "umbra/cruce", cada: 5, queda: 4, prob: 0.3, suma: 0.15, aviso: "¡El de los mapas está en {lugar}! Él todavía no lo sabe.", acercarse: "Ver qué lleva en el abrigo", seVa: "Quincy Tack se fue hacia el puerto. O eso cree. Volverá: conviene tener unas coronas guardadas."}
+	quincy_tack: {vende: "mapas", escena: "visita_buhonero", tras: "umbra/cruce", cada: 5, queda: 4, prob: 0.3, suma: 0.15, aviso: "¡El de los mapas está en {lugar}! Él todavía no lo sabe.", acercarse: "Ver qué lleva en el abrigo", seVa: "Quincy Tack se fue hacia el puerto. O eso cree. Volverá: conviene tener unas coronas guardadas."},
+	celia: {vende: "lecturas", escena: "visita_celia", tras: "umbra/molino_greta", cada: 4, queda: 3, prob: 0.3, suma: 0.2, boton: "Que Celia lea las cartas", aviso: "En {lugar} hay una mesa, un farol y alguien que baraja sin mirar.", acercarse: "Acercarse a la mesa", seVa: "Celia recogió la mesa y se fue. Seguro que ya sabía cuándo."}
 };
 
 /**

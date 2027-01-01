@@ -83,6 +83,7 @@ Game.GUIA_LINEAS = {
 		tierra: "El desierto no tiene prisa. Tu rival tampoco.",
 		arena: "Aquí todo se ve. También lo que preferirías esconder.",
 		veneno: "Pisa con cuidado. Aquí las cosas enterradas no descansan.",
+		vuelta: "De este camino no quiero hablar. Hoy no.",
 		isla: "Este camino no está en ningún mapa mío. Eso no me gusta."
 	}
 };

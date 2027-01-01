@@ -1,0 +1,43 @@
+# Celia (Yei, 31-dic-2026): lee las cartas por unas coronas. Aparece de paso, como Tik y Tok y Quincy (Game.AVENTURA_MERCADERES). Lo que lee es un horóscopo: aventura/lecturas.json.
+# «antes» es el primer encuentro; «lectura», la primera que se paga: el mensaje que escribió Yei (grandes retos, la balanza, la dama del conejo). Celia no explica nada más.
+[título: La que lee las cartas]
+
+=== antes
+[fondo: lugar]
+[música: tienda]
+En mitad del camino hay una mesa con un farol encendido. Es pleno día.
+[entra: Celia (neutral) derecha]
+Una mujer mayor de pañuelo rojo baraja con los ojos cerrados. Los anillos le pesan más que las cartas.
+Celia (neutral): Siéntate. Esa silla cojea, pero avisa.
+Ulu (duda): ¿Nos estaba esperando?
+Celia (alegre): Espero a todo el mundo. Así nunca fallo.
+Celia (neutral): Soy Celia. Leo las cartas. No las vendo, no las juego y no las devuelvo cambiadas.
+Ulu (duda): ¿Y siempre acierta?
+Celia (duda): Las cartas, sí. Yo, los martes.
+[elección: celia]
+> Quiero saber qué me espera.
+> No creo en esas cosas.
+[si: opción 1]
+Celia (alegre): Primero se paga. Es lo único que siempre se cumple.
+[si no]
+Celia (alegre): No hace falta creer. La silla tampoco cree, y cojea igual.
+[fin]
+[tienda: Celia]
+
+=== lectura
+[fondo: lugar]
+[música: tienda]
+[entra: Celia (neutral) derecha]
+Celia pone tres cartas boca abajo. Levanta la primera con la uña, sin abrir los ojos.
+Celia (neutral): Un camino. Te esperan grandes retos. Más grandes que los que dejaste atrás.
+Levanta la segunda. Esta vez tarda en hablar.
+Celia (duda): Una balanza. Está quieta. Muchos la miran y nadie la toca.
+Celia (neutral): No la moverá la fuerza, ni la suerte. La moverá una elección. Y esa elección está en tus manos.
+Ulu (duda): ¿Qué elección?
+Celia (neutral): Si te lo digo, ya no eliges tú.
+La tercera no la levanta. Le pone la mano encima.
+Celia (sorpresa): Cuídate de la dama del conejo.
+Ulu (duda): ¿Qué dama? ¿Qué conejo?
+Celia guarda la carta en el mazo. No deja que la veas.
+Celia (neutral): Esa no la cobro.
+[tienda: Celia]

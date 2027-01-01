@@ -36,7 +36,7 @@ function armar(G, E, viejos, rehacer) {
 		const n = G.NPCS[q], g = n.gusta || {};
 		const es = c => (!!el(c) && (el(c) === n.elemento || el(c) === n.elemento2)) || (!!g.cartas && g.cartas.indexOf(c.id) >= 0) || (!!g.lado && alto(c) >= g.lado);
 		huecos[q] = A.mazoDe(Object.assign({}, n, {cartas: null})).map(id => { const c = carta(id); return {m: mana(c), l: c.level, e: el(c), p: es(c)}; });
-		((G.REPARTO.rivales[q] || []).map(x => carta(x[1]))).filter(c => G.CRIATURA_DE[c.id] && c.rarity <= RAREZA && !historia.has(c.id) && (usos[c.id] || 0) < USOS).forEach(c => {
+		(G.Aventura.guarda(q).map(x => carta(x[1]))).filter(c => G.CRIATURA_DE[c.id] && c.rarity <= RAREZA && !historia.has(c.id) && (usos[c.id] || 0) < USOS).forEach(c => {
 			let k = -1, nota = 1e9;
 			huecos[q].forEach((h, i) => { const x = Math.abs(h.m - mana(c)) * 4 + Math.abs(h.l - c.level) + (h.p === es(c) ? 0 : 3); if (x < nota) { nota = x; k = i; } });
 			huecos[q].splice(k, 1); usar(q, c);

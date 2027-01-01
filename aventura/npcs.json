@@ -2003,6 +2003,74 @@
    }
   },
   {
+   "id": "encapuchado",
+   "nombre": "???",
+   "rol": "rival",
+   "region": "Mundo",
+   "rango": "LEYENDA",
+   "guia": "Una lechuza negra. No habla.",
+   "espiritu_emblematico": null,
+   "edad_aprox": "No se sabe",
+   "aspecto": "Hombre alto con túnica y capucha blancas, ribete azul de lunas y los bajos gastados. Tiene los ojos blancos, con lágrimas violetas pintadas o secas, el pelo rubio y largo, y un cetro de media luna que humea sin fuego.",
+   "rasgos": {
+    "calidez": 0,
+    "orgullo": 100,
+    "astucia": 90,
+    "humor": 10,
+    "temple": 95
+   },
+   "motivacion": "Comprobar si hay algo especial en quien juega, y marcharse sin haberlo encontrado.",
+   "voz": "Arrogante, orgullosa y fría. Frases cortas, sin levantar la voz. Mira a todos desde arriba y habla como quien ya sabe el final.",
+   "muletillas": [
+    "Siéntate",
+    "Una decepción",
+    "Me aburres"
+   ],
+   "estilo_de_juego": "No deja huecos. Su duelo de la historia es imposible de ganar.",
+   "ante_la_mano": {
+    "abierta": "Las dejas elegir. Por eso pierdes.",
+    "cerrada": "Las aprietas. Por eso se te rompen."
+   },
+   "frases": {
+    "saludo": [
+     "Siéntate.",
+     "Llegas tarde, y además llegas."
+    ],
+    "antes_del_duelo": [
+     "Enséñame eso tan especial.",
+     "Esto no durará."
+    ],
+    "al_capturar": [
+     "Mía.",
+     "Ya no es tuya."
+    ],
+    "al_dominar_zona": [
+     "¿Lo ves? No hay nada.",
+     "Otra menos."
+    ],
+    "al_recibir_dano": [
+     "Eso ha sido suerte.",
+     "Hazlo otra vez. No puedes."
+    ],
+    "al_ganar": [
+     "Una decepción, como los otros.",
+     "No había nada que ver."
+    ],
+    "al_perder": [
+     "No.",
+     "Otra vez no."
+    ],
+    "revancha": [
+     "¿Para qué?",
+     "Ya sé cómo acaba."
+    ],
+    "hito": [
+     "Sigue creyéndolo.",
+     "Nadie se acuerda de los que casi ganan."
+    ]
+   }
+  },
+  {
    "id": "doxy",
    "nombre": "Moxy Woodvile",
    "rol": "jefe_region",
@@ -2530,6 +2598,82 @@
     ],
     "sin_existencias": [
      "Hoy no me queda nada para ti. El camino es largo."
+    ]
+   }
+  },
+  {
+   "id": "celia",
+   "nombre": "Celia",
+   "rol": "tienda",
+   "region": "Todas",
+   "rango": null,
+   "guia": null,
+   "espiritu_emblematico": null,
+   "estilo_de_juego": "No combate.",
+   "edad_aprox": "70 años",
+   "aspecto": "Mujer mayor de cara larga y ojos siempre cerrados, con un pañuelo rojo y verde, un chal violeta, un collar grande y muchos anillos. Baraja sin mirar.",
+   "rasgos": {
+    "calidez": 60,
+    "orgullo": 55,
+    "astucia": 80,
+    "humor": 60,
+    "temple": 90
+   },
+   "motivacion": "Contar lo que sale, y no añadir nada.",
+   "voz": "Grave y pausada. Dice algo solemne y luego algo muy práctico. No explica sus lecturas ni las corrige.",
+   "muletillas": [
+    "Primero se paga.",
+    "Salió lo que salió."
+   ],
+   "ante_la_mano": {
+    "abierta": "Las enseñas todas. Me vas a dejar sin trabajo.",
+    "cerrada": "Las tapas bien. Haces bien: yo también taparía alguna."
+   },
+   "frases": {
+    "saludo": [
+     "Siéntate. Ya sé que tienes prisa.",
+     "Te esperaba. A ti y a todos."
+    ],
+    "antes_del_duelo": [
+     "Yo las leo. Jugarlas es otra cosa."
+    ],
+    "al_capturar": [
+     "Esa ya la había visto."
+    ],
+    "al_dominar_zona": [
+     "Todo en su sitio."
+    ],
+    "al_recibir_dano": [
+     "Eso también salía."
+    ],
+    "al_ganar": [
+     "Salió lo que salió."
+    ],
+    "al_perder": [
+     "Me lo dijeron las cartas. No quise escucharlas."
+    ],
+    "revancha": [
+     "Otro día. Hoy ya barajé."
+    ],
+    "hito": [
+     "De esto no te avisé. Me gusta que pase."
+    ]
+   },
+   "tienda": {
+    "bienvenida": [
+     "Siéntate. Ya está barajado.",
+     "Otra vez tú. Lo sabía, pero queda bien decirlo.",
+     "Te leo las cartas. Lo que hagas después es cosa tuya.",
+     "Primero se paga. Es lo único que siempre se cumple."
+    ],
+    "compra": [
+     "Salió lo que salió."
+    ],
+    "sin_nudos": [
+     "Te faltan coronas. Eso no me lo dijeron las cartas: se te nota."
+    ],
+    "sin_existencias": [
+     "Hoy las cartas descansan."
     ]
    }
   },
@@ -3670,6 +3814,57 @@
    }
   },
   {
+   "id": "cassandra",
+   "nombre": "Cassandra",
+   "rol": "entrenador",
+   "region": "Bosque",
+   "rango": "APRENDIZ",
+   "guia": null,
+   "espiritu_emblematico": null,
+   "edad_aprox": "20 años",
+   "aspecto": "Adivina de capucha azul noche con borde de oro y ojos blancos. Va descalza y lleva cuentas azules en el fajín dorado.",
+   "rasgos": {
+    "calidez": 60,
+    "orgullo": 30,
+    "astucia": 45,
+    "humor": 40,
+    "temple": 90
+   },
+   "motivacion": "Leer el reflejo de la luna sin volver a tropezar con el escalón.",
+   "voz": "Serena y de pocas palabras. Contesta antes de que le pregunten.",
+   "muletillas": [
+    "Lo sé."
+   ],
+   "estilo_de_juego": "Espera, se cubre y deja que el rival venga.",
+   "ante_la_mano": {
+    "abierta": "La enseñas. Ya la había visto, pero gracias.",
+    "cerrada": "No hace falta que la enseñes. El agua tampoco me la cuenta."
+   },
+   "frases": {
+    "saludo": [
+     "Ibas a saludar. Hola."
+    ],
+    "antes_del_duelo": [
+     "Empieza cuando quieras. Ahora, por ejemplo."
+    ],
+    "al_capturar": [
+     "Ahí. Como en el agua."
+    ],
+    "al_dominar_zona": [
+     "Esto se quedó en calma."
+    ],
+    "al_recibir_dano": [
+     "Ese golpe lo vi. El escalón, no."
+    ],
+    "al_ganar": [
+     "No te dije el final por cortesía."
+    ],
+    "al_perder": [
+     "Esto no salía en el reflejo. Qué bien."
+    ]
+   }
+  },
+  {
    "id": "coralie_fisher",
    "nombre": "Coralie Fisher",
    "rol": "entrenador",
@@ -3773,7 +3968,7 @@
   },
   {
    "id": "locke",
-   "nombre": "Locke",
+   "nombre": "Finch",
    "rol": "entrenador",
    "region": "Bosque",
    "rango": "APRENDIZ",
@@ -3926,7 +4121,7 @@
   },
   {
    "id": "rusty_hamish",
-   "nombre": "Rusty Hamish",
+   "nombre": "Rusty Cobb",
    "rol": "entrenador",
    "region": "Rayo",
    "rango": "HECHICERO",
@@ -4028,7 +4223,7 @@
   },
   {
    "id": "nora_croft",
-   "nombre": "Nora Croft",
+   "nombre": "Nora Crowe",
    "rol": "entrenador",
    "region": "Rayo",
    "rango": "GUARDIAN",

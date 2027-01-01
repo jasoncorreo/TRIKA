@@ -14,7 +14,7 @@ Game.SONIDO_DE_FONDO = {
 	molen_noche: "noche", sendero_faroles: "noche", claro_quemado: "quemado", molino_greta: "molino", molino_interior: "molino_dentro",
 	claro_santuarios: "bosque", pozas_luna: "pozas", atajo_rio: "arroyo", cruce_caminos: "bosque", camino_ferrum: "altura",
 	plaza_reloj: "reloj", casa_empenos: "tienda", sotano_estatuas: "sotano", galeria_horas: "reloj", tejados: "altura", canales: "canal", coliseo: "arena", vivero_entrada: "bosque", vivero_fondo: "agua", astillero_dique: "taller", astillero_bodega: "sotano",
-	mercado_abierta: "mercado", mercado_cerrada: "mercado", talleres: "taller", pararrayos: "tormenta", cima_tormenta: "tormenta", cima_calma: "altura",
+	mercado_abierta: "mercado", mercado_cerrada: "mercado", talleres: "taller", pararrayos: "tormenta", cima_tormenta: "tormenta", cima_calma: "altura", cima_violeta: "altura",
 	convocatoria_luces: "noche", despertar_tablero: "nexo", espiritu_candado: "nexo", estatua_sin_rostro: "sotano", sotano_murales: "sotano", torre_dos_sombras: "altura", vitral_luna: "noche", torre_una_sombra: "altura",
 	final_mano_abierta: "bosque", final_mano_cerrada: "altura",
 	costa: "mar", islas_cielo: "altura", isla_niebla: "isla", glaciar: "hielo", crater: "volcan", desierto: "desierto", zona_muerta: "pantano",
@@ -41,10 +41,10 @@ Game.VOZ_DE = {
 	edda_krell: ["mujer", 0.84], lotte_brenn: ["mujer", 1.02], maren: ["mujer", 1], vesna: ["mujer", 1.04], invocadora_tormentas: ["mujer", 1.08],
 	bram_kessel: ["hombre", 1.08], otto: ["hombre", 0.96], hob_calder: ["hombre", 0.88], corvin_dast: ["hombre", 0.94], ivo_sarn: ["hombre", 1.12],
 	lorne_vey: ["hombre", 1.04], oren: ["hombre", 0.92], invocador_viento: ["hombre", 1.06], brann: ["hombre", 0.8], invocador_desierto: ["hombre", 0.9],
-	varek: ["hombre", 0.86], encadenador: ["hombre", 0.83], doxy: ["mujer", 1.1], tik: ["mujer", 1.16], tok: ["mujer", 1.05], anunciador: ["hombre", 1.06], quincy_tack: ["hombre", 0.98], penny_fairweather: ["mujer", 1.08], monty_flick: ["hombre", 1.1], paso_curioso: ["hombre", 1.14], paso_calculista: ["mujer", 0.94], paso_veterano: ["hombre", 0.87],
+	varek: ["hombre", 0.86], encadenador: ["hombre", 0.83], encapuchado: ["hombre", 0.78], doxy: ["mujer", 1.1], tik: ["mujer", 1.16], tok: ["mujer", 1.05], anunciador: ["hombre", 1.06], quincy_tack: ["hombre", 0.98], celia: ["mujer", 0.84], penny_fairweather: ["mujer", 1.08], monty_flick: ["hombre", 1.1], paso_curioso: ["hombre", 1.14], paso_calculista: ["mujer", 0.94], paso_veterano: ["hombre", 0.87],
 	rugo: ["hombre", 0.8], lord_gideon: ["hombre", 0.86], lazuli: ["mujer", 1.09], candy_pop: ["mujer", 1.12], ventisca: ["mujer", 0.96], rosalind: ["mujer", 1.03], ambar: ["mujer", 0.84], honey: ["nino", 1.14],
 	billy: ["hombre", 0.92], gideon_pod: ["hombre", 1.1], alistair: ["hombre", 0.9], rowan: ["hombre", 1], sparky: ["nino", 0.98],
-	hamish_bacon: ["hombre", 1.07], cedric: ["hombre", 1.03], coralie_fisher: ["mujer", 0.92], ruby_holloway: ["mujer", 1.03], locke: ["hombre", 1.13], belladonna_flamel: ["mujer", 0.97], thomas_vance: ["hombre", 0.84], rusty_hamish: ["hombre", 0.82], owen_smith: ["hombre", 0.85], nora_croft: ["mujer", 0.95], otis_boone: ["hombre", 0.89]
+	hamish_bacon: ["hombre", 1.07], cedric: ["hombre", 1.03], cassandra: ["mujer", 1], coralie_fisher: ["mujer", 0.92], ruby_holloway: ["mujer", 1.03], locke: ["hombre", 1.13], belladonna_flamel: ["mujer", 0.97], thomas_vance: ["hombre", 0.84], rusty_hamish: ["hombre", 0.82], owen_smith: ["hombre", 0.85], nora_croft: ["mujer", 0.95], otis_boone: ["hombre", 0.89]
 };
 
 Game.Sonoro = (function() {

@@ -1,0 +1,33 @@
+{
+ "nota": "Lecturas de Celia (Yei, 31-dic-2026). La primera que se paga es siempre «destino» y se cuenta en la escena visita_celia; las demás salen al azar, como un horóscopo, sin repetir hasta leerlas todas. No dan pistas ni ventajas. Precio y textos: provisionales.",
+ "precio": 15,
+ "nombre": "Una lectura",
+ "texto": "Celia baraja, tú pagas y sale lo que sale. Puedes pedir otra.",
+ "destino": "Te esperan grandes retos. Hay una balanza, y la elección que la incline está en tus manos. Cuídate de la dama del conejo.",
+ "lista": [
+  {"id": "botas", "t": "Sale el camino. Vas a andar mucho. Ya llevas botas, así que no te hagas de nuevas."},
+  {"id": "lado", "t": "Alguien piensa en ti. No sé si para bien. La carta salió de lado."},
+  {"id": "bolsillo", "t": "Hoy pierdes algo pequeño. Mañana aparece en el otro bolsillo."},
+  {"id": "sonrisa", "t": "Desconfía de quien sonríe antes de repartir. Y de quien no sonríe, también un poco."},
+  {"id": "sopa", "t": "Veo agua. O sopa. Ten cuidado con las dos."},
+  {"id": "puerta", "t": "Una puerta se cierra y otra se abre. Habrá corriente. Abrígate."},
+  {"id": "siete", "t": "Tu número de la suerte es el siete. El de tu rival, también. Va a ser incómodo."},
+  {"id": "visita", "t": "Recibirás una visita inesperada. Ahora que te lo dije, ya no cuenta."},
+  {"id": "empezar", "t": "Buen día para empezar algo. Mal día para terminarlo. Lo de en medio, regular."},
+  {"id": "paciencia", "t": "La carta de la paciencia. Tardó en salir, como debe ser."},
+  {"id": "risa", "t": "Alguien cercano se va a reír sin motivo. No preguntes. Hace falta."},
+  {"id": "vaca", "t": "Una vaca te mirará raro. No significa nada. Ellas miran así."},
+  {"id": "oro", "t": "Veo oro. Poco. Justo el que me acabas de pagar."},
+  {"id": "verde", "t": "Tu color de hoy es el verde. No lo puedo explicar. Salió verde."},
+  {"id": "razon", "t": "Vas a tener razón y nadie lo va a notar. Apúntalo con la fecha."},
+  {"id": "cerca", "t": "Lo que buscas está más cerca de lo que crees. Mira detrás de Ulu."},
+  {"id": "escalera", "t": "La escalera, del revés. Baja con cuidado todo lo que subas."},
+  {"id": "descanso", "t": "Aquí sale que descanses. Yo también te lo digo, y lo mío es gratis."},
+  {"id": "pastel", "t": "Un viejo enemigo te guarda rencor. Uno nuevo te guarda pastel. Elige bien la visita."},
+  {"id": "ensayo", "t": "Se acerca un día muy parecido a este. Aprovecha para ensayar."},
+  {"id": "manos", "t": "Dos manos llenas. No es mala carta, pero así no se puede saludar."},
+  {"id": "blanco", "t": "Hoy no hay nada escrito. Son las lecturas que más me gustan."},
+  {"id": "tres", "t": "Salió tres veces la misma carta. Eso no lo hace nadie. Bebe agua."},
+  {"id": "lluvia", "t": "Va a llover donde no estés. Ve con la conciencia tranquila."}
+ ]
+}

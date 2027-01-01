@@ -339,6 +339,16 @@
    },
    "aviso": "Cambia vida por maná sin pestañear. Cada vez que exhuma, se acerca al borde."
   },
+  "encapuchado": {
+   "corto": "???",
+   "mazo": 84,
+   "prefiere": "",
+   "color": "#57508a",
+   "elemento": 0,
+   "gusta": {"lado": 9},
+   "ia": {"pesos": {"capture": 1.3}},
+   "aviso": "No le encuentro ningún hueco. Ninguno."
+  },
   "encadenador": {
    "corto": "CHAINBINDER",
    "mazo": 8,
@@ -395,6 +405,7 @@
    "prefiere": "cerrada",
    "color": "#5fa889"
   },
+  "celia": {"corto": "CELIA", "mazo": 0, "prefiere": "", "color": "#c9607a"},
   "paso_curioso": {
    "corto": "CAMINANTE",
    "mazo": 70,
@@ -658,6 +669,7 @@
    },
    "aviso": "Ataca sin parar y no se cubre. Deja que haga ruido y busca el hueco."
   },
+  "cassandra": {"mazo":11,"prefiere":"","color":"#8ea4e0","elemento":5,"ia":{"pesos":{"threat":1.5,"exposure":1.6,"capture":0.8}},"aviso":"Espera y se cubre. No te desesperes: ve abriendo el hueco carta a carta."},
   "coralie_fisher": {
    "mazo": 84,
    "prefiere": "",
@@ -894,6 +906,11 @@
    "Liebre blanca",
    "img/aventura/figuras/liebre_blanca.webp",
    0.62
+  ],
+  "lechuza_negra": [
+   "Lechuza negra",
+   "img/aventura/figuras/lechuza_negra.webp",
+   0.6
   ]
  },
  "fondos": {
@@ -1078,6 +1095,13 @@
    "#5a6a86",
    "#1a1a22",
    "img/aventura/fondos/cima_calma.webp"
+  ],
+  "cima_violeta": [
+   "Cima de la torre, violeta",
+   "#7a68a8",
+   "#4a4270",
+   "#17131f",
+   "img/aventura/fondos/cima_violeta.webp"
   ],
   "convocatoria_luces": [
    "Las cuatro luces",

@@ -1,0 +1,61 @@
+# Capítulo 11, el camino de vuelta (Yei, 31-dic-2026): alguien los espera entre Ferrum y el cruce. Duelo IMPOSIBLE de ganar, pedido por Yei.
+# No dice su nombre ni a quién sirve, y nadie lo adivina: sale como ???. Ulu se queda callada ante su lechuza; no explicarlo.
+[título: Alguien en el camino]
+
+=== antes
+[fondo: camino_ferrum]
+[música: vn_tranquila]
+[si: bandera ivo=con_maren]
+Hay una noche de la que nadie habló junto a la hoguera. Fue antes, en el camino de vuelta de Ferrum.
+[si no]
+[incluye: grupo_cierre]
+[fin]
+El camino de vuelta es largo. Bram lleva una mano vendada y no la menciona. Maren les habla a cinco cartas apagadas.
+[entra: Mili (alegre) centro]
+Mili (alegre): ¿Qué le dice una uva verde a una morada? ¡Respira, respira!
+[entra: Bram (alegre) izquierda]
+Bram se ríe muchísimo. Un poco más de lo que pide el chiste.
+[música: vn_tensa]
+Se callan los grillos. Todos a la vez.
+[entra: encapuchado (neutral) derecha]
+Delante hay alguien de pie, con una capucha blanca. Nadie lo ha visto llegar. Estaba.
+Bram (alegre): ¡Apártate, amigo! Bram tiene prisa.
+encapuchado (neutral): No tienes prisa. Tienes miedo, y andas rápido.
+Bram abre la boca y no le sale nada. Pyra se mete en el guante hasta la cola.
+[sale: Bram]
+[entra: Maren (enojo) izquierda]
+Maren (enojo): Cuenta bien. Somos cuatro.
+encapuchado (neutral): Son lo que quedó. Podría acabar con ustedes antes de que termines la frase. Me aburriría.
+No levanta la voz. Pasa entre ustedes como quien cruza una sala vacía.
+[sale: Maren]
+[entra: Lechuza negra izquierda]
+En su hombro se abren dos ojos. Es una lechuza negra, del tamaño de Ulu. De la misma forma que Ulu.
+Mili (sorpresa): Ulu… Es como tú.
+Ulu (duda): …
+La lechuza negra ladea la cabeza. Un instante después, Ulu también. No parece que quiera.
+[sale: Lechuza negra]
+[sale: Mili]
+Remiendo se pone delante de Mili. No gruñe. Da un paso atrás.
+[sonido: WARNING]
+El cetro baja despacio, pasa de largo a todos los demás y te señala a ti.
+encapuchado (neutral): Tú. Me han hablado de ti. Siéntate.
+Te sientas. Él no.
+encapuchado (duda): Saca tus cartas. A ver qué tenías de especial.
+[duelo imposible: encapuchado]
+
+=== derrota
+[fondo: camino_ferrum]
+[música: vn_tensa]
+[entra: encapuchado (neutral) derecha]
+Tus cartas se apagan. No una por una. Todas.
+[incluye: camino_despedida]
+
+=== derrota: vuelco
+[fondo: camino_ferrum]
+[música: vn_tensa]
+[entra: encapuchado (duda) derecha]
+Lo tenías. Lo viste en tu lado de la mesa, y por un momento lo viste también en su cara.
+Entonces suspira, como quien se agacha a por algo que se le ha caído, y pone una carta más.
+encapuchado (neutral): Qué cerca, ¿verdad? Siempre dejo que lo parezca.
+Tus cartas se apagan. No una por una. Todas.
+[incluye: camino_despedida]

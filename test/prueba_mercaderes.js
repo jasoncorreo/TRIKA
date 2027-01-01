@@ -96,5 +96,24 @@ prueba('la historia no los necesita, y no dan nada para el duelo', () => {
 	for (const k in B.enVenta('quincy_tack', partida(HISTORIA))) cierto(/^(mapa|adorno)$/.test(B.enVenta('quincy_tack', partida(HISTORIA))[k].k)); cierto(D.clases.historia.precio <= 15, 'una pista de la historia tiene que ser barata');
 });
 
+prueba('Celia: la primera lectura es la de la dama del conejo y se cuenta en su mesa; las demás, al azar y sin repetir; se pagan y no dan nada más', () => {
+	const L = G.LECTURAS, sin = HISTORIA.slice(0, 2), con3 = HISTORIA.slice(0, 3); cierto(L.lista.length >= 20 && /grandes retos/.test(L.destino) && /balanza/.test(L.destino) && /en tus manos/.test(L.destino) && /dama del conejo/.test(L.destino));
+	let v = partida(sin); con(0, () => M.sortear(v)); cierto(!v.mercaderes.celia, 'antes de su capítulo'); v = partida(con3); cierto(con(0, () => M.sortear(v)).llega.indexOf('celia') < 0 || v.mercaderes.celia.nodo !== v.mercaderes.tik.nodo, 'dos en el mismo sitio');
+	v = partida(HISTORIA.slice(0, 4).concat('umbra/pozas'), 1000); M.poner('celia', v, 'umbra/cruce'); eq(B.enVenta('celia', v).map(x => [x.k, x.precio]), [['lectura', L.precio]]); eq(B.enVenta('tik', v).filter(x => x.k === 'lectura'), []);
+	const antes = JSON.stringify(Object.assign(JSON.parse(JSON.stringify(v)), {nudos: 0, lecturas: 0})); let x = B.comprar('celia', 'lectura', 'lectura', v); eq([x.escena, x.dice, v.lecturas, v.nudos], [true, L.destino, ['destino'], 1000 - L.precio]);
+	const vistas = L.lista.map(() => { const q = B.comprar('celia', 'lectura', 'lectura', v); cierto(!q.escena); return q.dice; }); eq(new Set(vistas).size, L.lista.length, 'repetidas'); eq(vistas.slice().sort(), L.lista.map(q => q.t).sort());
+	x = con(0.999, () => B.comprar('celia', 'lectura', 'lectura', v)); cierto(x.dice !== vistas[vistas.length - 1] && !x.escena, 'dos veces seguidas la misma'); eq(v.lecturas.length, 2); eq(JSON.stringify(Object.assign(JSON.parse(JSON.stringify(v)), {nudos: 0, lecturas: 0})), antes, 'solo cambia el dinero');
+	v.nudos = L.precio - 1; eq(B.comprar('celia', 'lectura', 'lectura', v), null, 'sin coronas'); A.guardar(v); eq(A.leer().lecturas, v.lecturas); A.guardar(Object.assign(v, {lecturas: ['nada', 'vaca', 7]})); eq(A.leer().lecturas, ['destino', 'vaca'], 'un guardado raro no rompe nada');
+	cierto(!/undefined|\{guia|silueta|liebre|\bsueñ|batería/i.test(JSON.stringify(L) + JSON.stringify(G.ESCENAS.visita_celia)), 'palabra que no va');
+});
+
+prueba('Celia en pantalla: se presenta, la primera lectura abre su escena y vuelve a la mesa, y todo se relee en el Diario', () => {
+	const v = partida(HISTORIA.slice(0, 4), 100); v.contadores.ganadas = 20; M.poner('celia', v, 'umbra/cruce'); v.mercaderes.tik = {g: 20, s: 20, n: 1, nodo: '', hasta: 0, v: 0, a: ''}; A.guardar(v); U.abrir('umbra/cruce'); U.ver('umbra/cruce');
+	let a = U.acciones('umbra/cruce', U.v); eq([a[0].npc, a[0].t], ['celia', 'Acercarse a la mesa']); U.accion('mercader', 'celia'); eq([NU.S.escena, NU.S.sec], ['visita_celia', 'antes']); sigue(); cierto(T.abierta() && T.npc === 'celia'); let h = els.tienda.innerHTML; cierto(/<h1>Celia<\/h1>/.test(h) && /Pedir una por 15\u00a0Cr/.test(h) && !/ti-estantes|undefined|data-ti="comprar"/.test(h), h.slice(-900));
+	T.accion('bazar', 'lectura|lectura'); eq([NU.S.escena, NU.S.sec, T.abierta()], ['visita_celia', 'lectura', false]); sigue(); cierto(T.abierta() && T.npc === 'celia', 'vuelve a la mesa'); eq([A.leer().lecturas, A.leer().nudos], [['destino'], 85]);
+	T.accion('bazar', 'lectura|lectura'); cierto(T.abierta() && !NU.abierta()); eq(A.leer().lecturas.length, 2); const q = M.lectura(A.leer().lecturas[1]).t; cierto(els.tienda.innerHTML.indexOf(G.Tutorial.esc(q)) > 0); T.cerrar();
+	a = U.acciones('umbra/cruce', U.v); cierto(a.some(z => z.k === 'mercader' && z.t === 'Que Celia lea las cartas')); h = U.htmlDiario(U.v); cierto(/Lo que leyó Celia/.test(h) && /dama del conejo/.test(h) && h.indexOf(G.Tutorial.esc(q)) > 0); cierto(!/Lo que leyó/.test(U.htmlDiario(partida(HISTORIA)))); U.cerrar(true);
+});
+
 console.log('Mercaderes de paso: ' + ok + ' OK' + (mal ? ', ' + mal + ' FALLAS' : ''));
 process.exit(mal ? 1 : 0);

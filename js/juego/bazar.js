@@ -90,12 +90,13 @@ Game.Bazar = {
 		var A = Game.Aventura, x = Game.Bazar.enVenta(npc, v).filter(function(q) { return q.k === k && q.id === id; })[0];
 		if (!x || x.tengo || x.no || v.nudos < x.precio) return null;
 		v.nudos -= x.precio;
-		if (k !== "chisme") Game.Economia.gastarRebaja(npc, v);
+		if (k !== "chisme" && k !== "lectura") Game.Economia.gastarRebaja(npc, v);
 		if (k === "adorno") v.adornos.push(id);
 		else if (k === "billete") v.billetes[id] = (v.billetes[id] || 0) + 1;
 		else if (k === "llave") v.compras.push(id);
 		else if (k === "funcion") v.album.f.push(id);
 		else if (k === "chisme") x.dice = Game.Mercaderes.contar(npc, id, v);
+		else if (k === "lectura") { k = Game.Mercaderes.leer(v); x.dice = k.t; x.escena = k.destino; }
 		else if (k === "paginas") v.album.p++;
 		else if (k === "huecos") v.album.m++;
 		else {

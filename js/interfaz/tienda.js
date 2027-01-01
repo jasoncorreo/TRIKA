@@ -50,7 +50,7 @@ Game.TiendaUI = {
 		return h + "</div>";
 	},
 	/** Estante de cada cosa. */
-	estanteDe: function(x) { return x.k === "adorno" ? "adornos" : x.k === "chisme" ? "noticias" : /^(funcion|paginas|huecos)$/.test(x.k) ? "album" : "viaje"; },
+	estanteDe: function(x) { return x.k === "adorno" ? "adornos" : x.k === "chisme" || x.k === "lectura" ? "noticias" : /^(funcion|paginas|huecos)$/.test(x.k) ? "album" : "viaje"; },
 	/** ¿Vende cartas? Los mercaderes de paso, no. */
 	conCartas: function() { return !!Game.Economia.SETS[Game.TiendaUI.npc]; },
 	/** Pestañas de la tienda; solo las que tienen algo, y ninguna si hay una sola. */
@@ -84,8 +84,8 @@ Game.TiendaUI = {
 	htmlBazar: function(l) {
 		var T = Game.TiendaUI, esc = Game.Tutorial.esc, M = Game.MochilaUI;
 		if (T.estante !== "adornos") return l.map(function(x) {
-			return '<div class="ti-pieza ti-objeto">' + M.icono(x.k === "billete" || x.k === "funcion" ? x.id : x.k === "chisme" ? x.clase : x.k) + "<p><b>" + esc(x.nombre) + "</b>" + (x.hay ? " <small>" + (x.k === "billete" ? "Tienes " : "Ya compraste ") + x.hay + ".</small>" : "") + "<br>" + esc(x.texto) + (x.k === "mapa" ? " <small>Un mapa sirve para un duelo.</small>" : "") +
-				'</p><button type="button" data-ti="bazar" data-objeto="' + x.k + "|" + x.id + '"' + (T.v.nudos < x.precio || x.no ? " disabled" : "") + ">Comprar por " + Game.Economia.cr(x.precio) + "</button></div>";
+			return '<div class="ti-pieza ti-objeto">' + M.icono(x.k === "billete" || x.k === "funcion" ? x.id : x.k === "chisme" || x.k === "lectura" ? x.clase : x.k) + "<p><b>" + esc(x.nombre) + "</b>" + (x.hay ? " <small>" + (x.k === "billete" ? "Tienes " : "Ya compraste ") + x.hay + ".</small>" : "") + "<br>" + esc(x.texto) + (x.k === "mapa" ? " <small>Un mapa sirve para un duelo.</small>" : "") +
+				'</p><button type="button" data-ti="bazar" data-objeto="' + x.k + "|" + x.id + '"' + (T.v.nudos < x.precio || x.no ? " disabled" : "") + (x.k === "lectura" ? ">Pedir una por " : ">Comprar por ") + Game.Economia.cr(x.precio) + "</button></div>";
 		}).join("");
 		return '<div class="mo-adornos">' + l.map(function(x) {
 			var si = x.tengo && Game.Adornos.elegido(x.tipo) === x.id;
@@ -195,7 +195,13 @@ Game.TiendaUI = {
 		else if (k === "bazar") {
 			if (!(x = Game.Bazar.comprar(T.npc, q[0], q[1], T.v))) return;
 			Game.Aventura.guardar(T.v);
-			T.dice = q[0] === "chisme" ? x.dice : T.frase("compra");   // lo que se paga a Tik y Tok es que lo cuenten
+			if (x.escena && Game.Mercaderes.en(Game.MapaUI.elegido, T.v) === T.npc) {   // la primera lectura de Celia se cuenta en su mesa y vuelve aquí
+				k = {escena: Game.Mercaderes.de(T.npc).escena, sec: "lectura", nodo: Game.MapaUI.elegido, npc: T.npc};
+				T.cerrar();
+				Game.MapaUI.contar(k);
+				return;
+			}
+			T.dice = x.dice || T.frase("compra");   // lo que se paga a Tik y Tok, o a Celia, es que lo cuenten
 			Game.MapaUI.sonar(/^(mapa|funcion)$/.test(q[0]) ? "RARE_REVEAL" : "BUTTON");
 			T.pintar(q[0] === "adorno" ? '[data-objeto="' + objeto + '"]' : "[data-ti=cerrar]");
 		}
