@@ -98,7 +98,7 @@ prueba('botones: título (antes de Créditos) y menú normal (tras Reglas y bono
 	cierto(i >= 0 && j > i && k > j, 'menú: tras Reglas y bonos');
 	cierto(html.split('data-borrar-progreso').length === 2 && principal.indexOf('data-borrar-progreso') > principal.indexOf('data-creditos') && principal.indexOf('data-borrar-progreso') < principal.indexOf('id="titulo-sonido"') && panel.indexOf('Borrar progreso') < 0, 'Borrar progreso: una vez, al final de Opciones');
 	cierto(pruebas.indexOf('id="historial-btn"') >= 0 && antes.indexOf('historial-btn') < 0, 'Estadísticas de equilibrio, solo en Pruebas');
-	cierto(html.split('id="titulo-pruebas"')[1].split('id="titulo-jugar"')[0].indexOf('data-estadisticas') > 0 && principal.indexOf('data-estadisticas>') < 0, '...y en el título solo dentro del panel Pruebas (con clave)');
+	cierto(html.indexOf('data-estadisticas') < 0 && G.BancoUI.html.mas().indexOf('data-bp="datos"') > 0, '...y fuera de la partida, solo en el Banco de pruebas (con clave)');
 	cierto(html.indexOf('js/interfaz/mis_estadisticas.js') > html.indexOf('js/interfaz/viewer.js') && html.indexOf('js/interfaz/mis_estadisticas.js') > html.indexOf('js/juego/progreso.js'), 'orden de scripts');
 });
 

@@ -10,12 +10,12 @@
  *   y `sonidos` (los pedidos desde el paso anterior).
  */
 Game.Novela = {
-	/** o: {nodo, npc (rival de la escena), repaso, y: otra sección de la misma escena que se cuenta a continuación}. null si no existe la sección. */
+	/** o: {nodo, npc (rival de la escena), repaso, v (Banco de pruebas: el guardado con el que se cuenta), y: otra sección de la misma escena que se cuenta a continuación}. null si no existe la sección. */
 	crear: function(escena, sec, v, o) {
 		var E = Game.ESCENAS[escena], S;
 		o = o || {};
 		if (!E || !E.s[sec]) return null;
-		S = {escena: escena, sec: sec, titulo: E.t, nodo: o.nodo || "", npc: o.npc || "", repaso: !!o.repaso, v: JSON.parse(JSON.stringify(v)), pila: [{l: E.s[sec], i: 0}],
+		S = {escena: escena, sec: sec, titulo: E.t, nodo: o.nodo || "", npc: o.npc || "", repaso: !!o.repaso, prueba: !!o.v, v: JSON.parse(JSON.stringify(v)), pila: [{l: E.s[sec], i: 0}],
 			fondo: "", musica: "", figuras: {i: null, c: null, d: null}, sonidos: [], cuento: 0, mano: "", opcion: 0, espera: null, cartas: [], adornos: [], fin: null, historial: []};
 		if (o.y && E.s[o.y]) S.pila.unshift({l: E.s[o.y], i: 0});
 		S.veces = S.v.vistas[escena + ":" + sec] || 0;
@@ -107,10 +107,10 @@ Game.Novela = {
 					S.historial.push(x);
 					return x;
 				case "carta":
-					if (S.repaso) break;
+					if (S.repaso && !S.prueba) break;   // en el Banco de pruebas se ve, aunque no se guarda
 					S.cartas.push(o.v);
 					return {tipo: "carta", clave: o.v, id: Game.Aventura.cartaHistoria(o.v), nombre: Game.Aventura.nombreCarta(o.v), sellar: !!o.s};
-				case "nudos": if (!S.repaso) { S.v.nudos += o.v; return {tipo: "nudos", n: o.v}; } break;
+				case "nudos": if (!S.repaso || S.prueba) { S.v.nudos += o.v; return {tipo: "nudos", n: o.v}; } break;
 				case "bolsa": if (!S.repaso) S.v.bolsa = Game.ECONOMIA.pasajes[o.v].precio; break;   // solo paga ese pasaje (Game.Economia.viajar)
 				case "adorno": if (!S.repaso && Game.Bazar.dar(o.v, S.v)) S.adornos.push(o.v); break;
 				case "hito": if (!S.repaso) Game.Hitos.conceder(Game.Hitos.buscar(o.v), S.v); break;

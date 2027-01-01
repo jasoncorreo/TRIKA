@@ -82,10 +82,10 @@ Game.Fichas = {
 	},
 
 	// ---------------------------------------------------------------- pantalla (sin DOM)
-	/** El libro abierto. elegida = id de quien se está leyendo, o "". */
-	html: function(libro, v, elegida) {
+	/** El libro abierto. elegida = id de quien se está leyendo, o ""; volver = texto del botón que lo cierra. */
+	html: function(libro, v, elegida, volver) {
 		var F = Game.Fichas, esc = Game.Tutorial.esc, l = F.lista(libro, v), x = elegida && F.de(libro, elegida, v);
-		return '<div class="av-diario av-fichas ' + libro + '"><header><h2>' + F.LIBROS[libro] + '</h2><button type="button" data-av="' + (x ? "ficha" : "cerrar-diario") + '" data-npc="">' + (x ? "Volver al libro" : "Volver al mapa") + "</button></header>" +
+		return '<div class="av-diario av-fichas ' + libro + '"><header><h2>' + F.LIBROS[libro] + '</h2><button type="button" data-av="' + (x ? "ficha" : "cerrar-diario") + '" data-npc="">' + (x ? "Volver al libro" : volver || "Volver al mapa") + "</button></header>" +
 			(x ? F.htmlFicha(x) : '<p class="cx-intro">' + (libro === "mentores" ? "Uno por cada invocador, y ninguno igual a otro. No todos se dejan ver." : "La gente que has conocido por el camino. Vuelve a leer su página: a veces hay algo nuevo.") + "</p>" +
 				'<div class="fi-rejilla">' + l.map(function(y) {
 					return '<button type="button" data-av="ficha" data-npc="' + y.id + '">' + Game.Fichas.foto(y, true) + '<b>' + esc(y.nombre) + "</b><small>" + esc(y.datos[0][1]) + "</small></button>";

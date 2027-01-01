@@ -135,6 +135,7 @@ prueba('nivel guardado y candados como en el juego principal', () => {
 		eq(t.BASICO.leerNivel(), P.settings.AI_OPPONENT, corto(c));
 	});
 	const t = cargar();
+	t.datos['trika.progreso'] = '{"victorias":{"APRENDIZ":1}}';
 	t.BASICO.guardarNivel('GUARDIAN');
 	eq([t.datos['trika.nivelIA'], t.BASICO.nivelAbierto('GUARDIAN'), t.BASICO.nivelAbierto('LEYENDA')], ['GUARDIAN', true, false]);
 });

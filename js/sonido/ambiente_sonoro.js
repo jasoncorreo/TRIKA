@@ -187,6 +187,8 @@ Game.Gestos = (function() {
 		if (p && p["catch"]) p["catch"](function() { /* bloqueado o sin archivo: sin gesto */ });
 		return true;
 	};
+	/** Banco de pruebas: sin esperar la pausa entre dos gestos. */
+	G.probar = function(quien, gesto) { ultimo = -1e9; return G.hacer(quien, gesto); };
 	G.callar = function() { if (nodo && nodo.pause) nodo.pause(); nodo = null; };
 	return G;
 })();

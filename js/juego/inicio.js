@@ -31,6 +31,8 @@ window.onload = function() {
 	Game.updateAIStyleDisplay();
 	Game.Menu.setup();
 	Game.Viewer.setup();
+	Game.Premios.setup();   // estas dos, antes que las demás pantallas: Esc cierra primero la que esté encima
+	Game.BancoUI.setup();
 	Game.Titulo.setup();
 	Game.Tutorial.setup();
 	Game.Consejos.setup();

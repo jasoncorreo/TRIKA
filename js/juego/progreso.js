@@ -3,15 +3,14 @@
 /**
  * PROGRESIÓN CONTRA LA CPU (Fase 3, 17-dic-2026): récord por nivel, desbloqueo de rivales y logros. Todo en localStorage:
  *   trika.progreso       {victorias: {NIVEL: n}, derrotas: {...}, empates: {...}, logros: {id: fecha en ms}}
- *   trika.desbloquearTodo "1" = interruptor del menú Pruebas: todos los niveles abiertos (no toca el récord)
- * Desbloqueo: hasta Guardián, desde el principio; cada uno de los siguientes al ganar al anterior.
+ *   trika.desbloquearTodo "1" = interruptor del Banco de pruebas: todos los niveles abiertos (no toca el récord)
+ * Desbloqueo (Yei, 1-ene-2027): uno a uno y en orden. Solo el primero está abierto; cada uno de los siguientes, al ganar una vez al anterior.
  * Las funciones con el progreso como argumento son puras (las usan las pruebas); las demás leen y guardan.
  */
 Game.Progreso = {
 	CLAVE: "trika.progreso",
 	CLAVE_TODO: "trika.desbloquearTodo",
 	PAUSA_MAX: 45,   // segundos entre dos acciones que cuentan como juego (retos con tiempo de Aventura)
-	ABIERTOS: 4,   // niveles abiertos desde el principio
 
 	LOGROS: [
 		{id: "primera", nombre: "Primera victoria", desc: "Gana una partida contra la CPU."},
@@ -57,12 +56,11 @@ Game.Progreso = {
 		return on;
 	},
 
-	/** ¿Se puede jugar contra este nivel? (v: progreso; todo: interruptor de Pruebas) */
+	/** ¿Se puede jugar contra este nivel? (v: progreso; todo: interruptor de Pruebas). Quien ya ganó a uno más alto, de antes de que hubiera orden, conserva abiertos los de debajo. */
 	desbloqueado: function(nivel, v, todo) {
 		var ids = Game.idsNivelesIA(), i = ids.indexOf(nivel);
 		if (i < 0) return false;
-		if (i < Game.Progreso.ABIERTOS || todo) return true;
-		return (v.victorias[ids[i - 1]] || 0) > 0;
+		return !i || !!todo || ids.slice(i - 1).some(function(n) { return (v.victorias[n] || 0) > 0; });
 	},
 	/** Texto del candado: «Gana a Guardián para desbloquearlo». */
 	requisito: function(nivel) {

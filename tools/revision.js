@@ -1,4 +1,4 @@
-// Página de revisión que se abre desde Pruebas → Aventura: copia tools/aventura/revisar_aventura.html (solo en la PC de Yei) en revision/index.html.
+// Página de revisión que se abre desde Pruebas: copia tools/aventura/revisar_aventura.html (solo en la PC de Yei) en revision/index.html.
 // Uso: npm run revision   (antes, si cambiaron personajes o historia: node tools/aventura/revisar_aventura.js)
 // La copia se publica con el juego, así que no nombra las rarezas reservadas ni usa archivos que no se publican, y solo se abre desde el menú
 // de Pruebas (sessionStorage «trika.revisor»). Eso evita entradas sin querer; NO es seguridad: el archivo es público.

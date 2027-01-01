@@ -12,7 +12,8 @@
 "use strict";
 Game.Trama = {
 	modo: "",        // "" | "imposible" | "ganado" | "espejo": el duelo en curso
-	prueba: false,   // desde Pruebas → Historia: no guarda nada
+	prueba: false,   // desde el Banco de pruebas (js/juego/banco.js): no guarda nada
+	nivel: "",       // solo en una prueba: el nivel con el que juega el rival; "" = el suyo
 	repite: false,   // la partida que acaba de terminar no vale
 	veces: 0,        // cuántas se han repetido ya en este duelo
 	NIVEL: "LEYENDA",   // el del duelo imposible (reglas y ayudas); en los demás, el del rival. Las jugadas las decide Game.IATrama
@@ -36,15 +37,16 @@ Game.Trama = {
 		var n = Game.Aventura.npc(npc);
 		return ["", "imposible", "ganado"][Game.Trama.pide(id, npc, v)] || (n && n.ia && n.ia.espejo ? "espejo" : "");
 	},
-	preparar: function(modo, prueba) { var T = Game.Trama; T.modo = modo || ""; T.prueba = !!modo && !!prueba; T.repite = false; T.veces = 0; },
+	preparar: function(modo, prueba, nivel) { var T = Game.Trama; T.modo = modo || ""; T.prueba = !!prueba; T.nivel = prueba && nivel || ""; T.repite = false; T.veces = 0; },
 	/** ¿Está el resultado decidido de antemano? */
 	escrito: function() { return Game.Trama.modo === "imposible" || Game.Trama.modo === "ganado"; },
-	/** Pruebas → Historia: uno suelto, con tu mazo de la historia, sin guardar nada. */
-	probar: function(modo) {
+	/** Un duelo de prueba suelto, con tu mazo de la historia y sin guardar nada. o: {npc, modo, nivel, nodo}. */
+	probar: function(o) {
 		var A = Game.Aventura;
-		A.actual = "umbra/molino_greta";
-		A.rival = modo === "espejo" ? "doxy" : modo === "ganado" ? "greta" : "ivo_sarn";
-		Game.Trama.preparar(modo, true);
+		A.salir();
+		A.actual = o.nodo;
+		A.rival = o.npc;
+		Game.Trama.preparar(o.modo, true, o.nivel);
 		return Game.elegirModo("cpu");
 	},
 

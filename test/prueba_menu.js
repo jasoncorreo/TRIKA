@@ -74,9 +74,10 @@ prueba('index.html: pantalla de título con Jugar / Aprender / Pruebas / Crédit
 	for (const a of ['data-ir="jugar"', 'data-ir="invocador"', 'data-mazos', 'data-ir="pruebas"', 'data-mis-estadisticas', 'data-creditos']) if (principal.indexOf(a) < 0) throw new Error('falta ' + a);
 	const delante = principal.split('id="titulo-pruebas"')[0], [ini, opciones] = delante.split('id="titulo-opciones"'), [raiz, invocador] = ini.split('id="titulo-invocador"'), orden = s => s.match(/<button[^>]*>.*?<\/button>/g).map(b => b.match(/<span>(.*?)<\/span>/)[1]), pruebas = principal.split('id="titulo-pruebas"')[1], css = fs.readFileSync(path.join(__dirname, '..', 'styles.css'), 'utf8');
 	eq(orden(raiz), ['Jugar', 'Invocador', 'Opciones', 'Salir', 'Instalar TRIKA'], 'menú principal');
-	eq(orden(invocador), ['Mazos', 'Álbum', 'Mis estadísticas', 'Volver'], 'menú Invocador');
+	eq(orden(invocador), ['Mazos', 'Álbum', 'Premios', 'Mis estadísticas', 'Volver'], 'menú Invocador');
 	eq(orden(opciones.split('id="titulo-sonido"')[0]), ['Sonido', 'Efectos y ayudas', 'Conectar teléfono', 'Pruebas', 'Modo básico', 'Créditos', 'Borrar progreso', 'Volver'], 'menú Opciones: Borrar progreso, al final');
-	for (const a of ['data-modo="pruebas"', 'data-estadisticas', 'data-bonos']) if (pruebas.indexOf(a) < 0 || delante.indexOf(a) >= 0) throw new Error(a + ' va solo en el menú de Pruebas');
+	eq(orden(pruebas.split('id="titulo-jugar"')[0]), ['Banco de pruebas', 'Partida de pruebas', 'Bonos y combos', 'Leer carta (NFC)', 'Vincular cartas', 'Página de revisión', 'Volver'], 'menú Pruebas: sin Álbum ni Estadísticas repetidos');
+	for (const a of ['data-modo="pruebas"', 'data-banco', 'data-bonos']) if (pruebas.indexOf(a) < 0 || delante.indexOf(a) >= 0) throw new Error(a + ' va solo en el menú de Pruebas');
 	if (!/id="historial-btn"/.test(html) || !/sin-pruebas #menu-pruebas/.test(css)) throw new Error('Estadísticas solo se abre desde el menú del modo Pruebas');
 	for (const f of ['js/motor/mazos_logica.js', 'js/interfaz/mazos.js']) if (html.indexOf(f) < 0) throw new Error('index.html sin ' + f);
 	if (html.indexOf('id="mazos"') < 0 || html.indexOf('id="mazos-aviso"') < 0) throw new Error('sin #mazos / #mazos-aviso');
@@ -274,7 +275,7 @@ prueba('bonos: datos dañados, claves o valores desconocidos y versiones ajenas 
 	];
 	for (const [nombre, raw, esperado] of casos) {
 		const t1 = cargar(), G1 = t1.global('Game'), E1 = t1.global('Engine');
-		conAlmacen(t1, {'trika.bonos': raw, 'trika.nivelIA': 'INICIADO'});
+		conAlmacen(t1, {'trika.bonos': raw, 'trika.nivelIA': 'INICIADO', 'trika.progreso': '{"victorias":{"NOVATO":1}}'});
 		G1.aplicarModo('cpu');
 		const aplicado = {};
 		for (const k of G1.bonoClaves()) if (JSON.stringify(E1.rule(G1, k)) !== JSON.stringify(E1.DEFAULT_RULES[k])) aplicado[k] = E1.rule(G1, k);
@@ -346,18 +347,12 @@ prueba('contraseña de Pruebas: el botón del título, ?modo=pruebas y Ctrl+May�
 	if (!/mm\[1\] !== "pruebas" && Game\.aplicarModo/.test(inicio)) throw new Error('?modo=pruebas no puede saltarse la contraseña');
 });
 
-prueba('Pruebas → Historia: página de revisión y reinicio de la historia', () => {
-	const t1 = cargar(), G1 = t1.global('Game'), almacen = conAlmacen(t1), W = t1.sb.window || t1.sb, sesion = {};
+prueba('Pruebas → Página de revisión', () => {
+	const t1 = cargar(), G1 = t1.global('Game'), W = t1.sb.window || t1.sb, sesion = {};
 	const boton = datos => ({getAttribute: a => a in datos ? datos[a] : null});
-	W.sessionStorage = {setItem: (k, v) => { sesion[k] = v; }}; W.location = {href: ''};
-	G1.Clave.abierta = true; G1.Titulo.irA('pruebas'); G1.Titulo.accion(boton({'data-ir': 'revision'}));
-	eq([G1.Titulo.panel, G1.Clave.abierta], ['revision', true], 'el submenú no vuelve a pedir la contraseña');
-	G1.Titulo.accion(boton({'data-revision': 'historia'}));
-	eq([sesion['trika.revisor'], W.location.href], ['1', 'revision/index.html#historia']);
-	const v = G1.Aventura.vacio(); v.nudos = 9; G1.Aventura.guardar(v);
-	W.confirm = () => false; G1.Titulo.accion(boton({'data-reiniciar-historia': ''})); eq(G1.Aventura.leer().nudos, 9, 'sin confirmar no borra');
-	W.confirm = () => true; G1.Titulo.accion(boton({'data-reiniciar-historia': ''})); eq(G1.Aventura.leer().nudos, 0);
-	G1.Titulo.atras(); eq(G1.Titulo.panel, 'pruebas');
+	conAlmacen(t1); W.sessionStorage = {setItem: (k, v) => { sesion[k] = v; }}; W.location = {href: ''};
+	G1.Clave.abierta = true; G1.Titulo.irA('pruebas'); G1.Titulo.accion(boton({'data-revision': 'inicio'}));
+	eq([sesion['trika.revisor'], W.location.href], ['1', 'revision/index.html#inicio']);
 	const raiz = path.join(__dirname, '..'), html = fs.readFileSync(path.join(raiz, 'revision/index.html'), 'utf8');
 	if (!/trika\.revisor/.test(html) || /h[ií]per ?rar|legendari|tools\/arte/i.test(html)) throw new Error('página de revisión sin puerta o con datos reservados: npm run revision');
 	const faltan = Array.from(new Set(html.match(/\.\.\/(img|sounds)\/[^"\\)']+/g))).filter(r => !fs.existsSync(path.join(raiz, 'revision', decodeURIComponent(r))));
@@ -373,6 +368,7 @@ prueba('niveles de IA: panel «Contra la CPU», nivel guardado, ciclo del menú 
 	if (!/id="titulo-cpu"/.test(html) || !/data-ir="cpu"/.test(html)) throw new Error('falta el panel titulo-cpu');
 	for (const n of Object.keys(G1.NIVELES_IA)) if (!html.includes('data-nivel="' + n + '"')) throw new Error('falta el botón ' + n);
 	const boton = datos => ({getAttribute: a => a in datos ? datos[a] : null});
+	almacen['trika.progreso'] = JSON.stringify({victorias: {APRENDIZ: 1}});   // los niveles se abren en orden
 	G1.Titulo.accion(boton({'data-nivel': 'GUARDIAN'}));
 	eq(almacen['trika.nivelIA'], 'GUARDIAN'); eq([G1.modo, G1.settings.AI_OPPONENT], ['cpu', 'GUARDIAN'], 'elegir nivel guarda y empieza');
 	eq(G1.nombreIA('GUARDIAN'), 'Guardián'); eq(G1.nombreIA('BALANCED'), 'Balanceada');
@@ -387,7 +383,7 @@ prueba('niveles de IA: panel «Contra la CPU», nivel guardado, ciclo del menú 
 });
 
 prueba('Novato juega sin elementos; esas reglas no pasan a otro nivel, modo, título ni a lo guardado', () => {
-	const t1 = cargar(), G1 = t1.global('Game'), E1 = t1.global('Engine'), almacen = conAlmacen(t1);
+	const t1 = cargar(), G1 = t1.global('Game'), E1 = t1.global('Engine'), almacen = conAlmacen(t1, {'trika.progreso': '{"victorias":{"INICIADO":1}}'});
 	const ver = () => [G1.ELEMENTAL, G1.BONUS_ELEMENTAL, G1.BONUS_VINCULO], hay = s => E1.createGame({rules: G1, seed: s, catalog: G1.CARTAS}).elements;
 	const con = [true, true, true], sin = [false, false, false], empieza = n => { G1.guardarNivel(n); G1.aplicarModo('cpu'); };
 	empieza('NOVATO'); eq(ver(), sin); for (let s = 1; s < 6; s++) eq((hay(s) || []).filter(Boolean).length, 0, 'casillas con elemento');

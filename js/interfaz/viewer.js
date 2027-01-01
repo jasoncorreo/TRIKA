@@ -16,6 +16,7 @@ Game.Menu = {
 	open: function() {
 		var panel = document.getElementById("menu-panel");
 		if (panel && panel.hidden) Game.Sound.play("PANEL_OPEN");
+		if (panel && panel.hidden && Game.BancoUI) Game.BancoUI.menu();   // herramientas de prueba, si es un duelo de prueba
 		if (panel && panel.hidden && Game.Abandonar) Game.Abandonar.menu();   // Rendirse / Abandonar según haya partida en curso
 		if (panel)
 			panel.hidden = false;

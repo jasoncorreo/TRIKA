@@ -1824,3 +1824,87 @@ input, textarea { -webkit-touch-callout: default; -webkit-user-select: text; use
 	#tienda .ti-tendero.dos { flex-wrap: wrap; justify-content: center; }
 	#tienda .ti-tendero.dos p { flex: 1 1 100%; }
 }
+
+/* ---------- PREMIOS y BANCO DE PRUEBAS (js/interfaz/premios.js, js/interfaz/banco_ui.js) ---------- */
+#premios, #banco { position: fixed; inset: 0; z-index: 15; overflow-y: auto; background: rgba(8, 9, 15, 0.985); color: #e2dccb; font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif; font-size: 16px; line-height: 1.45; }
+#premios { z-index: 16; }   /* se abre también desde el banco */
+#premios[hidden], #banco[hidden], #banco-mesa[hidden], #menu-banco[hidden] { display: none; }
+#premios .av-diario, #banco .av-diario { padding: calc(20px + env(safe-area-inset-top, 0px)) 22px calc(40px + env(safe-area-inset-bottom, 0px)); }
+#banco .bp-caja { width: min(1060px, 100%); }
+#premios .pr-caja { width: min(860px, 100%); }
+.pestanas { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 12px; }
+.av-diario .pestanas button { padding: 6px 14px; }
+.av-diario .pestanas button[aria-pressed=true], #banco .bp-fila button[aria-pressed=true] { color: #1b1606; background: #e0b85a; border-color: #ffe29a; }
+#premios .pr-intro { margin: 8px 0 0; color: #b9bdca; }
+#premios .pr-vacio { max-width: 52ch; color: #b9bdca; }
+#premios .pr-cartas img { flex: none; width: 56px; height: 56px; object-fit: cover; border-radius: 6px; }
+#premios .pr-cuerpo > section:first-child h3, #premios .pr-cuerpo > .mochila > section > h3 { margin-top: 12px; }
+#premios .pr-cuerpo > .mochila > section > h3 { display: none; }
+#banco h3 { margin: 24px 0 8px; }
+#banco h4 { margin: 14px 0 6px; font-weight: 400; color: #d9ccae; }
+#banco section > p { max-width: 75ch; color: #b9bdca; }
+#banco section > p b { color: #f2e8cf; font-weight: 400; }
+#banco .bp-dicho { min-height: 1.5em; margin: 4px 0 0; color: #9fe0a8; }
+#banco .bp-estado { margin: 6px 0 0; padding: 12px 16px 4px; border: 1px solid #4a4636; border-radius: 8px; background: #141828; }
+#banco .bp-estado.si { border-color: #c98a3a; background: #2c2110; }
+#banco .bp-estado p { margin: 0 0 10px; max-width: 80ch; }
+#banco .bp-estado b { font-weight: 400; color: #ffd766; }
+#banco .bp-fila { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+#banco button small { display: block; margin-top: 2px; color: #a9aec0; font-size: 14px; line-height: 1.25; }
+#banco button[aria-pressed=true] small { color: #4a3a10; }
+#banco button.oro { color: #f6e7b8; background: linear-gradient(#6a5424, #45360f); border-color: #d4b05a; }
+#banco .bp-rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+#banco .bp-rejilla button { padding: 8px 12px; text-align: left; background: #1b2030; }
+#banco button:hover:not([aria-pressed=true]) { border-color: #d4b05a; }
+#banco .bp-rival { display: grid; grid-template-columns: 52px 1fr; column-gap: 12px; align-content: center; align-items: center; }
+#banco .bp-rival b { font-weight: 400; color: #f2e8cf; line-height: 1.2; }
+#banco .bp-rival .bp-foto { grid-row: 1 / span 2; }
+#banco .bp-rival b:last-child { grid-row: 1 / span 2; }
+#banco .bp-foto { display: grid; place-items: center; width: 52px; height: 52px; box-sizing: border-box; overflow: hidden; border: 2px solid; border-radius: 50%; background: #0f1220; font-size: 22px; }
+#banco .bp-foto img { width: 190%; height: 190%; object-fit: cover; object-position: 50% 0; transform: translateY(24%); }
+#banco .bp-foto img.cara { width: 100%; height: 100%; transform: none; }
+#banco .bp-lista { margin: 0 0 8px; }
+#banco .bp-pliega { width: 100%; text-align: left; background: #1b2030; }
+#banco .bp-lista > .bp-fila, #banco .bp-lista > .bp-galeria { margin: 10px 0 16px; }
+#banco .bp-galeria { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+#banco .bp-mini { display: flex; flex-direction: column; gap: 6px; padding: 8px; text-align: center; font-size: 14px; line-height: 1.25; background: #1b2030; }
+#banco .bp-mini img { width: 100%; height: 110px; object-fit: contain; }
+#banco .bp-adorno { margin: 0; padding: 10px; text-align: center; font-size: 14px; border: 1px solid #4a4636; border-radius: 6px; background: #1b2030; }
+#banco .bp-adorno canvas { width: 110px; height: 110px; }
+#banco .bp-adorno .mo-ulu { display: grid; place-items: center; height: 110px; }
+#banco .bp-adorno .mo-ulu svg { width: 80px; height: auto; overflow: visible; }
+#banco .bp-lupa { position: fixed; inset: 0; z-index: 2; width: 100%; padding: 16px; border: 0; border-radius: 0; background: rgba(4, 5, 10, 0.94); cursor: zoom-out; }
+#banco .bp-lupa img { max-width: 100%; max-height: 100%; object-fit: contain; }
+#banco .bp-quien { display: grid; grid-template-columns: 300px 1fr; gap: 24px; align-items: start; }
+#banco .bp-retrato { display: flex; align-items: flex-end; justify-content: center; height: 420px; overflow: hidden; border-radius: 10px; background: radial-gradient(circle at 50% 35%, #2b3350, #10131f 75%); }
+#banco .bp-retrato img, #banco .bp-retrato svg { max-width: 100%; max-height: 100%; height: auto !important; margin: 0 !important; }
+#banco .bp-quien h3 { margin: 6px 0; font-size: 26px; color: #f0cf7a; }
+#banco .bp-tablas { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px 28px; align-items: start; }
+#banco table { width: 100%; border-collapse: collapse; }
+#banco caption { padding: 6px 0; text-align: left; color: #d9ccae; }
+#banco th, #banco td { padding: 5px 0; border-bottom: 1px solid #2b3044; font-weight: 400; text-align: left; vertical-align: top; }
+#banco td { padding-left: 14px; text-align: right; color: #f0cf7a; }
+#banco-aviso { margin: 18px 0 0; padding: 8px 12px; border: 1px solid #c98a3a; border-radius: 6px; background: rgba(60, 42, 12, 0.85); color: #ffe6a6; font-size: max(14px, 1.9vh); }
+#titulo #banco-aviso button { display: inline; width: auto; padding: 4px 10px; font-size: inherit; letter-spacing: 0; }
+#banco-aviso[hidden] { display: none; }
+#menu-banco em { font-style: normal; color: #5fb0ff; }
+#banco-mesa { position: fixed; left: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); width: 20vw; z-index: 14; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box; padding: 8px 10px; border: 1px solid #6b6040; border-radius: 8px; background: rgba(14, 16, 26, 0.95); color: #e2dccb; font: 16px Georgia, "Palatino Linotype", serif; }
+#banco-mesa label { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 8px; }
+#banco-mesa select { max-width: 18vw; }
+#banco-mesa select, #banco-mesa button { min-height: 40px; padding: 6px 12px; font: inherit; color: #e2dccb; background: #2a3044; border: 1px solid #6b6040; border-radius: 6px; }
+@media (max-width: 700px) {
+	#premios .av-diario, #banco .av-diario { padding-left: 14px; padding-right: 14px; }
+	#banco .bp-rejilla { grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 8px; }
+	#banco .bp-rival { grid-template-columns: 44px 1fr; column-gap: 8px; }
+	#banco .bp-foto { width: 44px; height: 44px; }
+	#banco .bp-galeria { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+	#banco .bp-quien { grid-template-columns: 1fr; gap: 12px; }
+	#banco .bp-retrato { height: 300px; }
+	.pestanas { gap: 6px; }
+	.av-diario .pestanas button { padding: 6px 10px; font-size: 15px; }
+}
+/* de pie, sobre la mano (que en la mesa no se usa): el tablero, la vida y el maná quedan a la vista */
+@media (orientation: portrait) {
+	#banco-mesa { left: 50%; bottom: 13.5vh; transform: translateX(-50%); width: auto; max-width: calc(100vw - 16px); }
+	#banco-mesa select { max-width: 52vw; }
+}

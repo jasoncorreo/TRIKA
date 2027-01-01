@@ -284,7 +284,7 @@ function Game() {
 	}
 	/** Whether or not a person can act now: their turn, no animation in progress, game not over. */
 	function canAct() {
-		return init && !auctionBusy() && isHumanTurn() && anim === undefined && !isGameOver() && abilityQueue.length === 0 &&
+		return init && !Game.Banco.mesaPuesta && !auctionBusy() && isHumanTurn() && anim === undefined && !isGameOver() && abilityQueue.length === 0 &&
 			(Game.modo !== "red" || (Game.Red.sesion !== null && Game.Red.sesion.puedeActuar())) &&   // red: pausa o propuesta sin confirmar = nadie actúa
 			(Game.modo !== "tutorial" || Game.Tutorial.puedeActuar());   // Aprende TRIKA: solo en los pasos de jugar (no en los globos informativos ni tras un fallo)
 	}
@@ -501,7 +501,7 @@ function Game() {
 		if (Game.Victorias) Game.Victorias.alEventos(events, state);   // VICTORIA_NEXOS / VICTORIA_TRIADA: auras, marcadores y su sonido, a su tiempo
 		if (Game.modo === "tutorial")
 			Game.Tutorial.alEventos(events, state);   // APRENDER: avanza los pasos y la meta
-		if (Game.Consejos)
+		if (Game.Consejos && !Game.Banco.mesaPuesta)
 			Game.Consejos.alEventos(events, state);   // CONSEJOS DE LA GUÍA: los nuevos esperan a que acabe la animación
 		if (Game.Globos) Game.Globos.alEventos(events, state);   // AVENTURA: frases del rival
 		if (Game.Progreso)
@@ -947,6 +947,53 @@ function Game() {
 
 	// ---------------------------------------------------------------- bucle
 
+	/** BANCO DE PRUEBAS: la IA juega también por la persona («ver el duelo»), con una pausa para que se vea cada jugada. */
+	var esperaSola = 0;
+	function jugarSola(delta) {
+		if (isGameOver() || animacionEnCurso() && !Game.Auction.isBusy()) { esperaSola = 0; return; }
+		esperaSola += delta;
+		if (esperaSola < 700) return;
+		esperaSola = 0;
+		if (init && Game.Auction.isBusy()) { if (Game.Auction.stage === "azul") Game.Auction.autoBid(); }
+		else if (canAct() && state.turn === Game.PLAYER) keyPress("auto");
+	}
+	/** BANCO DE PRUEBAS: la partida acaba ya, ganando o perdiendo. @return {bool} true si se pudo */
+	this.terminarYa = function(gana) {
+		if (!Game.Banco.enPartida() || state === undefined || !init || isGameOver()) return false;
+		cancelarIA();
+		if (!act({type: "rendirse", player: gana ? Game.OPPONENT : Game.PLAYER})) return false;
+		Game.Auction.close();
+		forceRender = true;
+		return true;
+	};
+	/** MESA DE EFECTOS (Banco de pruebas): llena el tablero con cartas de los dos mazos y enseña un efecto inventado. La partida no se juega ni se guarda. */
+	var mesaCartas, mesaVez = 0;
+	function ponerMesa() {
+		if (!mesaCartas || mesaCartas.estado !== state) {
+			mesaCartas = state.player.deck.splice(-8);
+			state.opponent.deck.splice(-8).forEach(function(c, i) { mesaCartas.splice(i * 2 + 1, 0, c); });
+			mesaCartas.estado = state;
+		}
+		mesaCartas.forEach(function(c, p) { c.owner = (p + (p >> 2)) % 2 === 0 ? Game.PLAYER : Game.OPPONENT; c.position = p; c.isNewColor = false; state.board[p] = c; });
+	}
+	this.efectoDeMesa = function(id) {
+		var vez = ++mesaVez, l, partida = state;
+		if (!Game.Banco.mesaPuesta || state === undefined || !init) return false;
+		Game.FX.clear();
+		Game.Sound.cancel();
+		message = undefined; messageQueue = [];
+		ponerMesa();
+		Game.Victorias.sincronizar(state);
+		l = id ? Game.Banco.eventosDe(id, mesaCartas) : [];
+		l.forEach(function(e) {
+			if (e.type === "capture") e.card.owner = e.owner;
+			if (e.type === "lines" || e.type === "fullBoard") e.positions.forEach(function(p) { state.board[p] = undefined; });
+		});
+		handleEvents(l);
+		if (l.length) setTimeout(function() { if (vez === mesaVez && state === partida && Game.Banco.mesaPuesta) { ponerMesa(); forceRender = true; } }, 5200 + 700 * l.length);
+		return true;
+	};
+
 	this.update = function() {
 		if (Game.modo === "red") {   // red: latidos, pausa y acciones pendientes (también mientras el anfitrión espera en el título)
 			Game.Red.tick();
@@ -961,6 +1008,7 @@ function Game() {
 		if (Game.PilaMano.actualizar(delta, {p: state.player.hand.length, o: state.opponent.hand.length}, state.turn, (init && isHumanTurn()) ? selectedCard : -1))
 			forceRender = true;
 		actualizarPista();
+		if (Game.Banco.auto && Game.Banco.enPartida()) jugarSola(delta);
 		if (aiPensando && (isGameOver() || state !== aiPensandoEstado || state.turn !== Game.OPPONENT || !Game.settings.OPPONENT_AI))
 			cancelarIA();   // la partida acabó o cambió mientras la IA pensaba
 
@@ -1015,7 +1063,7 @@ function Game() {
 		// APRENDE TRIKA y CONSEJOS: el globo de la guía actúa cuando no hay animación en marcha
 		if (Game.modo === "tutorial")
 			Game.Tutorial.tick(delta, animacionEnCurso());
-		if (Game.Consejos)
+		if (Game.Consejos && !Game.Banco.mesaPuesta)
 			Game.Consejos.tick(delta, animacionEnCurso());
 		if (Game.Globos) Game.Globos.tick(delta, animacionEnCurso());
 
@@ -1189,7 +1237,7 @@ function Game() {
 		}
 
 		// opponent turn (its AI)
-		if (state.turn == Game.OPPONENT && Game.settings.OPPONENT_AI) {
+		if (state.turn == Game.OPPONENT && Game.settings.OPPONENT_AI && !Game.Banco.mesaPuesta) {
 			var opponentHand = state.opponent.hand;
 			if (timer == 0 && !aiPensando) {  // calculate next move (the AI may sacrifice cards first)
 				aiUpdate(opponentAI, Game.OPPONENT, true);
@@ -1283,7 +1331,7 @@ function Game() {
 		if (Game.enMenu || state === undefined)
 			return;   // las teclas son del menú principal
 		// fuera del modo de pruebas no hay carta extra ni asistencia de la IA (F1)
-		if ((key === "draw" || key === "auto") && !Game.esPruebas())
+		if ((key === "draw" || key === "auto") && !Game.esPruebas() && !(key === "auto" && Game.Banco.enPartida()))   // en el Banco de pruebas, F1 sí
 			return;
 		if ((isGameOver() &&
 			textAlpha >= 1 && anim === undefined && key == "select")) {
@@ -1301,7 +1349,7 @@ function Game() {
 
 		// SUBASTA DE INICIO: F1 elige con la IA la oferta del jugador que está escribiendo
 		if (key === "auto" && init && Game.Auction.isBusy()) {
-			if (!Game.esPruebas()) return;   // la asistencia F1 es solo de Pruebas
+			if (!Game.esPruebas() && !Game.Banco.enPartida()) return;   // la asistencia F1 es solo de Pruebas
 			Game.Auction.autoBid();
 			return;
 		}
@@ -1936,6 +1984,7 @@ function Game() {
 				newHand = false; init = true;   // las escenas se montan directamente: sin reparto animado
 			} else if (Game.Mazos && Game.ALBUM) options.mazosIds = {player: Game.Mazos.mazoInicial(), opponent: null};   // el examen, con el mismo mazo que se ha ido conociendo
 		}
+		if (Game.Banco.mesaPuesta) { newHand = false; init = true; }   // mesa de efectos: sin reparto animado
 		// CARTAS DE LAS PERSONAS (23-dic-2026): quien juega sin mazo propio recibe uno al azar de cartas con criatura e ilustración; la IA, cualquiera de los 100
 		var personas = !options.catalog ? [] : (Game.modo === "red" || Game.modo === "local") ? ["player", "opponent"] :
 			(Game.modo === "cpu" || (leccion && leccion.real)) ? ["player"] : [], alAzar = {}, lado;
@@ -1948,7 +1997,7 @@ function Game() {
 		if (Game.modo === "cpu") options = Game.Trama.opciones(options);   // HISTORIA: al repetir un duelo imposible, tu mazo en otro orden
 		state = Engine.createGame(options);
 		for (lado in alAzar) { state.deckInfo[lado].fuente = "aleatorio"; state.deckInfo[lado].set = alAzar[lado] || undefined; }
-		if (Game.Historial && Game.modo === "cpu" && (Game.Trama.escrito() || Game.Trama.prueba)) Game.Historial.actual = null;   // no es una partida que sirva para medir
+		if (Game.Historial && (Game.Banco.activo() || Game.modo === "cpu" && (Game.Trama.escrito() || Game.Trama.prueba))) Game.Historial.actual = null;   // no es una partida que sirva para medir
 		else if (Game.Historial) Game.Historial.empezar(state, Game.modo, options);
 		if (leccion && !leccion.real && !Game.Tutorial.montar(state, escena) && window.console && console.warn)
 			console.warn("TRIKA (Aprende): la escena no se pudo montar del todo: falta alguna carta en los mazos");

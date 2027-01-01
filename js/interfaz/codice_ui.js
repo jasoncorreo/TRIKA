@@ -9,15 +9,18 @@ Game.CodiceUI = {
 	SOMBRAS: 3,   // siluetas «???» como mucho
 	imagen: function(p) { return "img/aventura/codice/" + p.id + ".webp"; },
 	html: function(v, elegida) {
+		return '<div class="av-diario av-codice"><header><h2>Códice</h2><button type="button" data-av="cerrar-diario">Volver al mapa</button></header>' + Game.CodiceUI.htmlPiezas(v, elegida) + "</div>";
+	},
+	/** La pieza que se mira y todas las demás (también en la pantalla «Premios» del Invocador). */
+	htmlPiezas: function(v, elegida) {
 		var C = Game.CodiceUI, esc = Game.Tutorial.esc, tengo, vistas, ocultas, p = Game.Codice.buscar(elegida), e = p && Game.Codice.estado(p, v);
 		var por = function(q) { return Game.CODICE.filter(function(x) { return Game.Codice.estado(x, v) === q; }); };
 		tengo = v.codice.map(Game.Codice.buscar); vistas = por("vista"); ocultas = por("oculta").slice(0, C.SOMBRAS);
-		return '<div class="av-diario av-codice"><header><h2>Códice</h2><button type="button" data-av="cerrar-diario">Volver al mapa</button></header>' +
-			(p && e !== "oculta" ? '<section class="cx-ficha ' + e + '"><img src="' + C.imagen(p) + '" alt=""><div><h3>' + (e === "obtenida" ? esc(p.nombre) : "Sin nombre todavía") + "</h3><p>" + esc(e === "obtenida" ? p.texto : p.pista) + "</p>" +
+		return (p && e !== "oculta" ? '<section class="cx-ficha ' + e + '"><img src="' + C.imagen(p) + '" alt=""><div><h3>' + (e === "obtenida" ? esc(p.nombre) : "Sin nombre todavía") + "</h3><p>" + esc(e === "obtenida" ? p.texto : p.pista) + "</p>" +
 				(e === "vista" && p.de.precio ? "<p>" + esc(Game.Nombres.de(p.de.tienda, v)) + " pide " + Game.Economia.cr(p.de.precio) + ".</p>" : "") + "</div></section>" :
 				'<p class="cx-intro">' + (tengo.length ? "Lo que los caminos te han dejado. Toca una pieza para recordarla." : "Aún está vacío. Los caminos dejan cosas a quien los recorre.") + "</p>") +
 			'<div class="cx-piezas">' + tengo.map(function(x) { return C.boton(x, "obtenida", elegida); }).join("") + vistas.map(function(x) { return C.boton(x, "vista", elegida); }).join("") +
-			ocultas.map(function() { return '<span class="cx-pieza oculta" aria-label="Pieza desconocida"><i aria-hidden="true">?</i><em>???</em></span>'; }).join("") + "</div></div>";
+			ocultas.map(function() { return '<span class="cx-pieza oculta" aria-label="Pieza desconocida"><i aria-hidden="true">?</i><em>???</em></span>'; }).join("") + "</div>";
 	},
 	boton: function(p, e, elegida) {
 		var n = e === "obtenida" ? Game.Tutorial.esc(p.nombre) : "Vista";

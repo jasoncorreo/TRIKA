@@ -45,8 +45,46 @@ Game.MochilaUI = {
 		});
 	},
 
+	// ---------------------------------------------------------------- partes (también las usa la pantalla «Premios» del Invocador, js/interfaz/premios.js)
+	/** Lo que se le ha añadido al Álbum, con el botón para abrir cada libro. */
+	htmlLibros: function(v) {
+		var M = Game.MochilaUI, esc = Game.Tutorial.esc, l = Game.BAZAR.album.funciones.filter(function(x) { return v.album.f.indexOf(x.id) >= 0; });
+		return l.length ? '<ul class="mo-lista">' + l.map(function(x) { return "<li>" + M.icono(x.id) + "<div><b>" + esc(x.nombre) + "</b><br><small>" + esc(x.texto) + "</small>" + (Game.Fichas.LIBROS[x.id] ? '<br><button type="button" data-av="' + x.id + '">Abrir el libro</button>' : "") + "</div></li>"; }).join("") + "</ul>" : "";
+	},
+	/** Mapas del tesoro y llaves comprados. */
+	htmlMapas: function(v) {
+		var M = Game.MochilaUI, B = Game.Bazar, A = Game.Aventura, esc = Game.Tutorial.esc;
+		var l = v.mapas.map(function(id) { var m = B.mapaDe(id); return "<li" + (v.mapa === id ? ' class="toca"' : "") + ">" + M.icono("mapa") + "<div><b>" + esc(m.nombre) + "</b><br><small>" + (v.mapa === id ? "Marca un lugar en " + esc(A.regionDe(id) ? A.grafo(A.regionDe(id)).nombre : "el mundo") + ". Alguien habrá llegado antes." : "Ya fuiste. El mapa está lleno de huellas de sapo.") + "</small></div></li>"; })
+			.concat(v.compras.map(function(id) { var x = B.de("llaves", id); return "<li>" + M.icono("llave") + "<div><b>" + esc(x.nombre) + "</b><br><small>" + esc(x.texto) + "</small></div></li>"; }));
+		return l.length ? '<section><h3>Mapas y llaves</h3><ul class="mo-lista">' + l.join("") + "</ul></section>" : "";
+	},
+	htmlEncargos: function(v) {
+		var esc = Game.Tutorial.esc, l = v.objetos.map(function(id) { return Game.Objetos.buscar(id); }).filter(Boolean);
+		return l.length ? '<section><h3>Encargos</h3><ul class="mo-lista">' + l.map(function(o) { return "<li>" + Game.TiendaUI.icono(o.id) + "<div><b>" + esc(o.nombre) + "</b><br><small>" + esc(o.texto) + "</small></div></li>"; }).join("") + "</ul></section>" : "";
+	},
+	/** Los adornos comprados o ganados, para ponérselos y quitárselos. */
+	htmlAdornos: function(v) {
+		var M = Game.MochilaUI, esc = Game.Tutorial.esc, h = ["<section><h3>Adornos</h3>" + (v.adornos.length ? "<p>Lo que te pongas se ve en todos los modos de juego, y solo en tu pantalla.</p>" : "<p>Todavía no tienes ninguno. Hay tableros, fundas, bordes, álbumes y alguna cosa para " + esc(Game.GUIDE_NAME) + ".</p>")];
+		if (v.adornos.length && !Game.Adornos.activos()) h.push('<p class="av-falta">Los adornos están apagados en Opciones → Efectos y ayudas.</p>');
+		Game.Adornos.TIPOS.forEach(function(tipo) {
+			var l = v.adornos.map(function(id) { return Game.Bazar.de("adornos", id); }).filter(function(a) { return a.tipo === tipo; });
+			if (l.length) h.push("<h4>" + esc(Game.Adornos.NOMBRE[tipo]) + '</h4><div class="mo-adornos">' + l.map(function(a) {
+				var si = Game.Adornos.elegido(tipo) === a.id;
+				return '<button type="button" data-av="adorno" data-npc="' + a.id + '" aria-pressed="' + si + '" title="' + esc(a.texto) + '">' + M.muestra(a) + "<b>" + esc(a.nombre) + "</b><span>" + (si ? "Puesto" : "Ponértelo") + "</span></button>";
+			}).join("") + "</div>");
+		});
+		return h.join("") + "</section>";
+	},
+	htmlRecuerdos: function(v) {
+		var M = Game.MochilaUI, esc = Game.Tutorial.esc, l = Object.keys(v.chatarra);
+		return l.length ? '<section><h3>Recuerdos de Moxy</h3><p>No sirven para nada. Ocupan sitio.</p><ul class="mo-lista">' + l.map(function(id) {
+			var t = Game.Bazar.de("chatarra", id), n = v.chatarra[id];
+			return "<li>" + M.icono("trasto") + "<div><b>" + esc(t.nombre) + "</b>" + (n > 1 ? " × " + n : "") + "<br><small>" + esc(t.texto) + "</small></div></li>";
+		}).join("") + "</ul></section>" : "";
+	},
+
 	html: function(v) {
-		var M = Game.MochilaUI, B = Game.Bazar, D = Game.BAZAR, A = Game.Aventura, esc = Game.Tutorial.esc, h = [], t, l, n, tipos = Object.keys(D.billetes).filter(function(x) { return v.billetes[x]; });
+		var M = Game.MochilaUI, B = Game.Bazar, D = Game.BAZAR, A = Game.Aventura, esc = Game.Tutorial.esc, h = [], t, l, tipos = Object.keys(D.billetes).filter(function(x) { return v.billetes[x]; });
 		h.push('<div class="av-diario mochila"><header><h2>Mochila</h2><button type="button" data-av="cerrar-diario">Volver al mapa</button></header>');
 		h.push("<section><h3>Billetes</h3>" + (tipos.length ? "" : "<p>No te queda ninguno. En las tiendas los hay de tren, de barco y de barco volador: te llevan de golpe a lugares que ya conoces.</p>"));
 		tipos.forEach(function(x) {
@@ -57,31 +95,10 @@ Game.MochilaUI = {
 		});
 		h.push("</section>");
 		t = Game.Album.espacio(null, v.album);
-		l = D.album.funciones.filter(function(x) { return v.album.f.indexOf(x.id) >= 0; }).map(function(x) { return "<li>" + M.icono(x.id) + "<div><b>" + esc(x.nombre) + "</b><br><small>" + esc(x.texto) + "</small>" + (Game.Fichas.LIBROS[x.id] ? '<br><button type="button" data-av="' + x.id + '">Abrir el libro</button>' : "") + "</div></li>"; });
 		h.push("<section><h3>Tu Álbum</h3><p>" + (t.guardadas ? (t.guardadas === 1 ? "Hay 1 carta en depósito" : "Hay " + t.guardadas + " cartas en depósito") + ": Nell guarda lo que no cabe. En las tiendas venden páginas nuevas." : t.libres ? (t.libres === 1 ? "Queda sitio para 1 carta más." : "Queda sitio para " + t.libres + " cartas más.") : "No queda sitio. En las tiendas venden páginas nuevas.") +
-			(v.album.m ? " Tienes " + (v.album.m === 1 ? "un estuche" : v.album.m + " estuches") + " de mazo." : "") + "</p>" + (l.length ? '<ul class="mo-lista">' + l.join("") + "</ul>" : "") + "</section>");
+			(v.album.m ? " Tienes " + (v.album.m === 1 ? "un estuche" : v.album.m + " estuches") + " de mazo." : "") + "</p>" + M.htmlLibros(v) + "</section>");
 		if (v.bolsa) h.push('<section><h3>Bolsa para el pasaje</h3><ul class="mo-lista"><li>' + M.icono("bolsa") + "<div><b>" + Game.Economia.cr(v.bolsa) + "</b><br><small>La guarda " + esc(Game.GUIDE_NAME) + ". Solo paga el viaje a Ferrum.</small></div></li></ul></section>");
-		l = v.mapas.map(function(id) { var m = B.mapaDe(id); return "<li" + (v.mapa === id ? ' class="toca"' : "") + ">" + M.icono("mapa") + "<div><b>" + esc(m.nombre) + "</b><br><small>" + (v.mapa === id ? "Marca un lugar en " + esc(A.regionDe(id) ? A.grafo(A.regionDe(id)).nombre : "el mundo") + ". Alguien habrá llegado antes." : "Ya fuiste. El mapa está lleno de huellas de sapo.") + "</small></div></li>"; })
-			.concat(v.compras.map(function(id) { var x = B.de("llaves", id); return "<li>" + M.icono("llave") + "<div><b>" + esc(x.nombre) + "</b><br><small>" + esc(x.texto) + "</small></div></li>"; }));
-		if (l.length) h.push('<section><h3>Mapas y llaves</h3><ul class="mo-lista">' + l.join("") + "</ul></section>");
-		l = v.objetos.map(function(id) { return Game.Objetos.buscar(id); }).filter(Boolean);
-		if (l.length) h.push('<section><h3>Encargos</h3><ul class="mo-lista">' + l.map(function(o) { return "<li>" + Game.TiendaUI.icono(o.id) + "<div><b>" + esc(o.nombre) + "</b><br><small>" + esc(o.texto) + "</small></div></li>"; }).join("") + "</ul></section>");
-		h.push("<section><h3>Adornos</h3>" + (v.adornos.length ? "<p>Lo que te pongas se ve en todos los modos de juego, y solo en tu pantalla.</p>" : "<p>Todavía no tienes ninguno. Hay tableros, fundas, bordes, álbumes y alguna cosa para " + esc(Game.GUIDE_NAME) + ".</p>"));
-		if (v.adornos.length && !Game.Adornos.activos()) h.push('<p class="av-falta">Los adornos están apagados en Opciones → Efectos y ayudas.</p>');
-		Game.Adornos.TIPOS.forEach(function(tipo) {
-			l = v.adornos.map(function(id) { return B.de("adornos", id); }).filter(function(a) { return a.tipo === tipo; });
-			if (l.length) h.push("<h4>" + esc(Game.Adornos.NOMBRE[tipo]) + '</h4><div class="mo-adornos">' + l.map(function(a) {
-				var si = Game.Adornos.elegido(tipo) === a.id;
-				return '<button type="button" data-av="adorno" data-npc="' + a.id + '" aria-pressed="' + si + '" title="' + esc(a.texto) + '">' + M.muestra(a) + "<b>" + esc(a.nombre) + "</b><span>" + (si ? "Puesto" : "Ponértelo") + "</span></button>";
-			}).join("") + "</div>");
-		});
-		h.push("</section>");
-		l = Object.keys(v.chatarra);
-		if (l.length) h.push('<section><h3>Recuerdos de Moxy</h3><p>No sirven para nada. Ocupan sitio.</p><ul class="mo-lista">' + l.map(function(id) {
-			t = B.de("chatarra", id); n = v.chatarra[id];
-			return "<li>" + M.icono("trasto") + "<div><b>" + esc(t.nombre) + "</b>" + (n > 1 ? " × " + n : "") + "<br><small>" + esc(t.texto) + "</small></div></li>";
-		}).join("") + "</ul></section>");
-		return h.join("") + "</div>";
+		return h.join("") + M.htmlMapas(v) + M.htmlEncargos(v) + M.htmlAdornos(v) + M.htmlRecuerdos(v) + "</div>";
 	},
 
 	/** Sonido de cada viaje. */

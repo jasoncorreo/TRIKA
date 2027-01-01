@@ -32,11 +32,11 @@ Game.FinPartida = {
 	htmlAventura: function(r) {
 		var A = Game.Aventura, G = Game.GUIA_LINEAS, n = A.nodo(r.lugar), N = A.npc(r.npc), esc = Game.Tutorial.esc, g = r.ganador, p = r.premio, quien = A.sinNombre || N.nombre, l, h = [], nuevas = [], t = r.actividad && r.actividad.torneo;   // t: marcador de un torneo
 		var habla = function(quien, texto) { return /^\(.*\)$/.test(texto) ? "<p class=\"fin-frase\"><b>" + esc(quien) + "</b> <i>" + esc(texto.slice(1, -1)) + "</i></p>" : texto ? "<p class=\"fin-frase\"><b>" + esc(quien) + ":</b> «" + esc(texto) + "»</p>" : ""; };
-		h.push("<div class=\"fin-caja " + (g > 0 ? "gana" : (g < 0 ? "pierde" : "empata")) + "\"><p class=\"fin-rival\"><b>" + esc(quien) + "</b> <span>" + (Game.Espejo.es(r.npc) ? "Juega como tú" : Game.Progreso.estrellasHtml(A.rangoEn(r.npc, r.lugar)) + " " + esc(Game.NIVELES_IA[A.rangoEn(r.npc, r.lugar)].nombre)) + "</span></p>");
+		h.push("<div class=\"fin-caja " + (g > 0 ? "gana" : (g < 0 ? "pierde" : "empata")) + "\"><p class=\"fin-rival\"><b>" + esc(quien) + "</b> <span>" + (Game.Espejo.es(r.npc) ? "Juega como tú" : Game.Progreso.estrellasHtml(Game.Trama.nivel || A.rangoEn(r.npc, r.lugar)) + " " + esc(Game.NIVELES_IA[A.rangoEn(r.npc, r.lugar)].nombre)) + "</span></p>");
 		if (r.repite)   // un final que la historia no quiere: no vale, y se vuelve a jugar
-			return h.join("") + "<p>" + esc(Game.Trama.TEXTO_FIN) + "</p><div class=\"fin-botones\"><button type=\"button\" class=\"oro\" data-fin=\"revancha\">Volver a empezar</button><button type=\"button\" data-fin=\"" + (r.prueba ? "menu\">Menú" : "mapa\">Volver al mapa") + "</button></div></div>";
-		if (r.prueba)   // Pruebas → Historia
-			return h.join("") + "<p>Duelo de prueba: no se guarda nada.</p><div class=\"fin-botones\"><button type=\"button\" class=\"oro\" data-fin=\"revancha\">Otra vez</button><button type=\"button\" data-fin=\"menu\">Menú</button></div></div>";
+			return h.join("") + "<p>" + esc(Game.Trama.TEXTO_FIN) + "</p><div class=\"fin-botones\"><button type=\"button\" class=\"oro\" data-fin=\"revancha\">Volver a empezar</button><button type=\"button\" data-fin=\"" + (r.prueba ? "banco\">Banco de pruebas" : "mapa\">Volver al mapa") + "</button></div></div>";
+		if (r.prueba)   // Banco de pruebas
+			return h.join("") + habla(quien, A.frase(r.npc, g > 0 ? "al_perder" : "al_ganar", A.jugadas)) + "<p>Duelo de prueba: no se guarda nada.</p><div class=\"fin-botones\"><button type=\"button\" class=\"oro\" data-fin=\"revancha\">Otra vez</button><button type=\"button\" data-fin=\"banco\">Banco de pruebas</button></div></div>";
 		if (r.trama === "imposible")   // derrota programada: la historia sigue desde aquí, sin revancha
 			return h.join("") + habla(quien, A.frase(r.npc, "al_ganar", A.jugadas)) + "<p>Esta derrota no te quita coronas ni fama.</p><div class=\"fin-botones\"><button type=\"button\" class=\"oro\" data-fin=\"mapa\">" + (r.escena ? "Seguir la historia" : "Volver al mapa") + "</button></div></div>";
 		if (g) {
@@ -133,6 +133,7 @@ Game.FinPartida = {
 		if (Game.modo === "red") { Game.irAlMenuPrincipal(true); return; }
 		if (que === "revancha" || que === "siguiente") { if (Game.instance && Game.instance.nuevaPartida) Game.instance.nuevaPartida(); }
 		else if (que === "rival") { Game.Titulo.mostrar(); Game.Titulo.irA("cpu", Game.settings.AI_OPPONENT); }
+		else if (que === "banco") { Game.Titulo.mostrar(); Game.BancoUI.abrir(); }
 		else if (que === "mapa") { Game.Titulo.mostrar(); Game.Titulo.irA("jugar", "aventura"); Game.MapaUI.abrir(); }
 		else Game.Titulo.mostrar();
 	},

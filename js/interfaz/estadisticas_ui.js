@@ -79,7 +79,7 @@ Game.Clave = {
 	}
 };
 
-/** Panel de ESTADÍSTICAS (menú Pruebas → Estadísticas, o Ctrl+Mayús+H): datos de Game.Estadisticas con filtros, y el detalle de cada partida. */
+/** Panel de ESTADÍSTICAS (Banco de pruebas → Mecánicas, menú de la partida de pruebas o Ctrl+Mayús+H): datos de Game.Estadisticas con filtros, y el detalle de cada partida. */
 Game.EstadisticasUI = {
 	filtro: {modo: "personas", rival: "", jugador: "", version: "", reglas: "", motivo: ""},
 	orden: "usos",

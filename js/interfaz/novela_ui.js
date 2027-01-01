@@ -208,11 +208,11 @@ Game.NovelaUI = {
 
 	// ---------------------------------------------------------------- escena
 	/**
-	 * Abre una escena. o: {escena, sec, nodo, npc, repaso}; alFin({duelo, tienda, ir}, {cartas, hazanas}) se llama al acabar, ya cerrada y guardada.
+	 * Abre una escena. o: {escena, sec, nodo, npc, repaso, v: otro guardado con el que contarla (Banco de pruebas, siempre en repaso)}; alFin({duelo, tienda, ir}, {cartas, hazanas}) se llama al acabar, ya cerrada y guardada.
 	 * @return {boolean} false si la escena no existe
 	 */
 	abrir: function(o, alFin) {
-		var U = Game.NovelaUI, e = U.el(), S = Game.Novela.crear(o.escena, o.sec, Game.Aventura.leer(), o);
+		var U = Game.NovelaUI, e = U.el(), S = Game.Novela.crear(o.escena, o.sec, o.v || Game.Aventura.leer(), o);
 		if (!e || !S) return false;
 		U.S = S;
 		U.alFin = alFin || null;
@@ -221,7 +221,7 @@ Game.NovelaUI = {
 		U.fondo = ""; U.musica = ""; U.foco = ""; U.capa = 0;
 		U.reparto(Game.ESCENAS[o.escena].s[o.sec].concat(Game.ESCENAS[o.escena].s[o.y] || [])).forEach(U.precargar);
 		if (typeof Image !== "undefined" && !U.pedidas[U.DORSO]) (U.pedidas[U.DORSO] = new Image()).src = U.DORSO;
-		e.innerHTML = U.htmlBase(S.titulo, S.repaso);
+		e.innerHTML = U.htmlBase(S.titulo, S.repaso && !S.prueba);
 		e.className = (U.quieto() ? "quieto " : "") + "letra" + U.ajustes.letra;
 		e.hidden = false;
 		U.siguiente();
@@ -272,7 +272,7 @@ Game.NovelaUI = {
 			return;
 		}
 		// carta de la historia
-		tengo = Game.Album.estado(p.id) === "obtenida";
+		tengo = !S.prueba && Game.Album.estado(p.id) === "obtenida";
 		sella = p.sellar && !tengo && !U.quieto();
 		if (sella) {
 			U.sonar("CRYSTAL");

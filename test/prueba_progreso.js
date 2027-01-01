@@ -22,8 +22,6 @@ function nodo(id) {
 function el(id) { return els[id] || (els[id] = nodo(id)); }
 const botonesNivel = Object.keys(G.NIVELES_IA).map(n => { const b = nodo(); b.hidden = false; b.atr['data-nivel'] = n; return b; });
 el('titulo-cpu').querySelectorAll = sel => (sel === 'button[data-nivel]' ? botonesNivel : botonesNivel.filter(b => !b.disabled));
-const emPruebas = nodo();
-el('titulo-pruebas').querySelector = sel => (sel === 'button[data-desbloquear] em' ? emPruebas : null);
 t.sb.document.getElementById = el;
 
 const almacen = {};
@@ -33,11 +31,14 @@ function frames(n, cond) { for (let i = 0; i < n; i++) { game.update(); if (i % 
 function limpio() { for (const k in almacen) delete almacen[k]; P.partida = null; }
 const gana = (nivel, extra) => Object.assign({nivel: nivel, ganador: 1, sacrificios: 1, vidaMin: 12}, extra || {});
 
-prueba('desbloqueo: abiertos hasta Guardián; cada nivel se abre al ganar al anterior; el interruptor de Pruebas abre todos', () => {
+prueba('desbloqueo: solo el primero abierto; los demás, uno a uno y en orden, al ganar al anterior; el interruptor de Pruebas abre todos', () => {
 	const v = P.vacio();
-	eq(G.idsNivelesIA().map(n => P.desbloqueado(n, v, false)), [true, true, true, true, false, false]);
+	const abiertos = x => G.idsNivelesIA().map(n => P.desbloqueado(n, x, false) ? 1 : 0).join('');
+	eq(abiertos(v), '100000');
 	eq(P.requisito('HECHICERO'), 'Gana a Guardián para desbloquearlo');
-	for (const n of ['NOVATO', 'INICIADO', 'APRENDIZ']) eq(P.registrar(v, gana(n)).desbloquea, null, 'ganar a ' + n + ' no abre nada nuevo');
+	eq(P.registrar(v, gana('NOVATO')).desbloquea, 'INICIADO'); eq(abiertos(v), '110000', 'solo el siguiente'); eq(P.registrar(v, gana('NOVATO')).desbloquea, null, 'repetir no abre otro');
+	eq(P.registrar(v, gana('INICIADO')).desbloquea, 'APRENDIZ'); eq(P.registrar(v, gana('APRENDIZ')).desbloquea, 'GUARDIAN'); eq(abiertos(v), '111100');
+	eq(abiertos({victorias: {GUARDIAN: 1}}), '111110', 'quien ya había ganado a Guardián no pierde los de debajo'); eq(abiertos({victorias: {}, derrotas: {NOVATO: 5}}), '100000');
 	eq(P.registrar(v, Object.assign(gana('GUARDIAN'), {ganador: -1})).desbloquea, null, 'perder no abre');
 	eq(P.registrar(v, gana('GUARDIAN')).desbloquea, 'HECHICERO');
 	eq(P.registrar(v, gana('GUARDIAN')).desbloquea, null, 'solo la primera vez');
@@ -86,12 +87,10 @@ prueba('tarjetas de nivel: nombre, estrellas, frase y récord; los cerrados desh
 	cierto(!ap.disabled && !gu.disabled && he.disabled && le.disabled, 'Hechicero y Leyenda cerrados');
 	cierto(/🔒 Gana a Guardián/.test(he.innerHTML) && /cerrado/.test(he.className) && !/Récord/.test(he.innerHTML), 'candado con el requisito');
 	eq(G.Titulo.botones().length, 4, 'el teclado solo recorre los abiertos');
-	G.Titulo.irA('pruebas'); eq(emPruebas.textContent, 'No');
 	const boton = datos => ({disabled: false, getAttribute: a => (a in datos ? datos[a] : null)});
-	G.Titulo.accion(boton({'data-desbloquear': ''}));
-	eq([emPruebas.textContent, almacen['trika.desbloquearTodo']], ['Sí', '1']);
+	G.Progreso.alternarTodo(); eq(almacen['trika.desbloquearTodo'], '1');   // Banco de pruebas
 	G.Titulo.irA('cpu'); cierto(!he.disabled && !le.disabled, 'con el interruptor, todos abiertos');
-	G.Titulo.accion(boton({'data-desbloquear': ''})); eq(emPruebas.textContent, 'No');
+	G.Progreso.alternarTodo();
 	G.Titulo.irA('cpu'); cierto(le.disabled, 'apagado, vuelve el candado');
 	limpio();
 });

@@ -362,13 +362,6 @@ Game.Aventura = {
 		if (Game.Adornos) Game.Adornos.cargar();   // ya no se tiene ninguno
 		Game.Aventura.salir();
 	},
-	/** Pruebas → Aventura → «Reiniciar modo historia»: todo desde el prólogo; el Álbum, los mazos y el récord de Versus no se tocan. */
-	pedirReinicio: function() {
-		if (typeof window === "undefined" || typeof window.confirm !== "function") return false;
-		if (!window.confirm("La historia volverá a empezar desde el prólogo: se borran los lugares superados, las decisiones, las hazañas, los títulos, las coronas, los billetes, los mapas y los adornos comprados.\nSe conservan las cartas del Álbum, los mazos y el récord de Versus.\n¿Reiniciar el modo historia?")) return false;
-		Game.Aventura.borrar();
-		return true;
-	},
 	salir: function() { Game.Aventura.actual = null; Game.Aventura.rival = ""; Game.Aventura.sinNombre = ""; Game.Trama.preparar(""); },
 
 	/** Otra travesía: la historia vuelve a empezar con las caras ya conocidas. Cartas, nudos, hazañas, títulos, compras y lo descubierto del mapa se conservan. */
@@ -479,7 +472,7 @@ Game.Aventura = {
 		Game.Trama.preparar(Game.Trama.de(id, npc, v));   // ¿un final que pide la historia, o un espejo?
 		return Game.elegirModo("cpu");
 	},
-	nivel: function() { var T = Game.Trama, n; if (T.modo === "imposible") return T.NIVEL; n = T.modo === "espejo" ? Game.Espejo.nivelDe(Game.Historial.leer().partidas) : Game.Aventura.rangoEn(Game.Aventura.rival, Game.Aventura.actual); return Game.NIVELES_IA[n] ? n : Game.NIVEL_INICIAL; },
+	nivel: function() { var T = Game.Trama, n; if (T.modo === "imposible") return T.NIVEL; n = T.nivel || (T.modo === "espejo" ? Game.Espejo.nivelDe(Game.Historial.leer().partidas) : Game.Aventura.rangoEn(Game.Aventura.rival, Game.Aventura.actual)); return Game.NIVELES_IA[n] ? n : Game.NIVEL_INICIAL; },
 	/** Parte del mazo de un rival que es de su elemento. */
 	PARTE_ELEMENTO: 0.5,
 	/** Mazo del rival en curso, o null (uno al azar). */

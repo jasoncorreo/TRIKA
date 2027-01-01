@@ -133,9 +133,9 @@ prueba('salir apaga el duelo de la trama; el rival vuelve a su nivel', () => {
 	A.rival = 'milo'; I.preparar('imposible'); eq(A.nivel(), I.NIVEL); A.salir(); eq(I.modo, ''); A.rival = 'milo'; eq(A.nivel(), G.NPCS.milo.rango); A.salir();
 });
 prueba('partida real: el duelo entero en pantalla; ganar lo imposible no da nada y vuelve a empezar', () => {
-	t.sb.window.confirm = () => true; I.probar('imposible'); eq([G.modo, I.modo, I.prueba], ['cpu', 'imposible', true]); cierto(t.ev('opponentAI.quiere') === 1 && !G.Historial.actual);
+	t.sb.window.confirm = () => true; I.probar({npc: 'ivo_sarn', modo: 'imposible', nodo: 'umbra/molino_greta'}); eq([G.modo, I.modo, I.prueba], ['cpu', 'imposible', true]); cierto(t.ev('opponentAI.quiere') === 1 && !G.Historial.actual);
 	t.ev('state.phase === "auction" && Engine.apply(state, {type: "auction", player: [], opponent: []})'); t.ev('state.player.damage = 25; actReal({type: "endTurn"})'); eq([t.ev('isGameOver()'), t.ev('getWinner()'), t.ev('seRepite()'), I.veces], [true, 0, true, 1]);
 	cierto(G.Progreso.partida.resultado.repite); G.FinPartida.accion('revancha'); eq([t.ev('isGameOver()'), t.ev('seRepite()'), I.modo, I.veces], [false, false, 'imposible', 1]);
-	I.probar('ganado'); eq(t.ev('opponentAI.quiere'), -1); I.probar('espejo'); eq([t.ev('opponentAI.quiere'), A.rival], [undefined, 'doxy']); eq(t.ev('state.player.hand.concat(state.player.deck).map(c => c.id).sort().join()'), t.ev('state.opponent.hand.concat(state.opponent.deck).map(c => c.id).sort().join()')); A.salir();
+	I.probar({npc: 'greta', modo: 'ganado', nodo: 'umbra/molino_greta'}); eq(t.ev('opponentAI.quiere'), -1); I.probar({npc: 'doxy', modo: 'espejo', nodo: 'umbra/molino_greta'}); eq([t.ev('opponentAI.quiere'), A.rival], [undefined, 'doxy']); eq(t.ev('state.player.hand.concat(state.player.deck).map(c => c.id).sort().join()'), t.ev('state.opponent.hand.concat(state.opponent.deck).map(c => c.id).sort().join()')); A.salir();
 });
 console.log('Duelos de la trama: ' + ok + ' OK' + (mal ? ', ' + mal + ' FALLAS' : '')); process.exit(mal ? 1 : 0);

@@ -4,6 +4,7 @@ Cada compilación queda aquí (la más nueva arriba). Se hace con `npm run compi
 
 | Versión | Fecha y hora (Costa Rica) | Qué cambió | Pruebas |
 |---|---|---|---|
+| 010127.1517 | 2027-01-01 15:17 | Versus: los niveles contra la CPU se abren uno a uno y en orden (al empezar, solo Novato). Invocador: pantalla nueva «Premios» con trofeos, fundas y tableros, álbumes, cartas, hazañas y objetos de la Historia. Pruebas: menú sin repetidos y «Banco de pruebas» para probar dinero, mapa, capítulos, duelos, personajes, escenas, eventos, economía, arte, sonido y efectos con datos de prueba que nunca se mezclan con la partida de verdad | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 010127.1212 | 2027-01-01 12:12 | El modo Aventura se llama ahora Historia; duelos de la trama con dos IA propias (una partida que sale como la historia no quiere se repite); Moxy juega como un espejo: lleva tu mismo mazo y copia tu estilo; tres duelos de prueba en Pruebas → Historia | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 010127.1009 | 2027-01-01 10:09 | Aventura: el mapa ya no adelanta quién espera en un lugar y nadie sale con su nombre hasta que se presenta o alguien lo dice; los doce entrenadores se presentan la primera vez | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 010127.0141 | 2027-01-01 01:41 | Aventura: los ojos de Ulu son dorados en el prólogo, también en su ilustración | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |

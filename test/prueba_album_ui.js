@@ -202,16 +202,16 @@ prueba('fin de partida: línea y botón solo si hubo cartas nuevas (CPU y red)',
 	A.ultimo = null;
 });
 
-prueba('entradas: botón en «Mis mazos» y en el editor, y en el menú de Pruebas', () => {
+prueba('entradas: botón en «Mis mazos», en el editor y en Invocador; el de muestra, solo en el Banco de pruebas', () => {
 	cierto(G.Mazos.htmlLista().indexOf('data-acc="album"') > 0, 'lista de mazos');
 	G.Mazos.ed = {nombre: 'x', original: null, ids: [], f: G.Mazos.filtrosNuevos(), pagina: 0, msg: '', sucio: true, ver: 0};
 	cierto(G.Mazos.htmlMazo().indexOf('data-acc="album"') > 0, 'editor');
 	G.Mazos.accion('album', null); cierto(U.abierto() && G.Mazos.ed.sucio, 'abre sin perder el editor'); U.cerrar(); G.Mazos.ed = null;
 	const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-	const pruebas = html.split('id="titulo-pruebas"')[1].split('id="titulo-jugar"')[0];
-	cierto(/data-album[\s\S]*?<span>Álbum \(ver todo\)<\/span>/.test(pruebas), 'botón de Pruebas');
+	cierto(html.split('data-album').length === 2 && G.BancoUI.html.arte().indexOf('data-bp="muestra"') > 0, 'un solo botón en el título: el de Invocador');
 	G.Titulo.accion({disabled: false, getAttribute: a => (a === 'data-album' ? '' : null)});
-	cierto(U.abierto() && U.todo, 'abre la vista de pruebas'); U.cerrar();
+	cierto(U.abierto() && !U.todo, 'abre el de la persona'); U.cerrar();
+	G.BancoUI.accion('muestra', ''); cierto(U.abierto() && U.todo, 'el de muestra'); U.cerrar();
 });
 
 console.log('álbum (pantalla): ' + ok + ' OK, ' + fallas + ' fallidas');

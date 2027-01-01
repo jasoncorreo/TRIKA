@@ -103,6 +103,9 @@
 		<script src="js/juego/mercaderes.js" type="text/javascript"></script>
 		<script src="js/juego/de_paso.js" type="text/javascript"></script>
 		<script src="js/interfaz/mapa.js" type="text/javascript"></script>
+		<script src="js/juego/banco.js" type="text/javascript"></script>
+		<script src="js/interfaz/premios.js" type="text/javascript"></script>
+		<script src="js/interfaz/banco_ui.js" type="text/javascript"></script>
 		<script src="js/grafica/vida.js" type="text/javascript"></script>
 		<script src="js/interfaz/globos.js" type="text/javascript"></script>
 		<script src="js/juego/album.js" type="text/javascript"></script>
@@ -147,6 +150,13 @@
 					<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6 21 V4 M6 4 H18 L15 8 L18 12 H6"/></svg><span>Rendirse</span></div>
 				<div class="item" id="abandonar-btn" title="Volver al menú principal (con la partida en curso cuenta como rendirse; te pedirá confirmación)">
 					<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M14 4 H6 V20 H14 M10 12 H21 M17 8 L21 12 L17 16"/></svg><span id="abandonar-texto">Abandonar e ir al menú principal</span></div>
+				<div id="menu-banco" hidden>
+					<div class="sep">Banco de pruebas</div>
+					<div class="item" data-banco-menu="ganar"><span>Ganar ahora</span></div>
+					<div class="item" data-banco-menu="perder"><span>Perder ahora</span></div>
+					<div class="item" data-banco-menu="auto"><span>Que juegue la IA por mí</span><em></em></div>
+					<div class="item" data-banco-menu="banco"><span>Ir al Banco de pruebas</span></div>
+				</div>
 				<div id="menu-pruebas">
 					<div class="sep">Pruebas</div>
 				<div class="item" id="auto" title="Asistencia: la IA hace la jugada del jugador en turno (tecla F1)">
@@ -241,7 +251,7 @@
 				<div class="titulo-lema">Una carta puede cambiarlo todo.</div>
 				<div class="titulo-panel" id="titulo-principal">
 					<button data-ir="jugar"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3 L18 15 M18 3 L6 15 M4 17 L7 20 M20 17 L17 20 M3 21 L5 19 M21 21 L19 19"/></svg><span>Jugar</span></button>
-					<button data-ir="invocador" title="Tus mazos, tu Álbum y tus estadísticas"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="7.5" r="4"/><path d="M4 21 C4 15.5 7.5 13.5 12 13.5 C16.5 13.5 20 15.5 20 21"/></svg><span>Invocador</span></button>
+					<button data-ir="invocador" title="Tus mazos, tu Álbum, tus premios y tus estadísticas"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="7.5" r="4"/><path d="M4 21 C4 15.5 7.5 13.5 12 13.5 C16.5 13.5 20 15.5 20 21"/></svg><span>Invocador</span></button>
 					<button data-ir="opciones"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 7 H13 M17 7 H20 M4 17 H7 M11 17 H20"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Opciones</span></button>
 					<button id="pwa-salir" type="button" data-salir hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M14 4 H5 V20 H14 M10 12 H21 M17 8 L21 12 L17 16"/></svg><span>Salir</span></button>
 					<button id="pwa-instalar" type="button" data-instalar hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3 V15 M7 10.5 L12 15.5 L17 10.5 M4 20 H20"/></svg><span>Instalar TRIKA</span></button>
@@ -249,7 +259,8 @@
 				</div>
 				<div class="titulo-panel" id="titulo-invocador" hidden>
 					<button data-mazos><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><rect x="7" y="3" width="12" height="16" rx="1.5"/><path d="M4 7 V20 A1 1 0 0 0 5 21 H15"/></svg><span>Mazos</span></button>
-					<button data-album="mio"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3 H18 A1 1 0 0 1 19 4 V20 A1 1 0 0 1 18 21 H6 A1 1 0 0 1 5 20 V4 A1 1 0 0 1 6 3 Z M8.5 3 V21 M13.5 8.5 L16 12 L13.5 15.5 L11 12 Z"/></svg><span>Álbum</span></button>
+					<button data-album><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3 H18 A1 1 0 0 1 19 4 V20 A1 1 0 0 1 18 21 H6 A1 1 0 0 1 5 20 V4 A1 1 0 0 1 6 3 Z M8.5 3 V21 M13.5 8.5 L16 12 L13.5 15.5 L11 12 Z"/></svg><span>Álbum</span></button>
+					<button data-premios title="Trofeos, fundas, álbumes, cartas y hazañas que has ganado en la Historia"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M7 4 H17 V10 a5 5 0 0 1 -10 0 Z M7 6 H4 c0 4 1 5 3 5.500 M17 6 H20 c0 4 -1 5 -3 5.500 M12 15 V18 M8 20 H16 M9 20 c0 -1.500 1 -2 3 -2 s3 .5 3 2"/></svg><span>Premios</span></button>
 					<button data-mis-estadisticas><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 20 H20 M7 20 V12 M12 20 V5 M17 20 V9"/></svg><span>Mis estadísticas</span></button>
 					<button data-volver><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M10 6 L4 12 L10 18 M4 12 H20"/></svg><span>Volver</span></button>
 				</div>
@@ -272,26 +283,12 @@
 					<button data-volver><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M10 6 L4 12 L10 18 M4 12 H20"/></svg><span>Volver</span></button>
 				</div>
 				<div class="titulo-panel" id="titulo-pruebas" hidden>
+					<button data-banco title="Dinero, mapa, duelos, escenas, eventos, personajes, arte, sonidos y efectos"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 20 H20 M6 20 V11 H18 V20 M9 11 V6 a3 3 0 0 1 6 0 V11 M10 15 H14"/></svg><span>Banco de pruebas</span></button>
 					<button data-modo="pruebas"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M9 3 H15 M10 3 V9 L4.5 19 A1.5 1.5 0 0 0 5.8 21 H18.2 A1.5 1.5 0 0 0 19.5 19 L14 9 V3 M7.5 15 H16.5"/></svg><span>Partida de pruebas</span></button>
-					<button data-album><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3 H18 A1 1 0 0 1 19 4 V20 A1 1 0 0 1 18 21 H6 A1 1 0 0 1 5 20 V4 A1 1 0 0 1 6 3 Z M8.5 3 V21 M13.5 8.5 L16 12 L13.5 15.5 L11 12 Z"/></svg><span>Álbum (ver todo)</span></button>
-					<button data-estadisticas><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 20 H20 M7 20 V12 M12 20 V5 M17 20 V9"/></svg><span>Estadísticas</span></button>
-					<button data-desbloquear><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="1.5"/><path d="M8 11 V7 a4 4 0 0 1 7.5 -2"/></svg><span>Desbloquear todos los niveles</span><em>No</em></button>
 					<button data-bonos><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M13 2 L5 13 h5 l-1 9 l8 -12 h-5 z"/></svg><span>Bonos y combos</span></button>
 					<button data-nfc hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6 9 C7.5 11 7.5 13 6 15 M10 7 C13 10 13 14 10 17 M14 5 C18.5 9 18.5 15 14 19"/></svg><span>Leer carta (NFC)</span></button>
 					<button data-chips><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M10 14 a4 4 0 0 0 6 0 l3 -3 a4 4 0 0 0 -6 -6 l-1 1 M14 10 a4 4 0 0 0 -6 0 l-3 3 a4 4 0 0 0 6 6 l1 -1"/></svg><span>Vincular cartas</span></button>
-					<button data-ir="revision"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 6 L9 3.5 L15 6 L21 3.5 V18 L15 20.5 L9 18 L3 20.5 Z M9 3.5 V18 M15 6 V20.5"/></svg><span>Historia: revisar, probar y reiniciar</span></button>
-					<button data-volver><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M10 6 L4 12 L10 18 M4 12 H20"/></svg><span>Volver</span></button>
-				</div>
-				<div class="titulo-panel" id="titulo-revision" hidden>
-					<button data-revision="personajes"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21 C4 16 8 14 12 14 C16 14 20 16 20 21"/></svg><span>Personajes</span></button>
-					<button data-revision="historia"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 5 C7 4 10 4 12 6 C14 4 17 4 20 5 V19 C17 18 14 18 12 20 C10 18 7 18 4 19 Z M12 6 V20"/></svg><span>Historia</span></button>
-					<button data-revision="mapa"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 6 L9 3.5 L15 6 L21 3.5 V18 L15 20.5 L9 18 L3 20.5 Z M9 3.5 V18 M15 6 V20.5"/></svg><span>Mapas</span></button>
-					<button data-revision="arte"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M3 17 L9 11 L13 15 L16 12 L21 17"/><circle cx="16" cy="8" r="1.5"/></svg><span>Arte y sonido</span></button>
-					<button data-revision="inicio"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 6 H6 M10 6 H20 M5 12 H6 M10 12 H20 M5 18 H6 M10 18 H20"/></svg><span>Estado y decisiones</span></button>
-					<button data-trama="imposible"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 4 L15 14 M19 4 L9 14 M4 17 L8 21 M20 17 L16 21 M6 15 L9 18 M18 15 L15 18"/></svg><span>Duelo imposible de ganar</span></button>
-					<button data-trama="ganado"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M7 4 H17 V10 C17 14 14 16 12 16 C10 16 7 14 7 10 Z M7 6 H4 C4 10 5 11 7 11 M17 6 H20 C20 10 19 11 17 11 M12 16 V20 M8 20 H16"/></svg><span>Duelo que siempre ganas</span></button>
-					<button data-trama="espejo"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3 V21 M9 6 L3 12 L9 18 Z M15 6 L21 12 L15 18 Z"/></svg><span>Duelo espejo (Moxy)</span></button>
-					<button data-reiniciar-historia><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M20 12 A8 8 0 1 1 17 5.8 M17 2 V6 H13"/></svg><span>Reiniciar modo historia</span></button>
+					<button data-revision="inicio"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 6 H6 M10 6 H20 M5 12 H6 M10 12 H20 M5 18 H6 M10 18 H20"/></svg><span>Página de revisión</span></button>
 					<button data-volver><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M10 6 L4 12 L10 18 M4 12 H20"/></svg><span>Volver</span></button>
 				</div>
 				<div class="titulo-panel" id="titulo-jugar" hidden>
@@ -342,9 +339,13 @@
 						<div class="ap-lista" id="aprender-lista"></div>
 						<button data-volver><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M10 6 L4 12 L10 18 M4 12 H20"/></svg><span>Volver</span></button>
 					</div>
+				<p id="banco-aviso" hidden><span>Estás usando datos de prueba.</span> <button type="button" data-banco-volver>Volver a mi partida</button></p>
 					<div class="titulo-ayuda">Flechas: moverse · Enter: elegir · Esc: volver</div>
 			</div>
 		</div>
+		<div id="premios" role="dialog" aria-modal="true" aria-label="Premios" hidden></div>
+		<div id="banco" role="dialog" aria-modal="true" aria-label="Banco de pruebas" hidden></div>
+		<div id="banco-mesa" role="group" aria-label="Mesa de efectos" hidden></div>
 		<div id="aventura" hidden></div>
 		<div id="tienda" role="dialog" aria-modal="true" aria-label="Tienda" hidden></div>
 		<div id="novela" role="dialog" aria-modal="true" aria-label="Escena de la Historia" hidden></div>

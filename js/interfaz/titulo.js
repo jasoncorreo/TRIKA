@@ -3,15 +3,15 @@
 /**
  * Pantalla de título (fase C; reorganizada el 25-dic-2026): superposición HTML (#titulo en index.html) con Jugar / Invocador / Opciones / Instalar.
  * Paneles: "principal"; "jugar" (Aprender, Aventura → mapa de js/interfaz/mapa.js, Versus) → "aprender" (las lecciones, generadas por Game.Tutorial.actualizarMarcas) y "versus"
- * (Contra la CPU → "cpu", En red → "red", Dos jugadores); "invocador" (Mazos, Álbum, Mis estadísticas) y "opciones"
- * (Sonido → "sonido" y Efectos y ayudas → "ayudas", con las mismas opciones que el menú de la partida; Conectar teléfono, Pruebas → "pruebas", Modo básico, Créditos y, al final, Borrar progreso). De qué panel cuelga cada uno: Game.Titulo.PADRE.
+ * (Contra la CPU → "cpu", En red → "red", Dos jugadores); "invocador" (Mazos, Álbum, Premios, Mis estadísticas) y "opciones"
+ * (Sonido → "sonido" y Efectos y ayudas → "ayudas", con las mismas opciones que el menú de la partida; Conectar teléfono, Pruebas → "pruebas", Modo básico, Créditos y, al final, Borrar progreso). De qué panel cuelga cada uno: Game.Titulo.PADRE. Las herramientas de prueba están en el Banco de pruebas (js/interfaz/banco_ui.js).
  * Teclado: flechas arriba/abajo, Enter, Esc (vuelve al panel anterior). La partida se crea al elegir modo (Game.elegirModo).
  */
 Game.Titulo = {
 	panel: "principal",
 	indice: 0,
 	/** Panel al que vuelven «Volver» y Esc. */
-	PADRE: {jugar: "principal", invocador: "principal", opciones: "principal", aprender: "jugar", versus: "jugar", cpu: "versus", red: "versus", pruebas: "opciones", revision: "pruebas", sonido: "opciones", ayudas: "opciones"},
+	PADRE: {jugar: "principal", invocador: "principal", opciones: "principal", aprender: "jugar", versus: "jugar", cpu: "versus", red: "versus", pruebas: "opciones", sonido: "opciones", ayudas: "opciones"},
 
 	el: function(id) { return (typeof document !== "undefined") ? document.getElementById(id) : null; },
 
@@ -38,8 +38,8 @@ Game.Titulo = {
 
 	/** Muestra un panel y selecciona su primer botón (o el que tenga data-modo = pref). */
 	irA: function(nombre, pref) {
-		var T = Game.Titulo, paneles = ["principal", "invocador", "opciones", "jugar", "versus", "cpu", "aprender", "red", "pruebas", "revision", "sonido", "ayudas"], i;
-		if (nombre !== "pruebas" && nombre !== "revision" && Game.Clave) Game.Clave.abierta = false;   // al salir del menú de Pruebas hay que volver a poner la contraseña
+		var T = Game.Titulo, paneles = ["principal", "invocador", "opciones", "jugar", "versus", "cpu", "aprender", "red", "pruebas", "sonido", "ayudas"], i;
+		if (nombre !== "pruebas" && Game.Clave) Game.Clave.abierta = false;   // al salir del menú de Pruebas hay que volver a poner la contraseña
 		T.panel = nombre;
 		for (i = 0; i < paneles.length; i++) {
 			var p = T.el("titulo-" + paneles[i]);
@@ -50,7 +50,6 @@ Game.Titulo = {
 		if (nombre === "cpu") T.rellenarNiveles();   // récord y candados al día
 		if (nombre === "pruebas") T.rellenarPruebas();
 		if (nombre === "opciones") T.textoBorrar("Borrar progreso");
-		if (nombre === "revision") T.textoReiniciar("Reiniciar modo historia");
 		if (nombre === "aprender" && Game.Tutorial && Game.Tutorial.actualizarMarcas) {   // lista de lecciones con ✓, progreso «n de N» y la primera sin hacer seleccionada
 			var primera = Game.Tutorial.actualizarMarcas();
 			if (typeof primera === "number" && primera >= 0) T.indice = primera;
@@ -104,19 +103,14 @@ Game.Titulo = {
 		var p = Game.Titulo.el("titulo-opciones"), s = p && p.querySelector ? p.querySelector("button[data-borrar-progreso] span") : null;
 		if (s) s.textContent = texto;
 	},
-	textoReiniciar: function(texto) {
-		var p = Game.Titulo.el("titulo-revision"), s = p && p.querySelector ? p.querySelector("button[data-reiniciar-historia] span") : null;
-		if (s) s.textContent = texto;
-	},
-	/** Pruebas → Historia: abre la página de revisión (revision/index.html, npm run revision) en una sección. La marca es la que esa página exige. */
+	/** Pruebas: abre la página de revisión (revision/index.html, npm run revision) en una sección. La marca es la que esa página exige. */
 	abrirRevision: function(seccion) {
 		try { window.sessionStorage.setItem("trika.revisor", "1"); } catch (e) { /* sin almacenamiento la página devuelve al juego */ }
 		window.location.href = "revision/index.html#" + seccion;
 	},
-	/** Menú Pruebas: estado de «Desbloquear todos los niveles» y botón «Leer carta (NFC)», que solo existe en el APK con NFC. */
+	/** Menú Pruebas: el botón «Leer carta (NFC)» solo existe en el APK con NFC. */
 	rellenarPruebas: function() {
-		var b = Game.Titulo.el("titulo-pruebas"), nfc = b && b.querySelector ? b.querySelector("button[data-nfc]") : null, em = b && b.querySelector ? b.querySelector("button[data-desbloquear] em") : null;
-		if (em) em.textContent = Game.Progreso && Game.Progreso.todo() ? "Sí" : "No";
+		var b = Game.Titulo.el("titulo-pruebas"), nfc = b && b.querySelector ? b.querySelector("button[data-nfc]") : null;
 		if (nfc) nfc.hidden = !(Game.Nfc && Game.Nfc.disponible);
 	},
 
@@ -138,6 +132,7 @@ Game.Titulo = {
 		if (Game.FinPartida) Game.FinPartida.ocultar();
 		if (Game.Abandonar) Game.Abandonar.cerrar();
 		if (Game.Aventura) Game.Aventura.salir();   // la siguiente partida es de Versus, salvo que la empiece el mapa
+		if (Game.BancoUI) Game.BancoUI.recoger();
 		if (t) t.hidden = false;
 		// preselecciona el último modo usado (solo preselecciona: no salta el menú)
 		var modo;
@@ -156,7 +151,7 @@ Game.Titulo = {
 	accion: function(btn) {
 		var T = Game.Titulo, v;
 		if (!btn || btn.disabled) return;
-		if (btn.getAttribute("data-mazos") === null && btn.getAttribute("data-lector") === null && btn.getAttribute("data-creditos") === null && btn.getAttribute("data-mis-estadisticas") === null && btn.getAttribute("data-bonos") === null && btn.getAttribute("data-estadisticas") === null && btn.getAttribute("data-nfc") === null && btn.getAttribute("data-chips") === null && btn.getAttribute("data-album") === null && btn.getAttribute("data-ir") !== "aventura")
+		if (btn.getAttribute("data-mazos") === null && btn.getAttribute("data-lector") === null && btn.getAttribute("data-creditos") === null && btn.getAttribute("data-mis-estadisticas") === null && btn.getAttribute("data-bonos") === null && btn.getAttribute("data-premios") === null && btn.getAttribute("data-banco") === null && btn.getAttribute("data-nfc") === null && btn.getAttribute("data-chips") === null && btn.getAttribute("data-album") === null && btn.getAttribute("data-ir") !== "aventura")
 			Game.Sound.play("BUTTON");   // esos abren un panel, que ya suena
 		if ((v = btn.getAttribute("data-ir"))) {
 			var modo;
@@ -192,31 +187,29 @@ Game.Titulo = {
 		}
 		else if ((v = btn.getAttribute("data-revision")))
 			T.abrirRevision(v);
-		else if (btn.getAttribute("data-reiniciar-historia") !== null) {   // solo la historia; el Álbum y lo demás se conservan (js/juego/aventura.js)
-			if (Game.Aventura.pedirReinicio()) T.textoReiniciar("Historia reiniciada");
-		}
-		else if ((v = btn.getAttribute("data-trama")))
-			Game.Trama.probar(v);   // Pruebas → Historia: un duelo de la trama suelto, sin guardar nada (js/juego/trama.js)
 		else if (btn.getAttribute("data-basico") !== null)
 			window.location.href = "basico/index.html";   // versión ultraligera, en su propia página (basico/)
 		else if (btn.getAttribute("data-mis-estadisticas") !== null)
 			Game.MisEstadisticas.abrir();   // pantalla del jugador, sin contraseña (js/interfaz/mis_estadisticas.js)
 		else if (btn.getAttribute("data-bonos") !== null)
 			Game.Viewer.open("bonos");   // solo en el menú Pruebas: panel «Bonos y combos» (viewer.js; se guarda en trika.bonos)
-		else if (btn.getAttribute("data-estadisticas") !== null)
-			Game.EstadisticasUI.abrir();
 		else if (btn.getAttribute("data-lector") !== null)
 			Game.LectorUI.abrir();   // cartas físicas con TRIKA Lector (js/interfaz/lector_ui.js)
 		else if (btn.getAttribute("data-nfc") !== null)
 			Game.NfcUI.abrir();   // Pruebas, solo en el APK (js/interfaz/nfc_ui.js)
 		else if (btn.getAttribute("data-chips") !== null)
 			Game.ChipsUI.abrir();   // Pruebas: vincular chips NFC con cartas (js/interfaz/chips_ui.js)
-		else if (btn.getAttribute("data-album") !== null)
-			Game.AlbumUI.abrir(btn.getAttribute("data-album") === "mio" ? undefined : {todo: true});   // «mio»: el de la persona (Invocador); si no, Pruebas: todo obtenido y estados simulados, no guarda nada (js/interfaz/album_ui.js)
-		else if (btn.getAttribute("data-desbloquear") !== null) {   // Pruebas: abre (o vuelve a cerrar) todos los niveles de la CPU
-			Game.Progreso.alternarTodo();
-			T.rellenarPruebas();
+		else if (btn.getAttribute("data-premios") !== null)
+			Game.Premios.abrir();   // lo ganado en la Historia (js/interfaz/premios.js)
+		else if (btn.getAttribute("data-banco") !== null)
+			Game.BancoUI.abrir();   // Pruebas (js/interfaz/banco_ui.js)
+		else if (btn.getAttribute("data-banco-volver") !== null) {
+			Game.Banco.volver();
+			Game.BancoUI.aviso();
+			T.irA(T.panel);
 		}
+		else if (btn.getAttribute("data-album") !== null)
+			Game.AlbumUI.abrir();   // el de la persona (js/interfaz/album_ui.js)
 	},
 
 	/** «Volver» y Esc: al panel del que cuelga este (PADRE), con su botón marcado. */
@@ -292,6 +285,7 @@ Game.Titulo = {
 Game.elegirModo = function(modo) {
 	if (!Game.aplicarModo(modo)) return false;
 	if (Game.Clave) Game.Clave.abierta = false;
+	if (Game.BancoUI) { Game.BancoUI.cerrar(); Game.BancoUI.recoger(); Game.Premios.cerrar(); }
 	Game.Titulo.ocultar();
 	Game.Sound.startBgm();
 	if (Game.instance && Game.instance.nuevaPartida)
