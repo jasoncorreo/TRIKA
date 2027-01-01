@@ -82,7 +82,7 @@ prueba('index.html: pantalla de título con Jugar / Aprender / Pruebas / Crédit
 	if (html.indexOf('id="mazos"') < 0 || html.indexOf('id="mazos-aviso"') < 0) throw new Error('sin #mazos / #mazos-aviso');
 	const jugar = html.split('id="titulo-jugar"')[1].split('id="titulo-aprender"')[0];
 	const [enJugar, resto] = jugar.split('id="titulo-versus"');
-	eq(orden(enJugar), ['Aprender', 'Aventura', 'Versus', 'Volver'], 'menú Jugar'); eq(orden(resto.split('id="titulo-cpu"')[0]), ['Contra la CPU', 'En red', 'Dos jugadores en la misma pantalla', 'Volver'], 'menú Versus');
+	eq(orden(enJugar), ['Aprender', 'Historia', 'Versus', 'Volver'], 'menú Jugar'); eq(orden(resto.split('id="titulo-cpu"')[0]), ['Contra la CPU', 'En red', 'Dos jugadores en la misma pantalla', 'Volver'], 'menú Versus');
 	const T = G.Titulo, ir = [['cpu', 'versus'], ['red', 'versus'], ['versus', 'jugar'], ['aprender', 'jugar'], ['jugar', 'principal'], ['invocador', 'principal'], ['pruebas', 'opciones'], ['sonido', 'opciones'], ['ayudas', 'opciones'], ['opciones', 'principal'], ['principal', 'principal']];
 	for (const [de, a] of ir) { T.panel = de; T.tecla(27); eq(T.panel, a, 'Esc desde ' + de); }
 	if (jugar.indexOf('data-ir="cpu"') < 0) throw new Error('falta el panel de Contra la CPU');   // abre el panel de niveles (titulo-cpu)
@@ -346,7 +346,7 @@ prueba('contraseña de Pruebas: el botón del título, ?modo=pruebas y Ctrl+May�
 	if (!/mm\[1\] !== "pruebas" && Game\.aplicarModo/.test(inicio)) throw new Error('?modo=pruebas no puede saltarse la contraseña');
 });
 
-prueba('Pruebas → Aventura: página de revisión y reinicio de la historia', () => {
+prueba('Pruebas → Historia: página de revisión y reinicio de la historia', () => {
 	const t1 = cargar(), G1 = t1.global('Game'), almacen = conAlmacen(t1), W = t1.sb.window || t1.sb, sesion = {};
 	const boton = datos => ({getAttribute: a => a in datos ? datos[a] : null});
 	W.sessionStorage = {setItem: (k, v) => { sesion[k] = v; }}; W.location = {href: ''};

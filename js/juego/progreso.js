@@ -135,7 +135,7 @@ Game.Progreso = {
 	/** «Borrar progreso» de Opciones (pantalla de título): pide confirmación DOS veces (decisión del usuario, 25-dic-2026). */
 	pedirBorrar: function() {
 		if (typeof window === "undefined" || typeof window.confirm !== "function") return false;
-		if (!window.confirm("Se borrarán tu récord contra la CPU, los rivales desbloqueados, los logros, las lecciones de Aprende TRIKA, tu recorrido de Aventura y tu Álbum de cartas.\nSe conservan tus mazos y tus opciones.\n¿Borrar el progreso?")) return false;
+		if (!window.confirm("Se borrarán tu récord contra la CPU, los rivales desbloqueados, los logros, las lecciones de Aprende TRIKA, tu recorrido de la Historia y tu Álbum de cartas.\nSe conservan tus mazos y tus opciones.\n¿Borrar el progreso?")) return false;
 		if (!window.confirm("Última comprobación: esto NO se puede deshacer.\n¿Borrar todo tu progreso para siempre?")) return false;
 		Game.Progreso.borrar();
 		if (Game.Titulo && Game.Titulo.rellenarNiveles) Game.Titulo.rellenarNiveles();

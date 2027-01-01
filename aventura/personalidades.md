@@ -182,7 +182,7 @@ En Ulu, las claves de duelo se refieren a lo que le pasa a quien juega. En las t
 - Motivación: Vender bien y que cada carta dormida caiga en buenas manos.
 - Voz: Alegre y parlanchina, de vendedora de camino que llama a todos «corazón».
 - Muletillas: Corazón; Precio de amiga; Se lo confío
-- Juego: No combate en la aventura; regatea.
+- Juego: No combate en la historia; regatea.
 - Ejemplo: «¿Duelo? Yo peleo con el precio.»
 
 ## Edda Krell
@@ -195,7 +195,7 @@ En Ulu, las claves de duelo se refieren a lo que le pasa a quien juega. En las t
 - Motivación: Que nada salga ni entre sin su recibo, y que lo empeñado no se maltrate.
 - Voz: Seca, formal y exacta; suelta ironías sin levantar la vista del libro.
 - Muletillas: Con su recibo; Tasado; No se fía
-- Juego: No combate en la aventura; si jugara, contaría cada punto dos veces.
+- Juego: No combate en la historia; si jugara, contaría cada punto dos veces.
 - Ejemplo: «¿Un duelo? Se cobra por turno.»
 
 ## Lotte Brenn
@@ -208,7 +208,7 @@ En Ulu, las claves de duelo se refieren a lo que le pasa a quien juega. En las t
 - Motivación: Que la feria nocturna sea de todos y que cada espíritu salga sin candado.
 - Voz: Cantarina y popular, de pregonera que ofrece comida con cada venta.
 - Muletillas: ¡Calientito!; Entre cuadrilla; Aquí no hay llave
-- Juego: No combate en la aventura; reparte sopa.
+- Juego: No combate en la historia; reparte sopa.
 - Ejemplo: «¿Partidita? Déjame bajar el fuego.»
 
 ## Lorne Vey
@@ -221,7 +221,7 @@ En Ulu, las claves de duelo se refieren a lo que le pasa a quien juega. En las t
 - Motivación: Vender con garantía y que ninguna carta salga del orden del Gremio.
 - Voz: Suave, ordenada y algo pomposa, de funcionario que adora las etiquetas.
 - Muletillas: Con garantía; Bien cerradito; Según el Gremio
-- Juego: No combate en la aventura; lo suyo es el inventario.
+- Juego: No combate en la historia; lo suyo es el inventario.
 - Ejemplo: «No acostumbro jugar sin formulario.»
 
 ## Rookie

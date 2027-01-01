@@ -369,7 +369,7 @@ Game.Aventura = {
 		Game.Aventura.borrar();
 		return true;
 	},
-	salir: function() { Game.Aventura.actual = null; Game.Aventura.rival = ""; Game.Aventura.sinNombre = ""; Game.Imposible.preparar(false); },
+	salir: function() { Game.Aventura.actual = null; Game.Aventura.rival = ""; Game.Aventura.sinNombre = ""; Game.Trama.preparar(""); },
 
 	/** Otra travesía: la historia vuelve a empezar con las caras ya conocidas. Cartas, nudos, hazañas, títulos, compras y lo descubierto del mapa se conservan. */
 	nuevaTravesia: function(v) {
@@ -476,10 +476,10 @@ Game.Aventura = {
 		A.actual = id;
 		A.rival = npc;
 		A.sinNombre = Game.Nombres.sabe(npc, v) ? "" : Game.Nombres.anonimo(npc);
-		Game.Imposible.preparar(Game.Imposible.toca(id, npc, v));   // ¿una derrota que pide la historia?
+		Game.Trama.preparar(Game.Trama.de(id, npc, v));   // ¿un final que pide la historia, o un espejo?
 		return Game.elegirModo("cpu");
 	},
-	nivel: function() { if (Game.Imposible.activo) return Game.Imposible.NIVEL; var n = Game.Aventura.rangoEn(Game.Aventura.rival, Game.Aventura.actual); return Game.NIVELES_IA[n] ? n : Game.NIVEL_INICIAL; },
+	nivel: function() { var T = Game.Trama, n; if (T.modo === "imposible") return T.NIVEL; n = T.modo === "espejo" ? Game.Espejo.nivelDe(Game.Historial.leer().partidas) : Game.Aventura.rangoEn(Game.Aventura.rival, Game.Aventura.actual); return Game.NIVELES_IA[n] ? n : Game.NIVEL_INICIAL; },
 	/** Parte del mazo de un rival que es de su elemento. */
 	PARTE_ELEMENTO: 0.5,
 	/** Mazo del rival en curso, o null (uno al azar). */
@@ -613,7 +613,7 @@ Game.Aventura = {
 		var A = Game.Aventura, v = A.leer(), n = A.nodo(r.nodo), c = v.contadores, g = 0, p, E, esc, sec, practica, x, x0, antes, clave, act, vis = Game.AVENTURA_VISITAS[r.npc], suelto = Game.DePaso.suelto(r.nodo, r.npc);
 		if (!n || !A.npc(r.npc) || (r.id && r.id === v.ultimo)) return null;
 		if (r.id) v.ultimo = r.id;
-		if (Game.Imposible.activo) return Game.Imposible.terminar(r, v);   // derrota programada: ni coronas ni fama, y la historia sigue
+		if (Game.Trama.cierra()) return Game.Trama.terminar(r, v);   // derrota programada (ni coronas ni fama, y la historia sigue), partida que se repite o prueba suelta
 		var o = {lugar: r.nodo, npc: r.npc, ganador: r.ganador, nuevos: [], primera: false, premio: null, abre: [], hazanas: [], cartas: [], reto: "", animo: false, escena: false, actividad: null, encargo: 0, piezas: [], anuncio: null};
 		A.jugadas++;
 		esc = A.escenaDe(r.nodo, r.npc);

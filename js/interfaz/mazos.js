@@ -329,13 +329,15 @@ Game.Mazos = {
 		out.opponent = Game.Aventura.mazoRival();
 		if (m && M.estado(m.ids).valido) {
 			faltan = M.sinObtener(m.ids);
-			if (!faltan) { out.player = m.ids.slice(); return out; }
-			out.avisos.push("En Aventura solo viajan las cartas que caben en tu Álbum. A «" + M.titulo(m.nombre) + "» le " + (faltan === 1 ? "falta 1" : "faltan " + faltan) + ": juegas con tu mazo inicial.");
+			if (!faltan) { out.player = m.ids.slice(); return M.espejo(out); }
+			out.avisos.push("En la Historia solo viajan las cartas que caben en tu Álbum. A «" + M.titulo(m.nombre) + "» le " + (faltan === 1 ? "falta 1" : "faltan " + faltan) + ": juegas con tu mazo inicial.");
 		}
 		ini = M.mazoInicial();
 		if (ini) out.player = ini;
-		return out;
+		return M.espejo(out);
 	},
+	/** Moxy lleva siempre tu mismo mazo (js/juego/espejo.js). */
+	espejo: function(out) { if (out.player && Game.Espejo.es(Game.Aventura.rival)) out.opponent = out.player.slice(); return out; },
 	/** Cuántas cartas de la lista no pueden viajar en Aventura: sin obtener, o en depósito porque no caben en el Álbum. */
 	sinObtener: function(ids) {
 		var u = Game.Album.utiles();
@@ -502,7 +504,7 @@ Game.Mazos = {
 			'<label>Coste ' + num("manaMin", "mín", f.manaMin) + '–' + num("manaMax", "máx", f.manaMax) + '</label>' +
 			'<label>Set ' + num("set", "1-100", f.set) + '</label>' +
 			'<label title="Valor mínimo de cada lado (1-10; A = 10): arriba, derecha, abajo, izquierda">Lado mín. ↑' + num("v0", "", f.lado[0]) + '→' + num("v1", "", f.lado[1]) + '↓' + num("v2", "", f.lado[2]) + '←' + num("v3", "", f.lado[3]) + '</label>' +
-			(Game.Album ? '<select data-f="mias" title="En Aventura solo se juega con cartas de tu Álbum">' + opt(0, "Cartas: todas", !f.mias) + opt(1, "Solo las que tengo", f.mias === 1) + '</select>' : '') +
+			(Game.Album ? '<select data-f="mias" title="En la Historia solo se juega con cartas de tu Álbum">' + opt(0, "Cartas: todas", !f.mias) + opt(1, "Solo las que tengo", f.mias === 1) + '</select>' : '') +
 			'<label>Orden <select data-f="orden">' + opt("id", "id", f.orden === "id") + opt("mana", "coste", f.orden === "mana") + '</select>' +
 			'<select data-f="dir">' + opt(1, "↑ asc.", f.dir === 1) + opt(-1, "↓ desc.", f.dir === -1) + '</select></label>' +
 			'<button data-acc="limpiarFiltros">Limpiar filtros</button>';

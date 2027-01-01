@@ -94,7 +94,7 @@ function compilar(texto, id, C, err, elecciones) {
 		if (l[0] !== '[') l = l.replace(/\{([a-z_]+)\}/g, (t, k) => { if (k === 'guia') return t; if (!C.nombreDe[k]) mal('no existe la carta de la historia «' + t + '»'); return C.nombreDe[k] || t; });
 		if ((m = /^===\s*(antes|victoria|derrota|repetir|otra_travesia|ronda[1-4]|presenta|fuera|campeon|lectura)(?::\s*(\S+))?\s*$/.exec(l))) {   // rondaN y presenta: el anunciador de un torneo; fuera y campeon: el veredicto de la jueza
 			if (pila.length > 1) mal('sección nueva con un bloque sin [fin]');
-			sec = m[1] + (m[2] ? ':' + (m[1] === 'victoria' && /^ronda[123]$/.test(m[2]) || m[1] === 'derrota' && m[2] === 'vuelco' ? m[2] : npc(m[2])) : '');   // rondaN: tras ganar esa ronda de un torneo; derrota:vuelco = en un duelo imposible, cuando quien juega iba a ganar
+			sec = m[1] + (m[2] ? ':' + (m[1] === 'victoria' && /^ronda[123]$/.test(m[2]) || m[1] === 'derrota' && m[2] === 'vuelco' ? m[2] : npc(m[2])) : '');   // rondaN: tras ganar esa ronda de un torneo; derrota:vuelco = en un duelo imposible, si antes hubo que repetir la partida
 			if (E.s[sec]) mal('sección repetida: ' + sec);
 			E.s[sec] = []; pila = [{ops: E.s[sec], tipo: 'sec'}]; ult = null; continue;
 		}
@@ -143,7 +143,7 @@ function compilar(texto, id, C, err, elecciones) {
 				elecciones[v] = id; ult = pon({o: 'elige', id: v, l: []}); continue;
 			}
 			if (k === 'duelo') { pon({o: 'duelo', q: v === 'paso_*' ? v : npc(v)}); continue; }
-			if (k === 'duelo imposible') { pon({o: 'duelo', q: npc(v), f: 1}); continue; }   // derrota programada (js/juego/imposible.js)
+			if (k === 'duelo imposible' || k === 'duelo ganado') { pon({o: 'duelo', q: npc(v), f: k === 'duelo ganado' ? 2 : 1}); continue; }   // final que pide la trama (js/juego/trama.js): 1 = se pierde siempre, 2 = se gana siempre
 			if (k === 'carta' || k === 'sellar') { if (!C.extras.cartas[v]) mal('no existe la carta de la historia «' + v + '»'); pon(k === 'sellar' ? {o: 'carta', v, s: 1} : {o: 'carta', v}); continue; }   // sellar = un espíritu suelto entra en la carta (animación)
 			if (k === 'nudos' || k === 'coronas') { if (!(+v > 0 && +v <= 100)) mal('coronas fuera de 1-100'); pon({o: 'nudos', v: +v}); continue; }
 			if (k === 'bolsa') { if (!C.pasajes[v]) mal('no existe el pasaje «' + v + '» (aventura/economia.json)'); pon({o: 'bolsa', v}); continue; }
@@ -278,8 +278,8 @@ function construir(soloArchivos) {
 			const s = esc[nd.escena].s, rivales = nd.duelos || (nd.npcSegunMano ? [nd.npcSegunMano.abierta, nd.npcSegunMano.cerrada] : nd.npc ? [nd.npc] : []), hay = [];
 			Object.keys(s).forEach(k => recorrer(s[k], op => { if (op.o === 'duelo') hay.push(op.q); if (op.o === 'superado') hay.push('superado'); }));
 			rivales.forEach(r => { if (hay.indexOf(r) < 0) err.push(nd.escena + ': falta [duelo: ' + r + ']'); });
-			Object.keys(s).forEach(k => recorrer(s[k], op => { if (op.o !== 'duelo') return; if (nd.unica && !op.f) err.push(nd.escena + ': el lugar es `unica`: su duelo va con [duelo imposible]'); if (!op.f) return; if (k !== 'antes') err.push(nd.escena + ' (' + k + '): [duelo imposible] solo va en la sección antes: después, el duelo es normal'); if (rivales.indexOf(op.q) < 0 || nd.tipo === 'copa' || nd.tipo === 'expedicion') err.push(nd.escena + ': [duelo imposible] necesita al rival del lugar, fuera de la Copa y las expediciones'); }));
-			if (rivales.length) { if (!s.derrota) err.push(nd.escena + ': falta === derrota'); if (!s.victoria && !nd.unica && !rivales.every(r => s['victoria:' + r])) err.push(nd.escena + ': falta === victoria'); }
+			Object.keys(s).forEach(k => recorrer(s[k], op => { if (op.o !== 'duelo') return; if (nd.unica && !op.f) err.push(nd.escena + ': el lugar es `unica`: su duelo va con [duelo imposible] o [duelo ganado]'); if (!op.f) return; if (k !== 'antes') err.push(nd.escena + ' (' + k + '): un duelo de la trama solo va en la sección antes: después, el duelo es normal'); if (rivales.indexOf(op.q) < 0 || nd.tipo === 'copa' || nd.tipo === 'expedicion') err.push(nd.escena + ': un duelo de la trama necesita al rival del lugar, fuera de la Copa y las expediciones'); }));
+			if (rivales.length) { let ganado = false; Object.keys(s).forEach(k => recorrer(s[k], op => { if (op.o === 'duelo' && op.f === 2) ganado = true; })); if (!s.derrota && !ganado) err.push(nd.escena + ': falta === derrota'); if (!s.victoria && !nd.unica && !rivales.every(r => s['victoria:' + r])) err.push(nd.escena + ': falta === victoria'); }
 			else if (hay.indexOf('superado') < 0) err.push(nd.escena + ': sin duelo, falta [superado]');
 			const ret = nd.retador, x = ret && esc[ret.escena];
 			if (ret && (!x || !esc[ret.tras] || !C.npcIds.has(ret.npc) || !['antes', 'repetir', 'victoria', 'derrota'].every(k => x.s[k]))) err.push(id + ': retador: npc, escena (antes, repetir, victoria y derrota) o tras');
@@ -306,7 +306,7 @@ function construir(soloArchivos) {
 		Object.keys(C.extras.cartas).forEach(k => { const x = C.extras.cartas[k], c = C.criaturas[x[0]]; if (x.length !== 1) err.push('extras.json: la carta «' + k + '» lleva solo el número de su criatura; las cartas no tienen nombre propio'); if (!c || !c.carta) err.push('extras.json: la carta «' + k + '» apunta a una criatura sin carta (' + x[0] + ')'); });
 		C.npcs.forEach(x => { const m = PROHIBIDO.exec(JSON.stringify([x.frases, x.motivacion, x.espiritu_emblematico])); if (m) err.push('npcs.json: ' + x.id + ' usa un nombre que no puede salir: «' + m[0] + '»'); });
 		C.npcs.forEach(x => { if (!C.extras.npcs[x.id]) err.push('extras.json: falta el NPC ' + x.id); });
-		C.npcs.forEach(x => { const e = C.extras.npcs[x.id], ia = e && e.ia; if (ia && !(Object.keys(ia).every(k => k === 'ofensivo' || k === 'pesos' || k === 'azar' || k === 'copia') && Object.values(ia.pesos || {}).every(v => v >= 0 && v <= 10))) err.push('extras.json: estilo de juego mal escrito en ' + x.id); });
+		C.npcs.forEach(x => { const e = C.extras.npcs[x.id], ia = e && e.ia; if (ia && !(Object.keys(ia).every(k => k === 'ofensivo' || k === 'pesos' || k === 'azar' || k === 'copia' || k === 'espejo') && Object.values(ia.pesos || {}).every(v => v >= 0 && v <= 10))) err.push('extras.json: estilo de juego mal escrito en ' + x.id); });
 		C.npcs.forEach(x => { const a = (C.extras.npcs[x.id] || {}).aviso || ''; if (x.rango && !a) err.push('extras.json: falta el aviso de ' + x.id + ' (cómo juega; lo dice la guía antes del duelo)'); if (a.length > MAX.ulu || PROHIBIDO.test(a)) err.push('extras.json: aviso de ' + x.id + ' demasiado largo o con un nombre que no puede salir'); });
 		const codice = json('aventura/codice.json'), eco = json('aventura/economia.json');
 		codice.forEach(p => { const d = p.de, lugar = d.nodo || d.actividad; if (lugar && !C.nodos[lugar]) err.push('codice.json: ' + p.id + ': no existe ' + lugar); if (d.actividad && !eco.actividades[d.actividad]) err.push('codice.json: ' + p.id + ': ' + d.actividad + ' no es una actividad'); if (d.tienda && !(C.npcs.find(x => x.id === d.tienda) || {}).tienda) err.push('codice.json: ' + p.id + ': ' + d.tienda + ' no tiene tienda'); if (!p.nombre || !p.texto || !p.pista || PROHIBIDO.test(p.nombre + p.texto + p.pista)) err.push('codice.json: ' + p.id + ': textos'); });

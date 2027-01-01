@@ -202,10 +202,10 @@ Game.MapaUI = {
 		por = conoce ? P.porque(q, v) : [];
 		reto = !anonimo && Game.Hitos.reto(id, q, v);
 		carta = !anonimo && A.retoDe(q);
-		h = "<dl><dt>Rival</dt><dd>" + (anonimo ? "Alguien que aún no conoces" : U.esc(Game.Nombres.de(q, v))) + "</dd>" + (anonimo ? "" : "<dt>Nivel</dt><dd>" + U.esc(Game.NIVELES_IA[A.rangoEn(q, id)].nombre) + ' <span class="av-estrellas">' + Game.Progreso.estrellasHtml(A.rangoEn(q, id)) + "</span></dd>");
+		h = "<dl><dt>Rival</dt><dd>" + (anonimo ? "Alguien que aún no conoces" : U.esc(Game.Nombres.de(q, v))) + "</dd>" + (anonimo ? "" : "<dt>Nivel</dt><dd>" + (Game.Espejo.es(q) ? Game.Espejo.textoNivel(q, v) : U.esc(Game.NIVELES_IA[A.rangoEn(q, id)].nombre) + ' <span class="av-estrellas">' + Game.Progreso.estrellasHtml(A.rangoEn(q, id)) + "</span>") + "</dd>");
 		if (conoce && n.npc !== "paso_*") h += '<dt>Contigo</dt><dd class="av-postura ' + P.de(q, v) + '">' + P.NOMBRE[P.de(q, v)] + "</dd>";
 		if (r.v || r.d) h += "<dt>Duelos</dt><dd>" + (r.v || 0) + (r.v === 1 ? " ganado, " : " ganados, ") + (r.d || 0) + (r.d === 1 ? " perdido" : " perdidos") + "</dd>";
-		h += Game.Imposible.toca(id, q, v) ? "<dt>Si ganas</dt><dd>???</dd><dt>Si pierdes</dt><dd>???</dd>" : U.htmlCondiciones(q, v);   // la derrota programada no da ni quita coronas, y no se avisa
+		h += Game.Trama.pide(id, q, v) === 1 ? "<dt>Si ganas</dt><dd>???</dd><dt>Si pierdes</dt><dd>???</dd>" : U.htmlCondiciones(q, v);   // la derrota programada no da ni quita coronas, y no se avisa
 		return h + "</dl>" + (por.length ? '<p class="av-porque">' + por.map(U.esc).join(" ") + "</p>" : "") + (reto ? '<p class="av-reto"><b>Reto.</b> ' + U.esc(reto) + "</p>" : "") + (carta ? '<p class="av-reto"><b>Su carta.</b> ' + U.esc(A.RETOS[carta[0]].t) + "</p>" : "") + (anonimo ? "" : Game.Mercaderes.htmlInforme(q, v));
 	},
 	/** Lo que está en juego en el siguiente duelo, siempre antes de aceptarlo. */
@@ -294,7 +294,7 @@ Game.MapaUI = {
 		var U = Game.MapaUI, m = U.el("av-mapa"), t = U.el("av-titulo"), b = U.el("av-volver"), n = U.el("av-nudos"), g = U.grafo();
 		if (m) { m.innerHTML = U.htmlMapa(U.region, U.v, U.elegido); if (m.style) m.style.aspectRatio = g.ANCHO + " / " + g.ALTO; U.nublar(m, g); }
 		U.el().className = U.quieto() ? "quieto" : "";   // «Reducir efectos»: el mapa se queda fijo
-		if (t) t.textContent = U.region ? g.nombre : "Aventura";
+		if (t) t.textContent = U.region ? g.nombre : "Historia";
 		if (b) b.textContent = U.region ? "← Mundo" : "← Volver";
 		if (n) n.textContent = Game.Economia.cr(U.v.nudos);
 		U.pintarPanel();

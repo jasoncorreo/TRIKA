@@ -272,6 +272,8 @@ function Game() {
 	function opponentLife() { return Engine.life(state, Game.OPPONENT); }
 	function isGameOver() { return Engine.isOver(state); }
 	function getWinner() { return Engine.winner(state); }
+	/** HISTORIA: la partida terminó, pero no vale y se va a repetir (js/juego/trama.js). */
+	function seRepite() { return Game.modo === "cpu" && Game.Trama.repite && !!state.anulada; }
 	/** The hand of the player in turn. */
 	function turnHand() { return Engine.turnHand(state); }
 	/** Whether or not a person plays the current turn (the player, or the opponent when its AI is off). */
@@ -356,7 +358,7 @@ function Game() {
 	function actReal(action) {
 		var previo = Game.Historial ? Game.Historial.antes(state, action) : null;
 		var events = Engine.apply(state, action).events;
-		if (Game.modo === "cpu" && Game.Imposible.activo) events = Game.Imposible.vuelco(state, events);   // AVENTURA: derrota programada (js/juego/imposible.js)
+		if (Game.modo === "cpu") events = Game.Trama.revisar(state, events);   // HISTORIA: un final que pide la trama (js/juego/trama.js)
 		if (previo) Game.Historial.anotar(state, action, events, previo);   // historial de partidas (solo observa)
 		return handleEvents(events);
 	}
@@ -908,7 +910,7 @@ function Game() {
 			// resultado en el canvas (estilo forja): oro / carmesí / acero; entra con el mismo golpe que los mensajes
 			var win = getWinner();
 			if (Game.modo === "red" && Game.duenoLocal() === Game.OPPONENT) win = -win;   // red: el invitado (rojo) ve el resultado desde su lado
-			Game.FX.drawForgeMessage(win > 0 ? "VICTORIA" : win < 0 ? "DERROTA" : "EMPATE",
+			Game.FX.drawForgeMessage(seRepite() ? Game.Trama.TEXTO : win > 0 ? "VICTORIA" : win < 0 ? "DERROTA" : "EMPATE",
 				Math.min(textAlpha, 1) * 750, 1e9, win > 0 ? "232,184,72" : win < 0 ? "214,44,36" : "206,210,220");
 			drawLoseReason();
 			return;
@@ -1136,10 +1138,10 @@ function Game() {
 				if (Game.modo === "red" && Game.duenoLocal() === Game.OPPONENT) w = -w;   // red: el invitado (rojo) oye su propio resultado
 				Game.Sound.play(w === 0 ? "TIE" : (w > 0 || (!Game.settings.OPPONENT_AI && Game.modo !== "red")) ? "WIN" : "LOSE");
 				// música del final (en Aprender sigue la de menú; en empate, la de derrota: nadie ganó)
-				var fin = (w > 0 || (w !== 0 && !Game.settings.OPPONENT_AI && Game.modo !== "red")) ? "victoria" : "derrota";
-				if (Game.Sound.musica && Game.modo !== "tutorial")
+				var fin = seRepite() ? "" : (w > 0 || (w !== 0 && !Game.settings.OPPONENT_AI && Game.modo !== "red")) ? "victoria" : "derrota";
+				if (fin && Game.Sound.musica && Game.modo !== "tutorial")
 					Game.Sound.musica(fin);
-				if (Game.Ambiente && Game.modo !== "tutorial") Game.Ambiente.final(fin);   // el fondo también
+				if (fin && Game.Ambiente && Game.modo !== "tutorial") Game.Ambiente.final(fin);   // el fondo también
 			}
 			if (textAlpha < 1) {
 				textAlpha += (delta / 750);
@@ -1943,10 +1945,10 @@ function Game() {
 			alAzar = Game.Mazos.completarAzar(options.seed, completos, personas);
 			if (completos.player || completos.opponent) options.mazosIds = completos;
 		}
-		if (Game.modo === "cpu" && Game.Imposible.activo) options = Game.Imposible.opciones(options);   // AVENTURA: derrota programada, los mismos mazos en otro orden
+		if (Game.modo === "cpu") options = Game.Trama.opciones(options);   // HISTORIA: al repetir un duelo imposible, tu mazo en otro orden
 		state = Engine.createGame(options);
 		for (lado in alAzar) { state.deckInfo[lado].fuente = "aleatorio"; state.deckInfo[lado].set = alAzar[lado] || undefined; }
-		if (Game.Historial && Game.modo === "cpu" && Game.Imposible.activo) Game.Historial.actual = null;   // no es una partida que sirva para medir
+		if (Game.Historial && Game.modo === "cpu" && (Game.Trama.escrito() || Game.Trama.prueba)) Game.Historial.actual = null;   // no es una partida que sirva para medir
 		else if (Game.Historial) Game.Historial.empezar(state, Game.modo, options);
 		if (leccion && !leccion.real && !Game.Tutorial.montar(state, escena) && window.console && console.warn)
 			console.warn("TRIKA (Aprende): la escena no se pudo montar del todo: falta alguna carta en los mazos");
@@ -1955,7 +1957,7 @@ function Game() {
 		if (Game.Globos) Game.Globos.reiniciar();
 		if (Game.FinPartida) Game.FinPartida.ocultar();
 		if (Game.Progreso) { if (Game.modo === "cpu") Game.Progreso.empezar(Game.settings.AI_OPPONENT, state); else Game.Progreso.partida = null; }
-		if (Game.Album) Game.Album.empezar(state, Game.modo === "cpu" && Game.Imposible.prueba ? "pruebas" : Game.modo);
+		if (Game.Album) Game.Album.empezar(state, Game.modo === "cpu" && Game.Trama.prueba ? "pruebas" : Game.modo);
 		if (Game.Ambiente) Game.Ambiente.partida(state.seed);   // fondo pintado según el lugar o la semilla
 		if (window.console && console.info) {
 			console.info("TRIKA: partida con semilla " + state.seed + " (añade ?seed=" + state.seed + " a la dirección para repetirla)");
@@ -1972,6 +1974,7 @@ function Game() {
 		cancelarIA();
 		opponentAI = createAI(Game.settings.AI_OPPONENT, state.opponent.hand, board, elements);
 		if (Game.modo === "cpu" && Game.Aventura && Game.Aventura.actual) Game.Aventura.darEstilo(opponentAI, Game.Aventura.npc(Game.Aventura.rival));   // cada rival de la Aventura juega a su manera
+		if (Game.modo === "cpu") opponentAI = Game.Trama.ia(opponentAI, state.opponent.hand, board, elements);   // las IA de la trama y el espejo
 		playerAI = createAI(Game.settings.AI_PLAYER, state.player.hand, board, elements);
 		// azar PROPIO de las IA (derivado de la semilla, como test/partida_ia.js): no consume el del motor
 		var azarIA = {rngState: (state.seed ^ 0x5bd1e995) | 0};
@@ -2712,12 +2715,9 @@ function Game() {
 
 	/** Motivo de la derrota bajo el resultado (sin vida no hace falta decirlo): sin carta que robar, sin maná, sin jugadas, rendición... */
 	function drawLoseReason() {
+		if (seRepite()) return;   // ya lo dice el rótulo
 		if (state.anulada) {   // red: se desconectaron los dos
 			drawFinalText("Partida anulada");
-			return;
-		}
-		if (state.loseReason === "imposible") {
-			drawFinalText(Game.Imposible.TEXTO);
 			return;
 		}
 		var r = state.loseReason, who = (state.loser === Game.PLAYER) ? "El azul" : "El rojo";

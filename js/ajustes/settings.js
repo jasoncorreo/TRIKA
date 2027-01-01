@@ -241,10 +241,10 @@ Game.filasAyudas = function() {
 		filas.push({texto: "Consejos de " + Game.GUIDE_NAME, ayuda: Game.GUIDE_NAME + " te explica las cosas la primera vez que pasan (Contra la CPU y examen final de Aprender)",
 			on: Game.Consejos.activos(), js: "Game.Consejos.alternar()", hacer: function() { Game.Consejos.alternar(); }});
 	if (Game.Globos)   // AVENTURA (25-dic-2026): frases del rival durante el duelo
-		filas.push({texto: "Frases del rival (Aventura)", ayuda: "En Aventura, tu rival comenta la partida de vez en cuando", on: Game.Globos.activos(), js: "Game.Globos.alternar()",
+		filas.push({texto: "Frases del rival (Historia)", ayuda: "En la Historia, tu rival comenta la partida de vez en cuando", on: Game.Globos.activos(), js: "Game.Globos.alternar()",
 			hacer: function() { Game.Globos.alternar(); }});
 	if (Game.Adornos && Game.Adornos.hay())   // ADORNOS (30-dic-2026): lo comprado en la Aventura se ve en todos los modos; apagado, todo como siempre
-		filas.push({texto: "Adornos comprados", ayuda: "Tablero, fundas, bordes y Álbum que compraste en la Aventura. Se eligen en la Mochila", on: Game.Adornos.activos(), js: "Game.Adornos.alternar()",
+		filas.push({texto: "Adornos comprados", ayuda: "Tablero, fundas, bordes y Álbum que compraste en la Historia. Se eligen en la Mochila", on: Game.Adornos.activos(), js: "Game.Adornos.alternar()",
 			hacer: function() { Game.Adornos.alternar(); }});
 	return filas;
 };

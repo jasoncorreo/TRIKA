@@ -26,7 +26,7 @@ Game.CodiceUI = {
 	htmlTablon: function(v) {
 		var esc = Game.Tutorial.esc, T = Game.ECONOMIA.tablon, E = Game.Economia;
 		return '<div class="av-diario av-tablon"><header><h2>Tablón del Gremio</h2><button type="button" data-av="cerrar-diario">Volver al mapa</button></header>' +
-			"<section><h3>Encargo de hoy</h3><p>" + esc(Game.Tablon.encargo(v).t) + "</p><p><b>+" + E.cr(T.encargo) + "</b> además de lo que ganes en el duelo. Se cobra solo al cumplirlo contra cualquier rival de la Aventura; practicar, los torneos y las expediciones no cuentan.</p></section>" +
+			"<section><h3>Encargo de hoy</h3><p>" + esc(Game.Tablon.encargo(v).t) + "</p><p><b>+" + E.cr(T.encargo) + "</b> además de lo que ganes en el duelo. Se cobra solo al cumplirlo contra cualquier rival de la Historia; practicar, los torneos y las expediciones no cuentan.</p></section>" +
 			"<section><h3>Acertijos</h3><p>Un tablero a medias y un solo turno. Prueba las veces que quieras: no cuesta nada.</p>" + Game.ACERTIJOS.map(function(a, i) {
 				var ya = Game.Tablon.resuelto(a.id, v);
 				return '<button type="button" class="tb-acertijo' + (ya ? " hecho" : "") + '" data-av="acertijo" data-npc="' + i + '"><b>' + esc(a.titulo) + "</b><span>" + esc(a.meta) + "</span><em>" + (ya ? "✓ Resuelto" : "+" + E.cr(T.acertijo)) + "</em></button>";

@@ -31,13 +31,15 @@ function contar(escena, sec, o, elige) {
 	}
 	throw new Error('escena sin fin: ' + escena + ':' + sec);
 }
+/** Un duelo que la trama pide perder no avanza si se gana: ahí se pierde siempre (test/prueba_trama.js). */
+const sale = g => G.Trama.modo === 'imposible' ? -1 : g;
 /** Recorre toda la temporada como lo haría una persona. */
 function temporada(elige, gana, orden) {
 	const dicho = [], visto = [];
 	const cuenta = o => { const r = contar(o.escena, o.sec, o, elige); dicho.push(...r.dicho); visto.push(o.escena + ':' + o.sec); return r.fin; };
 	const lucha = (id, npc) => {
 		cierto(A.jugar(id, npc), 'no se puede jugar ' + id + ' contra ' + npc);
-		const r = A.alTerminar(resumen(id, A.rival, gana(id, A.rival), {vidaFinal: 12}));
+		const r = A.alTerminar(resumen(id, A.rival, sale(gana(id, A.rival)), {vidaFinal: 12}));
 		let p, fin = null;
 		while ((p = A.escenaPendiente(A.leer()))) { fin = cuenta(p); if (fin.duelo) return lucha(p.nodo, fin.duelo); }
 		return r;
@@ -57,7 +59,7 @@ function temporada(elige, gana, orden) {
 /** Termina la temporada sin entrar en los destinos de pago. */
 function temporadaGratis(pago) {
 	const cuenta = o => contar(o.escena, o.sec, o).fin; let p;
-	const lucha = (id, npc) => { cierto(A.jugar(id, npc), id); A.alTerminar(resumen(id, A.rival, 1)); while ((p = A.escenaPendiente(A.leer()))) { const f = cuenta(p); if (f.duelo) return lucha(p.nodo, f.duelo); } };
+	const lucha = (id, npc) => { cierto(A.jugar(id, npc), id); A.alTerminar(resumen(id, A.rival, sale(1))); while ((p = A.escenaPendiente(A.leer()))) { const f = cuenta(p); if (f.duelo) return lucha(p.nodo, f.duelo); } };
 	while ((p = A.escenaPendiente(A.leer()))) cuenta(p);
 	for (let i = 0; i < 200; i++) {
 		const v = A.leer(), id = A.todos().filter(x => A.estado(x, v) === 'abierto' && !A.nodo(x).region && !G.Actividades.de(x) && pago.indexOf(x) < 0)[0]; if (!id) return v;
@@ -286,12 +288,12 @@ prueba('rarezas: ninguna pantalla pasa de Game.RAREZA_VISIBLE', () => {
 		cierto(!/"[^"]*(per ?rara|endaria)[^"]*"/i.test(fs.readFileSync(require('path').join(__dirname, '..', q), 'utf8')), 'texto con una rareza que no se enseña en ' + q);
 });
 
-prueba('mazos: en Aventura solo viaja un mazo legal con cartas obtenidas; si no, el inicial, con aviso; el rival lleva el suyo; se empieza siempre con el mismo', () => {
+prueba('mazos: en la Historia solo viaja un mazo legal con cartas obtenidas; si no, el inicial, con aviso; el rival lleva el suyo; se empieza siempre con el mismo', () => {
 	limpio(); A.actual = 'umbra/faroles'; A.rival = 'tam'; const sel = () => G.Mazos.seleccionPartida('cpu');
 	let s = sel(); cierto(s.player && G.Mazos.estado(s.player).valido && G.Mazos.sinObtener(s.player) === 0, 'mazo inicial'); eq(s.avisos, []);
 	eq(s.opponent, A.mazoDe(G.NPCS.tam), 'mazo del rival'); eq(G.ALBUM.INICIALES, [6], 'un solo mazo inicial');
 	for (const q in G.NPCS) if (G.NPCS[q].mazo) { A.rival = q; cierto(A.mazoRival() && G.Mazos.estado(A.mazoRival()).total !== 0, 'mazo de ' + q); }
-	const otro = G.Mazos.setsHechos().filter(x => G.ALBUM.INICIALES.indexOf(x) < 0)[0]; almacen['trika.mazoActivo'] = 'set:' + otro; s = sel(); cierto(/En Aventura solo viajan/.test(s.avisos[0]) && G.Mazos.sinObtener(s.player) === 0, JSON.stringify(s.avisos));
+	const otro = G.Mazos.setsHechos().filter(x => G.ALBUM.INICIALES.indexOf(x) < 0)[0]; almacen['trika.mazoActivo'] = 'set:' + otro; s = sel(); cierto(/En la Historia solo viajan/.test(s.avisos[0]) && G.Mazos.sinObtener(s.player) === 0, JSON.stringify(s.avisos));
 	A.salir(); eq(sel().avisos, [], 'Versus no cambia');
 });
 

@@ -977,7 +977,7 @@
     "Precio de amiga",
     "Se lo confío"
    ],
-   "estilo_de_juego": "No combate en la aventura; regatea.",
+   "estilo_de_juego": "No combate en la historia; regatea.",
    "ante_la_mano": {
     "abierta": "A ti te las confío con gusto. Se duermen tranquilas en tu bolso.",
     "cerrada": "Vendo igual, corazón. Solo acuérdate de que respiran."
@@ -1081,7 +1081,7 @@
     "Tasado",
     "No se fía"
    ],
-   "estilo_de_juego": "No combate en la aventura; si jugara, contaría cada punto dos veces.",
+   "estilo_de_juego": "No combate en la historia; si jugara, contaría cada punto dos veces.",
    "ante_la_mano": {
     "abierta": "Las trata como huéspedes. Anotado: huéspedes, sin recargo.",
     "cerrada": "Las trata como inventario. Yo también llevo inventario, pero les quito el polvo."
@@ -1171,7 +1171,7 @@
     "Entre cuadrilla",
     "Aquí no hay llave"
    ],
-   "estilo_de_juego": "No combate en la aventura; reparte sopa.",
+   "estilo_de_juego": "No combate en la historia; reparte sopa.",
    "ante_la_mano": {
     "abierta": "¡Esa mano abierta se nota! Pase, que para usted hay sopa.",
     "cerrada": "La feria es de quienes sueltan. Igual te sirvo: la sopa no pregunta."
@@ -1263,7 +1263,7 @@
     "Bien cerradito",
     "Según el Gremio"
    ],
-   "estilo_de_juego": "No combate en la aventura; lo suyo es el inventario.",
+   "estilo_de_juego": "No combate en la historia; lo suyo es el inventario.",
    "ante_la_mano": {
     "abierta": "Sueltos y felices, dice. Firme aquí que yo no respondo.",
     "cerrada": "Qué gusto atender a alguien que aprecia un buen cierre."
@@ -2106,7 +2106,7 @@
     "Saqueadora profesional",
     "¿Tú también lo hueles?"
    ],
-   "estilo_de_juego": "Nadie lo sabe, y ella tampoco. Va a por las líneas largas porque le parecen bonitas.",
+   "estilo_de_juego": "Como quien tenga enfrente: lleva tu mismo mazo y copia tu manera de jugar. Ella no lo sabe.",
    "ante_la_mano": {
     "abierta": "¡Tus cartas saludan! ¿O soy yo? ¡Hola, cartas!",
     "cerrada": "Qué cartas tan quietas. ¿Las pegaste con miel? Yo una vez me pegué a mí."

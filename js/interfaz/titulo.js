@@ -108,7 +108,7 @@ Game.Titulo = {
 		var p = Game.Titulo.el("titulo-revision"), s = p && p.querySelector ? p.querySelector("button[data-reiniciar-historia] span") : null;
 		if (s) s.textContent = texto;
 	},
-	/** Pruebas → Aventura: abre la página de revisión (revision/index.html, npm run revision) en una sección. La marca es la que esa página exige. */
+	/** Pruebas → Historia: abre la página de revisión (revision/index.html, npm run revision) en una sección. La marca es la que esa página exige. */
 	abrirRevision: function(seccion) {
 		try { window.sessionStorage.setItem("trika.revisor", "1"); } catch (e) { /* sin almacenamiento la página devuelve al juego */ }
 		window.location.href = "revision/index.html#" + seccion;
@@ -192,11 +192,11 @@ Game.Titulo = {
 		}
 		else if ((v = btn.getAttribute("data-revision")))
 			T.abrirRevision(v);
-		else if (btn.getAttribute("data-reiniciar-historia") !== null) {   // solo la Aventura; el Álbum y lo demás se conservan (js/juego/aventura.js)
+		else if (btn.getAttribute("data-reiniciar-historia") !== null) {   // solo la historia; el Álbum y lo demás se conservan (js/juego/aventura.js)
 			if (Game.Aventura.pedirReinicio()) T.textoReiniciar("Historia reiniciada");
 		}
-		else if (btn.getAttribute("data-duelo-imposible") !== null)
-			Game.Imposible.probar();   // Pruebas → Aventura: ver la derrota programada, sin guardar nada (js/juego/imposible.js)
+		else if ((v = btn.getAttribute("data-trama")))
+			Game.Trama.probar(v);   // Pruebas → Historia: un duelo de la trama suelto, sin guardar nada (js/juego/trama.js)
 		else if (btn.getAttribute("data-basico") !== null)
 			window.location.href = "basico/index.html";   // versión ultraligera, en su propia página (basico/)
 		else if (btn.getAttribute("data-mis-estadisticas") !== null)

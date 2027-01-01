@@ -14,7 +14,7 @@
  *   abre puede ser también una condición compuesta: {y: [...]}, {o: [...]}, "lugar:umbra/cruce", "llave:agua", "paso:puente", "bandera:x=y", "mano:abierta",
  *          "mapa:cala" (se compró su mapa del tesoro), "compra:relojeria" (se compró esa llave; Game.Bazar)
  *   nivel: {rival: nivel de la IA en ese lugar}, si no es el suyo de siempre (Maren, en la costa) | taquilla: quien vende allí los billetes
- *   unica: su duelo no se repite (el del camino de vuelta, que es imposible de ganar: Game.Imposible)
+ *   unica: su duelo no se repite (el del camino de vuelta, que es imposible de ganar: Game.Trama)
  *   nubes, claro, zona, silueta, muestra, sellos y callada: lo que se sabe del mapa (Game.Atlas, js/juego/atlas.js; docs/ATLAS.md)
  */
 Game.AVENTURA = {

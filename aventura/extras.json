@@ -399,10 +399,7 @@
    "elemento": 0,
    "secreto": true,
    "ia": {
-    "ofensivo": 0.4,
-    "pesos": {
-     "line": 1.4
-    }
+    "espejo": 1
    },
    "aviso": "Con ella no sé si miente. Ten cuidado: no tengo ni idea de cómo juega."
   },

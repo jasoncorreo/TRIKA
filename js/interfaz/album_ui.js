@@ -162,14 +162,14 @@ Game.AlbumUI = {
 	htmlSitio: function() {
 		var U = Game.AlbumUI, e = U.espacio;
 		if (U.todo || !e) return "";
-		if (e.guardadas) return '<p class="al-sitio lleno">' + (e.guardadas === 1 ? "Hay 1 carta tuya en depósito: Nell te la guarda" : "Hay " + e.guardadas + " cartas tuyas en depósito: Nell te las guarda") + " hasta que tengas páginas nuevas. Se venden en las tiendas de la Aventura.</p>";
+		if (e.guardadas) return '<p class="al-sitio lleno">' + (e.guardadas === 1 ? "Hay 1 carta tuya en depósito: Nell te la guarda" : "Hay " + e.guardadas + " cartas tuyas en depósito: Nell te las guarda") + " hasta que tengas páginas nuevas. Se venden en las tiendas del modo Historia.</p>";
 		return '<p class="al-sitio">' + (e.libres ? "Te " + (e.libres === 1 ? "queda sitio para 1 carta" : "queda sitio para " + e.libres + " cartas") + "." : "No queda sitio: la próxima carta esperará en depósito hasta que tengas páginas nuevas.") + "</p>";
 	},
 	/** Lo que aún se puede ampliar, en una línea (nada si ya está todo). Los libros de personajes y de Mentores no son de aquí: solo existen en la Aventura. */
 	htmlAmpliar: function(ids) {
 		var U = Game.AlbumUI, l = Game.BAZAR.album.funciones.filter(function(x) { return !U.tiene(x.id) && (ids || ["cronica", "leyendas", "familias"]).indexOf(x.id) >= 0; }).map(function(x) { return "<b>" + U.esc(x.nombre) + "</b>"; });
 		if (!l.length) return "";
-		return '<p class="al-ampliar"><span aria-hidden="true">✦</span> Se puede ampliar: ' + (l.length > 1 ? l.slice(0, -1).join(", ") + " y " + l[l.length - 1] : l[0]) + ", en las tiendas de la Aventura.</p>";
+		return '<p class="al-ampliar"><span aria-hidden="true">✦</span> Se puede ampliar: ' + (l.length > 1 ? l.slice(0, -1).join(", ") + " y " + l[l.length - 1] : l[0]) + ", en las tiendas del modo Historia.</p>";
 	},
 
 	htmlFiltros: function() {
