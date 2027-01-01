@@ -80,7 +80,6 @@ Game.Sound = {
 	DAMAGE: ["sounds/sfx-damage.wav"],           // life lost (the red number over the orb)
 	MANA_GAIN: ["sounds/sfx-mana-gain.wav"],     // mana from a combo or a sacrifice
 	GRAVEYARD: ["sounds/sfx-graveyard.wav"],     // the cards of a line land on the graveyard
-	ABILITY: ["sounds/sfx-ability.wav"],         // an activated ability in the "Habilidad" box
 	// combos: in the order of their messages
 	PLUS: ["sounds/sfx-plus.wav"],
 	ELEMENTAL: ["sounds/sfx-elemental.wav"],

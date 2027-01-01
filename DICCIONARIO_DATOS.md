@@ -4,23 +4,23 @@ Definido por el usuario y contrastado con la base `TRIKA` (SQL Server) el 22-dic
 La base es la **fuente de insumos y se usa en solo lectura**; se trabaja en los archivos del juego.
 Las notas marcadas con ▸ son comprobaciones hechas contra la base, no definiciones del usuario.
 
+> **El juego no usa las habilidades** (decisión del usuario, 1-ene-2027). Las tablas y campos de habilidades de este documento siguen en la base, sin cambios, pero `npm run base` no los trae y el juego no los muestra.
+
 ## 1. Lógica
 
 ```
-CARTA  1 ── 1  CRIATURA  1 ── 1  HABILIDAD
+CARTA  1 ── 1  CRIATURA
 ```
 
-- Cada carta, cada criatura y cada habilidad es única. Una carta tiene una criatura; una criatura tiene una habilidad.
-- La habilidad es **de la criatura**; la carta la recibe por medio de ella.
+- Cada carta y cada criatura es única. Una carta tiene una criatura.
 - La carta se llama como su criatura.
-- No se usan todas las cartas, criaturas ni habilidades: se incorporan poco a poco.
+- No se usan todas las cartas ni criaturas: se incorporan poco a poco.
 
 **Un vínculo es válido si:**
 
-1. La carta, la criatura y la habilidad existen.
+1. La carta y la criatura existen.
 2. `criatura.Elemento = carta.Elemento` y `criatura.Lvl = carta.Lvl`.
-3. La carta no tiene otra criatura, y la habilidad no la usa otra criatura.
-4. Con habilidad, la criatura está completa. Mientras no la tenga, su carta ya muestra nombre e imagen y la habilidad queda pendiente.
+3. La carta no tiene otra criatura.
 
 ## 2. Tablas en uso
 
@@ -132,18 +132,17 @@ El resto de las filas se consulta en la base.
 
 ## 4. Diferencias entre la base y el juego (22-dic-2026)
 
-1. **Vínculos asignados:** desde el 24-dic-2026 las 2820 criaturas tienen carta: 28 sets completos de 100 y 20 cartas sueltas (`ASIGNACION_MAZOS.md`). Solo las criaturas 1-755 tienen imagen. Ninguna tiene habilidad (`IDHabilidad` vacío).
+1. **Vínculos asignados:** desde el 24-dic-2026 las 2820 criaturas tienen carta: 28 sets completos de 100 y 20 cartas sueltas (`ASIGNACION_MAZOS.md`). Solo las criaturas 1-755 tienen imagen. `IDHabilidad` está vacío.
 2. **El vínculo carta-criatura está solo en `CAR_Deck.Criatura`** (0 = sin criatura). `CAR_Criaturas.IDCarta` se eliminó el 24-dic-2026.
-3. **Habilidades de prueba:** las cartas 1433, 3232 y 4112 tienen una habilidad sin criatura (las usa la lección 19 de Aprender).
-4. **`tools/creadores/criaturas.js`** (creador de criaturas) es una copia de la base que renueva `npm run base`. Antes de «Exportar SQL», ejecuta `npm run base` para no devolver a la base datos viejos.
+3. **`tools/creadores/criaturas.js`** (creador de criaturas) es una copia de la base que renueva `npm run base`. Antes de «Exportar SQL», ejecuta `npm run base` para no devolver a la base datos viejos.
 
 ## 5. En el juego
 
 La base manda; nada de esto se escribe a mano.
 
-1. Cambia la base (criatura, `CAR_Deck.Criatura` o `IDHabilidad`).
-2. `npm run base` lo trae al juego local: `js/datos/criaturas.js` y `js/datos/habilidades.js`. `npm run compilar` también lo hace.
+1. Cambia la base (criatura o `CAR_Deck.Criatura`).
+2. `npm run base` lo trae al juego local: `js/datos/criaturas.js`. `npm run compilar` también lo hace.
 3. Se publica en GitHub.
 4. `npm run consistencia` dice si la base, el juego local y el publicado son iguales.
 
-`js/motor/vinculos.js` comprueba las reglas de la sección 1 y pone en la carta el nombre, la imagen y la habilidad.
+`js/motor/vinculos.js` comprueba las reglas de la sección 1 y pone en la carta el nombre y la imagen.

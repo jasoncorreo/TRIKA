@@ -2,7 +2,7 @@
  "nota": "Álbum de personajes y Álbum de Mentores (30-dic-2026, idea de Yei). Solo sale quien ya se conoce (`si`; sin él, un personaje sale al conocerlo) y cada página, cuando la historia ya la contó. Condiciones: las de Game.Aventura.cumple, más «conoce:clave» y «vence:clave». Nada de spoilers: lo que un texto dice aquí tiene que haberse visto antes en una escena. `alias` = cómo se le llama mientras no se sabe su nombre (`nombre_si`). Los que aún no salen en la historia no se ponen. Se genera con npm run escenas.",
  "personajes": [
   {"id": "ulu", "oficio": "Mentora", "edad": "Siglos. No los cuenta", "lugar": "Contigo, siempre", "paginas": [
-   {"t": "Lechuza de cristal que cuidaba un tablero de piedra bajo la harina del molino de Greenland. Llevaba siglos esperando visita. Estornudó, dijo hola y desde entonces no se ha separado de ti."},
+   {"t": "Lechuza de cristal que cuidaba un tablero de piedra bajo la harina del molino de Greenland. Llevaba una eternidad esperando visita. Estornudó, dijo hola y desde entonces no se ha separado de ti."},
    {"si": "lugar:umbra/faroles", "t": "Siente lo que sienten las cartas, y te lo cuenta sin adornos. Lo que te toca decidir a ti, no lo decide ella. Se le nota que a veces le cuesta."},
    {"si": "lugar:ferrum/sotano", "t": "En el sótano de Ferrum hay una estatua sin rostro con una lechuza tallada en el hombro. Ulu la miró un momento antes de subir. No ha dicho nada, y Ulu siempre dice algo."}]},
   {"id": "milo", "oficio": "Vecina de Greenland", "edad": "9 años", "lugar": "Greenland", "paginas": [

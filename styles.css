@@ -117,8 +117,7 @@ html { height: 100%; overflow: hidden; }
 #menu .rule b.off { color: #ff6b6b; }
 #menu .keys { padding: 2px 6px 4px; font-size: 0.8em; opacity: 0.7; line-height: 1.5; }
 
-/* ---------- small buttons of the top-right corner (a row left of the options button): "Destierro" (for testing), history of activated
-   abilities and abilities in force ---------- */
+/* ---------- small buttons of the top-right corner (a row left of the options button): "Destierro" (for testing) ---------- */
 #corner-btns {
 	position: fixed;
 	/* misma fila que #menu-btn (4.2vh + 8px de alto): centrados verticalmente y pegados a su izquierda */
@@ -158,10 +157,6 @@ html { height: 100%; overflow: hidden; }
 	text-align: center;
 	pointer-events: none;
 }
-#ability-log-btn { color: #ffe68c !important; }
-#ability-log-btn span { background: #8a6a1c !important; }
-#ability-active-btn { color: #9fe8c0 !important; }
-#ability-active-btn span { background: #1f6e4c !important; }
 
 /* ---------- card lists (graveyard / "Destierro") ---------- */
 #viewer {
@@ -235,8 +230,6 @@ html { height: 100%; overflow: hidden; }
 }
 #viewer .name { font-weight: bold; }
 #viewer .tag { font-size: 0.85em; color: #c9a0ff; }
-#viewer .tag.aura { color: #ffe68c; }
-#viewer .hab { opacity: 0.85; line-height: 1.35; max-height: 7.5em; overflow: auto; }
 #viewer .acts { display: flex; flex-wrap: wrap; gap: 4px; }
 #viewer .acts button {
 	flex: 1 1 auto;
@@ -254,25 +247,6 @@ html { height: 100%; overflow: hidden; }
 #viewer .acts button:disabled { opacity: 0.35; cursor: not-allowed; }
 
 
-/* ---------- lists of abilities (history / in force) ---------- */
-#viewer .rows { display: flex; flex-direction: column; gap: 8px; }
-#viewer .arow {
-	background: #222637;
-	border-left: 4px solid #3d6fd0;
-	border-radius: 6px;
-	padding: 7px 10px;
-	font-size: 0.9em;
-}
-#viewer .arow.red { border-left-color: #d0453d; }
-#viewer .arow .top { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
-#viewer .arow .num { opacity: 0.55; font-variant-numeric: tabular-nums; }
-#viewer .arow .who { font-weight: bold; color: #8db8ff; }
-#viewer .arow.red .who { color: #ff8f88; }
-#viewer .arow .trig { color: #ffe68c; }
-#viewer .arow .where { opacity: 0.7; margin-left: auto; }
-#viewer .arow .txt { margin-top: 4px; opacity: 0.88; line-height: 1.4; }
-#viewer .arow.ended { opacity: 0.6; }
-#viewer .arow.ended .txt { display: none; }
 
 /* ---------- help "Bonos de maná" ---------- */
 #viewer .bonus-table { width: 100%; border-collapse: collapse; font-size: 0.9em; }
@@ -613,7 +587,6 @@ body.sin-pruebas #menu-pruebas { display: none; }
 #tutorial-guia .tg-globo.duda::before { border-right-color: #f6dfc8; }
 #tutorial-guia .tg-pista { margin: 0 0 8px; padding: 5px 8px; border: 1px dashed rgba(233, 201, 138, 0.6); border-radius: 6px; color: #f6e7b8; }
 #tutorial-guia .tg-meta { margin: 0 0 8px; color: #c9d3ff; }
-#tutorial-guia .tg-leer { margin: 0 0 8px; padding: 5px 8px; border-left: 3px solid #e9c98a; background: rgba(233, 201, 138, 0.1); color: #f6e7b8; }
 #tutorial-guia .tg-bloque { margin: 0 0 8px; color: #9fe0a8; font-weight: 700; }
 #tutorial-guia .tg-insignia { margin: 0 0 6px; text-align: center; color: #e9c98a; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 #tutorial-guia .tg-botones { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -648,8 +621,6 @@ body.sin-pruebas #menu-pruebas { display: none; }
 @keyframes tgChispa { 0% { opacity: 0; transform: rotate(var(--a)) translateY(-10px); } 25% { opacity: 1; } 100% { opacity: 0; transform: rotate(var(--a)) translateY(-62px); } }
 @keyframes tgBrillo { from { opacity: 0.55; } to { opacity: 1; } }
 @keyframes tgPulso { from { box-shadow: 0 0 0 2px #e9c98a, 0 0 6px 1px rgba(233, 201, 138, 0.5); } to { box-shadow: 0 0 0 2px #f6e7b8, 0 0 16px 5px rgba(233, 201, 138, 0.9); } }
-/* el botón del historial de habilidades brilla cuando un paso lo señala */
-#corner-btns button.tg-brillo { border-radius: 8px; animation: tgPulso 1s ease-in-out infinite alternate; opacity: 1; }
 /* CONSEJOS DE TRIKA: globo pequeño en la misma columna lateral (js/interfaz/consejos.js); solo él recibe clics */
 #consejo-trika { position: fixed; left: 8px; top: 37vh; z-index: 12; width: min(300px, 22vw); min-width: 210px; box-sizing: border-box; padding: 8px 30px 8px 10px; font-size: 0.82em; line-height: 1.35;
 	display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 8px; align-items: start; color: #ece8dc; background: linear-gradient(#1c2140f2, #11142af2);
@@ -725,7 +696,7 @@ body.sin-pruebas #menu-pruebas { display: none; }
 #mazos .mz-prev { flex: none; width: 230px; position: sticky; top: 0; display: flex; flex-direction: column; gap: 5px; font-size: 0.85em; }
 #mazos .mz-prev canvas { width: 230px; height: 230px; display: block; }
 #mazos .mz-pn b { color: #f6e7b8; font-weight: normal; font-size: 1.15em; }
-#mazos .mz-pn small, #mazos .mz-pd small, #mazos .mz-ph small { color: #6b7184; }
+#mazos .mz-pn small, #mazos .mz-pd small { color: #6b7184; }
 #mazos .mz-pd { display: flex; align-items: center; gap: 6px; color: #b9bccb; }
 #mazos .mz-pd .mz-mana { width: 1.6em; height: 1.6em; line-height: 1.6em; }
 #mazos .mz-est { color: #e6b955; letter-spacing: 0.1em; }
@@ -733,8 +704,6 @@ body.sin-pruebas #menu-pruebas { display: none; }
 #mazos .mz-elems { display: flex; flex-wrap: wrap; gap: 3px 9px; }
 #mazos .mz-elems span { display: inline-flex; align-items: center; gap: 3px; }
 #mazos .mz-pto { width: 9px; height: 9px; border-radius: 50%; display: inline-block; box-shadow: 0 0 5px rgba(255, 255, 255, 0.25); }
-#mazos .mz-ph { padding: 6px 8px; background: rgba(11, 12, 24, 0.7); border: 1px solid #3a3f52; border-radius: 4px; color: #d8d4c8; line-height: 1.35; max-height: 16vh; overflow: auto; }
-#mazos .mz-ph.sin { color: #6b7184; }
 #mazos .mz-gema { flex: none; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #5d6376; }
 #mazos .mz-gema.rz2 { background: #7f9a7a; }
 #mazos .mz-gema.rz3 { background: #6f8fb0; }
@@ -942,8 +911,6 @@ button, .item { touch-action: manipulation; }
 	#tutorial-guia .tg-meta, #tutorial-guia .tg-pista { margin-bottom: 5px; }
 	#tutorial-guia .tg-botones { margin-left: -54px; flex-wrap: nowrap; gap: 5px; }   /* a todo el ancho: caben los 4 en una fila */
 	#tutorial-guia button { flex: 1 1 auto; min-height: 44px; padding: 4px 6px; font-size: 1em; white-space: nowrap; }
-	#tutorial-guia .tg-leer { margin-bottom: 5px; padding: 3px 8px; }
-	#tutorial-guia:has(.tg-leer) { max-height: 32vh; }
 	#tutorial-guia.tg-compacto { max-height: 22vh; }
 	#tutorial-guia .tg-sello-caja { width: 64px; height: 76px; margin: 0 auto 2px; }
 	#consejo-trika { left: 6px; right: 150px; top: 6px; width: auto; min-width: 0; max-height: 20vh; overflow-y: auto; }
@@ -1195,10 +1162,7 @@ input, textarea { -webkit-touch-callout: default; -webkit-user-select: text; use
 #album .al-coste b { width: 62px; height: 62px; display: flex; align-items: center; justify-content: center; font-weight: normal; font-size: 28px; color: #eaf2ff; border-radius: 50%; border: 2px solid #8a7440;
 	background: radial-gradient(circle at 35% 28%, #7fb0ff, #1f4ea8 42%, #07163a 85%); box-shadow: 0 0 14px rgba(70, 130, 255, 0.45); text-shadow: 0 1px 3px #000; }
 #album .al-coste small { font-size: 0.66em; letter-spacing: 0.14em; text-transform: uppercase; color: var(--tenue); }
-#album .al-hab { padding: 10px 14px; border: 1px solid #6b5526; border-radius: 4px; background: rgba(60, 46, 18, 0.22); box-shadow: inset 0 0 0 3px rgba(0, 0, 0, 0.45); }
-#album .al-hab h3, #album .al-sec { font-size: 0.72em; letter-spacing: 0.24em; text-transform: uppercase; color: var(--oro); }
-#album .al-hab p { margin-top: 4px; }
-#album .al-hab.sin p { font-style: italic; color: var(--tenue); letter-spacing: 0.08em; }
+#album .al-sec { font-size: 0.72em; letter-spacing: 0.24em; text-transform: uppercase; color: var(--oro); }
 #album .al-lore { font-style: italic; color: #cdbf9d; max-width: 46ch; margin-left: auto !important; margin-right: auto !important; }
 #album .al-sec { border-top: 1px solid #3d331f; padding-top: 12px; }
 #album .al-afinidad { display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 0.85em; color: var(--tenue); }

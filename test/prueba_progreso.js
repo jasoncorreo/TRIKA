@@ -130,7 +130,7 @@ prueba('partida contra la CPU: cuenta sacrificios y vida más baja; al ganar, re
 	limpio();
 });
 
-prueba('fuera del modo cpu no se apunta nada; el logro del tutorial al completar las 23 lecciones', () => {
+prueba('fuera del modo cpu no se apunta nada; el logro del tutorial al completar las 22 lecciones', () => {
 	limpio();
 	G.elegirModo('local');
 	eq(P.partida, null);
@@ -138,7 +138,7 @@ prueba('fuera del modo cpu no se apunta nada; el logro del tutorial al completar
 	for (let i = 0; i < 400; i++) game.update();
 	cierto(el('fin-partida').hidden && !('trika.progreso' in almacen), 'dos jugadores: sin récord ni recuadro');
 	const N = G.Tutorial.total();
-	almacen['trika.aprende'] = JSON.stringify({hechas: Array.from({length: N - 1}, (_, k) => k + 1)});
+	almacen['trika.aprende'] = JSON.stringify({v: 2, hechas: Array.from({length: N - 1}, (_, k) => k + 1)});
 	G.Tutorial.iniciar(N);
 	G.Tutorial.seg.superada = true; G.Tutorial.completar();
 	cierto(P.leer().logros.tutorial !== undefined, 'logro «Terminaste el tutorial»');

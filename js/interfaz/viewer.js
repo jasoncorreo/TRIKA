@@ -43,8 +43,8 @@ Game.Menu = {
 
 /**
  * List of the cards of a pile: a player's graveyard, or the "Destierro" zone of both players.
- * The graveyard buttons ("A la mano", "A la mano del rival", "Exhumar", "Desterrar") only work when an ability allows it;
- * Game.settings.GRAVEYARD_ACTIONS = true enables them for testing.
+ * In the own graveyard: "Exhumar". "A la mano", "A la mano del rival" and "Desterrar" are testing tools:
+ * they only appear with Game.settings.GRAVEYARD_ACTIONS = true (Pruebas).
  */
 Game.Viewer = {
 	kind: undefined,
@@ -111,40 +111,30 @@ Game.Viewer = {
 			'<div class="name">' + V.esc(card.name) + '</div>';
 		if (card.originalOwner !== undefined && card.originalOwner !== card.deckOwner)
 			html += '<div class="tag">Del mazo ' + (card.originalOwner === Game.PLAYER ? 'azul' : 'rojo') + ': vuelve a su dueño al terminar la partida</div>';
-		// its ability: in force now (without limit or with turns left), or how long it lasts once triggered
-		var left = (Game.instance && Game.instance.abilityTurnsLeft) ? Game.instance.abilityTurnsLeft(card) : 0;
-		if (left === Infinity && Game.Viewer.kind === "graveyard")
-			html += '<div class="tag aura">\u221E Aura activa en el cementerio</div>';
-		else if (left > 0 && left !== Infinity)
-			html += '<div class="tag aura">\u23F3 Habilidad activa: ' + V.turnsText(left) + '</div>';
-		else if (card.turnos > 0)
-			html += '<div class="tag">\u23F3 Su habilidad dura ' + card.turnos + (card.turnos === 1 ? ' turno' : ' turnos') + '</div>';
 		if (card.exileReason)
 			html += '<div class="tag">' + (card.exileReason === "sacrificio" ? "Sacrificada" : "Desterrada") + '</div>';
-		html += '<div class="hab">' + V.esc(card.hability || "") + '</div>';
 		if (actions) {
 			var game = Game.instance;
 			// "A la mano" and "Desterrar": only for testing (GRAVEYARD_ACTIONS)
 			var allowed = !!(Game.settings.GRAVEYARD_ACTIONS && game && game.humanTurnOwner() === Game.Viewer.owner);
-			var off = allowed ? '' : ' disabled title="' + (Game.settings.GRAVEYARD_ACTIONS ?
-				'Solo en el turno de este jugador' : 'Solo con una habilidad que lo permita') + '"';
+			var off = allowed ? '' : ' disabled title="Solo en el turno de este jugador"';
 			// EXHUMAR: a rule of the game, always in your turn before placing (does not depend on GRAVEYARD_ACTIONS)
 			var canExhume = !!(game && game.canExhume && game.canExhume(Game.Viewer.owner));
 			var exMana = (game && game.exhumeMana) ? game.exhumeMana(Game.Viewer.owner, card) : Game.exhumeMana(card);   // con UMBRAL suma el extra
 			var exOff = canExhume ? '' : ' disabled title="' + (Engine.rule(Game, "BONUS_EXHUMAR") ?
 				'Solo desde tu propio cementerio, en tu turno y antes de colocar' : 'Regla desactivada') + '"';
-			var exTitle = canExhume ? ' title="Exhumar: sacrifica esta carta de tu cementerio (+' + exMana + ' de maná' + (Engine.rule(Game, "EXHUMAR_LIFE_COST") ? ', −' + Engine.rule(Game, "EXHUMAR_LIFE_COST") + ' de vida' : '') + ') y va al Destierro, sin su habilidad"' : '';
+			var exTitle = canExhume ? ' title="Exhumar: sacrifica esta carta de tu cementerio (+' + exMana + ' de maná' + (Engine.rule(Game, "EXHUMAR_LIFE_COST") ? ', −' + Engine.rule(Game, "EXHUMAR_LIFE_COST") + ' de vida' : '') + ') y va al Destierro"' : '';
 			// "A la mano del rival": also from the rival's graveyard (the target is always the hand of the rival of the player in turn,
 			// see onAction); it needs GRAVEYARD_ACTIONS and a person acting, but not that the graveyard is the own one
 			var rivalOk = !!(Game.settings.GRAVEYARD_ACTIONS && game && game.humanTurnOwner() !== undefined);
-			var rOff = rivalOk ? '' : ' disabled title="' + (Game.settings.GRAVEYARD_ACTIONS ?
-				'Solo en el turno de una persona' : 'Solo con una habilidad que lo permita') + '"';
+			var rOff = rivalOk ? '' : ' disabled title="Solo en el turno de una persona"';
 			var rTitle = rivalOk ? ' title="La carta pasa a la mano del rival (del jugador que no tiene el turno) y es suya hasta el final de la partida"' : '';
-			html += '<div class="acts">' +
+			var pruebas = !!Game.settings.GRAVEYARD_ACTIONS;
+			html += '<div class="acts">' + (!pruebas ? '' :
 				'<button data-act="hand" data-i="' + index + '"' + off + '>A la mano</button>' +
-				'<button data-act="rivalhand" data-i="' + index + '"' + rOff + rTitle + '>A la mano del rival</button>' +
+				'<button data-act="rivalhand" data-i="' + index + '"' + rOff + rTitle + '>A la mano del rival</button>') +
 				'<button data-act="exhume" data-i="' + index + '"' + exOff + exTitle + '>Exhumar (+' + exMana + (Engine.rule(Game, "EXHUMAR_LIFE_COST") ? ' / −' + Engine.rule(Game, "EXHUMAR_LIFE_COST") + '♥' : '') + ')</button>' +
-				'<button data-act="exile" data-i="' + index + '"' + off + '>Desterrar</button>' +
+				(!pruebas ? '' : '<button data-act="exile" data-i="' + index + '"' + off + '>Desterrar</button>') +
 				'</div>';
 		}
 		return html + '</div>';
@@ -237,7 +227,7 @@ Game.Viewer = {
 			'en el siguiente turno (el primer turno del rival). Se ve con un escudo y un brillo azul en su marco, que desaparecen al terminar ese turno.</p>' : '') +
 			'<h3>Subasta de inicio</h3><p class="note' + (R("START_AUCTION") ? '' : ' off') + '">' + (Engine.auctionMode(Game) === "cartas" ?
 			'Cada jugador roba sus 7 cartas y las ve. En secreto y a la vez, cada uno elige de 0 a ' + Engine.auctionMaxCards(Game) + ' cartas de su mano como oferta; solo se revela cuántas. ' +
-			'Empieza quien ofrece más: sus cartas ofrecidas van al Destierro boca arriba, sin dar maná y sin activar habilidades (no es un sacrificio). ' +
+			'Empieza quien ofrece más: sus cartas ofrecidas van al Destierro boca arriba, sin dar maná (no es un sacrificio). ' +
 			'Quien pierde recupera sus cartas sin enseñarlas. Si empatan (también 0 contra 0), se sortea quién empieza: el ganador del sorteo destierra su oferta y el otro la recupera.' :
 			'Antes de empezar, y después de ver su mano inicial, cada jugador ofrece en secreto maná por iniciar (de 0 a ' + Engine.auctionMaxBid(Game) + '). ' +
 			'Empieza quien ofrece más y se le descuenta lo ofrecido; el otro no paga nada. Si empatan, se sortea quién empieza (y paga su oferta).') + (R("START_AUCTION") ? '' : ' <i>(desactivada)</i>') + '</p>' +
@@ -249,21 +239,6 @@ Game.Viewer = {
 	},
 
 	/** "queda 1 turno" / "quedan N turnos". */
-	turnsText: function(n) {
-		return (n === 1) ? 'queda 1 turno' : 'quedan ' + n + ' turnos';
-	},
-
-	/** HTML of one ability (lists "Historial de habilidades activadas" and "Habilidades activas"). */
-	abilityRow: function(card, owner, code, label, where, faded) {
-		var V = Game.Viewer;
-		return '<div class="arow ' + (owner === Game.PLAYER ? 'blue' : 'red') + (faded ? ' ended' : '') + '"><div class="top">' +
-			'<span class="num">' + V.esc(label) + '</span>' +
-			'<span class="who">' + V.esc(card.name) + ' (' + (owner === Game.PLAYER ? 'azul' : 'rojo') + ')</span>' +
-			'<span class="trig">' + V.esc((Game.TRIGGERS[code] || "Habilidad").replace(/,$/, "")) + '</span>' +
-			'<span class="where">' + V.esc(where) + '</span></div>' +
-			'<div class="txt">' + V.esc(card.hability || "") + '</div></div>';
-	},
-
 	/** HTML of a list of cards (the newest first). */
 	section: function(title, cards, actions) {
 		var html = '<h3>' + Game.Viewer.esc(title) + ' (' + cards.length + ')</h3>';
@@ -276,7 +251,7 @@ Game.Viewer = {
 	},
 
 	/**
-	 * Moves of the abilities, for testing: [from (whose, zone), to (whose, zone), text].
+	 * Moves of cards between zones, for testing (Pruebas): [from (whose, zone), to (whose, zone), text].
 	 * "rival" and "tú" are relative to the player in turn.
 	 */
 	MOVES: [
@@ -307,7 +282,7 @@ Game.Viewer = {
 			return;
 		var body, title;
 		if (V.kind === "moves") {
-			title = "Habilidades: mover cartas (pruebas)";
+			title = "Mover cartas (pruebas)";
 			var me = game.humanTurnOwner();
 			var groups = ["<h3>Sobre el rival</h3>", "<h3>Sobre ti</h3>"];
 			body = '<p class="note">Actúa el jugador en turno. Las cartas del tablero están en juego y no se pueden mover.' +
@@ -327,41 +302,6 @@ Game.Viewer = {
 			}
 			if (V.lastMove)
 				body += '<p class="note">' + V.esc(V.lastMove) + '</p>';
-		} else if (V.kind === "abilityLog") {
-			title = "Historial de habilidades activadas";
-			var log = game.getAbilityHistory();
-			body = '<p class="note">Habilidades que se activaron en esta partida, la más reciente primero. Las de una mano oculta no se anotan.</p>';
-			if (log.length < 1)
-				body += '<p class="empty">Todavía no se ha activado ninguna habilidad.</p>';
-			else {
-				body += '<div class="rows">';
-				for (var li = log.length - 1; li >= 0; li--)
-					body += V.abilityRow(log[li].card, log[li].owner, log[li].code, '#' + log[li].n, 'Turno ' + log[li].turn +
-						(log[li].ended ? ' · terminó su duración' : log[li].turnos > 0 ? ' · dura ' + log[li].turnos + (log[li].turnos === 1 ? ' turno' : ' turnos') : ''),
-						log[li].ended);
-				body += '</div>';
-			}
-		} else if (V.kind === "abilityActive") {
-			title = "Habilidades activas";
-			var act = game.getActiveAbilities();
-			body = '<p class="note">Efectos en vigor ahora: cartas «Mientras esta carta esté en el tablero» que están en el tablero, ' +
-				'cartas «Si esta carta está en tu cementerio» que están en un cementerio, y habilidades con duración limitada ' +
-				'que siguen en marcha. \u221E = sin límite; \u23F3 = turnos que le quedan (pierde uno al terminar cada turno).</p>';
-			if (act.length < 1)
-				body += '<p class="empty">No hay habilidades activas ahora.</p>';
-			else {
-				body += '<div class="rows">';
-				for (var ai = 0; ai < act.length; ai++) {
-					var where = (act[ai].where === "board")
-						? 'Tablero · fila ' + (Math.floor(act[ai].position / Game.BOARD_SIZE) + 1) + ', columna ' + (act[ai].position % Game.BOARD_SIZE + 1)
-						: (act[ai].where === "graveyard") ? 'Cementerio ' + (act[ai].owner === Game.PLAYER ? 'azul' : 'rojo')
-						: 'Fuera del tablero';
-					var timed = (act[ai].turnsLeft !== Infinity);
-					body += V.abilityRow(act[ai].card, act[ai].owner, act[ai].card.activa, timed ? '\u23F3 ' + act[ai].turnsLeft : '\u221E',
-						where + (timed ? ' · ' + V.turnsText(act[ai].turnsLeft) : ' · sin límite'));
-				}
-				body += '</div>';
-			}
 		} else if (V.kind === "bonuses") {
 			title = "Bonos de maná";
 			body = V.bonusHelp();
@@ -382,16 +322,15 @@ Game.Viewer = {
 			body = V.creditsHtml();
 		} else if (V.kind === "exile") {
 			title = "Destierro";
-			body = '<p class="note">Cartas sacrificadas (dieron maná) y desterradas por habilidades. No vuelven a la partida.</p>' +
+			body = '<p class="note">Cartas sacrificadas (dieron maná) y desterradas. No vuelven a la partida.</p>' +
 				V.section("Azul (tú)", game.getExile(Game.PLAYER), false) +
 				V.section("Rojo (rival)", game.getExile(Game.OPPONENT), false);
 		} else {
 			var mine = (V.owner === Game.PLAYER);
 			title = mine ? "Cementerio azul (tú)" : "Cementerio rojo (rival)";
 			body = (V.notice ? '<p class="note warn">' + V.esc(V.notice) + '</p>' : '') +
-				'<p class="note">Cartas retiradas del tablero. <b>Exhumar</b> (sacrificar una o más cartas de tu cementerio: +' + Game.exhumeMana({mana: 0}) + ' de maná' + (Engine.rule(Game, "EXHUMAR_LIFE_COST") ? ' y −' + Engine.rule(Game, "EXHUMAR_LIFE_COST") + ' de vida' : '') + ' por carta, sin su habilidad; una carta devuelta a la mano ya no cuenta como del cementerio: se sacrifica normal, ' +
-				'antes de colocar) es una regla del juego; tomarlas a la mano o desterrarlas depende de las habilidades' +
-				(Game.settings.GRAVEYARD_ACTIONS ? ' (botones activos para pruebas, en el turno de este jugador).' : '.') + '</p>' +
+				'<p class="note">Cartas retiradas del tablero. <b>Exhumar</b> (sacrificar una o más cartas de tu cementerio: +' + Game.exhumeMana({mana: 0}) + ' de maná' + (Engine.rule(Game, "EXHUMAR_LIFE_COST") ? ' y −' + Engine.rule(Game, "EXHUMAR_LIFE_COST") + ' de vida' : '') + ' por carta) se hace en tu turno, antes de colocar.' +
+				(Game.settings.GRAVEYARD_ACTIONS ? ' Pruebas: «A la mano» y «Desterrar» funcionan en el turno de este jugador.' : '') + '</p>' +
 				V.section("Cartas", game.getGraveyard(V.owner), true);
 		}
 		box.innerHTML = '<div class="panel"><div class="head"><h2>' + V.esc(title) + '</h2>' +
@@ -635,15 +574,6 @@ Game.Viewer = {
 		var misEst = document.getElementById("mis-estadisticas-btn");   // «Mis estadísticas» (sin contraseña)
 		if (misEst)
 			misEst.addEventListener("click", function() { if (Game.MisEstadisticas) Game.MisEstadisticas.abrir(); }, false);
-		var log = document.getElementById("ability-log-btn");
-		if (log)
-			log.addEventListener("click", function() {
-				Game.Viewer.open("abilityLog");
-				if (Game.modo === "tutorial" && Game.Tutorial) Game.Tutorial.abrir("historial");   // Aprende TRIKA: paso «abre el historial»
-			}, false);
-		var active = document.getElementById("ability-active-btn");
-		if (active)
-			active.addEventListener("click", function() { Game.Viewer.open("abilityActive"); }, false);
 		var box = document.getElementById("viewer");
 		if (box) {
 			box.addEventListener("mousedown", function(e) {  // click outside the panel: close
@@ -921,7 +851,7 @@ Game.Auction = {
 		var html;
 		if (A.mode === "cartas") {
 			regla = '<p class="note">Ofrece en secreto de 0 a <b>' + A.maxCards + '</b> cartas. <b>Empieza quien ofrece más</b>, y sus cartas van al Destierro. El otro recupera las suyas.</p>' +
-				mas(conviene + '</p><p>Al revelar solo se ve cuántas cartas ofreció cada uno. Las de quien gana van al Destierro boca arriba, sin maná ni habilidades; las de quien pierde vuelven a su mano sin enseñarse. ' +
+				mas(conviene + '</p><p>Al revelar solo se ve cuántas cartas ofreció cada uno. Las de quien gana van al Destierro boca arriba, sin dar maná; las de quien pierde vuelven a su mano sin enseñarse. ' +
 				'Si empatan (también 0 y 0), se sortea, y solo quien sale elegido destierra las suyas.' +
 				(A.conRetorno() ? '</p><p><b>¡RETORNO!</b> Si empiezas y formas la primera línea de la partida, recuperas 1 carta (2 con una línea de 4, 3 con una de 5…), en el orden en que las marcas.' : ''));
 		}

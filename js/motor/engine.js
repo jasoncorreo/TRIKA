@@ -29,7 +29,6 @@
  * @property {number} [level]
  * @property {string} [hability]
  * @property {number} [criatura]   id de la criatura de la carta (sin escribir = sin criatura)
- * @property {number} [habilidad]  id de la habilidad de su criatura (sin escribir = pendiente)
  * @property {number} [activa]  activador de la habilidad (1 a 8)
  * @property {number} [turnos]  turnos que dura activa la habilidad (0 o sin escribir = sin límite)
  * @property {number} [set]     set del modelo SQL (1-100); lo usa E.setDeck para armar mazos de prueba
@@ -46,7 +45,6 @@
  * @property {number} level
  * @property {string} hability
  * @property {number} [criatura]
- * @property {number} [habilidad]
  * @property {number} activa
  * @property {number} turnos      turnos que dura la habilidad una vez activada (0 = sin límite: aura "infinita")
  * @property {number} turnosLeft  cuenta regresiva en marcha: turnos que le quedan (0 = no hay cuenta en marcha)
@@ -191,7 +189,9 @@ var Engine = (function() {
 	E.ELEMENTS = {NEUTRAL: 0, FUEGO: 1, AGUA: 2, TIERRA: 3, RAYO: 4, HIELO: 5, VIENTO: 6, VENENO: 7, BOSQUE: 8};
 	E.NEUTRAL = 0;
 
-	/** Activadores de las habilidades (campo "activa" de la carta). */
+	/** HABILIDADES: APAGADAS (decisión del usuario, 1-ene-2027: el juego de cartas no tiene habilidades). El catálogo ya no trae "hability", "activa" ni
+	 *  "turnos", así que este mecanismo nunca se activa; se conserva inactivo, como otras reglas retiradas, para no tocar lo que funciona.
+	 *  Activadores (campo "activa" de la carta): */
 	E.TRIGGERS = [
 		"",
 		"Al colocar esta carta en el tablero,",           // 1
@@ -659,7 +659,6 @@ var Engine = (function() {
 			orientacion: null
 		};
 		if (data.criatura) card.criatura = data.criatura;      // id de su criatura (js/datos/criaturas.js)
-		if (data.habilidad) card.habilidad = data.habilidad;   // id de la habilidad de su criatura (js/datos/habilidades.js)
 		return card;
 	};
 

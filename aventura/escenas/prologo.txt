@@ -27,7 +27,7 @@ Te echas el abrigo encima y cruzas la plaza.
 La puerta está abierta. Nunca está abierta.
 [fondo: despertar_tablero]
 [sonido: RARE_REVEAL]
-Bajo la harina hay un tablero de piedra y oro. Dos ojos dorados parpadean.
+Bajo la harina hay un tablero de piedra y oro. Dos ojos azules parpadean.
 [cuento: no]
 Ulu (duda): ¡Achís! Perdón. Cuánta harina.
 Ulu (habla): Tú sientes a las cartas, ¿verdad? Entonces eres tú.
@@ -45,7 +45,7 @@ Noche en Greenland. Cruje un aspa. Las cuatro luces se encienden.
 Ulu (duda): Qué raro. Esto ya lo he soñado.
 [fondo: despertar_tablero]
 [sonido: RARE_REVEAL]
-Dos ojos dorados parpadean bajo la harina, antes de que toques la puerta.
+Dos ojos azules parpadean bajo la harina, antes de que toques la puerta.
 Ulu (duda): ¡Achís! Sí. En el sueño también estornudaba ahí.
 Ulu (habla): Soy Ulu. Aunque me parece que eso ya lo sabías.
 [si: mano cerrada]

@@ -12,27 +12,12 @@ function Card(obj) {
 	/** Card name. */
 	this.name = obj.name;
 
-	/** Card hability: the text shown in the info box (instead of the name). */
-	this.hability = (obj.hability === undefined || obj.hability === null) ? "" : String(obj.hability);
-
 	/** Card ranks: the 4 values clockwise [top, right, bottom, left] (see Card.RANK_*). */
 	this.ranks = obj.ranks;
 
 	/** Card mana: cost to place it on the board (sacrificing it gives twice this, see Game.sacrificeMana).
 	 *  It is not read from cartas.js: it is always calculated from the ranks (see Card.manaCost). */
 	this.mana = Card.manaCost(this.ranks);
-
-	/** Trigger of the card's ability (1 to 8, see Game.TRIGGERS; 0 = none), "activa" in cartas.js. */
-	this.activa = parseInt(obj.activa, 10) || 0;
-
-	/**
-	 * Turns the ability stays active once it is triggered ("turnos" in cartas.js): 0 = no limit
-	 * (an aura lasts while the card is in its zone); more than 0 = a countdown that loses one after every turn.
-	 */
-	this.turnos = Math.max(parseInt(obj.turnos, 10) || 0, 0);
-
-	/** Turns left of the countdown in progress (the engine updates it; 0 = none). */
-	this.turnosLeft = 0;
 
 	/** Card element. */
 	this.element = Game.Element[obj.element];

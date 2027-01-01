@@ -179,18 +179,16 @@ prueba('filtros del editor: Nombre o ID (id exacto o prefijo / nombre sin acento
 	cierto(/<input[^>]*data-f="texto"[^>]*placeholder="Nombre o ID"/.test(M.htmlFiltros()) && ['v0', 'v1', 'v2', 'v3'].every(k => M.htmlFiltros().indexOf('data-f="' + k + '"') > 0));
 });
 
-prueba('vista previa: datosVistaPrevia da nombre, coste, valores, elemento, estrellas, rareza y habilidad; la página sigue pintando 60', () => {
+prueba('vista previa: datosVistaPrevia da nombre, coste, valores, elemento, estrellas y rareza; la página sigue pintando 60', () => {
 	const w = mundo(), M = w.M, L = w.L;
 	const d = M.datosVistaPrevia(L.porId[4112]);
 	eq([d.id, d.nombre, d.mana, d.valores, d.elemento, d.nivel, d.estrellas, d.rareza, d.rarezaNombre], [4112, 'Carta 4112', 2, [5, 2, 2, 2], 'Agua', 1, '★☆☆☆☆', 4, 'Rara']);
-	cierto(d.tieneHabilidad && /invoca una carta/.test(d.habilidad) && /retira del tablero/.test(d.activador) && /no programado/.test(d.nota), 'habilidad con activador y nota');
 	const e = M.datosVistaPrevia(L.porId[10000]);
-	eq([e.mana, e.rarezaNombre, e.habilidad, e.tieneHabilidad, e.nota], [10, 'Muy rara', 'Sin habilidad', false, '']);
+	eq([e.mana, e.rarezaNombre], [10, 'Muy rara']);
 	eq(M.datosVistaPrevia(L.filtrar({niveles: [5]})[0]).estrellas, '★★★★★');
 	eq(M.RAREZAS.slice(1), ['Común', 'Poco común', 'Infrecuente', 'Rara', 'Muy rara']);
 	M.nuevo(); M.verCarta(4112); eq(M.ed.ver, 4112);
-	const h = M.htmlDatos(4112); cierto(/Carta 4112/.test(h) && /Rara/.test(h) && !/solo estética/.test(h) && !/↑/.test(h) && /★/.test(h) && /Agua/.test(h) && /no programado/.test(h), 'panel: ' + h.slice(0, 120));
-	cierto(/Sin habilidad/.test(M.htmlDatos(1)), 'sin habilidad');
+	const h = M.htmlDatos(4112); cierto(/Carta 4112/.test(h) && /Rara/.test(h) && !/solo estética/.test(h) && !/↑/.test(h) && /★/.test(h) && /Agua/.test(h) && !/abilidad/.test(h), 'panel: ' + h.slice(0, 120));
 	cierto(M.htmlEditor().indexOf('id="mz-canvas"') > 0 && M.htmlEditor().indexOf('id="mz-datos"') > 0, 'canvas y datos en el editor');
 	eq((M.htmlCatalogo().match(/data-acc="add"/g) || []).length, 60, 'la lista sigue en 60 por página');
 	cierto(/class="mz-gema rz\d"/.test(M.htmlCatalogo()), 'distintivo de rareza en las filas');

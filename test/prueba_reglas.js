@@ -542,9 +542,20 @@ prueba('turnos: activeAbilities lista auras sin límite (Infinity) y con cuenta 
 	const act = t.Engine.activeAbilities(s).map(a => a.where + ':' + a.turnsLeft).sort().join(' ');
 	eq(act, 'board:2 board:Infinity graveyard:Infinity');
 });
-prueba('turnos: los dos mazos traen el campo en todas las cartas', t => {
-	for (const d of [t.decks.player, t.decks.opponent])
-		for (const c of d) if (!(Number.isInteger(c.turnos) && c.turnos >= 0)) throw new Error('carta ' + c.id + ' sin "turnos"');
+prueba('sin habilidades (decisión del usuario, 1-ene-2027): ninguna carta trae activador y una partida entera no emite ningún evento de habilidad', t => {
+	for (const d of [t.decks.player, t.decks.opponent]) for (const c of d) if (c.hability || c.activa || c.turnos) throw new Error('carta ' + c.id + ' con habilidad');
+	const E = t.Engine, s = t.nuevo({crudo: true, seed: 7}), tipos = {};
+	const ap = a => E.apply(s, a).events.forEach(e => { tipos[e.type] = (tipos[e.type] || 0) + 1; });
+	for (let k = 0; k < 200 && !E.isOver(s); k++) {
+		const lado = s.turn === P ? s.player : s.opponent, prohibidas = (E.placementRestriction(s) || {forbidden: []}).forbidden;
+		if (lado.graveyard.length && lado.mana < 12 && E.life(s, s.turn) > 2) ap({type: 'exhume', index: 0});
+		while (lado.mana < 8 && lado.hand.length > 2) ap({type: 'sacrifice', index: lado.hand.reduce((m, c, j) => c.mana > lado.hand[m].mana ? j : m, 0)});
+		const i = lado.hand.reduce((m, c, j) => c.mana < lado.hand[m].mana ? j : m, 0);
+		ap({type: 'play', index: i, position: s.board.findIndex((c, p) => c === undefined && prohibidas.indexOf(p) < 0)});
+		if (s.phase === 'placed') ap({type: 'resolve'}); if (s.phase === 'resolved') ap({type: 'endTurn'});
+	}
+	eq(E.isOver(s), true, 'la partida acaba'); eq(tipos.place > 10 && tipos.toGraveyard > 0, true, 'hubo jugadas y líneas: ' + JSON.stringify(tipos));
+	eq([tipos.ability || 0, tipos.abilityEnd || 0, s.abilityLog.length, s.timed.length].join(), "0,0,0,0");
 });
 
 // ---------- inicio, vida, azar con semilla ----------
@@ -801,9 +812,6 @@ prueba('mazos por id: un objeto completo sobrescribe al catálogo y puede mezcla
 	const c = t.Engine.makeCard(r[1]);
 	eq(c.name, 'Mía'); eq(c.hability, 'Habilidad propia'); eq(c.mana, 9); eq(c.turnos, 2);
 	eq(t.Game.CARTAS[1432].hability === 'Habilidad propia', false, 'el catálogo no cambia');
-	// las 3 cartas del catálogo con habilidad conservan sus datos al resolverse por id
-	const h = t.Engine.resolveDeck([1433, 3232, 4112], t.Game.CARTAS);
-	eq(h.map(x => x.activa).join(), '1,1,3'); eq(h.every(x => x.hability.length > 20), true);
 });
 prueba('mazos por id: un id inexistente da error claro y se omite; el resto sigue', t => {
 	const msgs = [];

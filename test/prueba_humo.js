@@ -269,33 +269,23 @@ const FX = global('Game.FX');
 		if (r.vista !== 1 || r.previo !== false || r.rareza !== 4) { anomalias++; console.log('ANOMALÍA: vista previa del foil', JSON.stringify(r)); }
 	} catch (e) { anomalias++; console.log('ERROR en el foil:', e.stack); }
 })();
-// Cuadro de habilidad (abajo a la izquierda): muestra la HABILIDAD de la carta, nunca su nombre. Una carta sin habilidad dice "Sin habilidad"
-// (el nombre solo va como título). La habilidad sobrevive a la resolución de ids del catálogo (Engine.resolveDeck) y llega a la carta del juego.
-(function pruebaCuadroHabilidad() {
+// Recuadro «Carta» (abajo a la izquierda): el nombre como título y su coste, nivel y elemento (Game.resumenCarta); sin carta, vacío.
+(function pruebaCuadroCarta() {
 	try {
-		// 1) el catálogo -> mazo -> Card conserva la habilidad (1433, 3232 y 4112 la tienen; la 1 no)
-		const res = global('Engine.resolveDeck([1433, 3232, 4112, 1], Game.CARTAS)');
-		const hab = res.map(c => c.hability);
-		if (!hab[0] || !hab[1] || !hab[2] || hab[3] !== '') { anomalias++; console.log('ANOMALÍA: resolveDeck perdió la habilidad', hab); }
-		const textos = global('[1433, 1].map(function(id) { var d = Engine.resolveDeck([id], Game.CARTAS)[0]; var c = new Card(d); return [c.hability, Game.abilityText(c), c.name]; })');
-		if (textos[0][1] !== textos[0][0] || !textos[0][0]) { anomalias++; console.log('ANOMALÍA: abilityText de una carta con habilidad', textos[0]); }
-		if (textos[1][1] !== 'Sin habilidad' || textos[1][1] === textos[1][2]) { anomalias++; console.log('ANOMALÍA: abilityText de una carta sin habilidad', textos[1]); }
-		// 2) lo que dibuja el cuadro: se espía drawInfoBox con la carta seleccionada de la mano en turno
 		handlers.f5();
 		global('Game.settings.OPPONENT_AI = false');
 		for (let i = 0; i < 3000 && !evalJuego('init && isHumanTurn() && anim === undefined'); i++) game.update();
 		const visto = evalJuego(`var _self = this; (function() {
-			var out = [], orig = drawInfoBox, c = turnHand()[selectedCard], old = c.hability;
-			drawInfoBox = function(text, notice, extra) { out.push([text, extra && extra.head, extra && extra.dim]); };
-			c.hability = ""; _self.draw();
-			c.hability = "Roba una carta."; _self.draw();
-			drawInfoBox = orig; c.hability = old;
-			return {out: out, name: c.name};
+			var out = [], orig = drawInfoBox, c = turnHand()[selectedCard];
+			drawInfoBox = function(text, extra) { out.push([text, extra && extra.head]); };
+			_self.draw();
+			drawInfoBox = orig;
+			return {out: out, name: c.name, esperado: "Coste " + c.mana + "\\nNivel " + c.level + "\\n"};
 		})()`);
-		const o = visto.out.slice(-2);
-		if (!o[0] || o[0][0] !== 'Sin habilidad' || o[0][0] === visto.name || o[0][1] !== visto.name || o[0][2] !== true) { anomalias++; console.log('ANOMALÍA: cuadro de una carta sin habilidad', o[0], visto.name); }
-		if (!o[1] || o[1][0] !== 'Roba una carta.' || o[1][2] !== false) { anomalias++; console.log('ANOMALÍA: cuadro de una carta con habilidad', o[1]); }
-	} catch (e) { anomalias++; console.log('ERROR en el cuadro de habilidad:', e.stack); }
+		const o = visto.out[visto.out.length - 1];
+		if (!o || o[0].indexOf(visto.esperado) !== 0 || o[0].length <= visto.esperado.length || o[1] !== visto.name) { anomalias++; console.log('ANOMALÍA: recuadro «Carta»', JSON.stringify(visto)); }
+		if (global('Game.resumenCarta(undefined)') !== '') { anomalias++; console.log('ANOMALÍA: resumenCarta sin carta'); }
+	} catch (e) { anomalias++; console.log('ERROR en el recuadro «Carta»:', e.stack); }
 	global('Game.settings.OPPONENT_AI = true');
 	handlers.f5();
 })();
@@ -314,7 +304,8 @@ const FX = global('Game.FX');
 		const tileRival = global('Game.Viewer.owner = ' + rival + '; Game.Viewer.tile(Game.playerCardData[0], 0, true)');
 		if (!habilitado(tileRival)) { anomalias++; console.log('ANOMALÍA: "A la mano del rival" desactivado en el cementerio del rival'); }
 		global('Game.settings.GRAVEYARD_ACTIONS = false');
-		if (habilitado(global('Game.Viewer.owner = ' + turno + '; Game.Viewer.tile(Game.playerCardData[0], 0, true)'))) { anomalias++; console.log('ANOMALÍA: "A la mano del rival" activo sin GRAVEYARD_ACTIONS'); }
+		const normal = global('Game.Viewer.owner = ' + turno + '; Game.Viewer.tile(Game.playerCardData[0], 0, true)');
+		if (/data-act="(hand|rivalhand|exile)"/.test(normal) || !/data-act="exhume"/.test(normal)) { anomalias++; console.log('ANOMALÍA: fuera de Pruebas el cementerio solo debe ofrecer «Exhumar»'); }
 		global('Game.settings.GRAVEYARD_ACTIONS = true');
 		global('Game.Viewer._render = Game.Viewer.render; Game.Viewer.render = function() {}');   // en Node no hay DOM de la lista
 		const pulsa = (dueno, i) => { global('Game.Viewer.kind = "graveyard"; Game.Viewer.owner = ' + dueno);

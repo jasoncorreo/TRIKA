@@ -25,15 +25,14 @@ Game.isHandVisible = function(owner) {
 /** How far (in card lengths) the selected card of a hand moves towards the board. */
 Game.HAND_POP = 0.15;
 
-/** Text shown in the info box for a card without ability (its name is NOT used instead: the name is only a title). */
-Game.NO_ABILITY = "Sin habilidad";
-
-/** The ability text of a card for the info boxes: its "hability", or "Sin habilidad" when it has none (never the name). */
-Game.abilityText = function(card) {
-	return (card && card.hability) ? card.hability : Game.NO_ABILITY;
+/** Línea de datos de una carta para el recuadro «Carta»: coste, nivel y elemento ("" sin carta). */
+Game.resumenCarta = function(card) {
+	if (!card) return "";
+	var id = Vinculos.ELEMENTOS[card.element] || "NEUTRAL";
+	return "Coste " + card.mana + " · Nivel " + card.level + " · " + ((Game.Mazos && Game.Mazos.ELEM_NOMBRE[id]) || id);
 };
 
-/** Time (ms) the hability of a clicked board card stays in the info box. */
+/** Time (ms) a clicked board card stays in the info box. */
 Game.INFO_TIME = 5000;
 
 /** Gap (in card lengths) between the board edge and the center of the hand cards. */

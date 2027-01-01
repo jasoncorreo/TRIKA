@@ -90,15 +90,15 @@ prueba('relleno al azar: llega a <= 300 (exacto), sin repetidas y conserva lo qu
 	eq(C.rellenarAlAzar([5, 5], 1).anadidas, 0);
 });
 
-prueba('estadísticas: cartas, maná total y medio, niveles, elementos, habilidades y curva', () => {
+prueba('estadísticas: cartas, maná total y medio, niveles, elementos y curva', () => {
 	const ids = C.rellenarAlAzar([], 11).ids, s = C.estadisticas(ids);
 	eq(s.cartas, ids.length); eq(s.mana, C.validar(ids).mana); cierto(Math.abs(s.manaMedio - s.mana / s.cartas) < 1e-9);
 	const sum = o => Object.values(o).reduce((a, b) => a + b, 0);
-	eq(sum(s.porNivel), s.cartas); eq(sum(s.porElemento), s.cartas); eq(sum(s.curva), s.cartas); eq(s.conHabilidad, ids.filter(i => [1433, 3232, 4112].indexOf(i) >= 0).length); eq(C.estadisticas([1433, 3232, 1]).conHabilidad, 2);
+	eq(sum(s.porNivel), s.cartas); eq(sum(s.porElemento), s.cartas); eq(sum(s.curva), s.cartas);
 	eq(Object.keys(s.porElemento).length, 9);
 });
 
-prueba('filtros y orden: id, texto, valores por lado, suma, maná, nivel, elemento, habilidad, excluir', () => {
+prueba('filtros y orden: id, texto, valores por lado, suma, maná, nivel, elemento, excluir', () => {
 	eq(C.filtrar({texto: '10000'}).map(c => c.id), [10000]);
 	eq(C.filtrar({idMin: 5, idMax: 8}).map(c => c.id), [5, 6, 7, 8]);
 	eq(C.filtrar({lado: [{min: 10}, {min: 10}, {min: 10}, {min: 10}]}).length, 1);
@@ -107,7 +107,6 @@ prueba('filtros y orden: id, texto, valores por lado, suma, maná, nivel, elemen
 	cierto(C.filtrar({manaMin: 9, manaMax: 9}).every(c => c.mana === 9));
 	cierto(C.filtrar({niveles: [5]}).length === 1000 && C.filtrar({niveles: [1, 2]}).length === 3000);
 	cierto(C.filtrar({elemento: 'FUEGO'}).every(c => c.elemento === 'FUEGO') && C.filtrar({elemento: 'NEUTRAL'}).length === 5904);
-	eq(C.filtrar({habilidad: 'con'}).map(c => c.id), [1433, 3232, 4112], 'las 3 cartas con habilidad del catálogo'); eq(C.filtrar({habilidad: 'sin'}).length, 9997);
 	eq(C.filtrar({idMin: 1, idMax: 3, excluir: {2: true}}).map(c => c.id), [1, 3]);
 	const m = C.filtrar({orden: 'mana', dir: -1}); cierto(m[0].mana === 10 && m[9999].mana === 1);
 	const l = C.filtrar({orden: 'nivel', dir: 1}); cierto(l[0].nivel === 1 && l[9999].nivel === 5);

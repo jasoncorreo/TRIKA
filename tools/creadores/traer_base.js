@@ -1,7 +1,6 @@
 // Sincroniza el juego con la base TRIKA (SOLO LECTURA: únicamente SELECT). La base es la única fuente de las criaturas, sus
-// vínculos (carta y habilidad), y los mazos hechos. Escribe:
-//   js/datos/criaturas.js            todas las criaturas de CAR_Criaturas, con su carta y su habilidad (0 = sin asignar)
-//   js/datos/habilidades.js          las habilidades asignadas a alguna criatura
+// cartas y los mazos hechos. Las habilidades de la base NO se traen (decisión del usuario, 1-ene-2027: el juego no las usa). Escribe:
+//   js/datos/criaturas.js            todas las criaturas de CAR_Criaturas, con su carta (0 = sin asignar)
 //   js/datos/cartas.js               solo la marca de los mazos hechos (traer_mazos.js)
 //   tools/creadores/criaturas.js     copia de trabajo del creador de criaturas (si no tiene cambios propios sin pasar a la base)
 // Si algo no cuadra (nivel, elemento, repetidos, una criatura en dos cartas...), explica qué es y no escribe nada.
@@ -38,10 +37,8 @@ function consultar(select) {
 /** Lo que el juego necesita de la base, tal como está en las tablas. */
 function leerBase() {
 	return {
-		criaturas: consultar('SELECT idCriatura AS id, Nombre AS nombre, Descrip AS descrip, TipoCriatura AS tipo, Elemento AS elemento, Lvl AS nivel, ' +
-			'ISNULL(IDHabilidad, 0) AS habilidad FROM dbo.CAR_Criaturas ORDER BY idCriatura'),
-		habilidades: consultar('SELECT ID AS id, Tipo AS tipo, Activa AS activa, Turnos AS turnos, LTRIM(RTRIM(Detalle)) AS detalle FROM dbo.CAR_Habilidad ' +
-			'WHERE ID IN (SELECT IDHabilidad FROM dbo.CAR_Criaturas) ORDER BY ID'),
+		criaturas: consultar('SELECT idCriatura AS id, Nombre AS nombre, Descrip AS descrip, TipoCriatura AS tipo, Elemento AS elemento, Lvl AS nivel ' +
+			'FROM dbo.CAR_Criaturas ORDER BY idCriatura'),
 		cartas: consultar('SELECT ID AS id, ValA AS a, ValB AS b, ValC AS c, ValD AS d, Elemento AS elemento, Lvl AS nivel, NoSet AS [set], Rareza AS rareza, ' +
 			'ISNULL(Criatura, 0) AS criatura FROM dbo.CAR_Deck ORDER BY ID'),
 		mazos: consultar('SELECT ID AS id, Mazo AS mazo FROM dbo.TEMP_CAR_Deck ORDER BY ID')
@@ -61,7 +58,7 @@ function resolverCartas(base) {
 		else if (cartaDe[c.criatura]) errores.push('la criatura ' + c.criatura + ' está en dos cartas: ' + cartaDe[c.criatura] + ' y ' + c.id);
 		else cartaDe[c.criatura] = c.id;
 	}
-	const criaturas = base.criaturas.map(({habilidad, ...k}) => Object.assign(k, {carta: cartaDe[k.id] || 0, habilidad}));
+	const criaturas = base.criaturas.map(k => Object.assign({}, k, {carta: cartaDe[k.id] || 0}));
 	return {criaturas, errores};
 }
 
@@ -81,12 +78,10 @@ function archivoJs(nombre, comentario, filas) {
 		'Game.' + nombre + ' = [' + filas.map(f => '\n\t' + JSON.stringify(f)).join(',') + '\n];\n';
 }
 
-function generar(criaturas, habilidades) {
+function generar(criaturas) {
 	return {
 		'criaturas.js': archivoJs('CRIATURAS', ' * CRIATURA (CAR_Criaturas): id (número de su imagen img/cards/<id>-<Nombre>.png), nombre, descrip, tipo 1-15, elemento 0-8, nivel 1-5,\n' +
-			' * carta (id de su carta) y habilidad (id de su habilidad). 0 = sin asignar todavía. Reglas: js/motor/vinculos.js.', criaturas),
-		'habilidades.js': archivoJs('HABILIDADES', ' * HABILIDAD (CAR_Habilidad) de alguna criatura: id, tipo 1-11, activa = activador 1-8, turnos (0 = no depende de turnos) y detalle\n' +
-			' * (el efecto; el texto en pantalla es «activador; detalle», Vinculos.textoHabilidad).', habilidades)
+			' * y carta (id de su carta; 0 = sin asignar todavía). Reglas: js/motor/vinculos.js.', criaturas)
 	};
 }
 
@@ -108,14 +103,13 @@ function creadorEditado(texto, nuevo) {
 /** Archivos del juego según la base, sin escribirlos: {archivos: {ruta: texto}, errores, resumen}. */
 function preparar(base) {
 	const M = require('./traer_mazos.js'), rutaCartas = path.join(DATOS, 'cartas.js'), cartas = leer(rutaCartas).CARTAS;
-	const {criaturas, errores} = resolverCartas(base), r = V.validar({cartas, criaturas, habilidades: base.habilidades});
-	const g = generar(criaturas, base.habilidades), archivos = {};
+	const {criaturas, errores} = resolverCartas(base), r = V.validar({cartas, criaturas});
+	const g = generar(criaturas), archivos = {};
 	for (const n in g) archivos['js/datos/' + n] = g[n];
 	archivos['js/datos/cartas.js'] = M.marcar(fs.readFileSync(rutaCartas, 'utf8'), base.mazos);
 	archivos['tools/creadores/criaturas.js'] = archivoCreador(criaturas);
 	return {archivos, errores: errores.concat(r.errores, compararCartas(cartas, base.cartas), M.revisar(cartas, base.mazos)),
-		resumen: criaturas.length + ' criaturas: ' + r.validos.length + ' en una carta (' + r.sinHabilidad + ' sin habilidad todavía) y ' + r.sinCarta + ' sin carta | ' +
-			base.habilidades.length + ' habilidades asignadas | ' + new Set(base.mazos.map(f => f.mazo)).size + ' mazos hechos'};
+		resumen: criaturas.length + ' criaturas: ' + r.validos.length + ' en una carta y ' + r.sinCarta + ' sin carta | ' + new Set(base.mazos.map(f => f.mazo)).size + ' mazos hechos'};
 }
 
 module.exports = {generar, leer, consultar, leerBase, resolverCartas, compararCartas, archivoCreador, creadorEditado, preparar};

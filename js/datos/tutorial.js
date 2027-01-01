@@ -1,7 +1,7 @@
 "use strict";
 
 /**
- * APRENDER (fase 2, 17-dic-2026): las 23 lecciones guiadas, en 5 bloques. Los TEXTOS son los aprobados de TUTORIAL_BORRADOR.md (se corrigen aquí);
+ * APRENDER (fase 2, 17-dic-2026): las 22 lecciones guiadas, en 5 bloques (la de habilidades se quitó el 1-ene-2027). Los TEXTOS son los aprobados de TUTORIAL_BORRADOR.md (se corrigen aquí);
  * las pocas frases de enlace que no estaban en el borrador llevan la marca «enlace» en un comentario. Formato de lecciones, escenas, pasos y
  * condiciones: cabecera de js/juego/tutorial_logica.js (Game.TutorialLogica). Controlador: js/juego/tutorial.js; prueba: test/prueba_tutorial.js
  * (juega la `solucion` de cada escena con el motor real).
@@ -451,26 +451,6 @@ Game.LECCIONES = (function() {
 	};
 
 	var L19 = {
-		bloque: 5, titulo: "Habilidades", insignia: "Aprendiz de mago",
-		meta: "Coloca una carta con habilidad y búscala en el historial.", pista: "El historial es el botón del rayo, arriba a la derecha.", logro: "¡Ya sabes leerlas! Pronto harán de las suyas.",
-		escenas: [{
-			mano: [3232, 1433, 4112],
-			tablero: {11: R(2, 3, 3, 4)},
-			pasos: [
-				{texto: "Algunos espíritus guardan una habilidad. Toca esta carta para leerla.", leer: 3232, resaltar: {carta: 3232}},
-				{texto: "Lo primero que dice es cuándo se activa. Por ejemplo, «Al colocar».", leer: 3232},
-				{texto: "Otras se activan al sacrificarlas, al salir del tablero o al revivir."},
-				{texto: "Y las auras duran mientras la carta siga en su sitio."},
-				{texto: "Un secreto: sus efectos aún están en el taller. Por ahora solo verás el aviso.", gesto: "duda"},
-				{texto: "Coloca una carta con habilidad y búscala en el historial.", resaltar: {cartas: [3232, 1433, 4112]},   // enlace: repite la meta
-					espera: {evento: "place", dueno: "jugador"}},
-				{texto: "Ahora abre el historial: ahí queda anotada la habilidad.", resaltar: {zona: "historial"}, espera: {abrir: "historial"}}   // enlace
-			],
-			solucion: [{siguiente: true}, {siguiente: true}, {siguiente: true}, {siguiente: true}, {siguiente: true}, {jugar: 3232, casilla: 6}, {abrir: "historial"}]
-		}]
-	};
-
-	var L20 = {
 		bloque: 5, titulo: "Conquista de Nexos", insignia: "Guardián de los Nexos",
 		meta: "Captura la última esquina.", pista: "Coloca la carta marcada junto a la esquina roja.", logro: "¡Las cuatro! El tablero entero es tu casa.",
 		reglas: {VICTORIA_NEXOS: true},
@@ -489,7 +469,7 @@ Game.LECCIONES = (function() {
 		}]
 	};
 
-	var L21 = {
+	var L20 = {
 		bloque: 5, titulo: "La Tríada Perfecta", insignia: "Tríada Perfecta",
 		meta: "Forma la diagonal y enciende el tercer símbolo.", pista: "Falta una carta en la diagonal que brilla.", logro: "¡Tríada Perfecta! Pocas veces se me erizan las plumas.",
 		reglas: {VICTORIA_TRIADA: true},
@@ -509,7 +489,7 @@ Game.LECCIONES = (function() {
 		}]
 	};
 
-	var L22 = {
+	var L21 = {
 		bloque: 5, titulo: "La subasta de inicio", insignia: "Buen postor",
 		meta: "Gana la subasta con 2 cartas que no te sirvan.", pista: "Elige las 2 cartas con los números más bajos.", logro: "¡Adjudicado! Has empezado con buen pie.",
 		escenas: [{
@@ -555,7 +535,7 @@ Game.LECCIONES = (function() {
 		}]
 	};
 
-	var L23 = {
+	var L22 = {
 		bloque: 5, titulo: "Examen final", insignia: "Maestría TRIKA", real: true,
 		meta: "Gana la partida.", pista: "Nadie nace leyenda. ¿La revancha?", logro: "¡Lo lograste! Ya no tengo nada que enseñarte. Bueno, casi nada.",
 		escenas: [{
@@ -568,7 +548,7 @@ Game.LECCIONES = (function() {
 		}]
 	};
 
-	return [L1, L2, L3, L4, L5, L6, L7, L8, L9, L10, L11, L12, L13, L14, L15, L16, L17, L18, L19, L20, L21, L22, L23];
+	return [L1, L2, L3, L4, L5, L6, L7, L8, L9, L10, L11, L12, L13, L14, L15, L16, L17, L18, L19, L20, L21, L22];
 })();
 
 Game.BLOQUES_APRENDER = [{titulo: "Lo esencial"}, {titulo: "Ganar"}, {titulo: "El maná"}, {titulo: "Bonos"}, {titulo: "Maestría"}];

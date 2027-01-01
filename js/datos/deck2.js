@@ -2,11 +2,11 @@
 
 /* Mazo 2: jugador ROJO (rival, lado izquierdo)
  * Es una LISTA DE IDS del catálogo maestro (Game.CARTAS en js/datos/cartas.js, que se carga antes): cada número es el id
- * de una carta del catálogo (sus valores, elemento, nivel y habilidad están allí). MAZO LEGAL: cada id una sola vez
+ * de una carta del catálogo (sus valores, elemento y nivel están allí). MAZO LEGAL: cada id una sola vez
  * (sin repetidas; la misma carta sí puede estar en deck1 y en deck2). El orden no importa: al empezar la partida el
  * mazo se baraja y el jugador roba de él al azar.
  * Una entrada también puede ser un OBJETO de carta completo, con el formato de cartas.js ({"id": ..., "name": ...,
- * "ranks": [...], "element": ..., "level": ..., "hability": ..., "activa": ..., "turnos": ...}): se usa tal cual y
+ * "ranks": [...], "element": ..., "level": ...}): se usa tal cual y
  * sobrescribe al catálogo (útil para probar una carta modificada sin tocar el catálogo).
  * Un id que no existe en el catálogo da un error en la consola y esa carta se omite.
  * Regla de mazo (Game.MAX_DECK_MANA): sin cartas repetidas y 300 de maná como máximo en total.

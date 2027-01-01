@@ -1,5 +1,5 @@
 # Capítulo 11, el camino de vuelta (Yei, 31-dic-2026): alguien los espera entre Ferrum y el cruce. Duelo IMPOSIBLE de ganar, pedido por Yei.
-# No dice su nombre ni a quién sirve, y nadie lo adivina: sale como ???. Ulu se queda callada ante su lechuza; no explicarlo.
+# No dice su nombre ni a quién sirve, y nadie lo adivina: sale como ???. Ulu se queda callada ante su grulla; no explicarlo.
 [título: Alguien en el camino]
 
 === antes
@@ -28,12 +28,12 @@ Maren (enojo): Cuenta bien. Somos cuatro.
 encapuchado (neutral): Son lo que quedó. Podría acabar con ustedes antes de que termines la frase. Me aburriría.
 No levanta la voz. Pasa entre ustedes como quien cruza una sala vacía.
 [sale: Maren]
-[entra: Lechuza negra izquierda]
-En su hombro se abren dos ojos. Es una lechuza negra, del tamaño de Ulu. De la misma forma que Ulu.
-Mili (sorpresa): Ulu… Es como tú.
+[entra: Grulla negra izquierda]
+Detrás de él se abren dos ojos rojos. Es una grulla negra, más alta que Mili. Lleva oro en las patas, y el oro no suena.
+Mili (sorpresa): Ulu… ¿Es como tú?
 Ulu (duda): …
-La lechuza negra ladea la cabeza. Un instante después, Ulu también. No parece que quiera.
-[sale: Lechuza negra]
+La grulla negra ladea la cabeza. Un instante después, Ulu también. No parece que quiera.
+[sale: Grulla negra]
 [sale: Mili]
 Remiendo se pone delante de Mili. No gruñe. Da un paso atrás.
 [sonido: WARNING]

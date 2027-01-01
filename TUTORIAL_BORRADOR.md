@@ -1,6 +1,6 @@
 # Aprende TRIKA: textos de las lecciones (Fase 2)
 
-**Estado:** aprobado el 17-dic-2026 y programado en `js/datos/tutorial.js`. Diferencias menores: globos cortos de enlace (p. ej. «Ahora tú: captura otra.»), la habilidad se lee en el propio globo (lección 19) y la lección 15 (Umbral) no tiene demo.
+**Estado:** aprobado el 17-dic-2026 y programado en `js/datos/tutorial.js`. Diferencias menores: globos cortos de enlace (p. ej. «Ahora tú: captura otra.»), la lección 15 (Umbral) no tiene demo. El 1-ene-2027 se quitó la lección de habilidades (decisión del usuario): quedan 22 y las siguientes bajaron un número.
 **Cómo corregir:** cambia el texto aquí mismo o dime «lección 6, globo 2: …».
 
 **Cómo leerlo**
@@ -243,18 +243,7 @@ Un pequeño búho de cristal azul con bordes dorados, dibujado por código (arte
 - **Pista:** Empieza en el triángulo y sigue la fila.
 - **Logro:** ¡Lees el tablero como un libro abierto! *Insignia: Lector de tableros*
 
-## 19. Habilidades
-*[Tres cartas de ejemplo del catálogo: 3232, 1433 y 4112. Los efectos aún no están programados en el juego.]*
-- **Trika:** Algunas cartas tienen una habilidad. Toca esta para leerla. *[brilla la carta]*
-- **Trika:** Lo primero que dice es cuándo se activa. Por ejemplo, «Al colocar».
-- **Trika:** Otras se activan al sacrificarlas, al salir del tablero o al revivir.
-- **Trika:** Y las auras duran mientras la carta siga en su sitio.
-- **Trika:** Un secreto: sus efectos aún están en el taller. Por ahora solo verás el aviso.
-- **Meta:** Coloca una carta con habilidad y búscala en el historial.
-- **Pista:** El historial es el botón del rayo, arriba a la derecha.
-- **Logro:** ¡Ya sabes leerlas! Pronto harán de las suyas. *Insignia: Aprendiz de mago*
-
-## 20. Conquista de Nexos
+## 19. Conquista de Nexos
 *[Tres esquinas azules y una roja que se puede capturar. Regla encendida: Nexos.]*
 - **Trika:** Quitar vida no es la única forma de ganar. Mira las 4 esquinas: los Nexos.
 - **Trika:** Si al terminar tu jugada las 4 son azules, ganas al instante.
@@ -264,7 +253,7 @@ Un pequeño búho de cristal azul con bordes dorados, dibujado por código (arte
 - **Pista:** Coloca la carta marcada junto a la esquina roja.
 - **Logro:** ¡Las cuatro! El tablero entero es tu casa. *Insignia: Guardián de los Nexos*
 
-## 21. La Tríada Perfecta
+## 20. La Tríada Perfecta
 *[Marcadores horizontal y vertical encendidos; diagonal a falta de una. Regla encendida: Tríada.]*
 - **Trika:** Junto a tu nombre hay 3 símbolos: horizontal, vertical y diagonal. *[brillan]*
 - **Trika:** Cada línea enciende el suyo. Con los 3 encendidos, ganas.
@@ -274,7 +263,7 @@ Un pequeño búho de cristal azul con bordes dorados, dibujado por código (arte
 - **Pista:** Falta una carta en la diagonal que brilla.
 - **Logro:** ¡Tríada Perfecta! Se me han erizado los cristales. *Insignia: Tríada Perfecta*
 
-## 22. La subasta de inicio
+## 21. La subasta de inicio
 *[Subasta real con mano fija: dos cartas flojas. El rival ofrece 1.]*
 - **Trika:** Antes de jugar se decide quién empieza, con una subasta secreta.
 - **Trika:** Ofrece de 0 a 6 cartas de tu mano. Quien ofrece más empieza, pero las pierde.
@@ -288,7 +277,7 @@ Un pequeño búho de cristal azul con bordes dorados, dibujado por código (arte
 - **Pista:** Elige las 2 cartas con los números más bajos.
 - **Logro:** ¡Adjudicado! Has empezado con buen pie. *Insignia: Buen postor*
 
-## 23. Examen final
+## 22. Examen final
 *[Partida completa contra Novato, con todas las reglas. Trika solo da los consejos de la sección siguiente.]*
 - **Trika:** Llegó el día. Una partida de verdad contra Novato, con todas las reglas.
 - **Trika:** Yo estaré aquí, callando casi todo el rato. Casi.

@@ -1,6 +1,6 @@
 // APRENDE TRIKA, parte de pantalla (js/juego/tutorial.js, js/interfaz/trika.js, js/interfaz/consejos.js y su enganche en main.js / titulo.js): globo de Trika,
 // progreso guardado, lista del panel «Aprender», escenas (info, tocar, jugar con fallo y pista, demo, subasta, lección real), resaltado y Consejos de Trika.
-// Usa lecciones propias de prueba (no depende de js/datos/tutorial.js) y, si las 23 reales ya existen, además arranca cada una y dibuja 40 fotogramas.
+// Usa lecciones propias de prueba (no depende de js/datos/tutorial.js) y, si las 22 reales ya existen, además arranca cada una y dibuja 40 fotogramas.
 // Uso: node test/prueba_tutorial_ui.js   (solo imprime el resumen y los fallos)
 'use strict';
 const cargar = require('./entorno.js');
@@ -52,7 +52,7 @@ const L4 = {bloque: 2, titulo: 'Prueba cuatro', insignia: 'Insignia cuatro', met
 	subasta: true, mano: [1, 2, 3, 4, 5, 6, 7], ofertaRival: 1,
 	pasos: [{texto: 'Antes de jugar'}, {texto: 'Ofrece 2 cartas', espera: {evento: 'auction', dueno: 'jugador'}}]}]};
 const L5 = {bloque: 3, titulo: 'Examen de prueba', insignia: 'Maestría', meta: 'Gana la partida', pista: '', logro: 'Lo lograste', real: true, escenas: [{pasos: [{texto: 'Intro real'}]}]};
-const ZONAS = ['mano', 'tablero', 'vida', 'mana', 'sacrificios', 'cementerio', 'triada', 'esquina', 'historial'];
+const ZONAS = ['mano', 'tablero', 'vida', 'mana', 'sacrificios', 'cementerio', 'triada', 'esquina'];
 const L6 = {bloque: 3, titulo: 'Zonas', insignia: 'Zonas', meta: 'Meta zonas', pista: '', logro: 'Logro zonas', escenas: [{
 	mano: [9, 1, 2], tablero: {6: 'R2414', 7: 'A3334'}, esquina: 2, reglas: {VICTORIA_TRIADA: true},
 	pasos: ZONAS.map(z => ({texto: 'Zona ' + z, resaltar: {zona: z}})).concat([{texto: 'Cartas y casillas', resaltar: {cartas: [9, 1], casillas: [6, 7]}}])}]};
@@ -86,10 +86,14 @@ prueba('progreso: clave trika.aprende validada, la vieja se ignora, hechas / sal
 	eq(T.progreso(), {hechas: [], saltadas: []}, 'JSON dañado');
 	almacen['trika.aprende'] = JSON.stringify({hechas: [2, 2, 'x', -1, 1.5, 200, 1], saltadas: [2, 3, null]});
 	eq(T.progreso(), {hechas: [1, 2], saltadas: [3]}, 'solo enteros 1-99, sin repetidos, y una hecha no es saltada');
+	// progreso de antes de quitar la lección 19 (habilidades): las siguientes bajan un número, una sola vez
+	almacen['trika.aprende'] = JSON.stringify({hechas: [1, 18, 19, 20, 23], saltadas: [21]});
+	eq(T.progreso(), {hechas: [1, 18, 19, 22], saltadas: [20]}, 'renumeradas');
+	T.guardarProgreso(T.progreso()); eq(T.progreso(), {hechas: [1, 18, 19, 22], saltadas: [20]}, 'solo una vez');
 	limpio();
 	eq(T.primeraSinHacer(), 1);
 	T.marcarHecha(1); T.marcarSaltada(2); T.marcarSaltada(1);
-	eq(JSON.parse(almacen['trika.aprende']), {hechas: [1], saltadas: [2]});
+	eq(JSON.parse(almacen['trika.aprende']), {v: 2, hechas: [1], saltadas: [2]});
 	eq([T.estado(1), T.estado(2), T.estado(3)], ['hecha', 'saltada', '']);
 	eq(T.primeraSinHacer(), 3, 'salta las hechas y las saltadas');
 	cierto(!T.bloqueCompleto(1), 'el bloque 1 aún no está completo (faltan 2 y 3)');
@@ -261,7 +265,7 @@ prueba('Saltar marca la lección y pasa a la siguiente con «alSaltar»; Repetir
 	T.accion('salir');
 });
 
-prueba('resaltado: cada zona da huecos dentro de la pantalla en horizontal y vertical; casillas y cartas; el historial brilla; REDUCED_FX sin animación', () => {
+prueba('resaltado: cada zona da huecos dentro de la pantalla en horizontal y vertical; casillas y cartas; REDUCED_FX sin animación', () => {
 	limpio();
 	const W0 = t.global('window.innerWidth'), H0 = t.global('window.innerHeight');
 	try {
@@ -274,8 +278,7 @@ prueba('resaltado: cada zona da huecos dentro de la pantalla en horizontal y ver
 				cierto(r && r.atenuar, w + 'x' + h + ' paso ' + i + ': resaltado informativo');
 				if (i < ZONAS.length) {
 					eq(r.zonas, [ZONAS[i]]);
-					if (ZONAS[i] === 'historial') cierto(el('ability-log-btn').clases['tg-brillo'], 'el botón del historial brilla');
-					else {
+					{
 						const hu = JSON.parse(evalJuego('JSON.stringify(tutorialHuecos(Game.Tutorial.resaltado()).huecos)'));
 						cierto(hu.length >= 1, ZONAS[i] + ': sin hueco');
 						for (const q of hu) {
@@ -290,7 +293,6 @@ prueba('resaltado: cada zona da huecos dentro de la pantalla en horizontal y ver
 				frames(3);   // dibuja sin errores
 				if (i < ZONAS.length) T.accion('siguiente');
 			}
-			cierto(!el('ability-log-btn').clases['tg-brillo'], 'sin brillo fuera de su paso');
 		}
 		T.cerrar();
 		T.iniciar(6); t.global('Game.settings.REDUCED_FX = true'); T.dibujar();
@@ -393,7 +395,7 @@ prueba('Consejos: solo en cpu y en la lección real; cada uno sale una vez, de u
 	eq(C.leer(), {activos: true, vistos: ['a', 'b']});
 	// en la lección real también (con la IA de Novato)
 	almacen['trika.consejos'] = JSON.stringify({activos: true, vistos: []});
-	T.iniciar(5); cierto(C.aplica(), 'la lección 23 (real) sí da consejos');
+	T.iniciar(5); cierto(C.aplica(), 'la lección 22 (real) sí da consejos');
 	T.cerrar();
 });
 
@@ -419,7 +421,7 @@ prueba('lecciones reales (' + (nuevas ? reales.length : 'aún sin escenas: se om
 	} finally { t.global('window.innerWidth = ' + W0 + '; window.innerHeight = ' + H0); evalJuego('resize()'); limpio(); }
 });
 
-prueba('lecciones reales: la solución completa de las 22 guiadas, jugada en la pantalla, llega al logro y el rival sigue su guion', () => {
+prueba('lecciones reales: la solución completa de las 21 guiadas, jugada en la pantalla, llega al logro y el rival sigue su guion', () => {
 	if (!nuevas) return;
 	G.LECCIONES = reales; G.LECCIONES_RELLENO = rellenoReal;
 	const espera = (cond, msg) => { for (let i = 0; i < 4000; i++) { if (cond()) return; game.update(); if (i % 20 === 0) game.draw(); } throw new Error(msg); };
@@ -434,7 +436,6 @@ prueba('lecciones reales: la solución completa de las 22 guiadas, jugada en la 
 				const paso = T.seg.paso, mano = () => estado().player.hand;
 				if (a.siguiente) { espera(() => T.clase() === 'info', d + 'sin globo informativo'); T.siguiente(); }
 				else if (a.tocar) T.tocar(a.tocar - 1);
-				else if (a.abrir) { espera(() => T.clase() === 'abrir', d + 'sin paso de abrir'); T.abrir(a.abrir); }
 				else if (a.ofrecer) {
 					espera(() => G.Auction.isBusy(), d + 'sin subasta');
 					G.Auction.sel = a.ofrecer.map(id => mano().findIndex(c => c.id === id)); G.Auction.submit();

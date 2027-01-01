@@ -36,8 +36,6 @@ function Game() {
 	var drawCardPile = Game.Draw.drawCardPile;
 	var drawDeckPile = Game.Draw.drawDeckPile;
 	var drawHand = Game.Draw.drawHand;
-	var drawAuraBadge = Game.Draw.drawAuraBadge;
-	var drawTurnsBadge = Game.Draw.drawTurnsBadge;
 	/** Wait time unit, in milliseconds, between actions. */
 	var WAIT_TIME = 1000;
 
@@ -85,7 +83,7 @@ function Game() {
 	var forceRender;
 
 
-	/** Smallest font of the hability text in the info box (in card lengths). */
+	/** Smallest font of the text in the info box (in card lengths). */
 	var MIN_INFO_FONT = 0.048;
 
 
@@ -125,18 +123,6 @@ function Game() {
 	/** Racha rota de cada jugador (evento "rachaRota"): {en: Date.now() del aviso, nivel} para el destello del aura de la cinta (Game.Hud.dibujarRacha). */
 	var rachaRota = {p: null, o: null};
 
-	/**
-	 * Abilities activated, waiting to be shown in the "Habilidad" box: {card, code, owner, time}.
-	 * The game waits (AI and people) until all of them were shown; a click on the box closes the one shown.
-	 */
-	var abilityQueue = [];
-
-	/** Every ability activated in this game, oldest first (list "Historial de habilidades"). */
-	var abilityHistory = [];
-
-	/** Time (ms) each activated ability is shown, if nobody closes it (Game.settings.ABILITY_TIME). */
-	function abilityTime() { return Game.settings.ABILITY_TIME || 4000; }
-
 	/** Time (ms) the summary of the bonuses stays on the screen once the first one appears (more if the queue is long). */
 	var COMBO_TIME = 1800;
 
@@ -161,13 +147,13 @@ function Game() {
 	/** Number of cards shown on the "Destierro" button. */
 	var shownExileCount;
 
-	/** The board card whose hability is shown in the info box (clicked). */
+	/** The board card shown in the info box (clicked). */
 	var pinnedCard;
 
 	/** Position of the pinned card on the board. */
 	var pinnedPosition = -1;
 
-	/** Remaining time (ms) the pinned card hability is shown. */
+	/** Remaining time (ms) the pinned card is shown. */
 	var pinnedTimer = 0;
 
 	this.setup = function() {
@@ -284,13 +270,13 @@ function Game() {
 	}
 	/** Whether or not a person can act now: their turn, no animation in progress, game not over. */
 	function canAct() {
-		return init && !Game.Banco.mesaPuesta && !auctionBusy() && isHumanTurn() && anim === undefined && !isGameOver() && abilityQueue.length === 0 &&
+		return init && !Game.Banco.mesaPuesta && !auctionBusy() && isHumanTurn() && anim === undefined && !isGameOver() &&
 			(Game.modo !== "red" || (Game.Red.sesion !== null && Game.Red.sesion.puedeActuar())) &&   // red: pausa o propuesta sin confirmar = nadie actúa
 			(Game.modo !== "tutorial" || Game.Tutorial.puedeActuar());   // Aprende TRIKA: solo en los pasos de jugar (no en los globos informativos ni tras un fallo)
 	}
-	/** Hay algo animándose o por leer (jugada, subasta, mensaje, habilidad): el globo de la guía y los consejos esperan a que acabe. */
+	/** Hay algo animándose o por leer (jugada, subasta, mensaje): el globo de la guía y los consejos esperan a que acabe. */
 	function animacionEnCurso() {
-		return !init || auctionBusy() || anim !== undefined || abilityQueue.length > 0 || swallows.length > 0 || Game.FX.blocking() || Card.isColorChange ||
+		return !init || auctionBusy() || anim !== undefined || swallows.length > 0 || Game.FX.blocking() || Card.isColorChange ||
 			(message !== undefined && !isGameOver());
 	}
 	/** Hay un jugador en turno que mostrar (HUD fase 2): ya repartido, sin subasta (ni su animación) y sin fin de partida. */
@@ -452,23 +438,6 @@ function Game() {
 				else if (e.reason === "extra")
 					Game.Sound.play("EXTRA_CARD");
 				break;
-			case "ability":
-				// an ability of a hidden hand (trigger 5) is not shown: it would reveal the card
-				if (e.code === 5 && !Game.isHandVisible(e.owner))
-					break;
-				abilityQueue.push({card: e.card, code: e.code, owner: e.owner, turnos: e.turnos || 0, time: 0});
-				abilityHistory.push({n: abilityHistory.length + 1, turn: state.player.turns + state.opponent.turns,
-					card: e.card, code: e.code, owner: e.owner, turnos: e.turnos || 0});
-				shownAbilityCounts = undefined;
-				break;
-			case "abilityEnd":
-				// the countdown of an ability reached 0: it is written down in the history (no message: nothing to read)
-				if (e.code === 5 && !Game.isHandVisible(e.owner))
-					break;
-				abilityHistory.push({n: abilityHistory.length + 1, turn: state.player.turns + state.opponent.turns,
-					card: e.card, code: e.code, owner: e.owner, ended: true});
-				shownAbilityCounts = undefined;
-				break;
 			case "turn":
 				Game.Sound.play("TURN_START");
 				// every turn starts with the first card of the hand selected (and the cursor on the hand)
@@ -477,7 +446,7 @@ function Game() {
 				clearPinnedCard();
 				break;
 			case "move":
-				// a card from a graveyard to a hand ("A la mano", "A la mano del rival", abilities): it flies from the pile to its slot
+				// a card from a graveyard to a hand ("A la mano", "A la mano del rival"): it flies from the pile to its slot
 				if (e.from === "graveyard" && e.to === "hand") {
 					var toHand = side(e.toOwner).hand;
 					var hp = Game.handPos(e.toOwner, toHand.length - 1, toHand.length, false);
@@ -806,7 +775,7 @@ function Game() {
 		Game.Victorias.dibujarNexos(state.rules, board);   // aura de las esquinas conquistadas (VICTORIA_NEXOS), encima de las cartas
 
 		// side columns: counters (placa + cinta, iluminadas en el turno), deck and graveyard (both sides),
-		// "Sacrificios" (right), info box "Habilidad" (left)
+		// "Sacrificios" (right), info box "Carta" (left)
 		// (aquí `right` es la columna del azul y `left` la del rojo; con la vista invertida de la red están en el lado contrario de la pantalla)
 		var right = getSideArea(Game.ladoDerecho(Game.PLAYER)), left = getSideArea(Game.ladoDerecho(Game.OPPONENT));
 		// the mana orb shows the mana of the engine minus the bonuses whose particles are still flying (js/grafica/fx.js),
@@ -823,7 +792,6 @@ function Game() {
 		drawDeckPile(state.opponent.deck.length, left, canDraw && state.turn == Game.OPPONENT);
 		drawSacrificeZone(canAct());
 		updateExileButton();
-		updateAbilityButtons();
 		updateGraveyardViewer();
 		if (!isGameOver()) {   // «¡3 Nexos! Protege la cuarta esquina» a quien debe proteger, encima de las pilas
 			Game.Victorias.dibujarAviso(right.hud, Game.PLAYER, state.rules);
@@ -844,17 +812,6 @@ function Game() {
 		if (Game.settings.FX.INDICADOR_LECTURA !== false)
 			Game.Hud.dibujarEsquina(state.esquina);   // esquina de inicio de los efectos (encima de las cartas: siempre visible)
 
-		// continuous abilities ("aura"): trigger 4 on the board and trigger 8 in the graveyards
-		for (var a = 0; a < Game.BOARD_CELLS; a++) {
-			if (board[a] !== undefined && !board[a].isPlaying()) {
-				var turnsLeft = Engine.abilityTurnsLeft(state, board[a]);
-				if (turnsLeft > 0)
-					drawBoardAura(a, turnsLeft, board[a].turnos);
-			}
-		}
-		drawGraveyardAura(pg, right);
-		drawGraveyardAura(og, left);
-
 		// effects over the cards: line glow, cards flying, particles, light pulses, floating numbers
 		Game.FX.drawOver();
 		if (Game.modo === "tutorial" && !isGameOver())
@@ -870,24 +827,15 @@ function Game() {
 
 		forceRender = false;
 
-		// card hability (info box "Habilidad", bottom-left corner): always shown, empty if no card
-		// an activated ability takes the box while it is announced (it no longer covers the board)
-		var notice = getAbilityNotice();
-		if (jaws.canvas && jaws.canvas.style)
-			jaws.canvas.style.cursor = ((notice !== undefined && isOverInfoBox(hoverX, hoverY))) ? "pointer" : "";
-		if (notice !== undefined)
-			drawInfoBox(notice.text, notice);
-		else if (Game.vertical) {
-			// pantalla vertical: no hay columna libre; el recuadro sale sobre la franja del rival solo al tocar una carta del tablero o al elegir
-			// una de la mano que tenga habilidad
+		// recuadro «Carta» (abajo a la izquierda): la carta bajo el cursor, o la elegida, ampliada y con su coste, nivel y elemento
+		if (Game.vertical) {
+			// pantalla vertical: no hay columna libre; el recuadro sale sobre la franja del rival solo al tocar una carta del tablero
 			var vista = getInfoCard();
-			if (vista && (vista === pinnedCard || vista.hability) && !(drag !== undefined && drag.moved))
-				drawInfoBox(Game.abilityText(vista), undefined, {head: vista.name || "", dim: !vista.hability, card: vista});
+			if (vista && vista === pinnedCard && !(drag !== undefined && drag.moved))
+				drawInfoBox(Game.resumenCarta(vista), {head: vista.name || "", card: vista});
 		} else {
-			var hoverCard = getHoverCard();   // la carta bajo el cursor tiene prioridad: se muestra ampliada junto a su texto
-			var infoCard = hoverCard || getInfoCard();
-			// the ability text, never the name: a card without ability says so (the name goes on top as a title)
-			drawInfoBox(infoCard ? Game.abilityText(infoCard) : "", undefined, infoCard ? {head: infoCard.name || "", dim: !infoCard.hability, card: hoverCard} : undefined);
+			var infoCard = getHoverCard() || getInfoCard();   // la carta bajo el cursor tiene prioridad sobre la elegida
+			drawInfoBox(Game.resumenCarta(infoCard).replace(/ · /g, "\n"), infoCard ? {head: infoCard.name || "", card: infoCard} : undefined);   // columna estrecha: un dato por renglón
 		}
 
 		// messages ("Línea!", "Plus!", "Super!", "Elemental!", "Combo!", "Sacrificio!", "Lleno!"):
@@ -896,7 +844,6 @@ function Game() {
 			message = undefined;
 			messageQueue = [];
 			comboShown = undefined;
-			abilityQueue = [];
 		} else {
 			drawMessage();
 		}
@@ -1040,16 +987,6 @@ function Game() {
 				comboShown = undefined;
 			forceRender = true;  // drawn on both sides of the screen: redraw everything (also once more to erase it)
 		}
-		if (abilityQueue.length > 0) {
-			if (!abilityQueue[0].sounded && !isGameOver()) {   // it appears in the "Habilidad" box
-				abilityQueue[0].sounded = true;
-				Game.Sound.play("ABILITY");
-			}
-			abilityQueue[0].time += delta;
-			if (abilityQueue[0].time >= abilityTime())
-				abilityQueue.shift();
-			forceRender = true;  // shown in the "Habilidad" box, glowing when it arrives: redraw everything (also once more to erase it)
-		}
 		if (message !== undefined) {
 			message.time += delta;
 			if (message.time >= message.dur)
@@ -1067,7 +1004,7 @@ function Game() {
 			Game.Consejos.tick(delta, animacionEnCurso());
 		if (Game.Globos) Game.Globos.tick(delta, animacionEnCurso());
 
-		// hability of a clicked board card: stop showing it after INFO_TIME ms
+		// clicked board card: stop showing it after INFO_TIME ms
 		if (pinnedTimer > 0) {
 			pinnedTimer -= delta;
 			if (pinnedTimer <= 0)
@@ -1172,8 +1109,8 @@ function Game() {
 					}
 					anim.phase = "flipping";
 				}
-			} else if (!Card.isColorChange && !Game.FX.blocking() && (abilityQueue.length === 0 || isGameOver()))
-				endTurn();   // the turn ends when every activated ability was shown
+			} else if (!Card.isColorChange && !Game.FX.blocking())
+				endTurn();
 			forceRender = true;
 			return;
 		}
@@ -1202,12 +1139,8 @@ function Game() {
 			return;
 		}
 
-		// the game waits while activated abilities are being shown (the AI too): a click on the box closes each one
 		// (the turn only ends after placing a card: whoever is left without cards in the hand in their own turn
 		// loses at once; the engine decides it, see handEmptyLoss in engine.js)
-		if (abilityQueue.length > 0)
-			return;
-
 		// APRENDE TRIKA: paso «demo» (la guía juega la carta del alumno) y rival quieto mientras hay un globo por leer, un fallo o la escena ya terminó
 		if (Game.modo === "tutorial") {
 			var demo = Game.Tutorial.demo();
@@ -1339,10 +1272,6 @@ function Game() {
 			return;
 		}
 
-		// an activated ability is being shown: Z / Enter closes it (the next one follows)
-		if (key == "select" && dismissAbility())
-			return;
-
 		// APRENDE TRIKA: Z / Enter pasa el globo informativo
 		if (key == "select" && Game.modo === "tutorial" && !(document.activeElement && document.activeElement.tagName === "BUTTON") && Game.Tutorial.siguiente())
 			return;   // (con un botón enfocado, Enter ya lo pulsa el navegador)
@@ -1418,7 +1347,7 @@ function Game() {
 				selectedPosition = Game.CENTER_CELL;
 				Game.Sound.SELECT.play();
 			} else if (state.board[selectedPosition] !== undefined) {
-				// a card is already there: show its hability
+				// a card is already there: show it
 				pinCard(selectedPosition);
 				Game.Sound.SELECT.play();
 			} else {
@@ -1446,8 +1375,8 @@ function Game() {
 			// AI assistance: the AI of the player in turn makes the move
 			var mine = (state.turn == Game.PLAYER);
 			var ai = mine ? playerAI : opponentAI;
-			if (anim !== undefined || isGameOver() || abilityQueue.length > 0)
-				break;   // an animation or an ability is being shown: the AI waits (as for a person)
+			if (anim !== undefined || isGameOver())
+				break;   // an animation is being shown: the AI waits (as for a person)
 			if (state.turn == Game.OPPONENT && Game.settings.OPPONENT_AI)
 				aiReset();   // F1 plays for the opponent: its own AI must not go on with a plan made for another state
 			aiUpdate(ai, state.turn);
@@ -1651,12 +1580,6 @@ function Game() {
 		if (!init || isGameOver())
 			return;
 
-		// click on the "Habilidad" box while it shows an activated ability: close it (the next one follows)
-		if (abilityQueue.length > 0 && isOverInfoBox(jaws.mouse_x, jaws.mouse_y)) {
-			dismissAbility();
-			return;
-		}
-
 		var x = jaws.mouse_x;
 		var y = jaws.mouse_y;
 
@@ -1666,7 +1589,7 @@ function Game() {
 				return;
 		}
 
-		// click on a card of the board: show its hability for INFO_TIME ms
+		// click on a card of the board: show it in the info box for INFO_TIME ms
 		// (allowed at any moment, even while the opponent is playing)
 		var clickedPosition = getBoardPosition(x, y);
 		if (clickedPosition !== -1 && state.board[clickedPosition] !== undefined) {
@@ -2038,9 +1961,6 @@ function Game() {
 		previewCache = undefined;
 		message = undefined;
 		messageQueue = [];
-		abilityQueue = [];
-		abilityHistory = [];
-		shownAbilityCounts = undefined;
 		swallows = [];
 		lastExiled = undefined;
 		shownExileCount = undefined;
@@ -2071,7 +1991,7 @@ function Game() {
 	}
 
 	/**
-	 * Shows the hability of the card at a board position for INFO_TIME ms.
+	 * Shows the card at a board position in the info box for INFO_TIME ms.
 	 * @param {int} position the board position
 	 */
 	function pinCard(position) {
@@ -2082,7 +2002,7 @@ function Game() {
 	}
 
 	/**
-	 * Stops showing the hability of a clicked board card.
+	 * Stops showing a clicked board card.
 	 */
 	function clearPinnedCard() {
 		pinnedCard = undefined;
@@ -2092,7 +2012,7 @@ function Game() {
 	}
 
 	/**
-	 * Returns the card whose hability must be shown in the info box:
+	 * Returns the card to show in the info box:
 	 * the board card clicked in the last INFO_TIME ms (if it is still on the
 	 * board), otherwise the card selected in the player's hand.
 	 * @return {Card} the card, or undefined if nothing must be shown
@@ -2248,7 +2168,7 @@ function Game() {
 
 	/**
 	 * APRENDE TRIKA: huecos (rectángulos {x, y, w, h} o círculos {cx, cy, r}) de lo que resalta el paso: casillas (también ocupadas), cartas de la mano y
-	 * zonas de la pantalla (mano, tablero, vida, mana, sacrificios, cementerio, triada, esquina; «historial» es un botón HTML y brilla por CSS).
+	 * zonas de la pantalla (mano, tablero, vida, mana, sacrificios, cementerio, triada, esquina).
 	 */
 	function tutorialHuecos(h) {
 		var L = Game.CARD_LENGTH, huecos = [], i, p, hl = L * Game.HAND_CARD_SCALE, mano = state.player.hand, lado = getSideArea(Game.ladoDerecho(Game.PLAYER));
@@ -2507,7 +2427,7 @@ function Game() {
 
 	/**
 	 * Returns the area of the "Sacrificios" box: top-right corner (HUD «Frente a frente»), centered on the right column,
-	 * under the row of icons (Destierro, historiales, opciones) and above the local piles.
+	 * under the row of icons (Destierro, opciones) and above the local piles.
 	 */
 	function getSacrificeArea() {
 		var L = Game.CARD_LENGTH;
@@ -2603,14 +2523,14 @@ function Game() {
 
 
 	/**
-	 * Draws the info box with a text (the card's hability) in the bottom-left corner.
+	 * Recuadro «Carta» (abajo a la izquierda): `extra.card` ampliada (si hay), `extra.head` en dorado (su nombre) y `text` debajo.
 	 */
-	function drawInfoBox(text, notice, extra) {
+	function drawInfoBox(text, extra) {
 		var L = Game.CARD_LENGTH;
 		var area = getInfoBoxArea();
 		var ctx = jaws.context;
 		var pad = L * 0.065;
-		var fontSize = L * (Game.vertical ? 0.14 : 0.068);          // 11-dic-2026: más pequeña para que quepa más texto de habilidad (antes 0.084)
+		var fontSize = L * (Game.vertical ? 0.14 : 0.084);
 		var lineHeight = fontSize * 1.32;
 		var titleSize = L * 0.1;
 		var innerWidth = area.width - pad * 2;
@@ -2636,9 +2556,9 @@ function Game() {
 		ctx.fillStyle = gradient;
 		ctx.fill();
 
-		// border with a gap for the title (like a form "fieldset": --Habilidad-----)
+		// border with a gap for the title (like a form "fieldset": --Carta-----)
 		ctx.font = "bold " + titleSize + "px " + face;
-		var title = notice ? "Habilidad activada" : "Habilidad";
+		var title = "Carta";
 		var tx = x + L * 0.12, tw = ctx.measureText(title).width, gap = L * 0.04;
 		if (tx + tw > x + w - L * 0.06) {   // the title must fit on the border of the box
 			tx = x + L * 0.06;
@@ -2652,32 +2572,18 @@ function Game() {
 		ctx.rect(tx - gap, y - titleSize, tw + gap * 2, titleSize * 2);
 		ctx.clip("evenodd");
 		box();
-		ctx.lineWidth = Math.max(L * (notice ? 0.018 : 0.012), 1);
-		ctx.strokeStyle = notice ? notice.color : "rgba(190, 190, 200, 0.9)";
-		if (notice) {
-			ctx.shadowColor = notice.color;
-			ctx.shadowBlur = L * 0.12 * notice.glow;
-		}
+		ctx.lineWidth = Math.max(L * 0.012, 1);
+		ctx.strokeStyle = "rgba(190, 190, 200, 0.9)";
 		ctx.stroke();
 		ctx.restore();
-		ctx.fillStyle = notice ? "#ffe68c" : "#d8dcff";
+		ctx.fillStyle = "#d8dcff";
 		ctx.textAlign = "left";
 		ctx.textBaseline = "middle";
 		ctx.fillText(title, tx, y);
 
 		// text: the font gets smaller until the whole text fits the box (down to MIN_INFO_FONT);
 		// only if it still does not fit, the last line is cut with an ellipsis
-		// with an activated ability: first the trigger and the card (gold, bold), then its text
-		// foot of an activated ability: how to close it and how many are waiting (two lines if the box is narrow)
-		var footSize = Math.max(L * 0.062, 9), footLines = [];
-		if (notice) {
-			var more = (notice.waiting > 0) ? (notice.waiting === 1 ? "falta 1 más" : "faltan " + notice.waiting + " más") : "";
-			ctx.font = footSize + "px " + face;
-			var one = "Clic para continuar" + (more ? " · " + more : "");
-			footLines = (!more || ctx.measureText(one).width <= innerWidth) ? [one] : ["Clic para continuar", "(" + more + ")"];
-		}
-		var footRoom = notice ? footSize * (0.9 + 1.25 * footLines.length) : 0;
-		// LECTURA AMPLIADA: la carta bajo el cursor, al derecho (giro 0) y ampliada, sobre el texto de la habilidad (en la columna libre de la izquierda)
+		// LECTURA AMPLIADA: la carta, al derecho (giro 0) y ampliada, sobre su texto (en la columna libre de la izquierda)
 		var cardSize = (extra && extra.card) ? Math.max(Math.min(innerWidth, L * 1.8, (h - pad * 2) * 0.55), 0) : 0;
 		var cardRoom = cardSize > 0 ? cardSize + pad : 0;
 		if (cardSize > 0) {
@@ -2686,11 +2592,11 @@ function Game() {
 			ctx.restore();
 			cardRoom += titleSize * 0.6;
 		}
-		var room = h - pad * 2 - titleSize * 0.4 - footRoom - cardRoom;
+		var room = h - pad * 2 - titleSize * 0.4 - cardRoom;
 		var headLines = [];
 		var layout = function() {
 			ctx.font = "bold " + fontSize + "px " + face;
-			headLines = notice ? wrapText(ctx, notice.head, innerWidth) : ((extra && extra.head) ? wrapText(ctx, extra.head, innerWidth) : []);
+			headLines = (extra && extra.head) ? wrapText(ctx, extra.head, innerWidth) : [];
 			ctx.font = fontSize + "px " + face;
 			return text ? wrapText(ctx, text, innerWidth) : [];
 		};
@@ -2722,23 +2628,10 @@ function Game() {
 			ty += lineHeight * 0.35;
 			ctx.font = fontSize + "px " + face;
 		}
-		ctx.fillStyle = (extra && extra.dim) ? "#9aa0b8" : "#eef0f8";   // "Sin habilidad" in a muted color
+		ctx.fillStyle = "#eef0f8";
 		for (var i = 0; i < lines.length; i++) {
 			ctx.fillText(lines[i], x + pad, ty);
 			ty += lineHeight;
-		}
-		if (notice) {
-			// foot: the time left (a bar that empties) and how to close it
-			var fy = y + h - pad * 0.7 - footSize * 1.25 * footLines.length;
-			ctx.font = footSize + "px " + face;
-			ctx.fillStyle = "rgba(255, 230, 140, 0.9)";
-			for (var fl = 0; fl < footLines.length; fl++)
-				ctx.fillText(footLines[fl], x + pad, fy + fl * footSize * 1.25);
-			var by = fy - footSize * 0.6, bh = Math.max(L * 0.012, 2);
-			ctx.fillStyle = "rgba(255, 255, 255, 0.15)";
-			ctx.fillRect(x + pad, by, innerWidth, bh);
-			ctx.fillStyle = notice.color;
-			ctx.fillRect(x + pad, by, innerWidth * Math.max(1 - notice.progress, 0), bh);
 		}
 		ctx.restore();
 	}
@@ -3148,123 +3041,6 @@ function Game() {
 	}
 
 
-	/**
-	 * Marks a board card with an "aura" (trigger 4: its ability lasts while it is on the board):
-	 * a golden frame and the badge at its bottom-left corner.
-	 */
-	function drawBoardAura(pos, turnsLeft, total) {
-		var L = Game.CARD_LENGTH;
-		var ctx = jaws.context;
-		var x = Game.cellX(pos) - L / 2, y = Game.cellY(pos) - L / 2;
-		ctx.save();
-		ctx.strokeStyle = "rgba(255, 230, 140, 0.85)";
-		ctx.lineWidth = Math.max(L * 0.022, 2);
-		ctx.shadowColor = "rgba(255, 230, 140, 0.9)";
-		ctx.shadowBlur = L * 0.08;
-		ctx.strokeRect(x + L * 0.025, y + L * 0.025, L * 0.95, L * 0.95);
-		ctx.restore();
-		if (turnsLeft === Infinity)
-			drawAuraBadge(x + L * 0.13, y + L * 0.87, L * 0.075);
-		else
-			drawTurnsBadge(x + L * 0.13, y + L * 0.87, L * 0.085, turnsLeft, total);
-	}
-
-
-	/**
-	 * Marks a graveyard pile when it has cards with an aura in the graveyard (trigger 8): the badge with
-	 * the number of those cards, at the top-right corner of the pile (the list shows which ones).
-	 */
-	function drawGraveyardAura(grave, s) {
-		// without limit: the sign ∞ and how many; with a countdown: the turns left of the one that ends first
-		var n = 0, soonest, total = 0;
-		for (var i = 0; i < grave.length; i++) {
-			var left = Engine.abilityTurnsLeft(state, grave[i]);
-			if (left === Infinity)
-				n++;
-			else if (left > 0 && (soonest === undefined || left < soonest)) {
-				soonest = left;
-				total = grave[i].turnos;
-			}
-		}
-		var L = Game.CARD_LENGTH;
-		var half = L * s.pileScale * 0.46;
-		if (n > 0)
-			drawAuraBadge(s.pileX + half - L * 0.02, s.pileY - half + L * 0.02, L * 0.06, n);
-		if (soonest !== undefined)
-			drawTurnsBadge(s.pileX - half + L * 0.02, s.pileY + half - L * 0.02, L * 0.065, soonest, total);   // bottom-left: the corners above have the cost and the ∞
-	}
-
-	/**
-	 * The activated ability being announced (first of the queue), for the "Habilidad" box: the trigger and
-	 * the card as a header, its text, and the border in the owner's color, glowing when it arrives.
-	 */
-	function getAbilityNotice() {
-		if (abilityQueue.length < 1 || isGameOver())
-			return undefined;
-		var a = abilityQueue[0];
-		var blue = (a.owner === Game.PLAYER);
-		var glow = (a.time < 900) ? 0.6 + 0.4 * Math.cos(a.time / 900 * Math.PI * 3) : 0.35;
-		return {
-			head: "⚡ " + (Game.TRIGGERS[a.code] || "Habilidad").replace(/,$/, "") + " — " + a.card.name + (blue ? " (azul)" : " (rojo)") +
-				(a.turnos > 0 ? " · dura " + a.turnos + (a.turnos === 1 ? " turno" : " turnos") : ""),
-			text: Game.abilityText(a.card),
-			color: blue ? "#5f9cff" : "#ff6a6a",
-			glow: glow,
-			waiting: abilityQueue.length - 1,
-			progress: a.time / abilityTime()
-		};
-	}
-
-	/** Closes the activated ability shown now (click on the box, Z / Enter); the next one follows. */
-	function dismissAbility() {
-		if (abilityQueue.length < 1)
-			return false;
-		abilityQueue.shift();
-		forceRender = true;
-		Game.Sound.SELECT.play();
-		return true;
-	}
-
-	/** Whether or not a point is over the "Habilidad" box. */
-	function isOverInfoBox(px, py) {
-		var a = getInfoBoxArea();
-		return px >= a.x && px <= a.x + a.width && py >= a.top && py <= a.bottom;
-	}
-
-	/**
-	 * Abilities in force now, for the list "Habilidades activas": the auras in their zone (trigger 4 on the
-	 * board, 8 in a graveyard) and the abilities with a countdown still running ("turnos"), wherever their card is.
-	 * @return {array} [{card, code, where: "board"|"graveyard"|"other", owner, position, turnsLeft}]
-	 */
-	function activeAbilities() {
-		var all = Engine.activeAbilities(state), list = [];
-		for (var i = 0; i < all.length; i++) {
-			// a card of a hidden hand is not listed: it would reveal it
-			if (all[i].where === "other" && side(all[i].owner).hand.indexOf(all[i].card) >= 0 && !Game.isHandVisible(all[i].owner))
-				continue;
-			list.push(all[i]);
-		}
-		return list;
-	}
-
-	/** Numbers on the two small buttons of the top-left corner: abilities activated so far and in force now. */
-	var shownAbilityCounts;
-	function updateAbilityButtons() {
-		var active = activeAbilities(), key = abilityHistory.length + "|";
-		for (var k = 0; k < active.length; k++)
-			key += active[k].card.uid + ":" + active[k].turnsLeft + ",";
-		if (key === shownAbilityCounts)
-			return;
-		shownAbilityCounts = key;
-		var a = document.getElementById("ability-log-count"), b = document.getElementById("ability-active-count");
-		if (a)
-			a.textContent = abilityHistory.length;
-		if (b)
-			b.textContent = active.length;
-		if (Game.Viewer && Game.Viewer.isOpen() && (Game.Viewer.kind === "abilityLog" || Game.Viewer.kind === "abilityActive"))
-			Game.Viewer.render();
-	}
-
 	// ---------------------------------------------------------------- JUEGO EN RED (js/red/red.js)
 
 	/** Semilla de la partida en red (la fija el anfitrión en la configuración). */
@@ -3333,14 +3109,14 @@ function Game() {
 			}
 		}
 		Game.FX.clear();
-		abilityQueue = []; message = undefined; messageQueue = []; comboShown = undefined; swallows = [];
+		message = undefined; messageQueue = []; comboShown = undefined; swallows = [];
 		anim = undefined; selectedCard = 0; selectedPosition = -1; textAlpha = isGameOver() ? 1 : 0;
 		Game.Victorias.sincronizar(state);   // repetición de la partida en red: auras y marcadores como el estado, sin animar
 		forceRender = true;
 		if (Game.RedUI) Game.RedUI.alEmpezar();
 	}
 
-	/** ¿Puede aplicarse ya esta acción? No mientras hay una jugada a medias, habilidades por mostrar o la subasta animándose. */
+	/** ¿Puede aplicarse ya esta acción? No mientras hay una jugada a medias o la subasta animándose. */
 	function redPuedeAplicar(accion) {
 		if (state === undefined || !init)
 			return false;
@@ -3348,7 +3124,7 @@ function Game() {
 			return true;   // se puede en cualquier momento
 		if (accion.type === "auction")
 			return state.phase === "auction" && Game.Auction.isBusy() && Game.Auction.stage === "espera";
-		return anim === undefined && abilityQueue.length === 0 && state.phase === "turn" && !Game.Auction.isBusy();
+		return anim === undefined && state.phase === "turn" && !Game.Auction.isBusy();
 	}
 
 	/** Aplica una acción de la red (ya validada por el anfitrión; el anfitrión la valida aquí mismo con el motor). Devuelve {ok, reason}. */
@@ -3391,7 +3167,7 @@ function Game() {
 
 	// ---------------------------------------------------------------- API para el menú y las listas (viewer.js)
 
-	/** Abilities (called from the graveyard viewer and the testing panel): moves through the engine. */
+	/** Mover cartas (pruebas: lista del cementerio y panel «Mover cartas»), con la acción "move" del motor. */
 	this.exileCard = function(owner, from, index) {
 		var r = Engine.apply(state, {type: "move", fromOwner: owner, from: from, index: index, toOwner: owner, to: "exile"});
 		handleEvents(r.events);
@@ -3423,16 +3199,6 @@ function Game() {
 		return undefined;
 	};
 	this.zoneSize = function(owner, zone) { var z = Engine.zone(state, owner, zone); return z ? z.length : 0; };
-	/** The ability shown now (in the "Habilidad" box), or undefined; the ones waiting come after it. */
-	this.shownAbility = function() { return abilityQueue[0]; };
-	this.pendingAbilities = function() { return abilityQueue.length; };
-	this.dismissAbility = function() { return dismissAbility(); };
-	/** Every ability activated in this game (oldest first): {n, turn, card, code, owner}. */
-	this.getAbilityHistory = function() { return abilityHistory; };
-	/** Continuous abilities in force now: {card, where, owner, position}. */
-	this.getActiveAbilities = function() { return activeAbilities(); };
-	/** Turns left of the ability of a card: Infinity (aura without limit, in its zone), a number, or 0 (not in force). */
-	this.abilityTurnsLeft = function(card) { return Engine.abilityTurnsLeft(state, card); };
 	/** RENDIRSE, ya confirmado (Game.Abandonar). false si no se pudo (partida terminada, conexión en pausa). */
 	this.rendirse = function() { return !!rendirse(); };
 	/** The engine state (read only for the menu and the lists; tests). */

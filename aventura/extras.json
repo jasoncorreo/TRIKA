@@ -962,10 +962,10 @@
    "img/aventura/figuras/liebre_blanca.webp",
    0.62
   ],
-  "lechuza_negra": [
-   "Lechuza negra",
-   "img/aventura/figuras/lechuza_negra.webp",
-   0.6
+  "grulla_negra": [
+   "Grulla negra",
+   "img/aventura/figuras/grulla_negra.webp",
+   0.92
   ]
  },
  "fondos": {

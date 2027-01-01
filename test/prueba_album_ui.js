@@ -82,7 +82,7 @@ prueba('ficha de cada estado', () => {
 	preparar(); U.compras = {f: ['cronica', 'leyendas', 'familias'], p: 0, m: 0};   // con todo comprado; lo sencillo, en prueba_ampliaciones.js
 	const o = U.htmlDetalle(U.fichaDe(obtenida.id)), p = U.htmlDetalle(U.fichaDe(perdida.id)), v = U.htmlDetalle(U.fichaDe(vista.id));
 	U.ESTADISTICAS.forEach(s => cierto(o.indexOf(s[1]) > 0, 'estadística ' + s[1]));
-	cierto(o.indexOf('Habilidad') > 0 && o.indexOf('Coste de maná') > 0 && o.indexOf('Afinidad') > 0 && /24 de diciembre de 2026/.test(o) && />—</.test(o), 'ficha completa');
+	cierto(o.indexOf('abilidad') < 0 && o.indexOf('Coste de maná') > 0 && o.indexOf('Afinidad') > 0 && /24 de diciembre de 2026/.test(o) && />—</.test(o), 'ficha completa');
 	cierto(/al-cruz/.test(o) && /Nivel \d/.test(o) && /data-acc="mover"/.test(o), 'cruz, nivel y flechas');
 	cierto(p.indexOf('Perdida') > 0 && p.indexOf('Coste de maná') > 0, 'perdida con datos');
 	cierto(v.indexOf('Carta avistada') > 0 && v.indexOf('Coste') < 0 && v.indexOf('al-cruz') < 0 && v.indexOf('Vista el') > 0, 'vista sin datos');

@@ -48,7 +48,6 @@
 	.fila.en .nom { color: var(--tenue); }
 	.fila .id { color: var(--oro); font-variant-numeric: tabular-nums; }
 	.fila .nom { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-	.fila .hab { font-size: .72em; color: var(--azul); margin-left: 4px; border: 1px solid #2d5a78; border-radius: 4px; padding: 0 3px; }
 	.cruz { display: inline-grid; grid-template: 11px 11px 11px / 15px 15px 15px; font-size: 10px; line-height: 11px; text-align: center; color: var(--oro); font-weight: 700; }
 	.cruz span:nth-child(1) { grid-area: 1 / 2; } .cruz span:nth-child(2) { grid-area: 2 / 3; } .cruz span:nth-child(3) { grid-area: 3 / 2; } .cruz span:nth-child(4) { grid-area: 2 / 1; }
 	.fila .cruz { transform: scale(1); }
@@ -145,7 +144,6 @@
 				<div class="fila-f">
 					<span class="par"><label>Nivel</label><span id="f-niveles"></span></span>
 					<span class="par"><label for="f-elemento">Elemento</label><select id="f-elemento"></select></span>
-					<span class="par"><label for="f-hab">Habilidad</label><select id="f-hab"><option value="">todas</option><option value="con">con habilidad</option><option value="sin">sin habilidad</option></select></span>
 					<label class="chip"><input type="checkbox" id="f-ocultar"> ocultar las del mazo</label>
 				</div>
 				<details>
@@ -193,7 +191,7 @@
 			<h2>Estadísticas</h2>
 			<div class="num-est">
 				<div><b id="e-cartas">0</b><span>cartas</span></div><div><b id="e-mana">0</b><span>maná total</span></div>
-				<div><b id="e-medio">0</b><span>maná medio</span></div><div><b id="e-hab">0</b><span>con habilidad</span></div>
+				<div><b id="e-medio">0</b><span>maná medio</span></div>
 			</div>
 			<div style="font-size: .8em; color: var(--tenue)">Curva de maná (cartas por coste)</div>
 			<div class="hist" id="curva"></div>
@@ -223,7 +221,6 @@
 <script>var Game = {};</script>
 <script src="../../js/datos/cartas.js"></script>
 <script src="../../js/datos/criaturas.js"></script>
-<script src="../../js/datos/habilidades.js"></script>
 <script src="../../js/motor/vinculos.js"></script>
 <script>Vinculos.aplicarA(Game);</script>
 <script src="../../js/motor/engine.js"></script>
@@ -237,7 +234,6 @@
 	var COLOR = {NEUTRAL: "#9aa1bd", FUEGO: "#ff6a3d", AGUA: "#3da5ff", TIERRA: "#b08a4a", RAYO: "#ffe14d", HIELO: "#9fe8ff", VIENTO: "#8be3b0", VENENO: "#b36bff", BOSQUE: "#4cc05a"};
 	var NOMBRE_EL = {NEUTRAL: "Neutral", FUEGO: "Fuego", AGUA: "Agua", TIERRA: "Tierra", RAYO: "Rayo", HIELO: "Hielo", VIENTO: "Viento", VENENO: "Veneno", BOSQUE: "Bosque"};
 	var NOMBRE_NV = {1: "Bronce", 2: "Hierro", 3: "Plata", 4: "Oro", 5: "Obsidiana"};
-	var TRIGGERS = {1: "al colocarla", 2: "al sacrificarla", 3: "al dejar el tablero", 4: "aura en el tablero", 5: "en la mano", 6: "condición de invocación", 7: "al revivir y volver al tablero", 8: "aura en el cementerio"};
 	var $ = function(id) { return document.getElementById(id); };
 	var el = function(t, c, h) { var e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; return e; };
 	var esc = function(s) { return String(s).replace(/[&<>"]/g, function(c) { return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]; }); };
@@ -270,17 +266,14 @@
 	function orbe(e) { return "<span class=\"orbe\" style=\"background:" + COLOR[e] + "\"></span>"; }
 	function cruz(c) { return "<span class=\"cruz\" title=\"arriba " + val(c.v[0]) + ", derecha " + val(c.v[1]) + ", abajo " + val(c.v[2]) + ", izquierda " + val(c.v[3]) + "\"><span>" + val(c.v[0]) + "</span><span>" + val(c.v[1]) + "</span><span>" + val(c.v[2]) + "</span><span>" + val(c.v[3]) + "</span></span>"; }
 
-	/** La carta dibujada solo con CSS (sin imágenes con derechos): valores arriba/derecha/abajo/izquierda, maná, nivel, elemento y habilidad. */
+	/** La carta dibujada solo con CSS (sin imágenes con derechos): valores arriba/derecha/abajo/izquierda, maná, nivel y elemento. */
 	function cartaHTML(c) {
-		var hab = c.habilidad
-			? "<b>" + (c.activa ? "Activador " + c.activa + " (" + (TRIGGERS[c.activa] || "?") + ")" + (c.turnos ? " · " + c.turnos + " turnos" : (c.activa === 4 || c.activa === 8 ? " · ∞" : "")) + ".</b><br>" : "") + esc(c.texto)
-			: "Sin habilidad";
 		return "<div class=\"carta nv" + c.nivel + "\">" +
 			"<div class=\"cab-c\"><span class=\"mana\" title=\"Maná = " + c.suma + " ÷ 4\">" + c.mana + "</span><span class=\"idc\">#" + c.id + "</span>" + estrellas(c.nivel) + "</div>" +
 			"<div class=\"nom-c\">" + esc(c.nombre.toUpperCase()) + "</div>" +
 			"<div class=\"arte\"><span class=\"v vt\">" + val(c.v[0]) + "</span><span class=\"v vr\">" + val(c.v[1]) + "</span><span class=\"v vb\">" + val(c.v[2]) + "</span><span class=\"v vl\">" + val(c.v[3]) + "</span>" +
 			"<div class=\"centro\" style=\"color:" + COLOR[c.elemento] + "\"><span class=\"orbe\" style=\"background:radial-gradient(circle at 35% 30%, #fff8, " + COLOR[c.elemento] + " 60%)\">" + (c.elemento === "NEUTRAL" ? "" : NOMBRE_EL[c.elemento].charAt(0)) + "</span><small>" + NOMBRE_EL[c.elemento].toUpperCase() + "</small></div></div>" +
-			"<div class=\"pie" + (c.habilidad ? "" : " sin") + "\">" + hab + "</div></div>";
+			"<div class=\"pie\">Nivel " + c.nivel + " · " + NOMBRE_NV[c.nivel] + "</div></div>";
 	}
 	function mostrar(id) {
 		var c = C.porId[id]; if (!c) return;
@@ -297,7 +290,7 @@
 		var excluir = null;
 		if ($("f-ocultar").checked) { excluir = {}; mazo().forEach(function(i) { excluir[i] = true; }); }
 		return {texto: $("f-texto").value, idMin: num("f-idmin"), idMax: num("f-idmax"), manaMin: num("f-manamin"), manaMax: num("f-manamax"),
-			sumaMin: num("f-sumamin"), sumaMax: num("f-sumamax"), niveles: niveles, elemento: $("f-elemento").value, habilidad: $("f-hab").value,
+			sumaMin: num("f-sumamin"), sumaMax: num("f-sumamax"), niveles: niveles, elemento: $("f-elemento").value,
 			lado: lado, excluir: excluir, orden: $("f-orden").value, dir: dir};
 	}
 	var tFiltro = 0;
@@ -317,7 +310,7 @@
 		var html = [];
 		for (var i = ini; i < fin; i++) {
 			var c = resultado[i], en = enMazo[c.id];
-			html.push("<div class=\"fila" + (en ? " en" : "") + "\" data-id=\"" + c.id + "\"><span class=\"id\">" + c.id + "</span><span class=\"nom\">" + esc(c.nombre) + (c.habilidad ? "<span class=\"hab\">hab.</span>" : "") + "</span>" +
+			html.push("<div class=\"fila" + (en ? " en" : "") + "\" data-id=\"" + c.id + "\"><span class=\"id\">" + c.id + "</span><span class=\"nom\">" + esc(c.nombre) + "</span>" +
 				cruz(c) + "<span class=\"mana\">" + c.mana + "</span>" + estrellas(c.nivel) + "<span class=\"el\">" + orbe(c.elemento) + NOMBRE_EL[c.elemento] + "</span>" +
 				"<button data-accion=\"" + (en ? "quitar" : "anadir") + "\" title=\"" + (en ? "Quitar del mazo" : "Añadir al mazo") + "\">" + (en ? "−" : "+") + "</button></div>");
 		}
@@ -366,7 +359,7 @@
 				"<span class=\"mana\">" + c.mana + "</span>" + estrellas(c.nivel) + "<button data-accion=\"quitar\" title=\"Quitar del mazo\">✕</button></div>";
 		}).join("");
 		// estadísticas
-		$("e-cartas").textContent = s.cartas; $("e-mana").textContent = s.mana; $("e-medio").textContent = s.cartas ? s.manaMedio.toFixed(2).replace(".", ",") : "0"; $("e-hab").textContent = s.conHabilidad;
+		$("e-cartas").textContent = s.cartas; $("e-mana").textContent = s.mana; $("e-medio").textContent = s.cartas ? s.manaMedio.toFixed(2).replace(".", ",") : "0";
 		var maxc = 1; for (var k = 1; k <= 10; k++) maxc = Math.max(maxc, s.curva[k] || 0);
 		var cur = ""; for (var q = 1; q <= 10; q++) cur += "<div class=\"col\"><span>" + (s.curva[q] || "") + "</span><div class=\"b\" style=\"height:" + ((s.curva[q] || 0) / maxc * 100) + "%\"></div>" + q + "</div>";
 		$("curva").innerHTML = cur;
@@ -420,7 +413,7 @@
 		$("f-dir").onclick = function() { dir = -dir; this.textContent = dir === 1 ? "↑ ascendente" : "↓ descendente"; filtrarYa(); };
 		$("f-limpiar").onclick = function() {
 			document.querySelectorAll(".filtros input").forEach(function(e) { if (e.type === "checkbox") e.checked = false; else e.value = ""; });
-			$("f-elemento").value = ""; $("f-hab").value = ""; $("f-orden").value = "id"; dir = 1; $("f-dir").textContent = "↑ ascendente"; filtrarYa();
+			$("f-elemento").value = ""; $("f-orden").value = "id"; dir = 1; $("f-dir").textContent = "↑ ascendente"; filtrarYa();
 		};
 		$("lista").addEventListener("scroll", function() { requestAnimationFrame(pintarLista); });
 		window.addEventListener("resize", pintarLista);

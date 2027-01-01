@@ -15,10 +15,6 @@ Game.settings = {
 	// false: los números sueltos de antes
 	"COUNTER_ORBS": true,
 
-	// tiempo (ms) que se muestra cada habilidad activada en el cuadro "Habilidad" si nadie la cierra con un clic;
-	// la partida (IA y jugadores) espera a que se muestren todas
-	"ABILITY_TIME": 4000,
-
 	// tiempo (ms) que ocupa cada bono de maná en la cola de la pantalla (texto + partículas hacia el orbe de maná):
 	// los bonos pequeños usan el 85 %, los grandes el 115 %; si una jugada da varios salen uno tras otro
 	"BONUS_TIME": 600,
@@ -144,8 +140,7 @@ Game.settings = {
 	// (cada una puede pedir la jugada automática de la IA con F1)
 	"OPPONENT_AI": true,
 
-	// pruebas: true permite usar los botones del cementerio (a la mano, sacrificar, desterrar)
-	// sin una habilidad que lo permita (activado para probarlos a mano)
+	// pruebas: true permite usar los botones del cementerio «A la mano» y «Desterrar» (solo en el modo Pruebas)
 	"GRAVEYARD_ACTIONS": true
 };
 
@@ -153,7 +148,7 @@ Game.settings = {
  * Game rules.
  */
 Game.rules = {
-	"OPEN": false,      // se ve la mano del oponente (las habilidades podrán mostrarla)
+	"OPEN": false,      // se ve la mano del oponente
 	"ELEMENTAL": true   // casillas con elemento: +1 / -1
 };
 
@@ -312,7 +307,7 @@ Game.BONUS_OPTIONS = (function() {
 		bono("COMBO", "¡COMBO!", function() { return "Por cada tipo de bono de la jugada más allá del primero (los desactivados y el Nexo no cuentan)"; }, function() { return "+1 por tipo"; }),
 		bono("FURIA", "¡FURIA!", function() { return "Quien recibe daño gana maná en el golpe (no si queda sin vida)"; },
 			function() { return R("FURIA_DAMAGE_PER_MANA") == 1 ? "+1 por punto de daño" : "+1 por cada " + R("FURIA_DAMAGE_PER_MANA") + " de daño"; }),
-		bono("EXHUMAR", "¡EXHUMAR!", function() { var n = R("EXHUMAR_PER_TURN"); return "Antes de colocar, sacrificar una o más cartas de tu cementerio (van al Destierro" + (R("EXHUMAR_TRIGGERS") ? "; activan «Al sacrificar»" : "; sin su efecto de sacrificio") + "); " + (R("EXHUMAR_LIFE_COST") ? "cada una cuesta " + R("EXHUMAR_LIFE_COST") + " de vida; " : "") + (n === null || n === undefined ? "sin límite" : n + " por turno"); },
+		bono("EXHUMAR", "¡EXHUMAR!", function() { var n = R("EXHUMAR_PER_TURN"); return "Antes de colocar, sacrificar una o más cartas de tu cementerio (van al Destierro" + "); " + (R("EXHUMAR_LIFE_COST") ? "cada una cuesta " + R("EXHUMAR_LIFE_COST") + " de vida; " : "") + (n === null || n === undefined ? "sin límite" : n + " por turno"); },
 			function() { var v = R("EXHUMAR_VALUE"); return (v === null || v === undefined) ? "su coste" : "+" + v + " por carta"; }),
 		bono("TEMPLANZA", "¡BONUS!", function() { return "Al empezar tu turno, si en el anterior no hiciste ninguna acción de maná (no en el primer turno)"; }, function() { return "+" + R("TEMPLANZA_VALUE"); }),
 		// ---- nuevos («bonos y combos»; encendidos por defecto desde el 15-dic-2026)

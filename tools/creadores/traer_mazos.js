@@ -9,7 +9,7 @@ const ARCHIVO = path.join(__dirname, '../../js/datos/cartas.js');
 /** Texto de cartas.js con la marca puesta solo en las cartas de `filas` [{id, mazo}]. Repetirlo da el mismo resultado. */
 function marcar(texto, filas) {
 	const en = new Set(filas.map(f => f.id));
-	return texto.replace(/^(\t\{"id": (\d+),.*?"rarity": \d+)(, "mazo": 1)?,/gm, (_, antes, id) => antes + (en.has(+id) ? ', "mazo": 1' : '') + ',');
+	return texto.replace(/^(\t\{"id": (\d+),.*?"rarity": \d+)(, "mazo": 1)?\}/gm, (_, antes, id) => antes + (en.has(+id) ? ', "mazo": 1' : '') + '}');
 }
 
 /** Problemas de los mazos: carta que no es de su set, reparto por nivel distinto de SET_DECK_LEVELS (60 cartas) o mazo no legal. */

@@ -1,13 +1,14 @@
 "use strict";
 
 /**
- * APRENDE TRIKA (fase 2, 17-dic-2026): controlador y pantalla de las 23 lecciones. La lógica pura (escenas, pasos, condiciones, seguimiento) está en
+ * APRENDE TRIKA (fase 2, 17-dic-2026): controlador y pantalla de las 22 lecciones. La lógica pura (escenas, pasos, condiciones, seguimiento) está en
  * js/juego/tutorial_logica.js (Game.TutorialLogica; este objeto hereda sus funciones); los datos, en js/datos/tutorial.js (Game.LECCIONES,
  * Game.TEXTOS_APRENDER, Game.BLOQUES_APRENDER); la figura de la guía, en js/interfaz/trika.js.
  *
  * main.js llama a: preparar / aplicarReglas / escenaActual / empezar (al montar la partida), alEventos (tras cada acción del motor), tick (cada
- * fotograma), puedeActuar / congelado / demo / subastaLista / ofertaRival (reglas de la lección), tocar y abrir (entrada) y resaltado (dibujo).
- * Progreso del alumno: localStorage «trika.aprende» = {hechas: [n...], saltadas: [n...]} (la clave antigua «trika.tutorial» se ignora).
+ * fotograma), puedeActuar / congelado / demo / subastaLista / ofertaRival (reglas de la lección), tocar (entrada) y resaltado (dibujo).
+ * Progreso del alumno: localStorage «trika.aprende» = {v: 2, hechas: [n...], saltadas: [n...]} (sin `v`, números de antes del 1-ene-2027, ver
+ * `renumerar`; la clave antigua «trika.tutorial» se ignora).
  */
 Game.Tutorial = (function() {
 	var TL = Game.TutorialLogica, T = {};
@@ -58,18 +59,25 @@ Game.Tutorial = (function() {
 		return out.sort(function(x, y) { return x - y; });
 	}
 
+	/** El 1-ene-2027 se quitó la lección 19 (habilidades): en un progreso anterior, sin `v`, las siguientes bajan un número. */
+	T.FORMATO = 2;
+	function renumerar(a) { return a.filter(function(n) { return n !== 19; }).map(function(n) { return n > 19 ? n - 1 : n; }); }
+
 	/** {hechas, saltadas} validado (una lección hecha no cuenta como saltada). */
 	T.progreso = function() {
 		var v = {hechas: [], saltadas: []};
 		try {
 			var r = JSON.parse(window.localStorage.getItem(T.CLAVE) || "null");
-			if (r && typeof r === "object") { v.hechas = limpiar(r.hechas); v.saltadas = limpiar(r.saltadas); }
+			if (r && typeof r === "object") {
+				v.hechas = limpiar(r.hechas); v.saltadas = limpiar(r.saltadas);
+				if (r.v !== T.FORMATO) { v.hechas = renumerar(v.hechas); v.saltadas = renumerar(v.saltadas); }
+			}
 		} catch (e) { /* sin almacenamiento o contenido dañado: sin progreso */ }
 		v.saltadas = v.saltadas.filter(function(n) { return v.hechas.indexOf(n) < 0; });
 		return v;
 	};
 	T.guardarProgreso = function(v) {
-		try { window.localStorage.setItem(T.CLAVE, JSON.stringify({hechas: limpiar(v.hechas), saltadas: limpiar(v.saltadas)})); } catch (e) { /* solo esta sesión */ }
+		try { window.localStorage.setItem(T.CLAVE, JSON.stringify({v: T.FORMATO, hechas: limpiar(v.hechas), saltadas: limpiar(v.saltadas)})); } catch (e) { /* solo esta sesión */ }
 	};
 	T.marcarHecha = function(n) {
 		var v = T.progreso();
@@ -126,7 +134,9 @@ Game.Tutorial = (function() {
 	T.actualizarMarcas = function() {
 		var lista = el("aprender-lista"), prog = el("aprender-progreso"), N = T.total();
 		if (lista) lista.innerHTML = T.listaHtml();
-		if (prog) prog.textContent = T.progreso().hechas.filter(function(n) { return n <= N; }).length + " de " + N + " lecciones";
+		var hechas = T.progreso().hechas.filter(function(n) { return n <= N; }).length;
+		if (prog) prog.textContent = hechas + " de " + N + " lecciones";
+		if (N && hechas >= N && Game.Progreso) Game.Progreso.conseguir("tutorial");   // a quien solo le faltaba la lección que se quitó
 		return T.primeraSinHacer() - 1;
 	};
 
@@ -147,7 +157,6 @@ Game.Tutorial = (function() {
 		T.actual = 0; T.seg = null; T.vista = "paso"; T.mensaje = null; T.aviso = ""; T.espera = 0;
 		var g = el("tutorial-guia");
 		if (g) { g.hidden = true; g.innerHTML = ""; }
-		T.brillos();
 	};
 
 	/** «Salir»: al panel Aprender del título. */
@@ -256,17 +265,6 @@ Game.Tutorial = (function() {
 			T.dibujar();
 		}
 		return r;
-	};
-
-	/** El alumno abre algo (por ahora, «historial»). Con un seguimiento como primer argumento es la función pura. */
-	T.abrir = function(a, b) {
-		if (a && a.lec) return TL.abrir(a, b);
-		var seg = T.seg;
-		if (!seg || seg.real || T.vista !== "paso" || !TL.abrir(seg, a)) return false;
-		T.mensaje = null; T.aviso = "";
-		sonar("LESSON_STEP");
-		T.dibujar();
-		return true;
 	};
 
 	/** main.js, tras cada acción del motor. */
@@ -388,12 +386,6 @@ Game.Tutorial = (function() {
 			atenuar: clase === "info" || clase === "demo", flecha: (clase === "jugar" || clase === "demo") && cas.length > 0 && car.length > 0};
 	};
 
-	/** El botón del historial de habilidades brilla cuando el paso lo resalta. */
-	T.brillos = function() {
-		var b = el("ability-log-btn"), h = T.resaltado(), on = !!(h && h.zonas.indexOf("historial") >= 0);
-		if (b && b.classList) b.classList[on ? "add" : "remove"]("tg-brillo");
-	};
-
 	// ---------------------------------------------------------------- globo de la guía (#tutorial-guia)
 
 	function boton(que, texto, clase) { return "<button type=\"button\" data-tg=\"" + que + "\"" + (clase ? " class=\"" + clase + "\"" : "") + ">" + T.esc(texto) + "</button>"; }
@@ -425,10 +417,6 @@ Game.Tutorial = (function() {
 		h.push("<div class=\"tg-cab\"><span class=\"tg-tit\">" + (n && !T.esAcertijo() ? n + ". " : "") + e(lec.titulo) + "</span>" + prog + "</div>");
 		if (T.aviso) h.push("<p class=\"tg-aviso\">" + e(T.aviso) + "</p>");
 		if (texto) h.push("<p class=\"tg-globo" + (gesto === "duda" ? " duda" : "") + "\">" + e(texto) + "</p>");
-		if (p && p.leer && T.vista === "paso") {   // el globo tapa el recuadro de habilidad: se lee aquí mismo
-			var leida = Engine.resolveDeck([p.leer], Game.CARTAS)[0];
-			if (leida) h.push("<p class=\"tg-leer\">" + e(Game.abilityText(leida)) + "</p>");
-		}
 		if (pista) h.push("<p class=\"tg-pista\"><b>Pista:</b> " + e(pista) + "</p>");
 		if (lec.meta) h.push("<p class=\"tg-meta\"><b>Meta:</b> " + e(lec.meta) + "</p>");
 		if (T.vista === "paso" && T.clase(seg) === "info" && !seg.fallo) b.push(boton("siguiente", T.txt("siguiente"), "oro"));
@@ -464,7 +452,6 @@ Game.Tutorial = (function() {
 		g.className = clases.join(" ");
 		g.innerHTML = T.panelHtml();
 		g.hidden = false;
-		T.brillos();
 		Game.needsRender = true;
 	};
 

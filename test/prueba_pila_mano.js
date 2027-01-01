@@ -239,7 +239,7 @@ prueba('la pila del rival no filtra cartas (ni caras, ni datos, ni orden, ni bot
 		preparar(g, 25);
 		const rival = g.getState().opponent.hand, leidas = {n: 0};
 		for (const c of rival)
-			for (const campo of ['mana', 'ranks', 'id', 'name', 'hability', 'element', 'level']) {
+			for (const campo of ['mana', 'ranks', 'id', 'name', 'element', 'level']) {
 				let v = c[campo];
 				Object.defineProperty(c, campo, {get() { leidas.n++; return v; }, set(x) { v = x; }, configurable: true});
 			}

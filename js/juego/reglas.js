@@ -96,11 +96,6 @@ Game.CENTER_CELL = Math.floor(Game.BOARD_SIZE / 2) * Game.BOARD_SIZE + Math.floo
 /** Scale used by the AIs ("points towards the goal"): the game converts life into it (see aiScores). Same as START_LIFE. */
 Game.CARDS_TO_WIN = Game.START_LIFE;
 
-/** Triggers of the abilities and the continuous ones ("aura"): see Engine.TRIGGERS. */
-Game.TRIGGERS = Engine.TRIGGERS;
-Game.AURA_BOARD = Engine.AURA_BOARD;
-Game.AURA_GRAVEYARD = Engine.AURA_GRAVEYARD;
-
 /** Highest card id supported. */
 Game.MAX_CARD_ID = 10000;
 

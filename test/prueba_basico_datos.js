@@ -35,7 +35,7 @@ function reglas(Game, Engine) {
 	return out;
 }
 
-const CAMPOS = ['id', 'uid', 'name', 'ranks', 'mana', 'element', 'level', 'hability', 'activa', 'turnos', 'owner'];   // Card (card.js) no copia criatura ni habilidad
+const CAMPOS = ['id', 'uid', 'name', 'ranks', 'mana', 'element', 'level', 'owner'];   // Card (card.js) no copia criatura
 function carta(c) { const o = {}; CAMPOS.forEach(k => { o[k] = c[k]; }); return o; }
 function foto(s) {
 	const lado = l => ({mano: l.hand.map(carta), mazo: l.deck.map(carta), mana: l.mana, startLife: l.startLife, turns: l.turns});
@@ -74,7 +74,7 @@ prueba('catálogo compacto idéntico a js/datos/cartas.js (10.000 cartas, mismo 
 	for (let i = 0; i < c.length; i++) eq(c[i], sb.Game.CARTAS[i], 'carta ' + (i + 1));
 });
 
-prueba('catálogo, criaturas y habilidades tras Vinculos iguales que en el juego principal', () => {
+prueba('catálogo y criaturas tras Vinculos iguales que en el juego principal', () => {
 	const t = cargar();
 	for (let i = 0; i < P.CARTAS.length; i++) eq(t.Game.CARTAS[i], P.CARTAS[i], 'carta ' + (i + 1));
 	eq(Object.keys(t.Game.CRIATURA_DE), Object.keys(P.CRIATURA_DE));

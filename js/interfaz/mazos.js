@@ -531,20 +531,16 @@ Game.Mazos = {
 
 	/**
 	 * Datos de una carta para el panel de vista previa (función pura). Acepta la carta enriquecida del catálogo (CreadorMazos) o los datos crudos.
-	 * @return {{id, nombre, mana, valores, elemento, elementoId, nivel, estrellas, set, rareza, rarezaNombre, tieneHabilidad, habilidad, activador, turnos, nota}}
+	 * @return {{id, nombre, mana, valores, elemento, elementoId, nivel, estrellas, set, rareza, rarezaNombre}}
 	 */
 	datosVistaPrevia: function(carta) {
 		var M = Game.Mazos, d = (carta && carta.datos) ? carta.datos : (carta || {}), v = (d.ranks || [1, 1, 1, 1]).slice(0, 4);
 		var el = (typeof d.element === "string" && d.element) ? d.element : "NEUTRAL";
 		var nivel = Math.min(Math.max(parseInt(d.level, 10) || 1, 1), 5), rz = Game.rarezaVisible(d.rarity);
-		var hab = (d.hability === undefined || d.hability === null) ? "" : String(d.hability), act = parseInt(d.activa, 10) || 0, tiene = hab.length > 0 || act > 0;
-		var trig = act > 0 && Engine.TRIGGERS[act] ? Engine.TRIGGERS[act].replace(/,$/, "") : "";
 		var k = (Game.CRIATURA_DE && Game.CRIATURA_DE[d.id]) || null;
 		return {id: d.id, criatura: k ? Vinculos.TIPOS[k.tipo] : "", descripcion: k ? k.descrip : "", nombre: (d.name === undefined || d.name === null || d.name === "") ? "Carta " + d.id : String(d.name), mana: Engine.manaCost(v), valores: v,
 			elemento: M.ELEM_NOMBRE[el] || el, elementoId: el, nivel: nivel, estrellas: new Array(nivel + 1).join("★") + new Array(6 - nivel).join("☆"),
-			set: parseInt(d.set, 10) || 0, rareza: rz, rarezaNombre: rz ? M.RAREZAS[rz] : "Sin rareza",
-			tieneHabilidad: tiene, habilidad: tiene ? (hab || "(sin texto)") : (k ? "Habilidad pendiente" : "Sin habilidad"), activador: trig, turnos: Math.max(parseInt(d.turnos, 10) || 0, 0),
-			nota: tiene ? "(efecto aún no programado)" : ""};
+			set: parseInt(d.set, 10) || 0, rareza: rz, rarezaNombre: rz ? M.RAREZAS[rz] : "Sin rareza"};
 	},
 
 	/** Texto del panel de datos de la carta `id` (o la indicación inicial si no hay ninguna). */
@@ -556,9 +552,7 @@ Game.Mazos = {
 			'<div class="mz-pd"><span class="mz-mana">' + d.mana + '</span> maná · <span class="mz-est" title="Nivel ' + d.nivel + '">' + d.estrellas + '</span></div>' +
 			'<div class="mz-pd"><i class="mz-pto" style="background:' + col + '"></i>' + M.esc(d.elemento) + '</div>' +
 			'<div class="mz-pd"><i class="mz-gema rz' + d.rareza + '"></i>' + M.esc(d.rarezaNombre) + '</div>' +
-			(d.criatura ? '<div class="mz-pd">' + M.esc(d.criatura) + (d.descripcion ? ' · <small>' + M.esc(d.descripcion) + '</small>' : '') + '</div>' : '') +
-			'<div class="mz-ph' + (d.tieneHabilidad ? '' : ' sin') + '">' + (d.activador ? '<small>' + M.esc(d.activador) + (d.turnos ? ' · ' + d.turnos + ' turnos' : '') + '</small><br>' : '') +
-			M.esc(d.habilidad) + (d.nota ? ' <small>' + d.nota + '</small>' : '') + '</div>';
+			(d.criatura ? '<div class="mz-pd">' + M.esc(d.criatura) + (d.descripcion ? ' · <small>' + M.esc(d.descripcion) + '</small>' : '') + '</div>' : '');
 	},
 
 	/** Muestra la carta `id` en el panel de vista previa (la lista no se redibuja: solo este panel). */

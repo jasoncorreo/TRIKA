@@ -80,8 +80,8 @@
 	/** Convierte una carta de la mano en otra del catálogo sin sacarla de su sitio: el mismo objeto (uid, dueño, lugar en pantalla) con otros datos. */
 	T.transformar = function(carta, datos) {
 		var n = (typeof Card !== "undefined" && carta instanceof Card) ? new Card(datos) : E.makeCard(datos);
-		["id", "name", "hability", "ranks", "mana", "activa", "turnos", "turnosLeft", "element", "level", "rareza"].forEach(function(k) { if (n[k] !== undefined) carta[k] = n[k]; });
-		["criatura", "habilidad"].forEach(function(k) { if (datos[k]) carta[k] = datos[k]; else delete carta[k]; });
+		["id", "name", "ranks", "mana", "element", "level", "rareza"].forEach(function(k) { if (n[k] !== undefined) carta[k] = n[k]; });
+		if (datos.criatura) carta.criatura = datos.criatura; else delete carta.criatura;
 		if (Game.Image && Game.Image.preloadCardArt && carta.getOwnFileName) Game.Image.preloadCardArt([carta]);
 		return carta;
 	};

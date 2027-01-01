@@ -89,7 +89,7 @@ En Ferrum las dos tienen su precio a la vista (Yei, 28-dic-2026): con la abierta
 | --- | --- | --- |
 | Camino | Libertador | Supremo |
 | Trato a los espíritus | Prestan su poder | Se les exige |
-| Color de Ulu | Azul claro con oro | Violeta con plata oscura |
+| Color de Ulu | Cristal blanco, alas turquesa y violeta, oro, ojos azules y semblante cálido | Violeta oscuro, plata vieja, ojos amatista y semblante serio |
 
 ## Personajes de la temporada 1
 

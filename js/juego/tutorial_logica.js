@@ -4,7 +4,7 @@
  * APRENDE TRIKA (fase 2, 17-dic-2026): lógica PURA de las lecciones (sin pantalla; también la usa test/prueba_tutorial.js).
  * Los datos están en js/datos/tutorial.js (Game.LECCIONES) y la pantalla en js/juego/tutorial.js (Game.Tutorial, que hereda estas funciones).
  *
- * LECCIÓN: {bloque (1-5), titulo, insignia, meta, pista, logro, reglas (opcional), escenas: [...], real (opcional: partida completa, lección 23)}
+ * LECCIÓN: {bloque (1-5), titulo, insignia, meta, pista, logro, reglas (opcional), escenas: [...], real (opcional: partida completa, lección 22)}
  * ESCENA: una posición montada directamente en el tablero. Todo es opcional salvo `pasos`:
  *  - mano / manoRival: [ids]; tablero: {casilla 1-16: "A3334" (azul) | "R2414" (rojo), con el id de la carta}; cementerio / cementerioRival: [ids]
  *  - elementos: {casilla: "FUEGO"...}; mana, manaRival, vida, vidaRival (por defecto 20); triada: {azul: ["horizontal"...], rojo: [...]}
@@ -14,15 +14,15 @@
  *  - guion: [{carta: id, casillas: [...]}] jugadas del rival (la primera casilla legal); agotado el guion juega la IA más fácil (Game.NIVEL_INICIAL)
  *  - pista (opcional: sustituye a la de la lección)
  *  - pasos: [{texto, gesto: "habla"|"celebra"|"duda", resaltar, espera, demo, libre}]
- *      resaltar: {casilla | casillas, carta | cartas (ids de la mano), zona: "mano"|"tablero"|"vida"|"mana"|"sacrificios"|"cementerio"|"triada"|"esquina"|"historial"}
+ *      resaltar: {casilla | casillas, carta | cartas (ids de la mano), zona: "mano"|"tablero"|"vida"|"mana"|"sacrificios"|"cementerio"|"triada"|"esquina"}
  *      sin `espera` ni `demo`: globo informativo, avanza con «Siguiente» (y mientras tanto nadie juega)
  *      demo: {jugar: id, casilla}: la guía hace la jugada por ti; el paso acaba con el turno
  *      espera: condición (abajo). Si el alumno coloca una carta y al acabar su turno el paso sigue sin cumplirse = FALLO (salvo libre: true)
- *  - solucion: [{siguiente: true} | {demo: true} | {tocar: casilla} | {abrir: "historial"} | {sacrificar: id} | {exhumar: id} |
+ *  - solucion: [{siguiente: true} | {demo: true} | {tocar: casilla} | {sacrificar: id} | {exhumar: id} |
  *               {jugar: id, casilla} | {ofrecer: [ids]}] lo que haría el alumno ideal (la prueba la juega)
  * CONDICIONES: {evento, dueno: "jugador"|"rival", minimo, posicion (1-16), carta (id), tipo (bono), motivo, costeMin, origen, campo: {clave: valor}, campoMin: {clave: mínimo}} |
  *  {secuencia: [...]} | {todas: [...]} (en cualquier orden) | {mismaJugada: [...]} (todas en una sola colocación) | {estado: "vidaRival", max} |
- *  {tocar: [casillas en orden]} | {abrir: "historial"} | {ganar: true} | {resiste: true} (con ninguna de sus cartas el rival gana en su turno)
+ *  {tocar: [casillas en orden]} | {ganar: true} | {resiste: true} (con ninguna de sus cartas el rival gana en su turno)
  * La escena acaba al cumplirse su último paso; la lección, al acabar la última escena.
  */
 Game.TutorialLogica = {
@@ -191,7 +191,7 @@ Game.TutorialLogica = {
 			for (i = 0; i < eventos.length; i++) if (T.coincide(c, eventos[i])) t.n++;
 			t.ok = t.n >= (c.minimo || 1);
 		}
-		return t.ok;   // tocar, abrir y «Siguiente» no salen del motor: ver tocar(), abrir() y siguiente()
+		return t.ok;   // tocar y «Siguiente» no salen del motor: ver tocar() y siguiente()
 	},
 
 	/** Le toca al rival: ¿ninguna de sus jugadas acaba la partida a su favor? Se prueban todas sobre una copia. */
@@ -240,13 +240,13 @@ Game.TutorialLogica = {
 
 	pasoActual: function(seg) { return (seg && seg.escena && !seg.lista) ? seg.escena.pasos[seg.paso] : null; },
 
-	/** Clase del paso actual: "info" (Siguiente) | "demo" | "tocar" | "abrir" | "jugar" | "" (escena terminada). */
+	/** Clase del paso actual: "info" (Siguiente) | "demo" | "tocar" | "jugar" | "" (escena terminada). */
 	clase: function(seg) {
 		var p = Game.TutorialLogica.pasoActual(seg);
 		if (!p) return "";
 		if (p.demo) return "demo";
 		if (!p.espera) return "info";
-		return p.espera.tocar ? "tocar" : (p.espera.abrir ? "abrir" : "jugar");
+		return p.espera.tocar ? "tocar" : "jugar";
 	},
 
 	/** ¿Puede actuar el alumno? (solo en los pasos de jugar y sin fallo pendiente) */
@@ -290,13 +290,6 @@ Game.TutorialLogica = {
 		seg.pasoT.i++;
 		if (seg.pasoT.i >= lista.length) T.irAPaso(seg, seg.paso + 1);
 		return "bien";
-	},
-
-	abrir: function(seg, que) {
-		var T = Game.TutorialLogica;
-		if (!seg || seg.fallo || T.clase(seg) !== "abrir" || T.pasoActual(seg).espera.abrir !== que) return false;
-		T.irAPaso(seg, seg.paso + 1);
-		return true;
 	},
 
 	/** Hay pista desde el 2.º fallo de la escena. */

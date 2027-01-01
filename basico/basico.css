@@ -120,7 +120,6 @@ h1, h2, h3 { font-family: Georgia, "Droid Serif", serif; font-weight: normal; co
 .detalle .carta { position: relative; width: 200px; height: 200px; flex: 0 0 200px; margin-right: 16px; }
 .detalle .datos { flex: 1; }
 .detalle p { margin-top: 8px; }
-.habilidad { color: #c9a45c; }
 .final { font-size: 40px; }
 .final.pierde { color: #ff8a86; }
 .frase { font-style: italic; margin: 8px 0; }

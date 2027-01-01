@@ -17,7 +17,7 @@
  * AMPLIACIONES (pedido de Yei, 30-dic-2026): el Álbum empieza sencillo y se amplía con coronas en las tiendas de la Aventura (Game.BAZAR.album, js/juego/bazar.js).
  * Lo comprado vive en el guardado de la Aventura (v.album = {f: [funciones], p: páginas, m: huecos de mazo}) y vale en todos los modos. Funciones: "cronica"
  * (estadísticas y afinidad), "leyendas" (texto, fechas y origen) y "familias" (dragones, demonios...). Lo que hace falta para jugar (valores, coste, elemento,
- * nivel, habilidad) nunca se vende. Los contadores se anotan siempre, se vean o no.
+ * nivel) nunca se vende. Los contadores se anotan siempre, se vean o no.
  * SITIO: `sitio` = cartas que caben sin comprar nada (Game.ALBUM.SITIO; quien ya tenía más cuando se puso el límite conserva el suyo). Las que no caben están «en
  * depósito»: siguen siendo tuyas y no se pierden, pero no pueden ir en un mazo de la Aventura hasta tener páginas. Las de la historia no ocupan sitio.
  *
@@ -229,7 +229,7 @@ Game.Album = {
 		var criatura = (Game.CRIATURA_DE && Game.CRIATURA_DE[card.id]) || null;
 		var f = {id: card.id, estado: estado, set: card.set, coleccion: coleccion, rareza: rareza, rarezaNombre: r.nombre, color: r.color,
 			foil: rareza >= Game.ALBUM.FOIL_DESDE, criatura: criatura ? criatura.id : 0, vista: g.vista || null,
-			nombre: null, nivel: null, elemento: null, elementoId: null, valores: null, coste: null, lore: null, habilidad: null, nueva: false,
+			nombre: null, nivel: null, elemento: null, elementoId: null, valores: null, coste: null, lore: null, nueva: false,
 			stats: null, obtenida: null, origen: "", afinidad: null, deposito: false, familias: []};
 		if (estado === "vista") return f;
 		var s, stats = {}, elemento = String(card.element || "NEUTRAL").toUpperCase();
@@ -241,7 +241,6 @@ Game.Album = {
 		f.valores = card.ranks.slice(0, 4);
 		f.coste = Engine.manaCost(card.ranks);
 		f.lore = (criatura && criatura.descrip) || "";
-		f.habilidad = card.hability || "";
 		f.nueva = !!g.nueva;
 		f.deposito = !!(dep && dep[card.id]);
 		f.familias = A.familiasDe(card);

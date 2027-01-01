@@ -1,6 +1,6 @@
 // Genera los datos compactos del «Modo básico» (basico/datos/*.js) desde las fuentes del juego principal, sin copiar nada a mano:
 //   catalogo.js  <- js/datos/cartas.js (los 4 valores y el nombre «Carta N» se deducen del id; ver basico/js/catalogo.js)
-//   criaturas.js <- js/datos/criaturas.js y habilidades.js (solo las criaturas válidas con carta y sus habilidades), e imagenes_cartas.js
+//   criaturas.js <- js/datos/criaturas.js (solo las criaturas válidas con carta) e imagenes_cartas.js
 //                   (qué criaturas tienen ilustración: decide las cartas de las personas, Game.cartaDisponible)
 //   ajustes.js   <- js/ajustes/settings.js (ejecutado en un vm; no se carga en el modo básico)
 // Determinista; lo generado es ES5 y ASCII. Uso: node tools/basico_datos.js [--comprobar]   (--comprobar: sale 1 si no están al día)
@@ -31,7 +31,7 @@ function cabecera(origen) {
 function catalogo(cartas) {
 	const elementos = require(path.join(RAIZ, 'js/motor/vinculos.js')).ELEMENTOS;
 	const d = {n: cartas.length, elementos: elementos, elemento: '', nivel: '', rareza: '', mazo: '', set: '', excepciones: {}};
-	const campos = ['id', 'name', 'ranks', 'element', 'level', 'set', 'rarity', 'mazo', 'hability', 'activa', 'turnos'];
+	const campos = ['id', 'name', 'ranks', 'element', 'level', 'set', 'rarity', 'mazo'];
 	cartas.forEach((c, i) => {
 		const falla = m => { throw new Error('carta ' + c.id + ': ' + m + ' (el formato compacto no lo admite; ajusta tools/basico_datos.js)'); };
 		const claves = Object.keys(c), esperadas = campos.filter(k => k !== 'mazo' || c.mazo !== undefined);
@@ -50,9 +50,6 @@ function catalogo(cartas) {
 		d.set += ('0' + c.set.toString(36)).slice(-2);
 		const x = {};
 		if (c.name !== 'Carta ' + c.id) x.name = c.name;
-		if (c.hability !== '') x.hability = c.hability;
-		if (c.activa !== 0) x.activa = c.activa;
-		if (c.turnos !== 0) x.turnos = c.turnos;
 		if (Object.keys(x).length) d.excepciones[c.id] = x;
 	});
 	return cabecera('js/datos/cartas.js') + 'BASICO.DATOS = BASICO.DATOS || {};\nBASICO.DATOS.catalogo = ' + js(d) + ';\n';
@@ -62,16 +59,15 @@ function criaturas(sb) {
 	const Vinculos = require(path.join(RAIZ, 'js/motor/vinculos.js'));
 	const plano = v => JSON.parse(JSON.stringify(v));
 	// se valida con TODAS las criaturas (nombres e ids únicos) y solo viajan las válidas con carta: el resultado de aplicarlas no cambia
-	const r = Vinculos.validar(plano({cartas: sb.Game.CARTAS, criaturas: sb.Game.CRIATURAS, habilidades: sb.Game.HABILIDADES}));
+	const r = Vinculos.validar(plano({cartas: sb.Game.CARTAS, criaturas: sb.Game.CRIATURAS}));
 	r.errores.forEach(e => console.warn('basico_datos: ' + e + '. Se omite.'));
 	const lista = r.validos.map(v => {
 		const k = v.criatura;
-		return {id: k.id, nombre: k.nombre, tipo: k.tipo, elemento: k.elemento, nivel: k.nivel, carta: k.carta, habilidad: k.habilidad};
+		return {id: k.id, nombre: k.nombre, tipo: k.tipo, elemento: k.elemento, nivel: k.nivel, carta: k.carta};
 	});
-	const habs = r.validos.filter(v => v.habilidad).map(v => v.habilidad);
 	const imagenes = {};   // solo si la tiene (1): aquí las ilustraciones son basico/img/c/ID.jpg, no los archivos de img/cards
 	lista.forEach(k => { if (sb.Game.CARD_IMAGES[k.id]) imagenes[k.id] = 1; });
-	return cabecera('js/datos/criaturas.js, habilidades.js e imagenes_cartas.js') + 'Game.CARD_IMAGES = ' + js(imagenes) + ';\nGame.CRIATURAS = ' + js(lista) + ';\nGame.HABILIDADES = ' + js(habs) + ';\n';
+	return cabecera('js/datos/criaturas.js e imagenes_cartas.js') + 'Game.CARD_IMAGES = ' + js(imagenes) + ';\nGame.CRIATURAS = ' + js(lista) + ';\n';
 }
 
 function ajustes() {
@@ -98,7 +94,7 @@ function ajustes() {
 
 /** @return {Object} {nombre de archivo de basico/datos: contenido} */
 function generar() {
-	const sb = ejecutar(['js/datos/cartas.js', 'js/datos/criaturas.js', 'js/datos/habilidades.js', 'js/datos/imagenes_cartas.js']);
+	const sb = ejecutar(['js/datos/cartas.js', 'js/datos/criaturas.js', 'js/datos/imagenes_cartas.js']);
 	return {'catalogo.js': catalogo(sb.Game.CARTAS), 'criaturas.js': criaturas(sb), 'ajustes.js': ajustes()};
 }
 

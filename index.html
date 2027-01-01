@@ -42,7 +42,6 @@
 		<script src="js/datos/cartas.js" type="text/javascript"></script>
 		<script src="js/datos/imagenes_cartas.js" type="text/javascript"></script>
 		<script src="js/datos/criaturas.js" type="text/javascript"></script>
-		<script src="js/datos/habilidades.js" type="text/javascript"></script>
 		<script src="js/motor/vinculos.js" type="text/javascript"></script>
 		<script src="js/datos/colecciones.js" type="text/javascript"></script>
 		<script src="js/datos/creditos.js" type="text/javascript"></script>
@@ -125,8 +124,6 @@
 		<canvas id="gameCanvas" width="800" height="600"></canvas>
 		<div id="corner-btns">
 			<button id="exile-btn" title="Destierro: cartas sacrificadas y desterradas (para pruebas). Arrastra una carta aquí para desterrarla sin maná."><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 21 L21 3" stroke="currentColor" stroke-width="1.8"/></svg><span id="exile-count">0</span></button>
-			<button id="ability-log-btn" title="Historial de habilidades activadas en esta partida"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 L5 13 h5 l-1 9 l8 -12 h-5 z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span id="ability-log-count">0</span></button>
-			<button id="ability-active-btn" title="Habilidades activas ahora: cartas con efecto continuo en el tablero y en los cementerios"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12 C9.5 8 4 8 4 12 s5.5 4 8 0 s5.5 -4 8 0 s-5.5 4 -8 0 z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span id="ability-active-count">0</span></button>
 		</div>
 		<button id="pista-btn" type="button" title="Pista: te enseño una buena jugada (solo en el nivel Aprendiz)" style="display:none"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M9 18 H15 M10 21 H14 M12 3 a6 6 0 0 0 -3.5 10.9 c0.9 0.7 1.5 1.6 1.5 2.6 V17 h4 v-0.5 c0 -1 0.6 -1.9 1.5 -2.6 A6 6 0 0 0 12 3 Z"/></svg><span>Pista</span></button>
 		<div id="menu">
@@ -169,8 +166,8 @@
 					<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M20 12 a8 8 0 1 1 -2.5 -5.8"/><path d="M20 4 V9 H15"/></svg><span>Reiniciar partida</span><kbd>F5</kbd></div>
 				<div class="item" id="historial-btn" title="Qué hacen los jugadores: cartas, jugadas, bonos y resultados (Ctrl+Mayús+H)">
 					<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 20 H20 M7 20 V12 M12 20 V5 M17 20 V9"/></svg><span>Estadísticas…</span></div>
-				<div class="item" id="moves" title="Probar las habilidades que mueven cartas entre mano, mazo, cementerio y destierro">
-					<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="6" width="11" height="15" rx="1.5"/><path d="M8 3 H19 a2 2 0 0 1 2 2 V16"/></svg><span>Habilidades: mover cartas (pruebas)</span></div>
+				<div class="item" id="moves" title="Mover cartas entre mano, mazo, cementerio y destierro (pruebas)">
+					<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="6" width="11" height="15" rx="1.5"/><path d="M8 3 H19 a2 2 0 0 1 2 2 V16"/></svg><span>Mover cartas (pruebas)</span></div>
 				<div class="item" id="rule-options" title="Reglas de maná y de partida de prueba (incluye el apartado EXPERIMENTAL); los bonos están en «Bonos y combos»">
 					<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 5 C7 4 10 4 12 6 C14 4 17 4 20 5 V19 C17 18 14 18 12 20 C10 18 7 18 4 19 Z M12 6 V20"/></svg><span>Reglas de prueba…</span></div>
 					<div id="rules_popup"></div>

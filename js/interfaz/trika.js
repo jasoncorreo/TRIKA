@@ -1,9 +1,9 @@
 "use strict";
 
 /**
- * LA GUÍA (se llama Game.GUIDE_NAME): lechuza de cristal soplado, pintada (img/ulu; diseño del 26-dic-2026, que sustituye a la dibujada con polígonos).
+ * LA GUÍA (se llama Game.GUIDE_NAME): lechuza de campanario de cristal, pintada (img/ulu; diseño de Yei del 1-ene-2027: plumas curvas, gema y bandas en las patas; las imágenes salen de tools/arte/chatgpt/ulu.js).
  * La usan el globo de Aprende TRIKA (js/juego/tutorial.js), los Consejos (js/interfaz/consejos.js), la ficha del mapa y la novela de la Aventura.
- * Game.Trika.svg(gesto, mano): mano "cerrada" = cristal violeta y bordes de plata (Aventura); gesto = "habla" | "celebra" (alas arriba, brillo) | "duda" (cabeza ladeada).
+ * Game.Trika.svg(gesto, mano): mano "cerrada" = violeta oscuro y plata vieja (Aventura); gesto = "habla" | "celebra" (alas arriba, brillo) | "duda" (cabeza ladeada).
  * adorno = id de lo que lleva puesto (js/grafica/adornos.js); sin él, el comprado en la Aventura, y solo con la cara de «habla» o «duda».
  * Vive con CSS (styles.css, «.trika»): respira, parpadea y, dentro de algo con la clase «habla», mueve el pico. Quieta con REDUCED_FX.
  * Game.Trika.sello(bloque): insignia de lección superada (medallón dorado con una estrella de cristal; el color cambia con el bloque).
@@ -15,18 +15,18 @@ Game.Trika = {
 	/** Dónde va cada imagen en un marco de 100 x 112: [archivo, x, y, ancho, alto]. Las caras de «habla» comparten postura y se encienden encima. */
 	ARTE: {
 		azul: {
-			habla: ["img/ulu/azul_habla.webp", 11.2, 0, 77.6, 112],
-			canta: ["img/ulu/azul_canta.webp", 11.2, 0, 77.6, 112],
-			parpadea: ["img/ulu/azul_parpadea.webp", 11.2, 0, 77.6, 112],
-			celebra: ["img/ulu/azul_celebra.webp", -41, -99.6, 183.8, 211.6],
-			duda: ["img/ulu/azul_duda.webp", 3.8, -41, 87.2, 153]
+			habla: ["img/ulu/azul_habla.webp", 18.7, 0, 62.7, 112],
+			canta: ["img/ulu/azul_canta.webp", 18.7, 0, 62.7, 112],
+			parpadea: ["img/ulu/azul_parpadea.webp", 18.7, 0, 62.7, 112],
+			celebra: ["img/ulu/azul_celebra.webp", 5.1, 4.6, 90.4, 107.4],
+			duda: ["img/ulu/azul_duda.webp", 20.5, 1.3, 57.9, 110.7]
 		},
 		violeta: {
-			habla: ["img/ulu/violeta_habla.webp", 14, 0, 72, 112],
-			canta: ["img/ulu/violeta_canta.webp", 14, 0, 72, 112],
-			parpadea: ["img/ulu/violeta_parpadea.webp", 14, 0, 72, 112],
-			celebra: ["img/ulu/violeta_celebra.webp", -19.6, -49.4, 139.9, 161.4],
-			duda: ["img/ulu/violeta_duda.webp", 12.1, -9.7, 70.3, 121.7]
+			habla: ["img/ulu/violeta_habla.webp", 19.4, 0, 61.1, 112],
+			canta: ["img/ulu/violeta_canta.webp", 19.4, 0, 61.1, 112],
+			parpadea: ["img/ulu/violeta_parpadea.webp", 19.4, 0, 61.1, 112],
+			celebra: ["img/ulu/violeta_celebra.webp", 6, 7.2, 87.6, 104.8],
+			duda: ["img/ulu/violeta_duda.webp", 21.2, 5.8, 56, 106.2]
 		}
 	},
 

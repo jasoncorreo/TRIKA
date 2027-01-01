@@ -2,7 +2,7 @@
 
 /**
  * CONSEJOS DE LA GUÍA (17-dic-2026; Game.GUIDE_NAME): globos pequeños que explican algo la primera vez que pasa en una partida. Solo en «Contra la CPU» y en la
- * lección 23 de Aprende TRIKA (no en red, Pruebas, Dos jugadores ni en las demás lecciones). Cada consejo sale una sola vez y se cierra solo
+ * lección 22 de Aprende TRIKA (no en red, Pruebas, Dos jugadores ni en las demás lecciones). Cada consejo sale una sola vez y se cierra solo
  * (~6 s); de uno en uno, con una cola corta de 2 (los que no caben no se marcan como vistos). «No volver a mostrar» apaga la opción.
  * Textos: Game.CONSEJOS_TRIKA = [{id, texto}] (js/datos/tutorial.js; aquí hay respaldos). Estado: localStorage «trika.consejos» = {activos, vistos}.
  * La detección es pura (detectar(eventos, estado) → ids); los eventos llegan antes que la animación, así que el globo espera a que acabe.
@@ -63,7 +63,7 @@ Game.Consejos = {
 	/** «No volver a mostrar»: apaga todos los consejos. */
 	apagar: function() { Game.Consejos.fijar(false); },
 
-	/** ¿Se dan consejos en este modo? (Contra la CPU y la lección 23) */
+	/** ¿Se dan consejos en este modo? (Contra la CPU y la lección 22) */
 	aplica: function() {
 		return Game.modo === "cpu" || (Game.modo === "tutorial" && !!Game.Tutorial && Game.Tutorial.esReal && Game.Tutorial.esReal());
 	},

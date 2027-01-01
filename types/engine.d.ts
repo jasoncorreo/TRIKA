@@ -15,7 +15,7 @@ declare const Engine_1: {
         BOSQUE: number;
     };
     NEUTRAL: number;
-    /** Activadores de las habilidades (campo "activa" de la carta). */
+    /** HABILIDADES: APAGADAS (1-ene-2027); activadores (campo "activa" de la carta). */
     TRIGGERS: string[];
     AURA_BOARD: number;
     AURA_GRAVEYARD: number;
@@ -446,7 +446,6 @@ export type CardData = {
     level?: number;
     hability?: string;
     criatura?: number;
-    habilidad?: number;
     /**
      * activador de la habilidad (1 a 8)
      */
@@ -475,7 +474,6 @@ export type EngineCard = {
     level: number;
     hability: string;
     criatura?: number;
-    habilidad?: number;
     activa: number;
     /**
      * turnos que dura la habilidad una vez activada (0 = sin límite: aura "infinita")

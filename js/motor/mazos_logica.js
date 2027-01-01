@@ -37,7 +37,7 @@
 			return (typeof t.normalize === "function") ? t.normalize("NFD").replace(/[\u0300-\u036f]/g, "") : t;
 		}
 
-		// catálogo enriquecido (una vez): maná, suma, nivel, elemento y si tiene habilidad
+		// catálogo enriquecido (una vez): maná, suma, nivel y elemento
 		var cartas = [], porId = {};
 		for (var i = 0; i < catalogo.length; i++) {
 			var c = catalogo[i], suma = 0;
@@ -45,8 +45,7 @@
 			var e = {
 				id: c.id, nombre: c.name || ("Carta " + c.id), v: c.ranks, suma: suma, mana: Engine.manaCost(c.ranks),
 				nivel: c.level || 1, set: c.set | 0, rareza: c.rarity | 0, elemento: (typeof c.element === "string" && c.element) ? c.element : "NEUTRAL",
-				habilidad: !!((c.hability && String(c.hability).length) || (c.activa | 0) > 0),
-				texto: c.hability || "", activa: c.activa | 0, turnos: c.turnos | 0, datos: c,
+				datos: c,
 				buscar: (c.id + " " + (c.name || "Carta " + c.id)).toLowerCase(), nombreNorm: normalizar(c.name || ("Carta " + c.id)), idTexto: String(c.id)
 			};
 			cartas.push(e); porId[c.id] = e;
@@ -219,7 +218,7 @@
 
 		/** Estadísticas del mazo (ids desconocidos se ignoran; las repetidas cuentan cada vez). */
 		function estadisticas(ids) {
-			var porNivel = {1: 0, 2: 0, 3: 0, 4: 0, 5: 0}, porElemento = {}, curva = {}, conHab = 0, mana = 0, n = 0;
+			var porNivel = {1: 0, 2: 0, 3: 0, 4: 0, 5: 0}, porElemento = {}, curva = {}, mana = 0, n = 0;
 			elementos.forEach(function(e) { porElemento[e] = 0; });
 			for (var m = 1; m <= 10; m++) curva[m] = 0;
 			for (var i = 0; i < ids.length; i++) {
@@ -229,17 +228,16 @@
 				porNivel[Math.min(5, Math.max(1, c.nivel))]++;
 				porElemento[c.elemento] = (porElemento[c.elemento] || 0) + 1;
 				curva[c.mana] = (curva[c.mana] || 0) + 1;
-				if (c.habilidad) conHab++;
 			}
-			return {cartas: n, mana: mana, manaMedio: n ? mana / n : 0, porNivel: porNivel, porElemento: porElemento, curva: curva, conHabilidad: conHab};
+			return {cartas: n, mana: mana, manaMedio: n ? mana / n : 0, porNivel: porNivel, porElemento: porElemento, curva: curva};
 		}
 
 		/**
 		 * Filtra y ordena el catálogo. Todos los campos son opcionales:
 		 * {texto (número = id exacto o prefijo; si no, el nombre contiene el texto, sin acentos ni mayúsculas), idMin, idMax, lado: [{min,max} x4 (arriba, derecha, abajo, izquierda)], sumaMin, sumaMax, manaMin, manaMax,
-		 *  niveles: [1..5] (vacío = todos), elemento: "" | "NEUTRAL" | "FUEGO"..., habilidad: "" | "con" | "sin", set: 0 | 1..100, rareza: 0 | 1..7,
+		 *  niveles: [1..5] (vacío = todos), elemento: "" | "NEUTRAL" | "FUEGO"..., set: 0 | 1..100, rareza: 0 | 1..7,
 		 *  excluir: {id: true}, orden: "id"|"mana"|"nivel"|"suma", dir: 1|-1}
-		 * @return {Array} cartas enriquecidas ({id, nombre, v, suma, mana, nivel, elemento, habilidad, ...})
+		 * @return {Array} cartas enriquecidas ({id, nombre, v, suma, mana, nivel, elemento, ...})
 		 */
 		function filtrar(f) {
 			f = f || {};
@@ -259,8 +257,6 @@
 				if (f.elemento && c.elemento !== f.elemento) continue;
 				if (f.set && c.set !== f.set) continue;
 				if (f.rareza && c.rareza !== f.rareza) continue;
-				if (f.habilidad === "con" && !c.habilidad) continue;
-				if (f.habilidad === "sin" && c.habilidad) continue;
 				if (f.excluir && f.excluir[c.id]) continue;
 				var ok = true;
 				for (var s = 0; s < 4 && ok; s++) {
@@ -300,11 +296,11 @@
 			return "\"use strict\";\n\n" +
 				"/* " + NOMBRES_MAZO[n] + "\n" +
 				" * Es una LISTA DE IDS del catálogo maestro (Game.CARTAS en js/datos/cartas.js, que se carga antes): cada número es el id\n" +
-				" * de una carta del catálogo (sus valores, elemento, nivel y habilidad están allí). MAZO LEGAL: cada id una sola vez\n" +
+				" * de una carta del catálogo (sus valores, elemento y nivel están allí). MAZO LEGAL: cada id una sola vez\n" +
 				" * (sin repetidas; la misma carta sí puede estar en deck1 y en deck2). El orden no importa: al empezar la partida el\n" +
 				" * mazo se baraja y el jugador roba de él al azar.\n" +
 				" * Una entrada también puede ser un OBJETO de carta completo, con el formato de cartas.js ({\"id\": ..., \"name\": ...,\n" +
-				" * \"ranks\": [...], \"element\": ..., \"level\": ..., \"hability\": ..., \"activa\": ..., \"turnos\": ...}): se usa tal cual y\n" +
+				" * \"ranks\": [...], \"element\": ..., \"level\": ...}): se usa tal cual y\n" +
 				" * sobrescribe al catálogo (útil para probar una carta modificada sin tocar el catálogo).\n" +
 				" * Un id que no existe en el catálogo da un error en la consola y esa carta se omite.\n" +
 				" * Regla de mazo (Game.MAX_DECK_MANA): sin cartas repetidas y " + maxMana + " de maná como máximo en total.\n" +

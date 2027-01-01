@@ -384,7 +384,6 @@ BASICO.Vista = (function() {
 		el("h3", "", d, carta.name);
 		el("p", "", d, "Arriba · derecha · abajo · izquierda: " + vals.map(valor).join(" · "));
 		el("p", "", d, "Coste " + carta.mana + " de maná · Nivel " + carta.level + " · " + V.elemento(carta.element));
-		el("p", "habilidad", d, carta.hability || (carta.criatura ? "Habilidad pendiente." : "Sin habilidad."));
 		boton("accion", c, "Cerrar", cerrarCapa);
 	}
 
@@ -602,12 +601,6 @@ BASICO.Vista = (function() {
 					break;
 				case "exile":
 					if (e.reason !== "sacrificio") f.push(e.card.name + " va al Destierro");
-					break;
-				case "ability":
-					f.push(e.code === 5 && e.owner === Engine.OPPONENT ? "habilidad en la mano del rival" : "habilidad de " + e.card.name + " (sin efecto aún)");
-					break;
-				case "abilityEnd":
-					f.push("termina la habilidad de " + e.card.name);
 					break;
 				case "racha":
 					f.push(quien(e.jugador) + ": racha " + e.nivel);

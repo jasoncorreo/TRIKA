@@ -1,4 +1,4 @@
-// APRENDER (js/datos/tutorial.js + js/juego/tutorial_logica.js): datos de las 23 lecciones y la `solucion` de cada escena jugada con el motor real
+// APRENDER (js/datos/tutorial.js + js/juego/tutorial_logica.js): datos de las 22 lecciones y la `solucion` de cada escena jugada con el motor real
 // (Engine.apply) y la lógica pura (Game.TutorialLogica): pasos en orden, fallos, reintentos, pistas y lo que dicen los textos con números.
 // No prueba la pantalla (eso es test/prueba_tutorial_ui.js). Uso: node test/prueba_tutorial.js   (solo imprime el resumen y los fallos)
 'use strict';
@@ -20,8 +20,8 @@ function reglasPorDefecto() { for (const k in E.DEFAULT_RULES) G[k] = E.DEFAULT_
 const nombre = (n, e) => 'lección ' + n + (e === undefined ? '' : ', escena ' + (e + 1));
 
 // ---------------------------------------------------------------- datos
-prueba('hay 23 lecciones con bloque, título, insignia, meta, pista, logro y escenas; los globos caben en 2 líneas (90 letras)', () => {
-	eq(L.length, 23);
+prueba('hay 22 lecciones con bloque, título, insignia, meta, pista, logro y escenas; los globos caben en 2 líneas (90 letras)', () => {
+	eq(L.length, 22);
 	const bloques = [1, 1, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5];
 	L.forEach((l, i) => {
 		const n = 'lección ' + (i + 1);
@@ -90,11 +90,11 @@ prueba('la guía: ningún texto la llama «Trika» y su nombre sale siempre de G
 	})(path.join(raiz, 'js'));
 });
 
-prueba('las cartas azules son del mazo inicial (decisión de Yei, 26-dic-2026), salvo las tres con habilidad de la lección 19; salen casi todas', () => {
+prueba('las cartas azules son del mazo inicial (decisión de Yei, 26-dic-2026); salen casi todas', () => {
 	const mazo = new Set(E.mazoHecho(G.CARTAS, 6).map(c => c.id)), salen = new Set(); eq(mazo.size, 60);
 	L.forEach((l, i) => l.escenas.forEach((e, j) => {
 		const azules = [].concat(e.mano || [], e.cementerio || [], e.retorno || [], Object.keys(e.tablero || {}).filter(k => e.tablero[k][0] === 'A').map(k => Number(e.tablero[k].slice(1))));
-		azules.forEach(id => { salen.add(id); afirma(mazo.has(id) || i === 18, nombre(i + 1, j) + ': la carta ' + id + ' no es del mazo inicial'); });
+		azules.forEach(id => { salen.add(id); afirma(mazo.has(id), nombre(i + 1, j) + ': la carta ' + id + ' no es del mazo inicial'); });
 	}));
 	G.LECCIONES_RELLENO.forEach(id => afirma(mazo.has(id), 'relleno azul ' + id)); afirma(salen.size >= 50, 'solo salen ' + salen.size);
 });
@@ -125,7 +125,7 @@ prueba('los tableros montados no traen líneas hechas (salvo la lección 18, que
 prueba('reglas: cada lección solo enciende lo que enseña (las demás reglas de bonos y victorias quedan apagadas); el examen usa las de por defecto', () => {
 	const bonos = Object.keys(T.REGLAS_BASE).filter(k => /^(BONUS_|VICTORIA_)/.test(k));
 	const permitidas = {
-		12: ['BONUS_SUPER', 'BONUS_PLUS'], 13: ['BONUS_ELEMENTAL'], 11: ['BONUS_EXHUMAR'], 20: ['VICTORIA_NEXOS'], 21: ['VICTORIA_TRIADA']};
+		12: ['BONUS_SUPER', 'BONUS_PLUS'], 13: ['BONUS_ELEMENTAL'], 11: ['BONUS_EXHUMAR'], 19: ['VICTORIA_NEXOS'], 20: ['VICTORIA_TRIADA']};
 	L.forEach((l, i) => l.escenas.forEach((e, j) => {
 		if (l.real) return;
 		crear(l, e);
@@ -134,10 +134,10 @@ prueba('reglas: cada lección solo enciende lo que enseña (las demás reglas de
 		else if (permitidas[i + 1]) eq(enc, permitidas[i + 1].concat(i + 1 === 12 && j === 0 ? ['BONUS_NEXO'] : []).sort(), n);
 		afirma(!G.START_AUCTION || e.subasta, n + ' empieza con subasta sin pedirla');
 	}));
-	reglasPorDefecto(); T.aplicarReglas(L[22], L[22].escenas[0], G);
+	reglasPorDefecto(); T.aplicarReglas(L[21], L[21].escenas[0], G);
 	eq([G.START_AUCTION, G.BONUS_PLUS, G.VICTORIA_NEXOS], [E.DEFAULT_RULES.START_AUCTION, E.DEFAULT_RULES.BONUS_PLUS, E.DEFAULT_RULES.VICTORIA_NEXOS], 'el examen usa las reglas de por defecto');
-	eq(L[22].real, true); eq(L[22].escenas.length, 1);
-	const p = L[22].escenas[0].pasos; eq(p.length, 3); eq(p[2].espera, {ganar: true}); eq(p[2].libre, true);
+	eq(L[21].real, true); eq(L[21].escenas.length, 1);
+	const p = L[21].escenas[0].pasos; eq(p.length, 3); eq(p[2].espera, {ganar: true}); eq(p[2].libre, true);
 });
 
 // ---------------------------------------------------------------- jugar las soluciones
@@ -186,13 +186,12 @@ function jugarEscena(n, e, opts) {
 		if (a.siguiente) { afirma(T.siguiente(seg), 'no había un globo que pasar con «Siguiente»'); }
 		else if (a.demo) { const p = T.pasoActual(seg); afirma(p && p.demo, 'no había una demo'); turno(indiceMano(p.demo.jugar), p.demo.casilla - 1); }
 		else if (a.tocar) { eq(T.tocar(seg, a.tocar - 1), 'bien', 'tocar ' + a.tocar); }
-		else if (a.abrir) { afirma(T.abrir(seg, a.abrir), 'no había que abrir ' + a.abrir); }
 		else if (a.sacrificar) ap({type: 'sacrifice', index: indiceMano(a.sacrificar)});
 		else if (a.exhumar) { const i = s.player.graveyard.findIndex(c => c.id === a.exhumar); afirma(i >= 0, 'exhumar: ' + a.exhumar + ' no está en el cementerio'); ap({type: 'exhume', index: i}); }
 		else if (a.ofrecer) ap({type: 'auction', player: a.ofrecer.map(indiceMano), opponent: [0, 1, 2].slice(0, esc.ofertaRival || 0)});
 		else if (a.jugar) turno(indiceMano(a.jugar), a.casilla - 1);
 		else throw new Error('elemento de la solución desconocido ' + JSON.stringify(a));
-		if (seg.paso !== antes && pasos[pasos.length - 1] !== antes) pasos.push(antes);   // «Siguiente», tocar y abrir
+		if (seg.paso !== antes && pasos[pasos.length - 1] !== antes) pasos.push(antes);   // «Siguiente» y tocar
 		rival();
 	}
 	if (opts.mala) { turno(indiceMano(opts.mala.carta), opts.mala.casilla - 1); rival(); }
@@ -242,8 +241,8 @@ function buscarError(n, e, hasta) {
 }
 
 // escenas donde no existe una jugada equivocada que cuente como fallo (y por qué)
-const SIN_ERROR = {'2.0': 'cualquier colocación vale', '17.0': 'solo queda una casilla y una carta', '19.0': 'cualquier carta vale (todas tienen habilidad)',
-	'22.0': 'la subasta no se juega con colocaciones (se prueba aparte)'};
+const SIN_ERROR = {'2.0': 'cualquier colocación vale', '17.0': 'solo queda una casilla y una carta',
+	'21.0': 'la subasta no se juega con colocaciones (se prueba aparte)'};
 /** Elementos de la solución jugados cuando el paso actual es el primero de jugar sin `libre` (o -1). */
 function primerPasoDeJugar(n, e) {
 	const total = L[n - 1].escenas[e].solucion.length;
@@ -256,7 +255,7 @@ function primerPasoDeJugar(n, e) {
 for (const [n, e] of ESCENAS) {
 	if (SIN_ERROR[n + '.' + e]) continue;
 	const esc = L[n - 1].escenas[e];
-	if (!esc.pasos.some(p => p.espera && !p.espera.tocar && !p.espera.abrir && !p.libre)) continue;   // sin paso de jugar equivocable (solo globos, demo o tocar)
+	if (!esc.pasos.some(p => p.espera && !p.espera.tocar && !p.libre)) continue;   // sin paso de jugar equivocable (solo globos, demo o tocar)
 	prueba(nombre(n, e) + ': una jugada equivocada cuenta como fallo y la escena se puede repetir (la pista sale desde el 2.º fallo)', () => {
 		const hasta = primerPasoDeJugar(n, e);
 		afirma(hasta >= 0, 'no se encontró el paso de jugar');
@@ -419,56 +418,46 @@ prueba('lección 18: el orden de lectura desde la esquina sorteada (no es la de 
 	afirma(seg.lista, 'tocar las 3 en orden termina la escena');
 });
 
-prueba('lección 19: cartas 3232, 1433 y 4112 con habilidad, la escena acaba al abrir el historial después de colocar', () => {
-	const e = L[18].escenas[0];
-	eq(e.mano, [3232, 1433, 4112]); e.mano.forEach(id => afirma(porId[id].hability && porId[id].hability.length > 0, 'la carta ' + id + ' tiene habilidad'));
-	eq(e.pasos[e.pasos.length - 1].espera, {abrir: 'historial'});
-	const r = jugarEscena(19, 0); afirma(r.seg.superada && r.seg.lista);
-	// sin colocar no se puede abrir el historial
-	const seg = T.crearSeguimiento(L[18], 19); for (let k = 0; k < 5; k++) T.siguiente(seg);
-	eq(T.abrir(seg, 'historial'), false, 'no se abre antes de colocar');
-});
-
-prueba('lecciones 20 y 21: ganan por Nexos (3 esquinas azules y la roja capturada) y por Tríada (la diagonal enciende el tercer símbolo)', () => {
-	let r = jugarEscena(20, 0);
+prueba('lecciones 19 y 20: ganan por Nexos (3 esquinas azules y la roja capturada) y por Tríada (la diagonal enciende el tercer símbolo)', () => {
+	let r = jugarEscena(19, 0);
 	const v = evs(r, e => e.type === 'victoria')[0]; eq([v.jugador, v.motivo], [E.PLAYER, 'nexos']); eq(r.s.loseReason, 'nexos');
-	eq(E.nexosDe(crear(L[19], L[19].escenas[0]).board, E.PLAYER, G), 3, 'tres esquinas azules al empezar');
-	r = jugarEscena(21, 0);
+	eq(E.nexosDe(crear(L[18], L[18].escenas[0]).board, E.PLAYER, G), 3, 'tres esquinas azules al empezar');
+	r = jugarEscena(20, 0);
 	const v2 = evs(r, e => e.type === 'victoria')[0]; eq([v2.jugador, v2.motivo], [E.PLAYER, 'triada']); eq(r.s.loseReason, 'triada');
-	eq(crear(L[20], L[20].escenas[0]).player.triada, {horizontal: true, vertical: true, diagonal: false}, 'horizontal y vertical ya encendidos');
+	eq(crear(L[19], L[19].escenas[0]).player.triada, {horizontal: true, vertical: true, diagonal: false}, 'horizontal y vertical ya encendidos');
 	eq(evs(r, e => e.type === 'triadaMarcador' && e.enciende).map(e => e.direccion), ['diagonal']);
 });
 
-prueba('lección 22: ganar la subasta con 2 cartas (o más), perderla cuenta como fallo; ¡VENTAJA! dobla el maná de la primera línea; la primera carta protege sus 4 lados', () => {
-	const e = L[21].escenas[0], mano = e.mano;
+prueba('lección 21: ganar la subasta con 2 cartas (o más), perderla cuenta como fallo; ¡VENTAJA! dobla el maná de la primera línea; la primera carta protege sus 4 lados', () => {
+	const e = L[20].escenas[0], mano = e.mano;
 	eq(e.ofertaRival, 1); eq(mano.length, 7, 'con 7 cartas se pueden ofrecer hasta 6 (AUCTION_MAX_CARDS)'); eq(E.auctionMaxCards(G, mano.length), 6);
-	const r = jugarEscena(22, 0);
+	const r = jugarEscena(21, 0);
 	const au = evs(r, x => x.type === 'auction')[0];
 	eq([au.winner, au.cost, au.bids.player, au.bids.opponent, au.mode], [E.PLAYER, 2, 2, 1, 'cartas']);
 	afirma(r.s.first === E.PLAYER, 'empieza el alumno');
 	const suma = id => porId[id].ranks.reduce((x, y) => x + y, 0); afirma(mano.slice(0, 2).every(id => porId[id].ranks.every(v => v <= 5) && suma(id) * 2 <= Math.min(...mano.slice(2).map(suma))), 'las 2 ofrecidas son claramente flojas');
 	// ofrecer más de 2 también gana y vale
-	const vale = jugarEscena(22, 0, {hasta: 3});
+	const vale = jugarEscena(21, 0, {hasta: 3});
 	vale.s.player.hand.length; // (mano intacta antes de ofrecer)
 	{
-		const s = crear(L[21], e), seg = T.crearSeguimiento(L[21], 22); for (let k = 0; k < 3; k++) T.siguiente(seg);
+		const s = crear(L[20], e), seg = T.crearSeguimiento(L[20], 21); for (let k = 0; k < 3; k++) T.siguiente(seg);
 		const ev = E.apply(s, {type: 'auction', player: [0, 1, 2, 3], opponent: [0]}).events; T.observar(seg, ev, s);
 		afirma(seg.lista && !seg.fallo, 'ofrecer 4 cartas y ganar también vale');
 	}
 	// perder la subasta (ofrecer 1 = empate que gana el rival, o 0) es un fallo
 	for (const oferta of [[0], [], [0, 1].slice(0, 1)]) {
-		const s = crear(L[21], e), seg = T.crearSeguimiento(L[21], 22); for (let k = 0; k < 3; k++) T.siguiente(seg);
+		const s = crear(L[20], e), seg = T.crearSeguimiento(L[20], 21); for (let k = 0; k < 3; k++) T.siguiente(seg);
 		const ev = E.apply(s, {type: 'auction', player: oferta, opponent: [0]}).events;
 		eq(ev.filter(x => x.type === 'auction')[0].winner, E.OPPONENT, 'el rival gana');
 		T.observar(seg, ev, s); afirma(seg.fallo, 'perder la subasta es un fallo con oferta ' + JSON.stringify(oferta));
 	}
-	const rs = jugarLeccion(22);
+	const rs = jugarLeccion(21);
 	const mv = evs(rs[1], x => x.type === 'multiplicador');
 	eq([mv.length, mv[0].tipos.join(), mv[0].base, mv[0].total], [1, 'VENTAJA', 1, 2], 'línea de 4: ¡PLUS! +1 por 2'); eq(evs(rs[1], x => x.type === 'lines')[0].damage, 4, 'sin daño de más');
 	eq(evs(rs[1], x => x.type === 'primerGolpe').length, 0, 'ya no hay ¡PRIMER GOLPE!');
-	const ret = evs(rs[2], x => x.type === 'retorno'), pagadas = L[21].escenas[2].retorno;
+	const ret = evs(rs[2], x => x.type === 'retorno'), pagadas = L[20].escenas[2].retorno;
 	eq(ret.length, 1); eq(ret[0].cartas.map(c => c.id), pagadas, 'línea de 4: vuelven las 2, en orden');
-	eq(L[21].escenas[0].solucion[3].ofrecer, pagadas, 'son las mismas que se ofrecieron en la subasta');
+	eq(L[20].escenas[0].solucion[3].ofrecer, pagadas, 'son las mismas que se ofrecieron en la subasta');
 	eq([rs[2].s.player.exile.length, pagadas.every(id => rs[2].s.player.hand.some(c => c.id === id))], [0, true], 'del Destierro a la mano');
 	const s = rs[3].s;
 	eq(rs[3].s.turn, E.OPPONENT);
@@ -477,8 +466,8 @@ prueba('lección 22: ganar la subasta con 2 cartas (o más), perderla cuenta com
 	eq(restr.forbidden.slice().sort((a, b) => a - b), [1, 4, 6, 9], 'las 4 casillas de los lados de la primera carta (2, 5, 7 y 10)');
 });
 
-prueba('lección 23: el examen es una partida real (sin escenas montadas); ganarla es la meta y perderla es un fallo', () => {
-	const lec = L[22], seg = T.crearSeguimiento(lec, 23);
+prueba('lección 22: el examen es una partida real (sin escenas montadas); ganarla es la meta y perderla es un fallo', () => {
+	const lec = L[21], seg = T.crearSeguimiento(lec, 22);
 	T.siguiente(seg); T.siguiente(seg);
 	eq(T.clase(seg), 'jugar');
 	// perder acaba en fallo aunque el paso sea libre

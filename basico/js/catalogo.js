@@ -19,9 +19,6 @@ BASICO.montarCatalogo = function() {
 			rarity: d.rareza.charCodeAt(i) - 48
 		};
 		if (d.mazo.charAt(i) === "1") c.mazo = 1;
-		c.hability = (x && x.hability !== undefined) ? x.hability : "";
-		c.activa = (x && x.activa !== undefined) ? x.activa : 0;
-		c.turnos = (x && x.turnos !== undefined) ? x.turnos : 0;
 		cartas[i] = c;
 	}
 	Game.CARTAS = cartas;

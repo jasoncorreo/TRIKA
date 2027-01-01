@@ -281,9 +281,7 @@ Game.AlbumUI = {
 			'<div class="al-numeros"><div class="al-cruz" role="img" aria-label="Arriba ' + M.rank(v[0]).replace(/<[^>]*>/g, "") + ', derecha ' + M.rank(v[1]).replace(/<[^>]*>/g, "") +
 			', abajo ' + M.rank(v[2]).replace(/<[^>]*>/g, "") + ', izquierda ' + M.rank(v[3]).replace(/<[^>]*>/g, "") + '">';
 		for (i = 0; i < 4; i++) h += '<b class="al-v' + i + '">' + M.rank(v[i]) + '</b>';
-		h += '<i aria-hidden="true"></i></div><div class="al-coste"><b>' + f.coste + '</b><small>Coste de maná</small></div></div>' +
-			(f.habilidad ? '<section class="al-hab"><h3>Habilidad</h3><p>' + U.esc(f.habilidad) + '</p></section>' :
-				'<section class="al-hab sin"><h3>Habilidad</h3><p>Habilidad por revelar</p></section>');
+		h += '<i aria-hidden="true"></i></div><div class="al-coste"><b>' + f.coste + '</b><small>Coste de maná</small></div></div>';
 		if (U.tiene("leyendas")) h += '<p class="al-lore">' + U.esc(f.lore || "Su historia aún no se ha escrito.") + '</p>';
 		if (U.tiene("cronica")) { U.ESTADISTICAS.forEach(function(s) {
 			var n = (f.stats && f.stats[s[0]]) || 0;

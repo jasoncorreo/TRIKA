@@ -9,7 +9,7 @@ En Ulu, las claves de duelo se refieren a lo que le pasa a quien juega. En las t
 - Mentor: ninguno
 - Espíritu emblemático: sin definir
 - Rasgos: 95 / 20 / 60 / 80 / 75
-- Aspecto: Búho pequeño de cristal azul con bordes dorados, ojos redondos y brillantes; en la Mano Cerrada el cristal es violeta hondo con plata oscura. Se posa sobre la caja de diálogo, con gestos de hablar, celebrar y dudar.
+- Aspecto: Lechuza de campanario de cristal blanco, con alas turquesa y violeta, ojos azules y trazos lilas en la cara. Dos plumas curvas con borde de oro le salen de la frente como cuernos finos; lleva una gema turquesa en el pecho y bandas de oro en las patas. En la Mano Cerrada es violeta oscuro con plata vieja. Se posa sobre la caja de diálogo, con gestos de hablar, celebrar y dudar.
 - Motivación: Acompañar a quien siente a los espíritus, sin decidir en su lugar.
 - Voz: Sabia y cálida. Deja caer una frase que da que pensar y luego una broma, para quitarle peso.
 - Muletillas: Yo veo hilos; ¡Uy, uy!; Entre tú y yo

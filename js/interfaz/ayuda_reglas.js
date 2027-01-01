@@ -48,7 +48,7 @@ Game.AyudaReglas = (function() {
 		var n = R("AUCTION_MAX_CARDS"), v = R("EXHUMAR_LIFE_COST"), mano = R("MAX_HAND"), ini = R("HAND_SIZE");
 		var items = [];
 		if (R("START_AUCTION") && R("AUCTION_MODE") === "cartas")
-			items.push('<b>Subasta de inicio.</b> Con tu mano inicial de ' + ini + ' cartas a la vista, cada jugador ofrece en secreto de 0 a ' + n + ' cartas de su mano. Solo se revela cuántas. Empieza quien ofrece más y sus cartas ofrecidas van al Destierro boca arriba (sin dar maná ni activar habilidades); el otro recupera las suyas sin mostrarlas. En empate (también 0 contra 0) se sortea y solo el ganador del sorteo destierra. Siempre te queda al menos una carta en la mano.');
+			items.push('<b>Subasta de inicio.</b> Con tu mano inicial de ' + ini + ' cartas a la vista, cada jugador ofrece en secreto de 0 a ' + n + ' cartas de su mano. Solo se revela cuántas. Empieza quien ofrece más y sus cartas ofrecidas van al Destierro boca arriba (sin dar maná); el otro recupera las suyas sin mostrarlas. En empate (también 0 contra 0) se sortea y solo el ganador del sorteo destierra. Siempre te queda al menos una carta en la mano.');
 		else if (R("START_AUCTION"))
 			items.push('<b>Subasta de inicio.</b> Cada jugador ofrece en secreto maná por empezar; empieza quien ofrece más y lo paga. En empate se sortea.');
 		else
@@ -56,9 +56,9 @@ Game.AyudaReglas = (function() {
 		items.push('<b>Robar.</b> Cada jugador roba 1 carta al empezar su turno, salvo en su primer turno. ' + (mano > 0 ? 'Con ' + mano + ' cartas en la mano no se roba.' : 'La mano no tiene límite: se roba siempre, y si no puedes robar porque tu mazo está vacío, pierdes.'));
 		items.push('<b>Sacrificar.</b> Antes de colocar puedes sacrificar de tu mano todas las cartas que quieras: cada una va al Destierro y te da su <b>coste en maná</b>' + (R("SACRIFICE_MANA_MULTIPLIER") !== 1 ? ' (multiplicado por ' + R("SACRIFICE_MANA_MULTIPLIER") + ')' : '') + '. Sacrificar no termina el turno.');
 		if (R("BONUS_EXHUMAR"))
-			items.push('<b>Exhumar.</b> También antes de colocar, puedes sacrificar cartas de <b>tu cementerio</b>: cada una te da maná' + (R("EXHUMAR_VALUE") === null ? ' igual a su coste' : ' (+' + R("EXHUMAR_VALUE") + ')') + (v ? ' y te cuesta <b>' + v + ' de vida</b>' : '') + ', y va al Destierro sin activar su habilidad.' + (R("EXHUMAR_PER_TURN") === null ? ' No hay límite por turno.' : ''));
+			items.push('<b>Exhumar.</b> También antes de colocar, puedes sacrificar cartas de <b>tu cementerio</b>: cada una te da maná' + (R("EXHUMAR_VALUE") === null ? ' igual a su coste' : ' (+' + R("EXHUMAR_VALUE") + ')') + (v ? ' y te cuesta <b>' + v + ' de vida</b>' : '') + ', y va al Destierro.' + (R("EXHUMAR_PER_TURN") === null ? ' No hay límite por turno.' : ''));
 		items.push('<b>Colocar.</b> Cada turno colocas <b>una carta</b> en una casilla vacía del tablero y <b>pagas su coste de maná en ese momento</b>, antes de que se resuelva. Colocar termina tu turno; no se puede pasar.');
-		items.push('<b>Resolución.</b> Se pagan el coste, luego se hacen las capturas, después las líneas (o tablero lleno), los bonos y las habilidades, y por último se comprueba si alguien ganó.');
+		items.push('<b>Resolución.</b> Se pagan el coste, luego se hacen las capturas, después las líneas (o tablero lleno) y los bonos, y por último se comprueba si alguien ganó.');
 		if (R("SOLO_PROTECTION") && R("SOLO_PROTECTION_FIRST_ONLY"))
 			items.push('<b>Protección de la primera carta.</b> La primera carta de la partida bloquea para el rival las casillas vacías de sus cuatro lados durante su primer turno: no puede colocar ahí. Se marca con un escudo azul.');
 		return seccion("turno", "El turno", '<p>El maná es la esencia de la vida, y es limitada.</p>' + lista(items));
@@ -71,7 +71,6 @@ Game.AyudaReglas = (function() {
 				'Cada carta tiene <b>cuatro valores</b>, uno por lado: arriba, derecha, abajo, izquierda. Van del 1 al 10; el 10 se muestra como <b>X</b>.',
 				'El <b>coste en maná</b> es la suma de los cuatro valores dividida entre 4, sin decimales. Ese mismo número es lo que te da sacrificarla.',
 				'Tiene un <b>nivel</b> de 1 a 5 y puede tener un <b>elemento</b> (Fuego, Agua, Tierra, Rayo, Hielo, Viento, Veneno o Bosque) o ser neutral.',
-				'Algunas cartas traen una <b>habilidad</b>. En este prototipo se muestran, pero sus efectos aún no se aplican.',
 				'Un mazo legal tiene al menos ' + R("MIN_DECK_CARDS") + ' cartas, ninguna repetida y hasta ' + R("MAX_DECK_MANA") + ' de maná en total (no hace falta llegar justo: 299 o 250 también valen). ' + (R("MAX_HAND") > 0 ? 'Tu mano puede tener hasta ' + R("MAX_HAND") + ' cartas.' : 'Tu mano no tiene límite de cartas.')
 			]));
 	}

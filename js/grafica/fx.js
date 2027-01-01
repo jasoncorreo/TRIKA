@@ -11,7 +11,6 @@
  *  - adrenalina: hit-stop, cámara lenta (jugada que gana), impacto al colocar (squash & stretch), destello de capturas,
  *    viñeta y temblor del orbe de vida al recibir daño, zoom breve de pantalla y el total de la cadena de bonos que golpea
  *    (TALLY_TOTAL) y vuela al orbe de maná (MANA_FLY); temblor y zoom se apagan con Game.settings.SCREEN_SHAKE = false
- *  - pulso de luz en la carta cuyo activador de habilidad se cumplió
  * El giro 3D de las capturas está en card.js (Card.prototype.draw) y la vista previa al pasar el ratón en main.js.
  *
  * Todo se dibuja con el contexto 2D del canvas (jaws.context). Las coordenadas de las zonas (pilas, contadores)
@@ -288,11 +287,6 @@ Game.FX = (function() {
 		if (busyEnd > 0)
 			busyUntil = Math.max(busyUntil, busyEnd + 60);
 
-		// habilidades: un pulso de luz donde está la carta
-		for (var j = 0; j < events.length; j++) {
-			if (events[j].type !== "ability") continue;
-			abilityPulse(events[j], state, cellOf, start);
-		}
 	};
 
 	/** Destello blanco y anillo sobre una carta capturada cuando termina de girar. */
@@ -396,7 +390,7 @@ Game.FX = (function() {
 
 	/**
 	 * Una carta vuela desde la pila (cementerio) de un jugador hasta un punto de la pantalla (p. ej. su sitio en una mano):
-	 * acción "move" de una habilidad o del botón "A la mano" / "A la mano del rival" de la lista del cementerio.
+	 * acción "move" del botón "A la mano" / "A la mano del rival" de la lista del cementerio.
 	 * @param {Object} card  carta que se dibuja volando
 	 * @param {boolean} pileOwner  jugador cuyo cementerio es el origen
 	 * @param {number} x  destino
@@ -1081,24 +1075,6 @@ Game.FX = (function() {
 		rings.push({x: target.x, y: target.y, t: 0, dur: 450, color: info.color, r0: 0.1, r1: 0.3 + 0.08 * info.tier});
 		if (info.tier >= 2)
 			sparkBurst(target.x, target.y, info.color, Math.max(Math.round((6 + 4 * info.tier) * amount()), 1), 0.8);
-	}
-
-	function abilityPulse(e, state, cellOf, start) {
-		var card = e.card, x, y, delay = 0;
-		var onBoard = state.board.indexOf(card);
-		if (onBoard >= 0) { x = Game.cellX(onBoard); y = Game.cellY(onBoard); delay = (e.code === 1 || e.code === 4 || e.code === 6 || e.code === 7) ? 600 : start; }
-		else if (cellOf[card.uid] !== undefined) { x = Game.cellX(cellOf[card.uid]); y = Game.cellY(cellOf[card.uid]); delay = start; }
-		else if (state.player.graveyard.indexOf(card) >= 0 || state.opponent.graveyard.indexOf(card) >= 0) {
-			var g = geometry.pile ? geometry.pile(card.deckOwner) : null;
-			if (!g) return;
-			x = g.x; y = g.y;
-		} else if (e.code === 2 && geometry.portal) { var pt = geometry.portal(); x = pt.x; y = pt.y; delay = 500; }
-		else return;
-		at(delay, function() {
-			rings.push({x: x, y: y, t: 0, dur: 900, color: "255,230,140", r0: 0.25, r1: 0.85, width: 0.035});
-			rings.push({x: x, y: y, t: -180, dur: 900, color: "255,250,220", r0: 0.15, r1: 0.7, width: 0.02});
-			sparkBurst(x, y, "255,235,150", 16, 1);
-		});
 	}
 
 	/** Temblor de pantalla (0 a 1). */

@@ -51,7 +51,7 @@ prueba('ficha: completa si obtenida; la vista y la no descubierta no filtran nad
 	eq(Object.keys(A.ficha(id)).sort(), ['coleccion', 'estado', 'id', 'set']);
 	A.ver(id, 5);
 	const v = A.ficha(id);
-	for (const k of ['nombre', 'nivel', 'elemento', 'elementoId', 'valores', 'coste', 'lore', 'habilidad', 'stats', 'obtenida', 'afinidad']) eq(v[k], null, k);
+	for (const k of ['nombre', 'nivel', 'elemento', 'elementoId', 'valores', 'coste', 'lore', 'stats', 'obtenida', 'afinidad']) eq(v[k], null, k);
 	eq([v.estado, v.vista, v.criatura > 0, v.rareza > 0], ['vista', 5, true, true]);
 });
 

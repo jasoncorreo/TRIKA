@@ -20,7 +20,7 @@ const llenar = n => { for (let i = 0; i < n; i++) L.obtener(libres[i], 1000 + i,
 
 prueba('empieza sencillo: lo que hace falta para jugar se ve siempre; crónica, leyendas y familias, solo con su función', () => {
 	limpio(); const id = Object.keys(L.leer().cartas)[0], ver = f => { const v = partida(TODO); v.album.f = f; A.guardar(v); U.abrir(); const h = U.htmlDetalle(U.fichaDe(+id)), p = U.htmlPantalla(); U.cerrar(); return [h, p]; };
-	let [h, p] = ver([]); for (const x of ['Coste de maná', 'al-cruz', 'al-estrellas', 'al-elem', 'Habilidad']) cierto(h.indexOf(x) > 0, 'falta ' + x);
+	let [h, p] = ver([]); for (const x of ['Coste de maná', 'al-cruz', 'al-estrellas', 'al-elem']) cierto(h.indexOf(x) > 0, 'falta ' + x);
 	cierto(!/Crónica<\/h3>|Afinidad|Veces jugada|Obtenida<|al-lore/.test(h), 'se ve de más'); cierto(/tiendas del modo Historia/.test(h) && !/Más usadas|data-f="familia"|al-modo/.test(p) && /queda sitio para 30 cartas/.test(p), p.slice(0, 900));
 	[h] = ver(['cronica']); cierto(/Crónica<\/h3>/.test(h) && /Veces jugada/.test(h) && !/al-lore|Obtenida</.test(h));
 	[h] = ver(['leyendas']); cierto(/al-lore/.test(h) && /Obtenida</.test(h) && !/Veces jugada/.test(h));

@@ -4,7 +4,7 @@
 const fs = require('fs'), path = require('path');
 const T = require('./traer_base.js');
 const RAIZ = path.join(__dirname, '../..'), SITIO = 'https://jasoncorreo.github.io/TRIKA/';
-const PUBLICADOS = ['js/datos/criaturas.js', 'js/datos/habilidades.js', 'js/datos/cartas.js', 'js/motor/vinculos.js', 'js/ajustes/version.js'];
+const PUBLICADOS = ['js/datos/criaturas.js', 'js/datos/cartas.js', 'js/motor/vinculos.js', 'js/ajustes/version.js'];
 const igualar = t => t.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
 const local = n => fs.existsSync(path.join(RAIZ, n)) ? igualar(fs.readFileSync(path.join(RAIZ, n), 'utf8')) : null;
 

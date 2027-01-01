@@ -446,8 +446,8 @@ prueba('novela: en el celular, al narrar se ve a la figura que acaba de entrar s
 	const viejo = {S: NU.S, foco: NU.foco, uno: NU.uno}, quien = {i: '', c: 'milo', d: 'encapuchado'};
 	NU.uno = s => { const p = (/^\.nv-fig\.(\w)$/.exec(s) || [])[1]; return p ? {getAttribute: k => k === 'data-quien' ? quien[p] : '', setAttribute: () => {}, innerHTML: '', className: '', querySelector: () => null, querySelectorAll: () => []} : null; };
 	try {
-		NU.foco = 'milo'; NU.S = {figuras: {i: {q: 'lechuza_negra', e: 'neutral'}, c: {q: 'milo', e: 'alegre'}, d: {q: 'encapuchado', e: 'neutral'}}};
-		NU.figuras(''); eq(NU.foco, 'lechuza_negra'); quien.i = 'lechuza_negra'; NU.figuras('milo'); eq(NU.foco, 'milo', 'quien habla manda'); NU.figuras(''); eq(NU.foco, 'milo', 'después sigue el último que habló');
+		NU.foco = 'milo'; NU.S = {figuras: {i: {q: 'grulla_negra', e: 'neutral'}, c: {q: 'milo', e: 'alegre'}, d: {q: 'encapuchado', e: 'neutral'}}};
+		NU.figuras(''); eq(NU.foco, 'grulla_negra'); quien.i = 'grulla_negra'; NU.figuras('milo'); eq(NU.foco, 'milo', 'quien habla manda'); NU.figuras(''); eq(NU.foco, 'milo', 'después sigue el último que habló');
 		quien.i = quien.c = quien.d = ''; NU.foco = ''; NU.S = {figuras: {i: {q: 'liebre_blanca', e: 'neutral'}, c: null, d: {q: 'mujer_liebre', e: 'neutral'}}}; NU.figuras(''); eq(NU.foco, 'mujer_liebre');
 	} finally { NU.S = viejo.S; NU.foco = viejo.foco; NU.uno = viejo.uno; }
 });
