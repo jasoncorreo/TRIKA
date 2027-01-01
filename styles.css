@@ -1426,15 +1426,20 @@ input, textarea { -webkit-touch-callout: default; -webkit-user-select: text; use
 #novela .nv-opciones span { flex: 1; }
 /* Las tres cartas del embaucador (31-dic-2026) */
 #novela .nv-trile { grid-template-columns: repeat(3, minmax(0, 132px)); justify-content: center; gap: 18px; overflow: visible; }
-#novela .nv-trile button { display: block; min-height: 0; padding: 0; border: 0; background: none; perspective: 700px; animation: nvTrile1 3.1s ease-in-out both; }
+#novela .nv-opciones.nv-trile button { display: block; min-height: 0; padding: 0; border: 0; background: none; perspective: 700px; animation: nvTrile1 3.1s ease-in-out both; }
 #novela .nv-trile button.n0 { animation-name: nvTrile0; } #novela .nv-trile button.n2 { animation-name: nvTrile2; }
 #novela .nv-trile button:hover, #novela .nv-trile button:focus-visible { background: none; outline: none; }
 #novela .nv-trile b { position: relative; display: block; aspect-ratio: 5 / 7; border-radius: 9px; transition: transform .35s, box-shadow .2s; }
 #novela .nv-trile button:hover b, #novela .nv-trile button:focus-visible b { box-shadow: 0 0 0 3px #f0cf7a, 0 8px 22px rgba(0, 0, 0, .5); transform: translateY(-6px); }
 #novela .nv-trile img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 9px; }
-#novela .nv-trile em { position: absolute; inset: 0; opacity: 0; } #novela .nv-trile em svg { display: block; width: 100%; height: 100%; }
-#novela .nv-trile em.sol { animation: nvTrileSol 3.1s both; }
-#novela .nv-trile .elegida b { animation: nvTrileVuelta .45s ease-in-out both; } #novela .nv-trile .elegida em.nube { animation: nvTrileNube .45s both; }
+#novela .nv-trile em { position: absolute; inset: 0; opacity: 0; font-style: normal; }
+/* el frente de una carta que solo se enseña: ilustración y nombre */
+#novela .nv-naipe { box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; width: 100%; height: 100%; padding: 4px; border: 2px solid #d9b35f; border-radius: 9px; background: linear-gradient(#2b2440, #15121f); overflow: hidden; }
+#novela .nv-naipe img { width: 100%; height: auto; max-height: 78%; object-fit: contain; border-radius: 5px; }
+#novela .nv-naipe small { font: 600 15px/1.1 Georgia, serif; color: #f4e3b4; text-align: center; }
+#novela .nv-una { width: 132px; aspect-ratio: 5 / 7; pointer-events: none; filter: drop-shadow(0 10px 22px rgba(0, 0, 0, .55)); animation: nvTrileVuelta .45s ease-in-out both; } #novela .nv-una.quieto { animation: none; }
+#novela .nv-trile em.busca { animation: nvTrileSol 3.1s both; }
+#novela .nv-trile .elegida b { animation: nvTrileVuelta .45s ease-in-out both; } #novela .nv-trile .elegida em.sale { animation: nvTrileNube .45s both; }
 #novela .nv-trile.quieto *, #novela .nv-trile.quieto button { animation: none; transition: none; }
 @keyframes nvTrileSol { 0%, 24% { opacity: 1; } 29%, 100% { opacity: 0; } }
 @keyframes nvTrileVuelta { 0% { transform: rotateY(0); } 50% { transform: rotateY(90deg); } 100% { transform: rotateY(0); } }

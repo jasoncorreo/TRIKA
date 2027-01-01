@@ -13,7 +13,7 @@ Penny (alegre): ¡Carruaje, tren, barco y barco volador! El carruaje llega. Los 
 Penny (alegre): Penny Fairweather. Me sé todos los horarios de memoria. Menos el de comer.
 Ulu (duda): ¿Y cuál te gusta más?
 Penny (duda): Ninguno. No he viajado nunca. Me mareo hasta en las sillas.
-Ulu (duda): Está sentada en el suelo. Pensé que era por gusto.
+Ulu (duda): Hay un banco libre y está de pie. Pensé que era por educación.
 [elección: pasaje_asiento]
 > ¿Y cómo sabes que llegan?
 > ¿Hay sitio para una lechuza?
@@ -45,7 +45,7 @@ Penny (alegre): Quedan dos asientos y los dos miran hacia delante. Dicen que ayu
 [si no]
 [varía]
 Penny (neutral): Tu sitio sigue guardado. Le puse mi bufanda encima, para que no se lo lleve nadie.
-Penny (alegre): Un par de duelos, algo que ya no uses, un trabajito con Nell. Quince coronas se juntan pronto.
+Penny (alegre): Un par de duelos, algo que ya no uses y se lo vendes a Nell. Quince coronas se juntan pronto.
 [o]
 Penny (duda): El maquinista pregunta por ti. Le dije que estabas al caer. No le dije de dónde.
 Ulu (habla): Quien no llega hoy, llega con más ganas mañana.

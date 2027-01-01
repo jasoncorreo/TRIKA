@@ -1,6 +1,7 @@
 # Monty Flick (idea de Yei, 31-dic-2026): el rescate para que nadie se quede atascado por dinero. Sale UNA sola vez: cuando el pasaje a Ferrum no alcanza y se acaban de perder
 # varios duelos seguidos (Game.Economia.rescate). Los dos primeros intentos se pierden siempre y el tercero se gana siempre. La bolsa solo paga ese pasaje.
-# Nadie paga por jugar: no es azar pagado. [trile: id] = tres cartas boca abajo que se mueven en pantalla.
+# Nadie paga por jugar: no es azar pagado. [trile: id buscada la-que-sale] = tres cartas boca abajo que se mueven en pantalla; [naipe: x] = la frase siguiente enseña esa carta.
+# Las tres son cartas de TRIKA elegidas por Yei (31-dic-2026), solo de atrezo («atrezo» de extras.json): no se ganan ni cuentan como vistas.
 [título: Tres cartas y una manga]
 
 === antes
@@ -11,19 +12,19 @@ De vuelta en Greenland hay gente reunida en la plaza. En medio, una mesa plegabl
 Monty (sorpresa): ¡Alto ahí! Esa es la cara de quien necesita suerte. ¡Y hoy la regalo!
 Monty (alegre): Monty Flick, para servirte. No se paga por jugar. Si aciertas, te llevas esta bolsa.
 Ulu (duda): Lleva tres relojes en un brazo. Y los tres dan una hora distinta.
-Monty (alegre): Tres cartas de cartón. Una tiene un sol; las otras, nubes. Yo las muevo, tú señalas. Más fácil que caerse de una silla.
-[trile: embaucador_uno]
+Monty (alegre): Tres cartas de TRIKA. Un {zorro}, un {diablillo} y un {copion}. Yo las muevo, tú encuentras al zorro. Más fácil que caerse de una silla.
+[trile: embaucador_uno zorro diablillo]
 > La de la izquierda
 > La del medio
 > La de la derecha
-Le das la vuelta. Una nube.
+Le das la vuelta. El {diablillo}.
 Monty (tristeza): ¡Uy! Por un pelito. Mi abuela también falló la primera. Y la segunda. Pobre mujer.
 Monty (alegre): ¡Otra! Que hoy tengo el corazón blando y la muñeca caliente.
-[trile: embaucador_dos]
+[trile: embaucador_dos zorro copion]
 > La de la izquierda
 > La del medio
 > La de la derecha
-Otra nube. La gente hace «oooh». Un niño te da unas palmaditas en la mano.
+El {copion}. La gente hace «oooh». Un niño te da unas palmaditas en la mano.
 Ulu (duda): Qué raro. Esa carta tiene cosquillas. Y en la mesa nadie se ríe.
 Monty (duda): La última, ¿eh? Mira bien las cartas. Las cartas. No me mires a mí, que me distraigo.
 [elección: embaucador_tres]
@@ -36,7 +37,8 @@ Ulu tose otra vez y mira la manga de Monty con muchísimo disimulo. Es decir, co
 Cambias de idea y señalas la manga.
 [fin]
 Monty (sorpresa): ¿La manga? ¡Qué manga! ¿Esta? Vaya. ¿Y tú cómo has llegado hasta ahí, preciosa?
-Del puño le asoma una carta. Tiene un sol dorado.
+[naipe: zorro]
+Del puño le asoma una carta. Es el {zorro}.
 La gente deja de reírse. Una señora mira el brazo de los relojes. Después se mira la muñeca, que está vacía.
 Monty (alegre): ¡Damas, caballeros, ha sido un honor! ¡Quédate con la bolsa, que pesa para correr!
 [sale: Monty]

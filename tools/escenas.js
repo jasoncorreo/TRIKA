@@ -34,6 +34,7 @@ function contexto() {
 	const quien = {ulu: 'ulu'}, nombreDe = {}, criaturas = {};
 	vm.runInContext(leer('js/datos/criaturas.js'), sb); G.CRIATURAS.forEach(c => { criaturas[c.id] = c; });
 	Object.keys(extras.cartas).forEach(k => { quien['{' + k + '}'] = k; nombreDe[k] = (criaturas[extras.cartas[k][0]] || {}).nombre || ''; });
+	Object.keys(extras.atrezo).forEach(k => { nombreDe[k] = (criaturas[extras.atrezo[k]] || {}).nombre || ''; });   // cartas que solo se enseñan (las de Monty): se nombran, pero ni se ganan ni entran en escena
 	npcs.forEach(n => { quien[simple(n.nombre)] = n.id; quien[n.id] = n.id; });
 	Object.keys(extras.figuras).forEach(k => { quien[simple(extras.figuras[k][0])] = k; });   // apariciones con una sola imagen (Remiendo gigante): entran y salen, no hablan
 	Object.keys(VOCES).forEach(k => { if (!quien[k]) quien[k] = k; quien[simple(VOCES[k])] = quien[simple(VOCES[k])] || k; });
@@ -50,7 +51,7 @@ const incluir = (texto, mal) => texto.replace(/^\[incluye:\s*([a-z0-9_]+)\]\s*$/
 /** Compila una escena. @return {{titulo, sec: {nombre: ops}}}; los errores van a `err`. */
 function compilar(texto, id, C, err, elecciones) {
 	const E = {t: '', s: {}}, lineas = incluir(texto.replace(/\r\n?/g, '\n'), m => err.push(id + '.txt: ' + m)).split('\n');
-	let sec = null, pila = [], n = 0, ult = null;
+	let sec = null, pila = [], n = 0, ult = null, naipe = 0;
 	const mal = m => err.push(id + '.txt:' + n + ': ' + m);
 	const pon = op => { if (!sec) { mal('texto fuera de una sección (falta === antes)'); return op; } pila[pila.length - 1].ops.push(op); return op; };
 	const quien = s => { const k = C.quien[simple(s)]; if (!k) mal('no existe el personaje «' + s + '»'); return k || simple(s); };
@@ -128,9 +129,15 @@ function compilar(texto, id, C, err, elecciones) {
 				const p = quien(q[1]); if (p === 'ulu') mal('Ulu no entra: siempre está sobre la caja'); pon({o: 'entra', q: p, e: gesto(p, q[2]), p: LADOS[q[3]]}); continue;
 			}
 			if (k === 'sale') { pon({o: 'sale', q: quien(v)}); continue; }
-			if (k === 'eleccion' || k === 'trile') {   // trile = lo mismo, con las tres opciones como tres cartas boca abajo que se mueven
+			if (k === 'naipe') { if (!C.extras.atrezo[v]) mal('no existe la carta de atrezo «' + v + '» (aventura/extras.json)'); naipe = C.extras.atrezo[v]; continue; }   // la frase siguiente la enseña
+			if (k === 'trile') {   // una elección con las tres opciones como tres cartas boca abajo que se mueven: la que se busca y la que siempre sale
+				if (!(q = /^([a-z0-9_]+) ([a-z_]+) ([a-z_]+)$/.exec(v)) || !C.extras.atrezo[q[2]] || !C.extras.atrezo[q[3]] || q[2] === q[3]) { mal('[trile: id buscada la-que-sale], con dos cartas distintas de atrezo'); continue; }
+				if (elecciones[q[1]]) mal('elección repetida en ' + elecciones[q[1]]);
+				elecciones[q[1]] = id; ult = pon({o: 'elige', id: q[1], l: [], j: [C.extras.atrezo[q[2]], C.extras.atrezo[q[3]]]}); continue;
+			}
+			if (k === 'eleccion') {
 				if (!/^[a-z0-9_]+$/.test(v)) mal('la elección necesita un id: [elección: algo]'); if (elecciones[v] && elecciones[v] !== id) mal('elección repetida en ' + elecciones[v]);
-				elecciones[v] = id; ult = pon(k === 'trile' ? {o: 'elige', id: v, l: [], j: 1} : {o: 'elige', id: v, l: []}); continue;
+				elecciones[v] = id; ult = pon({o: 'elige', id: v, l: []}); continue;
 			}
 			if (k === 'duelo') { pon({o: 'duelo', q: v === 'paso_*' ? v : npc(v)}); continue; }
 			if (k === 'duelo imposible') { pon({o: 'duelo', q: npc(v), f: 1}); continue; }   // derrota programada (js/juego/imposible.js)
@@ -154,7 +161,7 @@ function compilar(texto, id, C, err, elecciones) {
 			pon({o: 'di', q, e, t: m[3]}); continue;
 		}
 		if (l.length > MAX.narracion) mal('narración de ' + l.length + ' letras (máximo ' + MAX.narracion + ')');
-		pon({o: 'di', t: l});
+		pon(naipe ? {o: 'di', t: l, n: naipe} : {o: 'di', t: l}); naipe = 0;
 	}
 	if (pila.length > 1) mal('falta [fin]');
 	if (!E.t) mal('falta [título: …]');
@@ -202,6 +209,7 @@ function construir(soloArchivos) {
 		bazar(C, err);
 		fichas(C, err);
 		Object.keys(C.extras.fondos).forEach(k => { const f = C.extras.fondos[k][4]; if (f && !fs.existsSync(path.join(RAIZ, f))) err.push('extras.json: falta la imagen ' + f); });
+		Object.keys(C.extras.atrezo).forEach(k => { const n = C.extras.atrezo[k]; if (!C.criaturas[n] || !C.criaturas[n].carta || !fs.readdirSync(path.join(RAIZ, 'img/cards')).some(f => f.indexOf(n + '-') === 0) || C.extras.cartas[k]) err.push('extras.json: atrezo «' + k + '»: criatura con carta e ilustración, y clave propia'); });
 		Object.keys(C.extras.figuras).forEach(k => { const f = C.extras.figuras[k]; if (!fs.existsSync(path.join(RAIZ, f[1])) || !(f[2] > 0 && f[2] <= 1.3) || (f[3] !== undefined && f[3] !== 'ancha') || C.npcIds.has(k) || C.extras.cartas[k]) err.push('extras.json: figura «' + k + '»: imagen, altura o clave'); });
 		C.npcs.forEach(x => { if (C.extras.cartas[x.id]) err.push('npcs.json: ' + x.id + ' es una carta, y las cartas no son personajes'); });
 		Object.keys(C.extras.cartas).forEach(k => { const x = C.extras.cartas[k], c = C.criaturas[x[0]]; if (x.length !== 1) err.push('extras.json: la carta «' + k + '» lleva solo el número de su criatura; las cartas no tienen nombre propio'); if (!c || !c.carta) err.push('extras.json: la carta «' + k + '» apunta a una criatura sin carta (' + x[0] + ')'); });

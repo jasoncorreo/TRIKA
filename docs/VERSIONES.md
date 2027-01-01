@@ -4,6 +4,9 @@ Cada compilación queda aquí (la más nueva arriba). Se hace con `npm run compi
 
 | Versión | Fecha y hora (Costa Rica) | Qué cambió | Pruebas |
 |---|---|---|---|
+| 311226.1954 | 2026-12-31 19:54 | Aventura: retrato de Monty Flick con sus cinco caras y sus tres cartas de TRIKA; frases de la taquilla de Penny al día | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
+| 311226.1923 | 2026-12-31 19:23 | Aventura: retrato de Monty Flick con sus cinco caras y sus tres cartas de TRIKA (Kitsune, Imp y Copycat) | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
+| 311226.1902 | 2026-12-31 19:02 | Aventura: Monty Flick juega con tres cartas de TRIKA (hay que encontrar al Kitsune entre un Imp y un Copycat) y se ve cada carta al voltearla; retrato de Penny Fairweather | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 311226.1918 | 2026-12-31 19:18 | Aventura: retratos de Penny Fairweather | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 311226.1724 | 2026-12-31 17:24 | Aventura: voces nuevas de los participantes de la Copa y tenderos con carácter: regateo con Nell, chismes al azar de Tok, paraderos de Tik, platos de Lotte y simetría de Lorne | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 311226.1637 | 2026-12-31 16:37 | Aventura: historia de la temporada 1 completa: Ferrum, la torre y el regreso | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |

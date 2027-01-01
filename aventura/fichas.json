@@ -159,7 +159,7 @@
    {"t": "Se sabe de memoria todos los horarios: el del carruaje, el del tren, el del barco y el del barco volador. El de comer, no. Ventanilla no cobra. Asomarse sí: es por las gorras."},
    {"si": "lugar:ferrum/plaza", "t": "No ha viajado nunca. Se marea hasta en las sillas. A quien vuelve le pide que se lo cuente todo, y lo apunta. Va por la tercera libreta."}]},
   {"id": "monty_flick", "oficio": "Feriante, dice él", "edad": "36 años", "lugar": "Donde no lo busquen", "paginas": [
-   {"t": "Tres cartas de cartón, una mesa plegable y una manga muy ancha. Lleva tres relojes en un brazo y ninguno es suyo. No es mala persona: es alérgico a madrugar."}]}
+   {"t": "Tres cartas de TRIKA, una mesa plegable y una manga muy ancha. Lleva tres relojes en un brazo y ninguno es suyo. No es mala persona: es alérgico a madrugar."}]}
  ],
  "mentores": [
   {"id": "ulu", "de": "", "nombre": "Ulu", "que": "Una lechuza de cristal", "paginas": [

@@ -30,6 +30,7 @@ Game.PERSONAJES_ARTE = {
 	maestra_odila: {"alto":1.02,"e":["neutral","alegre","enojo","sorpresa","tristeza","duda"]},
 	maren: {"alto":0.97,"e":["neutral","alegre","enojo","sorpresa","tristeza","duda"]},
 	milo: {"alto":0.74,"e":["neutral","alegre","enojo","sorpresa","tristeza","duda"]},
+	monty_flick: {"alto":1,"e":["neutral","alegre","sorpresa","tristeza","duda"]},
 	nell: {"alto":0.95,"e":["neutral","alegre","enojo","sorpresa","tristeza","duda"]},
 	novato_del_torneo: {"alto":0.95,"e":["neutral","alegre","enojo","sorpresa","tristeza","duda"]},
 	oren: {"alto":1.05,"e":["neutral","alegre","enojo","sorpresa","tristeza","duda"]},

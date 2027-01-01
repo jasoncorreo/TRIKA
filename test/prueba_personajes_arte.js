@@ -18,7 +18,7 @@ prueba('cada imagen es de un NPC que existe', () => { const s = Object.keys(dato
 // Los inscritos en el torneo solo salen en sus duelos: bastan dos caras (30-dic-2026). Cualquier otro personaje lleva las seis.
 const inscritos = Object.values(JSON.parse(fs.readFileSync(path.join(__dirname, '../aventura/economia.json'), 'utf8')).actividades).reduce((l, a) => l.concat(a.torneo ? a.torneo.inscritos.concat(a.torneo.anunciador || []) : []), []);
 /** Quien sale en pocas escenas lleva solo las caras que usa el guion: {id: [nombre en el guion, expresiones]}. */
-const POCAS = {penny_fairweather: ['Penny', 'neutral,alegre,duda']};
+const POCAS = {penny_fairweather: ['Penny', 'neutral,alegre,duda'], monty_flick: ['Monty', 'neutral,alegre,sorpresa,tristeza,duda']};
 prueba('las seis expresiones (dos en los inscritos del torneo y en su anunciador; las del guion en quien sale poco), transparentes y con el mismo lienzo', () => {
 	const m = []; Object.keys(datos).forEach(id => { if (POCAS[id] ? datos[id].e.join() !== POCAS[id][1] : inscritos.indexOf(id) >= 0 ? datos[id].e.join() !== 'neutral,alegre' : datos[id].e.length !== 6) { m.push(id + ' tiene ' + datos[id].e.length); return; }
 		const t = datos[id].e.map(e => medida(path.join(P.DIR, id + '_' + e + '.webp'))); if (t.some(x => x[0] !== t[0][0] || x[1] !== t[0][1] || !x[2])) m.push(id + ' con lienzos distintos o sin transparencia'); });

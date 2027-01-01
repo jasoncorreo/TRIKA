@@ -160,15 +160,18 @@ Game.NovelaUI = {
 		var orden = op ? Game.NovelaUI.ordenOpciones(id, op) : l.map(function(t, i) { return i; });
 		return '<div class="nv-opciones" role="group" aria-label="Elige qué hacer">' + orden.map(function(i, n) { return '<button type="button" data-opcion="' + i + '"><i>' + (n + 1) + "</i><span>" + Game.NovelaUI.esc(l[i]) + "</span>" + "</button>"; }).join("") + "</div>";
 	},
-	/** Tres cartas boca abajo que se mueven (el embaucador, 31-dic-2026): la del sol se enseña al principio. No hay suerte que valga: la escena ya sabe que hace trampa. */
+	/** El frente de una carta que solo se enseña: su ilustración y su nombre, sin número ni valores. No se gana ni cuenta como vista. */
+	artePequeno: function(id) { return Game.CARD_IMAGES[id] ? Game.cardImagePath(Game.CARD_IMAGES[id]) : ""; },
+	htmlNaipe: function(id) {
+		var U = Game.NovelaUI, k = Game.CRIATURAS.filter(function(c) { return c.id === id; })[0], arte = U.artePequeno(id);
+		return '<span class="nv-naipe">' + (arte ? '<img src="' + U.esc(arte) + '" alt="" draggable="false">' : "") + "<small>" + U.esc(k ? k.nombre : "") + "</small></span>";
+	},
+	/** Tres cartas boca abajo que se mueven (el embaucador, 31-dic-2026). j: [la que se busca, que se enseña al principio; la que sale siempre]. No hay suerte que valga: la escena ya sabe que hace trampa. */
 	BARAJA_MS: 3100, baraja: 0,
-	htmlTrile: function(l) {
-		var U = Game.NovelaUI, cara = function(sol) {
-			return '<svg viewBox="0 0 60 84" aria-hidden="true"><rect width="60" height="84" rx="5" fill="#f3e8cc"/><rect x="4" y="4" width="52" height="76" rx="3" fill="none" stroke="#b08a50" stroke-width="1.5"/>' +
-				(sol ? '<circle cx="30" cy="42" r="11" fill="#f0a93a"/><path d="M30 22v7M30 55v7M10 42h7M43 42h7M16 28l5 5M39 51l5 5M44 28l-5 5M21 51l-5 5" stroke="#f0a93a" stroke-width="3.5" stroke-linecap="round"/>' : '<path d="M17 51a8 8 0 0 1 0-16 12 12 0 0 1 22-3 10 10 0 0 1 5 19z" fill="#8b98ab"/>') + "</svg>";
-		};
+	htmlTrile: function(l, j) {
+		var U = Game.NovelaUI;
 		return '<div class="nv-opciones nv-trile' + (U.quieto() ? " quieto" : "") + '" role="group" aria-label="Elige una carta">' + l.map(function(t, i) {
-			return '<button type="button" class="n' + i + '" data-opcion="' + i + '" aria-label="' + U.esc(t) + '"><b><img src="' + U.DORSO + '" alt="" draggable="false">' + (i === 1 ? '<em class="sol">' + cara(true) + "</em>" : "") + '<em class="nube">' + cara(false) + "</em></b></button>";
+			return '<button type="button" class="n' + i + '" data-opcion="' + i + '" aria-label="' + U.esc(t) + '"><b><img src="' + U.DORSO + '" alt="" draggable="false">' + (i === 1 ? '<em class="busca">' + U.htmlNaipe(j[0]) + "</em>" : "") + '<em class="sale">' + U.htmlNaipe(j[1]) + "</em></b></button>";
 		}).join("") + "</div>";
 	},
 	/** Carta que entrega la historia: el canvas lo pinta `pintarCarta`. */
@@ -248,10 +251,14 @@ Game.NovelaUI = {
 			setTimeout(function() { if (turno === U.turno) U.siguiente(); }, U.quieto() ? 250 : 900);
 			return;
 		}
-		if (p.tipo === "di") { if (Game.Gestos) Game.Gestos.habla(p.q, p.e); U.decir(p, turno); return; }
+		if (p.tipo === "di") {
+			if (p.n && centro) centro.innerHTML = '<div class="nv-una' + (U.quieto() ? " quieto" : "") + '" aria-hidden="true">' + U.htmlNaipe(p.n) + "</div>";
+			if (Game.Gestos) Game.Gestos.habla(p.q, p.e); U.decir(p, turno);
+			return;
+		}
 		if (p.tipo === "elige") {
 			U.baraja = Date.now();
-			if (centro) centro.innerHTML = p.op.j ? U.htmlTrile(p.l) : U.htmlOpciones(p.l, p.op.l, p.id);
+			if (centro) centro.innerHTML = p.op.j ? U.htmlTrile(p.l, p.op.j) : U.htmlOpciones(p.l, p.op.l, p.id);
 			if (caja) caja.className = caja.className.replace(/ ?eligiendo/, "") + " eligiendo";
 			b = U.uno(".nv-opciones button");
 			if (b && b.focus) b.focus({preventScroll: true});
@@ -311,7 +318,8 @@ Game.NovelaUI = {
 	/** Pide de antemano las caras de un personaje: así la primera reacción no parpadea. */
 	pedidas: {},
 	precargar: function(q) {
-		var a = Game.PERSONAJES_ARTE[q], P = Game.NovelaUI.pedidas, F = Game.FIGURAS[q];
+		var a = Game.PERSONAJES_ARTE[q], P = Game.NovelaUI.pedidas, F = Game.FIGURAS[q], c = typeof q === "number" ? Game.NovelaUI.artePequeno(q) : "";
+		if (c && !P[c] && typeof Image !== "undefined") (P[c] = new Image()).src = c;
 		if (F && !P[F[1]] && typeof Image !== "undefined") (P[F[1]] = new Image()).src = F[1];
 		if (a && typeof Image !== "undefined") a.e.forEach(function(e) { var r = Game.personajeArte(q, e); if (!P[r]) (P[r] = new Image()).src = r; });
 	},
@@ -320,6 +328,7 @@ Game.NovelaUI = {
 		quienes = quienes || [];
 		(l || []).forEach(function(o) {
 			if (o.o === "entra" && quienes.indexOf(o.q) < 0) quienes.push(o.q);
+			(o.j || (o.o === "di" && o.n ? [o.n] : [])).forEach(function(n) { if (quienes.indexOf(n) < 0) quienes.push(n); });   // ilustraciones de atrezo
 			if (o.o === "si") { Game.NovelaUI.reparto(o.a, quienes); Game.NovelaUI.reparto(o.b, quienes); }
 			if (o.o === "varia") o.l.forEach(function(x) { Game.NovelaUI.reparto(x, quienes); });
 		});

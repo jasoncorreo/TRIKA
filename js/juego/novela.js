@@ -74,6 +74,7 @@ Game.Novela = {
 					if (f) f.e = o.e;
 					if (o.q && Game.NPCS[o.q]) (S.v.npcs[o.q] || (S.v.npcs[o.q] = {})).visto = 1;
 					x = {tipo: "di", q: o.q || "", e: o.e || "", t: o.t};
+					if (o.n) x.n = o.n;   // criatura de la carta que se enseña con la frase (solo atrezo)
 					S.historial.push(x);
 					return x;
 				case "elige":
