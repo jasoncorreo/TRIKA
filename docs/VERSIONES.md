@@ -4,6 +4,7 @@ Cada compilación queda aquí (la más nueva arriba). Se hace con `npm run compi
 
 | Versión | Fecha y hora (Costa Rica) | Qué cambió | Pruebas |
 |---|---|---|---|
+| 010127.0141 | 2027-01-01 01:41 | Aventura: los ojos de Ulu son dorados en el prólogo, también en su ilustración | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 010127.0120 | 2027-01-01 01:20 | Aventura: seis escenas cortas sin duelo, en los capítulos 2, 3, 4, 5, 6 y 8 | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 311226.2351 | 2026-12-31 23:51 | Aventura: dos actos de Corvin Dast a la vista, en los talleres y en la torre | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 311226.2347 | 2026-12-31 23:47 | La ficha del duelo del camino de vuelta ya no promete ni cobra coronas que no existen | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
