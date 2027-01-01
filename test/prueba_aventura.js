@@ -88,6 +88,8 @@ prueba('datos: rutas entre lugares que existen, rivales con nivel, escenas, mús
 	}
 	for (const k in G.CARTAS_HISTORIA) cierto(A.cartaHistoria(k) && G.cartaDisponible(A.cartaHistoria(k)), 'carta sin asignar o sin imagen: ' + k);
 	for (const k in H.CARTAS) cierto(H.buscar(k) && G.CARTAS_HISTORIA[H.CARTAS[k]], 'carta de hazaña ' + k);
+	for (const id in G.NPCS) { const m = (G.NPCS[id].tienda || {}).musica; if (m) cierto(G.MUSICA_LUGARES[m], id + ': música de la tienda ' + m); }
+	eq(G.Sound.archivosMusica('partida').concat(G.Sound.archivosMusica('media'), G.Sound.archivosMusica('intensa')).filter(u => /escena/.test(u)), [], 'las pistas de escena nunca suenan en una partida');
 	for (const m in G.MUSICA_LUGARES) cierto(G.Sound.archivosMusica('lugar:' + m).length === G.MUSICA_LUGARES[m].length, 'pistas de ' + m);
 	eq(G.Sound.archivosMusica('lugar:nada'), G.MUSICA_ARCHIVOS.menu, 'sin pistas: la de menú');
 	for (const f in G.FONDOS) cierto(!G.FONDOS[f][4] || fs.existsSync(path.join(raiz, G.FONDOS[f][4])), 'fondo ' + f);
@@ -97,7 +99,7 @@ prueba('datos: rutas entre lugares que existen, rivales con nivel, escenas, mús
 
 prueba('escenas: todos los sonidos existen y el secreto de la saga no aparece en ningún texto', () => {
 	for (const e in G.ESCENAS) for (const s in G.ESCENAS[e].s) recorre(G.ESCENAS[e].s[s], o => {
-		if (o.o === 'sonido') cierto(G.Sound[o.v] || G.SONIDO_VARIANTES[o.v], e + ': sonido ' + o.v);
+		if (o.o === 'sonido') cierto(G.Sound[o.v] || G.Sound[o.v + '_1'], e + ': sonido ' + o.v);
 		if (o.o === 'fondo') cierto(o.v === 'lugar' || G.FONDOS[o.v], e + ': fondo ' + o.v);
 		if (o.o === 'musica') cierto(G.MUSICA_LUGARES[o.v], e + ': música ' + o.v);
 	});

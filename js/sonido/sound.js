@@ -9,7 +9,7 @@ var _soundTimers = [];
 /** Whether the counter ticks are asked directly (Game.Sound.counterTick): then chainParams stops adding its stand-in tick layer. */
 var _tickDriven = false;
 /** Sonidos con variantes que se alternan (clave pedida a play -> cuántas: CLAVE_1, CLAVE_2...) y la última que sonó de cada uno. */
-var SONIDO_VARIANTES = {PICK: 3, PLACE: 3, EXHUMAR: 4, TRIADA: 2, PRIMER_GOLPE: 2, VENTAJA: 2, ASEDIO: 2, RESILIENCIA: 2, ULTRA: 2, MULTIPLICA: 2, VICTORIA_NEXOS: 2, VICTORIA_TRIADA: 2}, _variante = {};
+var SONIDO_VARIANTES = {PICK: 3, PLACE: 3, EXHUMAR: 4, TRIADA: 2, PRIMER_GOLPE: 2, VENTAJA: 2, ASEDIO: 2, RESILIENCIA: 2, ULTRA: 2, MULTIPLICA: 2, VICTORIA_NEXOS: 2, VICTORIA_TRIADA: 2, CANDADO_CIERRA: 2, CANDADO_ABRE: 2, SELLADO: 2, DESPIERTA: 2}, _variante = {};
 /** Rotation of the three COUNTER_TICK variants, and the last tick time (ms) to avoid a rattle. */
 var _tickIndex = 0, _tickLast = -1e9;
 
@@ -182,6 +182,23 @@ Game.Sound = {
 	TRIADA_ENCIENDE: ["sounds/sfx-triada-enciende.wav"],   // se enciende un marcador de Tríada
 	TRIADA_APAGA: ["sounds/sfx-triada-apaga.wav"],         // se apaga un marcador de Tríada
 
+	// ESCENAS DE LA HISTORIA (aprobados por el usuario el 1-ene-2027): solo con [sonido: CLAVE]. Se preparan con tools/sonido/preparar_aventura.py.
+	CANDADO_CIERRA_1: ["sounds/escenas/candado-cierra-1.mp3"],   // el candado se cierra: clic seco
+	CANDADO_CIERRA_2: ["sounds/escenas/candado-cierra-2.mp3"],   // cadena y clic
+	CANDADO_ABRE_1: ["sounds/escenas/candado-abre-1.mp3"],   // el candado cede: trinquete y cadena que cae
+	CANDADO_ABRE_2: ["sounds/escenas/candado-abre-2.mp3"],   // el hierro cede y la luz se libera
+	RELOJ_CUERDA: ["sounds/escenas/reloj-cuerda.mp3"],   // dar cuerda
+	RELOJ_ENGRANAJE: ["sounds/escenas/reloj-engranaje.mp3"],   // un engranaje grande gira
+	RELOJ_TICTAC: ["sounds/escenas/reloj-tictac.mp3"],   // péndulo, cuatro golpes
+	RELOJ_HORA: ["sounds/escenas/reloj-hora.mp3"],   // campanadas graves y lejanas
+	VAPOR_CHORRO: ["sounds/escenas/vapor-chorro.mp3"],   // chorro de vapor
+	VAPOR_ESCAPE: ["sounds/escenas/vapor-escape.mp3"],   // escape corto de una válvula
+	VAPOR_VALVULAS: ["sounds/escenas/vapor-valvulas.mp3"],   // válvulas que silban
+	SELLADO_1: ["sounds/escenas/sellado-1.mp3"],   // el espíritu se pliega en luz y vuelve a ser carta
+	SELLADO_2: ["sounds/escenas/sellado-2.mp3"],   // la luz se cuaja como hielo
+	DESPIERTA_1: ["sounds/escenas/despierta-1.mp3"],   // la carta late y se enciende
+	DESPIERTA_2: ["sounds/escenas/despierta-2.mp3"],   // la carta se despliega y respira
+
 
 	/**
 	 * MÚSICA POR PISTAS (11-dic-2026, decisión del usuario): una de menú (título, Mazos, Créditos, Aprender), la de partida, que sube de
@@ -195,7 +212,7 @@ Game.Sound = {
 		var todas = Game.MUSICA_ARCHIVOS || {}, bgm = todas.partida || [], lugar = /^lugar:(.+)$/.exec(tipo);
 		if (lugar) {   // AVENTURA: pistas de un lugar o una escena, por su nombre ("calma4"); si faltan, la de menú
 			var pide = (Game.MUSICA_LUGARES || {})[lugar[1]] || [], hay = [];
-			["calma", "partida", "menu", "intensa"].forEach(function(k) {
+			["escena", "calma", "partida", "menu", "intensa"].forEach(function(k) {
 				(todas[k] || []).forEach(function(u) { if (pide.indexOf(u.replace(/^.*\//, "").replace(/\.[^.]+$/, "")) >= 0) hay.push(u); });
 			});
 			return hay.length ? hay : todas.menu || [];

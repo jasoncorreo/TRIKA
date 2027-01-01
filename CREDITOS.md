@@ -97,6 +97,31 @@ TRIKA es un juego de cartas de estrategia de Yei. El código de reglas, la IA, l
 | `sounds/musica/intensa18.mp3` | Heroic Adventure | Rafael Krux | CC0 | https://archive.org/details/freepd (FreePD) |
 | `sounds/musica/intensa19.mp3` | Assassin | Rafael Krux | CC0 | https://archive.org/details/freepd (FreePD) |
 | `sounds/musica/intensa20.mp3` | Honor Bound | Bryan Teoh | CC0 | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/escena1.mp3` | Forest Night | Phase Shift | Dominio público (FreePD) | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/escena2.mp3` | Mysterious Lights | Bryan Teoh | Dominio público (FreePD) | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/escena3.mp3` | The Lagoon | Alexander Nakarada | Dominio público (FreePD) | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/escena4.mp3` | Infinite Wonder | Kevin MacLeod | Dominio público (FreePD) | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/escena5.mp3` | Night Vigil | Kevin MacLeod | Dominio público (FreePD) | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/escena6.mp3` | Tapped Piano | Kevin MacLeod | Dominio público (FreePD) | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/escena7.mp3` | Krampus's Workshop | Kevin MacLeod | Dominio público (FreePD) | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/escena8.mp3` | Chronos | Alexander Nakarada | Dominio público (FreePD) | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/escena9.mp3` | Inventing Flight | Bryan Teoh | Dominio público (FreePD) | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/escena10.mp3` | Patron Saint of Heists | Bryan Teoh | Dominio público (FreePD) | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/escena11.mp3` | Creepy Hallow | Alexander Nakarada | Dominio público (FreePD) | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/escena12.mp3` | Witch Waltz | Kevin MacLeod | Dominio público (FreePD) | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/escena13.mp3` | Horroriffic | Kevin MacLeod | Dominio público (FreePD) | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/escena14.mp3` | The Abyss | Alexander Nakarada | Dominio público (FreePD) | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/escena15.mp3` | Evil Incoming | Kevin MacLeod | Dominio público (FreePD) | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/escena16.mp3` | Consecrated Ground | Alexander Nakarada | Dominio público (FreePD) | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/escena17.mp3` | Slow Ticking Clock | Kevin MacLeod | Dominio público (FreePD) | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/escena18.mp3` | Busybody | Bryan Teoh | Dominio público (FreePD) | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/escena19.mp3` | Managing Mischief | Bryan Teoh | Dominio público (FreePD) | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/escena20.mp3` | Silly Boy | Rafael Krux | Dominio público (FreePD) | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/escena21.mp3` | Creepy Comedy | Rafael Krux | Dominio público (FreePD) | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/escena22.mp3` | Fancy Family | Rafael Krux | Dominio público (FreePD) | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/escena23.mp3` | Emotional Piano | Rafael Krux | Dominio público (FreePD) | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/escena24.mp3` | Parhelion | Alexander Nakarada | Dominio público (FreePD) | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/escena25.mp3` | Patience Party | Kevin MacLeod | Dominio público (FreePD) | https://archive.org/details/freepd (FreePD) |
 
 Música por momentos: `menuN` en los menús, `calmaN` al empezar la partida, `bgmN` a media partida, `intensaN` al final, y `victoriaN` o `derrotaN` al terminar. Licencias CC0 comprobadas en cada ficha (11 y 14-dic-2026). A las pistas añadidas el 15-dic-2026 se les igualó el volumen y se recodificaron en mp3.
 
@@ -119,6 +144,8 @@ Mezclas y recortes hechos con `tools/sonido/preparar_mundo.py` (26-dic-2026). Lo
 |---|---|---|---|
 | `sounds/ambiente/*.mp3` y `sounds/voces/*.mp3` | USC Cinema / Sunset Editorial Collection | CC0 | https://archive.org/details/GOLD_TAPE_12_Animals · https://archive.org/details/GOLD_TAPE_16_17_18_Ambience · https://archive.org/details/GOLD_TAPE_19_20_Bells_Buzzers · https://archive.org/details/GOLD_TAPE_46_Thunderstorm_Rain · https://archive.org/details/GOLD_TAPE_53_54_Water · https://archive.org/details/GOLD_TAPE_55_56_Weather-Wind · https://archive.org/details/Red_Library_Ambience_3 · https://archive.org/details/Red_Library_Animals_Birds · https://archive.org/details/Red_Library_Fire · https://archive.org/details/Red_Library_Foley_Props_3 · https://archive.org/details/Red_Library_Nature_Rain · https://archive.org/details/Red_Library_Voices_Men_1 · https://archive.org/details/Red_Library_Voices_Men_2 · https://archive.org/details/Red_Library_Voices_Women · https://archive.org/details/Red_Library_Water_2 · https://archive.org/details/SSE_Library_AMBIENCE · https://archive.org/details/SSE_Library_CROWDS · https://archive.org/details/SSE_Library_FIRE · https://archive.org/details/SSE_Library_MACHINES · https://archive.org/details/SSE_Library_METAL · https://archive.org/details/SSE_Library_VOICES · https://archive.org/details/SSE_Library_WATER · https://archive.org/details/SSE_Library_WIND |
 | Reloj (`ambiente/reloj`, `tienda`) y respiraciones (`voces/*`) | The Designer's Choice (Nicholas Judy) | CC0 | https://archive.org/details/Designers-Choice-Collection-Clocks · https://archive.org/details/Designers-Choice-Collection-Human |
+| `sounds/escenas/candado-*`, `reloj-*`, `sellado-*`, `despierta-*` (mezclados con sonidos propios) | The Designer's Choice (Nicholas Judy); USC Cinema | CC0 | https://archive.org/details/Designers-Choice-Collection-Objects · https://archive.org/details/Designers-Choice-Collection-Clocks · https://archive.org/details/Designers-Choice-Collection-Ice · https://archive.org/details/SSE_Library_CHAINS · https://archive.org/details/Red_Library_Tools |
+| `sounds/escenas/vapor-*` | USC Cinema | CC0 | https://archive.org/details/SSE_Library_WATER · https://archive.org/details/SSE_Library_MACHINES |
 
 ## Referencias de la novela gráfica
 

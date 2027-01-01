@@ -21,6 +21,7 @@ Maren (alegre): Cuatro monedas. Estás subiendo de precio.
 [pausa]
 [fondo: talleres]
 [música: talleres]
+[sonido: VAPOR_VALVULAS]
 [entra: Corvin Dast (neutral) derecha]
 Corvin ha madrugado. Por primera vez no se sienta con ustedes. Detrás de él hay cajas abiertas, llenas de candados.
 Corvin Dast (neutral): Me preguntaron para qué eran. Les debo la frase que faltaba.
@@ -79,6 +80,7 @@ Hob Calder (alegre): La cuadrilla ya te fía. Yo todavía pido recibo.
 [fin]
 Silba hacia las calderas. Un capataz joven trae una carta envuelta en un trapo.
 [entra: {caldera} izquierda]
+[sonido: VAPOR_CHORRO]
 Del sello sube un vapor espeso que huele a caldo.
 Hob Calder (neutral): {caldera}. Nos calentó el café todos estos años. Todos estos hoy. Cuídalo.
 Hob Calder (alegre): Otra de su clase ocupa el sitio. Esta quiere ver mundo.
@@ -150,6 +152,7 @@ Hob Calder (duda): ¿Por favor?
 Tesa (neutral): Por favor.
 Detrás de las otras cajas, debajo de una lona, hay una que pesa menos.
 Tesa (sorpresa): Esta no lleva candados. Lleva cartas. Con el candado puesto.
+[música: triste]
 Hay cientos, apretadas y apagadas. Mili pasa un dedo por el canto, y ninguna se inmuta. Detrás hay más cajas iguales.
 En la tapa hay dos etiquetas, una encima de otra. Dos banderas distintas. A Hob se le va la sonrisa.
 Hob Calder (tristeza): Eso va para el frente. Para los dos lados.
@@ -168,6 +171,7 @@ Bram (neutral): Bram va contigo. Pero Bram se lo va a preguntar mucho tiempo.
 [sale: Bram]
 [fin]
 [si: mano cerrada]
+[sonido: VAPOR_ESCAPE]
 Te pones junto a Dast. Hob suelta el aire como una caldera que por fin descarga.
 Hob Calder (alegre): Mañana. Voy a comprar pan de mañana.
 [sale: Hob Calder]
@@ -176,6 +180,7 @@ Corvin Dast (neutral): Yo cargo con eso. Ahora lo cargamos entre dos.
 Tesa (enojo): Creí que los sentías.
 [sonido: DRAG_BACK]
 Tesa (tristeza): ¿Oyes a Tic? Yo tampoco. A él nadie le ha puesto un candado. Se ha callado solo.
+[sonido: CANDADO_CIERRA]
 Los cierran esa misma tarde, caldera por caldera y rueda por rueda. Los sellos se apagan con un chasquido muy limpio.
 Mili va contando y, hacia el treinta, deja de contar.
 [si: bandera candado_lira=puesto]

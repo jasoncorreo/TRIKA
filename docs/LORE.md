@@ -132,4 +132,3 @@ final. Después se puede empezar una **nueva travesía** con otras respuestas.
 
 - Bardin, Vesna, Maren y Varek pasan a la versión nueva. Varek ya no es el antagonista: es neutral y puede cambiar. El antagonista de la temporada es Corvin Dast.
 - El cuervo encadenado se llama Corax y es de Dast. Ulu es de cristal, más cálida y juguetona.
-- Lo anterior se conserva en `docs/LORE_LINEAS.md`.

@@ -4,6 +4,8 @@ Cada compilación queda aquí (la más nueva arriba). Se hace con `npm run compi
 
 | Versión | Fecha y hora (Costa Rica) | Qué cambió | Pruebas |
 |---|---|---|---|
+| 010127.1659 | 2027-01-01 16:59 | Limpieza y orden de la carpeta (pedido del usuario): lo que ya no se usa pasa a BORRAR, fuera de git; los documentos sueltos, a docs; y se retiran cinco sonidos que el juego no usaba. Música: «Tapped Piano» pasa a la música tenebrosa | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
+| 010127.1635 | 2027-01-01 16:35 | Música propia para cada personaje y momento de la Historia (25 pistas) y 15 efectos de escena: candado, reloj, vapor, sellado y carta que despierta | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 010127.1625 | 2027-01-01 16:25 | El juego de cartas queda sin habilidades (decisión del usuario): fuera de la partida, Mazos, Álbum, ayuda, Aprender, Modo básico y datos; recuadro «Carta» con la carta ampliada; Aprender tiene 22 lecciones y conserva el progreso; la Ulu violeta, seria | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 010127.1559 | 2027-01-01 15:59 | Ulu estrena diseño: lechuza de cristal con plumas curvas, gema y bandas en las patas, en sus dos colores y con todos sus gestos; retocados los cuadros donde aparece (estatua sin rostro, sótano de las estatuas y despertar del tablero) | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 010127.1537 | 2027-01-01 15:37 | Historia, capítulo 11: la Mentora del hombre de la capucha es ahora una grulla negra, con dibujo y textos nuevos | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |

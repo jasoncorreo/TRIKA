@@ -1,7 +1,7 @@
 "use strict";
 
 /**
- * APRENDER (fase 2, 17-dic-2026): las 22 lecciones guiadas, en 5 bloques (la de habilidades se quitó el 1-ene-2027). Los TEXTOS son los aprobados de TUTORIAL_BORRADOR.md (se corrigen aquí);
+ * APRENDER (fase 2, 17-dic-2026): las 22 lecciones guiadas, en 5 bloques (la de habilidades se quitó el 1-ene-2027). Los TEXTOS son los aprobados de docs/TUTORIAL_BORRADOR.md (se corrigen aquí);
  * las pocas frases de enlace que no estaban en el borrador llevan la marca «enlace» en un comentario. Formato de lecciones, escenas, pasos y
  * condiciones: cabecera de js/juego/tutorial_logica.js (Game.TutorialLogica). Controlador: js/juego/tutorial.js; prueba: test/prueba_tutorial.js
  * (juega la `solucion` de cada escena con el motor real).
@@ -553,7 +553,7 @@ Game.LECCIONES = (function() {
 
 Game.BLOQUES_APRENDER = [{titulo: "Lo esencial"}, {titulo: "Ganar"}, {titulo: "El maná"}, {titulo: "Bonos"}, {titulo: "Maestría"}];
 
-/** Textos comunes de la pantalla de Aprender (aprobados en TUTORIAL_BORRADOR.md). */
+/** Textos comunes de la pantalla de Aprender (aprobados en docs/TUTORIAL_BORRADOR.md). */
 Game.TEXTOS_APRENDER = {
 	siguiente: "Siguiente", reintentar: "Reintentar", saltar: "Saltar lección", salir: "Salir",
 	fallo1: "¡Casi! Prueba otra vez.", fallo2: "¡Uy, qué cerca! Mira, te doy una pista.",

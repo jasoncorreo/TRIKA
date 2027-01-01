@@ -105,7 +105,7 @@ Con los precios de Yei del 25-dic-2026. Desde el 26-dic-2026 solo se vende hasta
 
 - El simulador compra todo lo que alcanza; quien ahorra para una rara compra menos cartas.
 - Cada carta se compra una sola vez. Las que da la historia no se venden (`Game.Economia.soloSeGana`).
-- **Pendiente de Yei:** la lista de cómo se consigue cada carta (mazo inicial, duelos, eventos, tienda y eventos especiales). La lista de personajes para definir está en `PERSONAJES.md`.
+- **Pendiente de Yei:** la lista de cómo se consigue cada carta (mazo inicial, duelos, eventos, tienda y eventos especiales). Las fichas vigentes de los personajes están en `aventura/npcs.json` y `aventura/extras.json`.
 
 ### Inventos de los guionistas que Yei debe aprobar o cambiar
 

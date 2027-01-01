@@ -4,7 +4,7 @@ Solo cuando el usuario lo pida: cada imagen gasta cupo de su cuenta de ChatGPT (
 
 ## Ilustraciones de cartas
 
-1. **Elegir criaturas.** Conviene completar sets: así se abren mazos hechos enteros (`ASIGNACION_MAZOS.md`).
+1. **Elegir criaturas.** Conviene completar sets: así se abren mazos hechos enteros (`docs/ASIGNACION_MAZOS.md`).
 2. **Escribir su indicación** en `indicaciones_cartas.txt`, una línea por criatura, en inglés: `id|qué se ve / frame of material del marco`. Fiel a su mito, sin parecerse a diseños de otros juegos. Los cíclopes piden «exactly ONE single huge eye» o salen con dos.
 3. **Generar:** `node tools/arte/chatgpt/cartas.js --n 50 --hilos 3`. Si se acaba el cupo, espera y sigue solo. Con `AVISO` marca las que no tienen fondo transparente o no son redondas.
 4. **Revisar a ojo** lo que deja en `tools/arte/originales/revisar/`: `node tools/arte/chatgpt/hoja.js hoja.png 256 6 <archivos>`. Para rehacer una, borrar su archivo de `revisar/`, corregir la indicación y usar `--ids`.

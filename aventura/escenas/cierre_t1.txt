@@ -137,6 +137,7 @@ Mili (duda): ¿Se parece a mí?
 Maren (tristeza): Nada. Ella se callaba a veces.
 Mili le pasa los brazos por el cuello. No le cabe el sombrero, así que se lo quita y se lo pone ella.
 [sonido: CRYSTAL]
+[sonido: DESPIERTA]
 En el regazo de Maren, una de las cinco cartas se enciende. Muy poco. Como una ventana en la que alguien se acaba de levantar.
 [sale: Mili]
 Las otras cuatro miran hacia el camino. No tienen ojos, y aun así miran hacia el camino.
@@ -237,7 +238,7 @@ El Gran Torneo sigue esperando. Muy arriba, las luces de la Convocatoria no se h
 Ulu (duda): Cuando vuelvas a sentarte aquí, ¿a quién quieres tener al lado?
 [pausa]
 [fondo: molen_noche]
-[música: vn_tensa]
+[música: liebre_cara]
 El fuego ya son brasas y todos duermen. Alguien cruza el camino. Solo tú lo ves.
 [entra: Mujer de la liebre derecha]
 [entra: Liebre blanca izquierda]

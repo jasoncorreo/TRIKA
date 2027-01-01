@@ -1307,78 +1307,28 @@
   ]
  },
  "musica": {
-  "moxy": [
-   "menu3",
-   "menu2"
-  ],
-  "mapa": [
-   "calma1",
-   "calma4",
-   "menu3"
-  ],
-  "molen": [
-   "menu1",
-   "menu4"
-  ],
-  "umbra": [
-   "calma2",
-   "calma5"
-  ],
-  "santuarios": [
-   "calma4",
-   "calma6"
-  ],
-  "ferrum": [
-   "menu2",
-   "bgm3"
-  ],
-  "talleres": [
-   "bgm9",
-   "bgm13"
-  ],
-  "sotano": [
-   "calma7",
-   "calma3"
-  ],
-  "mercado": [
-   "menu3",
-   "menu2"
-  ],
-  "tienda": [
-   "menu2",
-   "menu4"
-  ],
-  "vn_tranquila": [
-   "calma1",
-   "calma5"
-  ],
-  "vn_tensa": [
-   "calma3",
-   "bgm14"
-  ],
-  "torre_abierta": [
-   "bgm12",
-   "bgm7"
-  ],
-  "torre_cerrada": [
-   "bgm13",
-   "bgm11"
-  ],
-  "arena": [
-   "bgm12",
-   "bgm10"
-  ],
-  "hielo": [
-   "calma6",
-   "calma3"
-  ],
-  "fuego": [
-   "bgm11",
-   "bgm9"
-  ],
-  "veneno": [
-   "calma7",
-   "bgm14"
-  ]
- }
+		"moxy": ["escena21", "escena22"],
+		"mapa": ["calma1", "calma4", "menu3"],
+		"molen": ["menu1", "menu4"],
+		"umbra": ["calma2", "calma5", "escena1", "escena2", "escena3", "escena4", "escena5"],
+		"santuarios": ["calma4", "calma6"],
+		"ferrum": ["escena7", "escena8", "escena9", "escena10"],
+		"talleres": ["bgm9", "bgm13"],
+		"sotano": ["calma7", "calma3"],
+		"mercado": ["menu3", "menu2"],
+		"tienda": ["menu2", "menu4"],
+		"vn_tranquila": ["calma1", "calma5"],
+		"vn_tensa": ["calma3", "bgm14"],
+		"torre_abierta": ["bgm12", "bgm7"],
+		"torre_cerrada": ["bgm13", "bgm11"],
+		"arena": ["bgm12", "bgm10"],
+		"hielo": ["calma6", "calma3"],
+		"fuego": ["bgm11", "bgm9"],
+		"veneno": ["calma7", "bgm14"],
+		"liebre": ["escena11", "escena12", "escena13", "escena6"],
+		"liebre_cara": ["escena11"],
+		"capucha": ["escena14", "escena15", "escena16", "escena17"],
+		"gemelas": ["escena18", "escena19", "escena20"],
+		"triste": ["escena23", "escena24", "escena25"]
+	}
 }

@@ -125,7 +125,7 @@ Game.BancoUI = {
 				U.sec("Cartas", U.fila([U.b("muestra", "", "Álbum de muestra", {nota: "Todas las cartas, con sus estados y cómo se revelan"})]));
 		},
 		sonido: function() {
-			var U = Game.BancoUI, b = U.b, M = Game.MUSICA_ARCHIVOS || {}, S = Game.SONIDO_LUGARES || {}, T = {calma: "Música tranquila", partida: "Música de partida", intensa: "Música del desenlace", menu: "Música de menú", victoria: "Victoria", derrota: "Derrota"}, silencio = Game.isMuted ? '<p class="av-falta">El sonido está en silencio. Actívalo en Opciones → Sonido o con la tecla M.</p>' : "";
+			var U = Game.BancoUI, b = U.b, M = Game.MUSICA_ARCHIVOS || {}, S = Game.SONIDO_LUGARES || {}, T = {calma: "Música tranquila", partida: "Música de partida", intensa: "Música del desenlace", menu: "Música de menú", escena: "Música de la Historia", victoria: "Victoria", derrota: "Derrota"}, silencio = Game.isMuted ? '<p class="av-falta">El sonido está en silencio. Actívalo en Opciones → Sonido o con la tecla M.</p>' : "";
 			var nombre = function(u) { return u.replace(/^.*\//, "").replace(/\.[^.]+$/, ""); };
 			return silencio + U.fila([b("callar", "", "Parar", {clase: "oro"})]) +
 				U.sec("Música", Object.keys(T).map(function(k) { var l = M[k] || []; return U.lista("m:" + k, T[k], l.length, function() { return U.fila(l.map(function(u) { return b("pista", u, nombre(u), {si: U.suena === u}); })); }); }).join("")) +

@@ -1,6 +1,6 @@
 "use strict";
 
-/* CRIATURAS y su vínculo: CARTA -> CRIATURA (lógica pura, sin DOM; 22-dic-2026). Reglas y campos: DICCIONARIO_DATOS.md.
+/* CRIATURAS y su vínculo: CARTA -> CRIATURA (lógica pura, sin DOM; 22-dic-2026). Reglas y campos: docs/DICCIONARIO_DATOS.md.
  * La base TRIKA (SQL Server) es la única fuente. `npm run base` genera js/datos/criaturas.js (todas las criaturas, cada una con su
  * carta; 0 = sin asignar). Aquí no se escribe ningún vínculo. El juego de cartas no tiene habilidades (decisión del usuario, 1-ene-2027).
  * En el navegador queda como global `Vinculos`; en Node, require('../js/motor/vinculos.js').

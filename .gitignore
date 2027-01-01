@@ -65,3 +65,5 @@ tools/sonido/propuesta_mundo/
 
 # Muestras de música y efectos de la Aventura (26-dic-2026), pendientes de aprobar (tools/sonido/preparar_aventura.py)
 tools/sonido/propuesta_aventura/
+# Lo que ya no se usa, para que Yei lo revise y lo borre (puede tener material privado: nunca a git)
+BORRAR/

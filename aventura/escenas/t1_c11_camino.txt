@@ -15,7 +15,7 @@ El camino de vuelta es largo. Bram lleva una mano vendada y no la menciona. Mare
 Mili (alegre): ¿Qué le dice una uva verde a una morada? ¡Respira, respira!
 [entra: Bram (alegre) izquierda]
 Bram se ríe muchísimo. Un poco más de lo que pide el chiste.
-[música: vn_tensa]
+[música: capucha]
 Se callan los grillos. Todos a la vez.
 [entra: encapuchado (neutral) derecha]
 Delante hay alguien de pie, con una capucha blanca. Nadie lo ha visto llegar. Estaba.
@@ -45,17 +45,19 @@ encapuchado (duda): Saca tus cartas. A ver qué tenías de especial.
 
 === derrota
 [fondo: camino_noche]
-[música: vn_tensa]
+[música: capucha]
 [entra: encapuchado (neutral) derecha]
+[sonido: SELLADO]
 Tus cartas se apagan. No una por una. Todas.
 [incluye: camino_despedida]
 
 === derrota: vuelco
 [fondo: camino_noche]
-[música: vn_tensa]
+[música: capucha]
 [entra: encapuchado (duda) derecha]
 Lo tenías. Lo viste en tu lado de la mesa, y por un momento lo viste también en su cara.
 Entonces suspira, como quien se agacha a por algo que se le ha caído, y pone una carta más.
 encapuchado (neutral): Qué cerca, ¿verdad? Siempre dejo que lo parezca.
+[sonido: SELLADO]
 Tus cartas se apagan. No una por una. Todas.
 [incluye: camino_despedida]

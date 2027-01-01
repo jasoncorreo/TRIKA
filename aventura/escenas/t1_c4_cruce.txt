@@ -110,7 +110,7 @@ Al momento está roncando. La que sigue despierta es Pyra.
 Pyra (duda): Lo hace todas las noches. Le digo que ahí abajo no hay nada. Dice que por eso escucha.
 [pausa]
 [fondo: torre_dos_sombras]
-[música: vn_tensa]
+[música: liebre]
 Lejos de aquí, en lo alto de una torre, un hombre habla solo. O eso parece.
 Corvin Dast: Umbra vuelve a tener luz. Los faroles, el molino. Alguien los despierta sin candado.
 La lámpara dibuja dos sombras en la pared. Él solo es una.

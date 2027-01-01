@@ -16,6 +16,7 @@ A Mili la mira más rato. A ella no le dice nada.
 encapuchado (neutral): Vuelvan a casa. Cierren la puerta. No servirá, pero se duerme mejor.
 [sale: encapuchado]
 Se va por donde ustedes venían, sin prisa. La grulla negra lleva la cabeza vuelta. Mira a Ulu hasta que ya no se la ve.
+[música: vn_tranquila]
 Vuelven los grillos.
 Mili (duda): Ulu, ¿quién era?
 Ulu (duda): …

@@ -18,9 +18,11 @@ Otto (neutral): Ahora sé que la hora nos llega a todos. No es triste. Por eso v
 > Preguntarle qué hora es (confianza otto +1)
 > Quedarte un rato escuchando los relojes (respeto otto +1)
 [si: opción 1]
+[sonido: RELOJ_CUERDA]
 Otto saca su reloj de bolsillo y, esta vez, lo lee.
 Otto (alegre): Es ahora. Siempre es ahora. Qué despiste el mío.
 [si no]
+[sonido: RELOJ_TICTAC]
 Cada reloj va a lo suyo. Otto cierra los ojos y sonríe.
 Otto (alegre): ¿Lo oyes? Lo de ayer ya sonó. Lo de mañana, todavía no. Esto, sí.
 [fin]

@@ -16,6 +16,7 @@ Humo de cobre, tejados de chapa y una torre con un reloj enorme. Marca las siete
 [entra: Bram (sorpresa) izquierda]
 [entra: Pyra (neutral) centro]
 Bram (sorpresa): En Hollund le dijeron a Bram que ese reloj nunca falla.
+[sonido: RELOJ_ENGRANAJE]
 El minutero tiembla, avanza un paso... y vuelve a las siete.
 Desde abajo sube una voz cansada: «Buenos días. Hay avena. Otra vez».
 Pyra (sorpresa): ¡Pero si está atardeciendo! No me gusta. No me gusta nada.
@@ -42,7 +43,7 @@ Ulu (habla): Vamos a necesitar más pan.
 [pausa]
 [fondo: plaza_reloj]
 [música: ferrum]
-[sonido: LESSON_STEP]
+[sonido: RELOJ_HORA]
 El gran reloj marca las siete. Un panadero saca su pan, lo huele, lo mete y lo vuelve a sacar.
 [entra: Bram (alegre) izquierda]
 Bram (alegre): ¡Qué ciudad! Bram lleva tres desayunos y ninguno cuenta.
@@ -210,7 +211,8 @@ Nadie recuerda haberle pedido que viniera. Nadie le pide que se vaya.
 [bandera: corvin=viaja]
 [pausa]
 [fondo: vitral_luna]
-[música: vn_tensa]
+[música: liebre]
+[sonido: RELOJ_TICTAC]
 Las siete, otra vez. En un pasillo de Ferrum, alguien espera al otro lado de un vitral.
 ???: ¿Ya te escuchan?
 Corvin Dast: Mejor que ayer. Aunque para ellos ayer es hoy.

@@ -105,7 +105,7 @@ Ulu (habla): Puedes romperlo o dejarlo. Tú decides.
 > Romper el candado (mano abierta; confianza bram_kessel +2; bandera candado_lira=roto)
 > Dejarlo puesto (mano cerrada; respeto rhea_vorn +1; bandera candado_lira=puesto)
 [si: mano abierta]
-[sonido: CRYSTAL]
+[sonido: CANDADO_ABRE]
 [entra: {candado} centro]
 El hierro cede. El sello prende, y una brisa limpia recorre toda la loma.
 Ulu (celebra): ¡Ahí está! La siento otra vez. ¡Está contenta!

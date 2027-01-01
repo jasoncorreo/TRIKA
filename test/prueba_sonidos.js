@@ -38,6 +38,9 @@ prueba('cada clave de Game.Sound tiene un archivo existente en sounds/', () => {
 		const f = path.join(root, S[k][0]);
 		if (!fs.existsSync(f)) throw new Error(k + ': falta ' + S[k][0]);
 		const b = fs.readFileSync(f);
+		if (/^sounds\/escenas\/[a-z0-9-]+\.mp3$/.test(S[k][0])) {   // los de las escenas de la Historia van en mp3 (pesan diez veces menos)
+			eq(b.length > 2000 && (b.toString('ascii', 0, 3) === 'ID3' || b[0] === 0xFF), true, k + ' es MP3'); continue;
+		}
 		eq(b.toString('ascii', 0, 4) + b.toString('ascii', 8, 12), 'RIFFWAVE', k + ' es WAV');
 		eq(b.readUInt16LE(22), 1, k + ' mono'); eq(b.readUInt32LE(24), 44100, k + ' 44,1 kHz'); eq(b.readUInt16LE(34), 16, k + ' 16 bits');
 	}
@@ -252,7 +255,7 @@ prueba('tools/musica.js: lista por orden numérico (bgm2 < bgm10), ignora otros 
 		const l = musicaTool.listar(dir);
 		eq(l.partida.join(','), ['bgm1.ogg', 'bgm2.mp3', 'BGM3.WAV', 'bgm10.wav'].map(n => 'sounds/musica/' + n).join(','), 'partida');
 		eq(l.menu.join(','), ['menu1.wav', 'menu2.mp3', 'menu10.wav'].map(n => 'sounds/musica/' + n).join(','), 'menú');
-		eq(JSON.stringify(musicaTool.listar(path.join(dir, 'no_existe'))), '{"partida":[],"calma":[],"menu":[],"intensa":[],"victoria":[],"derrota":[]}', 'carpeta inexistente');
+		eq(JSON.stringify(musicaTool.listar(path.join(dir, 'no_existe'))), '{"partida":[],"calma":[],"menu":[],"intensa":[],"victoria":[],"derrota":[],"escena":[]}', 'carpeta inexistente');
 		const src = musicaTool.generar(l);
 		eq(src.charCodeAt(0) === 0xFEFF || src.includes('\r'), false, 'LF y sin BOM');
 		eq(/^\/\/ GENERADO por tools\/musica\.js/.test(src), true, 'cabecera');
@@ -263,8 +266,8 @@ prueba('tools/musica.js: lista por orden numérico (bgm2 < bgm10), ignora otros 
 prueba('js/datos/musica.js: listas con nombres bgmN/menuN que existen; se carga antes de sound.js en index.html y test/entorno.js', () => {
 	const L = sb.Game.MUSICA_ARCHIVOS;
 	eq(Array.isArray(L.partida) && Array.isArray(L.menu), true, 'dos listas');
-	for (const u of L.partida.concat(L.menu, L.intensa, L.victoria, L.derrota)) {
-		if (!/^sounds\/musica\/(bgm|calma|menu|intensa|victoria|derrota)\d+\.(wav|mp3|ogg)$/i.test(u)) throw new Error('nombre inesperado: ' + u);
+	for (const u of L.partida.concat(L.menu, L.intensa, L.victoria, L.derrota, L.escena)) {
+		if (!/^sounds\/musica\/(bgm|calma|menu|intensa|victoria|derrota|escena)\d+\.(wav|mp3|ogg)$/i.test(u)) throw new Error('nombre inesperado: ' + u);
 		if (!fs.existsSync(path.join(root, u))) throw new Error('falta ' + u);
 	}
 	for (const f of ['index.html', 'test/entorno.js']) {
