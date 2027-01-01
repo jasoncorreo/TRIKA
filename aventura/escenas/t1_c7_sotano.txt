@@ -1,11 +1,38 @@
 [título: El sótano del reloj]
 
 === antes
+[fondo: plaza_reloj]
+[música: ferrum]
+[incluye: grupo_alcanza]
+[incluye: maren_alcanza]
+[entra: Tesa (neutral) derecha]
+[entra: Mili (neutral) izquierda]
+Tesa trabaja debajo de una escalera. Cada herramienta tiene pintada en la pared su propia sombra.
+Se ha quitado el brazo de bronce para apretarle un tornillo. Cada vez que lo suelta, sale rodando.
+Mili (sorpresa): ¡Se te ha caído! ¿Duele? ¿Muerde? ¿Puedo tocarlo?
+Tesa (neutral): No. No. Sí.
+Mili le da la mano, muy formal.
+Mili (alegre): Mucho gustoso.
+El brazo vuelve a rodar. Tesa lo para con el codo. No mira a nadie.
+[elección: t1_c7_brazo]
+> Sujetarlo sin decir nada (confianza tesa +1)
+> Esperar a que lo pida (respeto tesa +1)
+[si: opción 1]
+Tesa no levanta la vista. Al cabo de un rato te pasa la llave siguiente, como si siempre hubieras estado ahí.
+[si no]
+No lo pide. Lo sujeta con la rodilla, aprieta el tornillo y entonces te mira.
+Tesa (neutral): Has esperado. Casi nadie espera.
+[fin]
+El brazo encaja con un chasquido. Abre los dedos, de uno en uno.
+Tesa (neutral): Al principio tenía tres. Para una cuchara basta.
+Mili (duda): ¿Y para dar la mano?
+Tesa se lo piensa como si fuera un cálculo.
+Tesa (alegre): Nadie lo había probado.
+Tesa (neutral): El contrapeso baja a las siete. Es ahora. Siempre es ahora.
+[pausa]
 [fondo: sotano_estatuas]
 [música: sotano]
 [sonido: DRAG_BACK]
-[incluye: grupo_alcanza]
-[incluye: maren_alcanza]
 La escalera del contrapeso baja mucho más de lo que sube la torre. Corvin se queda arriba.
 Dice que las cosas enterradas suelen tener un motivo.
 [entra: Bram (alegre) izquierda]

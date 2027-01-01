@@ -91,6 +91,22 @@ Tam (neutral): Yo cuido los faroles. Para que encuentre el camino cuando vuelva.
 Tam (tristeza): Va a preguntar qué hice yo. Y yo tengo que tener algo que decirle.
 Ulu (habla): Valiente es quien enciende la luz aunque le tiemble la mano.
 Tam se endereza una chapa del pecho. Tarda un poco en volver a hablar.
+[pausa]
+[fondo: sendero_faroles]
+[música: vn_tranquila]
+[entra: Tam (neutral) derecha]
+Tam se sienta bajo un farol y saca un papel muy doblado.
+Tam (neutral): El parte de la noche. Se lo mando a mi hermano. Los oficiales mandan partes.
+Tam (neutral): «Sendero: en orden. Sabotaje: resuelto. Novedades: ninguna».
+Ulu (duda): ¿Y el ojo no cuenta?
+Tam (enojo): El ojo no es una novedad. Es un ojo.
+Cerilla se posa en el papel, justo encima de «ninguna», y no se mueve.
+Tam (enojo): ¡Cerilla! ¡Retirada!
+Cerilla no se retira.
+Tam (tristeza): Él siempre escribe que está bien. En todas las cartas. Bien, bien, bien.
+Ulu (habla): Quizá espera a que alguien empiece.
+Tam tarda mucho. Tacha «ninguna» y escribe debajo, con letra muy pequeña: «Hoy me dieron. Me dolió».
+Tam (neutral): Me ha entrado humo del farol. En los ojos. Pasa mucho en este puesto.
 Tam (neutral): Otra cosa. Ayer alguien me ofreció un candado para este farol.
 Tam (tristeza): Traía una red al hombro. Le dije que lo iba a pensar.
 

@@ -92,6 +92,23 @@ Pyra (duda): Mejor a tu lado que enfrente. Eso lo he pensado yo. Con mucho miedo
 Pyra (alegre): Y así somos más para mirar atrás. Yo miro atrás todo el rato.
 [fin]
 [pausa]
+[fondo: cruce_caminos]
+[música: vn_tranquila]
+[entra: Bram (alegre) izquierda]
+[entra: Pyra (neutral) centro]
+Acampan bajo el árbol del cruce. Cocina Bram, porque nadie hace sopa como Bram.
+Bram (alegre): ¡Receta secreta! Agua, sal y valor.
+Pyra (duda): Falta la sopa.
+Se la comen toda. Hace frío, y está caliente.
+Pyra (duda): ¿Quién vigila? Yo no puedo. Yo veo cosas. Ahí hay una. Ah. Es la lechuza.
+Ulu (celebra): Me han llamado cosas peores.
+Bram (alegre): ¡Duerman! Bram vigila. A Bram no le hace falta dormir.
+Se tumba sin quitarse los guantes. Antes pega la oreja al suelo y se queda así, muy quieto.
+Le preguntas qué oye.
+Bram (neutral): Nada. Eso es lo bueno.
+Al momento está roncando. La que sigue despierta es Pyra.
+Pyra (duda): Lo hace todas las noches. Le digo que ahí abajo no hay nada. Dice que por eso escucha.
+[pausa]
 [fondo: torre_dos_sombras]
 [música: vn_tensa]
 Lejos de aquí, en lo alto de una torre, un hombre habla solo. O eso parece.

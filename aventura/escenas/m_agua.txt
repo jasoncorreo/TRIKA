@@ -79,6 +79,27 @@ Maren (alegre): Una pelusa.
 [pausa]
 [fondo: costa]
 [música: vn_tranquila]
+[entra: Maren (neutral) derecha]
+Antes de cenar, Maren va al banco de caracolas. Dice que va todas las tardes.
+Maren (neutral): Una cada tarde. Para que sepan que aquí sigue habiendo alguien.
+Sopla. El mar hace lo suyo.
+[entra: Mili (duda) centro]
+Mili (duda): ¿Y contestan?
+Maren (alegre): Hoy no.
+[sale: Mili]
+[entra: Bram (alegre) izquierda]
+Bram (alegre): ¡Es que hay que soplar con ganas!
+Bram sopla. Suena como una vaca que se ha perdido. Pyra pide perdón al mar.
+[sale: Bram]
+[entra: Ivo (neutral) izquierda]
+Ivo (neutral): En Fulgor se llama una vez. Quien quiere venir, viene.
+Maren (neutral): ¿Y quien no puede?
+Ivo le da vueltas a la caracola. Tarda. Luego sopla, muy bajo, y la deja en su sitio con cuidado.
+Ulu (habla): Que no contesten no quiere decir que no te hayan oído.
+Coco se guarda la más pequeña en el chaleco. Maren lo ve. Por una vez, no le dice nada.
+[pausa]
+[fondo: costa]
+[música: vn_tranquila]
 Esa noche hay sopa, porque Maren tiene una olla y opiniones sobre la sal.
 [entra: Ivo (neutral) izquierda]
 [entra: Maren (alegre) derecha]

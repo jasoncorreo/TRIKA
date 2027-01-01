@@ -168,6 +168,13 @@ Tesa te mira. Es la primera vez en muchos días.
 [fin]
 Ivo se sienta. Tesa le llena un cuenco y se lo tiende con el brazo de bronce, porque no se quema.
 Saca del bolsillo una bolsita de castañas.
+[si: bandera ivo_permiso=si]
+[entra: Mili (sorpresa) centro]
+Con la bolsita sale un papel doblado en ocho, muy gastado. Mili lo reconoce antes que nadie.
+Mili (alegre): Lo ponía. Que vuelvas.
+[sale: Mili]
+Ivo vuelve a guardarse el papel. Las castañas, no.
+[fin]
 Ivo (tristeza): Las compro cada otoño. Por si se acordaba.
 Las mira un momento. Luego las echa a las brasas, una por una, hasta vaciar la bolsa.
 Ivo (neutral): Que le vaya bien.

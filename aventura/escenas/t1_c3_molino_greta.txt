@@ -71,6 +71,26 @@ Jengi se ríe con la boca llena de migas. Greta se queda mirándola.
 Greta (tristeza): Mi niño se reía así. Una fiebre se lo llevó, hace muchos años.
 Greta (neutral): Con Jengi, la casa volvió a hacer ruido.
 Ulu (habla): Lo que se ha querido mucho no se va del todo. Cambia de sitio.
+[pausa]
+[fondo: molino_greta]
+[música: vn_tranquila]
+Greta no deja que nadie se vaya de noche. Te hace la cama junto al horno, que todavía está tibio.
+Te despiertas tarde. Ulu está en la repisa, de espaldas. Se limpia la harina de una pluma. Luego, de otra. Muy seria.
+Te oye, y la pluma vuelve a su sitio como si nada.
+Ulu (duda): Estaba vigilando. La harina se mueve mucho de noche.
+Le preguntas si hiciste bien con la lluvia de Tam.
+Ulu (duda): No lo sé.
+Esperas el chiste. No llega.
+Ulu (habla): Sé lo que siente una carta. Lo que está bien no me lo dice ninguna.
+Ulu (duda): Tú crees que alguien lo sabe, ¿verdad? Alguien mayor. Con gafas.
+[entra: Greta (neutral) derecha]
+Greta (neutral): A mí no me miren. Yo solo sé de pan.
+Greta (alegre): Y mi primera hornada se la di a las gallinas. No la quisieron.
+Pone tres tazas de leche a calentar. Nadie vuelve a dormirse, y a nadie le importa.
+[pausa]
+[fondo: molino_greta]
+[música: vn_tranquila]
+[entra: Greta (neutral) derecha]
 Greta (neutral): Las pozas de la luna están abajo. Practica ahí. Y un consejo: mira bien quién pasa.
 Las aspas vuelven a girar. Greta te prepara un atado de bollos. Le hace un nudo, lo deshace y lo vuelve a hacer.
 Greta (neutral): Si llegas a Ferrum, hay un capataz. Me encargaba pan cada semana, y ha dejado de escribir.

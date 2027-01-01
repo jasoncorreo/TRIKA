@@ -143,6 +143,25 @@ Mili (sorpresa): ¿Y en Fulgor hay pan?
 Ivo se queda callado un rato.
 Ivo (duda): Castañas. En Fulgor hay castañas.
 [bandera: ivo=viaja]
+[pausa]
+[fondo: camino_ferrum]
+[música: vn_tranquila]
+[entra: Mili (duda) centro]
+[entra: Ivo (neutral) derecha]
+[entra: Bram (neutral) izquierda]
+Paran cuando ya no se ve el camino. Hay pan y una zanahoria. El papel de su mamá dice verdura, así que es para Mili.
+Mili (duda): ¿Y si la guardo? ¿Y si se la come el oso? ¿Y si da mala suerte?
+Ivo (neutral): Quien quiere ganar come lo que le ponen.
+Mili se la tiende. Ivo la mira. Se la come entera, muy recto, sin cambiar la cara.
+Bram (sorpresa): Bram ha visto piedras más contentas.
+Mili (duda): ¿Y a ti quién te escribió el permiso?
+Ivo (neutral): Nadie. No me hace falta.
+Mili (sorpresa): ¿Nadie nadie?
+Busca un lápiz mordido y escribe con la lengua fuera. Dobla el papel en ocho y se lo da.
+«Que coma castañas. Que no esté solo. Que vuelva. Mili».
+Ivo (duda): Esto no es un documento válido.
+Lo dobla por donde ya estaba doblado y se lo guarda en el bolsillo de dentro.
+[bandera: ivo_permiso=si]
 
 === derrota
 [fondo: camino_ferrum]
