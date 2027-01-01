@@ -2,12 +2,14 @@
  "nota": "Datos de enlace de la aventura. npcs: cinta del HUD, set del mazo hecho, mano que prefiere y color de la silueta. cartas: criatura del catálogo que representa a cada espíritu. fondos: tonos (cielo, medio, suelo) mientras no haya imagen. musica: pistas que ya están en el juego.",
  "npcs": {
   "ulu": {
+   "anonimo": "Lechuza de cristal",
    "corto": "ULU",
    "mazo": 0,
    "prefiere": "",
    "color": "#4f8fe6"
   },
   "milo": {
+   "anonimo": "Niña pelirroja",
    "corto": "MILI",
    "mazo": 11,
    "prefiere": "abierta",
@@ -22,6 +24,7 @@
    "aviso": "Captura todo lo que ve y no mira lo que deja descubierto. Espera tu momento."
   },
   "tam": {
+   "anonimo": "Niño farolero",
    "corto": "TAM",
    "mazo": 84,
    "prefiere": "abierta",
@@ -37,6 +40,7 @@
    "aviso": "Va a por los bonos y descuida las esquinas. Aprovéchalo."
   },
   "greta": {
+   "anonimo": "Molinera",
    "corto": "GRETA",
    "mazo": 8,
    "prefiere": "abierta",
@@ -53,6 +57,7 @@
    "aviso": "Quiere los Nexos. Si le quitas una esquina, pierde el ritmo."
   },
   "bram_kessel": {
+   "anonimo": "Pelirrojo de los guantes",
    "corto": "BRAM",
    "mazo": 1,
    "prefiere": "abierta",
@@ -68,12 +73,14 @@
    "aviso": "Ataca siempre. Tanto, que se olvida de cubrirse."
   },
   "maestra_odila": {
+   "anonimo": "Señora del libro",
    "corto": "ODILA",
    "mazo": 0,
    "prefiere": "",
    "color": "#8d8a7a"
   },
   "rhea_vorn": {
+   "anonimo": "Cazadora",
    "corto": "RHEA",
    "mazo": 47,
    "prefiere": "cerrada",
@@ -88,6 +95,7 @@
    "aviso": "Caza cartas. Prefiere capturar una tuya antes que cerrar una línea."
   },
   "tesa": {
+   "anonimo": "Mecánica",
    "corto": "TESA",
    "mazo": 64,
    "prefiere": "",
@@ -102,6 +110,7 @@
    "aviso": "Prepara sus líneas con dos jugadas de adelanto. Rómpeselas pronto."
   },
   "otto": {
+   "anonimo": "Relojero",
    "corto": "OTTO",
    "mazo": 100,
    "prefiere": "abierta",
@@ -117,6 +126,7 @@
    "aviso": "Parece despistado, pero cuenta cada punto de maná y casi nunca exhuma."
   },
   "hob_calder": {
+   "anonimo": "Capataz",
    "corto": "HOB",
    "mazo": 47,
    "prefiere": "",
@@ -132,6 +142,7 @@
    "aviso": "Empuja fuerte y no se cubre. Aguanta y tendrás tu hueco."
   },
   "cirel": {
+   "anonimo": "Anciana",
    "corto": "CIREL",
    "mazo": 70,
    "prefiere": "",
@@ -147,6 +158,7 @@
    "aviso": "Paciente como el hielo: no deja huecos y exhuma sin miedo."
   },
   "corvin_dast": {
+   "anonimo": "Hombre del cuervo",
    "corto": "DAST",
    "mazo": 100,
    "prefiere": "cerrada",
@@ -163,6 +175,7 @@
    "aviso": "Cierra puertas: bloquea tus líneas y protege las suyas."
   },
   "ivo_sarn": {
+   "anonimo": "Joven del halcón",
    "corto": "IVO",
    "mazo": 84,
    "prefiere": "cerrada",
@@ -179,30 +192,35 @@
    "aviso": "Refina cartas sin mirarlas. Maná no le faltará; cartas, quizá sí."
   },
   "nell": {
+   "anonimo": "Buhonera",
    "corto": "NELL",
    "mazo": 0,
    "prefiere": "abierta",
    "color": "#a8705c"
   },
   "edda_krell": {
+   "anonimo": "Mujer de la lupa",
    "corto": "EDDA",
    "mazo": 0,
    "prefiere": "",
    "color": "#5f8a5c"
   },
   "lotte_brenn": {
+   "anonimo": "Vendedora de sopa",
    "corto": "LOTTE",
    "mazo": 0,
    "prefiere": "abierta",
    "color": "#cf7d3c"
   },
   "lorne_vey": {
+   "anonimo": "Vendedor de estuches",
    "corto": "LORNE",
    "mazo": 0,
    "prefiere": "cerrada",
    "color": "#6b6480"
   },
   "novato_del_torneo": {
+   "anonimo": "Muchacho de la olla",
    "corto": "ROOKIE",
    "mazo": 11,
    "prefiere": "abierta",
@@ -218,6 +236,7 @@
    "aviso": "Coloca sin pensar en lo que deja descubierto. Tú sí míralo."
   },
   "oren": {
+   "anonimo": "Monje descalzo",
    "corto": "OREN",
    "mazo": 1,
    "prefiere": "",
@@ -235,6 +254,7 @@
    "aviso": "Se planta en las esquinas y espera. No le regales los Nexos."
   },
   "maren": {
+   "anonimo": "Capitana",
    "corto": "MAREN",
    "mazo": 8,
    "prefiere": "abierta",
@@ -249,6 +269,7 @@
    "aviso": "Encadena capturas y líneas, como una marea. Corta la primera ola."
   },
   "invocador_viento": {
+   "anonimo": "Hombre de las cuerdas",
    "corto": "WINDCALLER",
    "mazo": 64,
    "prefiere": "abierta",
@@ -264,6 +285,7 @@
    "aviso": "Captura y sigue adelante, sin cubrirse. Contesta cada golpe."
   },
   "vesna": {
+   "anonimo": "Mujer del glaciar",
    "corto": "VESNA",
    "mazo": 47,
    "prefiere": "cerrada",
@@ -279,6 +301,7 @@
    "aviso": "No deja nada descubierto y busca la Tríada. Vigila sus tres trazos."
   },
   "invocadora_tormentas": {
+   "anonimo": "Mujer del pararrayos",
    "corto": "STORMCALLER",
    "mazo": 100,
    "prefiere": "",
@@ -294,6 +317,7 @@
    "aviso": "Vive de los bonos y de las jugadas enormes. No le dejes montar una."
   },
   "brann": {
+   "anonimo": "Posadero",
    "corto": "BARDIN",
    "mazo": 70,
    "prefiere": "",
@@ -309,6 +333,7 @@
    "aviso": "Juega sus cartas grandes y se guarda las pequeñas. Le saldrá caro."
   },
   "invocador_desierto": {
+   "anonimo": "Anciano del pozo",
    "corto": "DUNECALLER",
    "mazo": 1,
    "prefiere": "",
@@ -325,6 +350,7 @@
    "aviso": "Es un muro: gasta poco y te cierra las líneas. Con calma."
   },
   "varek": {
+   "anonimo": "Hombre del farol",
    "corto": "VAREK",
    "mazo": 84,
    "prefiere": "",
@@ -350,6 +376,7 @@
    "aviso": "No le encuentro ningún hueco. Ninguno."
   },
   "encadenador": {
+   "anonimo": "Hombre de los candados",
    "corto": "CHAINBINDER",
    "mazo": 8,
    "prefiere": "cerrada",
@@ -364,6 +391,7 @@
    "secreto": true
   },
   "doxy": {
+   "anonimo": "Hechicera de orejas largas",
    "corto": "MOXY",
    "mazo": 100,
    "prefiere": "abierta",
@@ -379,6 +407,7 @@
    "aviso": "Con ella no sé si miente. Ten cuidado: no tengo ni idea de cómo juega."
   },
   "tik": {
+   "anonimo": "Gemela de rojo",
    "corto": "TIK",
    "mazo": 0,
    "prefiere": "abierta",
@@ -386,26 +415,29 @@
    "con": "tok"
   },
   "tok": {
+   "anonimo": "Gemela de azul",
    "corto": "TOK",
    "mazo": 0,
    "prefiere": "abierta",
    "color": "#5b9bea"
   },
   "anunciador": {
+   "anonimo": "Presentador",
    "corto": "FELIX",
    "mazo": 0,
    "prefiere": "abierta",
    "color": "#c23a78"
   },
-  "penny_fairweather": {"corto": "PENNY", "mazo": 0, "prefiere": "abierta", "color": "#4f86c6"},
-  "monty_flick": {"corto": "MONTY", "mazo": 0, "prefiere": "abierta", "color": "#c8903c"},
+  "penny_fairweather": {"anonimo": "Vendedora de billetes", "corto": "PENNY", "mazo": 0, "prefiere": "abierta", "color": "#4f86c6"},
+  "monty_flick": {"anonimo": "Hombre de mangas anchas", "corto": "MONTY", "mazo": 0, "prefiere": "abierta", "color": "#c8903c"},
   "quincy_tack": {
+   "anonimo": "Buhonero altísimo",
    "corto": "QUINCY",
    "mazo": 0,
    "prefiere": "cerrada",
    "color": "#5fa889"
   },
-  "celia": {"corto": "CELIA", "mazo": 0, "prefiere": "", "color": "#c9607a"},
+  "celia": {"anonimo": "Mujer de los ojos cerrados", "corto": "CELIA", "mazo": 0, "prefiere": "", "color": "#c9607a"},
   "paso_curioso": {
    "corto": "CAMINANTE",
    "mazo": 70,
@@ -443,6 +475,7 @@
    "aviso": "Se cubre bien y captura cuando puede. Aquí gana quien falla menos."
   },
   "isaura_cobre": {
+   "anonimo": "Mujer de la campana",
    "corto": "ISAURA",
    "mazo": 8,
    "prefiere": "",
@@ -457,6 +490,7 @@
    "aviso": "Va de frente y busca líneas. Córtale la tercera casilla y se enfría."
   },
   "rugo": {
+   "anonimo": "Concursante",
    "corto": "RUGO",
    "mazo": 8,
    "prefiere": "",
@@ -475,6 +509,7 @@
    "aviso": "Pega muy fuerte y no mira dónde. Cúbrete y déjalo gastar sus cartas grandes."
   },
   "lord_gideon": {
+   "anonimo": "Concursante",
    "corto": "GIDEON",
    "mazo": 100,
    "prefiere": "",
@@ -489,6 +524,7 @@
    "aviso": "Piensa de maravilla, pero sus cartas son flojas. En un choque directo ganas tú."
   },
   "lazuli": {
+   "anonimo": "Concursante",
    "corto": "CASCABEL",
    "mazo": 64,
    "prefiere": "",
@@ -500,6 +536,7 @@
    "aviso": "Juega al azar, con todos los elementos. No busques el truco: ella tampoco lo sabe."
   },
   "valeria": {
+   "anonimo": "Concursante",
    "corto": "VALERIA",
    "mazo": 70,
    "prefiere": "",
@@ -514,6 +551,7 @@
    "aviso": "Se encierra y espera. Ten paciencia y busca sus lados bajos."
   },
   "candy_pop": {
+   "anonimo": "Concursante",
    "corto": "CANDY POP",
    "mazo": 11,
    "prefiere": "",
@@ -524,6 +562,7 @@
    "aviso": "Ni ella sabe qué hará. Y no aceptes el caramelo rojo. El verde, menos."
   },
   "ventisca": {
+   "anonimo": "Concursante",
    "corto": "VENTISCA",
    "mazo": 84,
    "prefiere": "",
@@ -535,6 +574,7 @@
    "aviso": "Cartas de hielo y un plan distinto cada vez. Si sonríe, es que vas bien."
   },
   "rosalind": {
+   "anonimo": "Concursante",
    "corto": "ROSALIND",
    "mazo": 47,
    "prefiere": "",
@@ -547,6 +587,7 @@
    "aviso": "Bosque y tierra, sin plan fijo. Habla para distraerte: tú cuenta las casillas."
   },
   "ambar": {
+   "anonimo": "Concursante",
    "corto": "ÁMBAR",
    "mazo": 1,
    "prefiere": "",
@@ -563,6 +604,7 @@
    "aviso": "Juega como un alud: de frente y sin mirar. Cúbrete y contesta después."
   },
   "honey": {
+   "anonimo": "Concursante",
    "corto": "HONEY",
    "mazo": 6,
    "prefiere": "",
@@ -573,6 +615,7 @@
    "aviso": "Va de flor en flor, sin plan. Muy dulce, pero cuidado con el aguijón."
   },
   "billy": {
+   "anonimo": "Concursante",
    "corto": "BILLY",
    "mazo": 47,
    "prefiere": "",
@@ -587,6 +630,7 @@
    "aviso": "Cartas de veneno. No intentes entenderlo: mira el tablero."
   },
   "gideon_pod": {
+   "anonimo": "Concursante",
    "corto": "POD",
    "mazo": 11,
    "prefiere": "",
@@ -601,6 +645,7 @@
    "aviso": "Cartas de bosque y paciencia de jardinero. Córtale la línea antes de que crezca."
   },
   "alistair": {
+   "anonimo": "Concursante",
    "corto": "PENDELTON",
    "mazo": 100,
    "prefiere": "",
@@ -615,6 +660,7 @@
    "aviso": "De los más difíciles del sorteo: calcula cada hueco. No le regales ninguno."
   },
   "rowan": {
+   "anonimo": "Concursante",
    "corto": "ROWAN",
    "mazo": 84,
    "prefiere": "",
@@ -627,6 +673,7 @@
    "aviso": "Bosque y tierra, y casi ninguna pista. Cada partida la juega distinta."
   },
   "sparky": {
+   "anonimo": "Concursante",
    "corto": "SPARKY",
    "mazo": 1,
    "prefiere": "",
@@ -642,6 +689,7 @@
    "aviso": "Cartas de rayo y muchísima prisa. Espera a que se equivoque solo."
   },
   "hamish_bacon": {
+   "anonimo": "Hombre del cerdo",
    "mazo": 11,
    "prefiere": "abierta",
    "color": "#c27a5e",
@@ -656,6 +704,7 @@
    "aviso": "Juega lo primero que le gusta. Su cerdo se lo piensa más, pero no le hace caso."
   },
   "cedric": {
+   "anonimo": "Músico",
    "mazo": 6,
    "prefiere": "",
    "color": "#d0604f",
@@ -669,8 +718,9 @@
    },
    "aviso": "Ataca sin parar y no se cubre. Deja que haga ruido y busca el hueco."
   },
-  "cassandra": {"mazo":11,"prefiere":"","color":"#8ea4e0","elemento":5,"ia":{"pesos":{"threat":1.5,"exposure":1.6,"capture":0.8}},"aviso":"Espera y se cubre. No te desesperes: ve abriendo el hueco carta a carta."},
+  "cassandra": {"anonimo": "Adivina", "mazo":11,"prefiere":"","color":"#8ea4e0","elemento":5,"ia":{"pesos":{"threat":1.5,"exposure":1.6,"capture":0.8}},"aviso":"Espera y se cubre. No te desesperes: ve abriendo el hueco carta a carta."},
   "coralie_fisher": {
+   "anonimo": "Pescadora",
    "mazo": 84,
    "prefiere": "",
    "color": "#c9774f",
@@ -685,6 +735,7 @@
    "aviso": "Va a por las esquinas desde el principio. Quítale una y se le suelta la red."
   },
   "ruby_holloway": {
+   "anonimo": "Tabernera",
    "mazo": 1,
    "prefiere": "",
    "color": "#e0643c",
@@ -697,6 +748,7 @@
    "aviso": "Prepara jugadas que dan varios bonos a la vez. Corta la cadena antes de que crezca."
   },
   "locke": {
+   "anonimo": "Muchacho con prisa",
    "mazo": 11,
    "prefiere": "",
    "color": "#8f9bb0",
@@ -711,6 +763,7 @@
    "aviso": "Tiene muchísima prisa y juega lo primero que toca. Tómate tu tiempo."
   },
   "belladonna_flamel": {
+   "anonimo": "Alquimista",
    "mazo": 70,
    "prefiere": "",
    "color": "#5fae8a",
@@ -721,6 +774,7 @@
    "aviso": "Se fija en cómo juegas y te copia. Cambia de costumbres y la confundirás."
   },
   "thomas_vance": {
+   "anonimo": "Obispo",
    "mazo": 100,
    "prefiere": "",
    "color": "#9a7ad0",
@@ -735,6 +789,7 @@
    "aviso": "Se cubre muy bien y no tiene prisa. Hay que abrirle el hueco poco a poco."
   },
   "rusty_hamish": {
+   "anonimo": "Cocinero",
    "mazo": 47,
    "prefiere": "",
    "color": "#d98a4a",
@@ -748,6 +803,7 @@
    "aviso": "Calcula al milímetro y castiga cada descuido. No dejes lados bajos a la vista."
   },
   "owen_smith": {
+   "anonimo": "Herrero",
    "mazo": 100,
    "prefiere": "",
    "color": "#b08a66",
@@ -762,6 +818,7 @@
    "aviso": "Refina muchas cartas de su mano para pagar las grandes. Se queda sin opciones pronto."
   },
   "nora_croft": {
+   "anonimo": "Mujer de la cuerda",
    "mazo": 64,
    "prefiere": "",
    "color": "#a07be0",
@@ -772,6 +829,7 @@
    "aviso": "Nunca juega igual dos veces. Ni ella sabe qué hará, así que no intentes adivinarlo."
   },
   "otis_boone": {
+   "anonimo": "Pescador de rayos",
    "mazo": 100,
    "prefiere": "",
    "color": "#7fb068",

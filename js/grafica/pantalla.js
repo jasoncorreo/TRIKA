@@ -204,7 +204,8 @@ Game.hudNombre = function(owner) {
 		return {nombre: apodo || c, letra: apodo && apodo.length <= 8 ? c : "", colorPunto: col.punto, colorLetra: col.letra};
 	}
 	var lugar = (modo === "cpu" && !local && Game.Aventura && Game.Aventura.actual) ? Game.Aventura.npc(Game.Aventura.rival) : null;
-	if (lugar) return {nombre: lugar.corto, letra: lugar.corto.length <= 8 ? c : "", colorPunto: col.punto, colorLetra: col.letra};   // AVENTURA: el nombre del rival
+	if (lugar) lugar = Game.Aventura.sinNombre && lugar.corto !== Game.Nombres.ANONIMO ? "RIVAL" : lugar.corto;   // de quien no se ha presentado no se sabe el nombre
+	if (lugar) return {nombre: lugar, letra: lugar.length <= 8 ? c : "", colorPunto: col.punto, colorLetra: col.letra};   // AVENTURA: el nombre del rival
 	var nombre = mismaPC ? c : (local ? "TÚ" : (modo === "tutorial" ? "RIVAL" : "CPU"));
 	return {nombre: nombre, letra: mismaPC ? "" : c, colorPunto: col.punto, colorLetra: col.letra};
 };

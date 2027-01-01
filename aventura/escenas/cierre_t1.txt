@@ -86,7 +86,9 @@ Ulu (habla): Descansa, soldado. A él ya le basta con que seas Tam.
 Vesna: No había previsto estar aquí. He dejado de escribirlo antes.
 [sale: Vesna]
 [si no]
+[si: conoce vesna]
 Vesna envía una tarjeta. Declina con puntualidad y señala que el fuego está torcido.
+[fin]
 [fin]
 [si: postura brann=aliado|rival]
 [entra: Bardin (neutral) derecha]
@@ -102,7 +104,9 @@ Bardin (alegre): Basta con levantarse de la silla.
 [fin]
 [sale: Bardin]
 [si no]
+[si: conoce brann]
 En el horizonte, el cráter sigue encendido. Bardin no baja, pero deja verlo.
+[fin]
 [fin]
 [si: postura varek=aliado|rival]
 Varek no deja su pantano. Manda un frasco de agua, clara por primera vez en años, y una nota: «Dos hojas. No es por presumir».

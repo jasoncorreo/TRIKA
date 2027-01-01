@@ -10,6 +10,8 @@ const PERFIL = (() => { const G = {}; new Function('Game', fs.readFileSync(path.
 const MAX = {ulu: 90, dialogo: 170, narracion: 190, opcion: 60};
 // quien habla sin ser NPC: las guías astrales y la Voluntad. El nombre corto de un NPC también vale (Bram, Dast, Hob...).
 const VOCES = {matamoscas: 'Matamoscas', sibila: 'Sibila', volantin: 'Volantín', pyra: 'Pyra', tic: 'Tic', corax: 'Corax', zenit: 'Zenit', voluntad: 'La Voluntad', sombra: '???'};
+// y cómo sale cada uno hasta que se oye su nombre (Game.Nombres); los personajes lo llevan en extras.json, `anonimo`
+const VOCES_ANONIMAS = {matamoscas: 'Sapo con sombrero', sibila: 'Serpiente', volantin: 'Ardilla voladora', pyra: 'Salamandra', tic: 'Grillo de bronce', corax: 'Cuervo de hierro', zenit: 'Halcón dorado'};
 // LAS CARTAS NO HABLAN (regla de Yei, 26-dic-2026): los espíritus sellados entran en escena como carta (su clave en extras.json, «cartas») y nunca dicen nada.
 // Se muestran con su luz, «apagada» o con «candado»; lo que sienten lo cuentan Ulu o la narración.
 // Tampoco tienen nombre propio (regla de Yei, misma fecha): en las escenas se escribe {clave} y aquí se cambia por el nombre de su criatura en la base ({caldera} = Water Elemental).
@@ -73,6 +75,7 @@ function compilar(texto, id, C, err, elecciones) {
 		if ((m = /^visita (\d+)(\+?)$/.exec(c))) return r(['visita', +m[1], m[2] ? 1 : 0]);
 		if ((m = /^traves[ií]a (\d+)(\+?)$/.exec(c))) return r(['travesia', +m[1], m[2] ? 1 : 0]);
 		if ((m = /^venci[oó] (.+)$/.exec(c))) return r(['vencio', npc(m[1])]);
+		if ((m = /^conoce (.+)$/.exec(c))) return r(['conoce', quien(m[1])]);   // ya se ha oído su nombre
 		if (/^tras derrota$/.test(c)) return r(['trasDerrota']);
 		if ((m = /^superado (\S+)$/.exec(c))) return r(['superado', nodo(m[1])]);
 		if ((m = /^alcanza (\S+)$/.exec(c))) { if (!C.pasajes[m[1]]) mal('no existe el pasaje «' + m[1] + '» (aventura/economia.json)'); return r(['pasaje', m[1]]); }
@@ -168,10 +171,94 @@ function compilar(texto, id, C, err, elecciones) {
 	}
 	if (pila.length > 1) mal('falta [fin]');
 	if (!E.t) mal('falta [título: …]');
-	if (!E.s.antes && !E.s.ronda1) mal('falta la sección === antes');
+	if (!E.s.antes && !E.s.ronda1 && !Object.keys(E.s).some(k => /^presenta:/.test(k))) mal('falta la sección === antes');
+	Object.keys(E.s).forEach(k => presentar(E.s[k], C));
 	return E;
 }
 compilar.usos = [];
+
+// ---------------------------------------------------------------- nombres (pedido de Yei, 1-ene-2027)
+// Nadie sabe cómo se llama alguien hasta que lo oye. Cada frase lleva en `p` los nombres que enseña: los de quienes están en esa sección y se dicen en voz alta.
+const TITULOS = /^(Maestra|Lord|General|Pop|Mask)$/, LETRA = 'A-Za-zÁÉÍÓÚÜÑáéíóúüñ';
+/** Palabras por las que se reconoce a alguien: su nombre y su apellido, sin títulos ni oficios. */
+const palabras = nombre => nombre.split(',')[0].replace(/[«»]/g, '').split(' ').filter(x => /^[A-ZÁÉÍÓÚÑ]/.test(x) && x.length > 2 && !TITULOS.test(x));
+const suena = l => { const p = l.concat(l.map(x => x.toUpperCase())).join('|'); return l.length ? Object.assign(new RegExp('(^|[^' + LETRA + '])(' + p + ')(?![' + LETRA + '])'), {palabras: p}) : null; };
+/** {clave: expresión} de toda la gente, las voces y los Mentores con nombre. */
+function oidos(C) {
+	if (C.oidos) return C.oidos;
+	const o = {}; C.nombres = Object.assign({}, VOCES);
+	C.npcs.forEach(n => { C.nombres[n.id] = n.nombre; if (n.nombre !== '???' && !/^paso_/.test(n.id)) o[n.id] = suena(palabras(n.nombre)); });
+	json('aventura/fichas.json').mentores.forEach(m => { if (m.nombre && m.id !== 'ulu') { C.nombres[m.id] = m.nombre; o[m.id] = suena(palabras(m.nombre)); } });
+	Object.keys(VOCES_ANONIMAS).forEach(k => { o[k] = o[k] || suena(palabras(VOCES[k])); });
+	return (C.oidos = o);
+}
+/** Nombres que enseña una frase, de entre `l`: dicho en voz alta, con «se llama X» o, los Mentores, con «X, su ardilla, …». */
+function ensena(op, l, C) {
+	const O = oidos(C);
+	return l.filter(q => O[q] && O[q].test(op.t) && (op.q || new RegExp('se llaman? (' + O[q].palabras + ')').test(op.t) || !C.npcIds.has(q) && new RegExp('(' + O[q].palabras + '), (su|la|el) ').test(op.t)));
+}
+/** Marca en cada frase de una sección los nombres que enseña (`p`): los de quienes están en ella. */
+function presentar(ops, C) {
+	const hay = new Set();
+	recorrer(ops, op => { if ((op.o === 'entra' || op.o === 'di') && op.q) hay.add(op.q); });
+	recorrer(ops, op => {
+		const l = op.o === 'di' ? ensena(op, [...hay].filter(q => C.npcIds.has(q) || VOCES_ANONIMAS[q]), C) : [];
+		if (l.length) op.p = l;
+	});
+}
+/**
+ * La narración y las opciones no pueden llamar a nadie por un nombre que quien juega quizá no haya oído. Recorre una sección con lo que se sabe seguro al empezar
+ * (`sabe`, que no se toca), mira todas las ramas y devuelve lo que se sabe seguro al acabar; `mal(clave, texto)` recibe cada nombre adelantado.
+ */
+function adelantos(ops, sabe, C, mal) {
+	const O = oidos(C), todos = Object.keys(O), cruce = l => new Set([...l[0]].filter(x => l.every(y => y.has(x)))), con = (s, q) => { s.add(q); (C.mentorDe[q] || []).forEach(m => s.add(m)); };
+	let S = new Set(sabe), manos = {};
+	const mira = t => todos.forEach(q => { if (O[q] && !S.has(q) && O[q].test(t)) mal(q, t); });
+	ops.forEach(op => {
+		if (op.o === 'di') { ensena(op, todos, C).forEach(q => S.add(q)); if (!op.q) mira(op.t); }
+		else if (op.o === 'elige') op.l.forEach(x => mira(x.t));
+		else if (op.o === 'varia') S = cruce(op.l.map(x => adelantos(x, S, C, mal)));
+		else if (op.o === 'si') {
+			const a = new Set(S), b = new Set(S);
+			op.c.forEach(c => {   // lo que la propia condición da por sabido
+				if (c[0] === 'conoce' || c[0] === 'vencio' || (c[0] === 'postura' && c[2].indexOf('neutral') < 0)) con(a, c[1]);
+				if (c[0] === 'no' && c[1] === 'conoce' && op.c.length === 1) con(b, c[2]);
+				if (c[0] === 'superado') (C.sabidos[c[1]] || []).forEach(q => a.add(q));
+				if (c[0] === 'bandera') (BANDERAS[c[1]] || []).forEach(q => a.add(q));
+				if (c[0] === 'travesia' && c[1] > 1) todos.forEach(q => a.add(q));
+			});
+			const x = adelantos(op.a, a, C, mal), y = adelantos(op.b, b, C, mal);
+			S = cruce([x, y]);
+			if (op.c.length === 1 && op.c[0][0] === 'mano' && !op.b.length) { manos[op.c[0][1]] = x; if (manos.abierta && manos.cerrada) cruce([manos.abierta, manos.cerrada]).forEach(q => S.add(q)); }   // [si: mano abierta] … y [si: mano cerrada] … cubren todo
+		}
+	});
+	return S;
+}
+// banderas que solo se ponen al presentarse alguien, y capítulo que seguro se ha pasado al llegar a lo que no es un capítulo (sin él, el 5: ya se salió de Umbra)
+const BANDERAS = {moxy: ['doxy', 'matamoscas'], oso: ['remiendo']};
+const TRAS = {prologo: 0, entrenadores: 1, embaucador: 1, practica_novato_del_torneo: 1, t1_pozas: 1, t1_atajo_rio: 1, visita_gemelas: 2, t1_quemado: 2, t1_claro_santuarios: 3, visita_celia: 3, visita_doxy: 3, visita_buhonero: 4, tesoro_templo: 4, tesoro_desvan: 4, tesoro_pozo: 4, tesoro_cala: 4,
+	pasaje_ferrum: 6, trabajo_edda_krell: 7, torneo_anuncio: 7, copa_campana: 7, t1_mercado: 7, t1_relojeria: 7, t1_tejados: 7, t1_canales: 7, expedicion_astillero: 8, t1_galeria_horas: 7, t1_pararrayos: 8, cierre_t1: 10};
+/** Todos los nombres adelantados de la temporada, siguiendo el orden de los capítulos. @return {Array<string>} */
+function nombresAdelantados(C, esc) {
+	const N = C.nodos, out = [], nada = () => {}, seguro = [new Set(['ulu'])], lugar = {};
+	C.mentorDe = {}; C.sabidos = {};
+	json('aventura/fichas.json').mentores.forEach(m => { if (m.de && m.nombre) C.mentorDe[m.de] = (C.mentorDe[m.de] || []).concat(m.id); });
+	Object.keys(N).forEach(k => { lugar[N[k].escena] = N[k]; });
+	Object.keys(N).forEach(k => { if (esc[N[k].escena]) C.sabidos[k] = [...adelantos(esc[N[k].escena].s.antes, new Set(), C, nada)]; });
+	Object.keys(N).filter(k => N[k].capitulo).sort((a, b) => N[a].capitulo - N[b].capitulo).forEach(k => {
+		const s = esc[N[k].escena].s; let v = adelantos(s.antes, seguro[seguro.length - 1], C, nada), libre = false;
+		recorrer(s.antes, op => { if (op.o === 'superado') libre = true; });
+		if (!libre) Object.keys(s).filter(x => /^victoria/.test(x)).forEach(x => { v = adelantos(s[x], v, C, nada); });   // para seguir hay que ganar
+		seguro.push(v);
+	});
+	Object.keys(esc).forEach(id => {
+		const s = esc[id].s, n = TRAS[id] !== undefined ? TRAS[id] : lugar[id] && lugar[id].capitulo ? lugar[id].capitulo - 1 : 5, base = id === 'prologo' ? new Set() : seguro[Math.min(n, seguro.length - 1)];
+		const mal = k => (q, t) => out.push(id + ' (' + k + '): la narración llama «' + (C.nombres[q] || q) + '» a alguien cuyo nombre quizá no se ha oído: ' + t.slice(0, 70));
+		const tras = s.antes ? adelantos(s.antes, base, C, mal('antes')) : new Set([...base].concat(s.ronda1 ? ['anunciador'] : []));
+		Object.keys(s).filter(k => k !== 'antes').forEach(k => adelantos(s[k], k === 'otra_travesia' ? new Set(Object.keys(oidos(C))) : k === 'victoria:otto' ? adelantos(s['victoria:tesa'], tras, C, nada) : tras, C, mal(k)));
+	});
+	return [...new Set(out)];
+}
 
 /** Recorre las operaciones, también dentro de los bloques. */
 function recorrer(ops, f) { ops.forEach(op => { f(op); if (op.o === 'si') { recorrer(op.a, f); recorrer(op.b, f); } if (op.o === 'varia') op.l.forEach(x => recorrer(x, f)); }); }
@@ -208,6 +295,7 @@ function construir(soloArchivos) {
 			['antes', 'repetir'].forEach(s => { let d = 0; recorrer(x.s[s], op => { if (op.o === 'duelo' && op.q === k) d = 1; }); if (!d) err.push(r.escena + ' (' + s + '): falta [duelo: ' + k + ']'); });
 			if (r.aviso.length > MAX.ulu || PROHIBIDO.test(r.aviso + r.acercarse)) err.push('visita ' + k + ': aviso (máximo ' + MAX.ulu + ' letras)');
 		});
+		nombresAdelantados(C, esc).forEach(x => err.push(x));
 		mercaderes(C, esc, err);
 		bazar(C, err);
 		fichas(C, err);
@@ -332,14 +420,14 @@ function escribir(r) {
 	C.npcs.forEach(n => {
 		const e = x.npcs[n.id], o = {nombre: n.nombre.replace(/^Invocador de paso: (.)/, (m, a) => a.toUpperCase()), region: n.region, rango: n.rango, guia: n.guia ? n.guia.split(',')[0] : '', quien: n.motivacion, rasgos: n.rasgos, mano: n.ante_la_mano, f: n.frases};
 		if (n.tienda) o.tienda = n.tienda;
-		npcs[n.id] = Object.assign(o, {corto: e.corto || n.nombre.split(' ')[0].toUpperCase(), mazo: e.mazo, prefiere: e.prefiere, color: e.color}, e.aviso ? {aviso: e.aviso} : {}, e.elemento ? {elemento: e.elemento} : {}, e.elemento2 ? {elemento2: e.elemento2} : {}, e.gusta ? {gusta: e.gusta} : {}, e.mana ? {mana: e.mana} : {}, MAZOS[n.id] ? {cartas: MAZOS[n.id].map(q => parseInt(q, 10))} : {}, e.secreto ? {secreto: 1} : {}, e.con ? {con: e.con} : {}, e.ia ? {ia: e.ia} : {});
+		npcs[n.id] = Object.assign(o, {corto: e.corto || n.nombre.split(' ')[0].toUpperCase()}, e.anonimo ? {anonimo: e.anonimo} : {}, {mazo: e.mazo, prefiere: e.prefiere, color: e.color}, e.aviso ? {aviso: e.aviso} : {}, e.elemento ? {elemento: e.elemento} : {}, e.elemento2 ? {elemento2: e.elemento2} : {}, e.gusta ? {gusta: e.gusta} : {}, e.mana ? {mana: e.mana} : {}, MAZOS[n.id] ? {cartas: MAZOS[n.id].map(q => parseInt(q, 10))} : {}, e.secreto ? {secreto: 1} : {}, e.con ? {con: e.con} : {}, e.ia ? {ia: e.ia} : {});
 	});
 	const J = o => sinNombre(JSON.stringify(o)), lista = (n, o) => n + ' = {\n' + Object.keys(o).map(k => '\t' + J(k) + ': ' + J(o[k])).join(',\n') + '\n};\n';
-	fs.writeFileSync(path.join(RAIZ, 'js/datos/npcs.js'), CAB + lista('Game.NPCS', npcs) + lista('Game.VOCES', VOCES) + lista('Game.CARTAS_HISTORIA', x.cartas) + lista('Game.FONDOS', x.fondos) + lista('Game.FIGURAS', x.figuras) + lista('Game.MUSICA_LUGARES', x.musica) +
+	fs.writeFileSync(path.join(RAIZ, 'js/datos/npcs.js'), CAB + lista('Game.NPCS', npcs) + lista('Game.VOCES', VOCES) + lista('Game.VOCES_ANONIMAS', VOCES_ANONIMAS) + lista('Game.CARTAS_HISTORIA', x.cartas) + lista('Game.FONDOS', x.fondos) + lista('Game.FIGURAS', x.figuras) + lista('Game.MUSICA_LUGARES', x.musica) +
 		'Game.HITOS = ' + J(C.hitos) + ';\nGame.ECONOMIA = ' + J(json('aventura/economia.json')) + ';\nGame.CODICE = ' + J(json('aventura/codice.json')) + ';\nGame.ENCARGOS = ' + J(C.encargos) + ';\nGame.BAZAR = ' + J(Object.assign({}, C.bazar, {nota: undefined})) + ';\nGame.CHISMES = ' + J(Object.assign({}, json('aventura/chismes.json'), {nota: undefined})) + ';\nGame.LECTURAS = ' + J(Object.assign({}, json('aventura/lecturas.json'), {nota: undefined})) + ';\nGame.FICHAS = ' + J(Object.assign({}, json('aventura/fichas.json'), {nota: undefined})) + ';\nGame.REPARTO = ' + J(require('./reparto.js').paraJuego(json('aventura/reparto.json'))) + ';\nGame.conGuia(Game.NPCS); Game.conGuia(Game.HITOS); Game.conGuia(Game.VOCES); Game.conGuia(Game.BAZAR); Game.conGuia(Game.FICHAS); Game.conGuia(Game.CHISMES); Game.conGuia(Game.LECTURAS);\n', 'utf8');
 	fs.writeFileSync(path.join(RAIZ, 'js/datos/escenas.js'), CAB + lista('Game.ESCENAS', r.esc) + 'Game.conGuia(Game.ESCENAS);\n', 'utf8');
 }
-module.exports = {construir, compilar, contexto, recorrer, tapados};
+module.exports = {construir, compilar, contexto, recorrer, tapados, nombresAdelantados};
 
 if (require.main === module) {
 	const arg = process.argv.slice(2), comprobar = arg[0] === '--comprobar', r = construir(comprobar ? arg.slice(1) : null);

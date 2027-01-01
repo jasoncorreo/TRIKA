@@ -7,6 +7,7 @@
 Un pozo, una roca, un viejo sentado como si la roca le debiera algo.
 [entra: Dunecaller (neutral) derecha]
 Dunecaller: Mmm. Visita. Siéntate, te doy la mitad.
+Dunecaller: Dunecaller. Con una vez basta.
 Te tiende la cantimplora.
 [elección: tierra_agua]
 > Beber y devolverle su parte (confianza invocador_desierto +1; mano abierta)

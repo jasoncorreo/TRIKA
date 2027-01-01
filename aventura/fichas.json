@@ -190,7 +190,7 @@
  "mentores": [
   {"id": "ulu", "de": "", "nombre": "Ulu", "que": "Una lechuza de cristal", "paginas": [
    {"t": "La tuya. «A ti te tocó la de las plumas», dijo, y pidió perdón por el estornudo. Cuando alguien despierta a las cartas, la Gran Voluntad le envía un Mentor. No todos se dejan ver. Ella es que no sabe esconderse."}]},
-  {"id": "remiendo", "de": "milo", "nombre": "Remiendo", "alias": "El oso de Mili", "nombre_si": {"o": ["bandera:oso=busca", "bandera:oso=listo"]}, "que": "Un oso de peluche viejo", "imagen": "oso", "paginas": [
+  {"id": "remiendo", "de": "milo", "nombre": "Remiendo", "alias": "El oso de Mili", "nombre_si": {"o": ["bandera:oso=busca", "bandera:oso=listo", "lugar:umbra/camino"]}, "que": "Un oso de peluche viejo", "imagen": "oso", "paginas": [
    {"t": "Tiene un ojo de botón colgando de un hilo y no se fía de nadie. Mili dice que hoy está «enojoso». Ulu jura que la miró. En serio: la miró."},
    {"si": {"o": ["bandera:oso=busca", "bandera:oso=listo"]}, "imagen": "remiendo_gigante", "t": "Cuando Mili corre peligro se vuelve más alto que los faroles, se la sube al hombro con muchísimo cuidado y después ruge. Ella no sabe cómo se llama. Le dice Remiendo, porque está roto."},
    {"si": "bandera:oso=listo", "t": "Le cosieron el ojo entre dos, y quedó torcido. Al terminar puso una pata de trapo en tu mano. Eso no se lo hace a nadie, ni a Tam, que le llevó galletas."}]},

@@ -6,7 +6,7 @@
 [música: tienda]
 Estuches de hierro en fila, todos con etiqueta. Aquí ni las moscas se salen del renglón.
 [entra: Lorne Vey (neutral) derecha]
-Lorne Vey (neutral): Puesto del Cerrojo. Los pies detrás de la raya, por favor.
+Lorne Vey (neutral): Lorne Vey, Puesto del Cerrojo. Los pies detrás de la raya, por favor.
 [si: fama temible]
 Lorne Vey (alegre): He oído de usted. Le guardé la silla sin astillas.
 [si no]
@@ -33,6 +33,7 @@ Lorne Vey (neutral): Pase al mostrador. Con garantía.
 Ollas, faroles de retazos y vapor. La feria abre cuando la plaza cree que duerme.
 [entra: Lotte Brenn (alegre) derecha]
 Lotte Brenn (alegre): ¡Calientito! Arrímese al vapor, que hay sopa.
+Lotte Brenn (alegre): Soy Lotte. La sopa todavía no tiene nombre.
 [si: fama temible]
 Lotte Brenn (alegre): Media feria dice que no toque su mazo. La otra media pide verlo.
 [si no]

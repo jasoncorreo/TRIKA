@@ -8,6 +8,9 @@ Piedra clara, ni una brizna de hierba. Alguien barre una losa que ya está limpi
 [entra: Oren (neutral) derecha]
 Oren (alegre): Qué alegría. Quítate el polvo. Y la prisa.
 Ulu (habla): Se refiere a las botas. Creo. Sacude todo, por si acaso.
+[si: no conoce oren]
+Oren (alegre): Soy Oren. Y sí: a las botas.
+[fin]
 [si: superado nexoN]
 Oren: Ya estuviste en el norte. Traes escarcha en las botas y menos ruido en la cabeza.
 [si no]

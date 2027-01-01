@@ -11,6 +11,9 @@ Oren (alegre): Qué alegría verte. El santuario del oeste habla bien de tus bot
 [si no]
 Oren: Baja la voz. Este santuario repite lo que oye.
 [fin]
+[si: no conoce oren]
+Oren (alegre): Soy Oren. Dilo bajito, o lo oirás tres veces.
+[fin]
 [sonido: HOVER]
 El eco dice «vuelve». Tiene la voz de Oren. Él no ha abierto la boca.
 Ulu (duda): Eso no lo has dicho ahora.

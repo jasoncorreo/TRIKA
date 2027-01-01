@@ -66,8 +66,8 @@ prueba('duelo suelto: paga y cobra como un invocador de paso, no cuenta para el 
 });
 prueba('pantalla: su cara en el mapa, un botón para practicar que nunca es el principal, y la ficha dice que es opcional', () => {
 	let n = 0; for (let i = 1; i < 60; i++) {
-		const v = base(UMBRA, 40, i * 4321), l = P.lista(v), h = U.htmlMapa('umbra', v, 'umbra/molen'); eq((h.match(/av-depaso/g) || []).length, l.length);
-		l.forEach(x => { const b = U.acciones(x.nodo, v).filter(y => y.npc === x.npc); eq([b.length, b[0].k, !!b[0].oro, /^Practicar: /.test(b[0].t)], [1, 'combatir', false, true]); cierto(U.acciones(x.nodo, v).length > 1); const f = U.htmlRival(x.nodo, v); cierto(/De paso\./.test(f) && /No hace falta para la historia/.test(f) && f.indexOf(G.NPCS[x.npc].nombre) > 0); cierto(h.indexOf('de paso: ' + P.nombre(x.npc)) > 0 && !/undefined|NaN/.test(h + f)); n++; });
+		const v = base(UMBRA, 40, i * 4321), l = P.lista(v), c0 = U.htmlMapa('umbra', v, 'umbra/molen'); l.forEach(x => { cierto(c0.indexOf(x.npc + '.webp') < 0 && U.acciones(x.nodo, v).some(y => y.t === 'Practicar con alguien de paso') && U.htmlRival(x.nodo, v).indexOf(G.NPCS[x.npc].nombre) < 0, 'sin conocer'); v.npcs[x.npc] = {visto: 1}; }); const h = U.htmlMapa('umbra', v, 'umbra/molen'); eq((h.match(/av-depaso/g) || []).length, l.length);
+		l.forEach(x => { const b = U.acciones(x.nodo, v).filter(y => y.npc === x.npc); eq([b.length, b[0].k, !!b[0].oro, /^Practicar: /.test(b[0].t)], [1, 'combatir', false, true]); cierto(U.acciones(x.nodo, v).length > 1); const f = U.htmlRival(x.nodo, v); cierto(/De paso\./.test(f) && /No hace falta para la historia/.test(f) && f.indexOf(G.NPCS[x.npc].nombre) > 0); cierto(h.indexOf('de paso: ' + G.Nombres.quien(x.npc, v)) > 0 && !/undefined|NaN/.test(h + f)); n++; });
 	}
 	cierto(n > 12, 'casos ' + n); Object.keys(G.NPCS).filter(P.es).forEach(q => cierto(fs.existsSync(path.join(raiz, 'img/aventura/caras/' + q + '.webp')), 'cara de ' + q)); eq(Object.keys(G.NPCS).filter(P.es).length, 29);
 });

@@ -64,6 +64,8 @@ Una anciana está sentada entre las sombras. Tiene escarcha en la capa, como si 
 Cirel (neutral): Ya te vi. Y antes también. Bajas más despacio que la otra vez.
 [si no]
 Cirel (neutral): Ya te vi. Mucho antes de que bajaras.
+Cirel (neutral): Cirel.
+Nadie sabe si se presenta o si pide algo.
 [fin]
 [fondo: sotano_murales]
 Detrás de ella, la pared entera está pintada. Son murales, y son muy viejos.

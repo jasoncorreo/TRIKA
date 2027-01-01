@@ -9,6 +9,7 @@ En una descansa un manto de lana color ceniza. Tiene el borde encendido y no se 
 [entra: Bardin (neutral) derecha]
 Bardin: Arrima la silla. Esa no. Esa está ocupada.
 Ulu (duda): Está vacía.
+Bardin (alegre): Me llamo Bardin. El fuego ya te conocía; yo, no.
 Bardin: Es de un muchacho que pagaba la cena con leña. Aquí aprendió a jugar.
 Bardin (alegre): Perdía contra mí todas las noches. Ascua lo celebraba con fuego. Tres juegos de cortinas.
 Bardin: Luego fue el último campeón.

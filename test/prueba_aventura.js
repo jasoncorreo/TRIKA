@@ -270,6 +270,7 @@ prueba('reparto: cada carta con su origen y ninguna demasiado rara; las que da l
 
 prueba('cartas de los rivales: la primera al vencerlo, las demás por retos, de una en una y en su orden; perder no da nada; las hazañas dan la suya', () => {
 	limpio(); const l = G.REPARTO.rivales.milo, tengo = i => G.Album.estado(l[i][1]) === 'obtenida', gana = (g, mas) => A.alTerminar(resumen('umbra/molen', 'milo', g, mas)), suya = r => r.cartas.filter(x => x.rival);
+	cierto(!/Su carta|Mili/.test(G.MapaUI.htmlRival('umbra/molen', A.leer())), 'antes de conocerla, no'); { const w = A.leer(); w.npcs.milo = {visto: 1}; A.guardar(w); }
 	cierto(/Su carta/.test(G.MapaUI.htmlRival('umbra/molen', A.leer())) && /una de sus cartas/.test(G.MapaUI.htmlRival('umbra/molen', A.leer())), 'la ficha lo dice');
 	eq(suya(gana(-1)).length, 0); let r = gana(1, {vidaFinal: 20, exhumaciones: 0, motivo: 'nexos', turnosPropios: 4}); eq([suya(r).map(x => x.id), tengo(0), tengo(1)], [[l[0][1]], true, false], 'una por duelo');
 	cierto(/Siguiente reto/.test(G.FinPartida.htmlAventura(r)) && /te confía una carta/.test(G.FinPartida.htmlAventura(r)), 'pantalla final'); eq(G.Album.leer().cartas[l[0][1]].o, 'Duelo: ' + G.NPCS.milo.nombre);
@@ -402,10 +403,10 @@ prueba('rival que espera en un lugar (campo retador, con datos de prueba): solo 
 	A.nodo(T).retador = {npc: I, escena: 'reto_prueba', tras: 'cierre_t1', aviso: 'Hay luz en la Torre del Reloj.', acercarse: 'Acercarse a la mesa'};
 	G.ESCENAS.reto_prueba = {t: 'Prueba', s: {antes: abre.concat(dice('Antes.'), {o: 'duelo', q: I}), repetir: abre.concat(dice('Otra vez.'), {o: 'duelo', q: I}), victoria: abre.concat(dice('Ganaste.')), derrota: abre.concat(dice('Perdiste.'))}};
 	const suyos = v => U.acciones(T, v).filter(x => x.npc === I).map(x => x.t), sigue = () => { for (let i = 0; i < 400 && NU.abierta(); i++) if (NU.paso.tipo === 'elige') NU.elegir(0); else NU.saltar(); };
-	A.ids('ferrum').forEach(id => { if (!/tejados|mercado|galeria/.test(id)) v.superados.push(id); }); v.superados.push('veneno', 'vuelta'); v.mano = 'abierta'; v.contadores.jugadas = 9; v.vistas['prologo:antes'] = v.vistas['t1_c9_torre:antes'] = 1;
+	v.nombres.push(I); A.ids('ferrum').forEach(id => { if (!/tejados|mercado|galeria/.test(id)) v.superados.push(id); }); v.superados.push('veneno', 'vuelta'); v.mano = 'abierta'; v.contadores.jugadas = 9; v.vistas['prologo:antes'] = v.vistas['t1_c9_torre:antes'] = 1;
 	eq([A.retador(T, v), A.retadorNuevo(v), suyos(v)], [null, null, []], 'antes del cierre no está'); cierto(!/presentado|Ivo/.test(U.htmlPanel(T, v)), 'ni se insinúa'); A.guardar(v);
 	U.abrir(T); eq(NU.S.escena, 'cierre_t1'); sigue(); cierto(/Torre del Reloj/.test(U.saludo), 'la guía avisa al acabar el cierre');
-	let h = U.htmlPanel(T, U.v); cierto(/No se ha presentado/.test(h) && !/Ivo/.test(h) && /Aprendiz/.test(h) && h.split('Si pierdes').length === 3, 'sin nombre, pero con lo que hay en juego'); eq(U.acciones(T, U.v).filter(x => x.oro).map(x => x.npc), [I]);
+	let h = U.htmlPanel(T, U.v); cierto(/Alguien que aún no conoces/.test(h) && !/Ivo|Aprendiz/.test(h) && h.split('Si pierdes').length === 3, 'sin nombre, pero con lo que hay en juego'); eq(U.acciones(T, U.v).filter(x => x.oro).map(x => x.npc), [I]);
 	eq(A.npcDe(T, U.v), 'corvin_dast', 'el duelo de siempre sigue ahí'); U.ver(T); U.accion('combatir', I); eq([NU.S.escena, NU.S.sec], ['reto_prueba', 'antes']); sigue(); eq([A.actual, A.rival, A.nivel()], [T, I, 'APRENDIZ']);
 	let r = A.alTerminar(resumen(T, I, -1)); cierto(r.escena && !r.primera && r.premio.mueve <= 0); eq([A.leer().pendiente, A.escenaPendiente(A.leer()).escena], [{nodo: T, sec: 'derrota', npc: I}, 'reto_prueba']); U.abrir(T); eq([NU.S.escena, NU.S.sec], ['reto_prueba', 'derrota']); sigue(); eq(A.leer().pendiente, null);
 	eq(suyos(U.v), ['Volver a combatir: Ivo Sarn']); cierto(/Ivo Sarn/.test(U.htmlPanel(T, U.v))); U.accion('combatir', I); eq(NU.S.sec, 'repetir'); sigue();
@@ -424,7 +425,7 @@ prueba('Moxy errante: desde el capítulo 3, tras unas victorias y en un lugar ya
 		v = listo(); A.azar = () => 0.98; let n = 0; while (!v.visita && n++ < 40) { v.contadores.ganadas++; A.sortearVisita(v); } cierto(v.visita && n < 20, 'tarde o temprano sale: ' + n);
 		A.azar = () => 0;
 		for (const gana of [1, -1]) {
-			A.guardar(listo()); U.abrir('umbra/molen'); cierto(/^En Greenland hay alguien discutiendo con un sapo/.test(U.saludo), 'la guía avisa: ' + U.saludo); eq(suyas(U.v), ['umbra/molen']); cierto(/ visita/.test(U.htmlMapa('umbra', U.v, '')), 'se ve en el mapa'); let h = U.htmlPanel('umbra/molen', U.v); cierto(/No se ha presentado/.test(h) && !/Moxy/.test(h), 'sin nombre');
+			A.guardar(listo()); U.abrir('umbra/molen'); cierto(/^En Greenland hay alguien discutiendo con un sapo/.test(U.saludo), 'la guía avisa: ' + U.saludo); eq(suyas(U.v), ['umbra/molen']); cierto(/ visita/.test(U.htmlMapa('umbra', U.v, '')), 'se ve en el mapa'); let h = U.htmlPanel('umbra/molen', U.v); cierto(/Alguien que aún no conoces/.test(h) && !/Moxy/.test(h), 'sin nombre');
 			U.accion('combatir', D); eq([NU.S.escena, NU.S.sec, G.Novela.fondoDe('umbra/molen')], ['visita_doxy', 'antes', NU.S.fondo], 'en el lugar'); sigue(); eq([A.actual, A.rival], ['umbra/molen', D]); eq(A.leer().banderas.moxy, 'si', 'ya se presentó');
 			let r = A.alTerminar(resumen('umbra/molen', D, 0)); eq(r.moxy, undefined, 'un empate no decide'); cierto(/Revancha/.test(G.FinPartida.htmlAventura(r)) && A.leer().visita);
 			const cr = A.leer().nudos; r = A.alTerminar(resumen('umbra/molen', D, gana)); h = G.FinPartida.htmlAventura(r); v = A.leer(); cierto(!/Revancha|undefined/.test(h) && !/quitado|perdiste \d/i.test(h), h);

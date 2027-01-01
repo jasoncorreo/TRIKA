@@ -17,7 +17,7 @@ Game.Mercaderes = {
 	de: function(id) { return Object.prototype.hasOwnProperty.call(Game.AVENTURA_MERCADERES, id) ? Game.AVENTURA_MERCADERES[id] : null; },
 	ids: function() { return Object.keys(Game.AVENTURA_MERCADERES); },
 	/** «Tik y Tok», «Quincy Tack»: el nombre del puesto. */
-	nombre: function(npc) { var N = Game.NPCS[npc], c = N && N.con && Game.NPCS[N.con]; return N ? N.nombre + (c ? " y " + c.nombre : "") : ""; },
+	nombre: function(npc, v) { var N = Game.NPCS[npc], n = function(q) { return v ? Game.Nombres.de(q, v) : Game.NPCS[q].nombre; }; return N ? n(npc) + (N.con ? " y " + n(N.con) : "") : ""; },
 	/** Quien está ahora en ese lugar, o "". */
 	en: function(nodo, v) { return Game.Mercaderes.ids().filter(function(id) { return v.mercaderes[id] && v.mercaderes[id].nodo === nodo; })[0] || ""; },
 	visto: function(id, v) { return !!(v.mercaderes[id] && v.mercaderes[id].v); },

@@ -198,7 +198,7 @@ Game.NovelaUI = {
 	htmlHistorial: function(l) {
 		var U = Game.NovelaUI;
 		return '<div class="nv-panel"><h2>Historial</h2><div class="nv-lista" tabindex="0">' + l.map(function(x) {
-			return x.q ? '<p class="' + (x.q === "tu" ? "tu" : "") + '"><b>' + U.esc(Game.Aventura.nombreDe(x.q)) + "</b> " + U.esc(x.t) + "</p>" : '<p class="narra">' + U.esc(x.t) + "</p>";
+			return x.q ? '<p class="' + (x.q === "tu" ? "tu" : "") + '"><b>' + U.esc(x.a || Game.Aventura.nombreDe(x.q)) + "</b> " + U.esc(x.t) + "</p>" : '<p class="narra">' + U.esc(x.t) + "</p>";
 		}).join("") + '</div><button type="button" class="oro" data-nv="cerrar-hoja">Volver a la escena</button></div>';
 	},
 	htmlAjustes: function() {
@@ -379,9 +379,9 @@ Game.NovelaUI = {
 	decir: function(p, turno) {
 		var U = Game.NovelaUI, caja = U.uno(".nv-caja"), n = U.uno(".nv-nombre"), lector = U.uno(".nv-lector"), g = U.uno(".nv-guia"), esGuia = p.q === "ulu", ms = U.quieto() ? 0 : U.VELOCIDADES[U.ajustes.vel][1], N = Game.NPCS[p.q];
 		if (caja) caja.className = "nv-caja" + (p.q ? (p.q === "tu" ? " tu" : "") : U.S.cuento ? " narra cuento" : " narra") + (esGuia ? " guia" : "");
-		if (n) { n.textContent = p.q ? Game.Aventura.nombreDe(p.q) : ""; if (n.style) n.style.borderColor = (N && N.color) || ""; }
+		if (n) { n.textContent = p.a || (p.q ? Game.Aventura.nombreDe(p.q) : ""); if (n.style) n.style.borderColor = (N && N.color) || ""; }
 		if (g) g.innerHTML = Game.Trika.svg(esGuia ? p.e : "habla", U.S.mano || Game.Postura.mano(U.S.v));
-		if (lector) lector.textContent = (p.q ? Game.Aventura.nombreDe(p.q) + ": " : "") + p.t;
+		if (lector) lector.textContent = (p.q ? (p.a || Game.Aventura.nombreDe(p.q)) + ": " : "") + p.t;
 		U.texto = p.t;
 		U.letras = ms ? 0 : p.t.length;
 		U.pintarTexto();

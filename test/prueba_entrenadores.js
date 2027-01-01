@@ -34,7 +34,7 @@ prueba('solo salen cuando su lugar está superado; antes no hay ni rastro de ell
 });
 prueba('no tapan nada: el lugar conserva todo lo que ya ofrecía, en el mismo orden, y entrenar nunca es la acción principal', () => {
 	for (const id of LUGARES) for (const paso of [0, 77, 4321, 99991, 7654321]) {
-		const v = base(TODO, {paso}), con = U.acciones(id, v); delete T[id]; const q = P.entrenador(id, v), sin = U.acciones(id, v); eq(q, ''); T[id] = GUARDA[id];
+		const v = base(TODO, {paso, npcs: {[T[id]]: {visto: 1}}, nombres: [T[id]]}), con = U.acciones(id, v); delete T[id]; const q = P.entrenador(id, v), sin = U.acciones(id, v); eq(q, ''); T[id] = GUARDA[id];
 		eq(con.filter(b => b.npc !== T[id]), sin, id); const b = botones(id, v); eq([b.length, b[0].k, !!b[0].oro, /^Entrenar: /.test(b[0].t)], [1, 'combatir', false, true], id);
 	}
 });
@@ -63,7 +63,8 @@ prueba('Belladonna copia: mira los últimos 5 duelos contra la CPU, empieza con 
 	almacen[H.CLAVE] = '{roto'; eq(A.darEstilo({nivel: {ofensivo: 0.3}}, G.NPCS.belladonna_flamel).nivel, {ofensivo: 0.3}, 'historial dañado');
 });
 prueba('pantalla: su cara en el mapa, la ficha dice que es opcional, sin Mentor ni totales; el nombre sale de un solo sitio', () => {
-	const v = base(TODO);
+	const nadie = base(TODO); for (const id of LUGARES) { const t = U.htmlMapa(id.split('/')[0], nadie, id) + U.htmlRival(id, nadie) + U.acciones(id, nadie).map(b => b.t).join(); cierto(t.indexOf(G.NPCS[T[id]].nombre) < 0 && t.indexOf(T[id] + '.webp') < 0 && t.indexOf(G.NPCS[T[id]].aviso) < 0 && /quien entrena aquí/.test(t) && /Entrena aquí\./.test(t), 'sin conocer: ' + T[id]); }
+	const v = base(TODO, {npcs: Object.assign({}, ...LUGARES.map(id => ({[T[id]]: {visto: 1}}))), nombres: LUGARES.map(id => T[id])});
 	for (const r of ['umbra', 'ferrum']) { const h = U.htmlMapa(r, v, r + '/' + (r === 'umbra' ? 'molen' : 'plaza')); eq((h.match(/class="av-entrena"/g) || []).length, LUGARES.filter(id => id.indexOf(r + '/') === 0).length); }
 	for (const id of LUGARES) {
 		const q = T[id], f = U.htmlRival(id, v), a = G.PERSONAJES_ARTE[q], nombre = G.NPCS[q].nombre; cierto(f.indexOf(G.NPCS[q].aviso) > 0 && /Entrena aquí\./.test(f) && /No hace falta para la historia/.test(f) && f.indexOf(nombre) > 0 && !/Mentor|undefined|NaN|quedan/.test(f), id);

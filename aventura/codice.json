@@ -9,6 +9,6 @@
  {"id": "farol", "nombre": "Farol de raíz", "de": {"actividad": "umbra/vivero"}, "texto": "No lo hizo nadie: creció. Si lo dejas a oscuras un rato, se enciende por educación.", "pista": "Bajo el bosque alguien sembraba luz."},
  {"id": "mascaron", "nombre": "La garza dormida", "de": {"actividad": "ferrum/astillero"}, "texto": "Mascarón de un barco que nunca tocó el agua. Tiene sal en las alas y nadie sabe explicarlo.", "pista": "En Ferrum hay un barco sin mar."},
  {"id": "insignia", "nombre": "Insignia prestada", "de": {"tablon": 1}, "texto": "El Gremio no regala insignias. Esta es un préstamo sin fecha, que es como el Gremio pide perdón.", "pista": "El tablón paga mejor a quien resuelve lo que otros dejan."},
- {"id": "mapa", "nombre": "Umbra, pintada de memoria", "de": {"tienda": "nell", "precio": 120}, "texto": "Nell la pintó sin levantar la vista del camino. Los árboles están donde deben; las distancias, donde le conviene.", "pista": "Nell vende algo más que cartas."},
+ {"id": "mapa", "nombre": "Umbra, pintada de memoria", "de": {"tienda": "nell", "precio": 120}, "texto": "Nell la pintó sin levantar la vista del camino. Los árboles están donde deben; las distancias, donde le conviene.", "pista": "La buhonera vende algo más que cartas."},
  {"id": "manuscrito", "nombre": "Cuaderno de un relojero", "de": {"tienda": "edda_krell", "precio": 180}, "texto": "Páginas chamuscadas y cuentas a medias. En la última, el dibujo de una garza y la palabra «mañana».", "pista": "En la Casa de Empeños hay un cuaderno que nadie reclama."}
 ]

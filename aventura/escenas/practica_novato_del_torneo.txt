@@ -5,6 +5,9 @@
 [fondo: molen_noche]
 [música: molen]
 [entra: Rookie (sorpresa) derecha]
+[si: no conoce novato_del_torneo]
+Rookie (alegre): Me dicen Rookie. Esto no es un casco, es una olla.
+[fin]
 [varía]
 Rookie (sorpresa): ¡Alguien quiere jugar! Digo... ho-hola.
 Rookie (neutral): Según mis apuntes, esto empieza con un saludo. Saludo.

@@ -6,6 +6,7 @@
 Una fundición que ya no funde. Donde estaba el horno hay un círculo de madera, y las gradas están llenas hasta el techo.
 [entra: Isaura Cobre (alegre) derecha]
 Isaura Cobre (alegre): ¡Una cara nueva! ¡Mírenla bien los de arriba! Y cuidado con la campana: la última vez ganó ella.
+Isaura Cobre (alegre): ¡Isaura Cobre! Dilo fuerte, que aquí rebota.
 Isaura Cobre (neutral): Dieciséis nombres y cuatro rondas. Cada ronda se gana con dos partidas. Si llegas al final, me encuentras a mí.
 [elección: copa_campana_saludo]
 > ¿La grieta del hombro duele? (confianza isaura_cobre +1)

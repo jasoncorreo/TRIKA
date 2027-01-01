@@ -50,7 +50,7 @@ Game.Atlas = {
 	/** Nombre que se puede decir de un lugar sin contar de más. */
 	nombre: function(id, v) {
 		var n = Game.Aventura.nodo(id), c = Game.Atlas.conocimiento(id, v);
-		return c === "descubierto" ? n.nombre : c === "avistado" ? n.silueta || Game.Atlas.SILUETA : "un lugar que aún no has visto";
+		return c === "descubierto" ? Game.Nombres.lugar(id, v) : c === "avistado" ? n.silueta || Game.Atlas.SILUETA : "un lugar que aún no has visto";
 	},
 	/** Lo que se adivina de un lugar avistado: nada, o su clase si se tiene la llave «niebla». */
 	clase: function(id, v) { return Game.Atlas.tiene("niebla", v) ? Game.Atlas.CLASE[Game.Aventura.nodo(id).tipo] || "" : ""; },

@@ -1,0 +1,110 @@
+# Los doce entrenadores del mundo (diseño de Yei): cómo se presentan la primera vez que se les reta (Game.MapaUI.retar). Después, directo al duelo.
+# Nadie lleva puesto su nombre (Yei, 1-ene-2027): aquí lo dice cada uno. No cuentan nada de la historia.
+[título: Una partida por el camino]
+
+=== presenta: hamish_bacon
+[fondo: lugar]
+[música: vn_tranquila]
+Junto a la fuente hay un hombre descalzo con un cerdo bajo el brazo. El cerdo parece encantado.
+[entra: Hamish Bacon (alegre) derecha]
+Hamish Bacon (alegre): ¡Hola! Yo soy Hamish Bacon. Y este es mi cerdo. Él es el que piensa.
+Hamish Bacon (duda): Pregunta si juegas. Le dije que sí. ¿Juegas?
+[duelo: hamish_bacon]
+
+=== presenta: cedric
+[fondo: lugar]
+[música: vn_tranquila]
+Bombo, platillos, acordeón y armónica. Suenan a la vez, y los lleva todos la misma persona.
+[entra: Cedric (alegre) derecha]
+Cedric (alegre): ¡Cedric, músico! ¡El resto de la orquesta también soy yo!
+Cedric (alegre): Toco gratis para quien juega conmigo. Para quien no juega, también. Pero más fuerte.
+[duelo: cedric]
+
+=== presenta: cassandra
+[fondo: lugar]
+[música: vn_tranquila]
+Alguien mira el agua, sin zapatos y sin prisa. No levanta la cabeza cuando llegas.
+[entra: Cassandra (neutral) derecha]
+Cassandra (neutral): Cassandra. Ibas a preguntarlo.
+Cassandra (duda): También vi que jugábamos. El escalón no lo vi. Cuidado con el escalón.
+[duelo: cassandra]
+
+=== presenta: coralie_fisher
+[fondo: lugar]
+[música: vn_tranquila]
+Hay una red tendida de orilla a orilla. Detrás, alguien con un arpón te mira sin parpadear.
+[entra: Coralie Fisher (neutral) derecha]
+Coralie Fisher (neutral): Coralie Fisher. Habla bajo, que están por picar.
+Coralie Fisher (duda): No pican. Bueno. Una partida, y luego pasas por donde no haya red.
+[duelo: coralie_fisher]
+
+=== presenta: ruby_holloway
+[fondo: lugar]
+[música: vn_tranquila]
+Bajo el árbol hay una mesa, dos bancos y una jarra que nadie ha pedido.
+[entra: Ruby Holloway (alegre) derecha]
+Ruby Holloway (alegre): ¡Ruby Holloway! La taberna es esta. Las paredes llegan la semana que viene.
+Ruby Holloway (alegre): Siéntate. Aquí se conversa jugando.
+[duelo: ruby_holloway]
+
+=== presenta: locke
+[fondo: lugar]
+[música: vn_tranquila]
+Un muchacho con una bola de hierro en el tobillo se asoma por detrás de un mojón. Lleva las llaves en el cinturón.
+[entra: Finch (sorpresa) derecha]
+Finch (sorpresa): ¿Guardias? ¿No? Uf. Finch. Olvida el nombre en cuanto puedas.
+Finch (alegre): Una partida rápida. Si alguien pregunta, llevo aquí toda la vida.
+[duelo: locke]
+
+=== presenta: belladonna_flamel
+[fondo: lugar]
+[música: vn_tranquila]
+Algo burbujea en mitad de la plaza. Quien lo remueve no parece preocupada.
+[entra: Belladonna Flamel (neutral) derecha]
+Belladonna Flamel (neutral): Belladonna Flamel, alquimista. No respires hasta que yo te diga. Ya.
+Belladonna Flamel (alegre): Necesito a alguien que juegue mientras esto se enfría.
+[duelo: belladonna_flamel]
+
+=== presenta: thomas_vance
+[fondo: lugar]
+[música: vn_tranquila]
+Un obispo bendice las barcas, una por una. También bendice un balde.
+[entra: Thomas Vance (alegre) derecha]
+Thomas Vance (alegre): Thomas Vance. Bendigo lo que flota y, de paso, lo que no.
+Thomas Vance (neutral): ¿Una partida? Se conversa mejor con algo entre las manos.
+[duelo: thomas_vance]
+
+=== presenta: rusty_hamish
+[fondo: lugar]
+[música: vn_tranquila]
+En el puesto del fondo hierve una olla del tamaño de una bañera.
+[entra: Rusty Cobb (alegre) derecha]
+Rusty Cobb (alegre): ¡Rusty Cobb, cocinero! ¡Prueba esto! ¡No, espera! ¡Ahora!
+Rusty Cobb (duda): Le falta algo. Juguemos mientras lo pienso.
+[duelo: rusty_hamish]
+
+=== presenta: owen_smith
+[fondo: lugar]
+[música: vn_tranquila]
+Un martillo enorme cae tres veces. El herrero mira el resultado. Cae una cuarta.
+[entra: Owen Smith (neutral) derecha]
+Owen Smith (neutral): Owen Smith. La bisagra tarda. Una partida cabe.
+[duelo: owen_smith]
+
+=== presenta: nora_croft
+[fondo: lugar]
+[música: vn_tranquila]
+Una cuerda con gancho pasa junto a tu oreja. Detrás de la cuerda llega su dueña.
+[entra: Nora Crowe (alegre) derecha]
+Nora Crowe (alegre): Nora Crowe. No te apuntaba a ti. Todavía no sé a qué apuntaba.
+Nora Crowe (duda): Ese mazo. ¿Me lo enseñas jugando? Solo mirar. De verdad.
+[duelo: nora_croft]
+
+=== presenta: otis_boone
+[fondo: lugar]
+[música: vn_tranquila]
+Un hombre sostiene una caña de cobre hacia las nubes, como quien espera en un muelle.
+[entra: Otis Boone (neutral) derecha]
+Otis Boone (neutral): Otis Boone. Pesco rayos. La cena, no.
+Otis Boone (duda): Hay mucha calma. Mala señal. Saca las cartas.
+[duelo: otis_boone]

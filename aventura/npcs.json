@@ -1021,6 +1021,9 @@
     ]
    },
    "tienda": {
+    "presenta": [
+     "¡Nell, para servirte, corazón! Mira sin prisa, que las cartas duermen."
+    ],
     "bienvenida": [
      "Cartas dormidas. Háblales bajito.",
      "Oigo tintinear coronas. Tengo un oído finísimo para eso.",
@@ -1122,6 +1125,9 @@
     ]
    },
    "tienda": {
+    "presenta": [
+     "Edda Krell. Todo tasado, nada regalado."
+    ],
     "bienvenida": [
      "Casa de Empeños. Todo tasado, nada regalado.",
      "Mire sin tocar. Toque con recibo.",
@@ -1209,6 +1215,9 @@
     ]
    },
    "tienda": {
+    "presenta": [
+     "¡Soy Lotte! Arrímese, que aquí no hay llave."
+    ],
     "bienvenida": [
      "Feria de los Caldereros. Aquí no hay llave.",
      "Cartas dormidas junto al calorcito. Elija sin miedo.",
@@ -1298,6 +1307,9 @@
     ]
    },
    "tienda": {
+    "presenta": [
+     "Lorne Vey. Con garantía del Gremio."
+    ],
     "bienvenida": [
      "Mercancía bien cerradita. Obedece a la primera.",
      "Cartas dormidas, clasificadas y con etiqueta.",
@@ -3624,6 +3636,9 @@
     ]
    },
    "tienda": {
+    "presenta": [
+     "¡Penny Fairweather, para servirte! ¿Adónde, y me lo cuentas?"
+    ],
     "bienvenida": [
      "¡Carruaje, tren, barco y barco volador! ¿Adónde, y me lo cuentas?",
      "Ventanilla no cobro. Asomarse sí.",

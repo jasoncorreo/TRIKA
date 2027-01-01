@@ -60,6 +60,7 @@ Bram (alegre): ¡Tranquila! Llegó Bram, el elegido.
 Tesa (neutral): No está en el plano.
 Mira a Mili, al oso, al mono y al halcón que da vueltas sobre la plaza.
 Tesa (neutral): Ustedes tampoco.
+Tesa (neutral): Tesa. Él es Tic. Presentaciones hechas.
 [si: fama temible]
 Tesa (neutral): Y tú. Te conozco de oídas. Dicen que tus rivales recogen rápido.
 [fin]
@@ -116,7 +117,10 @@ Un hombre alto cruza la plaza con un cuervo de hierro. El cuervo lleva un candad
 [fondo: casa_empenos]
 En la plaza, la puerta de la Casa de Empeños está abierta.
 [entra: Edda Krell (neutral) derecha]
-Edda Krell (neutral): Casa de Empeños. Hoy un señor con un cuervo compró todos mis candados. Con recibo.
+[si: no conoce edda_krell]
+Edda Krell (neutral): Edda Krell, Casa de Empeños.
+[fin]
+Edda Krell (neutral): Hoy un señor con un cuervo compró todos mis candados. Con recibo.
 [entra: Maren (duda) izquierda]
 Maren (duda): ¿Y espíritus salidos del mar? ¿Le ha vendido alguien alguno?
 Edda Krell (neutral): Medallas, sí. De los dos bandos. Pesan lo mismo. Espíritus del mar, no me consta.
@@ -127,6 +131,7 @@ Edda Krell (neutral): Medallas, sí. De los dos bandos. Pesan lo mismo. Espírit
 Un relojero menudo, con un sombrero de copa torcido, te acerca una silla. Tu taza ya está servida.
 Otto (sorpresa): ¿Alguien ha visto mi sombrero? Lo busco desde las siete.
 Lo lleva puesto. Nadie se atreve a decírselo.
+Otto (alegre): Soy Otto. O lo era esta mañana.
 Otto (neutral): Mi libreta dice: «Hoy viene alguien que las despierta». Es mi letra. No recuerdo haberlo escrito.
 Otto (neutral): Exhumar a un caído da maná. Su poder sigue dormido y a ti te cuesta 1 de vida.
 Otto (neutral): Cada profanación te acorta la vida. Anota esto.
@@ -188,7 +193,7 @@ Corvin Dast (neutral): Sí. Todos. Prefiero tenerlos yo.
 Se ha agachado delante de Mili y le cose el zapato con un alambre fino. Tres puntadas, muy prietas.
 Ulu (duda): No le noto mentira. Pero ahí falta una frase. Se nota el hueco.
 Maren (neutral): Por esta noche, de acuerdo. Mañana hablamos de los candados. Y de la red.
-Corvin Dast (neutral): Me parece justo.
+Corvin Dast (neutral): Me parece justo. Me llamo Corvin Dast.
 [sale: Mili]
 [sale: Maren]
 [entra: Bram (neutral) izquierda]

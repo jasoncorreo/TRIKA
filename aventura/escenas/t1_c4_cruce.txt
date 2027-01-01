@@ -33,7 +33,7 @@ Ulu (duda): Y esas cartas suyas se van al Destierro. El otro recupera las suyas.
 Ulu (habla): Si empatan, decide el sorteo. Empezar cuesta. Piensa si lo vale.
 Bram (alegre): ¡Bram aparta todo!
 Pyra (duda): No se puede. Siempre te queda una en la mano. Menos mal.
-Bram (enojo): ¡Obvio! ¡Bram ya lo sabía! ¡Por las minas!
+Bram (enojo): ¡Obvio, Pyra! ¡Bram ya lo sabía! ¡Por las minas!
 Pyra (alegre): ¿A que habla bien? Es el héroe más grande que ha existido.
 [duelo: bram_kessel]
 
@@ -45,7 +45,7 @@ Pyra (alegre): ¿A que habla bien? Es el héroe más grande que ha existido.
 Bram (alegre): Bram te dejó ganar. Qué generoso es Bram.
 Pyra (alegre): ¡Estuviste valentísimo! Lo vi casi todo. Con un ojo.
 [entra: Maestra Odila (neutral) derecha]
-Odila (alegre): Buenas tardes. Vengo a asentar dos candidaturas.
+Odila (alegre): Buenas tardes. Maestra Odila, de la Orden del Compás. Vengo a asentar dos candidaturas.
 Abre el libro de actas. No te pregunta nada.
 Tu nombre ya está escrito. La tinta está seca.
 Ulu (duda): Esa tinta no es de hoy. Ni de ayer.
@@ -116,7 +116,7 @@ Corvin Dast: Umbra vuelve a tener luz. Los faroles, el molino. Alguien los despi
 La lámpara dibuja dos sombras en la pared. Él solo es una.
 ???: Qué ternura.
 Corvin Dast: No es ternura. Es una grieta en el dique.
-???: Pues pon más hierro, Corvin. Se te da tan bien.
+???: Pues pon más hierro. Se te da tan bien.
 El cuervo que tiene en el brazo vuelve la cabeza de golpe.
 [fondo: torre_una_sombra]
 En la pared ya solo queda una sombra.

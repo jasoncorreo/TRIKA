@@ -17,12 +17,12 @@ Game.TiendaUI = {
 	surtido: function() { var T = Game.TiendaUI; return Game.Economia.surtido(T.npc, T.v, Game.CARTAS, T.tengo); },
 	/** Nombre de la rareza de una carta que quizá no se ha visto nunca (la ficha del Álbum no la dice hasta entonces). */
 	rareza: function(id) { var r = Game.ALBUM.RAREZAS[Game.rarezaVisible(Game.Album.carta(id).rarity)]; return r ? r.nombre : ""; },
-	/** Frase del tendero: bienvenida | compra | sin_nudos | sin_existencias. */
+	/** Frase del tendero: presenta (la primera vez, si nadie te había dicho su nombre) | bienvenida | compra | sin_nudos | sin_existencias. */
 	frase: function(k) { var t = Game.NPCS[Game.TiendaUI.npc].tienda, l = t && t[k]; return l && l.length ? l[Game.TiendaUI.veces++ % l.length] : ""; },
 
 	html: function(l) {
 		var T = Game.TiendaUI, esc = Game.Tutorial.esc, N = Game.NPCS[T.npc], bazar = Game.Bazar.enVenta(T.npc, T.v), c = l.filter(function(x) { return x.id === T.elegida; })[0], renovar = Game.ECONOMIA.tienda.renovar_a_mano, k, p;
-		var h = '<div class="ti-caja"><header><h1>' + esc(Game.Mercaderes.nombre(T.npc)) + '</h1><span class="ti-nudos">' + Game.Economia.cr(T.v.nudos) + '</span><button type="button" data-ti="cerrar">Salir</button></header>' +
+		var h = '<div class="ti-caja"><header><h1>' + esc(Game.Mercaderes.nombre(T.npc, T.v)) + '</h1><span class="ti-nudos">' + Game.Economia.cr(T.v.nudos) + '</span><button type="button" data-ti="cerrar">Salir</button></header>' +
 			'<div class="ti-tendero' + (N.con ? " dos" : "") + '">' + [T.npc].concat(N.con || []).map(function(q) { return '<div class="ti-figura" aria-hidden="true">' + Game.NovelaUI.htmlFigura(q, "neutral") + "</div>"; }).join("") +
 			'<p role="status">' + Game.Mercaderes.voces(T.npc, T.dice).map(function(p) { return (p[0] ? "<b>" + esc(p[0]) + ":</b> " : "") + esc(p[1]); }).join("<br>") + "</p></div>";
 		h += Game.Objetos.enVenta(T.npc, T.v).map(function(o) {
@@ -119,7 +119,7 @@ Game.TiendaUI = {
 		if (b && b.focus) b.focus({preventScroll: true});
 	},
 	abrir: function(npc, alCerrar) {
-		var T = Game.TiendaUI, e = T.el(), m = Game.MapaUI.el();
+		var T = Game.TiendaUI, e = T.el(), m = Game.MapaUI.el(), nuevo;
 		if (!e || !Game.NPCS[npc] || !Game.NPCS[npc].tienda) return false;
 		T.npc = npc;
 		T.v = Game.Aventura.leer();
@@ -129,10 +129,11 @@ Game.TiendaUI = {
 		T.estante = T.conCartas() ? "cartas" : "";
 		T.alCerrar = alCerrar || null;
 		T.dado = {hazanas: [], cartas: []};
-		[npc].concat(Game.NPCS[npc].con || []).forEach(function(q) { (T.v.npcs[q] || (T.v.npcs[q] = {})).visto = 1; });
+		nuevo = [npc].concat(Game.NPCS[npc].con || []).filter(function(q) { return Game.Nombres.conocer(q, T.v); }).length > 0;   // quien atiende se presenta al entrar
 		Game.Aventura.guardar(T.v);
 		T.dice = T.frase(T.surtido().length || Game.Bazar.enVenta(npc, T.v).length ? "bienvenida" : "sin_existencias");
-		if (Game.Aventura.azar() < 0.6) T.dice = Game.Bazar.plato(npc, T.v) || T.dice;
+		if (nuevo && Game.NPCS[npc].tienda.presenta) T.dice = T.frase("presenta");
+		else if (Game.Aventura.azar() < 0.6) T.dice = Game.Bazar.plato(npc, T.v) || T.dice;
 		if (m) m.inert = true;
 		e.hidden = false;
 		Game.MapaUI.sonar("PANEL_OPEN");

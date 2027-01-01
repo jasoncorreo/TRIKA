@@ -7,6 +7,7 @@
 Hielo liso, piedras alineadas por tamaño. Ni una fuera de sitio.
 [entra: Vesna (neutral) derecha]
 Vesna: Las botas, por favor. La nieve de fuera se queda fuera.
+Vesna: Soy Vesna. Lo digo ahora para no interrumpir después.
 [si: fama novel]
 Vesna: Su historial es breve y poco favorable. Seré paciente. Una vez.
 [fin]

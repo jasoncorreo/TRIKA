@@ -42,11 +42,11 @@ Game.Fichas = {
 			if (p.imagen) o.imagen = "img/aventura/mentores/" + p.imagen + ".webp";
 		});
 		if (libro === "mentores") {
-			o.nombre = x.nombre && (!x.alias || F.sabe(k + ".nombre", x.nombre_si, v)) ? x.nombre : x.alias;
-			o.datos.push(["Qué es", x.que], ["De quién", x.de ? Game.NPCS[x.de].nombre : "De ti"]);
+			o.nombre = x.nombre && Game.Nombres.sabe(id, v) && (!x.alias || F.sabe(k + ".nombre", x.nombre_si, v)) ? x.nombre : x.alias || Game.Nombres.anonimo(id);
+			o.datos.push(["Qué es", x.que], ["De quién", x.de ? Game.Nombres.de(x.de, v) : "De ti"]);
 		} else {
 			N = Game.NPCS[id];
-			o.nombre = N.nombre;
+			o.nombre = Game.Nombres.de(id, v);
 			o.datos.push(["Oficio", x.oficio]);
 			if (x.edad) o.datos.push(["Edad", x.edad]);
 			o.datos.push(["Dónde", x.lugar]);

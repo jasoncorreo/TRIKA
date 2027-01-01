@@ -5,7 +5,7 @@
  * docs/AVENTURA_PLAN.md). Sin pantalla: js/interfaz/novela_ui.js pide el siguiente paso y lo dibuja.
  * Una sesión trabaja sobre una COPIA del guardado y solo se confirma al acabar (`confirmar`): si se cierra a medias, la escena se repite entera y nada
  * queda a medio dar. En repaso (volver a ver una escena) no cambia nada y las elecciones salen como se tomaron.
- * Paso (`avanzar`): {tipo: "di", q: quién ("" = narración), e: expresión, t} | {tipo: "elige", id, l: [textos]} | {tipo: "carta", id, nombre} |
+ * Paso (`avanzar`): {tipo: "di", q: quién ("" = narración), e: expresión, t, a: cómo se le llama si aún no se ha oído su nombre} | {tipo: "elige", id, l: [textos]} | {tipo: "carta", id, nombre} |
  *   {tipo: "nudos", n} | {tipo: "pausa"} | {tipo: "fin", duelo, tienda, ir}. Lo que cambia en escena está en la sesión: fondo, musica, figuras {i, c, d}
  *   y `sonidos` (los pedidos desde el paso anterior).
  */
@@ -37,6 +37,7 @@ Game.Novela = {
 			case "fama": return c[1].indexOf(Game.Postura.fama(v)) >= 0;
 			case "visita": n = S.veces + 1; return c[2] ? n >= c[1] : n === c[1];
 			case "travesia": return c[2] ? v.travesia >= c[1] : v.travesia === c[1];
+			case "conoce": return Game.Nombres.sabe(c[1], v);
 			case "vencio": return !!(v.npcs[c[1]] && v.npcs[c[1]].v);
 			case "trasDerrota": n = v.npcs[S.npc || (S.nodo && A.npcDe(S.nodo, v))]; return !!n && n.u === -1;
 			case "superado": return A.superado(c[1], v);
@@ -73,7 +74,9 @@ Game.Novela = {
 					f = o.q && N.figura(S, o.q);
 					if (f) f.e = o.e;
 					if (o.q && Game.NPCS[o.q]) (S.v.npcs[o.q] || (S.v.npcs[o.q] = {})).visto = 1;
+					(o.p || []).forEach(function(q) { Game.Nombres.aprender(q, S.v); });   // se presenta, o alguien dice su nombre
 					x = {tipo: "di", q: o.q || "", e: o.e || "", t: o.t};
+					if (o.q && !Game.Nombres.sabe(o.q, S.v)) x.a = Game.Nombres.anonimo(o.q);   // todavía no se sabe cómo se llama
 					if (o.n) x.n = o.n;   // criatura de la carta que se enseña con la frase (solo atrezo)
 					S.historial.push(x);
 					return x;

@@ -7,9 +7,12 @@
 La lava enrojece un lado del cielo. Las losas siguen frescas.
 [entra: Oren (neutral) derecha]
 Junto a su bastón hay un hatillo atado. Y unas sandalias.
+[si: no conoce oren]
+Oren (alegre): Soy Oren. Llegas a tiempo: todavía no he decidido nada.
+[fin]
 Ulu (duda): Oren... ¿eso son zapatos?
 Oren: Son una idea.
-«¿Van hacia alguien o huyen de algo?», pregunta Morlo, desde su jardín.
+«¿Van hacia alguien o huyen de algo?», pregunta una tortuga de piedra, desde su jardín.
 Oren: Lleva tres días preguntándomelo.
 [si: superado nexoN]
 Oren: Viste las dos escobas. Ya sabes por qué pesa.

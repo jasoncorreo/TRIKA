@@ -34,6 +34,7 @@ Corvin Dast (tristeza): Era una casa con una mesa larga. La confianza no detuvo 
 [sale: Corvin Dast]
 Ulu (duda): No le noto mentira. Lo de la mesa parece verdad. Por eso me preocupa.
 [entra: Hob Calder (neutral) derecha]
+Hob Calder (alegre): Hob Calder, capataz y cocinero. Hoy toca avena. Ayer también.
 [si: fama temible]
 Hob Calder (neutral): A ver, muchachada, guarden las tazas. Aquí viene quien no sabe perder.
 [fin]
@@ -129,7 +130,8 @@ Corvin se detiene un momento en la puerta. No contesta.
 [sale: Mili]
 [sale: Corvin Dast]
 [sonido: WARNING]
-Corax no se va enseguida. Golpea el candado tres veces y te mira. Dast tiene que llamarlo de nuevo.
+El cuervo no se va enseguida. Golpea el candado tres veces y te mira.
+Corvin Dast (neutral): Corax. Vamos.
 Ulu (duda): ¿Tres golpes? Entre tú y yo, eso sonó a palabra.
 Tesa (neutral): Voy a llamarlos uno por uno. Empiezo por el más pequeño.
 [entra: {chispa} (apagada) derecha]
@@ -188,7 +190,8 @@ Tesa (neutral): Te espero en la torre. No para ayudarte.
 Bram (tristeza): Bram habría firmado. Por eso Bram no te lo reprocha.
 [sale: Bram]
 [sonido: WARNING]
-Corax golpea el candado tres veces. Dast frunce el ceño: nunca lo había hecho así.
+El cuervo golpea el candado tres veces.
+Corvin Dast (duda): ¿Corax? Eso no lo habías hecho nunca.
 Ulu (duda): ¿Tres golpes? Entre tú y yo, eso sonó a palabra.
 [entra: Corvin Dast (neutral) derecha]
 Antes de subir, Corvin deja dicho en los talleres la señal de mañana.

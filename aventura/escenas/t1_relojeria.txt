@@ -24,8 +24,8 @@ Otto (alegre): Es ahora. Siempre es ahora. Qué despiste el mío.
 Cada reloj va a lo suyo. Otto cierra los ojos y sonríe.
 Otto (alegre): ¿Lo oyes? Lo de ayer ya sonó. Lo de mañana, todavía no. Esto, sí.
 [fin]
-Dos cuernos asoman despacísimo por la puerta. Es Big Ben. «Ya... lle... ga... mos...», dice.
-Otto (enojo): ¡Tarde! ¡Con lo que corre este caracol, y siempre tarde!
+Dos cuernos asoman despacísimo por la puerta. Detrás viene un caracol. «Ya... lle... ga... mos...», dice.
+Otto (enojo): ¡Tarde, Big Ben! ¡Con lo que corre este caracol, y siempre tarde!
 Otto (alegre): Toma. Las hicieron ellos, para jugar los domingos. Me hace ilusión que vuelvan a salir.
 [sonido: RARE_REVEAL]
 [adorno: fun_engranajes]

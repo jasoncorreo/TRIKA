@@ -58,6 +58,15 @@ Rhea: Tengo tiempo. Poco.
 
 **Figuras sin voz** (Remiendo gigante, Prisa): en `figuras` de `aventura/extras.json`, `[nombre, imagen, altura]`, y `"ancha"` al final si es un animal apaisado. Entran y salen de la escena con `[entra: …]`, tienen una sola imagen y `npm run escenas` no las deja hablar.
 
+### Nadie lleva puesto su nombre (1-ene-2027, pedido de Yei)
+Quien juega no adivina nombres ni sabe quién espera en un lugar. Lógica en `js/juego/nombres.js` (`Game.Nombres`, `v.nombres`); prueba `test/prueba_nombres.js`.
+- **En una escena**, cada personaje sale con lo que se ve de él (`anonimo` en `extras.json`: «Molinera», «Hombre del cuervo») hasta que alguien **dice su nombre en voz alta con esa persona delante**. El compilador lo detecta solo (`p` en cada frase): basta con que el guion lo diga. Desde esa misma frase ya sale su nombre, y se recuerda para siempre.
+- **Personaje nuevo:** lleva `anonimo` y se presenta, o lo presentan, en su primera escena. Una voz nueva que hable (un Mentor), en `VOCES_ANONIMAS` de `tools/escenas.js`.
+- **La narración y las opciones** no pueden nombrar a nadie antes de tiempo: `npm run escenas` lo rechaza siguiendo el orden de los capítulos. Si la escena puede verse con y sin conocerlo, condición `[si: conoce nell]` / `[si: no conoce nell]`.
+- **En el mapa**, de quien nunca se ha visto solo se dice «Alguien que aún no conoces» y lo que hay en juego (coronas si ganas o pierdes). Ni nombre, ni nivel, ni cara, ni su reto. Los entrenadores y quien está de paso salen con un «?». Un lugar con nombre de persona lleva `de: [quién, nombre mientras tanto]` (el molino).
+- **Los doce entrenadores** se presentan la primera vez que se les reta (`aventura/escenas/entrenadores.txt`); después, directo al duelo. Quien atiende una tienda se presenta al entrar (`presenta` en su `tienda`).
+- Una partida guardada de antes conserva los nombres de toda la gente que ya había conocido. En la Copa, el cuadro es un cartel público: ahí sí se leen los nombres.
+
 ## Una carta en escena
 
 Las cartas son espíritus sellados que prestan su poder a un maestro. **Nunca hablan ni gesticulan**, y no son personajes.

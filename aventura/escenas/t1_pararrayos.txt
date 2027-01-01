@@ -10,6 +10,7 @@ Stormcaller (alegre): ¡Ahí viene! Cuente tres. Uno, dos...
 [sonido: LIGHTNING]
 El rayo cae en una vara. Ella la toca con dos dedos, como a la frente de un niño.
 Stormcaller (neutral): Ese iba para la casa de la esquina. Cinco en la mesa.
+Stormcaller (alegre): Me dicen Stormcaller. Con eso basta.
 [si: fama temible]
 Stormcaller (neutral): Ganas mucho. Lo más alto atrae el rayo. No lo digo en broma.
 [fin]

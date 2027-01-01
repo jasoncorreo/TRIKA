@@ -14,7 +14,7 @@ Game.CodiceUI = {
 		tengo = v.codice.map(Game.Codice.buscar); vistas = por("vista"); ocultas = por("oculta").slice(0, C.SOMBRAS);
 		return '<div class="av-diario av-codice"><header><h2>Códice</h2><button type="button" data-av="cerrar-diario">Volver al mapa</button></header>' +
 			(p && e !== "oculta" ? '<section class="cx-ficha ' + e + '"><img src="' + C.imagen(p) + '" alt=""><div><h3>' + (e === "obtenida" ? esc(p.nombre) : "Sin nombre todavía") + "</h3><p>" + esc(e === "obtenida" ? p.texto : p.pista) + "</p>" +
-				(e === "vista" && p.de.precio ? "<p>" + esc(Game.NPCS[p.de.tienda].nombre) + " pide " + Game.Economia.cr(p.de.precio) + ".</p>" : "") + "</div></section>" :
+				(e === "vista" && p.de.precio ? "<p>" + esc(Game.Nombres.de(p.de.tienda, v)) + " pide " + Game.Economia.cr(p.de.precio) + ".</p>" : "") + "</div></section>" :
 				'<p class="cx-intro">' + (tengo.length ? "Lo que los caminos te han dejado. Toca una pieza para recordarla." : "Aún está vacío. Los caminos dejan cosas a quien los recorre.") + "</p>") +
 			'<div class="cx-piezas">' + tengo.map(function(x) { return C.boton(x, "obtenida", elegida); }).join("") + vistas.map(function(x) { return C.boton(x, "vista", elegida); }).join("") +
 			ocultas.map(function() { return '<span class="cx-pieza oculta" aria-label="Pieza desconocida"><i aria-hidden="true">?</i><em>???</em></span>'; }).join("") + "</div></div>";

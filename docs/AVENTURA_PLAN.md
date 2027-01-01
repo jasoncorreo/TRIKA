@@ -72,7 +72,7 @@ Una instrucción por línea; `#` al principio = comentario. Secciones con `=== n
 
 Condiciones (se unen con ` y `; `no` delante niega): `mano abierta`, `mano cerrada` (la última elección de mano de esta escena o, si no hubo, la
 tendencia de la travesía), `opción 1` (última elección de la escena), `elección id=1`, `bandera x`, `bandera x=y`, `hito id`,
-`postura npc=aliado|rival`, `fama novel|promesa|temible`, `visita 1`, `visita 2+`, `venció npc`, `tras derrota` (el último duelo contra el rival de la
+`postura npc=aliado|rival`, `fama novel|promesa|temible`, `visita 1`, `visita 2+`, `venció npc`, `conoce npc` (ya se ha oído su nombre; también `no conoce npc`), `tras derrota` (el último duelo contra el rival de la
 escena se perdió), `travesía 2+`, `superado nodo`.
 
 ## Decisiones menores tomadas (sin cambiar reglas)

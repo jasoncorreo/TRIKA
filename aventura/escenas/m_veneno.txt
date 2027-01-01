@@ -7,6 +7,7 @@
 Juncos secos, agua sin reflejo. Un farol turbio avanza sin apuro.
 [entra: Varek (neutral) derecha]
 Varek: Respira poco. No por ti; el aire ya tiene bastante.
+Varek (alegre): Varek. Aquí, los nombres son de lo poco que flota.
 Ulu (habla): Yo no respiro. Soy de cristal. Vengo a presumir.
 Varek (alegre): Qué certeza tan limpia. Aquí el cristal también se empaña.
 [si: fama temible]

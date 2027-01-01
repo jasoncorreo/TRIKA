@@ -11,7 +11,7 @@
     "test:pwa": "node test/prueba_pwa.js",
     "basico:recursos": "node tools/basico_recursos.js",
     "test:basico": "node test/prueba_basico_datos.js && node test/prueba_basico_partida.js && node test/prueba_basico_ia.js && node test/prueba_basico_estatica.js && node test/prueba_basico_recursos.js",
-    "test:aventura": "node test/prueba_aventura.js",
+    "test:aventura": "node test/prueba_aventura.js && node test/prueba_nombres.js",
     "test:actividades": "node test/prueba_actividades.js",
     "test:torneo": "node test/prueba_torneo.js",
     "test:bazar": "node test/prueba_bazar.js && node test/prueba_ampliaciones.js && node test/prueba_pasajes.js && node test/prueba_imposible.js && node test/prueba_mercaderes.js && node test/prueba_de_paso.js && node test/prueba_entrenadores.js && node test/prueba_perfil.js",

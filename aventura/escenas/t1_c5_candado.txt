@@ -5,8 +5,11 @@
 [música: vn_tranquila]
 [entra: Bram (neutral) izquierda]
 [entra: Nell (alegre) derecha]
-La carreta de Nell los alcanza a media mañana. Canta ella, cantan las cucharas, y la carreta estornuda.
-Nell no ha estornudado.
+Una carreta los alcanza a media mañana. Canta quien la lleva, cantan las cucharas, y la carreta estornuda.
+[si: no conoce nell]
+Nell (alegre): ¡Nell, la buhonera, para servirte, corazón!
+[fin]
+Ella no ha estornudado.
 [entra: Mili (alegre) centro]
 Mili (alegre): ¡Sorpresosa!
 Nell (sorpresa): Juro que pesaba más, corazón. Creí que eran cucharas.
@@ -20,6 +23,7 @@ Mili señala al oso con el pulgar, como si eso lo contestara todo. La verdad es 
 [si no]
 Cuando terminas de decirlo, Mili ya va la primera. El oso te mira. No le hace ninguna gracia estar aquí.
 [fin]
+Mili (alegre): ¡Y él es Remiendo! A él nadie le pide permisos.
 Mili (sorpresa): ¿Quién es el pelirrojo? ¿Los guantes le crecieron o venían así?
 Bram (alegre): ¡Obvio que crecieron! ¡Al fin alguien pregunta!
 [bandera: mili=viaja]
@@ -35,7 +39,7 @@ Pyra (duda): Huele a peligro. ¿Y si llegamos mañana? ¿O nunca?
 Mojones oxidados. Redes rotas. La torre, todavía muy lejos.
 [entra: Rhea Vorn (neutral) derecha]
 Una red cuelga de su hombro. Algo pequeño tiembla dentro de un saco. El oso de Mili gruñe.
-Rhea Vorn (neutral): Gremio del Cerrojo. Un espíritu suelto es un dique roto.
+Rhea Vorn (neutral): Rhea Vorn, Gremio del Cerrojo. Un espíritu suelto es un dique roto.
 Bram (enojo): ¡Los espíritus no son pescado! ¡Hasta Bram lo sabe!
 Rhea Vorn (neutral): No. El pescado no inunda pueblos.
 [si: fama temible]

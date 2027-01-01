@@ -5,6 +5,9 @@
 [fondo: casa_empenos]
 [música: tienda]
 [entra: Edda Krell (neutral) derecha]
+[si: no conoce edda_krell]
+Edda Krell (neutral): Edda Krell. Consta en todos los recibos.
+[fin]
 Edda Krell (neutral): Sin fondos. Lo noto por cómo pisa. La Orden costea el inventario: siéntese.
 Edda Krell (neutral): Antes, por si le interesa, tengo otras maneras.
 [varía]

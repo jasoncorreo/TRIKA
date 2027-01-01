@@ -24,8 +24,6 @@ Game.DePaso = {
 		if (n && Game.DePaso.lugarDe(npc)) return true;   // un entrenador nunca es el rival del lugar, tampoco donde juega quien esté de paso
 		return !!n && Game.DePaso.es(npc) && !Game.Actividades.de(id) && n.npc !== "paso_*" && n.npc !== npc && (n.duelos || []).indexOf(npc) < 0;
 	},
-	/** Nombre corto para un botón: «caminante curioso», «Rosalind Blackwood». */
-	nombre: function(npc) { return Game.NPCS[npc].nombre.replace(/^Invocador de paso: /, ""); },
 	/** Lugares donde puede ponerse alguien: superados en esta travesía y a la vista, salvo donde ya se practica. */
 	sitio: function(id, v) {
 		var A = Game.Aventura, n = A.nodo(id);

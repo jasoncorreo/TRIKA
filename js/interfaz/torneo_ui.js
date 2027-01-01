@@ -27,10 +27,10 @@ Game.TorneoUI = {
 				Game.Mercaderes.htmlVoces("Desde la grada de prensa", T.comentario(x, v)) +
 				'<p class="av-porque">Pasa quien gana ' + t.gana + " partidas. Puedes descansar entre una y otra: el marcador te espera.</p>";
 		}
-		return '<p class="av-porque">Dieciséis invocadores, eliminación directa y rivales por sorteo. Cada ronda la pasa quien gana ' + t.gana + " partidas. Tú entras por un lado del cuadro; " + esc(Game.NPCS[t.campeona].nombre) + " espera en el otro.</p>" +
+		return '<p class="av-porque">Dieciséis invocadores, eliminación directa y rivales por sorteo. Cada ronda la pasa quien gana ' + t.gana + " partidas. Tú entras por un lado del cuadro; " + esc(Game.Nombres.sabe(t.campeona, v) ? Game.NPCS[t.campeona].nombre : "la campeona") + " espera en el otro.</p>" +
 			"<dl><dt>Premio</dt><dd>+" + E.cr(A.premio(id, v)) + (A.lograda(id, v) ? "" : ", el trofeo para tu Códice") + (carta ? " y una carta " + Game.ALBUM.RAREZAS[Game.CARTAS[t.carta - 1].rarity].nombre : "") + "</dd><dt>Si pierdes una ronda</dt><dd>Quedas fuera, sin nada más que pagar. Para volver, gana " + t.espera + " duelos y saca otro pase</dd></dl>" +
 			'<p class="av-porque">Un solo pago cubre todo el torneo, con las reglas de siempre. Antes de la primera partida puedes cancelar y te devuelven todo.</p>' +
-			(!falta && a.patrocinio ? '<p class="av-reto"><b>Patrocinio.</b> ' + esc(Game.NPCS[a.patrocinio].nombre) + " paga tu pase a cambio de la mitad de las coronas del premio. Si pierdes, no debes nada; el trofeo y el título son tuyos.</p>" : "") +
+			(!falta && a.patrocinio ? '<p class="av-reto"><b>Patrocinio.</b> ' + esc(Game.Nombres.de(a.patrocinio, v)) + " paga tu pase a cambio de la mitad de las coronas del premio. Si pierdes, no debes nada; el trofeo y el título son tuyos.</p>" : "") +
 			(falta ? '<p class="av-falta">' + esc(falta) + "</p>" : v.nudos < a.precio ? '<p class="av-falta">Te faltan ' + E.cr(a.precio - v.nudos) + ".</p>" : "");
 	},
 	/** Botones del Coliseo (los ejecuta Game.MapaUI.accion). */

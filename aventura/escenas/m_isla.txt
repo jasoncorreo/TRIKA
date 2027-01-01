@@ -8,6 +8,7 @@ Niebla quieta. Estuches de hierro en filas, y una cuerda atada a un poste.
 En el centro, una luz encadenada late despacio.
 [entra: Chainbinder (neutral) derecha]
 Chainbinder: Si alguien hubiera querido visitas, habría puesto un camino.
+Chainbinder: Si hiciera falta un nombre, Chainbinder serviría.
 Ulu (duda): Has puesto muchos candados para alguien tan educado.
 [si: mano abierta]
 Chainbinder: Vienes rompiendo hierro, se diría. Si fuera así, mira primero qué sale.

@@ -10,7 +10,7 @@
  * Guardado en localStorage «trika.aventura» (formato 3; el 1 se convierte en `migrar` y el 2, en Game.Atlas.alDia). `v` es siempre ese objeto:
  *   superados: lugares de esta travesía | previos: lugares de una anterior (dejan pasar, pero su historia se puede volver a vivir)
  *   lugar, nudos, hitos, pistas, titulos, contadores {jugadas, ganadas, perdidas, exhumadas, victorias_sin_exhumar, porNodo: {lugar: victorias}}
- *   npcs {id: {v, d: victorias y derrotas de quien juega, c: confianza, r: respeto, u: último resultado, visto}}
+ *   npcs {id: {v, d: victorias y derrotas de quien juega, c: confianza, r: respeto, u: último resultado, visto}} | nombres: [de quién se ha oído el nombre] (Game.Nombres)
  *   banderas, elecciones {id: opción}, tendencia (> 0 mano abierta), mano (decidida en la historia), manoPrevia (la de la travesía anterior)
  *   duelo {lugar: por cuál va, si tiene varios} | vistas {"escena:sección": veces} | pendiente {nodo, sec, npc} (escena ganada y sin ver)
  *   viajes: destinos cuyo primer viaje ya se pagó | apuesta {nodo, npc, n}: garantía apartada del duelo en curso | ultimo: id del último duelo cobrado
@@ -229,7 +229,7 @@ Game.Aventura = {
 	vacio: function() {
 		return {formato: 3, contenido: Game.Atlas.CONTENIDO, superados: [], previos: [], descubiertos: [], zonas: [], pasos: [], llaves: [], sellos: [], nuevos: [], destino: "", lugar: Game.AVENTURA.INICIO, nudos: 0, hitos: [], pistas: [], titulos: [],
 			contadores: {jugadas: 0, ganadas: 0, perdidas: 0, racha: 0, perdonadas: 0, exhumadas: 0, victorias_sin_exhumar: 0, porNodo: {}},
-			npcs: {}, banderas: {}, elecciones: {}, tendencia: 0, mano: "", manoPrevia: "", duelo: {}, vistas: {}, pendiente: null, viajes: [], apuesta: null, ultimo: "", actividad: null, codice: [], objetos: [], encargos: 0, acertijos: [], visita: null, visitas: {}, tiendas: {},
+			npcs: {}, nombres: [], banderas: {}, elecciones: {}, tendencia: 0, mano: "", manoPrevia: "", duelo: {}, vistas: {}, pendiente: null, viajes: [], apuesta: null, ultimo: "", actividad: null, codice: [], objetos: [], encargos: 0, acertijos: [], visita: null, visitas: {}, tiendas: {},
 			adornos: [], billetes: {}, compras: [], mapas: [], mapa: "", copa: {s: 0, hasta: 0, d: ""}, bolsa: 0, mapasN: 0, mapaDesde: 0, vitrina: 0, chatarra: {}, album: {f: [], p: 0, m: 0}, fichas: [], mercaderes: {}, chismes: [], lecturas: [], paso: 0, travesia: 1};
 	},
 	/** Guardado del formato 1 ({vencidos, lugar, respuestas}): lo ganado se conserva y Umbra y Ferrum quedan por jugar. */
@@ -257,6 +257,7 @@ Game.Aventura = {
 			if (c) (v.npcs[x[0]] = v.npcs[x[0]] || {}).c = c > 0 ? 2 : -2;
 		});
 		if (A.nodo(r.lugar) && /superado|abierto/.test(A.estado(r.lugar, v))) v.lugar = r.lugar;
+		v.nombres = Game.Nombres.deAntes(v);
 		return Game.Atlas.alDia(v, 0);
 	},
 	/** Guardado válido a partir de cualquier cosa: lo dañado, repetido o desconocido se ignora. */
@@ -317,6 +318,7 @@ Game.Aventura = {
 		v.banderas = mapa(r.banderas, texto, texto);
 		v.elecciones = mapa(r.elecciones, texto, function(x) { return num(x, 0, 2); });
 		v.vistas = mapa(r.vistas, texto, cuenta);
+		v.nombres = Array.isArray(r.nombres) ? lista(r.nombres, Game.Nombres.valido) : Game.Nombres.deAntes(v);
 		v.duelo = mapa(r.duelo, nodo, function(x) { return num(x, 0, 5); });
 		v.tendencia = num(r.tendencia, -999, 999) ? r.tendencia : 0;
 		v.mano = /^(abierta|cerrada)$/.test(r.mano) ? r.mano : "";
@@ -367,7 +369,7 @@ Game.Aventura = {
 		Game.Aventura.borrar();
 		return true;
 	},
-	salir: function() { Game.Aventura.actual = null; Game.Aventura.rival = ""; Game.Imposible.preparar(false); },
+	salir: function() { Game.Aventura.actual = null; Game.Aventura.rival = ""; Game.Aventura.sinNombre = ""; Game.Imposible.preparar(false); },
 
 	/** Otra travesía: la historia vuelve a empezar con las caras ya conocidas. Cartas, nudos, hazañas, títulos, compras y lo descubierto del mapa se conservan. */
 	nuevaTravesia: function(v) {
@@ -473,6 +475,7 @@ Game.Aventura = {
 		A.guardar(v);
 		A.actual = id;
 		A.rival = npc;
+		A.sinNombre = Game.Nombres.sabe(npc, v) ? "" : Game.Nombres.anonimo(npc);
 		Game.Imposible.preparar(Game.Imposible.toca(id, npc, v));   // ¿una derrota que pide la historia?
 		return Game.elegirModo("cpu");
 	},
