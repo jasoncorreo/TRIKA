@@ -120,7 +120,7 @@ Decisión de Yei, que cambia la anterior: **la historia puede pedir un pasaje, p
 - **La torre y el cierre** (Yei, 30 y 31-dic-2026): el rival de la torre es siempre Corvin. Lo que se elige en los talleres cambia qué hay en juego, quién da la señal de los tres golpes y cómo suena el reloj después, no contra quién se juega. `t1_c9_torre` tiene una sola `=== victoria` con bloques `[si: mano …]`; las cajas no salen de Ferrum en ningún caso. Una victoria guardada con la sección antigua (`victoria:tesa`) muestra la común (`Game.Aventura.escenaPendiente`). `partes/maren_alcanza.txt`, `grupo_torre.txt` y `grupo_cierre.txt` presentan al grupo a quien venía de una versión anterior. `cierre_t1` es la única escena en la que las cartas salen sin un duelo.
 - **`nivel` de un lugar:** `{rival: "GUARDIAN"}` cambia el nivel de la IA de ese rival solo ahí (`Game.Aventura.rangoEn`). Maren juega más suave en la costa, porque su duelo ya es obligatorio; en la Arena, como siempre. Las coronas no cambian.
 - **`???`** es una voz sin nombre ni retrato. No necesita entrar en escena.
-- El barco es opcional: la historia nunca lo pide. Falta el retrato de Penny y el de Monty: mientras tanto se ve su silueta. Nombres y precios, provisionales. Prueba: `test/prueba_pasajes.js`.
+- El barco es opcional: la historia nunca lo pide. Falta el retrato de Monty: mientras tanto se ve su silueta. Nombres y precios, provisionales. Prueba: `test/prueba_pasajes.js`.
 
 ## El bazar: objetos, billetes y adornos
 

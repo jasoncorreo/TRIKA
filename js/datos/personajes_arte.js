@@ -37,6 +37,7 @@ Game.PERSONAJES_ARTE = {
 	paso_calculista: {"alto":0.97,"e":["neutral","alegre","enojo","sorpresa","tristeza","duda"],"c":1},
 	paso_curioso: {"alto":0.98,"e":["neutral","alegre","enojo","sorpresa","tristeza","duda"],"c":1},
 	paso_veterano: {"alto":1.02,"e":["neutral","alegre","enojo","sorpresa","tristeza","duda"],"c":1},
+	penny_fairweather: {"alto":1,"e":["neutral","alegre","duda"]},
 	pyra: {"alto":0.4,"e":["neutral","alegre","enojo","sorpresa","tristeza","duda"]},
 	quincy_tack: {"alto":1,"e":["neutral","alegre","enojo","sorpresa","tristeza","duda"]},
 	rhea_vorn: {"alto":0.98,"e":["neutral","alegre","enojo","sorpresa","tristeza","duda"]},

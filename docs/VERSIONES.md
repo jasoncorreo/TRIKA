@@ -4,6 +4,7 @@ Cada compilación queda aquí (la más nueva arriba). Se hace con `npm run compi
 
 | Versión | Fecha y hora (Costa Rica) | Qué cambió | Pruebas |
 |---|---|---|---|
+| 311226.1918 | 2026-12-31 19:18 | Aventura: retratos de Penny Fairweather | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 311226.1724 | 2026-12-31 17:24 | Aventura: voces nuevas de los participantes de la Copa y tenderos con carácter: regateo con Nell, chismes al azar de Tok, paraderos de Tik, platos de Lotte y simetría de Lorne | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 311226.1637 | 2026-12-31 16:37 | Aventura: historia de la temporada 1 completa: Ferrum, la torre y el regreso | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 311226.1618 | 2026-12-31 16:18 | Aventura: primera parte de la historia nueva (Mili e Ivo se unen al grupo y la costa pasa a ser el capítulo 6; sin publicar) | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
