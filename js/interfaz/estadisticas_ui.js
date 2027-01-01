@@ -90,7 +90,7 @@ Game.EstadisticasUI = {
 	fuente: "equipo",   // "equipo" = las de este navegador | "central"
 	cargando: false,
 	MODOS: {cpu: "Contra la CPU", local: "Dos jugadores", red: "En red", pruebas: "Pruebas"},
-	RIVALES: {BALANCED: "Balanceada", OFFENSIVE: "Ofensiva", DEFENSIVE: "Defensiva", RANDOM: "Aleatoria", STRATEGIST: "Estratega", MONTECARLO: "Montecarlo", APRENDIZ: "Aprendiz", GUARDIAN: "Guardián", HECHICERO: "Hechicero", LEYENDA: "Leyenda",
+	RIVALES: {BALANCED: "Balanceada", OFFENSIVE: "Ofensiva", DEFENSIVE: "Defensiva", RANDOM: "Aleatoria", STRATEGIST: "Estratega", MONTECARLO: "Montecarlo", NOVATO: "Novato", INICIADO: "Iniciado", APRENDIZ: "Aprendiz", GUARDIAN: "Guardián", HECHICERO: "Hechicero", LEYENDA: "Leyenda",
 		red: "Persona (en red)", persona: "Persona (mismo equipo)"},
 	MOTIVOS: {vida: "Vida a 0", life: "Vida a 0", mana: "Sin maná", deck: "Mazo vacío", moves: "Sin jugadas", hand: "Mano vacía", cards: "Sin cartas", rendicion: "Rendición", nexos: "Conquista de Nexos", triada: "Tríada perfecta"},
 
@@ -267,7 +267,7 @@ Game.EstadisticasUI = {
 			op("jugador", "Jugador", lista("Todos", function(p) { return p.jugador || d.jugador; }, function(v) { return v + (apodos["_" + v] ? " · " + apodos["_" + v] : "") + (v === d.jugador ? " (este equipo)" : ""); })) +
 			op("version", "Versión", lista("Todas", function(p) { return p.version; }, String)) +
 			op("reglas", "Reglas", [["", "Todas"], ["defecto", "Por defecto"], ["cambiadas", "Cambiadas"]]) +
-			op("motivo", "Final", [["", "Todos"], ["alternativa", "Nexos o Tríada"], ["nexos", "Conquista de Nexos"], ["triada", "Tríada perfecta"], ["vida", "Vida a 0"]]) + '</div>';
+			op("motivo", "Final", [["", "Todos"], ["alternativa", "Nexos o Tríada"], ["nexos", "Conquista de Nexos"], ["triada", "Tríada perfecta"], ["vida", "Vida a 0"]]) + '</div><p class="es-nota">Las partidas contra Novato se juegan sin elementos: no cuentan aquí, salvo que elijas ese rival o «Cambiadas».</p>';
 	},
 
 	html: function() {

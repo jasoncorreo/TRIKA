@@ -1925,7 +1925,7 @@ function Game() {
 		var leccion = (Game.modo === "tutorial") ? Game.Tutorial.preparar() : undefined, escena = leccion ? Game.Tutorial.escenaActual() : null;
 		if (leccion) {
 			Game.Tutorial.aplicarReglas();
-			Game.settings.AI_OPPONENT = "APRENDIZ";   // sin guion (o agotado) juega Aprendiz
+			Game.settings.AI_OPPONENT = Game.NIVEL_INICIAL;   // sin guion (o agotado) juega el nivel más fácil
 			if (!leccion.real) {
 				if (!(Game.HAND_SIZE >= 1)) Game.HAND_SIZE = 1;
 				delete options.catalog;

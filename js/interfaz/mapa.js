@@ -198,7 +198,7 @@ Game.MapaUI = {
 		h = "<dl><dt>Rival</dt><dd>" + (anonimo ? "No se ha presentado" : U.esc(N.nombre)) + "</dd><dt>Nivel</dt><dd>" + U.esc(Game.NIVELES_IA[A.rangoEn(q, id)].nombre) + ' <span class="av-estrellas">' + Game.Progreso.estrellasHtml(A.rangoEn(q, id)) + "</span></dd>";
 		if (conoce && n.npc !== "paso_*") h += '<dt>Contigo</dt><dd class="av-postura ' + P.de(q, v) + '">' + P.NOMBRE[P.de(q, v)] + "</dd>";
 		if (r.v || r.d) h += "<dt>Duelos</dt><dd>" + (r.v || 0) + (r.v === 1 ? " ganado, " : " ganados, ") + (r.d || 0) + (r.d === 1 ? " perdido" : " perdidos") + "</dd>";
-		h += U.htmlCondiciones(q, v);
+		h += Game.Imposible.toca(id, q, v) ? "<dt>Si ganas</dt><dd>???</dd><dt>Si pierdes</dt><dd>???</dd>" : U.htmlCondiciones(q, v);   // la derrota programada no da ni quita coronas, y no se avisa
 		return h + "</dl>" + (por.length ? '<p class="av-porque">' + por.map(U.esc).join(" ") + "</p>" : "") + (reto ? '<p class="av-reto"><b>Reto.</b> ' + U.esc(reto) + "</p>" : "") + (carta ? '<p class="av-reto"><b>Su carta.</b> ' + U.esc(A.RETOS[carta[0]].t) + "</p>" : "") + (anonimo ? "" : Game.Mercaderes.htmlInforme(q, v));
 	},
 	/** Lo que está en juego en el siguiente duelo, siempre antes de aceptarlo. */

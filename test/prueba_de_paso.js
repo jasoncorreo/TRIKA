@@ -38,8 +38,8 @@ prueba('solo salen los tres genéricos, repartidos por muchos lugares; los de la
 	cierto(Object.keys(lugares).length >= 15, 'repartidos: ' + Object.keys(lugares).length); cierto(vacias > 10 && vacias < 300, 'a veces no hay nadie: ' + vacias);
 });
 prueba('los más fuertes esperan a la historia', () => {
-	muestras(POCO, 200).forEach(({l}) => l.forEach(x => eq(G.NPCS[x.npc].rango, 'APRENDIZ', x.npc)));
-	let gu = 0; muestras(UMBRA, 300).forEach(({l}) => l.forEach(x => { cierto(G.NPCS[x.npc].rango !== 'HECHICERO', x.npc); if (G.NPCS[x.npc].rango === 'GUARDIAN') gu++; })); cierto(gu > 20);
+	muestras(POCO, 200).forEach(({l}) => l.forEach(x => eq(G.NPCS[x.npc].rango, 'INICIADO', x.npc)));
+	let gu = 0; muestras(UMBRA, 300).forEach(({l}) => l.forEach(x => { cierto(G.NPCS[x.npc].rango !== 'GUARDIAN', x.npc); if (G.NPCS[x.npc].rango === 'APRENDIZ') gu++; })); cierto(gu > 20);
 });
 prueba('no cambia al recargar ni al perder; sí cada pocas victorias; con una Copa en curso, los del torneo están allí', () => {
 	let cambios = 0;

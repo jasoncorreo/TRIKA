@@ -21,7 +21,7 @@ Game.AVENTURA = {
 	ANCHO: 1536, ALTO: 1024, INICIO: "bosque", nombre: "Mundo", nubes: 2, NUBES: "img/aventura/nubes/mundo.webp", musica: "mapa", IMAGEN: "img/aventura/mapas/mundo.jpg",
 	NODOS: {
 		bosque: {nombre: "Bosque", x: 470, y: 745, claro: 170, zona: [440, 760, 250], tipo: "region", region: "umbra", elemento: "BOSQUE", texto: "Umbra, el bosque donde siempre atardece, y Greenland, tu pueblo."},
-		agua: {nombre: "Agua", x: 112, y: 492, silueta: "Un rumor de olas", zona: [130, 470, 190], tipo: "capitulo", capitulo: 6, requiere: ["bosque"], npc: "maren", nivel: {maren: "GUARDIAN"}, taquilla: "penny_fairweather", elemento: "AGUA", escena: "m_agua", carta: "agua", fondo: "costa", texto: "Una costa que está perdiendo a sus espíritus."},
+		agua: {nombre: "Agua", x: 112, y: 492, silueta: "Un rumor de olas", zona: [130, 470, 190], tipo: "capitulo", capitulo: 6, requiere: ["bosque"], npc: "maren", taquilla: "penny_fairweather", elemento: "AGUA", escena: "m_agua", carta: "agua", fondo: "costa", texto: "Una costa que está perdiendo a sus espíritus."},
 		viento: {nombre: "Viento", x: 190, y: 128, claro: 95, silueta: "Algo que flota", zona: [150, 200, 150], tipo: "rival", npc: "invocador_viento", elemento: "VIENTO", escena: "m_viento", carta: "viento", texto: "Islas del cielo. No todas aparecen en el mapa."},
 		isla: {nombre: "Isla sin nombre", x: 322, y: 82, rotulo: "arriba", tipo: "secreto", npc: "encadenador", elemento: "NEUTRAL", escena: "m_isla", carta: "isla", abre: "isla_revelada", musica: "vn_tensa", texto: "Alguien no quería que la encontraras."},
 		cala: {nombre: "Cala sin nombre", x: 145, y: 835, claro: 90, tipo: "tesoro", npc: "doxy", elemento: "AGUA", escena: "tesoro_cala", abre: "mapa:cala", musica: "moxy", texto: "Un entrante de arena que ningún mapa decente dibuja."},
@@ -59,7 +59,7 @@ Game.AVENTURA_REGIONES = {
 			"umbra/molen": {nombre: "Greenland", x: 230, y: 700, claro: 170, zona: [250, 720, 240], tipo: "pueblo", capitulo: 1, npc: "milo", escena: "t1_c1_convocatoria", tienda: "nell", taquilla: "penny_fairweather", practica: "novato_del_torneo", musica: "molen", texto: "Tu pueblo, y el viejo molino que cruje de noche."},
 			"umbra/faroles": {nombre: "Sendero de los faroles", x: 440, y: 480, silueta: "Luces entre las nubes", zona: [470, 480, 190], tipo: "capitulo", capitulo: 2, npc: "tam", escena: "t1_c2_faroles", musica: "umbra", texto: "Alguien apaga los faroles. Su farolero ya tiene un sospechoso."},
 			"umbra/quemado": {nombre: "Claro quemado", x: 300, y: 220, tipo: "secreto", npc: "paso_curioso", escena: "t1_quemado", carta: "quemado", abre: "tam_contrarreloj", musica: "veneno", texto: "Troncos negros y hongos que brillan donde no deberían."},
-			"umbra/molino_greta": {nombre: "Molino de Greta", x: 680, y: 600, silueta: "Unas aspas quietas", zona: [660, 660, 220], tipo: "capitulo", capitulo: 3, npc: "greta", escena: "t1_c3_molino_greta", musica: "molen", texto: "No se muele. Hay un jabalí dormido contra las aspas."},
+			"umbra/molino_greta": {nombre: "Molino de Greta", x: 680, y: 600, silueta: "Unas aspas quietas", zona: [660, 660, 220], tipo: "capitulo", capitulo: 3, npc: "greta", nivel: {greta: "INICIADO"}, escena: "t1_c3_molino_greta", musica: "molen", texto: "No se muele. Hay un jabalí dormido contra las aspas."},
 			"umbra/claro": {nombre: "Claro de los Cuatro Santuarios", x: 760, y: 230, tipo: "secreto", escena: "t1_claro_santuarios", abre: "greta_nexos", musica: "santuarios", texto: "Una piedra clara que recuerda antes de los sellos."},
 			"umbra/pozas": {nombre: "Pozas de la luna", x: 1000, y: 380, silueta: "Un reflejo de agua", zona: [1000, 420, 190], tipo: "opcional", npc: "paso_*", escena: "t1_pozas", carta: "pozas", musica: "umbra", texto: "Siempre hay invocadores de paso junto al agua."},
 			"umbra/atajo_rio": {nombre: "Atajo del río", x: 1330, y: 220, tipo: "salida", escena: "t1_atajo_rio", abre: "pozas_tres", lleva: "nexoO", musica: "umbra", texto: "Un sendero de agua hacia el Nexo del Oeste."},
@@ -127,7 +127,7 @@ Game.AVENTURA_VISITAS = {
  * Invocadores de paso por el mundo (Game.DePaso): cada = victorias hasta que cambian | maximo = puestos a la vez | lugares_por_puesto = lugares superados por cada puesto de más |
  * prob = que un puesto esté ocupado | del_torneo = que quien venga sea del torneo (si no, uno de los genéricos); 0 desde el 31-dic-2026: los de la Copa solo están en la Copa (Yei) | nivel = lugar que hay que superar antes de ver a los de ese nivel
  */
-Game.AVENTURA_DE_PASO = {torneo: "ferrum/coliseo", cada: 4, maximo: 3, lugares_por_puesto: 8, prob: 0.6, del_torneo: 0, nivel: {GUARDIAN: "umbra/molino_greta", HECHICERO: "ferrum/sotano"}};
+Game.AVENTURA_DE_PASO = {torneo: "ferrum/coliseo", cada: 4, maximo: 3, lugares_por_puesto: 8, prob: 0.6, del_torneo: 0, nivel: {APRENDIZ: "umbra/molino_greta", GUARDIAN: "ferrum/sotano"}};
 /**
  * ENTRENADORES DEL MUNDO (diseñados por Yei, 31-dic-2026: «como los entrenadores que aparecen sueltos en el mapa de Pokémon»): {lugar: quién entrena ahí}. Cada uno está siempre en
  * su sitio, desde que ese lugar queda superado. Duelo opcional de práctica: paga y cobra como un invocador de paso y no cuenta para la historia (Game.DePaso).

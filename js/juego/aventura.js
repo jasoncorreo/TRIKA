@@ -476,7 +476,7 @@ Game.Aventura = {
 		Game.Imposible.preparar(Game.Imposible.toca(id, npc, v));   // ¿una derrota que pide la historia?
 		return Game.elegirModo("cpu");
 	},
-	nivel: function() { if (Game.Imposible.activo) return Game.Imposible.NIVEL; var n = Game.Aventura.rangoEn(Game.Aventura.rival, Game.Aventura.actual); return Game.NIVELES_IA[n] ? n : "APRENDIZ"; },
+	nivel: function() { if (Game.Imposible.activo) return Game.Imposible.NIVEL; var n = Game.Aventura.rangoEn(Game.Aventura.rival, Game.Aventura.actual); return Game.NIVELES_IA[n] ? n : Game.NIVEL_INICIAL; },
 	/** Parte del mazo de un rival que es de su elemento. */
 	PARTE_ELEMENTO: 0.5,
 	/** Mazo del rival en curso, o null (uno al azar). */

@@ -636,12 +636,18 @@ Todas acaban por vida (~12,5 turnos/jugador). La Estratega puja más en la subas
 
 ## Niveles de IA (fase 1, 16-dic-2026)
 
-En **Jugar → Contra la CPU** se elige un nivel; los perfiles (Balanceada, Estratega, Ofensiva, Defensiva, Aleatoria) quedan solo para Pruebas. El nivel se recuerda en `trika.nivelIA` (por defecto Aprendiz); `?modo=cpu&nivel=LEYENDA` entra directo.
+En **Jugar → Contra la CPU** se elige un nivel; los perfiles (Balanceada, Estratega, Ofensiva, Defensiva, Aleatoria) quedan solo para Pruebas. El nivel se recuerda en `trika.nivelIA` (por defecto Novato, `Game.NIVEL_INICIAL`; quien ya tenía otro guardado lo conserva); `?modo=cpu&nivel=LEYENDA` entra directo.
+
+**Dos niveles más fáciles: Novato e Iniciado** (pedido del usuario, 31-dic-2026: en las pruebas con personas «los jugadores se están atorando con la dificultad»). Los cuatro de siempre no cambian de nombre ni de fuerza; Aprendiz pasa a «Normal» y Guardián a «Avanzado». Con subasta, 1000 partidas por cruce (semillas 540001+): Iniciado gana a Novato el **75,0 %** [72,2-77,6], Aprendiz a Iniciado el **73,2 %** [70,4-75,9], Guardián a Aprendiz el 79,3 % [76,7-81,7] y Aprendiz a Novato el 91,0 % [89,1-92,6].
+
+**Novato juega sin elementos** (idea del usuario, 31-dic-2026): el campo `reglas` de un nivel cambia reglas solo en sus partidas (`Game.ponerReglasDeNivel` / `quitarReglasDeNivel`, también en el Modo básico). Novato apaga `ELEMENTAL`, `BONUS_ELEMENTAL` y `BONUS_VINCULO`; el maná se queda. No se guarda, no pasa a otro nivel ni modo y el motor no cambia. En Pruebas → Estadísticas esas partidas no cuentan salvo que se elija ese rival o «Cambiadas». En la historia es el duelo del capítulo 1; los elementos se explican en el 2.
 
 | Nivel | Perfil | Errores | Qué sabe | Límite |
 |---|---|---|---|---|
-| Aprendiz (Fácil) | Balanceada | 50 % entre las 5 mejores (35 % hasta el 17-dic-2026) | un turno, solo valora ¡PLUS!, exhuma solo en apuros, ve poco las amenazas | 0,5 s |
-| Guardián (Medio) | Balanceada con 30 % de Ofensiva | 20 % entre las 4 mejores (10 % hasta el 17-dic-2026) | un turno; ¡PLUS! y ¡SUPER!; cuida la vida al exhumar | 0,5 s |
+| Novato (Muy fácil) | Balanceada | 85 % entre las 10 mejores | un turno; no ve amenazas ni bonos, exhuma solo en apuros y no ofrece cartas en la subasta | 0,5 s |
+| Iniciado (Fácil) | Balanceada | 65 % entre las 7 mejores | un turno; solo ¡PLUS!, casi no ve las amenazas | 0,5 s |
+| Aprendiz (Normal) | Balanceada | 50 % entre las 5 mejores (35 % hasta el 17-dic-2026) | un turno, solo valora ¡PLUS!, exhuma solo en apuros, ve poco las amenazas | 0,5 s |
+| Guardián (Avanzado) | Balanceada con 30 % de Ofensiva | 20 % entre las 4 mejores (10 % hasta el 17-dic-2026) | un turno; ¡PLUS! y ¡SUPER!; cuida la vida al exhumar | 0,5 s |
 | Hechicero (Difícil) | Estratega | ninguno | todos los bonos; simula su jugada y la respuesta del rival | 1,5 s |
 | Leyenda (Legendario) | Estratega con 30 % de Ofensiva | ninguno | igual, hasta 7 jugadas por delante, con 32 muestras de manos del rival | 3 s |
 
@@ -736,8 +742,8 @@ Versión ultraligera para tablets y equipos antiguos (referencia: Acer Iconia A5
 - **Enganche del transporte**: `Game.Red.crearTransporte = function() { return new Transporte(); }` (en `js/red/transporte_peerjs.js`, que cargará la biblioteca bajo demanda); `disponible()` es falso mientras sea `null`. Interfaz (ver JSDoc de `red.js`): `crearSala(codigo, cb)`, `unirse(codigo, cb)`, `enviar(obj)`, `cerrar()`, `enLinea()` y las propiedades `alRecibir(obj)`, `alAbrir()`, `alCerrar()`; `Game.Red.TransporteMemoria` es la referencia.
 - Prueba: `test/prueba_red.js` (`npm run test:red`, en `npm test`): partida completa con la IA como generador de jugadas (estados idénticos), acción inválida, reconexión (reloj falso), abandono, rendición, versiones distintas, desconexión de los dos, subasta de cartas, reanudación tras recarga, y el juego de pantalla (`main.js` con stubs) como anfitrión y como invitado.
 ## Progresión contra la CPU (Fase 3, 17-dic-2026)
-- **Tarjetas de nivel** (panel «Contra la CPU», `Game.Titulo.rellenarNiveles`): nombre, estrellas de dificultad (★☆☆☆ a ★★★★), frase de personalidad y récord («2 V · 1 D»). Frases en `Game.NIVELES_IA` (`frase`, `alGanar`, `alPerder`; aprobadas por el usuario el 17-dic-2026).
-- **Desbloqueo**: Aprendiz y Guardián abiertos; Hechicero al ganar a Guardián; Leyenda al ganar a Hechicero. Los cerrados salen deshabilitados con «🔒 Gana a … para desbloquearlo»; un nivel guardado pero cerrado se juega como Aprendiz; el ciclo del menú de opciones salta los cerrados. **Pruebas → «Desbloquear todos los niveles»** (`trika.desbloquearTodo`) los abre sin tocar el récord.
+- **Tarjetas de nivel** (panel «Contra la CPU», `Game.Titulo.rellenarNiveles`): nombre, estrellas de dificultad (★☆☆☆☆☆ a ★★★★★★), frase de personalidad y récord («2 V · 1 D», junto al nombre); en pantallas bajas la lista se desplaza. Frases en `Game.NIVELES_IA` (`frase`, `alGanar`, `alPerder`; aprobadas por el usuario el 17-dic-2026).
+- **Desbloqueo**: abiertos hasta Guardián; Hechicero al ganar a Guardián; Leyenda al ganar a Hechicero. Los cerrados salen deshabilitados con «🔒 Gana a … para desbloquearlo»; un nivel guardado pero cerrado se juega como Novato; el ciclo del menú de opciones salta los cerrados. **Pruebas → «Desbloquear todos los niveles»** (`trika.desbloquearTodo`) los abre sin tocar el récord.
 - **Logros**: «Primera victoria», «Venciste a cada nivel», «Ganaste sin sacrificar» (sin sacrificar de la mano ni exhumar), «Remontada desde 5 de vida» (ganar tras bajar a 5 o menos), «Terminaste el tutorial» (las 23 lecciones hechas).
 - **Fin de partida** (`js/interfaz/fin_partida.js`, `#fin-partida`): bajo «VICTORIA»/«DERROTA», el rival y su nivel, su frase, los logros nuevos, el rival desbloqueado, el récord y los botones **Revancha** (Z / Enter), Cambiar rival y Menú; el clic en el tablero ya no reinicia. En «Dos jugadores» y en red salen Revancha y Menú principal (ver «Juego en red»).
 - **Guardado** `js/juego/progreso.js` (`Game.Progreso`): `trika.progreso` = {victorias, derrotas, empates (por nivel), logros {id: fecha}}, validado al leer. **Título → Opciones → «Borrar progreso»** (al final) (con doble confirmación) borra récord, logros, lecciones de Aprende TRIKA, el recorrido de Aventura y el Álbum; no toca el interruptor de Pruebas ni las opciones.
@@ -776,11 +782,11 @@ Botón **Álbum** en Invocador, en «Mis mazos» y en el editor de mazos (y «Ve
 - «Borrar progreso» también reinicia el Álbum. Pruebas: `npm run test:album` (en `npm test`).
 - Sin construir: perfil de usuario y lore ampliado (el texto actual es la descripción de la criatura).
 
-## Pista (nivel Aprendiz, 21-dic-2026)
-Decisión del usuario: la Pista solo existe contra la CPU en el nivel **Aprendiz**; Guardián, Hechicero y Leyenda no tienen asistencia ni pistas.
-- **Botón «Pista»** (`#pista-btn`, DOM, bombilla SVG en línea): solo se ve con `Game.modo` "cpu", nivel `APRENDIZ`, en el turno de la persona (sin subasta, animaciones ni IA pensando). En horizontal va en la columna del jugador local, entre el portal de Sacrificios y su Mazo; en vertical, a la derecha de la fila del rival (arriba), bajo los iconos (`pistaBoton()` en main.js).
+## Pista (hasta el nivel Aprendiz, 21-dic-2026)
+Decisión del usuario: la Pista solo existe contra la CPU hasta el nivel **Aprendiz** (Novato, Iniciado y Aprendiz; `Game.nivelConAyudas`); Guardián, Hechicero y Leyenda no tienen asistencia ni pistas.
+- **Botón «Pista»** (`#pista-btn`, DOM, bombilla SVG en línea): solo se ve con `Game.modo` "cpu", un nivel con ayudas, en el turno de la persona (sin subasta, animaciones ni IA pensando). En horizontal va en la columna del jugador local, entre el portal de Sacrificios y su Mazo; en vertical, a la derecha de la fila del rival (arriba), bajo los iconos (`pistaBoton()` en main.js).
 - **Qué hace**: calcula la jugada con la misma IA de la asistencia (F1: `playerAI` + `aiUpdate`) sin aplicarla y la señala: la carta de la mano y su casilla con halo dorado que late (fijo con `REDUCED_FX`), una flecha gruesa y un globo con frases sencillas calculadas con `Engine.preview` («Pon esta carta aquí.» + «¡Capturas 2 cartas!» / «¡Haces una línea! El rival pierde 3 puntos de vida.» / «Aquí está a salvo.»). Si la IA prefiere exhumar o sacrificar antes, la pista lo dice primero (señala el cementerio o la carta y el portal). Sin límite de usos; desaparece al jugar, sacrificar, arrastrar, terminar el turno, reiniciar o al pulsar de nuevo. Sonido: `PANEL_OPEN`/`PANEL_CLOSE` (sin sonidos nuevos).
-- **Vista previa restringida**: `Game.vistaPreviaPermitida()` (settings.js) es false en "cpu" con nivel distinto de Aprendiz; main.js exige además esa función para dibujar la vista previa (`HELP_PREVIEW`). No cambia lo guardado en `trika.ayudas`; el aviso de elemento afín, el coste en rojo y la advertencia de maná siguen.
+- **Vista previa restringida**: `Game.vistaPreviaPermitida()` (settings.js) es false en "cpu" de Guardián en adelante; main.js exige además esa función para dibujar la vista previa (`HELP_PREVIEW`). No cambia lo guardado en `trika.ayudas`; el aviso de elemento afín, el coste en rojo y la advertencia de maná siguen.
 - Código: `js/interfaz/pista.js` (`Game.Pista`: `disponible`, `crear`, `frasesResultado`, `boton`, `dibujar`), ganchos en `js/juego/main.js` (`pistaPosible`, `actualizarPista`, `pedirPista`, `drawPista`). Prueba: `test/prueba_pista.js` (en `npm test`).
 
 ## Aprende TRIKA (tutorial; rehecho el 17-dic-2026, Fase 2)
@@ -851,7 +857,7 @@ js/             (reorganizado el 26-nov-2026: una carpeta por responsabilidad; e
   motor/        LÓGICA, sin pantalla ni sonido
     engine.js     MOTOR DE REGLAS (puro): estado + acción -> estado + eventos; azar con semilla
     ai.js         IA (Balanceada, Estratega, Ofensiva, Defensiva, Aleatoria; fábrica createAI) sobre las funciones puras del motor; conoce los bonos
-    ia_niveles.js niveles de IA contra la CPU (Aprendiz, Guardián, Hechicero, Leyenda); parámetros en js/ajustes/niveles_ia.js
+    ia_niveles.js niveles de IA contra la CPU (Novato, Iniciado, Aprendiz, Guardián, Hechicero, Leyenda); parámetros en js/ajustes/niveles_ia.js
   juego/        la partida en pantalla
     main.js       clase Game: estado de la partida en pantalla, eventos del motor, entrada (teclado, ratón, arrastre), turno de la IA, bucle y dibujo
     reglas.js     constantes Game.* que lee el motor (copia de Engine.DEFAULT_RULES), ilustraciones de cartas, mazos y funciones de reglas para la IA

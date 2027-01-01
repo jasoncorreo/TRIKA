@@ -3,7 +3,7 @@
 /* MODO BÁSICO: pantallas de inicio, subasta y fin, y el arranque. Opciones propias solo en claves trika.basico.* */
 BASICO.Inicio = (function() {
 	var I = {}, V = BASICO.Vista;
-	var azar = false, elegido = "APRENDIZ", marcadas = [];
+	var azar = false, elegido = "", marcadas = [];
 
 	function leer(clave) {
 		try { var a = BASICO.almacen(); return a ? a.getItem("trika.basico." + clave) : null; } catch (e) { return null; }

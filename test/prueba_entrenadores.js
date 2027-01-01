@@ -52,7 +52,7 @@ prueba('Belladonna copia: mira los últimos 5 duelos contra la CPU, empieza con 
 	const C = A.COPIA, H = G.Historial, N = C.normal;
 	const duelo = (cap, lin, sufre, mas) => Object.assign({id: 'd' + Math.random(), modo: 'cpu', local: 'azul', gana: 'azul', motivo: 'vida', jugadas: [].concat(...Array.from({length: 10}, () => [{j: 'azul', a: 'coloca', por: 'humano', cap, lin}, {j: 'rojo', a: 'coloca', por: 'ia', cap: sufre}]))}, mas);
 	const n = (k, x) => Array.from({length: k}, x), normal = () => duelo(N.ataque, N.lineas, N.defensa), ataca = () => duelo(1.1, N.lineas, N.defensa), defiende = () => duelo(N.ataque, N.lineas, 0.4), lineas = () => duelo(N.ataque, 0.5, N.defensa);
-	eq([C.mira, C.minimo, G.NPCS.belladonna_flamel.ia, G.NPCS.belladonna_flamel.rango], [5, 3, {copia: 1}, 'GUARDIAN']);
+	eq([C.mira, C.minimo, G.NPCS.belladonna_flamel.ia, G.NPCS.belladonna_flamel.rango], [5, 3, {copia: 1}, 'APRENDIZ']);
 	eq([A.copiar([]), A.copiar(n(2, ataca)), A.copiar(n(5, normal))], ['', '', ''], 'sin historial, con pocos duelos o sin nada que destaque');
 	eq([A.copiar(n(3, ataca)), A.copiar(n(5, defiende)), A.copiar(n(5, lineas))], ['ataque', 'defensa', 'lineas']);
 	eq([A.copiar(n(5, ataca).concat(n(5, lineas))), A.copiar(n(9, lineas).concat(n(5, normal)))], ['lineas', ''], 'solo cuentan los últimos');

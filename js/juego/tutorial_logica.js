@@ -11,7 +11,7 @@
  *  - racha (turnos seguidos con línea del azul); esquina (0-3, esquina de inicio); turno: "rojo" (empieza el rival; por defecto el azul)
  *  - reglas (se suman a las de la lección); subasta: true (la escena empieza por la subasta); ofertaRival: n (cartas que ofrece)
  *  - retorno: [ids] cartas azules que se pagaron en la subasta: están en el Destierro y ¡RETORNO! puede devolverlas, en ese orden
- *  - guion: [{carta: id, casillas: [...]}] jugadas del rival (la primera casilla legal); agotado el guion juega la IA APRENDIZ
+ *  - guion: [{carta: id, casillas: [...]}] jugadas del rival (la primera casilla legal); agotado el guion juega la IA más fácil (Game.NIVEL_INICIAL)
  *  - pista (opcional: sustituye a la de la lección)
  *  - pasos: [{texto, gesto: "habla"|"celebra"|"duda", resaltar, espera, demo, libre}]
  *      resaltar: {casilla | casillas, carta | cartas (ids de la mano), zona: "mano"|"tablero"|"vida"|"mana"|"sacrificios"|"cementerio"|"triada"|"esquina"|"historial"}

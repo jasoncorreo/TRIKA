@@ -6,9 +6,9 @@ const path = require('path'), cargar = require('../../test/entorno.js');
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? +process.argv[i + 1] : d; };
 const VIAJES = arg('viajes', 40), SOLO = process.argv.indexOf('--perfil') > 0 ? process.argv[process.argv.indexOf('--perfil') + 1] : '';
 const PERFILES = {
-	casual: {gana: {APRENDIZ: 0.65, GUARDIAN: 0.5, HECHICERO: 0.35, LEYENDA: 0.2}, minutos: 9, todo: false, sigue: false},
-	constante: {gana: {APRENDIZ: 0.8, GUARDIAN: 0.65, HECHICERO: 0.5, LEYENDA: 0.35}, minutos: 8, todo: true, sigue: false},
-	completista: {gana: {APRENDIZ: 0.9, GUARDIAN: 0.8, HECHICERO: 0.65, LEYENDA: 0.5}, minutos: 7, todo: true, sigue: true}
+	casual: {gana: {NOVATO: 0.9, INICIADO: 0.78, APRENDIZ: 0.65, GUARDIAN: 0.5, HECHICERO: 0.35, LEYENDA: 0.2}, minutos: 9, todo: false, sigue: false},
+	constante: {gana: {NOVATO: 0.97, INICIADO: 0.9, APRENDIZ: 0.8, GUARDIAN: 0.65, HECHICERO: 0.5, LEYENDA: 0.35}, minutos: 8, todo: true, sigue: false},
+	completista: {gana: {NOVATO: 0.99, INICIADO: 0.96, APRENDIZ: 0.9, GUARDIAN: 0.8, HECHICERO: 0.65, LEYENDA: 0.5}, minutos: 7, todo: true, sigue: true}
 };
 const t = cargar(path.join(__dirname, '../..')), G = t.global('Game'), A = G.Aventura, E = G.Economia, N = G.Novela, almacen = {};
 G.__ls = {getItem: k => (k in almacen ? almacen[k] : null), setItem: (k, v) => { almacen[k] = String(v); }, removeItem: k => { delete almacen[k]; }};

@@ -38,19 +38,19 @@ function partida(modo, nivel) {
 const visible = () => el('pista-btn').style.display === 'flex';
 const P = () => G.Pista;
 
-prueba('vistaPreviaPermitida: false en Guardián, Hechicero y Leyenda (cpu); true en Aprendiz, local, pruebas, tutorial y red', () => {
+prueba('vistaPreviaPermitida: false en Guardián, Hechicero y Leyenda (cpu); true hasta Aprendiz y en local, pruebas, tutorial y red', () => {
 	const r = [];
-	for (const [modo, nivel] of [['cpu', 'APRENDIZ'], ['cpu', 'GUARDIAN'], ['cpu', 'HECHICERO'], ['cpu', 'LEYENDA'], ['local', 'LEYENDA'], ['pruebas', 'HECHICERO'], ['pruebas', 'BALANCED'], ['tutorial', 'APRENDIZ'], ['red', 'LEYENDA']]) {
+	for (const [modo, nivel] of [['cpu', 'NOVATO'], ['cpu', 'INICIADO'], ['cpu', 'APRENDIZ'], ['cpu', 'GUARDIAN'], ['cpu', 'HECHICERO'], ['cpu', 'LEYENDA'], ['local', 'LEYENDA'], ['pruebas', 'HECHICERO'], ['pruebas', 'BALANCED'], ['tutorial', 'APRENDIZ'], ['red', 'LEYENDA']]) {
 		t.global("Game.modo = '" + modo + "'; Game.settings.AI_OPPONENT = '" + nivel + "'");
 		r.push(t.global('Game.vistaPreviaPermitida()'));
 	}
-	eq(r, [true, false, false, false, true, true, true, true, true]);
+	eq(r, [true, true, true, false, false, false, true, true, true, true, true]);
 	t.global("Game.modo = 'pruebas'");
 });
 
-prueba('Pista.disponible: solo cpu + APRENDIZ', () => {
-	eq([P().disponible('cpu', 'APRENDIZ'), P().disponible('cpu', 'GUARDIAN'), P().disponible('local', 'APRENDIZ'), P().disponible('pruebas', 'APRENDIZ'), P().disponible('tutorial', 'APRENDIZ'), P().disponible('red', 'APRENDIZ')],
-		[true, false, false, false, false, false]);
+prueba('Pista.disponible: solo cpu, hasta APRENDIZ', () => {
+	eq([P().disponible('cpu', 'NOVATO'), P().disponible('cpu', 'INICIADO'), P().disponible('cpu', 'APRENDIZ'), P().disponible('cpu', 'GUARDIAN'), P().disponible('local', 'APRENDIZ'), P().disponible('pruebas', 'APRENDIZ'), P().disponible('tutorial', 'APRENDIZ'), P().disponible('red', 'APRENDIZ')],
+		[true, true, true, false, false, false, false, false]);
 });
 
 prueba('el botón se ve solo contra la CPU en Aprendiz y en el turno de la persona', () => {
@@ -62,6 +62,7 @@ prueba('el botón se ve solo contra la CPU en Aprendiz y en el turno de la perso
 	for (let i = 0; i < 40 && g.isPlayerTurn(); i++) g.update();
 	g.update();
 	cierto(!visible(), 'oculto mientras se anima la jugada y juega el rival');
+	for (const nivel of ['NOVATO', 'INICIADO']) { partida('cpu', nivel); cierto(visible(), 'botón en ' + nivel); }
 	for (const nivel of ['GUARDIAN', 'HECHICERO', 'LEYENDA']) { partida('cpu', nivel); cierto(!visible(), 'sin botón en ' + nivel); }
 	partida('local', 'APRENDIZ'); cierto(!visible(), 'sin botón en Dos jugadores');
 	partida('pruebas', 'APRENDIZ'); cierto(!visible(), 'sin botón en Pruebas');

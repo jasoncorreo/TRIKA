@@ -19,7 +19,7 @@ const par = (modo, local, gana, fecha, extra) => Object.assign({id: 'x' + fecha,
 prueba('cálculo: totales, porcentajes, nivel alcanzado y vencido, estrellas y desbloqueo', () => {
 	const r = M.calcular(pr({APRENDIZ: 3, GUARDIAN: 1}, {APRENDIZ: 1, GUARDIAN: 2}, {GUARDIAN: 1}), {jugador: 'AAAA', partidas: []}, {hechas: []}, {totalLecciones: 23});
 	eq([r.cpu.p, r.cpu.v, r.cpu.d, r.cpu.e, r.cpu.pct], [8, 4, 3, 1, 50]);
-	eq(r.niveles.map(n => [n.id, n.p, n.pct, n.abierto]), [['APRENDIZ', 4, 75, true], ['GUARDIAN', 4, 25, true], ['HECHICERO', 0, null, true], ['LEYENDA', 0, null, false]]);
+	eq(r.niveles.map(n => [n.id, n.p, n.pct, n.abierto]), [['NOVATO', 0, null, true], ['INICIADO', 0, null, true], ['APRENDIZ', 4, 75, true], ['GUARDIAN', 4, 25, true], ['HECHICERO', 0, null, true], ['LEYENDA', 0, null, false]]);
 	eq([r.alcanzado, r.vencido], ['Hechicero', 'Guardián']);
 	eq(M.calcular(pr({APRENDIZ: 1}), null, null, {}).vencido, 'Aprendiz');
 	eq(M.calcular(pr({APRENDIZ: 1}), null, null, {}).alcanzado, 'Guardián', 'alcanzado = más alto abierto');

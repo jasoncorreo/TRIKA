@@ -6,7 +6,7 @@
 // de cada IA, decisiones cortadas por tiempo y decisiones que superaron limiteMs.
 //
 // Uso: node test/medir_niveles.js [opciones]      (npm run medir-niveles -- [opciones])
-//   --cruces A-B,C-D   (por defecto: APRENDIZ-GUARDIAN, GUARDIAN-HECHICERO, HECHICERO-LEYENDA y cada nivel contra BALANCED y RANDOM)
+//   --cruces A-B,C-D   (por defecto: NOVATO-INICIADO, INICIADO-APRENDIZ, APRENDIZ-GUARDIAN, GUARDIAN-HECHICERO, HECHICERO-LEYENDA y cada nivel contra BALANCED y RANDOM)
 //   --partidas N       partidas por cruce (por defecto 500; se juegan en parejas de semilla)
 //   --semilla S        la pareja k usa la semilla S+k (por defecto 1)
 //   --trabajos K       hilos (por defecto, los núcleos)
@@ -18,7 +18,7 @@ const path = require('path'), fs = require('fs'), os = require('os');
 const {Worker, isMainThread, parentPort, workerData} = require('worker_threads');
 const {jugarPartida} = require('./partida_ia.js');
 
-const NIVELES = ['APRENDIZ', 'GUARDIAN', 'HECHICERO', 'LEYENDA'];
+const NIVELES = ['NOVATO', 'INICIADO', 'APRENDIZ', 'GUARDIAN', 'HECHICERO', 'LEYENDA'];
 const MOTIVOS = ['v', 'm', 's', 'd', 'n', 't', 'o'];   // vida, maná, sin jugadas, mazo, nexos, tríada, otros
 
 function mezclaProfunda(dest, org) {
@@ -100,7 +100,7 @@ function parseArgs() {
 
 async function main() {
 	const P = parseArgs();
-	const cruces = P.cruces || [['APRENDIZ', 'GUARDIAN'], ['GUARDIAN', 'HECHICERO'], ['HECHICERO', 'LEYENDA']].map(c => c.join('-'))
+	const cruces = P.cruces || [['NOVATO', 'INICIADO'], ['INICIADO', 'APRENDIZ'], ['APRENDIZ', 'GUARDIAN'], ['GUARDIAN', 'HECHICERO'], ['HECHICERO', 'LEYENDA']].map(c => c.join('-'))
 		.concat([].concat(...NIVELES.map(n => [n + '-BALANCED', n + '-RANDOM'])));
 	const parejas = Math.ceil(P.partidas / 2), TROZO = Math.max(1, Math.min(25, Math.ceil(parejas / P.trabajos))), tareas = [], recs = {}, restantes = {};
 	for (const c of cruces) {

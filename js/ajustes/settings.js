@@ -545,6 +545,7 @@ Game.guardarBonos = function() {
 Game.alternarBono = function(id) {
 	var opt = Game.bonoPorId(id);
 	if (!opt || Game.bonosSoloLectura()) return false;
+	Game.quitarReglasDeNivel();   // se cambian y se guardan los de la persona, nunca los de un nivel
 	var vals = Game.ruleOptionOn(opt) ? opt.off : opt.on;
 	for (var k in vals) Game[k] = vals[k];
 	Game.guardarBonos();
@@ -558,6 +559,7 @@ Game.fijarVariante = function(id, valor) {
 	if (!opt || !opt.variante || Game.bonosSoloLectura()) return false;
 	var ok = opt.variante.opciones.some(function(x) { return x.valor === valor; });
 	if (!ok) return false;
+	Game.quitarReglasDeNivel();
 	Game[opt.variante.clave] = valor;
 	Game.guardarBonos();
 	Game.needsRender = true;
@@ -567,6 +569,7 @@ Game.fijarVariante = function(id, valor) {
 /** «Restablecer valores por defecto»: todos los bonos y variantes vuelven a Engine.DEFAULT_RULES y se guarda. */
 Game.restablecerBonos = function() {
 	if (Game.bonosSoloLectura()) return false;
+	Game.quitarReglasDeNivel();
 	var claves = Game.bonoClaves();
 	for (var i = 0; i < claves.length; i++) Game[claves[i]] = Engine.DEFAULT_RULES[claves[i]];
 	Game.guardarBonos();
@@ -624,8 +627,8 @@ Game.modo = undefined;
 /** Whether or not the game is in the testing mode (the only one with the testing tools). */
 Game.esPruebas = function() { return Game.modo === "pruebas"; };
 
-/** Vista previa de la jugada (HELP_PREVIEW): contra la CPU solo en el nivel Aprendiz; Guardián, Hechicero y Leyenda no tienen asistencia. No toca lo guardado. */
-Game.vistaPreviaPermitida = function() { return !(Game.modo === "cpu" && Game.settings.AI_OPPONENT !== "APRENDIZ"); };
+/** Vista previa de la jugada (HELP_PREVIEW): contra la CPU solo hasta el nivel Aprendiz; Guardián, Hechicero y Leyenda no tienen asistencia. No toca lo guardado. */
+Game.vistaPreviaPermitida = function() { return !(Game.modo === "cpu" && !Game.nivelConAyudas(Game.settings.AI_OPPONENT)); };
 
 /** Aplica un modo: reglas, rival, herramientas de pruebas visibles u ocultas. No crea la partida (lo hace Game.elegirModo / main.js). */
 Game.aplicarModo = function(modo) {
@@ -637,6 +640,7 @@ Game.aplicarModo = function(modo) {
 	if (modo !== "tutorial" && Game.Tutorial && Game.Tutorial.cerrar) Game.Tutorial.cerrar();   // Aprender: oculta el recuadro de guía
 	Game.modo = modo;
 	try { window.localStorage.setItem(Game.MODO_KEY, modo); } catch (e) { /* sin almacenamiento */ }
+	Game.quitarReglasDeNivel();
 	var d = Engine.DEFAULT_RULES, k;
 	for (k in d) { try { Game[k] = d[k]; } catch (e2) { /* propiedad de solo lectura (ELEMENTAL) */ } }
 	Game.rules.OPEN = Game.REGLAS_BASE.OPEN;
@@ -646,9 +650,9 @@ Game.aplicarModo = function(modo) {
 	if (modo === "pruebas") {
 		Game.loadOptions();
 	} else if (modo === "cpu") {
-		Game.settings.AI_OPPONENT = Game.nivelGuardado();   // contra la CPU: el nivel guardado (trika.nivelIA; por defecto Aprendiz)
+		Game.settings.AI_OPPONENT = Game.nivelGuardado();   // contra la CPU: el nivel guardado (trika.nivelIA; por defecto, el primero)
 		if (Game.Progreso && !Game.Progreso.desbloqueado(Game.settings.AI_OPPONENT, Game.Progreso.leer(), Game.Progreso.todo()))
-			Game.settings.AI_OPPONENT = "APRENDIZ";   // PROGRESIÓN: un nivel aún cerrado (p. ej. tras borrar el progreso) no se juega
+			Game.settings.AI_OPPONENT = Game.NIVEL_INICIAL;   // PROGRESIÓN: un nivel aún cerrado (p. ej. tras borrar el progreso) no se juega
 		if (Game.Aventura && Game.Aventura.actual) Game.settings.AI_OPPONENT = Game.Aventura.nivel();   // AVENTURA: el del rival, sin tocar el guardado
 	} else {
 		try {
@@ -660,6 +664,7 @@ Game.aplicarModo = function(modo) {
 	// los del anfitrión (Game.Red.aplicarConfig) encima de estos, sin guardarlos.
 	Game.bonosAjenos = false;
 	if (modo !== "tutorial") Game.cargarBonos();
+	if (modo === "cpu") Game.ponerReglasDeNivel(Game.settings.AI_OPPONENT);   // Novato juega sin elementos
 	var body = (typeof document !== "undefined") ? document.body : undefined;
 	if (body) {
 		var c = String(body.className || "").replace(/\bsin-pruebas\b/g, "").replace(/\s+/g, " ").replace(/^ | $/g, "");
@@ -802,7 +807,7 @@ Game.AI_STYLE_NAMES = {BALANCED: "Balanceada", STRATEGIST: "Estratega", OFFENSIV
 
 /** Pasa al siguiente estilo de la IA rival (se aplica en la próxima partida) y lo guarda. */
 Game.cycleAIStyle = function() {
-	// contra la CPU solo los niveles; en pruebas los 5 perfiles y a continuación los 4 niveles
+	// contra la CPU solo los niveles; en pruebas los 5 perfiles y a continuación los niveles
 	var ids = (Game.modo === "cpu") ? Game.idsNivelesIA() : Object.keys(Game.AI_STYLE_NAMES).concat(Game.idsNivelesIA()), i;
 	if (Game.modo === "cpu" && Game.Progreso) {   // PROGRESIÓN: contra la CPU, solo los niveles ya desbloqueados
 		var v = Game.Progreso.leer(), todo = Game.Progreso.todo();

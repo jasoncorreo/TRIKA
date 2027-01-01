@@ -5,9 +5,11 @@
   "simbolo": "Cr"
  },
  "victoria_base": {
-  "APRENDIZ": 20,
-  "GUARDIAN": 35,
-  "HECHICERO": 50,
+  "NOVATO": 20,
+  "INICIADO": 20,
+  "APRENDIZ": 35,
+  "GUARDIAN": 50,
+  "HECHICERO": 75,
   "LEYENDA": 75
  },
  "primera_victoria_multiplicador": 3,
@@ -31,15 +33,18 @@
   "rival_nuevo_cada_victorias": 3
  },
  "derrota": {
-  "APRENDIZ": 5,
-  "GUARDIAN": 10,
-  "HECHICERO": 15,
+  "NOVATO": 5,
+  "INICIADO": 5,
+  "APRENDIZ": 10,
+  "GUARDIAN": 15,
+  "HECHICERO": 25,
   "LEYENDA": 25
  },
  "empate": 5,
  "garantia": {
-  "GUARDIAN": 40,
-  "HECHICERO": 70,
+  "APRENDIZ": 40,
+  "GUARDIAN": 70,
+  "HECHICERO": 120,
   "LEYENDA": 120
  },
  "garantia_factor": 2,
@@ -104,7 +109,7 @@
     "campeona": "isaura_cobre",
     "gana": 2,
     "espera": 5,
-    "fuerza": {"APRENDIZ": 1, "GUARDIAN": 2, "HECHICERO": 4},
+    "fuerza": {"INICIADO": 1, "APRENDIZ": 2, "GUARDIAN": 4},
     "carta": 5534,
     "anunciador": "anunciador",
     "anuncio": "torneo_anuncio"

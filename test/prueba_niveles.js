@@ -101,6 +101,14 @@ Game.NIVELES_IA.LEYENDA.limiteMs = 60000; Game.NIVELES_IA.LEYENDA.margenMs = 250
 	prueba('el error no elige jugadas que pierden al instante', pierde === 0);
 }
 
+// 7b. la escalera: cada nivel se equivoca menos que el anterior; los tres primeros llevan ayudas y los demás no
+{
+	const E = NIVELES.map(n => Game.NIVELES_IA[n].error);
+	prueba('cada nivel falla lo mismo o menos que el anterior', E.every((e, i) => !i || e <= E[i - 1]) && E[0] > E[1] && E[1] > E[2] && E[2] > E[3], E.join(' '));
+	prueba('ayudas solo hasta Aprendiz', JSON.stringify(NIVELES.filter(n => Game.nivelConAyudas(n))) === '["NOVATO","INICIADO","APRENDIZ"]' && !Game.nivelConAyudas('BALANCED'));
+	prueba('quien empieza juega el primero', Game.NIVEL_INICIAL === NIVELES[0]);
+}
+
 // 8. el Aprendiz no exhuma si puede pagar
 {
 	const s = estadoMedio(51, 4), me = s.turn, side = Engine.side(s, me);

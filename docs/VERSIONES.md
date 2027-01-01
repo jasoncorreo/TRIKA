@@ -4,6 +4,9 @@ Cada compilación queda aquí (la más nueva arriba). Se hace con `npm run compi
 
 | Versión | Fecha y hora (Costa Rica) | Qué cambió | Pruebas |
 |---|---|---|---|
+| 311226.2351 | 2026-12-31 23:51 | Aventura: dos actos de Corvin Dast a la vista, en los talleres y en la torre | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
+| 311226.2347 | 2026-12-31 23:47 | La ficha del duelo del camino de vuelta ya no promete ni cobra coronas que no existen | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
+| 311226.2342 | 2026-12-31 23:42 | Dos niveles nuevos y más fáciles contra la CPU, Novato e Iniciado (ahora son seis, también en el Modo básico); Novato juega sin elementos; la Pista y la vista previa valen hasta Aprendiz; la temporada 1 de la Aventura es más suave: sus rivales bajan de nivel | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 311226.2326 | 2026-12-31 23:26 | Aventura: el encuentro del camino de vuelta ocurre de noche, con su propio fondo | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 311226.2230 | 2026-12-31 22:30 | Aventura: las frases de ??? y de Rugo salen como diálogo, con su nombre, y no como narración | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 311226.2226 | 2026-12-31 22:26 | Aventura: retrato del encapuchado del camino de vuelta, con tres caras; sus frases salen como diálogo y no como narración | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |

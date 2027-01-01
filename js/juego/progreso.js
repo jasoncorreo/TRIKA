@@ -4,14 +4,14 @@
  * PROGRESIÓN CONTRA LA CPU (Fase 3, 17-dic-2026): récord por nivel, desbloqueo de rivales y logros. Todo en localStorage:
  *   trika.progreso       {victorias: {NIVEL: n}, derrotas: {...}, empates: {...}, logros: {id: fecha en ms}}
  *   trika.desbloquearTodo "1" = interruptor del menú Pruebas: todos los niveles abiertos (no toca el récord)
- * Desbloqueo: los dos primeros niveles (Aprendiz y Guardián) desde el principio; cada uno de los siguientes al ganar al anterior.
+ * Desbloqueo: hasta Guardián, desde el principio; cada uno de los siguientes al ganar al anterior.
  * Las funciones con el progreso como argumento son puras (las usan las pruebas); las demás leen y guardan.
  */
 Game.Progreso = {
 	CLAVE: "trika.progreso",
 	CLAVE_TODO: "trika.desbloquearTodo",
 	PAUSA_MAX: 45,   // segundos entre dos acciones que cuentan como juego (retos con tiempo de Aventura)
-	ABIERTOS: 2,   // niveles abiertos desde el principio
+	ABIERTOS: 4,   // niveles abiertos desde el principio
 
 	LOGROS: [
 		{id: "primera", nombre: "Primera victoria", desc: "Gana una partida contra la CPU."},

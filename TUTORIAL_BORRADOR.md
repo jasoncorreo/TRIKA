@@ -289,8 +289,8 @@ Un pequeño búho de cristal azul con bordes dorados, dibujado por código (arte
 - **Logro:** ¡Adjudicado! Has empezado con buen pie. *Insignia: Buen postor*
 
 ## 23. Examen final
-*[Partida completa contra Aprendiz, con todas las reglas. Trika solo da los consejos de la sección siguiente.]*
-- **Trika:** Llegó el día. Una partida de verdad contra Aprendiz, con todas las reglas.
+*[Partida completa contra Novato, con todas las reglas. Trika solo da los consejos de la sección siguiente.]*
+- **Trika:** Llegó el día. Una partida de verdad contra Novato, con todas las reglas.
 - **Trika:** Yo estaré aquí, callando casi todo el rato. Casi.
 - **Meta:** Gana la partida.
 - **Pista:** *[no hay; si pierde:]* Nadie nace leyenda. ¿La revancha?

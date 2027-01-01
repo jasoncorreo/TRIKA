@@ -259,7 +259,7 @@ BASICO.Vista = (function() {
 	function pintarTablero(s) {
 		var i, c, carta, nexos = Engine.nexusCells(s.rules), esquina = s.esquina === undefined ? -1 : Engine.ordenLectura(s)[0];
 		var r = Engine.placementRestriction(s), prohibidas = r && s.phase === "turn" ? r.forbidden : [], i2 = seleccion(), pv, cls, el2;
-		var ayuda = BASICO.Partida.nivel() === "APRENDIZ";
+		var ayuda = Game.nivelConAyudas(BASICO.Partida.nivel());
 		for (i = 0; i < 16; i++) {
 			c = U.celdas[i];
 			carta = s.board[i];

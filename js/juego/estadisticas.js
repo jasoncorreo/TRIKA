@@ -43,6 +43,7 @@ Game.Estadisticas = {
 		return partidas.filter(function(p) {
 			if (f.modo === "personas" ? p.modo === "pruebas" : (f.modo && p.modo !== f.modo)) return false;
 			if (f.rival && p.rival !== f.rival) return false;
+			if (!f.rival && f.reglas !== "cambiadas" && p.modo === "cpu" && p.reglas && p.reglas.ELEMENTAL === false) return false;   // las de Novato, sin elementos: solo si se eligen
 			if (f.version && p.version !== f.version) return false;
 			if (f.motivo && (f.motivo === "alternativa" ? !/^(nexos|triada)$/.test(p.motivo) : p.motivo !== f.motivo)) return false;
 			if (f.jugador && (p.jugador || f.propio) !== f.jugador) return false;

@@ -210,7 +210,7 @@ prueba('escena a medias: nada se guarda hasta el final; el repaso no cambia nada
 
 prueba('combate: premio en nudos, escena de victoria una sola vez y con su carta; perder no quita el lugar; una victoria sin ver no se pierde', () => {
 	limpio(); contar('prologo', 'antes'); contar('t1_c1_convocatoria', 'antes', {nodo: 'umbra/molen', npc: 'milo'});
-	cierto(A.jugar('umbra/molen')); eq([A.actual, A.rival, G.modo, G.settings.AI_OPPONENT], ['umbra/molen', 'milo', 'cpu', 'APRENDIZ']);
+	cierto(A.jugar('umbra/molen')); eq([A.actual, A.rival, G.modo, G.settings.AI_OPPONENT], ['umbra/molen', 'milo', 'cpu', 'NOVATO']);
 	let r = A.alTerminar(resumen('umbra/molen', 'milo', -1)); eq([r.premio.total, r.escena, r.primera, A.leer().superados], [0, true, false, []], 'sin coronas no se debe nada');
 	contar('t1_c1_convocatoria', 'derrota', {nodo: 'umbra/molen', npc: 'milo'}); eq(A.escenaPendiente(A.leer()), null);
 	r = A.alTerminar(resumen('umbra/molen', 'milo', 1, {exhumaciones: 0, vidaFinal: 15})); eq([r.primera, r.escena, r.premio.total], [true, true, 20 * 3 + 10]); cierto(r.abre.indexOf('umbra/faroles') >= 0, 'abre Faroles');
@@ -307,13 +307,13 @@ prueba('los capítulos de una región se abren en orden', () => {
 		caps.forEach((x, i) => { const v = A.vacio(); v.superados = caps.slice(0, i); if (q === 'ferrum') v.superados = v.superados.concat(Object.keys(G.AVENTURA_REGIONES.umbra.NODOS), 'bosque'); caps.slice(i + 1).forEach(y => eq(A.estado(y, v), 'cerrado', y + ' antes que ' + x)); }); }
 });
 
-prueba('la costa es el capítulo 6: gratis, después de Rhea y antes de Ferrum; Maren juega más suave ahí; quien ya estaba en Ferrum no se queda fuera', () => {
+prueba('la costa es el capítulo 6: gratis, después de Rhea y antes de Ferrum; Maren juega en Aprendiz; quien ya estaba en Ferrum no se queda fuera', () => {
 	const umbra = Object.keys(G.AVENTURA_REGIONES.umbra.NODOS), con = (l, mas) => Object.assign(A.vacio(), {superados: l}, mas), X = G.Economia; let v = con(['umbra/molen', 'nexoO']);
 	eq([A.nodo('agua').capitulo, A.estado('agua', v), A.estado('rayo', con(umbra))], [6, 'cerrado', 'cerrado']); v = con(umbra); eq([A.estado('agua', v), X.viaje('agua', v)], ['abierto', 0]);
 	eq(A.estado('rayo', con(umbra.concat('agua'), {hitos: ['rumbo_a_ferrum']})), 'abierto');
 	for (const m of [{viajes: ['rayo']}, {vistas: {'t1_c6_hora_repetida:antes': 1}}]) eq([A.estado('rayo', con(umbra, Object.assign({hitos: ['rumbo_a_ferrum']}, m))), A.estado('ferrum/plaza', con(umbra, Object.assign({hitos: ['rumbo_a_ferrum']}, m)))], ['abierto', 'abierto']);
 	eq(A.estado('ferrum/sotano', con(umbra.concat('ferrum/plaza'), {hitos: ['rumbo_a_ferrum']})), 'abierto'); eq(A.estado('rayo', con(umbra, {travesia: 2, viajes: ['rayo'], hitos: ['rumbo_a_ferrum']})), 'cerrado', 'otra travesía: por la costa');
-	eq([A.rangoEn('maren', 'agua'), A.rangoEn('maren', 'arena'), A.rangoEn('milo', 'umbra/molen')], ['GUARDIAN', 'HECHICERO', G.NPCS.milo.rango]); A.rival = 'maren'; A.actual = 'agua'; eq(A.nivel(), 'GUARDIAN'); A.actual = 'arena'; eq(A.nivel(), 'HECHICERO'); A.salir();
+	eq([A.rangoEn('maren', 'agua'), A.rangoEn('maren', 'arena'), A.rangoEn('milo', 'umbra/molen')], ['APRENDIZ', 'APRENDIZ', G.NPCS.milo.rango]); A.rival = 'maren'; A.actual = 'agua'; eq(A.nivel(), 'APRENDIZ'); A.actual = 'arena'; eq(A.nivel(), 'APRENDIZ'); A.salir();
 	const cuenta = (e, w) => { const s = G.Novela.crear(e, 'antes', w, {nodo: '', npc: ''}), l = []; let p; while ((p = G.Novela.avanzar(s)).tipo !== 'fin') { if (p.tipo === 'di') l.push(p.t); if (p.tipo === 'elige') G.Novela.elegir(s, 0); } return l.join(' '); };
 	for (const e of ['m_agua', 'pasaje_ferrum']) { cierto(/permiso escrito/.test(cuenta(e, con(umbra))), e + ': Mili lo alcanza'); cierto(!/permiso escrito/.test(cuenta(e, con(umbra, {banderas: {mili: 'viaja', ivo: 'viaja', maren: 'viaja'}}))), e + ': ya venía'); }
 });
@@ -405,8 +405,8 @@ prueba('rival que espera en un lugar (campo retador, con datos de prueba): solo 
 	A.ids('ferrum').forEach(id => { if (!/tejados|mercado|galeria/.test(id)) v.superados.push(id); }); v.superados.push('veneno', 'vuelta'); v.mano = 'abierta'; v.contadores.jugadas = 9; v.vistas['prologo:antes'] = v.vistas['t1_c9_torre:antes'] = 1;
 	eq([A.retador(T, v), A.retadorNuevo(v), suyos(v)], [null, null, []], 'antes del cierre no está'); cierto(!/presentado|Ivo/.test(U.htmlPanel(T, v)), 'ni se insinúa'); A.guardar(v);
 	U.abrir(T); eq(NU.S.escena, 'cierre_t1'); sigue(); cierto(/Torre del Reloj/.test(U.saludo), 'la guía avisa al acabar el cierre');
-	let h = U.htmlPanel(T, U.v); cierto(/No se ha presentado/.test(h) && !/Ivo/.test(h) && /Hechicero/.test(h) && h.split('Si pierdes').length === 3, 'sin nombre, pero con lo que hay en juego'); eq(U.acciones(T, U.v).filter(x => x.oro).map(x => x.npc), [I]);
-	eq(A.npcDe(T, U.v), 'corvin_dast', 'el duelo de siempre sigue ahí'); U.ver(T); U.accion('combatir', I); eq([NU.S.escena, NU.S.sec], ['reto_prueba', 'antes']); sigue(); eq([A.actual, A.rival, A.nivel()], [T, I, 'HECHICERO']);
+	let h = U.htmlPanel(T, U.v); cierto(/No se ha presentado/.test(h) && !/Ivo/.test(h) && /Aprendiz/.test(h) && h.split('Si pierdes').length === 3, 'sin nombre, pero con lo que hay en juego'); eq(U.acciones(T, U.v).filter(x => x.oro).map(x => x.npc), [I]);
+	eq(A.npcDe(T, U.v), 'corvin_dast', 'el duelo de siempre sigue ahí'); U.ver(T); U.accion('combatir', I); eq([NU.S.escena, NU.S.sec], ['reto_prueba', 'antes']); sigue(); eq([A.actual, A.rival, A.nivel()], [T, I, 'APRENDIZ']);
 	let r = A.alTerminar(resumen(T, I, -1)); cierto(r.escena && !r.primera && r.premio.mueve <= 0); eq([A.leer().pendiente, A.escenaPendiente(A.leer()).escena], [{nodo: T, sec: 'derrota', npc: I}, 'reto_prueba']); U.abrir(T); eq([NU.S.escena, NU.S.sec], ['reto_prueba', 'derrota']); sigue(); eq(A.leer().pendiente, null);
 	eq(suyos(U.v), ['Volver a combatir: Ivo Sarn']); cierto(/Ivo Sarn/.test(U.htmlPanel(T, U.v))); U.accion('combatir', I); eq(NU.S.sec, 'repetir'); sigue();
 	r = A.alTerminar(resumen(T, I, 1)); eq(r.cartas.map(x => x.id), [G.CARTAS ? G.REPARTO.rivales[I][0][1] : 0], 'la primera de sus cartas'); U.abrir(T); eq([NU.S.escena, NU.S.sec], ['reto_prueba', 'victoria']); sigue(); eq(A.leer().vistas['t1_c9_torre:victoria'], undefined, 'la escena de la torre no se toca');
@@ -470,13 +470,13 @@ prueba('novela: el personaje aludido pone cara al oír la respuesta y nadie habl
 	eq(di2.filter(o => !o.q && /^(\?\?\?|[^.:]{1,40} \([a-zñ]+\): )/.test(o.t)).map(o => o.t), [], 'un diálogo no sale como narración'); const mal2 = []; T.compilar('[título: x]\n=== antes\nNadie Conocido (alegre): hola\n¡Raro! (alegre): hola\n', 'x', T.contexto(), mal2, {}); cierto(mal2.length >= 2, 'el validador avisa');
 });
 
-prueba('volver al mapa tras haber jugado: la guía saluda, comenta el lugar y despide cada final, en los cuatro niveles', () => {
+prueba('volver al mapa tras haber jugado: la guía saluda, comenta el lugar y despide cada final, en todos los niveles', () => {
 	const l = G.GUIA_LINEAS; for (const k of ['regreso', 'victoria', 'derrota', 'victoriaAprendiz', 'derrotaAprendiz']) cierto(l[k] && l[k].length >= 3 && l[k].every(x => typeof x === 'string' && x), 'faltan líneas: ' + k);
 	for (const id of A.ids('')) cierto(l.lugares[id], 'sin comentario del lugar: ' + id);
 	limpio(); contar('prologo', 'antes'); contar('t1_c1_convocatoria', 'antes', {nodo: 'umbra/molen', npc: 'milo'}); A.alTerminar(resumen('umbra/molen', 'milo', 1)); contar('t1_c1_convocatoria', 'victoria', {nodo: 'umbra/molen', npc: 'milo'});
 	cierto(U.abrir() && !NU.abierta() && l.regreso.indexOf(U.saludo) >= 0, 'saludo al volver'); cierto(els['av-panel'].innerHTML.indexOf('av-guia') > 0, 'se ve en la ficha'); U.cerrar(true);
 	const vistos = {}; for (const q in G.NPCS) if (G.NPCS[q].rango) for (const g of [1, 0, -1]) { const h = G.FinPartida.htmlAventura(A.alTerminar(resumen('umbra/molen', q, g))); vistos[G.NPCS[q].rango] = 1; cierto(!/undefined|NaN/.test(h) && (!g || h.indexOf(G.GUIDE_NAME) > 0), q + ' ' + g); }
-	eq(Object.keys(vistos).length, 4, 'los cuatro niveles');
+	eq(Object.keys(vistos).length, 6, 'todos los niveles');
 });
 
 prueba('partida real de Aventura: se mide y se apunta una sola vez; la guía y el rival hablan sin parar el juego', () => {
@@ -489,6 +489,14 @@ prueba('partida real de Aventura: se mide y se apunta una sola vez; la guía y e
 	g.alEventos([{type: 'lines', owner: E.OPPONENT}], viva); eq(g.espera, '', 'como mucho una cada dos turnos'); g.tick(5000, false); cierto(!g.visible, 'se va solo'); g.alternar(); cierto(!g.activos()); g.alternar();
 });
 
+prueba('dificultad (Yei, 31-dic-2026): la historia sube poco a poco, nadie obligatorio pasa de Guardián y un nivel más difícil nunca paga menos', () => {
+	const ids = G.idsNivelesIA(), E = G.ECONOMIA, sube = t => ids.every((n, i) => t[n] > 0 && (!i || t[n] >= t[ids[i - 1]]));
+	cierto(sube(E.victoria_base) && sube(E.derrota), 'pagos'); cierto(ids.slice(2).every(n => E.garantia[n] > 0) && !E.garantia.NOVATO && !E.garantia.INICIADO, 'garantías');
+	const camino = [['milo', 'umbra/molen'], ['tam', 'umbra/faroles'], ['greta', 'umbra/molino_greta'], ['bram_kessel', 'umbra/cruce'], ['rhea_vorn', 'umbra/camino'], ['maren', 'agua'], ['tesa', 'ferrum/plaza'], ['cirel', 'ferrum/sotano'], ['hob_calder', 'ferrum/talleres'], ['corvin_dast', 'ferrum/torre']];
+	eq(camino.map(([q, n]) => A.rangoEn(q, n)), ['NOVATO', 'INICIADO', 'INICIADO', 'INICIADO', 'APRENDIZ', 'APRENDIZ', 'APRENDIZ', 'GUARDIAN', 'APRENDIZ', 'GUARDIAN']);
+	for (const q in G.NPCS) if (/HECHICERO|LEYENDA/.test(G.NPCS[q].rango)) cierto(q === 'varek' || q === 'encapuchado', q + ': solo un rival opcional y el duelo que se pierde a propósito');
+});
+
 prueba('economía: el premio baja al repetir rival y no baja con los invocadores de paso', () => {
 	const X = G.Economia, r = resumen('a', 'b', 1), base = G.ECONOMIA.victoria_base.GUARDIAN; eq([0, 1, 3, 9].map(n => X.premio(r, 'GUARDIAN', n, false).total), [base * 3, base, Math.round(base * 0.5), Math.round(base * 0.25)]);
 	eq(X.premio(r, 'GUARDIAN', 20, true).total, Math.round(base * 0.8)); eq(X.premio(Object.assign({}, r, {motivo: 'triada', vidaFinal: 20, exhumaciones: 0}), 'GUARDIAN', 1, false).estilo, 25, 'tope de estilo');
@@ -496,7 +504,7 @@ prueba('economía: el premio baja al repetir rival y no baja con los invocadores
 
 prueba('duelos: el riesgo se ve antes; la cartera nunca baja de cero; practicar no cuesta; el mismo duelo no se cobra dos veces; una mala racha no quita fama', () => {
 	limpio(); let v = A.leer(); v.nudos = 12; v.npcs.brann = {v: 1}; A.guardar(v); const pena = G.ECONOMIA.derrota, X = G.Economia;
-	eq([X.condiciones('milo', v).gana, X.condiciones('milo', v).primera, X.condiciones('milo', v).pierde], [60, true, pena.APRENDIZ]); cierto(/Si ganas/.test(U.htmlPanel('umbra/molen', v)) && /Si pierdes/.test(U.htmlPanel('umbra/molen', v)), 'ficha');
+	eq([X.condiciones('milo', v).gana, X.condiciones('milo', v).primera, X.condiciones('milo', v).pierde], [60, true, pena.NOVATO]); cierto(/Si ganas/.test(U.htmlPanel('umbra/molen', v)) && /Si pierdes/.test(U.htmlPanel('umbra/molen', v)), 'ficha');
 	const rico = A.vacio(); rico.nudos = 500;
 	for (const q in G.NPCS) if (G.NPCS[q].rango) for (const s of [0, 3, 500]) { const w = Object.assign(A.vacio(), {nudos: s}); cierto(X.condiciones(q, w).pierde <= s, q); }
 	let r = A.alTerminar(resumen('umbra/molen', 'milo', -1, {id: 'a'})); eq([r.premio.total, A.leer().nudos], [-5, 7]); eq(A.alTerminar(resumen('umbra/molen', 'milo', -1, {id: 'a'})), null); eq(A.leer().nudos, 7, 'dos veces');
@@ -506,7 +514,7 @@ prueba('duelos: el riesgo se ve antes; la cartera nunca baja de cero; practicar 
 });
 
 prueba('duelo con garantía: lo abre la fama; se aparta, se devuelve al ganar o empatar, se pierde una vez y nunca se queda en el aire', () => {
-	const X = G.Economia, g = G.ECONOMIA.garantia.GUARDIAN, q = 'rhea_vorn', nodo = 'umbra/camino', base = G.ECONOMIA.victoria_base.GUARDIAN; eq(G.NPCS[q].rango, 'GUARDIAN');
+	const X = G.Economia, g = G.ECONOMIA.garantia.APRENDIZ, q = 'rhea_vorn', nodo = 'umbra/camino', base = G.ECONOMIA.victoria_base.APRENDIZ; eq(G.NPCS[q].rango, 'APRENDIZ');
 	const pon = (nudos, ganadas) => { limpio(); const v = A.leer(); v.superados = ['umbra/molen', nodo]; v.vistas['prologo:antes'] = v.vistas['t1_c5_candado:antes'] = 1; v.nudos = nudos; v.contadores.ganadas = ganadas; v.npcs[q] = {v: 1}; A.guardar(v); return v; };
 	let v = pon(100, 2); eq(X.profesional(q, v), false, 'sin fama'); cierto(!A.jugar(nodo, q, true) && A.leer().nudos === 100); v = pon(100, 8); eq([X.profesional(q, v), X.profesional('milo', v), X.profesional('paso_curioso', v)], [true, false, false]);
 	cierto(U.acciones(nodo, v).some(a => a.k === 'garantia')); const h = U.htmlGarantia(q, v); cierto(/40.Cr apartadas/.test(h) && /Si pierdes/.test(h) && !/disabled|undefined|NaN/.test(h), h); cierto(/disabled/.test(U.htmlGarantia(q, pon(10, 8)))); eq(A.jugar(nodo, q, true), false, 'sin fondos');

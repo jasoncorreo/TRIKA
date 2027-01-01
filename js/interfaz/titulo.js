@@ -32,7 +32,7 @@ Game.Titulo = {
 		if (Game.Titulo.indice >= b.length) Game.Titulo.indice = 0;
 		for (i = 0; i < b.length; i++)
 			b[i].className = b[i].className.replace(/\s*\bsel\b/g, "") + (i === Game.Titulo.indice ? " sel" : "");
-		if (Game.Titulo.panel === "aprender" && b[Game.Titulo.indice] && b[Game.Titulo.indice].scrollIntoView)   // la lista de lecciones se desplaza sola
+		if ((Game.Titulo.panel === "aprender" || Game.Titulo.panel === "cpu") && b[Game.Titulo.indice] && b[Game.Titulo.indice].scrollIntoView)   // las listas de lecciones y de niveles se desplazan solas
 			b[Game.Titulo.indice].scrollIntoView({block: "nearest"});
 	},
 
@@ -75,12 +75,12 @@ Game.Titulo = {
 			var id = b.getAttribute("data-nivel"), n = Game.NIVELES_IA[id];
 			if (!n) return;
 			var abierto = !P || P.desbloqueado(id, v, todo), rec = P && abierto ? P.record(id, v) : "";
-			b.className = "nivel-tarjeta" + (abierto ? "" : " cerrado");
+			b.className = "nivel-tarjeta" + (abierto ? "" : " cerrado") + (rec ? " con-record" : "");
 			b.disabled = !abierto;
 			b.innerHTML = "<span class=\"nv-nombre\">" + esc(n.nombre) + "</span><em class=\"nv-estrellas\" title=\"" + esc(n.etiqueta) + "\">" +
 				(P ? P.estrellasHtml(id) : "") + " " + esc(n.etiqueta) + "</em>" +
 				"<small class=\"nv-frase\">" + (abierto ? "«" + esc(n.frase || "") + "»" : "🔒 " + esc(P.requisito(id))) + "</small>" +
-				(rec ? "<small class=\"nv-record\">Récord: " + esc(rec) + "</small>" : "");
+				(rec ? "<small class=\"nv-record\" title=\"Récord\">" + esc(rec) + "</small>" : "");
 		});
 	},
 	/** Opciones del panel actual ("sonido" o "ayudas"); en los demás, ninguna. */
@@ -126,6 +126,7 @@ Game.Titulo = {
 		Game.enMenu = true;
 		if (Game.FX && Game.FX.clear) Game.FX.clear();   // sin efectos a medias ni auras de la partida que se deja
 		if (Game.instance && Game.instance.cancelarIA) Game.instance.cancelarIA();   // la IA deja de pensar
+		Game.quitarReglasDeNivel();   // las reglas de Novato no salen de su partida
 		if (Game.Sound && Game.Sound.musica) Game.Sound.musica("menu");   // música tranquila de menú (si ya suena una, sigue)
 		if (Game.Sonoro) Game.Sonoro.callar();
 		if (Game.Auction && Game.Auction.close) Game.Auction.close();

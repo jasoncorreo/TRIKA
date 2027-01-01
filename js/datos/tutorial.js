@@ -560,7 +560,7 @@ Game.LECCIONES = (function() {
 		meta: "Gana la partida.", pista: "Nadie nace leyenda. ¿La revancha?", logro: "¡Lo lograste! Ya no tengo nada que enseñarte. Bueno, casi nada.",
 		escenas: [{
 			pasos: [
-				{texto: "Llegó el día. Una partida de verdad contra Aprendiz, con todas las reglas."},
+				{texto: "Llegó el día. Una partida de verdad contra Novato, con todas las reglas."},
 				{texto: "Yo miraré desde mi rama, callada casi siempre. Casi.", gesto: "duda"},
 				{texto: "Gana la partida.", espera: {ganar: true}, libre: true}   // enlace: repite la meta
 			],

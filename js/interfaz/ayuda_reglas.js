@@ -81,7 +81,7 @@ Game.AyudaReglas = (function() {
 			'Al colocar una carta, se compara cada uno de sus lados con el lado que toca de la carta rival vecina. El <b>valor mayor gana</b> y esa carta rival pasa a ser tuya. Un empate no captura.',
 			'Solo se captura por los <b>lados</b> (arriba, abajo, izquierda, derecha); las diagonales no cuentan.',
 			'Las capturas de una jugada son simultáneas.',
-			'<b>Casillas con elemento.</b> Algunas casillas del tablero tienen un elemento. Si colocas allí una carta del <b>mismo elemento</b>, todos sus valores suben <b>+1</b> mientras esté en esa casilla; cualquier <b>otra</b> carta (incluida una neutral) tiene <b>−1</b>. Las casillas sin elemento no cambian nada. Cada partida sortea sus casillas con elemento.'
+			!R("ELEMENTAL") ? '<b>Sin elementos.</b> En esta partida el tablero no tiene casillas con elemento: cuentan solo los números de las cartas.' : '<b>Casillas con elemento.</b> Algunas casillas del tablero tienen un elemento. Si colocas allí una carta del <b>mismo elemento</b>, todos sus valores suben <b>+1</b> mientras esté en esa casilla; cualquier <b>otra</b> carta (incluida una neutral) tiene <b>−1</b>. Las casillas sin elemento no cambian nada. Cada partida sortea sus casillas con elemento.'
 		];
 		if (R("BONUS_NEXO"))
 			items.push('<b>Casillas Nexo.</b> Son las 4 esquinas del tablero (baldosa más clara). <b>Nunca tienen elemento.</b> Colocar en una da el bono ¡NEXO!' + (R("VICTORIA_NEXOS") ? ' y tener las cuatro de tu color gana la partida' + (Game.NEXOS_VIDA_CIERRE > 0 ? ' mientras los dos tengan más de ' + Game.NEXOS_VIDA_CIERRE + ' de vida.' : '.') : '.'));

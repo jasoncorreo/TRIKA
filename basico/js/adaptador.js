@@ -124,6 +124,7 @@ function basicoPoner(k, v) {
 /** Reglas del modo contra la CPU: las del motor más los bonos guardados (con `almacen` false, solo las del motor). */
 BASICO.cargarReglas = function(almacen) {
 	var d = Engine.DEFAULT_RULES, k, bonos;
+	Game.quitarReglasDeNivel();
 	for (k in d) basicoPoner(k, d[k]);
 	Game.rules.OPEN = BASICO.AJUSTES.reglasBase.OPEN;
 	Game.rules.ELEMENTAL = BASICO.AJUSTES.reglasBase.ELEMENTAL;
@@ -132,6 +133,7 @@ BASICO.cargarReglas = function(almacen) {
 	if (almacen === false) return;
 	bonos = BASICO.leerBonos();
 	for (k in bonos) basicoPoner(k, bonos[k]);
+	Game.ponerReglasDeNivel(BASICO.leerNivel());
 };
 
 /** Copia {clave: valor} de las reglas efectivas, enviable por postMessage. */
@@ -188,10 +190,10 @@ BASICO.textoBono = function(b) {
 BASICO.nivelAbierto = function(nivel) {
 	return Game.Progreso.desbloqueado(nivel, Game.Progreso.leer(), Game.Progreso.todo());
 };
-/** Nivel guardado (trika.nivelIA); uno aún cerrado = APRENDIZ, como Game.aplicarModo("cpu"). */
+/** Nivel guardado (trika.nivelIA); uno aún cerrado = el primero, como Game.aplicarModo("cpu"). */
 BASICO.leerNivel = function() {
 	var n = Game.nivelGuardado();
-	return BASICO.nivelAbierto(n) ? n : "APRENDIZ";
+	return BASICO.nivelAbierto(n) ? n : Game.NIVEL_INICIAL;
 };
 BASICO.guardarNivel = function(nivel) { Game.guardarNivel(nivel); };
 
@@ -223,8 +225,9 @@ BASICO.prepararMazos = function() {
 BASICO.nuevaPartida = function(opciones) {
 	opciones = opciones || {};
 	var nivel = opciones.nivel || BASICO.leerNivel(), sel, completos, alAzar, lado, state;
-	if (!Game.NIVELES_IA[nivel] || !BASICO.nivelAbierto(nivel)) nivel = "APRENDIZ";
+	if (!Game.NIVELES_IA[nivel] || !BASICO.nivelAbierto(nivel)) nivel = Game.NIVEL_INICIAL;
 	Game.settings.AI_OPPONENT = nivel;
+	Game.ponerReglasDeNivel(nivel);   // Novato, sin elementos (como Game.aplicarModo)
 	var options = {rules: Game, seed: opciones.semilla, makeCard: Engine.makeCard, catalog: Game.CARTAS};
 	BASICO.prepararMazos();
 	sel = opciones.azar ? {player: null, opponent: null, avisos: []} : Game.Mazos.seleccionPartida("cpu");

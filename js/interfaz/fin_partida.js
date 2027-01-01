@@ -36,7 +36,7 @@ Game.FinPartida = {
 		if (r.imposible)   // derrota programada: la historia sigue desde aquí, sin revancha
 			return h.join("") + habla(N.nombre, A.frase(r.npc, "al_ganar", A.jugadas)) + "<p>Esta derrota no te quita coronas ni fama.</p><div class=\"fin-botones\"><button type=\"button\" class=\"oro\" data-fin=\"mapa\">" + (r.escena ? "Seguir la historia" : "Volver al mapa") + "</button></div></div>";
 		if (g) {
-			l = G[(g > 0 ? "victoria" : "derrota") + (N.rango === "APRENDIZ" ? "Aprendiz" : "")];
+			l = G[(g > 0 ? "victoria" : "derrota") + (N.rango === "NOVATO" || N.rango === "INICIADO" ? "Aprendiz" : "")];
 			h.push(habla(N.nombre, A.frase(r.npc, g > 0 ? "al_perder" : "al_ganar", A.jugadas)) + (t && r.anuncio ? "" : habla(Game.GUIDE_NAME, l[A.jugadas % l.length])));
 		}
 		if (r.anuncio) h.push(habla(Game.NPCS[r.anuncio[0]].nombre, r.anuncio[1]));

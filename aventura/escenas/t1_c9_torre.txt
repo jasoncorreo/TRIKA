@@ -68,6 +68,12 @@ Tesa levanta las dos etiquetas.
 Tesa (enojo): ¿Para quién son?
 Corvin Dast (neutral): Para diques. Lejos de aquí. Hay sitios donde el agua está mucho más alta.
 Ulu (duda): No me suena a mentira. Y no me deja más tranquila.
+Tesa pasa el dedo de candado en candado. Todos abiertos, menos uno. Está más gastado que los demás.
+Tesa (duda): Este lo cerraste antes que ninguno.
+Corvin Dast (neutral): Ese empujaba solo. Una noche, el reloj llegó a las siete y un minuto.
+Tesa (tristeza): La tengo apuntada, esa noche. Creí que era un error mío.
+Tesa (enojo): ¿Y te lo callaste?
+Corvin Dast (neutral): Una ciudad con esperanza no compra nada.
 Le dices que, si ganas, los candados no se cierran. Y que esas cajas no salen de Ferrum.
 Corvin Dast (sorpresa): ¿Las dos cosas?
 Le dices que las dos.
@@ -89,6 +95,12 @@ Tesa (enojo): Al frente.
 Trae la tapa de una caja debajo del brazo. En la tapa hay dos banderas, una encima de otra.
 Tesa (enojo): A los dos lados.
 Corvin Dast (neutral): A diques. Hay sitios donde el agua está mucho más alta.
+Tesa no discute. Te señala un candado del reloj, más gastado que los demás.
+Tesa (duda): Ese no es de los tuyos. Ya estaba cerrado.
+Corvin Dast (neutral): Ese empujaba solo. Una noche, el reloj llegó a las siete y un minuto.
+Tesa (tristeza): La tengo apuntada, esa noche. Creí que era un error mío.
+Tesa (enojo): ¿Y te lo callaste?
+Corvin Dast (neutral): Una ciudad con esperanza no compra nada.
 [si: bandera candado_lira=roto]
 Tesa (tristeza): Tú rompiste el candado de aquella carta. Te oí contarlo. ¿Qué pasó con eso?
 [fin]

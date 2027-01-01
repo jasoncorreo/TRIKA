@@ -199,7 +199,7 @@ let principalHist = null;
 
 prueba(PARTIDAS + ' partidas completas tocando la vista', () => {
 	const t = abrir();
-	const niveles = ['APRENDIZ', 'APRENDIZ', 'APRENDIZ', 'APRENDIZ', 'GUARDIAN'];
+	const niveles = ['NOVATO', 'INICIADO', 'APRENDIZ', 'APRENDIZ', 'GUARDIAN'];
 	const finales = {}, t0 = Date.now();
 	for (let p = 0; p < PARTIDAS; p++) {
 		semillaAzar = 7000 + p;
@@ -214,7 +214,7 @@ prueba(PARTIDAS + ' partidas completas tocando la vista', () => {
 		cierto(t.BASICO.Partida.resultado() && t.dom.app.uno('final'), 'partida ' + p + ': sin resultado apuntado');
 		const motivo = s.loseReason || 'life';
 		finales[motivo] = (finales[motivo] || 0) + 1;
-		if (p === 3) principalHist = {semilla: 1000 + p, historia: JSON.parse(JSON.stringify(s.history)), foto: foto(s)};
+		if (p === 3) principalHist = {nivel: t.BASICO.Partida.nivel(), semilla: 1000 + p, historia: JSON.parse(JSON.stringify(s.history)), foto: foto(s)};
 		if (Date.now() - t0 > 50000) { log('   aviso: se paró en la partida ' + (p + 1) + ' por tiempo'); throw new Error('demasiado lento'); }
 	}
 	const m = t.medidas;
@@ -249,6 +249,7 @@ prueba('misma semilla y mismas acciones: mismo estado final que el motor del jue
 		removeItem: k => { delete d[k]; }};
 	P.settings.SEED = principalHist.semilla;
 	P.Mazos._logica = null;
+	d['trika.nivelIA'] = principalHist.nivel; d['trika.desbloquearTodo'] = '1';   // mismo nivel = mismas reglas (Novato, sin elementos)
 	principal.global("Game.aplicarModo('cpu')");
 	principal.ev('restart(false)');
 	const s = principal.ev('state');
@@ -327,7 +328,7 @@ prueba('rendirse mientras el rival piensa: la IA se descarta y cuenta como derro
 	reposar(t);
 	const s = t.BASICO.Partida.estado();
 	eq([s.loseReason, s.loser, s.history[s.history.length - 1].type], ['rendicion', true, 'rendirse']);
-	eq(t.Game.Progreso.leer().derrotas.APRENDIZ, 1);
+	eq(t.Game.Progreso.leer().derrotas.NOVATO, 1);
 	cierto(app().uno('final'), 'sin cuadro de fin');
 	boton(app(), 'Revancha').click();
 	reposar(t);

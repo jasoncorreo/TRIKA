@@ -87,7 +87,7 @@ Hob Calder (alegre): Otra de su clase ocupa el sitio. Esta quiere ver mundo.
 [entra: Corvin Dast (neutral) derecha]
 Corvin Dast (neutral): Hob. ¿Cuántas veces has servido ese desayuno?
 Hob Calder (tristeza): Dejé de contar cuando la cuadrilla dejó de preguntar qué día era.
-Corvin Dast (neutral): Quien deja de esperar deja de discutir. Por eso he venido hoy, y no antes.
+Corvin Dast (neutral): Quien deja de esperar deja de discutir. Por eso lo ofrezco hoy, y no antes.
 Corvin Dast (neutral): Con llave, despierta mañana. No quizá. Mañana.
 Ulu (duda): Ese hierro lo conozco. Es el del camino.
 Corvin Dast (neutral): Los dejé en los caminos. Alguien iba a necesitarlos.
@@ -98,9 +98,14 @@ Tesa (tristeza): Sí. Se lo explico. Y sirve avena otra semana. O muchas. No ten
 Corvin Dast (tristeza): En Fenmoor tampoco la había. Por eso vine a traer una.
 Hob Calder (neutral): A mí no me miren. Perdí, y cumplo. Que decida quien los siente.
 [sale: Hob Calder]
-[entra: Bram (tristeza) centro]
+[entra: Bram (duda) centro]
+Corvin no te mira a ti. Mira a Bram.
+Corvin Dast (neutral): Te pregunté cuántos eran en tu turno. No me dijiste cuántos salieron.
+Bram abre la boca y no le sale nada. Los guantes se le apagan casi del todo.
+Corvin Dast (neutral): No hace falta que contestes. Solo piensa en ellos cuando elijan.
 Bram (tristeza): Un candado. Uno. Y la viga de Hollund aguantaba. Bram no puede dejar de pensarlo.
 Pyra se le enrosca más fuerte en el guante. Por una vez, no le pide que tenga cuidado.
+Tesa mira a Corvin como si acabara de encontrar un fallo en el plano.
 [sale: Bram]
 [entra: Hob Calder (neutral) centro]
 Esperas a que alguien te diga cuál de las dos es la buena. Nadie lo sabe. Si te equivocas, no lo vas a pagar tú.

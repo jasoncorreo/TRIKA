@@ -274,7 +274,7 @@ prueba('bonos: datos dañados, claves o valores desconocidos y versiones ajenas 
 	];
 	for (const [nombre, raw, esperado] of casos) {
 		const t1 = cargar(), G1 = t1.global('Game'), E1 = t1.global('Engine');
-		conAlmacen(t1, {'trika.bonos': raw});
+		conAlmacen(t1, {'trika.bonos': raw, 'trika.nivelIA': 'INICIADO'});
 		G1.aplicarModo('cpu');
 		const aplicado = {};
 		for (const k of G1.bonoClaves()) if (JSON.stringify(E1.rule(G1, k)) !== JSON.stringify(E1.DEFAULT_RULES[k])) aplicado[k] = E1.rule(G1, k);
@@ -366,8 +366,9 @@ prueba('Pruebas → Aventura: página de revisión y reinicio de la historia', (
 
 prueba('niveles de IA: panel «Contra la CPU», nivel guardado, ciclo del menú y nombres', () => {
 	const t1 = cargar(), G1 = t1.global('Game'), almacen = conAlmacen(t1);
-	eq(Object.keys(G1.NIVELES_IA), ['APRENDIZ', 'GUARDIAN', 'HECHICERO', 'LEYENDA']);
-	eq(G1.nivelGuardado(), 'APRENDIZ', 'por defecto Aprendiz');
+	eq(Object.keys(G1.NIVELES_IA), ['NOVATO', 'INICIADO', 'APRENDIZ', 'GUARDIAN', 'HECHICERO', 'LEYENDA']);
+	eq(G1.nivelGuardado(), 'NOVATO', 'por defecto, el más fácil');
+	almacen['trika.nivelIA'] = 'APRENDIZ'; eq(G1.nivelGuardado(), 'APRENDIZ', 'quien ya había elegido Aprendiz sigue en él'); delete almacen['trika.nivelIA'];
 	const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 	if (!/id="titulo-cpu"/.test(html) || !/data-ir="cpu"/.test(html)) throw new Error('falta el panel titulo-cpu');
 	for (const n of Object.keys(G1.NIVELES_IA)) if (!html.includes('data-nivel="' + n + '"')) throw new Error('falta el botón ' + n);
@@ -375,14 +376,28 @@ prueba('niveles de IA: panel «Contra la CPU», nivel guardado, ciclo del menú 
 	G1.Titulo.accion(boton({'data-nivel': 'GUARDIAN'}));
 	eq(almacen['trika.nivelIA'], 'GUARDIAN'); eq([G1.modo, G1.settings.AI_OPPONENT], ['cpu', 'GUARDIAN'], 'elegir nivel guarda y empieza');
 	eq(G1.nombreIA('GUARDIAN'), 'Guardián'); eq(G1.nombreIA('BALANCED'), 'Balanceada');
-	G1.cycleAIStyle(); eq(G1.settings.AI_OPPONENT, 'APRENDIZ', 'en cpu el ciclo salta los niveles cerrados');
+	G1.cycleAIStyle(); eq(G1.settings.AI_OPPONENT, 'NOVATO', 'en cpu el ciclo salta los niveles cerrados');
 	almacen['trika.desbloquearTodo'] = '1'; G1.settings.AI_OPPONENT = 'GUARDIAN';
-	G1.cycleAIStyle(); eq(G1.settings.AI_OPPONENT, 'HECHICERO', 'con todo desbloqueado el ciclo recorre los 4 niveles'); eq(almacen['trika.nivelIA'], 'HECHICERO');
-	G1.aplicarModo('pruebas'); G1.settings.AI_OPPONENT = 'RANDOM'; G1.cycleAIStyle(); eq(G1.settings.AI_OPPONENT, 'APRENDIZ', 'en pruebas, tras los 5 perfiles vienen los niveles');
-	G1.saveOptions(); G1.settings.AI_OPPONENT = 'BALANCED'; G1.loadOptions(); eq(G1.settings.AI_OPPONENT, 'APRENDIZ', 'pruebas guarda y carga niveles');
+	G1.cycleAIStyle(); eq(G1.settings.AI_OPPONENT, 'HECHICERO', 'con todo desbloqueado el ciclo recorre todos los niveles'); eq(almacen['trika.nivelIA'], 'HECHICERO');
+	G1.aplicarModo('pruebas'); G1.settings.AI_OPPONENT = 'RANDOM'; G1.cycleAIStyle(); eq(G1.settings.AI_OPPONENT, 'NOVATO', 'en pruebas, tras los 5 perfiles vienen los niveles');
+	G1.saveOptions(); G1.settings.AI_OPPONENT = 'BALANCED'; G1.loadOptions(); eq(G1.settings.AI_OPPONENT, 'NOVATO', 'pruebas guarda y carga niveles');
 	G1.aplicarModo('cpu'); eq(G1.settings.AI_OPPONENT, 'HECHICERO', 'cpu usa el nivel guardado, no trika.estiloIA');
 	delete almacen['trika.desbloquearTodo'];
-	G1.aplicarModo('cpu'); eq(G1.settings.AI_OPPONENT, 'APRENDIZ', 'un nivel guardado pero cerrado no se juega');
+	G1.aplicarModo('cpu'); eq(G1.settings.AI_OPPONENT, 'NOVATO', 'un nivel guardado pero cerrado no se juega');
+});
+
+prueba('Novato juega sin elementos; esas reglas no pasan a otro nivel, modo, título ni a lo guardado', () => {
+	const t1 = cargar(), G1 = t1.global('Game'), E1 = t1.global('Engine'), almacen = conAlmacen(t1);
+	const ver = () => [G1.ELEMENTAL, G1.BONUS_ELEMENTAL, G1.BONUS_VINCULO], hay = s => E1.createGame({rules: G1, seed: s, catalog: G1.CARTAS}).elements;
+	const con = [true, true, true], sin = [false, false, false], empieza = n => { G1.guardarNivel(n); G1.aplicarModo('cpu'); };
+	empieza('NOVATO'); eq(ver(), sin); for (let s = 1; s < 6; s++) eq((hay(s) || []).filter(Boolean).length, 0, 'casillas con elemento');
+	if (!/Sin elementos/.test(G1.AyudaReglas.html()) || /VÍNCULO|PRISMA/.test(G1.AyudaReglas.html().split('Desactivados en esta partida')[0])) throw new Error('la ayuda explica elementos que no hay');
+	empieza('NOVATO'); empieza('INICIADO'); eq(ver(), con, 'otro nivel'); eq(hay(3).some(Boolean), true);
+	for (const m of ['local', 'red', 'pruebas', 'tutorial']) { empieza('NOVATO'); G1.saveOptions(); G1.aplicarModo(m); eq(ver(), con, m); }
+	empieza('NOVATO'); G1.Titulo.mostrar(); eq(ver(), con, 'título'); G1.Clave.abierta = true; G1.guardarBonos(); eq(JSON.parse(almacen['trika.bonos']).reglas, {}, 'no se guardan');
+	almacen['trika.bonos'] = JSON.stringify({v: 1, reglas: {BONUS_VINCULO: false}}); empieza('NOVATO'); empieza('APRENDIZ'); eq(ver(), [true, true, false], 'lo que la persona apagó sigue apagado');
+	const F = f => G1.Estadisticas.filtrar([{modo: 'cpu', rival: 'NOVATO', reglas: {ELEMENTAL: false}}, {modo: 'cpu', rival: 'INICIADO', reglas: {}}], Object.assign({modo: 'personas'}, f)).map(p => p.rival);
+	eq([F({}), F({rival: 'NOVATO'}), F({reglas: 'cambiadas'})], [['INICIADO'], ['NOVATO'], ['NOVATO']], 'estadísticas de equilibrio aparte');
 });
 
 prueba('ayuda de reglas: bonos activos con su valor, apagados fuera de la tabla, sin nombres internos', () => {

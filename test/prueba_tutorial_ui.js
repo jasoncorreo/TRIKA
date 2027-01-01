@@ -213,7 +213,7 @@ prueba('escena de subasta: el globo se lee antes de abrirla, el rival ofrece lo 
 	cierto(!G.Auction.isBusy(), 'sin subasta abierta');
 });
 
-prueba('lección real: introducción con Siguiente, partida normal contra Aprendiz, derrota con Reintentar y victoria con logro; sin «clic para reiniciar»', () => {
+prueba('lección real: introducción con Siguiente, partida normal contra Novato, derrota con Reintentar y victoria con logro; sin «clic para reiniciar»', () => {
 	limpio();
 	const resolverSubasta = () => {
 		cierto(frames(800, () => G.Auction.isBusy()) >= 0, 'la subasta se abre');
@@ -221,7 +221,7 @@ prueba('lección real: introducción con Siguiente, partida normal contra Aprend
 		cierto(frames(3000, () => !G.Auction.isBusy() && estado().phase !== 'auction') >= 0, 'la subasta termina');
 	};
 	T.iniciar(5);
-	cierto(T.esReal() && G.settings.AI_OPPONENT === 'APRENDIZ', 'lección real contra Aprendiz');
+	cierto(T.esReal() && G.settings.AI_OPPONENT === 'NOVATO' && G.ELEMENTAL, 'lección real contra Novato, con todas las reglas');
 	eq(estado().player.hand.concat(estado().player.deck).map(c => c.id).sort((a, b) => a - b), G.Mazos.mazoInicial().sort((a, b) => a - b), 'el examen se juega con el mazo inicial');
 	cierto(/Intro real/.test(guia()) && !evalJuego('canAct()'), 'intro');
 	eq(estado().phase, 'auction', 'con subasta, como una partida normal');
@@ -391,7 +391,7 @@ prueba('Consejos: solo en cpu y en la lección real; cada uno sale una vez, de u
 	// el estado guardado se valida
 	almacen['trika.consejos'] = JSON.stringify({activos: 'sí', vistos: ['a', 3, null, 'a', 'b']});
 	eq(C.leer(), {activos: true, vistos: ['a', 'b']});
-	// en la lección real también (con la IA de Aprendiz)
+	// en la lección real también (con la IA de Novato)
 	almacen['trika.consejos'] = JSON.stringify({activos: true, vistos: []});
 	T.iniciar(5); cierto(C.aplica(), 'la lección 23 (real) sí da consejos');
 	T.cerrar();

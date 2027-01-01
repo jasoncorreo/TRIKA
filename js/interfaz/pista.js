@@ -1,7 +1,7 @@
 "use strict";
 
 /**
- * PISTA (nivel Aprendiz, 21-dic-2026): contra la CPU, solo en el nivel Aprendiz, un botón «Pista» enseña la jugada que recomienda la IA de la asistencia (F1)
+ * PISTA (21-dic-2026): contra la CPU, solo en los niveles con ayudas (hasta Aprendiz; Game.nivelConAyudas), un botón «Pista» enseña la jugada que recomienda la IA de la asistencia (F1)
  * SIN jugarla: la carta de la mano y su casilla brillan, una flecha las une y una frase sencilla dice qué pasará (calculada con Engine.preview).
  * Si antes conviene sacrificar o exhumar, la pista lo dice primero. Guardián, Hechicero y Leyenda no tienen pista.
  * Aquí: lógica pura (disponible, crear, frases), el botón DOM y el dibujo; main.js calcula la jugada (aiUpdate) y llama a dibujar con la geometría.
@@ -9,8 +9,8 @@
 Game.Pista = (function() {
 	var P = {activa: null}, ultimoBoton = "";
 
-	/** Si el modo y el nivel del rival tienen Pista (solo contra la CPU en Aprendiz). */
-	P.disponible = function(modo, nivel) { return modo === "cpu" && nivel === "APRENDIZ"; };
+	/** Si el modo y el nivel del rival tienen Pista (solo contra la CPU, hasta Aprendiz). */
+	P.disponible = function(modo, nivel) { return modo === "cpu" && Game.nivelConAyudas(nivel); };
 
 	/** Frases cortas del resultado de una vista previa (Engine.preview) de la jugada recomendada. */
 	P.frasesResultado = function(v) {
