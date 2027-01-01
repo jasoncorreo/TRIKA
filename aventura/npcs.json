@@ -3566,6 +3566,567 @@
      "Te devuelvo el reloj. ¿No era tuyo?"
     ]
    }
+  },
+  {
+   "id": "hamish_bacon",
+   "nombre": "Hamish Bacon",
+   "rol": "entrenador",
+   "region": "Bosque",
+   "rango": "APRENDIZ",
+   "guia": null,
+   "espiritu_emblematico": null,
+   "edad_aprox": "49 años",
+   "aspecto": "Hombre risueño de cara ancha, con caperuza remendada, túnica de saco y los pies descalzos. Lleva una horca de madera y, bajo el brazo, un cerdo contentísimo.",
+   "rasgos": {
+    "calidez": 85,
+    "orgullo": 15,
+    "astucia": 10,
+    "humor": 80,
+    "temple": 35
+   },
+   "motivacion": "Que su cerdo esté contento. Hoy lo está.",
+   "voz": "Risueña y despistada. Le consulta todo al cerdo.",
+   "muletillas": [
+    "¿Tú qué dices, cerdo?"
+   ],
+   "estilo_de_juego": "Rápido y sin pensar: juega la primera que le gusta.",
+   "ante_la_mano": {
+    "abierta": "Al cerdo le caes bien. Él de cartas entiende poco, pero de gente…",
+    "cerrada": "¡Qué carácter! El cerdo se ha puesto derecho y todo."
+   },
+   "frases": {
+    "saludo": [
+     "¡Hola! Saluda, cerdo. Ya saludó."
+    ],
+    "antes_del_duelo": [
+     "¡El cerdo dice que juegue esta! ¿O era la otra?"
+    ],
+    "al_capturar": [
+     "¡Mira, cerdo, una nueva!"
+    ],
+    "al_dominar_zona": [
+     "¡Tres en fila, como en el comedero!"
+    ],
+    "al_recibir_dano": [
+     "¡Ay! El cerdo ya me lo había dicho."
+    ],
+    "al_ganar": [
+     "¡Ganamos! Él más que yo."
+    ],
+    "al_perder": [
+     "Perdimos. El cerdo no está enfadado. Nunca lo está."
+    ]
+   }
+  },
+  {
+   "id": "cedric",
+   "nombre": "Cedric",
+   "rol": "entrenador",
+   "region": "Bosque",
+   "rango": "APRENDIZ",
+   "guia": null,
+   "espiritu_emblematico": null,
+   "edad_aprox": "32 años",
+   "aspecto": "Músico moreno de bigote fino y sombrero de ala con una flor. Carga a la espalda un bombo con platillos, toca el acordeón y lleva la armónica al cuello.",
+   "rasgos": {
+    "calidez": 80,
+    "orgullo": 45,
+    "astucia": 25,
+    "humor": 80,
+    "temple": 20
+   },
+   "motivacion": "Que no haya un solo rincón en silencio.",
+   "voz": "Alegre y ruidosa. Habla en términos de música.",
+   "muletillas": [
+    "¡Y uno, y dos!"
+   ],
+   "estilo_de_juego": "Ataca siempre: para él esperar es un silencio demasiado largo.",
+   "ante_la_mano": {
+    "abierta": "Las dejas entrar cuando quieren. Eso es tocar en grupo.",
+    "cerrada": "Marcas el compás con el pie, ¿eh? Así suena fuerte."
+   },
+   "frases": {
+    "saludo": [
+     "¡Bienvenida sea la gente con oídos!"
+    ],
+    "antes_del_duelo": [
+     "¡Esta se juega con acordeón! Bueno, todas se juegan con acordeón."
+    ],
+    "al_capturar": [
+     "¡Platillo!"
+    ],
+    "al_dominar_zona": [
+     "¡Estribillo! ¡Todos conmigo!"
+    ],
+    "al_recibir_dano": [
+     "¡Uf! Nota falsa."
+    ],
+    "al_ganar": [
+     "¡Gracias, gracias! El sombrero está para las monedas."
+    ],
+    "al_perder": [
+     "Bonito final. Lo voy a copiar."
+    ]
+   }
+  },
+  {
+   "id": "coralie_fisher",
+   "nombre": "Coralie Fisher",
+   "rol": "entrenador",
+   "region": "Bosque",
+   "rango": "GUARDIAN",
+   "guia": null,
+   "espiritu_emblematico": null,
+   "edad_aprox": "27 años",
+   "aspecto": "Pescadora curtida de trenzas cobrizas y mirada fija. Lleva un arpón, una red con flotadores y una brújula al cinto.",
+   "rasgos": {
+    "calidez": 40,
+    "orgullo": 55,
+    "astucia": 60,
+    "humor": 25,
+    "temple": 80
+   },
+   "motivacion": "Volver cada tarde con la red llena y sin un solo nudo roto.",
+   "voz": "Seria y de pocas palabras. Frases cortas y en voz baja.",
+   "muletillas": [
+    "Shhh."
+   ],
+   "estilo_de_juego": "Cuida las esquinas del tablero como los cabos de su red.",
+   "ante_la_mano": {
+    "abierta": "No tiras del hilo. Bien. Así pican.",
+    "cerrada": "Mano firme en la cuerda. Se nota que no es tu primer tirón."
+   },
+   "frases": {
+    "saludo": [
+     "Baja la voz. Los espantas."
+    ],
+    "antes_del_duelo": [
+     "Una red solo vale lo que valen sus esquinas."
+    ],
+    "al_capturar": [
+     "Picó."
+    ],
+    "al_dominar_zona": [
+     "Recojo la red."
+    ],
+    "al_recibir_dano": [
+     "Se soltó un cabo."
+    ],
+    "al_ganar": [
+     "Buena pesca."
+    ],
+    "al_perder": [
+     "Hoy la red eras tú."
+    ]
+   }
+  },
+  {
+   "id": "ruby_holloway",
+   "nombre": "Ruby Holloway",
+   "rol": "entrenador",
+   "region": "Bosque",
+   "rango": "GUARDIAN",
+   "guia": null,
+   "espiritu_emblematico": null,
+   "edad_aprox": "25 años",
+   "aspecto": "Tabernera pecosa de enorme melena roja, con hombros de piel y broches de bronce. Una jarra en la mano y un paño siempre cerca.",
+   "rasgos": {
+    "calidez": 80,
+    "orgullo": 55,
+    "astucia": 60,
+    "humor": 65,
+    "temple": 50
+   },
+   "motivacion": "Que nadie se vaya de su mesa con sed ni sin pagar.",
+   "voz": "Acogedora y firme, de quien manda en una sala llena.",
+   "muletillas": [
+    "Invita la casa."
+   ],
+   "estilo_de_juego": "Encadena jugadas como quien lleva seis jarras en una mano.",
+   "ante_la_mano": {
+    "abierta": "Tus cartas están como en casa. Eso no se consigue a gritos.",
+    "cerrada": "Pones orden en la mesa. Te daría trabajo un viernes."
+   },
+   "frases": {
+    "saludo": [
+     "Pasa, que hay sitio. Siempre hay sitio."
+    ],
+    "antes_del_duelo": [
+     "Siéntate. La primera partida la invita la casa; la revancha, no."
+    ],
+    "al_capturar": [
+     "Esta se queda en mi mesa."
+    ],
+    "al_dominar_zona": [
+     "¡Ronda para todos!"
+    ],
+    "al_recibir_dano": [
+     "Eso lo apunto en tu cuenta."
+    ],
+    "al_ganar": [
+     "Pagas tú. Otra noche será al revés."
+    ],
+    "al_perder": [
+     "Invita la casa. Por esta vez."
+    ]
+   }
+  },
+  {
+   "id": "locke",
+   "nombre": "Locke",
+   "rol": "entrenador",
+   "region": "Bosque",
+   "rango": "APRENDIZ",
+   "guia": null,
+   "espiritu_emblematico": null,
+   "edad_aprox": "19 años",
+   "aspecto": "Muchacho flaco y despeinado con traje de rayas roto y vendas en los brazos. Arrastra una bola de hierro aunque lleva las llaves en el cinturón.",
+   "rasgos": {
+    "calidez": 55,
+    "orgullo": 45,
+    "astucia": 65,
+    "humor": 70,
+    "temple": 15
+   },
+   "motivacion": "Estar en otra parte antes de que pregunten por él.",
+   "voz": "Rápida y en voz baja, mirando a los lados.",
+   "muletillas": [
+    "¿Has oído algo?"
+   ],
+   "estilo_de_juego": "Rápido y sin pensar: juega la primera carta que toca y luego mira cuál era.",
+   "ante_la_mano": {
+    "abierta": "Ni un grito. Así se entra en los sitios.",
+    "cerrada": "Directo a la puerta grande. Valiente. Yo uso la ventana."
+   },
+   "frases": {
+    "saludo": [
+     "Tú no me has visto. Encantado."
+    ],
+    "antes_del_duelo": [
+     "¿Has visto pasar guardias? ¿No? Entonces tengo tiempo para una partida."
+    ],
+    "al_capturar": [
+     "Esto ya era mío. Casi."
+    ],
+    "al_dominar_zona": [
+     "¡Tres de golpe! Ni se dieron cuenta."
+    ],
+    "al_recibir_dano": [
+     "¡Ay! ¿Eso ha sonado a guardia?"
+    ],
+    "al_ganar": [
+     "Me llevo la victoria. Solo la victoria, lo juro."
+    ],
+    "al_perder": [
+     "Tengo que irme. No por ti. Bueno, adiós."
+    ]
+   }
+  },
+  {
+   "id": "belladonna_flamel",
+   "nombre": "Belladonna Flamel",
+   "rol": "entrenador",
+   "region": "Rayo",
+   "rango": "GUARDIAN",
+   "guia": null,
+   "espiritu_emblematico": null,
+   "edad_aprox": "29 años",
+   "aspecto": "Alquimista elegante de melena negra y pañuelo blanco al cuello. Delantal de cuero lleno de frascos de colores y un colgante de vidrio con una gota dorada.",
+   "rasgos": {
+    "calidez": 55,
+    "orgullo": 60,
+    "astucia": 75,
+    "humor": 45,
+    "temple": 65
+   },
+   "motivacion": "Probarlo todo una vez y apuntar qué pasa.",
+   "voz": "Elegante y curiosa. Habla como quien toma notas.",
+   "muletillas": [
+    "Interesante."
+   ],
+   "estilo_de_juego": "Copia tu estilo: observa cómo juegas y te devuelve la misma receta.",
+   "ante_la_mano": {
+    "abierta": "Reacción lenta y estable. Me gusta.",
+    "cerrada": "Reacción inmediata. Anoto: apartarse un poco."
+   },
+   "frases": {
+    "saludo": [
+     "No toques el azul. El rojo tampoco."
+    ],
+    "antes_del_duelo": [
+     "Interesante. ¿Lo repites? Más despacio, que estoy copiando."
+    ],
+    "al_capturar": [
+     "Muestra recogida."
+    ],
+    "al_dominar_zona": [
+     "Tres ingredientes y una chispa."
+    ],
+    "al_recibir_dano": [
+     "Curioso. Eso ha explotado de mi lado."
+    ],
+    "al_ganar": [
+     "Resultado confirmado. ¿Lo repetimos?"
+    ],
+    "al_perder": [
+     "Resultado inesperado. Mis favoritos."
+    ]
+   }
+  },
+  {
+   "id": "thomas_vance",
+   "nombre": "Thomas Vance",
+   "rol": "entrenador",
+   "region": "Rayo",
+   "rango": "HECHICERO",
+   "guia": null,
+   "espiritu_emblematico": null,
+   "edad_aprox": "67 años",
+   "aspecto": "Obispo de barba blanca y sonrisa bondadosa, con mitra, capa violeta bordada de soles y un báculo dorado rematado en estrella.",
+   "rasgos": {
+    "calidez": 90,
+    "orgullo": 35,
+    "astucia": 55,
+    "humor": 45,
+    "temple": 90
+   },
+   "motivacion": "Que ninguna barca salga sin una buena palabra.",
+   "voz": "Bondadosa y pausada. Nunca se impacienta.",
+   "muletillas": [
+    "No hay prisa."
+   ],
+   "estilo_de_juego": "Defensa firme: cuesta encontrarle un hueco.",
+   "ante_la_mano": {
+    "abierta": "Las escuchas antes de pedirles nada. Eso se aprende despacio.",
+    "cerrada": "Mandas con firmeza. Procura que también haya descanso."
+   },
+   "frases": {
+    "saludo": [
+     "Buenos días. O buenas tardes. Buenas sean, en cualquier caso."
+    ],
+    "antes_del_duelo": [
+     "No hay prisa. Los muros buenos se levantan despacio."
+    ],
+    "al_capturar": [
+     "Ven, descansa de este lado."
+    ],
+    "al_dominar_zona": [
+     "Tres luces en fila. Qué bonito."
+    ],
+    "al_recibir_dano": [
+     "Te lo perdono. Era una jugada preciosa."
+    ],
+    "al_ganar": [
+     "Ganar así casi da apuro. Casi."
+    ],
+    "al_perder": [
+     "Encontraste el hueco. Ni yo sabía que estaba."
+    ]
+   }
+  },
+  {
+   "id": "rusty_hamish",
+   "nombre": "Rusty Hamish",
+   "rol": "entrenador",
+   "region": "Rayo",
+   "rango": "HECHICERO",
+   "guia": null,
+   "espiritu_emblematico": null,
+   "edad_aprox": "48 años",
+   "aspecto": "Cocinero enorme de barba roja y gorro altísimo. Lleva al hombro una hachuela más grande que él y del cinturón le cuelga una olla de sopa.",
+   "rasgos": {
+    "calidez": 60,
+    "orgullo": 75,
+    "astucia": 75,
+    "humor": 60,
+    "temple": 65
+   },
+   "motivacion": "Un plato perfecto. Todavía lo está buscando.",
+   "voz": "Potente y exigente. Juzga las jugadas como si fueran platos.",
+   "muletillas": [
+    "¡Más sal!"
+   ],
+   "estilo_de_juego": "Calcula cada jugada y castiga el menor error.",
+   "ante_la_mano": {
+    "abierta": "A fuego lento. Los mejores guisos salen así.",
+    "cerrada": "¡Fuego fuerte! Cuidado, que se agarra al fondo."
+   },
+   "frases": {
+    "saludo": [
+     "¡Siéntate! ¡Come! ¡Y luego opinas!"
+    ],
+    "antes_del_duelo": [
+     "Me gusta la cocina limpia y el tablero también."
+    ],
+    "al_capturar": [
+     "¡A la olla!"
+    ],
+    "al_dominar_zona": [
+     "¡Marchando tres!"
+    ],
+    "al_recibir_dano": [
+     "¡Se me ha quemado!"
+    ],
+    "al_ganar": [
+     "¡Eso estaba crudo! La jugada, digo. La sopa está perfecta."
+    ],
+    "al_perder": [
+     "En su punto. No se lo digas a nadie."
+    ]
+   }
+  },
+  {
+   "id": "owen_smith",
+   "nombre": "Owen Smith",
+   "rol": "entrenador",
+   "region": "Rayo",
+   "rango": "GUARDIAN",
+   "guia": null,
+   "espiritu_emblematico": null,
+   "edad_aprox": "40 años",
+   "aspecto": "Herrero fornido de barba corta y cinta en la frente, con delantal de cuero lleno de herramientas y un martillo enorme al hombro.",
+   "rasgos": {
+    "calidez": 55,
+    "orgullo": 60,
+    "astucia": 35,
+    "humor": 25,
+    "temple": 75
+   },
+   "motivacion": "Terminar lo que empieza. Hoy, una bisagra.",
+   "voz": "Callada y terca. Dice lo justo.",
+   "muletillas": [
+    "Se arregla."
+   ],
+   "estilo_de_juego": "Refina muchas cartas de su mano, como quien echa carbón a la fragua.",
+   "ante_la_mano": {
+    "abierta": "No las fuerzas. El metal tampoco se fuerza.",
+    "cerrada": "Golpe seco. Así se trabaja."
+   },
+   "frases": {
+    "saludo": [
+     "Pasa. No pises eso."
+    ],
+    "antes_del_duelo": [
+     "Para forjar algo, algo tiene que arder."
+    ],
+    "al_capturar": [
+     "Encaja."
+    ],
+    "al_dominar_zona": [
+     "Tres golpes. Listo."
+    ],
+    "al_recibir_dano": [
+     "Se dobló. Se endereza."
+    ],
+    "al_ganar": [
+     "Aguantó."
+    ],
+    "al_perder": [
+     "Buen temple. Vuelve cuando quieras."
+    ]
+   }
+  },
+  {
+   "id": "nora_croft",
+   "nombre": "Nora Croft",
+   "rol": "entrenador",
+   "region": "Rayo",
+   "rango": "GUARDIAN",
+   "guia": null,
+   "espiritu_emblematico": null,
+   "edad_aprox": "32 años",
+   "aspecto": "Saqueadora de melena violeta rizada y capa a juego, con corsé de cuero, una daga y una cuerda con gancho.",
+   "rasgos": {
+    "calidez": 35,
+    "orgullo": 65,
+    "astucia": 85,
+    "humor": 50,
+    "temple": 70
+   },
+   "motivacion": "Entender para qué sirve lo que no entiende.",
+   "voz": "Fría y algo burlona. Se le escapa la curiosidad.",
+   "muletillas": [
+    "¿Y eso para qué sirve?"
+   ],
+   "estilo_de_juego": "Impredecible: nunca juega igual dos veces seguidas.",
+   "ante_la_mano": {
+    "abierta": "Te cuentan cosas sin que preguntes. Qué envidia.",
+    "cerrada": "Directa y sin rodeos. Yo habría entrado por el tejado."
+   },
+   "frases": {
+    "saludo": [
+     "Llevas un rato siguiéndome. ¿O era yo?"
+    ],
+    "antes_del_duelo": [
+     "Si supiera lo que voy a hacer, también lo sabrías tú."
+    ],
+    "al_capturar": [
+     "Solo la estoy mirando."
+    ],
+    "al_dominar_zona": [
+     "Tres cerraduras, un giro."
+    ],
+    "al_recibir_dano": [
+     "Vaya. Eso no lo vi venir, y suelo verlo todo."
+    ],
+    "al_ganar": [
+     "Hoy salió bien. No me preguntes cómo."
+    ],
+    "al_perder": [
+     "Te lo has ganado. Lo del tejado no cuenta."
+    ]
+   }
+  },
+  {
+   "id": "otis_boone",
+   "nombre": "Otis Boone",
+   "rol": "entrenador",
+   "region": "Rayo",
+   "rango": "GUARDIAN",
+   "guia": null,
+   "espiritu_emblematico": null,
+   "edad_aprox": "42 años",
+   "aspecto": "Pescador de rayos con pañuelo granate, gafas de aviador y chaleco lleno de correas. Lleva una caña de cobre y botellas con un relámpago dentro.",
+   "rasgos": {
+    "calidez": 45,
+    "orgullo": 50,
+    "astucia": 50,
+    "humor": 45,
+    "temple": 85
+   },
+   "motivacion": "Llenar la última botella antes de que escampe.",
+   "voz": "Gruñona y práctica. Habla del cielo como de un vecino.",
+   "muletillas": [
+    "Va a tronar."
+   ],
+   "estilo_de_juego": "Ataca con muchas cartas baratas, una detrás de otra.",
+   "ante_la_mano": {
+    "abierta": "Dejas que la tormenta venga sola. Buena costumbre.",
+    "cerrada": "Le tiras del rabo al rayo. Yo también empecé así."
+   },
+   "frases": {
+    "saludo": [
+     "Apártate de la vara. De esa también."
+    ],
+    "antes_del_duelo": [
+     "Uno grande se te escapa. Diez pequeños llenan la botella."
+    ],
+    "al_capturar": [
+     "A la botella."
+    ],
+    "al_dominar_zona": [
+     "¡Tres de un trueno!"
+    ],
+    "al_recibir_dano": [
+     "Bah. Me han dado peores, y venían de arriba."
+    ],
+    "al_ganar": [
+     "Botella llena. Me voy a cenar."
+    ],
+    "al_perder": [
+     "Mucha calma hay aquí. No me gusta."
+    ]
+   }
   }
  ]
 }

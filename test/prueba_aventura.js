@@ -166,7 +166,7 @@ prueba('las cartas no tienen nombre propio: en la historia, el Álbum y la mano 
 	cierto(/no puede salir/.test(e('Ebul despierta.')) && /no existe la carta/.test(e('Una luz: {inventada}.')) && !e('Una luz: {caldera}.'), 'el generador rechaza un nombre inventado');
 });
 prueba('antes del duelo, la guía dice cómo juega el rival; no lo repite cuando ya le ganaste ni en un repaso', () => {
-	const rivales = Object.keys(G.NPCS).filter(k => G.NPCS[k].rango); rivales.forEach(k => cierto(G.NPCS[k].aviso && G.NPCS[k].aviso.length <= 90, k)); eq(new Set(rivales.map(k => G.NPCS[k].aviso)).size, rivales.length, 'uno distinto para cada rival');
+	const rivales = Object.keys(G.NPCS).filter(k => G.NPCS[k].rango); rivales.forEach(k => cierto(G.NPCS[k].aviso && G.NPCS[k].aviso.length <= 90, k)); rivales.forEach(k => cierto(G.NPCS[k].corto && G.NPCS[k].corto.length <= 12, 'nombre corto del marcador: ' + k)); eq(new Set(rivales.map(k => G.NPCS[k].aviso)).size, rivales.length, 'uno distinto para cada rival');
 	const previo = (npcs, mas) => { const v = A.limpiar({}); v.npcs = npcs; const S = G.Novela.crear('t1_c1_convocatoria', 'antes', v, Object.assign({nodo: 'umbra/molen', npc: 'milo'}, mas)); let p, u = null, n = 0; while ((p = G.Novela.avanzar(S)).tipo !== 'fin' && n++ < 200) { u = p; if (p.tipo === 'elige') G.Novela.elegir(S, 0); } return [u.q, u.t, p.duelo]; };
 	eq(previo({}), ['ulu', G.NPCS.milo.aviso, 'milo']); eq(previo({milo: {v: 0, d: 2, u: -1}})[1], G.NPCS.milo.aviso, 'tras una derrota lo recuerda');
 	cierto(previo({milo: {v: 1}})[1] !== G.NPCS.milo.aviso, 'ya le ganaste'); cierto(previo({}, {repaso: true})[1] !== G.NPCS.milo.aviso, 'en un repaso no hay duelo');
@@ -191,7 +191,7 @@ prueba('rivales: cada uno lleva su propio mazo, legal y con su elemento, con las
 		(G.REPARTO.rivales[q] || []).filter(x => !G.Economia.soloSeGana(x[1])).forEach(x => cierto(l.indexOf(x[1]) >= 0, q + ' no lleva una carta que guarda: ' + x[1])); eq(A.mazoDe(n), l, q + ': siempre el mismo');
 		if (n.elemento) { con++; cierto(l.filter(id => [n.elemento, n.elemento2].indexOf(A.elementoDe(G.Album.carta(id))) >= 0).length >= Math.round(l.length * 0.42), q + ': no se nota su elemento'); }
 		const ia = {nivel: G.NIVELES_IA[n.rango]}; A.darEstilo(ia, n);
-		if (n.ia) cierto(ia.nivel !== G.NIVELES_IA[n.rango] && Object.keys(n.ia.pesos || {}).every(k => ia.nivel.pesos[k] >= 0), q + ': sin estilo'); else cierto(ia.nivel === G.NIVELES_IA[n.rango], q);
+		if (n.ia && !n.ia.copia) cierto(ia.nivel !== G.NIVELES_IA[n.rango] && Object.keys(n.ia.pesos || {}).every(k => ia.nivel.pesos[k] >= 0), q + ': sin estilo'); else cierto(ia.nivel === G.NIVELES_IA[n.rango], q);
 	}
 	const M = require('../tools/mazos_npc.js'), D = JSON.parse(fs.readFileSync(path.join(raiz, 'aventura/mazos.json'), 'utf8')); eq(M.comprobar(D, G, E), [], 'aventura/mazos.json');
 	for (const q in D.mazos) eq(G.NPCS[q].cartas, D.mazos[q].map(x => parseInt(x, 10)), q + ': falta npm run escenas');
@@ -324,7 +324,7 @@ prueba('mapa: lugares, estados y secretos sin delatar; ficha con rival, requisit
 	cierto(/Entrar en Umbra/.test(U.htmlPanel('bosque', v)) && /Una barrera la cierra/.test(U.htmlPanel('arena', v)) && !/Maren/.test(U.htmlPanel('arena', v)), 'fichas');
 	h = U.htmlMapa('umbra', v, 'umbra/molen'); cierto(/Greenland, capítulo 1, disponible/.test(h) && !/Claro|Atajo/.test(h) && !mal.test(h), 'región');
 	eq(U.acciones('umbra/molen', v).map(a => a.k), ['historia']); contar('t1_c1_convocatoria', 'antes', {nodo: 'umbra/molen', npc: 'milo'}); A.alTerminar(resumen('umbra/molen', 'milo', 1)); contar('t1_c1_convocatoria', 'victoria', {nodo: 'umbra/molen', npc: 'milo'}); v = A.leer();
-	eq(U.acciones('umbra/molen', v).map(a => a.k + (a.npc ? ':' + a.npc : '')), ['combatir:milo', 'historia', 'tienda:nell', 'combatir:novato_del_torneo', 'recordar']); cierto(/1 ganado, 0 perdidos/.test(U.htmlPanel('umbra/molen', v)), 'récord');
+	eq(U.acciones('umbra/molen', v).map(a => a.k + (a.npc ? ':' + a.npc : '')), ['combatir:milo', 'historia', 'tienda:nell', 'combatir:hamish_bacon', 'combatir:novato_del_torneo', 'recordar']); cierto(/1 ganado, 0 perdidos/.test(U.htmlPanel('umbra/molen', v)), 'récord');
 	eq([U.haciaDonde('bosque', 37, v), U.haciaDonde('umbra/molen', 39, v) !== null, U.haciaDonde('agua', 37, v)], ['nexoO', true, null]);
 	v.nudos = 90; v.npcs.tam = {visto: 1}; h = U.htmlDiario(v); cierto(/Mili/.test(h) && !/Fia/.test(h) && /Pedir una pista por 30 Cr/.test(h) && !/travesía/.test(h) && !mal.test(h), 'diario'); cierto(!/ de \d+/.test(h.replace(/<[^>]+>/g, '')), 'sin totales');
 	for (const id of A.todos()) for (const w of [A.vacio(), v]) if (A.estado(id, w) !== 'oculto') cierto(!mal.test(U.htmlPanel(id, w)), id);

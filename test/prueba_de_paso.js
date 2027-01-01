@@ -69,7 +69,7 @@ prueba('pantalla: su cara en el mapa, un botón para practicar que nunca es el p
 		const v = base(UMBRA, 40, i * 4321), l = P.lista(v), h = U.htmlMapa('umbra', v, 'umbra/molen'); eq((h.match(/av-depaso/g) || []).length, l.length);
 		l.forEach(x => { const b = U.acciones(x.nodo, v).filter(y => y.npc === x.npc); eq([b.length, b[0].k, !!b[0].oro, /^Practicar: /.test(b[0].t)], [1, 'combatir', false, true]); cierto(U.acciones(x.nodo, v).length > 1); const f = U.htmlRival(x.nodo, v); cierto(/De paso\./.test(f) && /No hace falta para la historia/.test(f) && f.indexOf(G.NPCS[x.npc].nombre) > 0); cierto(h.indexOf('de paso: ' + P.nombre(x.npc)) > 0 && !/undefined|NaN/.test(h + f)); n++; });
 	}
-	cierto(n > 12, 'casos ' + n); Object.keys(G.NPCS).filter(P.es).forEach(q => cierto(fs.existsSync(path.join(raiz, 'img/aventura/caras/' + q + '.webp')), 'cara de ' + q)); eq(Object.keys(G.NPCS).filter(P.es).length, 17);
+	cierto(n > 12, 'casos ' + n); Object.keys(G.NPCS).filter(P.es).forEach(q => cierto(fs.existsSync(path.join(raiz, 'img/aventura/caras/' + q + '.webp')), 'cara de ' + q)); eq(Object.keys(G.NPCS).filter(P.es).length, 28);
 });
 
 console.log('De paso: ' + ok + ' OK' + (fallas ? ', ' + fallas + ' fallidas' : ''));

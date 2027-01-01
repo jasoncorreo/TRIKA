@@ -125,6 +125,15 @@ Game.AVENTURA_VISITAS = {
  * prob = que un puesto esté ocupado | del_torneo = que quien venga sea del torneo (si no, uno de los genéricos); 0 desde el 31-dic-2026: los de la Copa solo están en la Copa (Yei) | nivel = lugar que hay que superar antes de ver a los de ese nivel
  */
 Game.AVENTURA_DE_PASO = {torneo: "ferrum/coliseo", cada: 4, maximo: 3, lugares_por_puesto: 8, prob: 0.6, del_torneo: 0, nivel: {GUARDIAN: "umbra/molino_greta", HECHICERO: "ferrum/sotano"}};
+/**
+ * ENTRENADORES DEL MUNDO (diseñados por Yei, 31-dic-2026: «como los entrenadores que aparecen sueltos en el mapa de Pokémon»): {lugar: quién entrena ahí}. Cada uno está siempre en
+ * su sitio, desde que ese lugar queda superado. Duelo opcional de práctica: paga y cobra como un invocador de paso y no cuenta para la historia (Game.DePaso).
+ * Lugares aprobados por Yei. Las Pozas de la luna esperan al suyo: basta con añadirlo aquí.
+ */
+Game.AVENTURA_ENTRENADORES = {
+	"umbra/molen": "hamish_bacon", "umbra/faroles": "cedric", "umbra/atajo_rio": "coralie_fisher", "umbra/cruce": "ruby_holloway", "umbra/camino": "locke",
+	"ferrum/plaza": "belladonna_flamel", "ferrum/canales": "thomas_vance", "ferrum/mercado": "rusty_hamish", "ferrum/talleres": "owen_smith", "ferrum/tejados": "nora_croft", "ferrum/pararrayos": "otis_boone"
+};
 Game.AVENTURA_MERCADERES = {
 	tik: {vende: "noticias", escena: "visita_gemelas", tras: "umbra/faroles", cada: 3, queda: 4, prob: 0.35, suma: 0.2, aviso: "En {lugar} ondean unas cintas doradas, y no hay viento. Creo que nos han visto.", acercarse: "Ver quién grita «última hora»", seVa: "Tik y Tok se fueron detrás de otra noticia. Volverán."},
 	quincy_tack: {vende: "mapas", escena: "visita_buhonero", tras: "umbra/cruce", cada: 5, queda: 4, prob: 0.3, suma: 0.15, aviso: "¡El de los mapas está en {lugar}! Él todavía no lo sabe.", acercarse: "Ver qué lleva en el abrigo", seVa: "Quincy Tack se fue hacia el puerto. O eso cree. Volverá: conviene tener unas coronas guardadas."}

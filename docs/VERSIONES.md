@@ -4,6 +4,8 @@ Cada compilación queda aquí (la más nueva arriba). Se hace con `npm run compi
 
 | Versión | Fecha y hora (Costa Rica) | Qué cambió | Pruebas |
 |---|---|---|---|
+| 311226.2111 | 2026-12-31 21:11 | Aventura: Belladonna copia tu forma de jugar (mira tus últimos 5 duelos contra la CPU y, desde 3, elige ataque, defensa o líneas); en la ficha de cada entrenador, Ulu avisa de cómo juega | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
+| 311226.2103 | 2026-12-31 21:03 | Aventura: once entrenadores diseñados por Yei, cada uno fijo en un lugar del mapa ya superado (5 en Umbra y 6 en Ferrum), para practicar cuando se quiera; cada uno con su retrato, su mazo y su manera de jugar; no cuentan para la historia | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 311226.1954 | 2026-12-31 19:54 | Aventura: retrato de Monty Flick con sus cinco caras y sus tres cartas de TRIKA; frases de la taquilla de Penny al día | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 311226.1923 | 2026-12-31 19:23 | Aventura: retrato de Monty Flick con sus cinco caras y sus tres cartas de TRIKA (Kitsune, Imp y Copycat) | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 311226.1902 | 2026-12-31 19:02 | Aventura: Monty Flick juega con tres cartas de TRIKA (hay que encontrar al Kitsune entre un Imp y un Copycat) y se ve cada carta al voltearla; retrato de Penny Fairweather | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |

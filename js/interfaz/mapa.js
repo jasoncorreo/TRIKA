@@ -71,7 +71,7 @@ Game.MapaUI = {
 		h.push("</svg>");
 		Game.Atlas.pasos(region, v).forEach(function(p) { h.push(U.htmlPaso(p, g, v)); });
 		Object.keys(g.NODOS).forEach(function(id) {
-			var n = g.NODOS[id], e = A.estado(id, v), c = Game.Atlas.conocimiento(id, v), q = (paso.filter(function(x) { return x.nodo === id; })[0] || {}).npc;
+			var n = g.NODOS[id], e = A.estado(id, v), c = Game.Atlas.conocimiento(id, v), q = (paso.filter(function(x) { return x.nodo === id; })[0] || {}).npc, entrena = Game.DePaso.entrenador(id, v);
 			if (c === "nada") return;
 			if (n.sellos && c === "descubierto") h.push(U.htmlBarrera(id, g, v));
 			if (c === "avistado") {   // una silueta encima de las nubes: ni su nombre ni qué es
@@ -80,9 +80,9 @@ Game.MapaUI = {
 				return;
 			}
 			h.push('<button type="button" class="av-nodo ' + e + " t-" + n.tipo + (n.elemento ? " e-" + n.elemento : "") + (n.rotulo ? " " + n.rotulo : "") + (id === elegido ? " elegido" : "") + (v.destino === id ? " destino" : "") + (visita && visita.nodo === id ? " visita" : "") + (Game.Mercaderes.en(id, v) ? " mercader" : "") + (g.nubes && v.nuevos.indexOf(id) >= 0 && v.descubiertos.indexOf(id) >= 0 ? " porver" : "") + '" data-lugar="' + id + '" style="' + U.pos(g, n.x, n.y) + '" aria-label="' +
-				U.esc(n.nombre) + (n.capitulo ? ", capítulo " + n.capitulo : "") + ", " + U.NOMBRE_ESTADO[e] + (Game.Mercaderes.en(id, v) ? ", aquí está " + U.esc(Game.Mercaderes.visto(Game.Mercaderes.en(id, v), v) ? Game.Mercaderes.nombre(Game.Mercaderes.en(id, v)) : "un mercader de paso") : "") + (q ? ", de paso: " + U.esc(Game.DePaso.nombre(q)) : "") + '"' + (id === elegido ? ' aria-current="true"' : "") + '><span aria-hidden="true">' +
+				U.esc(n.nombre) + (n.capitulo ? ", capítulo " + n.capitulo : "") + ", " + U.NOMBRE_ESTADO[e] + (Game.Mercaderes.en(id, v) ? ", aquí está " + U.esc(Game.Mercaderes.visto(Game.Mercaderes.en(id, v), v) ? Game.Mercaderes.nombre(Game.Mercaderes.en(id, v)) : "un mercader de paso") : "") + (q ? ", de paso: " + U.esc(Game.DePaso.nombre(q)) : "") + (entrena ? ", entrena aquí: " + U.esc(Game.DePaso.nombre(entrena)) : "") + '"' + (id === elegido ? ' aria-current="true"' : "") + '><span aria-hidden="true">' +
 				(e === "superado" ? "✓" : e === "cerrado" ? '<svg viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v9H5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>' : n.capitulo || U.MARCA[n.tipo] || "") +
-				'</span>' + (q ? '<i class="av-depaso" style="border-color:' + Game.NPCS[q].color + '" aria-hidden="true"><img src="img/aventura/caras/' + q + '.webp" alt=""></i>' : "") + '<em aria-hidden="true">' + U.esc(n.nombre) + "</em></button>");
+				'</span>' + (q ? '<i class="av-depaso" style="border-color:' + Game.NPCS[q].color + '" aria-hidden="true"><img src="img/aventura/caras/' + q + '.webp" alt=""></i>' : "") + (entrena ? '<i class="av-entrena" style="border-color:' + Game.NPCS[entrena].color + '" aria-hidden="true"><img src="img/aventura/caras/' + entrena + '.webp" alt=""></i>' : "") + '<em aria-hidden="true">' + U.esc(n.nombre) + "</em></button>");
 		});
 		h.push('<div id="av-ficha" style="' + U.pos(g, n0.x, n0.y) + '" aria-hidden="true">' + (Game.Trika ? Game.Trika.svg("habla", Game.Postura.mano(v)) : "") + "</div>");
 		return h.join("");
@@ -105,7 +105,7 @@ Game.MapaUI = {
 
 	/** Lo que se puede hacer en un lugar: [{k: orden, t: texto, npc, oro}]. */
 	acciones: function(id, v) {
-		var A = Game.Aventura, n = A.nodo(id), e = A.estado(id, v), sec, l = [], riv, npc, enc, reta = A.retador(id, v), visto = !!reta && A.retadorVisto(reta, v), feria = Game.Mercaderes.en(id, v), paso = Game.DePaso.en(id, v);
+		var A = Game.Aventura, n = A.nodo(id), e = A.estado(id, v), sec, l = [], riv, npc, enc, reta = A.retador(id, v), visto = !!reta && A.retadorVisto(reta, v), feria = Game.Mercaderes.en(id, v), paso = Game.DePaso.en(id, v), entrena = Game.DePaso.entrenador(id, v);
 		if (!/superado|abierto/.test(e)) return l;
 		if (Game.Economia.pasaje(id, v)) return Game.MapaUI.accionesPasaje(id, v);
 		if (Game.Economia.viaje(id, v)) return [{k: "viajar", t: "Viajar por " + Game.Economia.cr(Game.Economia.viaje(id, v)), oro: true, no: !Game.Economia.alcanza(id, v)}].concat(Game.Bazar.billetesPara(id, v).map(function(t) { return {k: "billete", npc: t + "|" + id, t: "Usar un " + Game.BAZAR.billetes[t].nombre.toLowerCase()}; }));
@@ -131,6 +131,7 @@ Game.MapaUI = {
 				else if (e === "superado") { l.forEach(function(x) { x.oro = false; }); l.unshift({k: "estacion", npc: enc.id, t: "Ir a la estación", oro: true}); }
 			}
 			if (Game.Tablon.en(id, v)) l.push({k: "tablon", t: "Tablón del Gremio"});
+			if (entrena) l.push({k: "combatir", npc: entrena, t: "Entrenar: " + Game.DePaso.nombre(entrena)});
 			if (n.practica) l.push({k: "combatir", npc: n.practica, t: "Practicar sin riesgo: " + A.npc(n.practica).nombre});
 			if (paso) l.splice(riv.length, 0, {k: "combatir", npc: paso, t: "Practicar: " + Game.DePaso.nombre(paso)});
 			if (n.lleva && e === "superado") l.push({k: "salir", t: "Salir hacia " + A.nodo(n.lleva).nombre});
@@ -180,10 +181,11 @@ Game.MapaUI = {
 	},
 
 	htmlRival: function(id, v) {
-		var U = Game.MapaUI, A = Game.Aventura, r = A.retador(id, v), q = Game.DePaso.en(id, v);
+		var U = Game.MapaUI, A = Game.Aventura, r = A.retador(id, v), q = Game.DePaso.en(id, v), e = Game.DePaso.entrenador(id, v), suelto = function(x, t) { return '<p class="av-porque av-quien">' + Game.TorneoUI.cara(x) + "<span>" + t + "</span></p>" + U.htmlFichaRival(id, x, v); };
 		if (Game.Actividades.de(id) || A.estado(id, v) === "cerrado") return "";
 		return U.htmlFichaRival(id, A.npcDe(id, v), v) + (r ? U.htmlFichaRival(id, r.npc, v, !A.retadorVisto(r, v) && !(r.errante && v.npcs[r.npc] && v.npcs[r.npc].visto)) : "") +
-			(q ? '<p class="av-porque av-quien">' + Game.TorneoUI.cara(q) + "<span><b>De paso.</b> Acepta un duelo de práctica. No hace falta para la historia.</span></p>" + U.htmlFichaRival(id, q, v) : "");
+			(q ? suelto(q, "<b>De paso.</b> Acepta un duelo de práctica. No hace falta para la historia.") : "") +
+			(e ? suelto(e, "<b>Entrena aquí.</b> Juega contigo siempre que quieras. No hace falta para la historia.") + '<p class="av-porque"><b>' + Game.GUIDE_NAME + ":</b> «" + U.esc(Game.NPCS[e].aviso) + "»</p>" : "");
 	},
 	/** Un rival: nivel, trato, duelos y lo que hay en juego. anonimo = todavía no se ha presentado. */
 	htmlFichaRival: function(id, q, v, anonimo) {

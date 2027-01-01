@@ -112,6 +112,28 @@
   {"id": "sparky", "oficio": "Mil palabras por minuto", "lugar": "Coliseo de la Campana", "paginas": [
    {"t": "Habla mucho y muy rápido, y le salta un párpado: son muchas descargas. Si te ofrece la mano, saluda desde lejos."},
    {"si": "vence:sparky", "t": "Lo echaron de tres bibliotecas y de un campanario. En el Coliseo lo quieren mucho: cuando se apagan los braseros, los enciende él con un dedo."}]},
+  {"id": "hamish_bacon", "oficio": "Cuidador de cerdos", "lugar": "Greenland", "paginas": [
+   {"t": "Cuida cerdos en Greenland y lleva siempre a uno bajo el brazo. Antes de cada jugada le pide consejo. Casi nunca le hace caso."}]},
+  {"id": "cedric", "oficio": "Hombre orquesta", "lugar": "Sendero de los faroles", "paginas": [
+   {"t": "No sabe tocar bajito ni jugar callado. Saluda con un acorde a todo el que pasa por el sendero, y los faroles ya se han acostumbrado."}]},
+  {"id": "coralie_fisher", "oficio": "Pescadora", "lugar": "Atajo del río", "paginas": [
+   {"t": "Pesca en el atajo del río. Habla poco porque espanta a los peces, también cuando no hay peces."}]},
+  {"id": "ruby_holloway", "oficio": "Tabernera", "lugar": "Cruce de caminos", "paginas": [
+   {"t": "Atiende a quien pasa por el cruce. Recuerda lo que bebió cada cliente y lo que dejó a deber. Nadie le discute una cuenta."}]},
+  {"id": "locke", "oficio": "Ladrón fugado", "lugar": "Camino a Ferrum", "paginas": [
+   {"t": "Siempre va con prisa, incluso sentado. Se ha escapado tantas veces que ya no se acuerda de qué. Está en el camino porque es la salida más cercana."}]},
+  {"id": "belladonna_flamel", "oficio": "Alquimista", "lugar": "Plaza del reloj", "paginas": [
+   {"t": "Vende frascos en la plaza. Lo prueba todo una vez y apunta el resultado, aunque explote."}]},
+  {"id": "thomas_vance", "oficio": "Obispo", "lugar": "Canales", "paginas": [
+   {"t": "Bendice las barcas que salen por los canales. Perdona cualquier jugada, sobre todo las que lo favorecen."}]},
+  {"id": "rusty_hamish", "oficio": "Cocinero", "lugar": "Mercado nocturno", "paginas": [
+   {"t": "Tiene su puesto en el mercado nocturno. Mide la sal a ojo y las jugadas al milímetro. Sonríe siempre, también cuando algo está crudo."}]},
+  {"id": "owen_smith", "oficio": "Herrero", "lugar": "Talleres", "paginas": [
+   {"t": "Trabaja en los Talleres. Cree que todo se arregla a martillazos y, de momento, acierta."}]},
+  {"id": "nora_croft", "oficio": "Saqueadora", "lugar": "Tejados escarchados", "paginas": [
+   {"t": "Cruza la ciudad por los tejados. No roba lo caro: roba lo que no entiende."}]},
+  {"id": "otis_boone", "oficio": "Pescador de rayos", "lugar": "Campo de pararrayos", "paginas": [
+   {"t": "Pesca relámpagos entre los pararrayos y los guarda en botellas. Ha visto tantas tormentas que solo se sobresalta con el silencio."}]},
   {"id": "maren", "oficio": "Cazadora de tesoros", "edad": "24 años", "lugar": "Agua", "paginas": [
    {"t": "Le pone precio a todo, hasta a los consejos, y luego los regala. Busca el mayor tesoro del mar y vigila de noche una costa de donde los espíritus se están yendo."},
    {"si": "lugar:agua", "t": "Antes cada ola traía un espíritu al amanecer. Hay quien pagaría una fortuna por encontrarlos. Ella los buscaría gratis, y te pidió que no se lo dijeras a nadie."},

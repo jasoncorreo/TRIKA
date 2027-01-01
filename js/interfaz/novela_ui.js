@@ -51,7 +51,9 @@ Game.NovelaUI = {
 		paso_veterano: [1, 1, "capucha", "baston"],
 		rugo: [1.12, 1.4, "puas", ""], lord_gideon: [1.06, 1.36, "corto", "bigote"], lazuli: [1, 0.88, "arlequin", ""], valeria: [1.06, 1.08, "puas", "cuello"], candy_pop: [0.98, 0.84, "mono", ""],
 		ventisca: [1.06, 1, "trenza", "cuello"], rosalind: [1, 0.9, "ala", ""], ambar: [1.06, 1.12, "melena", ""], honey: [0.66, 0.7, "melena", ""], billy: [1.02, 1, "ala", "panuelo"],
-		gideon_pod: [1, 0.94, "revuelto", "panuelo"], alistair: [1.04, 1.08, "gorra", "bigote baston"], rowan: [1.04, 0.94, "ala", "cuello"], sparky: [0.94, 0.82, "puas", ""]
+		gideon_pod: [1, 0.94, "revuelto", "panuelo"], alistair: [1.04, 1.08, "gorra", "bigote baston"], rowan: [1.04, 0.94, "ala", "cuello"], sparky: [0.94, 0.82, "puas", ""],
+		hamish_bacon: [0.98, 1.06, "capucha", ""], cedric: [1.02, 1.1, "ala", "bigote"], coralie_fisher: [1, 0.98, "trenza", "baston"], ruby_holloway: [1, 1.06, "melena", ""], locke: [1, 0.84, "revuelto", ""], belladonna_flamel: [1, 0.9, "melena", "panuelo"],
+		thomas_vance: [1.1, 1.1, "turbante", "barba baston"], rusty_hamish: [1.08, 1.4, "turbante", "barba"], owen_smith: [1.04, 1.3, "corto", "barba"], nora_croft: [1, 0.9, "melena", "cuello"], otis_boone: [1.02, 1, "panuelo", "baston"]
 	},
 	/** Ojos y boca según la expresión, centrados en (0, 0) y con los ojos a ±18. */
 	cara: function(e) {

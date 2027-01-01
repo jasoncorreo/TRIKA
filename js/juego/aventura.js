@@ -549,12 +549,13 @@ Game.Aventura = {
 	elementoDe: function(c) { return typeof c.element === "string" ? Engine.ELEMENTS[c.element] || 0 : c.element || 0; },
 	/**
 	 * Manera de jugar del rival en curso (n.ia: {ofensivo, pesos}), encima de su nivel: cambia lo que valora, no lo lista que es. Los pesos multiplican a los del
-	 * nivel; {azar: 1} = cada partida saca una manera distinta (Game.Aventura.ESTILOS). Los pesos de cada quien se miden con test/medir_rivales.js. @param {object} ia la recién creada con createAI
+	 * nivel; {azar: 1} = cada partida saca una manera distinta (Game.Aventura.ESTILOS); {copia: 1} = la que más se parece a como jugó la persona (Game.Aventura.copiar). Los pesos de cada quien se miden con test/medir_rivales.js. @param {object} ia la recién creada con createAI
 	 */
 	ESTILOS: [{ofensivo: 0.8, pesos: {line: 1.3, capture: 1.2}}, {pesos: {threat: 1.6, capture: 0.9}}, {pesos: {capture: 1.4}}, {pesos: {line: 1.5, threat: 0.8}}],
 	darEstilo: function(ia, n) {
 		var b = ia && ia.nivel, e = n && n.ia, r, k;
 		if (!b || !e) return ia;
+		if (e.copia) { e = Game.Aventura.COPIA.estilos[Game.Aventura.copiar(Game.Historial.leer().partidas)]; if (!e) return ia; }
 		if (e.azar) e = Game.Aventura.ESTILOS[Math.floor(Game.Aventura.azar() * Game.Aventura.ESTILOS.length) % Game.Aventura.ESTILOS.length];
 		r = {};
 		for (k in b) r[k] = b[k];
@@ -564,6 +565,31 @@ Game.Aventura = {
 		for (k in e.pesos || {}) r.pesos[k] = (r.pesos[k] === undefined ? 1 : r.pesos[k]) * e.pesos[k];
 		ia.nivel = r;
 		return ia;
+	},
+
+	/**
+	 * RIVAL QUE COPIA (Yei, 31-dic-2026: «Sí, que copie»). Mira los últimos `mira` duelos contra la CPU que guardó este navegador (Game.Historial: solo los lee) y, desde
+	 * `minimo`, dice en qué destaca la persona: cuántas cartas captura en cada turno, cuántas líneas hace y cuántas le capturan. Cada una se compara con lo `normal` y se divide
+	 * entre `varia` (lo que cambia por azar en cinco duelos; medido con 60 partidas entre Guardianes). Si nada destaca, "" = juega equilibrado.
+	 */
+	COPIA: {mira: 5, minimo: 3, destaca: 1, turnos: 4, normal: {ataque: 0.72, lineas: 0.29, defensa: 0.72}, varia: {ataque: 0.05, lineas: 0.032, defensa: 0.05},
+		estilos: {ataque: {ofensivo: 0.7, pesos: {capture: 1.5}}, defensa: {pesos: {threat: 1.5, exposure: 1.6, capture: 0.9}}, lineas: {pesos: {potMe: 1.6, line: 1.4}}}},
+	/** @param {Array} partidas las del historial, de la más antigua a la más nueva. @return {string} "ataque" | "defensa" | "lineas" | "" */
+	copiar: function(partidas) {
+		var C = Game.Aventura.COPIA, s = {t: 0, c: 0, l: 0, rt: 0, rc: 0}, mejor = "", nota = C.destaca, x;
+		var l = partidas.filter(function(p) {
+			return p.modo === "cpu" && p.local === "azul" && p.jugadas.filter(function(j) { return j.j === "azul" && j.a === "coloca"; }).length >= C.turnos && !p.jugadas.some(function(j) { return j.por === "f1"; });
+		}).slice(-C.mira);
+		if (l.length < C.minimo) return "";
+		l.forEach(function(p) {
+			p.jugadas.forEach(function(j) {
+				if (j.a !== "coloca") return;
+				if (j.j === "azul") { s.t++; s.c += j.cap || 0; s.l += j.lin || 0; } else { s.rt++; s.rc += j.cap || 0; }
+			});
+		});
+		x = {ataque: s.c / s.t - C.normal.ataque, lineas: s.l / s.t - C.normal.lineas, defensa: s.rt ? C.normal.defensa - s.rc / s.rt : 0};
+		Object.keys(x).forEach(function(k) { var n = x[k] / C.varia[k]; if (n >= nota) { nota = n; mejor = k; } });
+		return mejor;
 	},
 
 	/** Frase de un personaje para un momento del combate; rota con `n`. */

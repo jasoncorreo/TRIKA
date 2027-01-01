@@ -629,6 +629,150 @@
     }
    },
    "aviso": "Cartas de rayo y muchísima prisa. Espera a que se equivoque solo."
+  },
+  "hamish_bacon": {
+   "mazo": 11,
+   "prefiere": "abierta",
+   "color": "#c27a5e",
+   "elemento": 8,
+   "ia": {
+    "ofensivo": 0.3,
+    "pesos": {
+     "exposure": 0.2,
+     "threat": 0.6
+    }
+   },
+   "aviso": "Juega lo primero que le gusta. Su cerdo se lo piensa más, pero no le hace caso."
+  },
+  "cedric": {
+   "mazo": 6,
+   "prefiere": "",
+   "color": "#d0604f",
+   "elemento": 1,
+   "ia": {
+    "ofensivo": 0.7,
+    "pesos": {
+     "capture": 1.3,
+     "threat": 0.9
+    }
+   },
+   "aviso": "Ataca sin parar y no se cubre. Deja que haga ruido y busca el hueco."
+  },
+  "coralie_fisher": {
+   "mazo": 84,
+   "prefiere": "",
+   "color": "#c9774f",
+   "elemento": 2,
+   "ia": {
+    "pesos": {
+     "nexo": 2.5,
+     "nexo3": 1.5,
+     "nexoBlock": 1.4
+    }
+   },
+   "aviso": "Va a por las esquinas desde el principio. Quítale una y se le suelta la red."
+  },
+  "ruby_holloway": {
+   "mazo": 1,
+   "prefiere": "",
+   "color": "#e0643c",
+   "ia": {
+    "pesos": {
+     "gain": 1.8,
+     "potMe": 1.3
+    }
+   },
+   "aviso": "Prepara jugadas que dan varios bonos a la vez. Corta la cadena antes de que crezca."
+  },
+  "locke": {
+   "mazo": 11,
+   "prefiere": "",
+   "color": "#8f9bb0",
+   "elemento": 6,
+   "ia": {
+    "ofensivo": 0.4,
+    "pesos": {
+     "exposure": 0,
+     "keep": 0.6
+    }
+   },
+   "aviso": "Tiene muchísima prisa y juega lo primero que toca. Tómate tu tiempo."
+  },
+  "belladonna_flamel": {
+   "mazo": 70,
+   "prefiere": "",
+   "color": "#5fae8a",
+   "elemento": 7,
+   "ia": {
+    "copia": 1
+   },
+   "aviso": "Se fija en cómo juegas y te copia. Cambia de costumbres y la confundirás."
+  },
+  "thomas_vance": {
+   "mazo": 100,
+   "prefiere": "",
+   "color": "#9a7ad0",
+   "elemento": 2,
+   "ia": {
+    "pesos": {
+     "threat": 1.5,
+     "exposure": 1.6,
+     "capture": 0.85
+    }
+   },
+   "aviso": "Se cubre muy bien y no tiene prisa. Hay que abrirle el hueco poco a poco."
+  },
+  "rusty_hamish": {
+   "mazo": 47,
+   "prefiere": "",
+   "color": "#d98a4a",
+   "elemento": 1,
+   "ia": {
+    "pesos": {
+     "capture": 1.5,
+     "threat": 1.3
+    }
+   },
+   "aviso": "Calcula al milímetro y castiga cada descuido. No dejes lados bajos a la vista."
+  },
+  "owen_smith": {
+   "mazo": 100,
+   "prefiere": "",
+   "color": "#b08a66",
+   "elemento": 3,
+   "ia": {
+    "pesos": {
+     "keep": 0.7,
+     "threat": 1.3,
+     "capture": 1.3
+    }
+   },
+   "aviso": "Refina muchas cartas de su mano para pagar las grandes. Se queda sin opciones pronto."
+  },
+  "nora_croft": {
+   "mazo": 64,
+   "prefiere": "",
+   "color": "#a07be0",
+   "elemento": 5,
+   "ia": {
+    "azar": 1
+   },
+   "aviso": "Nunca juega igual dos veces. Ni ella sabe qué hará, así que no intentes adivinarlo."
+  },
+  "otis_boone": {
+   "mazo": 100,
+   "prefiere": "",
+   "color": "#7fb068",
+   "mana": 250,
+   "elemento": 4,
+   "ia": {
+    "ofensivo": 0.45,
+    "pesos": {
+     "spend": 1.8,
+     "capture": 1.2
+    }
+   },
+   "aviso": "Ataca con muchas cartas baratas, una tras otra. Una sola fuerte bien puesta lo frena."
   }
  },
  "npcs_propios": [],
