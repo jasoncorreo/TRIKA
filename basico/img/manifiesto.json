@@ -1,5 +1,5 @@
 {
-"c/0.jpg":["cards/0.png",68895],
+"c/0.jpg":["cards/0.png",54835],
 "c/1.jpg":["cards/1-Aarakocra Mage.png",150202],
 "c/10.jpg":["cards/10-Airavata.png",145462],
 "c/100.jpg":["cards/100-Dragon Construct.png",143870],
@@ -1276,5 +1276,5 @@
 "e/7.png":["element.png",1423530],
 "e/8.png":["element.png",1423530],
 "logo.png":["logo.webp",59464],
-"reverso.jpg":["card-back.png",110746]
+"reverso.jpg":["card-back.png",175398]
 }

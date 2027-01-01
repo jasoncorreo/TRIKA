@@ -3,8 +3,9 @@
  * fondo transparente). Sustituye a La Tríada, el emblema del 27-dic.
  *
  *   favicon.png (32), favicon-128.png               pestaña del navegador; el de 32 va sin marco, más grande y más claro para que se lea
- *   img/iconos/icono-192.png, icono-512.png         "any": esquinas redondeadas transparentes y marco dorado
- *   img/iconos/icono-maskable-192.png y -512.png    "maskable": fondo a sangre, sin marco, logo dentro del círculo del 80 %
+ *   img/iconos/trika-192.png, trika-512.png         "any": esquinas redondeadas transparentes y marco dorado
+ *   img/iconos/trika-maskable-192.png y -512.png    "maskable": fondo a sangre, sin marco, logo dentro del círculo del 80 %
+ *   Al cambiar el dibujo, cambia también el nombre de estos cuatro archivos aquí y en manifest.json: con el mismo nombre, las apps instaladas conservan el icono anterior.
  *   img/iconos/apple-touch-icon.png (180)           opaco, a sangre (iOS redondea las esquinas)
  *
  * Uso:  node tools/arte/iconos_pwa.js [carpeta de prueba]      Necesita Microsoft Edge (dibuja el SVG) y ffmpeg (lo reduce).
@@ -20,9 +21,9 @@ const icono = (r, marco, s, luz) => logo => `<svg xmlns="http://www.w3.org/2000/
 	`<rect width="${L}" height="${L}" rx="${r}" fill="url(#cielo)"/><circle cx="512" cy="512" r="470" fill="url(#luz)"/>` + (marco ? `<rect x="22" y="22" width="980" height="980" rx="${r - 20}" fill="none" stroke="#e9c98a" stroke-width="26"/>` : '') +
 	`<image href="${logo}" x="${512 - s / 2}" y="${512 - s / 2}" width="${s}" height="${s}" style="filter:brightness(${luz}) saturate(1.08) drop-shadow(0 6px 10px rgba(0,0,0,.55))"/></svg>`;
 const HOJAS = {
-	marco: [icono(190, true, 800, 1.22), [['img/iconos/icono-512.png', 512], ['img/iconos/icono-192.png', 192], ['favicon-128.png', 128]]],
+	marco: [icono(190, true, 800, 1.22), [['img/iconos/trika-512.png', 512], ['img/iconos/trika-192.png', 192], ['favicon-128.png', 128]]],
 	mini: [icono(170, false, 1060, 1.6), [['favicon.png', 32]]],
-	sangre: [icono(0, false, 780, 1.22), [['img/iconos/icono-maskable-512.png', 512], ['img/iconos/icono-maskable-192.png', 192]]],
+	sangre: [icono(0, false, 780, 1.22), [['img/iconos/trika-maskable-512.png', 512], ['img/iconos/trika-maskable-192.png', 192]]],
 	apple: [icono(0, false, 880, 1.22), [['img/iconos/apple-touch-icon.png', 180]]]
 };
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'trika-iconos-'));

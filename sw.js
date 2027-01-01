@@ -9,8 +9,8 @@
  */
 
 // <generado por tools/pwa.js (npm run pwa): no editar a mano>
-var VERSION = "010127.1659";
-var HUELLA_MEDIOS = "8882f448e2a8";
+var VERSION = "010127.1751";
+var HUELLA_MEDIOS = "bf48c4012837";
 var PRECACHE = [
 	"basico/basico.css",
 	"basico/datos/ajustes.js",
@@ -53,10 +53,10 @@ var PRECACHE = [
 	"img/cursor.png",
 	"img/element.png",
 	"img/iconos/apple-touch-icon.png",
-	"img/iconos/icono-192.png",
-	"img/iconos/icono-512.png",
-	"img/iconos/icono-maskable-192.png",
-	"img/iconos/icono-maskable-512.png",
+	"img/iconos/trika-192.png",
+	"img/iconos/trika-512.png",
+	"img/iconos/trika-maskable-192.png",
+	"img/iconos/trika-maskable-512.png",
 	"img/logo.webp",
 	"img/portal.png",
 	"img/special.png",

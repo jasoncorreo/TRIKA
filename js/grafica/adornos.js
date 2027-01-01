@@ -3,7 +3,8 @@
 /**
  * ADORNOS (30-dic-2026, pedido de Yei): objetos decorativos que se compran con coronas en las tiendas de la Aventura (aventura/bazar.json) y se lucen en todos
  * los modos: tableros, fundas (dorso de las cartas), bordes de carta, cubierta y acabado del Álbum (oro, plata, piedras) y cosas para Ulu. Solo cambian el dibujo: ni una regla, ni un
- * valor, ni la IA. Cada persona ve los suyos en su pantalla, también en red. Todo se dibuja por código; sin adorno puesto, se ve lo de siempre.
+ * valor, ni la IA. Cada persona ve los suyos en su pantalla, también en red. Se dibujan por código, salvo las fundas pintadas (img/aventura/fundas); sin adorno
+ * puesto, se ve lo de siempre.
  * Lo comprado vive en el guardado de la Aventura (v.adornos); lo que se lleva puesto, en localStorage «trika.adornos» {puestos: {tipo: id}, no: 1 si están
  * apagados}. Un adorno puesto que ya no se tiene (se borró el progreso) no se ve.
  */
@@ -52,7 +53,8 @@ Game.Adornos = (function() {
 		if (!d || !d.setAttribute || !d.style || !d.style.setProperty) return;
 		if (al) d.setAttribute("data-album", al); else if (d.removeAttribute) d.removeAttribute("data-album");
 		if (ac) d.setAttribute("data-acabado", ac); else if (d.removeAttribute) d.removeAttribute("data-acabado");
-		if (fu) { try { c = A.dorso(148); url = c && c.toDataURL ? c.toDataURL() : ""; } catch (e) { url = ""; } }
+		if (fu && A.archivo(fu)) url = A.archivo(fu);
+		else if (fu) { try { c = A.dorso(148); url = c && c.toDataURL ? c.toDataURL() : ""; } catch (e) { url = ""; } }
 		if (url) d.style.setProperty("--dorso", "url(" + url + ")"); else d.style.removeProperty("--dorso");
 	};
 
@@ -99,23 +101,7 @@ Game.Adornos = (function() {
 		for (i = 0; i < n * 2; i++) { a = i * d; g.arc(x, y, i % 2 ? r * 0.82 : r, a - d * 0.42, a + d * 0.42); }
 		g.closePath(); g.fillStyle = c; g.fill(); disco(g, x, y, r * 0.42, hueco); aro(g, x, y, r * 0.62, hueco, r * 0.06); disco(g, x, y, r * 0.16, c);
 	}
-	function farol(g, x, y, s) {
-		luz(g, x, y, s * 2.1, "rgba(255,196,96,0.55)");
-		g.fillStyle = "#1c1420"; g.strokeStyle = "#e9c98a"; g.lineWidth = s * 0.09;
-		g.beginPath(); g.moveTo(x - s * 0.42, y - s * 0.6); g.lineTo(x + s * 0.42, y - s * 0.6); g.lineTo(x + s * 0.56, y + s * 0.6); g.lineTo(x - s * 0.56, y + s * 0.6); g.closePath(); g.fill(); g.stroke();
-		g.beginPath(); g.moveTo(x, y - s * 0.42); g.bezierCurveTo(x + s * 0.4, y, x + s * 0.26, y + s * 0.42, x, y + s * 0.42); g.bezierCurveTo(x - s * 0.26, y + s * 0.42, x - s * 0.4, y, x, y - s * 0.42); g.fillStyle = "#ffd27a"; g.fill();
-		g.beginPath(); g.moveTo(x, y - s * 0.6); g.lineTo(x, y - s * 1.05); g.stroke();
-	}
-
 	var FUNDAS = {
-		fun_faroles: function(g, w) {
-			var i; fondo(g, w, "#3a2a5a", "#130e22");
-			for (i = 0; i < 26; i++) disco(g, w * (0.1 + 0.8 * ((i * 0.618) % 1)), w * (0.1 + 0.8 * ((i * 0.377 + 0.13) % 1)), w * (0.003 + 0.003 * (i % 3)), "rgba(255,214,140,0.5)");
-			g.strokeStyle = "rgba(233,201,138,0.45)"; g.lineWidth = w * 0.007; g.beginPath(); g.moveTo(w * 0.1, w * 0.3); g.quadraticCurveTo(w * 0.5, w * 0.44, w * 0.9, w * 0.3); g.moveTo(w * 0.1, w * 0.7); g.quadraticCurveTo(w * 0.5, w * 0.56, w * 0.9, w * 0.7); g.stroke();
-			[[0.22, 0.27], [0.78, 0.27], [0.22, 0.79], [0.78, 0.79]].forEach(function(p) { farol(g, w * p[0], w * p[1], w * 0.07); });
-			farol(g, w * 0.5, w * 0.52, w * 0.15);
-			marco(g, w, "#8d6a34", "#f3d79a");
-		},
 		fun_trigo: function(g, w) {
 			fondo(g, w, "#7a4a22", "#2c190c");
 			doble(g, w, function() {
@@ -139,15 +125,6 @@ Game.Adornos = (function() {
 			doble(g, w, function() { g.save(); g.translate(w * 0.5, w * 0.5); g.fillStyle = "#ffd9b4"; g.fillRect(-w * 0.007, -w * 0.115, w * 0.014, w * 0.115); g.restore(); });
 			disco(g, w * 0.5, w * 0.5, w * 0.02, "#ffd9b4"); marco(g, w, "#6a4632", "#f0c09a");
 		},
-		fun_olas: function(g, w) {
-			var x, y, k, r = w * 0.1; fondo(g, w, "#1f6a86", "#0a2436");
-			for (y = 0; y < 14; y++) for (x = -1; x < 7; x++) for (k = 3; k > 0; k--) {
-				var cx = x * r * 2 + (y % 2 ? r : 0), cy = y * r * 0.8 + r; g.beginPath(); g.arc(cx, cy, r * k / 3, PI, 0); g.closePath(); g.fillStyle = k === 3 ? "#0d3a52" : k === 2 ? "#17587a" : "#2b7f9f"; g.fill(); g.strokeStyle = "rgba(190,236,246,0.5)"; g.lineWidth = w * 0.005; g.stroke();
-			}
-			disco(g, w * 0.5, w * 0.5, w * 0.17, "#0a2a3e"); aro(g, w * 0.5, w * 0.5, w * 0.17, "#d8f2f2", w * 0.014);
-			estrella(g, w * 0.5, w * 0.5, w * 0.145, "#d8f2f2"); g.save(); g.translate(w * 0.5, w * 0.5); g.rotate(PI / 4); estrella(g, 0, 0, w * 0.085, "#7fc7d6"); g.restore(); disco(g, w * 0.5, w * 0.5, w * 0.018, "#0a2a3e");
-			marco(g, w, "#4a8a9a", "#e2f8f4");
-		},
 		fun_espiral: function(g, w) {
 			var i, a, r, k; fondo(g, w, "#2f7a62", "#0b2a22");
 			g.save(); g.translate(w * 0.5, w * 0.5); g.lineCap = "round";
@@ -168,18 +145,6 @@ Game.Adornos = (function() {
 			[[0.5, 0.2, "#ffd89a"], [0.8, 0.5, "#a8dcff"], [0.5, 0.8, "#ffd89a"], [0.2, 0.5, "#a8dcff"]].forEach(function(p) { luz(g, w * p[0], w * p[1], w * 0.17, p[2] === "#ffd89a" ? "rgba(255,216,154,0.75)" : "rgba(168,220,255,0.75)"); estrella(g, w * p[0], w * p[1], w * 0.085, "#fffaf0"); });
 			aro(g, w * 0.5, w * 0.5, w * 0.1, "rgba(226,232,255,0.7)", w * 0.008); marco(g, w, "#59649c", "#e6ecff");
 		},
-		fun_brasas: function(g, w) {
-			var i; fondo(g, w, "#6a1c0e", "#160605");
-			doble(g, w, function() {
-				[[0.5, 0.3, 0.13], [0.36, 0.4, 0.085], [0.64, 0.4, 0.085]].forEach(function(p) {
-					[["#c23a16", 1], ["#f0862a", 0.7], ["#ffe08a", 0.38]].forEach(function(c) {
-						var x = w * p[0], y = w * (p[1] + p[2] * 0.62), s = w * p[2] * c[1]; g.beginPath(); g.moveTo(x, y - s * 1.7); g.bezierCurveTo(x + s * 0.2, y - s, x + s * 0.95, y - s * 0.5, x + s * 0.6, y - s * 0.05); g.quadraticCurveTo(x, y + s * 0.3, x - s * 0.6, y - s * 0.05); g.bezierCurveTo(x - s * 0.8, y - s * 0.6, x - s * 0.15, y - s * 0.8, x, y - s * 1.7); g.fillStyle = c[0]; g.fill();
-					});
-				});
-			});
-			for (i = 0; i < 24; i++) disco(g, w * (0.1 + 0.8 * ((i * 0.618) % 1)), w * (0.1 + 0.8 * ((i * 0.271) % 1)), w * 0.004, "rgba(255,190,110,0.8)");
-			marco(g, w, "#7a2a14", "#ffb060");
-		},
 		fun_engranajes: function(g, w) {
 			fondo(g, w, "#2e4a4a", "#0e1a1c");
 			doble(g, w, function() { engranaje(g, w * 0.24, w * 0.25, w * 0.13, 12, "#c08a4a", "#152628"); engranaje(g, w * 0.76, w * 0.27, w * 0.09, 10, "#8d6436", "#152628"); });
@@ -195,10 +160,31 @@ Game.Adornos = (function() {
 			marco(g, w, "#7a5a9a", "#ffd0dc");
 		}
 	};
+	/** Fundas pintadas (1-ene-2027): img/aventura/fundas/<id>.webp. Solo se descarga la que se lleva puesta y las que se ven en la tienda o la Mochila. */
+	var PINTADAS = {fun_antiguas: 1, fun_emblema: 1, fun_tarot: 1, fun_brasas: 1, fun_olas: 1, fun_tierra: 1, fun_rayo: 1, fun_hielo: 1, fun_viento: 1, fun_veneno: 1, fun_bosque: 1, fun_faroles: 1, fun_acero: 1, fun_oro: 1, fun_joyas: 1, fun_diamantes: 1}, pinturas = {};
+	A.archivo = function(id) { return PINTADAS[id] ? "img/aventura/fundas/" + id + ".webp" : ""; };
+	/** La pintura de una funda, o null mientras se descarga (se ve el dorso de siempre); `luego` se llama al llegar. */
+	function pintura(id, luego) {
+		var p = pinturas[id];
+		if (!p) {
+			if (typeof Image === "undefined") return null;
+			p = pinturas[id] = {img: new Image(), lista: false, esperan: []};
+			p.img.onload = function() { p.lista = true; p.esperan.splice(0).forEach(function(f) { f(); }); };
+			p.img.onerror = function() { delete pinturas[id]; };   // sin conexión: se vuelve a pedir la próxima vez
+			p.img.src = A.archivo(id);
+		}
+		if (p.lista) return p.img;
+		if (luego) p.esperan.push(luego);
+		return null;
+	}
 	/** Funda puesta, de `lado` px; null = el dorso de siempre. @param {string=} id para verla sin ponérsela */
 	A.dorso = function(lado, id) {
 		id = id || A.puesto("funda");
 		var w = Math.max(24, Math.round(lado));
+		if (PINTADAS[id]) {
+			var img = pintura(id);
+			return img ? hecho(id + "_" + w, w, function(g, n) { g.imageSmoothingQuality = "high"; g.drawImage(img, 0, 0, n, n); }) : null;
+		}
 		return FUNDAS[id] ? hecho(id + "_" + w, w, FUNDAS[id]) : null;
 	};
 
@@ -294,7 +280,7 @@ Game.Adornos = (function() {
 
 	// ---------------------------------------------------------------- muestras (tienda y Mochila)
 	/** ¿Hay dibujo para ese adorno? */
-	A.existe = function(a) { return !!({tablero: TABLEROS, funda: FUNDAS, borde: BORDES, ulu: ULU, album: A.ALBUMES, acabado: A.ACABADOS}[a.tipo] || {})[a.id]; };
+	A.existe = function(a) { return !!A.archivo(a.id) || !!({tablero: TABLEROS, funda: FUNDAS, borde: BORDES, ulu: ULU, album: A.ALBUMES, acabado: A.ACABADOS}[a.tipo] || {})[a.id]; };
 	/** Encuadernaciones del Álbum: [cuero, sombra, metal]; los colores de la pantalla, en styles.css ([data-album=…]). */
 	A.ALBUMES = {alb_bosque: ["#2f5a36", "#12240f", "#d8c27a"], alb_bitacora: ["#1f4c66", "#0a1c2a", "#dfe6e2"], alb_noche: ["#54286e", "#1c0c2a", "#f0b8d0"]};
 	/** Acabados del Álbum: [metal claro, metal, sombra, piedras de las cuatro esquinas]. Van encima de cualquier cubierta; los de la pantalla, en styles.css ([data-acabado=…]). */
@@ -313,7 +299,7 @@ Game.Adornos = (function() {
 		var a = buscar(id), c, m, q;
 		if (!a || !g) return;
 		g.save();
-		if (a.tipo === "funda") { caja(g, w * 0.04, w * 0.04, w * 0.92, w * 0.92, w * 0.06); g.clip(); c = A.dorso(w * 0.92, id); if (c) g.drawImage(c, w * 0.04, w * 0.04, w * 0.92, w * 0.92); }
+		if (a.tipo === "funda") { caja(g, w * 0.04, w * 0.04, w * 0.92, w * 0.92, w * 0.06); g.clip(); if (A.archivo(id)) pintura(id, function() { A.muestra(g, id, w); }); c = A.dorso(w * 0.92, id); if (c) g.drawImage(c, w * 0.04, w * 0.04, w * 0.92, w * 0.92); else { g.fillStyle = "#15131f"; g.fillRect(0, 0, w, w); } }
 		else if (a.tipo === "tablero") { g.fillStyle = "#15131f"; caja(g, w * 0.04, w * 0.04, w * 0.92, w * 0.92, w * 0.05); g.fill(); g.translate(w * 0.08, w * 0.08); m = w * 0.84 / 3; g.fillStyle = "#b9b7a8"; [[0, 0], [2, 0], [0, 2], [2, 2]].forEach(function(p) { g.fillRect((p[0] + 0.035) * m, (p[1] + 0.035) * m, m * 0.93, m * 0.93); }); pintarTablero(g, id, m, 3); }
 		else if (a.tipo === "borde") {
 			m = w * 0.06; q = w * 0.88; c = g.createLinearGradient(0, m, 0, m + q); c.addColorStop(0, "#3b6fb4"); c.addColorStop(1, "#14305c"); g.fillStyle = c; caja(g, m, m, q, q, w * 0.09); g.fill();

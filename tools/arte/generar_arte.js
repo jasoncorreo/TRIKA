@@ -1,9 +1,8 @@
-// Genera con Canvas (en un Chromium sin ventana) el arte del tablero y la cara de las cartas sin ilustración:
+// Genera con Canvas (en un Chromium sin ventana) el arte del tablero:
 //   img/board-mat.jpg  fondo del tablero (la cuadrícula ocupa el 80 % de la altura, como espera main.js)
-//   img/cards/0.png    cara por defecto de las cartas sin ilustración propia (256 x 256, fondo transparente)
-//   img/card-back.png  dorso de las cartas (248 x 248)
-// OJO: "tablero" reescribe img/board-mat.jpg sin las baldosas Nexo claras: guarda el resultado como img/board-mat-original.jpg y ejecuta después python3 tools/arte/tapete_nexo.py.
-// Uso: node tools/arte/generar_arte.js [tablero] [carta] [dorso]   (sin argumentos genera los tres)
+// (El dorso de las cartas, img/card-back.png, lo entregó Yei y no se genera; la cara sin ilustración, img/cards/0.png, lleva su logo desde el 1-ene-2027.)
+// OJO: reescribe img/board-mat.jpg sin las baldosas Nexo claras: guarda el resultado como img/board-mat-original.jpg y ejecuta después python3 tools/arte/tapete_nexo.py.
+// Uso: node tools/arte/generar_arte.js
 // Requiere Playwright (npm i -g playwright). Las medidas de las baldosas deben coincidir con FX.TILE y
 // FX.TILE_RADIUS de js/grafica/fx.js (los efectos de cada casilla se recortan a su baldosa).
 const path = require('path');
@@ -11,8 +10,6 @@ const fs = require('fs');
 const {chromium} = require('playwright');
 
 const ROOT = path.join(__dirname, '..', '..');
-const quiero = process.argv.slice(2);
-const todo = quiero.length === 0;
 
 const TILE = 0.93, TILE_RADIUS = 0.06, CELLS = 4;
 
@@ -208,196 +205,6 @@ function tablero(W, H, CELLS, TILE, TILE_RADIUS) {
 	return c.toDataURL('image/jpeg', 0.9);
 }
 
-// --------------------------------------------------------------------------------------------- carta
-function carta(S) {
-	const c = document.createElement('canvas');
-	c.width = c.height = S;
-	const g = c.getContext('2d');
-	const C = S / 2, k = S / 256;
-	// sello de TRIKA: tres arcos entrelazados dentro de un anillo con marcas, y una gema en el centro.
-	// Trazos oscuros con un filo claro: se lee igual sobre el azul y el rojo (y sobre la parte clara de arriba).
-	const sello = (dark) => {
-		g.save();
-		g.translate(C, C);
-		g.lineCap = 'round'; g.lineJoin = 'round';
-		const ink = dark ? 'rgba(14, 14, 32, 0.78)' : 'rgba(255, 255, 255, 0.55)';
-		g.strokeStyle = ink; g.fillStyle = ink;
-		const R = 76 * k;
-		g.lineWidth = 5 * k; g.beginPath(); g.arc(0, 0, R, 0, Math.PI * 2); g.stroke();
-		g.lineWidth = 2 * k; g.beginPath(); g.arc(0, 0, R - 9 * k, 0, Math.PI * 2); g.stroke();
-		for (let i = 0; i < 36; i++) {
-			const a = i / 36 * Math.PI * 2, r1 = R - 9 * k, r2 = R - (i % 3 === 0 ? 1 : 5) * k;
-			g.lineWidth = (i % 3 === 0 ? 2.5 : 1.4) * k;
-			g.beginPath(); g.moveTo(Math.cos(a) * r1, Math.sin(a) * r1); g.lineTo(Math.cos(a) * r2, Math.sin(a) * r2); g.stroke();
-		}
-		// triquetra: tres pétalos en forma de lente (vesica) que nacen del centro, y el círculo que los enlaza
-		g.lineWidth = 5 * k;
-		const minorArc = (cx, cy, rad, x0, y0, x1, y1) => {
-			const a0 = Math.atan2(y0 - cy, x0 - cx), a1 = Math.atan2(y1 - cy, x1 - cx);
-			let d = a1 - a0;
-			while (d > Math.PI) d -= Math.PI * 2;
-			while (d <= -Math.PI) d += Math.PI * 2;
-			g.beginPath(); g.arc(cx, cy, rad, a0, a1, d < 0); g.stroke();
-		};
-		const len = 58 * k, h = len * 0.3;
-		for (let i = 0; i < 3; i++) {
-			const a = -Math.PI / 2 + i * Math.PI * 2 / 3;
-			const px = Math.cos(a) * len, py = Math.sin(a) * len, mx = px / 2, my = py / 2;
-			const nx = -Math.sin(a), ny = Math.cos(a), rad = Math.sqrt((len / 2) * (len / 2) + h * h);
-			for (const sd of [-1, 1]) minorArc(mx + sd * nx * h, my + sd * ny * h, rad, 0, 0, px, py);
-		}
-		g.lineWidth = 3.5 * k;
-		g.beginPath(); g.arc(0, 0, len * 0.5, 0, Math.PI * 2); g.stroke();
-		// triángulo
-		g.lineWidth = 2.2 * k;
-		g.beginPath();
-		for (let i = 0; i < 3; i++) {
-			const a = Math.PI / 2 + i * Math.PI * 2 / 3, r = R - 14 * k;
-			if (i === 0) g.moveTo(Math.cos(a) * r, Math.sin(a) * r); else g.lineTo(Math.cos(a) * r, Math.sin(a) * r);
-		}
-		g.closePath(); g.stroke();
-		// gema
-		g.beginPath(); g.arc(0, 0, 6 * k, 0, Math.PI * 2); g.fill();
-		// tres puntos en los vértices del triángulo
-		for (let i = 0; i < 3; i++) {
-			const a = Math.PI / 2 + i * Math.PI * 2 / 3, r = R - 14 * k;
-			g.beginPath(); g.arc(Math.cos(a) * r, Math.sin(a) * r, 4.5 * k, 0, Math.PI * 2); g.fill();
-		}
-		g.restore();
-	};
-	// halo suave detrás
-	const halo = g.createRadialGradient(C, C, 10 * k, C, C, 95 * k);
-	halo.addColorStop(0, 'rgba(255, 255, 255, 0.28)'); halo.addColorStop(1, 'rgba(255, 255, 255, 0)');
-	g.fillStyle = halo; g.fillRect(0, 0, S, S);
-	g.save(); g.translate(-1.2 * k, -1.2 * k); sello(false); g.restore();   // filo de luz
-	g.save(); g.shadowColor = 'rgba(0, 0, 0, 0.35)'; g.shadowBlur = 6 * k; sello(true); g.restore();
-	return c.toDataURL('image/png');
-}
-
-// --------------------------------------------------------------------------------------------- dorso
-// Dorso de las cartas (el mismo para los dos jugadores): fondo índigo con trama de rombos, doble marco dorado
-// con cantoneras, y un medallón central con el sello de TRIKA sobre un sol de rayos. Se dibuja al doble y se reduce.
-function dorso(OUT) {
-	const S = OUT * 2, k = S / 256, C = S / 2;
-	const c = document.createElement('canvas');
-	c.width = c.height = S;
-	const g = c.getContext('2d');
-	const gold = g.createLinearGradient(0, 0, S, S);
-	gold.addColorStop(0, '#f8e7b4'); gold.addColorStop(0.28, '#b08a44'); gold.addColorStop(0.5, '#f0d595');
-	gold.addColorStop(0.74, '#7a5a24'); gold.addColorStop(1, '#e0bd76');
-	const rr = (x, y, w, h, r) => {
-		g.beginPath(); g.moveTo(x + r, y);
-		g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
-		g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
-	};
-	// fondo
-	const bg = g.createRadialGradient(C, C, 10 * k, C, C, 190 * k);
-	bg.addColorStop(0, '#3a2a78'); bg.addColorStop(0.45, '#1c1648'); bg.addColorStop(1, '#090818');
-	g.fillStyle = bg; g.fillRect(0, 0, S, S);
-	// trama de rombos
-	g.save();
-	rr(16 * k, 16 * k, S - 32 * k, S - 32 * k, 12 * k); g.clip();
-	g.strokeStyle = 'rgba(150, 130, 255, 0.13)'; g.lineWidth = 1 * k;
-	for (let i = -S; i < S * 2; i += 16 * k) {
-		g.beginPath(); g.moveTo(i, 0); g.lineTo(i + S, S); g.stroke();
-		g.beginPath(); g.moveTo(i, 0); g.lineTo(i - S, S); g.stroke();
-	}
-	// puntitos dorados en los cruces
-	g.fillStyle = 'rgba(240, 210, 140, 0.22)';
-	for (let x = 0; x <= S; x += 16 * k) for (let y = 0; y <= S; y += 16 * k) {
-		if (((x + y) / (16 * k)) % 2 === 0) { g.beginPath(); g.arc(x, y, 1.1 * k, 0, Math.PI * 2); g.fill(); }
-	}
-	// viñeta
-	const vg = g.createRadialGradient(C, C, 70 * k, C, C, 180 * k);
-	vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.55)');
-	g.fillStyle = vg; g.fillRect(0, 0, S, S);
-	g.restore();
-	// marco: banda oscura, filete dorado grueso y filete fino
-	g.strokeStyle = '#06050f'; g.lineWidth = 16 * k; rr(8 * k, 8 * k, S - 16 * k, S - 16 * k, 16 * k); g.stroke();
-	g.strokeStyle = gold; g.lineWidth = 5 * k; rr(11 * k, 11 * k, S - 22 * k, S - 22 * k, 15 * k); g.stroke();
-	g.lineWidth = 1.5 * k; rr(21 * k, 21 * k, S - 42 * k, S - 42 * k, 9 * k); g.stroke();
-	// cantoneras: abanico y voluta en cada esquina
-	for (let q = 0; q < 4; q++) {
-		g.save(); g.translate(C, C); g.rotate(q * Math.PI / 2); g.translate(-C, -C);
-		const ox = 22 * k, oy = 22 * k;
-		g.fillStyle = gold; g.strokeStyle = gold;
-		g.beginPath(); g.moveTo(ox, oy); g.lineTo(ox + 40 * k, oy); g.quadraticCurveTo(ox + 14 * k, oy + 14 * k, ox, oy + 40 * k); g.closePath();
-		g.globalAlpha = 0.9; g.fill(); g.globalAlpha = 1;
-		g.fillStyle = '#17123a';
-		g.beginPath(); g.moveTo(ox + 5 * k, oy + 5 * k); g.lineTo(ox + 27 * k, oy + 5 * k); g.quadraticCurveTo(ox + 11 * k, oy + 11 * k, ox + 5 * k, oy + 27 * k); g.closePath(); g.fill();
-		g.fillStyle = gold; g.beginPath(); g.arc(ox + 11 * k, oy + 11 * k, 2.6 * k, 0, Math.PI * 2); g.fill();
-		g.lineWidth = 1.6 * k; g.lineCap = 'round';
-		g.beginPath(); g.moveTo(ox + 42 * k, oy + 4 * k); g.bezierCurveTo(ox + 58 * k, oy + 2 * k, ox + 66 * k, oy + 14 * k, ox + 56 * k, oy + 16 * k); g.stroke();
-		g.beginPath(); g.moveTo(ox + 4 * k, oy + 42 * k); g.bezierCurveTo(ox + 2 * k, oy + 58 * k, ox + 14 * k, oy + 66 * k, ox + 16 * k, oy + 56 * k); g.stroke();
-		// rombo a mitad del lado de arriba
-		g.beginPath(); g.moveTo(C, 15 * k); g.lineTo(C + 7 * k, 22 * k); g.lineTo(C, 29 * k); g.lineTo(C - 7 * k, 22 * k); g.closePath(); g.fill();
-		g.fillStyle = '#7fd4ff'; g.beginPath(); g.moveTo(C, 18.5 * k); g.lineTo(C + 3.5 * k, 22 * k); g.lineTo(C, 25.5 * k); g.lineTo(C - 3.5 * k, 22 * k); g.closePath(); g.fill();
-		g.restore();
-	}
-	// sol de rayos detrás del medallón
-	g.save(); g.translate(C, C);
-	for (let i = 0; i < 24; i++) {
-		const a = i / 24 * Math.PI * 2, long = (i % 2 === 0), r1 = 62 * k, r2 = (long ? 92 : 78) * k, w = (long ? 0.055 : 0.04);
-		g.fillStyle = long ? 'rgba(240, 212, 148, 0.85)' : 'rgba(240, 212, 148, 0.5)';
-		g.beginPath(); g.moveTo(Math.cos(a - w) * r1, Math.sin(a - w) * r1); g.lineTo(Math.cos(a) * r2, Math.sin(a) * r2); g.lineTo(Math.cos(a + w) * r1, Math.sin(a + w) * r1); g.closePath(); g.fill();
-	}
-	// medallón
-	const halo = g.createRadialGradient(0, 0, 10 * k, 0, 0, 70 * k);
-	halo.addColorStop(0, 'rgba(140, 110, 255, 0.55)'); halo.addColorStop(1, 'rgba(140, 110, 255, 0)');
-	g.fillStyle = halo; g.beginPath(); g.arc(0, 0, 70 * k, 0, Math.PI * 2); g.fill();
-	const disc = g.createRadialGradient(-12 * k, -14 * k, 4 * k, 0, 0, 60 * k);
-	disc.addColorStop(0, '#4a3aa0'); disc.addColorStop(0.6, '#1d1650'); disc.addColorStop(1, '#0b0920');
-	g.fillStyle = disc; g.beginPath(); g.arc(0, 0, 58 * k, 0, Math.PI * 2); g.fill();
-	g.strokeStyle = gold; g.lineWidth = 5 * k; g.beginPath(); g.arc(0, 0, 58 * k, 0, Math.PI * 2); g.stroke();
-	g.lineWidth = 1.4 * k; g.beginPath(); g.arc(0, 0, 50 * k, 0, Math.PI * 2); g.stroke();
-	for (let i = 0; i < 36; i++) {   // perlas entre los dos aros
-		const a = i / 36 * Math.PI * 2;
-		g.fillStyle = gold; g.beginPath(); g.arc(Math.cos(a) * 54 * k, Math.sin(a) * 54 * k, 1.1 * k, 0, Math.PI * 2); g.fill();
-	}
-	// sello de TRIKA en oro: tres pétalos entrelazados, el círculo que los enlaza y el triángulo
-	g.lineCap = 'round'; g.lineJoin = 'round';
-	const minorArc = (cx, cy, rad, x0, y0, x1, y1) => {
-		const a0 = Math.atan2(y0 - cy, x0 - cx), a1 = Math.atan2(y1 - cy, x1 - cx);
-		let d = a1 - a0;
-		while (d > Math.PI) d -= Math.PI * 2;
-		while (d <= -Math.PI) d += Math.PI * 2;
-		g.beginPath(); g.arc(cx, cy, rad, a0, a1, d < 0); g.stroke();
-	};
-	const sello = () => {
-		const len = 40 * k, h = len * 0.3;
-		g.lineWidth = 4 * k;
-		for (let i = 0; i < 3; i++) {
-			const a = -Math.PI / 2 + i * Math.PI * 2 / 3;
-			const px = Math.cos(a) * len, py = Math.sin(a) * len, mx = px / 2, my = py / 2;
-			const nx = -Math.sin(a), ny = Math.cos(a), rad = Math.sqrt((len / 2) * (len / 2) + h * h);
-			for (const sd of [-1, 1]) minorArc(mx + sd * nx * h, my + sd * ny * h, rad, 0, 0, px, py);
-		}
-		g.lineWidth = 2.6 * k; g.beginPath(); g.arc(0, 0, len * 0.5, 0, Math.PI * 2); g.stroke();
-		g.lineWidth = 1.6 * k; g.beginPath();
-		for (let i = 0; i < 3; i++) {
-			const a = Math.PI / 2 + i * Math.PI * 2 / 3, r = 44 * k;
-			if (i === 0) g.moveTo(Math.cos(a) * r, Math.sin(a) * r); else g.lineTo(Math.cos(a) * r, Math.sin(a) * r);
-		}
-		g.closePath(); g.stroke();
-	};
-	g.save(); g.translate(1.5 * k, 2 * k); g.strokeStyle = 'rgba(0, 0, 0, 0.6)'; sello(); g.restore();
-	g.strokeStyle = gold; g.shadowColor = 'rgba(255, 220, 140, 0.6)'; g.shadowBlur = 5 * k; sello();
-	g.shadowBlur = 0;
-	// gema central
-	const gem = g.createRadialGradient(-1.5 * k, -1.5 * k, 0, 0, 0, 7 * k);
-	gem.addColorStop(0, '#ffffff'); gem.addColorStop(0.4, '#8fe0ff'); gem.addColorStop(1, '#1b5fd0');
-	g.fillStyle = gem; g.beginPath(); g.arc(0, 0, 6 * k, 0, Math.PI * 2); g.fill();
-	g.strokeStyle = gold; g.lineWidth = 1.4 * k; g.stroke();
-	g.restore();
-	// reducir a la mitad (suaviza los trazos)
-	const o = document.createElement('canvas');
-	o.width = o.height = OUT;
-	const og = o.getContext('2d');
-	og.imageSmoothingQuality = 'high';
-	og.drawImage(c, 0, 0, OUT, OUT);
-	return o.toDataURL('image/png');
-}
-
 (async () => {
 	const browser = await chromium.launch();
 	const page = await browser.newPage();
@@ -406,17 +213,7 @@ function dorso(OUT) {
 		fs.writeFileSync(path.join(ROOT, file), Buffer.from(dataUrl.split(',')[1], 'base64'));
 		console.log('escrito', file);
 	};
-	if (todo || quiero.includes('tablero')) {
-		const url = await page.evaluate(`(${tablero.toString()})(2880, 1680, ${CELLS}, ${TILE}, ${TILE_RADIUS})`);
-		save('img/board-mat.jpg', url);
-	}
-	if (todo || quiero.includes('carta')) {
-		const url = await page.evaluate(`(${carta.toString()})(256)`);
-		save('img/cards/0.png', url);
-	}
-	if (todo || quiero.includes('dorso')) {
-		const url = await page.evaluate(`(${dorso.toString()})(248)`);
-		save('img/card-back.png', url);
-	}
+	const url = await page.evaluate(`(${tablero.toString()})(2880, 1680, ${CELLS}, ${TILE}, ${TILE_RADIUS})`);
+	save('img/board-mat.jpg', url);
 	await browser.close();
 })();

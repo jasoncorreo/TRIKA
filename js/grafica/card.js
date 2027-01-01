@@ -111,7 +111,7 @@ Card.drawBack = function(x, y, s) {
 	ctx.clip();
 	var funda = Game.Adornos && Game.Adornos.dorso(side);   // la comprada en la Aventura (js/grafica/adornos.js)
 	if (funda) ctx.drawImage(funda, x - side / 2, y - side / 2, side, side);
-	else Game.Image.CARD_BACK.drawScaledCentered(x, y, s);
+	else ctx.drawImage(Game.Image.CARD_BACK.image, x - side / 2, y - side / 2, side, side);   // el dorso oficial (img/card-back.png, de Yei), del tamaño que sea
 	ctx.restore();
 	ctx.save();
 	ctx.lineWidth = Math.max(side * 0.008, 1);

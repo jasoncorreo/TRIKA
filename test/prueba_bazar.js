@@ -20,6 +20,8 @@ const TIENDAS = Object.keys(G.NPCS).filter(q => G.NPCS[q].tienda);
 
 prueba('datos: cada adorno tiene dibujo y dueño; los exclusivos no se venden; la vitrina es lo más caro; nada de premio al azar', () => {
 	for (const a of D.adornos) { cierto(W.existe(a) && W.TIPOS.indexOf(a.tipo) >= 0, a.id + ' sin dibujo'); cierto(a.tiendas ? a.precio > 0 : D.moxy.adornos.indexOf(a.id) >= 0 || JSON.stringify(G.ESCENAS).indexOf('"' + a.id + '"') > 0, a.id + ' no se puede conseguir'); }
+	for (const a of D.adornos) if (W.archivo(a.id)) cierto(a.tipo === 'funda' && fs.existsSync(path.join(raiz, W.archivo(a.id))), a.id + ' sin su pintura');
+	eq(fs.readdirSync(path.join(raiz, 'img/aventura/fundas')).filter(f => !D.adornos.some(a => W.archivo(a.id) === 'img/aventura/fundas/' + f)), [], 'pinturas que nadie vende');
 	for (const k of W.TIPOS) cierto(D.adornos.some(a => a.tipo === k && a.tiendas) && W.NOMBRE[k], 'sin nada de ' + k);
 	const v = rico(), precios = TIENDAS.reduce((l, q) => l.concat(B.enVenta(q, v).map(x => x.precio)), []); cierto(precios.every(p => p > 0 && p < D.vitrina.precio), 'algo cuesta más que la carta única'); cierto(D.mapa.precio >= 400, 'los mapas son caros');
 	cierto(!/undefined|\{guia\}/.test(JSON.stringify(D)));
