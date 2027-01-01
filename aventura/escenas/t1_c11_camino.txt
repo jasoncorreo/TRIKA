@@ -3,7 +3,7 @@
 [título: Alguien en el camino]
 
 === antes
-[fondo: camino_ferrum]
+[fondo: camino_noche]
 [música: vn_tranquila]
 [si: bandera ivo=con_maren]
 Hay una noche de la que nadie habló junto a la hoguera. Fue antes, en el camino de vuelta de Ferrum.
@@ -44,14 +44,14 @@ encapuchado (duda): Saca tus cartas. A ver qué tenías de especial.
 [duelo imposible: encapuchado]
 
 === derrota
-[fondo: camino_ferrum]
+[fondo: camino_noche]
 [música: vn_tensa]
 [entra: encapuchado (neutral) derecha]
 Tus cartas se apagan. No una por una. Todas.
 [incluye: camino_despedida]
 
 === derrota: vuelco
-[fondo: camino_ferrum]
+[fondo: camino_noche]
 [música: vn_tensa]
 [entra: encapuchado (duda) derecha]
 Lo tenías. Lo viste en tu lado de la mesa, y por un momento lo viste también en su cara.

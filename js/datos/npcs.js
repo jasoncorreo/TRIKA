@@ -125,6 +125,7 @@ Game.FONDOS = {
 	"atajo_rio": ["Atajo del río","#3b2d5c","#2a6a68","#0e1618","img/aventura/fondos/atajo_rio.webp"],
 	"cruce_caminos": ["Cruce de caminos","#3a3560","#5a4a2a","#15120f","img/aventura/fondos/cruce_caminos.webp"],
 	"camino_ferrum": ["Camino a Ferrum","#8a4a2c","#3b4458","#14131a","img/aventura/fondos/camino_ferrum.webp"],
+	"camino_noche": ["El camino de noche","#2a3156","#3b4468","#10121c","img/aventura/fondos/camino_noche.webp"],
 	"plaza_reloj": ["Plaza del reloj","#5a6a78","#8a5c34","#1b1613","img/aventura/fondos/plaza_reloj.webp"],
 	"casa_empenos": ["Casa de Empeños","#2a3a2c","#6a4f2c","#120f0b","img/aventura/fondos/casa_empenos.webp"],
 	"sotano_estatuas": ["Sótano del reloj","#1b2a3c","#33404c","#0b0f14","img/aventura/fondos/sotano_estatuas.webp"],

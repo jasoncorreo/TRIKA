@@ -81,7 +81,7 @@ Game.Vida = (function() {
 		sendero_faroles: [{t: "luciernagas", n: 26}, {t: "niebla", n: 5, z: [-100, 560, 1100, 360]}], claro_quemado: [{t: "ceniza", n: 30}, {t: "esporas", n: 18, z: [0, 450, 1000, 500]}],
 		molino_greta: [{t: "hojas", n: 11}, {t: "motas", n: 14}], claro_santuarios: [{t: "motas", n: 34}, {t: "niebla", n: 3, z: [-100, 620, 1100, 300]}],
 		pozas_luna: [{t: "luciernagas", n: 18}, {t: "destellos", n: 14, z: [150, 560, 700, 260]}], atajo_rio: [{t: "destellos", n: 16, z: [100, 540, 800, 320]}, {t: "luciernagas", n: 12}],
-		cruce_caminos: [{t: "hojas", n: 14}, {t: "motas", n: 10}], camino_ferrum: [{t: "hojas", n: 10}, {t: "polvo", n: 20}],
+		cruce_caminos: [{t: "hojas", n: 14}, {t: "motas", n: 10}], camino_ferrum: [{t: "hojas", n: 10}, {t: "polvo", n: 20}], camino_noche: [{t: "hojas", n: 6}, {t: "niebla", n: 4, z: [-100, 560, 1100, 300]}],
 		plaza_reloj: [{t: "vapor", n: 6, z: [0, 500, 1000, 450]}, {t: "polvo", n: 16}], casa_empenos: [{t: "polvo", n: 38}],
 		sotano_estatuas: [{t: "polvo", n: 26}, {t: "niebla", n: 5, z: [-100, 640, 1100, 320]}], galeria_horas: [{t: "detenidas", n: 60}],
 		tejados: [{t: "nieve", n: 55}, {t: "vapor", n: 3, z: [0, 500, 1000, 400]}], coliseo: [{t: "brasas", n: 14, z: [0, 500, 1000, 450]}, {t: "polvo", n: 16}], vivero_entrada: [{t: "luciernagas", n: 22}], vivero_fondo: [{t: "luciernagas", n: 16}, {t: "destellos", n: 9, z: [100, 640, 800, 220]}],

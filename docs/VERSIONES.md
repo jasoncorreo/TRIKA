@@ -4,6 +4,7 @@ Cada compilación queda aquí (la más nueva arriba). Se hace con `npm run compi
 
 | Versión | Fecha y hora (Costa Rica) | Qué cambió | Pruebas |
 |---|---|---|---|
+| 311226.2326 | 2026-12-31 23:26 | Aventura: el encuentro del camino de vuelta ocurre de noche, con su propio fondo | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 311226.2230 | 2026-12-31 22:30 | Aventura: las frases de ??? y de Rugo salen como diálogo, con su nombre, y no como narración | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 311226.2226 | 2026-12-31 22:26 | Aventura: retrato del encapuchado del camino de vuelta, con tres caras; sus frases salen como diálogo y no como narración | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 311226.2221 | 2026-12-31 22:21 | Aventura: Cassandra tiene cinco caras y regala su carta; la lechuza negra aparece en el camino de vuelta, también en el celular | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |

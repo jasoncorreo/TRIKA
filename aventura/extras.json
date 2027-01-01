@@ -1005,6 +1005,13 @@
    "#14131a",
    "img/aventura/fondos/camino_ferrum.webp"
   ],
+  "camino_noche": [
+   "El camino de noche",
+   "#2a3156",
+   "#3b4468",
+   "#10121c",
+   "img/aventura/fondos/camino_noche.webp"
+  ],
   "plaza_reloj": [
    "Plaza del reloj",
    "#5a6a78",
