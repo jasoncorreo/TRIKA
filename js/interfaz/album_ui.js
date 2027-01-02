@@ -13,7 +13,7 @@ Game.AlbumUI = {
 		["capturada", "Veces capturada"], ["lineas", "Líneas formadas"], ["sacrificada", "Veces sacrificada"], ["exhumada", "Veces exhumada"],
 		["desterrada", "Veces desterrada"], ["nexos", "Nexos sostenidos al ganar"], ["mejorCombo", "Mayor combo en juego"]],
 	ORDENES: [["coleccion", "Por colección"], ["nombre", "Por nombre"], ["rareza", "Por rareza"], ["nivel", "Por nivel"], ["usadas", "Más usadas"], ["recientes", "Más recientes"]],
-	ESTADOS: {obtenida: "Obtenida", vista: "Vista", perdida: "Perdida", "": "No descubierta"},
+	ESTADOS: {obtenida: "Obtenida", vista: "Vista", perdida: "Perdida", rota: "Rota", "": "No descubierta"},
 	MESES: ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"],
 
 	abiertoYa: false,
@@ -89,15 +89,18 @@ Game.AlbumUI = {
 		tag = quieta ? "div" : "button";
 		pie = est === "vista" ? '<b class="al-nombre al-oculto">Vista</b>' : '<b class="al-nombre">' + U.esc(nombre) + '</b>';
 		return '<' + tag + ' class="' + clase + '"' + U.estiloRz(f) + (quieta ? '' : ' type="button" data-acc="ficha"') + ' data-id="' + f.id + '" aria-label="' +
-			U.esc((nombre || "Carta avistada") + ", " + f.rarezaNombre + (est === "perdida" ? ", perdida" : "") + (f.deposito ? ", en depósito" : "") + (U.esNueva(f) ? ", nueva" : "")) + '">' +
-			'<span class="al-arte">' + U.mini(f.criatura) + '</span>' +
+			U.esc((nombre || "Carta avistada") + ", " + f.rarezaNombre + (est === "perdida" ? ", perdida" : est === "rota" ? ", partida en dos" : f.cosida ? ", cosida" : "") + (f.deposito ? ", en depósito" : "") + (U.esNueva(f) ? ", nueva" : "")) + '">' +
+			'<span class="al-arte">' + (est === "rota" ? Game.Costura.mitades(U.mini(f.criatura)) : U.mini(f.criatura) + U.htmlCostura(f)) + '</span>' +
 			'<span class="al-placa">' + pie + '<small class="al-rz">' + U.esc(f.rarezaNombre) + '</small></span>' +
-			(est === "perdida" ? '<span class="al-grieta" aria-hidden="true"></span><i class="al-marca">Perdida</i>' : '') +
+			(est === "perdida" ? '<span class="al-grieta" aria-hidden="true"></span><i class="al-marca">Perdida</i>' : est === "rota" ? '<i class="al-marca rota">Rota</i>' : '') +
 			(est === "obtenida" && f.foil ? '<span class="al-brillo" aria-hidden="true"></span>' : '') +
 			(U.esNueva(f) && est === "obtenida" ? '<i class="al-nueva">Nueva</i>' : '') +
 			(f.deposito ? '<i class="al-guardada">En depósito</i>' : '') +
 			'</' + tag + '>';
 	},
+
+	/** La costura dorada de una carta que estuvo rota (la misma línea que Card.drawCostura). */
+	htmlCostura: function(f) { return f.cosida ? '<svg class="al-costura" viewBox="0 0 100 100" aria-hidden="true"><path d="M' + Game.Costura.LINEA.map(function(p) { return p.join(" "); }).join("L") + '"/></svg>' : ""; },
 
 	filtrosNuevos: function() { return {texto: "", rareza: "", elemento: "", nivel: "", familia: "", estado: "", orden: "coleccion"}; },
 
@@ -149,6 +152,7 @@ Game.AlbumUI = {
 		var U = Game.AlbumUI, h = "";
 		var dato = function(valor, texto, extra) { return '<div class="al-dato"' + (extra || "") + '><dt>' + texto + '</dt><dd>' + valor + '</dd></div>'; };
 		h += dato(r.obtenidas, "Obtenidas") + dato(r.avistadas, "Avistadas");
+		if (r.rotas) h += dato(r.rotas, "Rotas");
 		if (r.perdidas) h += dato(r.perdidas, "Perdidas");
 		h += dato(r.colecciones, "Colecciones");
 		// cuántas se tienen de cada rareza; las que aún no se tienen no se nombran (decisión del usuario, 26-dic-2026)
@@ -164,12 +168,6 @@ Game.AlbumUI = {
 		if (U.todo || !e) return "";
 		if (e.guardadas) return '<p class="al-sitio lleno">' + (e.guardadas === 1 ? "Hay 1 carta tuya en depósito: Nell te la guarda" : "Hay " + e.guardadas + " cartas tuyas en depósito: Nell te las guarda") + " hasta que tengas páginas nuevas. Se venden en las tiendas del modo Historia.</p>";
 		return '<p class="al-sitio">' + (e.libres ? "Te " + (e.libres === 1 ? "queda sitio para 1 carta" : "queda sitio para " + e.libres + " cartas") + "." : "No queda sitio: la próxima carta esperará en depósito hasta que tengas páginas nuevas.") + "</p>";
-	},
-	/** Lo que aún se puede ampliar, en una línea (nada si ya está todo). Los libros de personajes y de Mentores no son de aquí: solo existen en la Aventura. */
-	htmlAmpliar: function(ids) {
-		var U = Game.AlbumUI, l = Game.BAZAR.album.funciones.filter(function(x) { return !U.tiene(x.id) && (ids || ["cronica", "leyendas", "familias"]).indexOf(x.id) >= 0; }).map(function(x) { return "<b>" + U.esc(x.nombre) + "</b>"; });
-		if (!l.length) return "";
-		return '<p class="al-ampliar"><span aria-hidden="true">✦</span> Se puede ampliar: ' + (l.length > 1 ? l.slice(0, -1).join(", ") + " y " + l[l.length - 1] : l[0]) + ", en las tiendas del modo Historia.</p>";
 	},
 
 	htmlFiltros: function() {
@@ -188,7 +186,7 @@ Game.AlbumUI = {
 			'<button type="button" class="al-b al-toggle" data-acc="filtros" aria-expanded="' + (U.masFiltros ? "true" : "false") + '">Filtros</button></div>' +
 			'<div class="al-sels">' + sel("rareza", "Rareza", rz) + sel("elemento", "Elemento", el) + sel("nivel", "Nivel", nv) +
 			(U.tiene("familias") ? sel("familia", "Familia", [["", "Todas"]].concat(U.familiasMias())) : "") +
-			sel("estado", "Estado", [["", "Todos"], ["obtenida", "Obtenidas"], ["vista", "Vistas"], ["perdida", "Perdidas"]]) +
+			sel("estado", "Estado", [["", "Todos"], ["obtenida", "Obtenidas"], ["vista", "Vistas"], ["perdida", "Perdidas"]].concat(Game.Album.resumen(U.datos || undefined).rotas ? [["rota", "Rotas"]] : [])) +
 			sel("orden", "Orden", U.ORDENES.filter(function(o) { return o[0] !== "usadas" || U.tiene("cronica"); }).map(function(o) { return o[0] === "coleccion" && U.porFamilia ? [o[0], "Por familia"] : o; })) +
 			'<button type="button" class="al-b al-limpiar" data-acc="limpiar">Limpiar</button></div></div>' +
 			(U.tiene("familias") ? '<div class="al-modo" role="group" aria-label="Cómo se agrupan"><button type="button" class="al-b' + (U.porFamilia ? "" : " activo") + '" data-acc="agrupar" data-arg="" aria-pressed="' + !U.porFamilia + '">Colecciones</button>' +
@@ -233,7 +231,7 @@ Game.AlbumUI = {
 		return '<div class="al-base"><div class="al-cantos" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="al-barra"><button type="button" class="al-b al-volver" data-acc="cerrar">‹ Volver</button>' +
 			(U.todo ? '<span class="al-pruebas">Vista de pruebas</span>' : '') +
 			'<button type="button" class="al-b al-x" data-acc="cerrar" aria-label="Cerrar el Álbum">✕</button></div>' +
-			'<header class="al-portada"><h1>Álbum</h1><div class="al-orla" aria-hidden="true">◆</div>' + U.htmlResumen(Game.Album.resumen(U.datos)) + U.htmlAmpliar() + '</header>' +
+			'<header class="al-portada"><h1>Álbum</h1><div class="al-orla" aria-hidden="true">◆</div>' + U.htmlResumen(Game.Album.resumen(U.datos)) + '</header>' +
 			U.htmlFiltros() + '<div id="al-cuerpo">' + U.htmlCuerpo() + '</div></div><div class="al-capa" id="al-capa" hidden></div>';
 	},
 
@@ -253,6 +251,12 @@ Game.AlbumUI = {
 			'<button type="button" class="al-b" data-acc="mover" data-arg="1" aria-label="Carta siguiente">Siguiente ›</button></div>';
 	},
 
+	/** Lo que necesita una carta rota para volver a un mazo. */
+	textoRota: function(id) {
+		var v = Game.Aventura.leer(), x = Game.Costura.pendientes(v).filter(function(p) { return p.id === id; })[0];
+		return "Está partida en dos y no puede ir en un mazo. " + (x ? Game.Costura.falta(x) + " " : "") + (Game.Nombres.sabe("tabitha", v) ? "Tabitha sabe coserla." : "Hará falta alguien que cosa.");
+	},
+
 	/** La ficha de una carta. Las no descubiertas no se abren (salvo en la vista de pruebas, para poder volver a cambiarles el estado). */
 	htmlDetalle: function(f, todo) {
 		var U = Game.AlbumUI, M = Game.Mazos, est, h, i, v, stats = "", pips = "", elem, rz;
@@ -263,7 +267,7 @@ Game.AlbumUI = {
 				'<h2>???</h2><p class="al-col">No descubierta: fuera de las pruebas, esta ficha no se abre.</p>' + U.htmlSimular(est) + '</div></div>' + U.htmlNavegacion() + '</div>';
 		rz = '<p class="al-ficha-rz"><span aria-hidden="true">◆</span> ' + U.esc(f.rarezaNombre) + '</p>';
 		h = '<div class="al-ficha ' + est + (est === "obtenida" && f.foil ? ' foil' : '') + '"' + U.estiloRz(f) + ' role="dialog" aria-modal="true" aria-label="' +
-			U.esc(est === "vista" ? "Carta avistada" : f.nombre) + '"><div class="al-ficha-cuerpo"><figure class="al-lamina"><span class="al-arte">' + U.grande(f.criatura) + '</span>' +
+			U.esc(est === "vista" ? "Carta avistada" : f.nombre) + '"><div class="al-ficha-cuerpo"><figure class="al-lamina"><span class="al-arte">' + (est === "rota" ? Game.Costura.mitades(U.grande(f.criatura)) : U.grande(f.criatura) + U.htmlCostura(f)) + '</span>' +
 			(est === "perdida" ? '<span class="al-grieta" aria-hidden="true"></span><i class="al-marca">Perdida</i>' : '') +
 			(est === "obtenida" && f.foil ? '<span class="al-brillo" aria-hidden="true"></span>' : '') + '</figure><div class="al-ficha-info">';
 		if (est === "vista")
@@ -276,6 +280,7 @@ Game.AlbumUI = {
 			U.esc(M.ELEM_NOMBRE[f.elemento] || f.elemento) + '</span>';
 		h += '<h2>' + U.esc(f.nombre) + '</h2>' + rz + '<p class="al-col">' + U.esc(f.coleccion) + (U.tiene("familias") ? " · " + f.familias.map(function(n) { return U.esc(Game.Album.familiaNombre(n)); }).join(" · ") : "") + '</p>' +
 			(f.deposito ? '<p class="al-sitio lleno">En depósito: Nell te la guarda. Es tuya, pero no puede viajar contigo hasta que tengas páginas nuevas.</p>' : '') +
+			(est === "rota" ? '<p class="al-sitio lleno">' + U.esc(U.textoRota(f.id)) + '</p>' : f.cosida ? '<p class="al-sitio">La cosió Tabitha. La costura no se quita: por ahí ya no se rompe.</p>' : '') +
 			'<div class="al-atributos"><span class="al-estrellas" role="img" aria-label="Nivel ' + f.nivel + '">' + new Array(f.nivel + 1).join("★") +
 			'<i>' + new Array(6 - f.nivel).join("★") + '</i></span>' + elem + '</div>' +
 			'<div class="al-numeros"><div class="al-cruz" role="img" aria-label="Arriba ' + M.rank(v[0]).replace(/<[^>]*>/g, "") + ', derecha ' + M.rank(v[1]).replace(/<[^>]*>/g, "") +
@@ -293,7 +298,6 @@ Game.AlbumUI = {
 			'<dl class="al-stats">' + stats + '</dl>'; }
 		if (U.tiene("leyendas")) h += '<dl class="al-stats al-fechas"><div><dt>Primera vez vista</dt><dd>' + U.fecha(f.vista || f.obtenida) + '</dd></div>' +
 			'<div><dt>Obtenida</dt><dd>' + U.fecha(f.obtenida) + '</dd></div>' + (f.origen ? '<div><dt>Dónde</dt><dd>' + U.esc(f.origen) + '</dd></div>' : '') + '</dl>';
-		h += U.htmlAmpliar(["cronica", "leyendas"]);
 		return h + (todo ? U.htmlSimular(est) : '') + '</div></div>' + U.htmlNavegacion() + '</div>';
 	},
 

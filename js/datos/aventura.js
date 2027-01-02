@@ -119,7 +119,7 @@ Game.AVENTURA_VISITAS = {
 /**
  * MERCADERES DE PASO (Yei, 30-dic-2026; js/juego/mercaderes.js): Tik y Tok, y el buhonero de los mapas del tesoro. No siempre están: aparecen en un lugar ya
  * superado, se quedan `queda` victorias y se van. Se cuenta en victorias, nunca en días reales.
- *   vende  "noticias" (aventura/chismes.json) | "mapas" (solo aparece si hay uno que vender) | tras  lugar que hay que haber superado; la primera vez sale seguro
+ *   vende  "noticias" (aventura/chismes.json) | "mapas" (solo aparece si hay uno que vender) | "lecturas" | "costura" (js/juego/costura.js) | tras  lugar que hay que haber superado; la primera vez sale seguro
  *   cada  victorias que pasan, como poco, desde que se fue | prob, suma  probabilidad por cada victoria nueva y lo que sube con cada una de más
  *   aviso  lo que dice la guía cuando llega ({lugar}) | acercarse  texto del botón | seVa  lo que se lee en el mapa cuando ya no está
  */
@@ -140,7 +140,8 @@ Game.AVENTURA_ENTRENADORES = {
 Game.AVENTURA_MERCADERES = {
 	tik: {vende: "noticias", escena: "visita_gemelas", tras: "umbra/faroles", cada: 3, queda: 4, prob: 0.35, suma: 0.2, aviso: "En {lugar} ondean unas cintas doradas, y no hay viento. Creo que nos han visto.", acercarse: "Ver quién grita «última hora»", seVa: "Tik y Tok se fueron detrás de otra noticia. Volverán."},
 	quincy_tack: {vende: "mapas", escena: "visita_buhonero", tras: "umbra/cruce", cada: 5, queda: 4, prob: 0.3, suma: 0.15, aviso: "¡El de los mapas está en {lugar}! Él todavía no lo sabe.", acercarse: "Ver qué lleva en el abrigo", seVa: "Quincy Tack se fue hacia el puerto. O eso cree. Volverá: conviene tener unas coronas guardadas."},
-	celia: {vende: "lecturas", escena: "visita_celia", tras: "umbra/molino_greta", cada: 4, queda: 3, prob: 0.3, suma: 0.2, boton: "Que Celia lea las cartas", aviso: "En {lugar} hay una mesa, un farol y alguien que baraja sin mirar.", acercarse: "Acercarse a la mesa", seVa: "Celia recogió la mesa y se fue. Seguro que ya sabía cuándo."}
+	celia: {vende: "lecturas", escena: "visita_celia", tras: "umbra/molino_greta", cada: 4, queda: 3, prob: 0.3, suma: 0.2, boton: "Que Celia lea las cartas", aviso: "En {lugar} hay una mesa, un farol y alguien que baraja sin mirar.", acercarse: "Acercarse a la mesa", seVa: "Celia recogió la mesa y se fue. Seguro que ya sabía cuándo."},
+	tabitha: {vende: "costura", escena: "visita_tabitha", tras: "umbra/camino", cada: 4, queda: 4, prob: 0.35, suma: 0.2, boton: "El costurero de Tabitha", aviso: "En {lugar} hay un costurero enorme con dos pies debajo. Habla bajito.", acercarse: "Ver quién cose", seVa: "Tabitha cerró los cien cajones y se fue. Volverá cuando se le acabe el hilo."}
 };
 
 /**

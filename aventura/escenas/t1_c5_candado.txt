@@ -76,6 +76,7 @@ Ulu (duda): No me gusta esa red. Juega con calma, que yo miro los hilos.
 [entra: Pyra (neutral) centro]
 [entra: Rhea Vorn (neutral) derecha]
 Rhea Vorn (neutral): Ahí tienen el saco. Ya inventaré algo para el informe.
+[mentor aquí: Rhea Vorn]
 Detrás de ella se cuela un lebrel de humo. Le faltan trozos: media oreja, una pata, casi todo el lomo.
 [sale: Pyra]
 [entra: Mili (duda) centro]
@@ -84,6 +85,7 @@ Rhea Vorn (neutral): Siempre ha sido así.
 Mili (neutral): No. El mío está roto. El tuyo se está borrando. Es distinto.
 Rhea Vorn mira al lebrel, y tarda más de lo que tardaría si fuera la primera vez que lo piensa.
 Rhea Vorn (neutral): Trabajo es trabajo. Vamos, Rastro.
+[sin mentor: Rhea Vorn]
 [sale: Rhea Vorn]
 [sale: Mili]
 [fondo: camino_ferrum]

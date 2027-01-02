@@ -30,6 +30,14 @@ prueba('cuadro: 16 distintos, quien juega el 1 y la campeona la 16; 15 duelos; s
 	eq(Object.keys(vistos).length, 14, 'cualquiera puede tocar en octavos'); cierto(Math.max(...Object.values(vistos)) < 60, 'sorteo parejo: ' + JSON.stringify(vistos)); cierto(final > 20, 'los fuertes llegan más lejos: ' + final);
 });
 
+prueba('al acabar un duelo de la Copa se ve la cara del rival: la de derrota si la tiene, alegre si gana; fuera de la Copa, no', () => {
+	const cara = (npc, g, mas) => { base(); const r = Object.assign({ganador: g, lugar: ID, npc, hazanas: [], cartas: [], abre: [], medallas: [], actividad: {torneo: {w: 1, l: 0, ronda: 0}, ronda: 1, rondas: 4}}, mas), h = G.FinPartida.htmlAventura(r); eq(h.split('<div').length, h.split('</div').length, 'etiquetas cerradas'); return ((/class="fin-cara"><img src="[^"]*\/([a-z_]+)\.webp"/.exec(h)) || [])[1] || ''; };
+	eq([cara('sparky', 1), cara('sparky', -1), cara('sparky', 0)], ['sparky_tristeza', 'sparky_alegre', 'sparky_neutral']);
+	eq([cara('rugo', 1), cara('rugo', -1), cara('isaura_cobre', 1)], ['rugo_neutral', 'rugo_alegre', 'isaura_cobre_tristeza']);
+	cfg.inscritos.concat(cfg.campeona).forEach(q => [1, 0, -1].forEach(g => cierto(fs.existsSync(path.join(raiz, 'img/aventura/personajes', cara(q, g) + '.webp')), q + ' ' + g)));
+	eq([cara('sparky', 1, {actividad: null}), cara('sparky', 1, {prueba: true}), cara('sparky', 1, {repite: true})], ['', '', '']);
+});
+
 prueba('rondas al mejor de tres: el marcador se guarda, el empate repite, se puede descansar y el rival no cambia', () => {
 	base(); cierto(abona()); let v = A.leer(); const s = v.actividad.s, r1 = X.rivalDe(ID, v); cierto(cfg.inscritos.indexOf(r1) >= 0); eq([v.nudos, v.actividad.w, v.actividad.l], [140, 0, 0]);
 	let r = juega(1); eq([r.npc, r.premio.total, r.actividad.torneo.w, r.actividad.torneo.l, r.actividad.torneo.pasa, r.actividad.perdida, r.escena], [r1, 0, 1, 0, false, false, false]); cierto(/vas 1 a 0/.test(G.FinPartida.html(r, '')) && /data-fin="siguiente"/.test(G.FinPartida.html(r, '')) && !/revancha/.test(G.FinPartida.html(r, '')));
@@ -138,6 +146,22 @@ prueba('el anunciador y la jueza no participan: ni en el cuadro ni en el sorteo,
 	cierto(!G.NPCS[cfg.anunciador].rango); eq(cfg.inscritos.length, 14);
 	const S = G.ESCENAS[cfg.anuncio].s, plano = l => l.reduce((r, o) => r.concat(o.o === 'varia' ? o.l.reduce((a, x) => a.concat(plano(x)), []) : o), []);
 	for (const q of cfg.inscritos.concat(cfg.campeona)) { const f = plano(S['presenta:' + q]).filter(o => o.o === 'di' && o.q === cfg.anunciador), apellido = G.NPCS[q].nombre.split(' ').pop().replace(/[«»]/g, ''); cierto(f.length >= 4 && f[0].t.toLowerCase().indexOf('lado rojo') > 0, q); cierto(f.slice(0, 3).some(o => o.t.toLowerCase().indexOf(apellido.toLowerCase()) >= 0), 'dice su nombre: ' + q); }
+});
+
+prueba('la grada: en cada momento de la historia anima quien puede estar, y el Estandarte lo da la torre', () => {
+	const base = ['umbra/molen', 'umbra/cruce', 'ferrum/plaza'], tal = base.concat('ferrum/sotano', 'ferrum/talleres'), tor = tal.concat('ferrum/torre'), Q = {bram_kessel: 'B', milo: 'Mi', maren: 'Ma', ivo_sarn: 'I', tesa: 'T', corvin_dast: 'C'};
+	const M = [[base, '', 0, 'B C I Ma Mi T'], [tal, '', 0, 'B I Ma Mi T'], [tal, '', 1, 'B I Ma Mi'], [tor, 'perdido', 0, 'B Ma Mi T'], [tor, 'perdido', 1, 'B Ma Mi'], [tor, 'con_maren', 0, 'B Mi T'], [tor, 'con_maren', 1, 'B Mi T']];
+	for (const [sup, ivo, mano, quiere] of M) {
+		const ve = {}, de = {}; for (const sec of ['ronda1', 'ronda2', 'ronda3', 'ronda4', 'fuera', 'campeon']) for (let n = 0; n < 3; n++) {
+			const v = A.vacio(); v.superados = sup.slice(); if (ivo) v.banderas.ivo = ivo; if (n) v.banderas.copa_estandarte = 'si'; v.elecciones.trato_mano = mano; v.vistas[cfg.anuncio + ':' + sec] = n;
+			const S = G.Novela.crear(cfg.anuncio, sec, v, {nodo: ID}); let k = 0, o; while (!S.fin && k++ < 90 && (o = G.Novela.avanzar(S))) { if (Q[o.q]) ve[Q[o.q]] = 1; de[sec + n] = (de[sec + n] || '') + ' ' + (o.t || ''); } cierto(k < 90, 'no acaba: ' + sec);
+		}
+		const caso = [sup.length, ivo, mano].join(); eq(Object.keys(ve).sort().join(' '), quiere, caso); const torre = sup === tor;
+		cierto(/ocho en punto.*Son las siete/.test(de.campeon0) === !torre && /merecido dos veces/.test(de.campeon0) === torre && !/Estandarte/.test(de.campeon1), 'Estandarte ' + caso);
+		cierto(/sitio vacío, con un trozo de pan/.test(de.ronda20) === (ivo === 'perdido') && /PES-CA-DO/.test(de.ronda20) === (ivo === 'con_maren'), 'grada ' + caso);
+		cierto(/brazo de bronce/.test(de.ronda10) === (quiere.indexOf('T') < 0) && !/brazo de bronce aplaude/.test(de.campeon0), 'Tesa, lejos ' + caso);
+	}
+	cierto(!/[¡!]/.test(G.ESCENAS[cfg.anuncio].s.campeon.filter(o => o.q === 'maestra_odila').map(o => o.t).join('')));
 });
 
 console.log('Torneo: ' + ok + ' OK' + (fallas ? ', ' + fallas + ' FALLAS' : ''));

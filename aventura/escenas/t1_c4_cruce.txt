@@ -6,6 +6,7 @@
 Un árbol enorme y un poste sin letras. Alguien grita antes de llegar.
 [entra: Bram (alegre) derecha]
 [entra: Pyra (neutral) centro]
+[con mentor: Bram]
 Bram (alegre): ¡Abran paso! ¡Que aquí viene Bram, el elegido!
 Pyra (duda): ¿Vacío? ¿Seguro que está vacío? Los sitios vacíos son los peores.
 Bram (sorpresa): Ah. Bram ve a alguien. Con una lechuza. ¿Tú también vas por el Trono?
@@ -61,6 +62,7 @@ Odila (alegre): Con Estandartes se entra al Gran Torneo, el del Trono. Sin ellos
 Sonríe. Los ojos no la acompañan. Cierra el libro y se va por el camino más limpio.
 [sale: Maestra Odila]
 [sale: Pyra]
+[sin mentor: Bram]
 Bram mira el humo de cobre a lo lejos. Cuando vuelve a hablar, casi no se oye.
 Bram (tristeza): En Hollund las minas se caen. Por eso Bram quiere esa silla.
 Ulu (habla): Quien grita mucho suele callarse algo. Él acaba de decirlo.

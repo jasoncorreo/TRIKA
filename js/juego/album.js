@@ -15,7 +15,7 @@
  * así que la cuenta en memoria se reconstruye entera; si esa partida ya se había guardado (`contadas`), no se suma otra vez.
  *
  * AMPLIACIONES (pedido de Yei, 30-dic-2026): el Álbum empieza sencillo y se amplía con coronas en las tiendas de la Aventura (Game.BAZAR.album, js/juego/bazar.js).
- * Lo comprado vive en el guardado de la Aventura (v.album = {f: [funciones], p: páginas, m: huecos de mazo}) y vale en todos los modos. Funciones: "cronica"
+ * Lo comprado vive en el guardado de la Aventura (v.album = {f: [funciones], p: páginas, c: cajas de mazo}) y vale en todos los modos. Funciones: "cronica"
  * (estadísticas y afinidad), "leyendas" (texto, fechas y origen) y "familias" (dragones, demonios...). Lo que hace falta para jugar (valores, coste, elemento,
  * nivel) nunca se vende. Los contadores se anotan siempre, se vean o no.
  * SITIO: `sitio` = cartas que caben sin comprar nada (Game.ALBUM.SITIO; quien ya tenía más cuando se puso el límite conserva el suyo). Las que no caben están «en
@@ -73,11 +73,12 @@ Game.Album = {
 			for (k in r.cartas) {
 				x = r.cartas[k];
 				id = Number(k);
-				if (!/^\d+$/.test(k) || id < 1 || id > Game.MAX_CARD_ID || !x || (x.e !== "o" && x.e !== "v" && x.e !== "p")) continue;
+				if (!/^\d+$/.test(k) || id < 1 || id > Game.MAX_CARD_ID || !x || !/^[ovpr]$/.test(x.e)) continue;
 				c = {e: x.e};
 				if (entero(x.vista) && x.vista) c.vista = x.vista;
 				if (entero(x.obtenida) && x.obtenida) c.obtenida = x.obtenida;
 				if (x.nueva && x.e === "o") c.nueva = 1;
+				if (x.c && /^[op]$/.test(x.e)) c.c = 1;   // la cosió Tabitha
 				if (typeof x.o === "string" && x.o) c.o = x.o.slice(0, A.MAX_ORIGEN);
 				n = {};
 				for (s in A.STATS) {
@@ -93,6 +94,7 @@ Game.Album = {
 	},
 
 	guardar: function(d) {
+		Game.Album._cosidas = null;
 		try { window.localStorage.setItem(Game.Album.CLAVE, JSON.stringify(d)); } catch (e) { /* sin almacenamiento: no se conserva */ }
 	},
 
@@ -125,17 +127,17 @@ Game.Album = {
 		return {tipo: Game.Album.TIPO, formato: d.formato, creado: d.creado, sitio: d.sitio, cartas: d.cartas};
 	},
 
-	/** Suma una copia exportada: gana el mejor estado (o > p > v), las fechas más antiguas y los contadores mayores. */
+	/** Suma una copia exportada: gana el mejor estado (o > r > p > v), las fechas más antiguas y los contadores mayores. */
 	importar: function(obj) {
 		var A = Game.Album;
 		if (!obj || obj.tipo !== A.TIPO || obj.formato !== A.FORMATO || !obj.cartas) return false;
-		var d = A.leer(), o = A.limpiar(obj), orden = {v: 1, p: 2, o: 3}, id, a, b, s;
+		var d = A.leer(), o = A.limpiar(obj), orden = {v: 1, p: 2, r: 3, o: 4}, id, a, b, s;
 		var menor = function(x, y) { return x && y ? Math.min(x, y) : (x || y); };
 		for (id in o.cartas) {
 			b = o.cartas[id];
 			a = d.cartas[id];
 			if (!a) { d.cartas[id] = b; continue; }
-			if (orden[b.e] > orden[a.e]) { a.e = b.e; if (b.nueva) a.nueva = 1; }
+			if (orden[b.e] > orden[a.e]) { a.e = b.e; if (b.nueva) a.nueva = 1; if (b.c) a.c = 1; }
 			if (a.e !== "o") delete a.nueva;
 			if (!a.o && b.o) a.o = b.o;
 			if (menor(a.vista, b.vista)) a.vista = menor(a.vista, b.vista);
@@ -155,12 +157,13 @@ Game.Album = {
 		try { window.localStorage.removeItem(Game.Album.CLAVE); } catch (e) { /* nada */ }
 		Game.Album.partida = null;
 		Game.Album.ultimo = null;
+		Game.Album._cosidas = null;
 	},
 
 	// ---------------------------------------------------------------- ampliaciones
 
-	/** Lo comprado en la Aventura: {f: [funciones], p: páginas, m: huecos de mazo}. */
-	compras: function() { return Game.Aventura ? Game.Aventura.leer().album : {f: [], p: 0, m: 0}; },
+	/** Lo comprado en la Aventura: {f: [funciones], p: páginas, c: cajas de mazo}. */
+	compras: function() { return Game.Aventura ? Game.Aventura.leer().album : {f: [], p: 0, c: 0}; },
 	/** Cartas del mazo con el que empieza todo el mundo: {id: true}. Nunca van a depósito, aunque el reloj del aparato haya cambiado. */
 	iniciales: function() {
 		var A = Game.Album, k = Game.ALBUM.INICIALES.join();
@@ -200,11 +203,19 @@ Game.Album = {
 	/** ¿La carta existe para el Álbum? */
 	disponible: function(id) { return !!Game.Album.carta(id) && Game.cartaDisponible(id); },
 
-	/** "obtenida" | "vista" | "perdida" | "" */
+	/** "obtenida" | "vista" | "perdida" | "rota" (sus dos mitades, js/juego/costura.js) | "" */
 	estado: function(id, datos) {
 		if (!Game.Album.disponible(id)) return "";
 		var c = (datos || Game.Album.leer()).cartas[id];
-		return !c ? "" : (c.e === "o" ? "obtenida" : (c.e === "p" ? "perdida" : "vista"));
+		return !c ? "" : {o: "obtenida", p: "perdida", r: "rota", v: "vista"}[c.e];
+	},
+	/** Cartas que llevan la costura dorada: {id: true}. Se guarda en memoria: lo pregunta el dibujo de cada carta. */
+	cosidas: function() {
+		var A = Game.Album, r = null, id, l = {};
+		if (A._cosidas) return A._cosidas;
+		try { r = JSON.parse(window.localStorage.getItem(A.CLAVE) || "null"); } catch (e) { r = null; }   // no con `leer`: dibujar nunca crea el guardado
+		for (id in r && r.cartas || {}) if (r.cartas[id] && r.cartas[id].c && r.cartas[id].e === "o") l[id] = true;
+		return (A._cosidas = l);
 	},
 
 	/** Veces jugada de la carta más jugada (para la afinidad). */
@@ -230,7 +241,7 @@ Game.Album = {
 		var f = {id: card.id, estado: estado, set: card.set, coleccion: coleccion, rareza: rareza, rarezaNombre: r.nombre, color: r.color,
 			foil: rareza >= Game.ALBUM.FOIL_DESDE, criatura: criatura ? criatura.id : 0, vista: g.vista || null,
 			nombre: null, nivel: null, elemento: null, elementoId: null, valores: null, coste: null, lore: null, nueva: false,
-			stats: null, obtenida: null, origen: "", afinidad: null, deposito: false, familias: []};
+			stats: null, obtenida: null, origen: "", afinidad: null, deposito: false, familias: [], cosida: !!g.c};
 		if (estado === "vista") return f;
 		var s, stats = {}, elemento = String(card.element || "NEUTRAL").toUpperCase();
 		for (s in A.STATS) stats[s] = (g.n && g.n[A.STATS[s]]) || 0;
@@ -294,7 +305,7 @@ Game.Album = {
 				if (g && g.e === "o") obtenidas++;
 			});
 			if (!conocidas.length) return;
-			conocidas.sort(function(a, b) { return "opv".indexOf(datos.cartas[a.id].e) - "opv".indexOf(datos.cartas[b.id].e) || a.id - b.id; });   // obtenidas, perdidas y vistas
+			conocidas.sort(function(a, b) { return "orpv".indexOf(datos.cartas[a.id].e) - "orpv".indexOf(datos.cartas[b.id].e) || a.id - b.id; });   // obtenidas, rotas, perdidas y vistas
 			// de 3 a 5 siluetas, siempre las mismas mientras no cambie lo que se conoce (no dicen cuántas faltan)
 			var siluetas = Math.min(ocultas.length, 3 + ((q.n * 7919 + conocidas.length * 104729) >>> 0) % 3);
 			var medidor = Math.round(obtenidas / cartas.length * 20) / 20, completa = obtenidas === cartas.length;
@@ -312,7 +323,7 @@ Game.Album = {
 	resumen: function(datos) {
 		var A = Game.Album;
 		datos = datos || A.leer();
-		var r = {obtenidas: 0, avistadas: 0, perdidas: 0, colecciones: 0, porRareza: {}, nuevas: 0}, sets = {}, id, g, card, rareza;
+		var r = {obtenidas: 0, avistadas: 0, perdidas: 0, rotas: 0, colecciones: 0, porRareza: {}, nuevas: 0}, sets = {}, id, g, card, rareza;
 		for (id in datos.cartas) {
 			if (!A.disponible(+id)) continue;
 			g = datos.cartas[id];
@@ -320,6 +331,7 @@ Game.Album = {
 			sets[card.set] = true;
 			if (g.e === "v") r.avistadas++;
 			else if (g.e === "p") r.perdidas++;
+			else if (g.e === "r") r.rotas++;
 			else {
 				rareza = Game.rarezaVisible(card.rarity);
 				r.obtenidas++;
@@ -347,11 +359,30 @@ Game.Album = {
 	poner: {
 		obtener: function(d, id, ahora) {
 			var c = d.cartas[id] || (d.cartas[id] = {});
-			if (c.e === "o") return false;
+			if (c.e === "o" || c.e === "r") return false;   // una carta rota no se completa sola: hay que coserla
 			c.e = "o";
 			c.nueva = 1;
 			c.vista = c.vista || ahora;
 			c.obtenida = c.obtenida || ahora;
+			return true;
+		},
+		/** Se recogen sus dos mitades. */
+		hallar: function(d, id, ahora) {
+			var c = d.cartas[id] || (d.cartas[id] = {});
+			if (c.e === "o" || c.e === "r") return false;
+			c.e = "r";
+			c.vista = c.vista || ahora;
+			delete c.nueva;
+			return true;
+		},
+		/** Vuelve a estar entera, con su costura para siempre. */
+		coser: function(d, id, ahora) {
+			var c = d.cartas[id];
+			if (!c || c.e !== "r") return false;
+			c.e = "o";
+			c.c = 1;
+			c.nueva = 1;
+			c.obtenida = ahora;
 			return true;
 		},
 		ver: function(d, id, ahora) {
@@ -372,13 +403,16 @@ Game.Album = {
 		if (!A.disponible(id)) return false;
 		var d = A.leer();
 		if (!A.poner[que](d, id, ahora || Date.now())) return false;
-		if (origen && que === "obtener") d.cartas[id].o = String(origen).slice(0, A.MAX_ORIGEN);
+		if (origen && /^(obtener|hallar)$/.test(que)) d.cartas[id].o = String(origen).slice(0, A.MAX_ORIGEN);
 		A.guardar(d);
 		return true;
 	},
 	/** origen: de dónde salió (Aventura), para la ficha. */
 	obtener: function(id, ahora, origen) { return Game.Album.cambiar("obtener", id, ahora, origen); },
 	ver: function(id, ahora) { return Game.Album.cambiar("ver", id, ahora); },
+	/** Cartas rotas (js/juego/costura.js): sus mitades pasan al Álbum; cosida, ya es una carta más. */
+	hallar: function(id, ahora, origen) { return Game.Album.cambiar("hallar", id, ahora, origen); },
+	coser: function(id, ahora) { return Game.Album.cambiar("coser", id, ahora); },
 	perder: function(id, ahora) { return Game.Album.cambiar("perder", id, ahora); },
 
 	/** Ids de las cartas obtenidas que aún no se han enseñado. */
@@ -398,6 +432,7 @@ Game.Album = {
 	empezar: function(state, modo) {
 		var A = Game.Album;
 		A.partida = null;
+		A._cosidas = null;
 		A.ultimo = null;
 		if (!state || Game.ALBUM.MODOS.indexOf(modo) < 0) return;
 		var local = modo === "red" ? Game.duenoLocal() : Engine.PLAYER, lado = Engine.side(state, local);

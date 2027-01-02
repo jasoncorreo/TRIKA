@@ -126,7 +126,7 @@ Game.Economia = {
 	 * ¿Se vende en las tiendas? Las que van con un mazo (mientras Yei decide cómo se consigue un mazo entero) y, de las demás, solo las del reparto
 	 * (Game.REPARTO.tienda): el resto se gana en duelos y eventos.
 	 */
-	seVende: function(c) { return !!Game.Economia.precio(c.rarity) && !Game.Economia.soloSeGana(c.id) && (!!c.mazo || Game.REPARTO.tienda.indexOf(c.id) >= 0); },
+	seVende: function(c) { return !!Game.Economia.precio(c.rarity) && !Game.Economia.soloSeGana(c.id) && !Game.Costura.reservada(c.id) && (!!c.mazo || Game.REPARTO.tienda.indexOf(c.id) >= 0); },
 	/** Precio en la tienda, o null si esa rareza no se vende: hasta Rara (decisión de Yei, 26-dic-2026). */
 	precio: function(rareza) { return Game.ECONOMIA.precio_por_rareza[rareza] || null; },
 

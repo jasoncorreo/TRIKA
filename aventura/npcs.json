@@ -758,7 +758,7 @@
    "guia": "Corax, un cuervo de hierro. Viaja entre las sombras: entra por una y sale por otra, como por un portal. Si la luz no le deja dónde esconderse, no puede.",
    "espiritu_emblematico": "Gigante · Agua",
    "edad_aprox": "45 años",
-   "aspecto": "Hombre alto y sobrio de abrigo largo impermeable, sienes canosas y una llave colgada al cuello. En su brazo posa un cuervo de hierro con un candado en el pico.",
+   "aspecto": "Hombre alto y sobrio de abrigo largo impermeable, sienes canosas y una llave colgada al cuello. Su cuervo de hierro, con un candado en el pico, lo acompaña aparte: el retrato va sin él.",
    "rasgos": {
     "calidez": 35,
     "orgullo": 65,
@@ -826,7 +826,7 @@
    "guia": "Zenit, un halcón dorado. Vuela siempre más alto de lo que Ivo alcanza a ver. El día que Ivo haga algo indigno, no bajará a su guante.",
    "espiritu_emblematico": "Constructo · Veneno",
    "edad_aprox": "20 años",
-   "aspecto": "Aprendiz de forja esbelto, con chaqueta de bronce y cuero, guantes gruesos y mentón en alto. Sostiene una carta entre dos dedos, vista por el dorso, y lleva un halcón dorado en el hombro.",
+   "aspecto": "Aprendiz de forja esbelto, con chaqueta de bronce y cuero, guantes gruesos y mentón en alto. Sostiene una carta entre dos dedos, vista por el dorso. Su halcón vuela siempre más arriba: el retrato va sin él, salvo en la torre.",
    "rasgos": {
     "calidez": 20,
     "orgullo": 95,
@@ -2687,6 +2687,83 @@
     ],
     "sin_existencias": [
      "Hoy las cartas descansan."
+    ]
+   }
+  },
+  {
+   "id": "tabitha",
+   "nombre": "Tabitha Thimble",
+   "rol": "tienda",
+   "region": "Todas",
+   "rango": null,
+   "guia": "Céfiro, un colibrí con cola de pavo real, presumido y entusiasta. La anuncia, le busca público y es su mayor admirador. A ella le falta atreverse con la gente; él la empuja al escenario.",
+   "espiritu_emblematico": null,
+   "estilo_de_juego": "No combate.",
+   "edad_aprox": "27 años",
+   "aspecto": "Mujer albina de 27 años, de pelo blanco larguísimo con dos moños como cuernos. Ojos negrísimos, labios y cejas pintados de negro. Vestido de gala blanco con oro, guantes blancos y un abanico negro de cartas.",
+   "rasgos": {
+    "calidez": 95,
+    "orgullo": 15,
+    "astucia": 40,
+    "humor": 55,
+    "temple": 85
+   },
+   "motivacion": "Que ninguna carta se quede partida en un cajón.",
+   "voz": "Muy bajita. Le habla primero a la carta y después a la persona. Nunca regaña. Cobra los materiales, nunca la cura.",
+   "muletillas": [
+    "Ya está. Ya pasó.",
+    "Aguanta, bonita."
+   ],
+   "ante_la_mano": {
+    "abierta": "Tienen las esquinas gastadas. De salir mucho.",
+    "cerrada": "Ni una esquina doblada. Y mira que he buscado."
+   },
+   "frases": {
+    "saludo": [
+     "Pasa, pasa. Cuidado con el hilo.",
+     "¿Quién se ha hecho daño?"
+    ],
+    "antes_del_duelo": [
+     "Yo las coso. Jugarlas es cosa tuya."
+    ],
+    "al_capturar": [
+     "Con cuidado, que se dobla."
+    ],
+    "al_dominar_zona": [
+     "Mira qué bien colocadas."
+    ],
+    "al_recibir_dano": [
+     "Eso se cose."
+    ],
+    "al_ganar": [
+     "Ya está. Ya pasó."
+    ],
+    "al_perder": [
+     "No pasa nada. Enhebro y seguimos."
+    ],
+    "revancha": [
+     "Otro día. Hoy tengo mucho que coser."
+    ],
+    "hito": [
+     "Eso lo bordo yo en una esquina."
+    ]
+   },
+   "tienda": {
+    "bienvenida": [
+     "Pasa. Las etiquetas mienten, pero yo sé dónde está todo.",
+     "A ver esas esquinas. No, las tuyas no: las de las cartas.",
+     "Habla bajito. Hay una recién cosida.",
+     "¿Qué necesitan hoy? Y tú, ¿qué necesitas?"
+    ],
+    "compra": [
+     "Espera, que te lo envuelvo.",
+     "Cuídala y te durará."
+    ],
+    "sin_nudos": [
+     "No llega. No te apures, el hilo no caduca."
+    ],
+    "sin_existencias": [
+     "Hoy no hay nada roto. Qué día más bonito."
     ]
    }
   },

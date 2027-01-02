@@ -35,6 +35,7 @@ Maren (duda): ¿El qué?
 Ivo (neutral): El pescado. Buscamos a quien mande en esta costa.
 Maren (enojo): ¡Aquí mando yo, señorito de #$%&!
 Ivo (neutral): Ah. No se nota.
+[con mentor: Maren]
 Coco le pone la pelusa en la hombrera recién pulida.
 [sale: Ivo]
 Sopla una caracola. El mar hace lo suyo y nada más.

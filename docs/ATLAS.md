@@ -18,6 +18,8 @@ Por fases, con una pausa al cerrar cada una para que Yei la pruebe:
 | avistado | un «?» con una silueta | marcarlo como destino |
 | descubierto | terreno, lugar, nombre y ficha | leer lo que pide y, si está abierto, ir |
 
+**A donde no se ha llegado no se le pone nombre** (Yei, 1-ene-2027: «si no hemos llegado a una ubicación en el mapa no debería aparecer dicho mapa»): un lugar cerrado se queda en silueta aunque sus nubes ya se hayan abierto. Se nombra al poder ir. Dos excepciones: lo que enseña la historia (`muestra`: la Arena con sus sellos) y otra travesía, donde ya se conoce.
+
 | Si se puede ir (`Game.Aventura.estado`) | |
 | --- | --- |
 | oculto | un secreto sin su hazaña: no existe para quien juega |

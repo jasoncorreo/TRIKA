@@ -7,6 +7,7 @@ Las aspas no giran. Algo ronca como un trueno.
 [entra: Greta (neutral) derecha]
 Greta (alegre): Adelante, criatura. Por la izquierda, que a la derecha hay colmillo.
 Greta (alegre): Yo soy Greta. El molino es mío. El colmillo está de visita.
+[con mentor: Greta]
 En la repisa, una galleta de jengibre gordita te saluda. Se ríe tanto que se le cae una miga.
 Greta (alegre): Esa es Jengi. Se ríe de todo. No se come.
 Un lomo de raíces y musgo, grande como la cocina, duerme contra las aspas. Es un espíritu suelto.

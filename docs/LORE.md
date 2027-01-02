@@ -11,7 +11,10 @@ Si un texto contradice al código, manda el código.
 
 ## El mundo
 
+- **El mundo se llama Auren** (Yei). La bienvenida de la Historia lo nombra por primera vez, ante los murales del templo. No es el único mundo, pero es donde ocurre esta historia.
 - **La Gran Voluntad** sostiene la magia desde el Trono, en el Centro. Es imparcial y busca a quien la suceda: por eso hay torneo.
+- **Toda la gente es humana** (Yei, 1-ene-2027). No hay elfos, enanos ni otros humanoides: quien lo parece, solo lo parece. Un rasgo raro (electricidad, piel fría, pelo verde) es cosa de esa persona, no de otra raza.
+- **Casi no hay criaturas mágicas sueltas:** están selladas en las cartas. Las únicas que conviven con la gente son los Mentores, y todo el mundo sabe que existen. Los demás animales son corrientes.
 - **Los espíritus** no son buenos ni malos: siguen a su invocador. Viven sellados en cartas, y nadie sabe si el sello protege o solo obliga.
 - **El tablero** es un mundo en miniatura; los **Nexos**, sus cuatro santuarios neutrales, se apagan cuando la batalla ya ha hecho demasiado daño.
 - **Refinar** (Sacrificio) es lanzar una carta al Vórtice. **Profanar** (Exhumar) es quitarle el descanso a quien cayó: cuesta vida.
@@ -74,6 +77,7 @@ En el capítulo 1 el rival es **Mili**, que encontró una baraja en un saco de h
 | **Sibila** | Una serpiente astuta | Varek | Puede ponerse rígida y servirle de bastón. Hace una pregunta a quien quiere pasar; si contestas con la verdad, el pantano se aparta. |
 | **Ganzúa** | Un hurón ladrón de llaves | Chainbinder | Los dos fingen no saberlo. Es su manera de discutir sin romperse el corazón. |
 | **Matamoscas** | Un sapo mágico, con cuernos, sombrero y capa | Moxy Woodvile | Es el ser más pesimista que existe, justo lo contrario que ella. Ella cree que es un perro muy feo. Con su libro de hechizos abre círculos por los que escapan de los líos, y le ofende que alguien crea que come moscas. |
+| **Céfiro** | Un colibrí con cola de pavo real, de todos los colores | Tabitha Thimble | La presenta, le busca público y aplaude más que nadie. Ella se atreve con las cartas y no con la gente: él la empuja al escenario. |
 
 ## Las dos manos
 

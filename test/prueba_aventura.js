@@ -204,10 +204,10 @@ prueba('rivales: cada uno lleva su propio mazo, legal y con su elemento, con las
 });
 
 prueba('escena a medias: nada se guarda hasta el final; el repaso no cambia nada; lo ya contestado no se vuelve a preguntar', () => {
-	limpio(); contar('prologo', 'antes');
+	limpio(); const suyas = v => Object.keys(v.elecciones).filter(k => !/^pr_/.test(k)).map(k => v.elecciones[k]); contar('prologo', 'antes');   // pr_: las del prólogo, ya guardadas
 	const S = N.crear('t1_c1_convocatoria', 'antes', A.leer(), {nodo: 'umbra/molen', npc: 'milo'}); let p; do p = N.avanzar(S); while (p.tipo !== 'elige');
-	eq(N.avanzar(S).tipo, 'elige', 'espera la respuesta'); cierto(!N.elegir(S, 9)); N.elegir(S, 1); eq(A.leer().elecciones, {}, 'sin guardar');
-	const r = contar('t1_c1_convocatoria', 'antes', {nodo: 'umbra/molen', npc: 'milo'}, () => 1), v = A.leer(); eq([Object.values(v.elecciones), r.fin.duelo], [[1], 'milo']);
+	eq(N.avanzar(S).tipo, 'elige', 'espera la respuesta'); cierto(!N.elegir(S, 9)); N.elegir(S, 1); eq(suyas(A.leer()), [], 'sin guardar');
+	const r = contar('t1_c1_convocatoria', 'antes', {nodo: 'umbra/molen', npc: 'milo'}, () => 1), v = A.leer(); eq([suyas(v), r.fin.duelo], [[1], 'milo']);
 	const antes = almacen['trika.aventura'], rep = contar('t1_c1_convocatoria', 'antes', {nodo: 'umbra/molen', repaso: true}, () => { throw new Error('volvió a preguntar'); });
 	eq([almacen['trika.aventura'] === antes, rep.fin.duelo], [true, ''], 'repaso'); cierto(rep.dicho.some(x => /^tu: /.test(x)), 'enseña lo que se contestó');
 });
@@ -376,10 +376,10 @@ prueba('las dos manos son invisibles: ni en los textos, ni en las respuestas, ni
 
 prueba('introducción: se ve una sola vez, cuenta el mundo y tu pueblo antes de que hable Ulu, y va centrada', () => {
 	limpio(); eq(A.escenaPendiente(A.leer()), {escena: 'prologo', sec: 'antes', nodo: '', npc: ''});
-	const S = N.crear('prologo', 'antes', A.leer()), intro = []; let p; do { p = N.avanzar(S); if (p.tipo === 'di' && !p.q) { intro.push(p.t); eq(S.cuento, 1, p.t); } } while (!p.q);
+	const S = N.crear('prologo', 'antes', A.leer()), intro = []; let p; do { p = N.avanzar(S); if (p.tipo === 'elige') cierto(N.elegir(S, 0)); if (p.tipo === 'di' && !p.q) { intro.push(p.t); eq(S.cuento, 1, p.t); } } while (!p.q);
 	eq([p.q, S.cuento], ['ulu', 0], 'Ulu llega con la caja de siempre');
-	['magia es vida prestada', 'Gran Voluntad', 'sellados en cartas', 'invocadores', 'Convocatoria', 'Trono', 'Greenland es un pueblo', 'Aquí vives tú', 'molino viejo'].forEach(x => cierto(intro.join(' ').indexOf(x) >= 0, 'falta ' + x));
-	cierto(intro.length <= 16, 'corta: ' + intro.length);
+	['se llama Auren', 'magia es vida prestada', 'Gran Voluntad', 'Se cuenta que así se salvó el mundo. Se cuenta.', 'invocadores', 'cuatro luces', 'Greenland es un pueblo', 'Aquí vives tú', 'molino viejo'].forEach(x => cierto(intro.join(' ').indexOf(x) >= 0, 'falta ' + x));
+	cierto(intro.length <= 26, 'corta: ' + intro.length);
 	contar('prologo', 'antes'); eq(A.escenaPendiente(A.leer()), null, 'no vuelve a salir');
 	const v = A.leer(); v.vistas['cierre_t1:antes'] = 1; cierto(A.nuevaTravesia(v)); eq(A.escenaPendiente(v).sec, 'otra_travesia', 'la siguiente travesía no la repite');
 	const antes = [NU.S, NU.uno], caja = {className: ''}; NU.S = {cuento: 1, v, mano: ''}; NU.uno = q => q === '.nv-caja' ? caja : null;
@@ -462,6 +462,54 @@ prueba('novela: el NPC cambia de cara con un fundido y la escena pide antes los 
 		eq(NU.cambiarCara(d, 'milo', 'alegre'), false, 'sin ilustración se dibuja la figura'); G.settings.REDUCED_FX = true; eq(NU.cambiarCara(d, 'tesa', 'neutral'), false, 'con efectos reducidos, sin fundido');
 	} finally { G.PERSONAJES_ARTE = antes; G.settings.REDUCED_FX = reducido; }
 	const r = NU.reparto(G.ESCENAS.t1_c4_cruce.s.antes); cierto(r.indexOf('bram_kessel') >= 0 && r.length === new Set(r).size, 'reparto: ' + r);
+});
+
+prueba('novela: el Mentor que habla sale sobre el cuadro, en el sitio de Ulu, y escucha a su invocador', () => {
+	const viejo = [NU.S, NU.uno, NU.paso, NU.mentor], caja = {className: ''}, g = {innerHTML: '', className: ''}, F = {i: null, c: null, d: {q: 'doxy', e: 'duda'}};
+	const di = (q, t) => { NU.paso = {q}; NU.decir({q, e: 'neutral', t}, -1); return (/mentores\/(\w+)\.webp/.exec(g.innerHTML) || [0, 'ulu'])[1] + (/ guia/.test(caja.className) ? '!' : ''); };
+	NU.S = {figuras: F, v: A.leer(), mano: ''}; Object.assign(NU.S.v.vistas, {'visita_doxy:antes': 1, 't1_c4_cruce:antes': 1}); NU.uno = q => q === '.nv-caja' ? caja : q === '.nv-guia' ? g : null; NU.mentor = '';
+	try {
+		eq([di('doxy', '¿Quién anda ahí?'), di('doxy', 'Oye, Matamoscas, ¿qué hora es?'), di('matamoscas', 'Tarde.'), di('doxy', '¡Qué bien!'), di('', 'Moxy aplaude.'), di('ulu', 'Ejem.'), di('doxy', 'Hola.')], ['matamoscas', 'matamoscas', 'matamoscas!', 'matamoscas', 'matamoscas', 'ulu!', 'matamoscas']);
+		di('matamoscas', 'Vámonos.'); F.d = null; eq(di('', 'Se van los dos.'), 'ulu', 'sin su invocador en escena, vuelve Ulu');
+		F.d = {q: 'varek', e: 'duda'}; eq(di('sibila', 'Mentiroso.'), 'sibila_voz!');
+		F.c = {q: 'pyra', e: 'alegre'}; F.d = {q: 'bram_kessel', e: 'duda'}; eq([di('bram_kessel', 'Pyra, ven.'), di('pyra', 'Voy.')], ['ulu', 'ulu'], 'quien ya está en escena no se repite'); F.c = null; eq([di('bram_kessel', '¿Pyra?'), di('pyra', 'Aquí.')], ['pyra', 'pyra!']);
+		NU.S.sinMentor = {bram_kessel: 1}; eq(di('bram_kessel', 'Solo.'), 'ulu', 'el guion dice que no está'); F.d = {q: 'ivo_sarn', e: 'neutral'}; eq(di('ivo_sarn', 'Zenit está entrenando.'), 'ulu', 'Zenit vuela siempre más arriba');
+	} finally { NU.S = viejo[0]; NU.uno = viejo[1]; NU.paso = viejo[2]; NU.mentor = viejo[3]; }
+	const fs = require('fs'), habla = new Set(); for (const e in G.ESCENAS) for (const s in G.ESCENAS[e].s) recorre(G.ESCENAS[e].s[s], o => { if (o.o === 'di' && G.VOCES[o.q]) habla.add(o.q); });
+	habla.delete('sombra'); habla.delete('voluntad'); cierto(habla.size >= 4); habla.forEach(q => cierto(NU.MENTORES[q], 'sin dibujo en el diálogo: ' + q));
+	Object.keys(NU.MENTORES).forEach(q => cierto(fs.existsSync(NU.rutaMentor(q)), NU.rutaMentor(q))); cierto(NU.reparto(G.ESCENAS.visita_doxy.s.antes).indexOf('matamoscas') >= 0, 'su dibujo se pide al abrir la escena');
+});
+
+prueba('novela: cada Mentor acompaña a su invocador solo desde que la historia lo enseña, y falta donde el guion dice que falta', () => {
+	const viejo = [NU.S, NU.mentor], D = NU.MENTOR_DE, todas = {}; for (const q in G.MENTORES_VISTOS) { cierto(D[q], 'sin dibujo: ' + q); G.MENTORES_VISTOS[q].forEach(k => { todas[k] = 1; }); }
+	const marcas = new Set(Object.keys(G.MENTORES_VISTOS)); for (const e in G.ESCENAS) for (const s in G.ESCENAS[e].s) recorre(G.ESCENAS[e].s[s], o => { if (o.o === 'mentor') { cierto(D[o.q], e + ': ' + o.q); if (o.n !== 1) marcas.add(o.q); } });
+	eq(Object.keys(D).filter(q => !marcas.has(q)), [], 'ninguna escena lo enseña');
+	const ramas = (l, r, dentro) => { l.forEach(o => { if (o.o === 'mentor' && o.n === 0 && dentro) r.push(o.q); if (o.o === 'si') { ramas(o.a, r, 1); ramas(o.b, r, 1); } if (o.o === 'varia') o.l.forEach(x => ramas(x, r, 1)); }); return r; }; for (const e in G.ESCENAS) for (const s in G.ESCENAS[e].s) eq(ramas(G.ESCENAS[e].s[s], [], 0), [], '[con mentor] en una rama que quizá no se vio (usa [mentor aquí]): ' + e + ':' + s); cierto(Object.keys(D).every(q => G.NPCS[q].guia && NU.MENTORES[D[q]]));
+	// nunca: los que la historia no ha enseñado, los encubiertos y los de la Copa
+	const nunca = ['ivo_sarn', 'cirel', 'isaura_cobre', 'invocadora_tormentas', 'encadenador', 'encapuchado', 'mujer_liebre', 'maestra_odila'].concat(G.Torneo.de('ferrum/coliseo').inscritos); eq(nunca.filter(q => D[q]), []);
+	/** Recorre una sección y devuelve, frase a frase, [texto, Mentor sobre el cuadro]. */
+	const mira = (esc, sec, vistas, ele, mas) => { const v = A.limpiar({}); Object.assign(v, mas); v.vistas = Object.assign({}, vistas); const S = N.crear(esc, sec, v, {nodo: 'umbra/molen'}), r = []; let p, n = 0; NU.S = S; NU.mentor = ''; while (!S.fin && n++ < 900 && (p = N.avanzar(S))) { if (p.tipo === 'elige') { N.elegir(S, Math.min(ele, p.l.length - 1)); continue; } if (p.tipo === 'di') { NU.mentor = NU.mentorDe(p); cierto(NU.mentor !== 'remiendo' || !['i', 'c', 'd'].some(k => S.figuras[k] && S.figuras[k].q === 'remiendo'), 'Remiendo, gigante y pequeño a la vez: ' + p.t); r.push([p.t, NU.mentor, p.q, NU.mentor && NU.rutaMentor(NU.mentor).split('/').pop(), S.dibujo.ivo_sarn || '', ((['i', 'c', 'd'].map(k => S.figuras[k]).filter(f => f && f.q === 'ivo_sarn')[0]) || {}).e]); } } return r; };
+	try {
+		const DESDE = {remiendo: ['t1_c1_convocatoria', /^Luego sienta al oso de cara a ti/], corax: ['t1_c6_hora_repetida', /Es el hombre del cuervo/, 'victoria: otto'], cerilla: ['t1_c2_faroles', /polilla de papel/], jengi: ['t1_c3_molino_greta', /galleta de jengibre/], tic: ['t1_c6_hora_repetida', /grillo de bronce/], coco: ['m_agua', /Coco le pone la pelusa/], ascua: ['m_fuego', /Ascua lo celebraba/], cefiro: ['visita_tabitha', /colibrí de todos los colores/]};
+		for (const m in DESDE) { const r = mira(DESDE[m][0], (DESDE[m][2] || 'antes').replace(': ', ':'), {}, 0), i = r.findIndex(x => DESDE[m][1].test(x[0])), k = r.findIndex(x => x[1] === m); cierto(i >= 0 && k >= i && k <= i + 6, m + ' sale antes de tiempo o muy tarde: ' + i + ', ' + k); }
+		let vistos = new Set(); for (const e in G.ESCENAS) for (const s in G.ESCENAS[e].s) for (let ele = 0; ele < 3; ele++) for (const vis of [{}, todas]) { const r = mira(e, s, vis, ele, ele ? {superados: ['umbra/molen', 'ferrum/talleres', 'ferrum/torre', 'hielo', 'fuego'], banderas: {ivo: ele > 1 ? 'con_maren' : 'perdido', carta_viento: 'si'}} : {}); r.forEach(x => { if (x[1]) vistos.add(x[1]); if (x[2] === 'ulu') eq(x[1], '', 'habla Ulu'); });
+			const hay = m => r.some(x => x[1] === m), tras = (re, m) => { const i = r.findIndex(x => re.test(x[0])); return i >= 0 && r.slice(i).some(x => x[1] === m); };
+			cierto(!hay('zenit'), e + ':' + s); cierto(e === 't1_c9_torre' && s === 'victoria' || r.every(x => !x[5] || x[4] === (e === 'cierre_t1' ? 'pluma' : '')), 'Ivo con la pluma, solo en la torre y en el cierre; con Zenit en la mano, solo en la torre: ' + e); if (/El cuervo.*candado/.test(r.map(x => x[0]).join(' ')) && e !== 't1_c9_torre') cierto(!r.some(x => x[3] === 'corax_sin_candado.webp'), 'el texto habla de su candado: ' + e + ':' + s); if (e === 't1_c6_hora_repetida') cierto(!hay('big_ben'), 'Big Ben llega tarde'); if (e === 't1_c8_trato' || e === 't1_c9_torre') cierto(!hay('trufa'), 'Trufa sale en el cierre'); if (e !== 't1_c5_candado' || s !== 'victoria') cierto(!hay('rastro'), 'Rastro, solo al soltarlo: ' + e + ':' + s);
+			cierto(!tras(/Vamos, Rastro/, 'rastro') || r.find(x => /Vamos, Rastro/.test(x[0]))[1] === 'rastro' && !r.slice(r.findIndex(x => /Vamos, Rastro/.test(x[0])) + 1).some(x => x[1] === 'rastro')); cierto(!tras(/guante se le apaga de golpe/, 'pyra') && !tras(/se mete en el guante hasta la cola/, 'pyra') && !(e === 't1_c11_camino' && s !== 'antes' && hay('pyra')), 'Pyra, apagada: ' + e + ':' + s); cierto(!tras(/^Maren se sienta a su lado, en el suelo/, 'coco'), 'sin chiste no hay mono');
+			if (e === 't1_c9_torre') { const baja = r.findIndex(x => /^Mili se ha bajado del oso/.test(x[0])), sube = s === 'victoria' ? 0 : r.findIndex(x => /a hombros de Remiendo/.test(x[0])); if (sube >= 0) cierto(!r.slice(sube, baja < 0 ? r.length : baja).some(x => x[1] === 'remiendo'), 'en la torre es gigante'); } }
+		{ const r = mira('t1_c1_convocatoria', 'repetir', todas, 0, {superados: ['umbra/molen', 'umbra/faroles']}), i = r.findIndex(x => /^El oso se le cae/.test(x[0])), k = r.findIndex(x => /vuelve a ser de trapo/.test(x[0])); cierto(i > 0 && k > i && !r.slice(i, k).some(x => x[1] === 'remiendo'), 'en la transformación no sale el pequeño'); eq(r[k][1], 'remiendo'); }
+		// en la torre: Corax suelta el candado en la frase que lo dice, y el retrato de Ivo solo lleva a Zenit mientras baja a su mano
+		[[], ['ferrum/torre']].forEach(hechos => [0, 1].forEach(ele => { const r = mira('t1_c9_torre', 'victoria', todas, ele, {superados: ['umbra/molen'].concat(hechos), banderas: {ivo: 'equipo'}}), i = r.findIndex(x => /^Corax abre el pico/.test(x[0])), a = r.findIndex(x => /^El halcón da una vuelta/.test(x[0])), z = r.findIndex(x => /^Primero se apaga la cola/.test(x[0])); cierto(i > 0 && a > i && z > a, 'frases de la torre'); eq(r[i][3], 'corax_sin_candado.webp'); cierto(!r.slice(0, i).some(x => x[3] === 'corax_sin_candado.webp') && !r.slice(i).some(x => x[3] === 'corax.webp'), 'el candado'); const b = r.findIndex(x => /^Hacía mucho que no se posaba/.test(x[0])), pl = r.findIndex(x => /^En la mano de Ivo queda una pluma/.test(x[0])); cierto(b === a + 1 && pl > z, 'Zenit baja, se apaga y queda la pluma'); eq(r.map(x => x[5] ? x[4] : '-').slice(a), r.map((x, k) => !x[5] ? '-' : k >= b && k < z ? 'mano' : k >= pl ? 'pluma' : '').slice(a), 'retrato de Ivo'); cierto(!r.slice(0, a).some(x => x[4]), 'antes, el de siempre'); cierto(r.slice(z, pl).every(x => !x[5] && !x[1]), 'mientras Zenit se apaga no se ve a nadie'); cierto(!r.slice(r.findIndex(x => /^Esto es por mí/.test(x[0]))).some(x => x[5] === 'neutral' || x[5] === 'alegre'), 'no sonríe mientras confiesa ni mientras pierde a Zenit'); eq(r.find(x => /^Se va por la calle más oscura/.test(x[0]))[3], 'corax_sin_candado.webp'); }));
+		const copa = h => mira('torneo_anuncio', 'ronda3', todas, 0, {superados: ['umbra/molen'].concat(h), banderas: {corvin: 'viaja'}}).map(x => x[3]).filter(x => /^corax/.test(x))[0]; cierto([undefined, 'corax_sin_candado.webp'].indexOf(copa(['ferrum/torre'])) >= 0 && copa([]) !== 'corax_sin_candado.webp', 'en otros lugares manda la partida');
+		for (const e in G.ESCENAS) for (const s in G.ESCENAS[e].s) recorre(G.ESCENAS[e].s[s], o => { if (o.o === 'dibujo' && o.v) cierto((NU.MENTOR_DIBUJOS[o.q] || {})[o.v] || ((G.PERSONAJES_ARTE[o.q] || {}).v || {})[o.v], 'no existe ese dibujo: ' + o.q + ', ' + o.v); });
+		for (const q in NU.MENTOR_DIBUJOS) for (const d in NU.MENTOR_DIBUJOS[q]) cierto(fs.existsSync('img/aventura/mentores/' + NU.MENTOR_DIBUJOS[q][d] + '.webp'), q + ' ' + d);
+		{ const h = (e, d) => NU.htmlFigura('ivo_sarn', e, d), R = NU.reparto(G.ESCENAS.t1_c9_torre.s.victoria); cierto(/ivo_sarn-pluma_duda\.webp/.test(h('duda', 'pluma')) && /ivo_sarn-pluma_neutral\.webp/.test(h('enojo', 'pluma')) && /ivo_sarn_neutral\.webp/.test(h('neutral')) && /ivo_sarn-mano_tristeza\.webp" style="height:114%;max-width:102%;max-height:var\(--tope\)/.test(h('sorpresa', 'mano')), 'otros retratos'); cierto(['ivo_sarn-mano', 'ivo_sarn-pluma'].every(x => R.indexOf(x) >= 0), 'se cargan antes'); }
+		// el ojo de Remiendo: colgando hasta que se lo cosen, sin verse mientras tanto
+		const cose = ele => { const v = A.limpiar({}), O = []; v.superados = ['umbra/faroles']; v.banderas = {oso: 'busca'}; v.objetos = ['boton', 'hilo', 'aguja']; v.vistas = Object.assign({}, todas); const S = N.crear('t1_c1_convocatoria', 'repetir', v, {nodo: 'umbra/molen'}); let p, n = 0; NU.S = S; NU.mentor = ''; while (!S.fin && n++ < 99 && (p = N.avanzar(S))) { if (p.tipo === 'elige') { N.elegir(S, ele); continue; } if (p.tipo === 'di') { NU.mentor = NU.mentorDe(p); O.push([p.t, NU.mentor && NU.rutaMentor(NU.mentor).split('/').pop()]); } } return O; };
+		[0, 1].forEach(ele => { const O = cose(ele), de = t => O.find(x => x[0].indexOf(t) === 0)[1]; eq([de('¡El botón!'), de(ele ? '¡Quedó chuecoso!' : 'No le duele.'), de('Remiendo mira a'), de('¿Jugamos? Remiendo')], ['remiendo.webp', '', 'remiendo_cosido.webp', 'remiendo_cosido.webp']); });
+		const R = 'practica_novato_del_torneo', b = mira(R, 'antes', {[R + ':antes']: 5}, 0); cierto(b.some(x => x[1] === 'brizna')); vistos.add('brizna'); for (let k = 0; k < 5; k++) cierto(!mira(R, 'antes', {[R + ':antes']: k}, 0).some(x => x[1]), 'Brizna, sin salir de la olla');
+		eq(Object.keys(D).map(q => D[q]).filter(m => !vistos.has(m)), [], 'nunca se ven');
+	} finally { NU.S = viejo[0]; NU.mentor = viejo[1]; }
 });
 
 prueba('novela: el personaje aludido pone cara al oír la respuesta y nadie habla tapado por otro', () => {

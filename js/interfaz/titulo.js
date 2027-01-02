@@ -50,6 +50,7 @@ Game.Titulo = {
 		if (nombre === "cpu") T.rellenarNiveles();   // récord y candados al día
 		if (nombre === "pruebas") T.rellenarPruebas();
 		if (nombre === "opciones") T.textoBorrar("Borrar progreso");
+		if (nombre === "invocador" && T.el("titulo-premios")) T.el("titulo-premios").hidden = !Game.Premios.hay();   // lo que no se tiene no sale en el menú
 		if (nombre === "aprender" && Game.Tutorial && Game.Tutorial.actualizarMarcas) {   // lista de lecciones con ✓, progreso «n de N» y la primera sin hacer seleccionada
 			var primera = Game.Tutorial.actualizarMarcas();
 			if (typeof primera === "number" && primera >= 0) T.indice = primera;

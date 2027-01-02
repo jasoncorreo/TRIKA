@@ -70,6 +70,9 @@ Por el camino llega Bardin, con dos tazas humeantes.
 [fin]
 
 === derrota
+[si: superado hielo y superado fuego]
+[mentor aquí: vesna]
+[fin]
 [fondo: glaciar]
 [música: hielo]
 [entra: Vesna (neutral) derecha]
@@ -77,6 +80,9 @@ Vesna: Era previsible. No es un insulto; casi todo lo es.
 Ulu (habla): Mira el elemento de la casilla antes del número. Un 1 de menos decide.
 
 === repetir
+[si: superado hielo y superado fuego]
+[mentor aquí: vesna]
+[fin]
 [fondo: glaciar]
 [música: hielo]
 [entra: Vesna (neutral) derecha]

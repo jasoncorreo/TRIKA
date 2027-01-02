@@ -23,7 +23,10 @@
 	function crear(Engine, catalogo, opciones) {
 		opciones = opciones || {};
 		var maxMana = opciones.maxMana || (Engine.DEFAULT_RULES && Engine.DEFAULT_RULES.MAX_DECK_MANA) || 300;
-		var disponible = opciones.disponible || function() { return true; };
+		var existe = opciones.disponible || function() { return true; }, solo = null;
+		function disponible(id) { return existe(id) && (!solo || !!solo[id]); }
+		/** Hace f() como si solo existieran las cartas de `set` ({id: true}; null = todas): un mazo propio sale del Álbum (Yei, 1-ene-2027). */
+		function con(set, f) { var antes = solo; solo = set || null; try { return f(); } finally { solo = antes; } }
 		var elementos = Object.keys(Engine.ELEMENTS);   // NEUTRAL, FUEGO, AGUA...
 		/** Mínimo de cartas de un mazo legal con esas reglas (por defecto las del motor: MIN_DECK_CARDS, 33). */
 		function minimoDe(reglas) {
@@ -101,7 +104,8 @@
 		function puedeAnadir(ids, id) {
 			var c = porId[id];
 			if (!c) return {ok: false, razon: "desconocida", mensaje: "La carta " + id + " no existe en el catálogo."};
-			if (!disponible(id)) return {ok: false, razon: "noDisponible", mensaje: "La carta " + id + " aún no está disponible: todavía no tiene criatura."};
+			if (!existe(id)) return {ok: false, razon: "noDisponible", mensaje: "La carta " + id + " aún no está disponible: todavía no tiene criatura."};
+			if (!disponible(id)) return {ok: false, razon: "album", mensaje: "La carta " + id + " no está en tu Álbum: los mazos salen de las cartas que tienes."};
 			if (ids.indexOf(id) >= 0) return {ok: false, razon: "repetida", mensaje: "La carta " + id + " ya está en el mazo: no se admiten repetidas."};
 			var mana = validar(ids).mana;
 			if (mana + c.mana > maxMana)
@@ -132,7 +136,7 @@
 		}
 
 		/**
-		 * Hace legal un mazo: quita los ids desconocidos, las cartas no disponibles y las repetidas y, si aún pasa del maná máximo, quita las últimas
+		 * Hace legal un mazo: quita los ids desconocidos, las cartas no disponibles (o fuera del Álbum, dentro de `con`) y las repetidas y, si aún pasa del maná máximo, quita las últimas
 		 * cartas añadidas hasta que quepa. @return {{ids: number[], quitadas: number, mensaje: string}}
 		 */
 		function legalizar(ids) {
@@ -140,7 +144,7 @@
 			var mana = validar(r).mana, n = r.length;
 			while (mana > maxMana && r.length) mana -= porId[r.pop()].mana;
 			var quitadas = ids.length - r.length;
-			return {ids: r, quitadas: quitadas, mensaje: quitadas ? "Se quitaron " + quitadas + " cartas (" + (ids.length - n) + " repetidas, desconocidas o no disponibles y " +
+			return {ids: r, quitadas: quitadas, mensaje: quitadas ? "Se quitaron " + quitadas + " cartas (" + (ids.length - n) + " repetidas, desconocidas o que no puedes usar y " +
 				(n - r.length) + " por exceso de maná): " + r.length + " cartas, " + mana + " de " + maxMana + "." : "El mazo ya era legal."};
 		}
 
@@ -347,7 +351,7 @@
 		return {
 			maxMana: maxMana, minimoDe: minimoDe, elementos: elementos, cartas: cartas, porId: porId, manaDe: manaDe, validar: validar, legalidad: legalidad, hacerLegal: hacerLegal, puedeAnadir: puedeAnadir,
 			anadir: anadir, quitar: quitar, quitarRepetidas: quitarRepetidas, legalizar: legalizar, rellenarAlAzar: rellenarAlAzar, estadisticas: estadisticas,
-			filtrar: filtrar, exportar: exportar, importar: importar
+			filtrar: filtrar, con: con, exportar: exportar, importar: importar
 		};
 	}
 

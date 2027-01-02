@@ -32,7 +32,7 @@ prueba('al empezar solo se ve Greenland y se adivina un lugar; ganar descubre lo
 	let h = U.htmlMapa('umbra', v, 'umbra/molen'); cierto(/Greenland/.test(h) && /Luces entre las nubes, entre nubes/.test(h) && !/farol|Greta|Cruce|Pozas|Ferrum|Claro|Atajo|Vivero/i.test(h.replace(/data-lugar="[^"]*"/g, '')), 'el mapa delata lugares');
 	gana('umbra/molen', 'milo'); v = A.leer(); eq([sabe('descubierto', v), sabe('avistado', v), v.zonas], [['faroles', 'molen'], ['molino_greta'], ['umbra/molen']]);
 	gana('umbra/faroles', 'tam'); gana('umbra/molino_greta', 'greta'); v = A.leer(); eq([sabe('descubierto', v), sabe('avistado', v)], [['cruce', 'faroles', 'molen', 'molino_greta', 'pozas'], ['camino', 'vivero']]);
-	gana('umbra/cruce', 'bram_kessel'); v = A.leer(); eq([T.conocimiento('umbra/vivero', v), A.estado('umbra/vivero', v), A.requisito('umbra/vivero', v)], ['descubierto', 'cerrado', 'Supera antes Camino a Ferrum.'], 'se ve, pero no se pasa');
+	gana('umbra/cruce', 'bram_kessel'); v = A.leer(); eq([T.conocimiento('umbra/vivero', v), A.estado('umbra/vivero', v), A.requisito('umbra/vivero', v)], ['avistado', 'cerrado', 'Supera antes Camino a Ferrum.'], 'se adivina, pero no se nombra hasta llegar');
 	eq(T.nombre('umbra/claro', v), 'un lugar que aún no has visto');
 });
 
@@ -52,7 +52,7 @@ prueba('lo descubierto no vuelve a cubrirse: ni al recargar, ni al perder, ni en
 
 prueba('guardado formato 2: se conserva todo y lo que ya se veía queda descubierto, sin animarlo; quien no pisó Umbra la encuentra entre nubes', () => {
 	const v2 = {formato: 2, superados: ['umbra/molen'], previos: [], lugar: 'umbra/molen', nudos: 77, hitos: [], vistas: {'t1_c1_convocatoria:antes': 1}, npcs: {milo: {v: 1}}, codice: ['astilla'], travesia: 1};
-	let v = guardado(v2); eq([v.formato, v.nudos, v.superados, v.lugar, v.codice, v.nuevos], [3, 77, ['umbra/molen'], 'umbra/molen', ['astilla'], []]); eq(sabe('descubierto', v), A.ids('umbra').filter(id => !A.nodo(id).abre).map(id => id.slice(6)).sort()); eq(T.claros('umbra', v).nuevos, []); cierto(v.zonas.length >= 6);
+	let v = guardado(v2); eq([v.formato, v.nudos, v.superados, v.lugar, v.codice, v.nuevos], [3, 77, ['umbra/molen'], 'umbra/molen', ['astilla'], []]); eq(v.descubiertos.filter(x => /^umbra/.test(x)).sort(), A.ids('umbra').filter(id => !A.nodo(id).abre).sort()); eq(sabe('descubierto', v), ['faroles', 'molen'], 'y solo se nombra donde ya se puede ir'); eq(T.claros('umbra', v).nuevos, []); cierto(v.zonas.length >= 6);
 	A.guardar(v); eq(JSON.parse(almacen['trika.aventura']).formato, 3); const w = A.leer(); eq(w.descubiertos.slice().sort(), v.descubiertos.slice().sort(), 'segunda lectura');
 	v = guardado({formato: 2, superados: ['agua'], nudos: 5}); eq([v.superados, sabe('descubierto', v), v.descubiertos.some(x => /^umbra/.test(x))], [['agua'], ['molen'], false]);
 	v = guardado({formato: 3, descubiertos: ['zz', 'umbra/faroles', 'umbra/faroles', 4], zonas: ['umbra/claro', 'umbra/molen'], nuevos: ['umbra/cruce', 'umbra/faroles'], destino: 'umbra/claro'}); eq([v.descubiertos, v.zonas, v.nuevos, v.destino], [['umbra/faroles'], ['umbra/molen'], ['umbra/faroles'], '']);
@@ -86,7 +86,7 @@ prueba('nubes: sin pantalla no fallan; con movimiento reducido se abren de golpe
 
 prueba('al empezar, del mundo solo se ve el Bosque; terminar Umbra descubre su entorno; el primer Nexo enseña la Arena con su barrera', () => {
 	limpio(); let v = A.leer(); const mundo = c => A.ids('').filter(id => T.conocimiento(id, v) === c).sort(); eq([mundo('descubierto'), mundo('avistado')], [['bosque'], ['agua', 'nexoO', 'veneno']]);
-	v.superados = ['umbra/molen', 'umbra/faroles', 'umbra/molino_greta', 'umbra/cruce', 'umbra/camino']; v.hitos = ['rumbo_a_ferrum']; T.revisar(v); eq(mundo('descubierto'), ['agua', 'bosque', 'nexoO', 'rayo', 'veneno']); cierto(T.conocimiento('arena', v) !== 'descubierto');
+	v.superados = ['umbra/molen', 'umbra/faroles', 'umbra/molino_greta', 'umbra/cruce', 'umbra/camino']; v.hitos = ['rumbo_a_ferrum']; T.revisar(v); eq(mundo('descubierto'), ['agua', 'bosque', 'nexoO'], 'a donde no se ha llegado no se le pone nombre'); eq([T.nombre('rayo', v), T.nombre('veneno', v)], ['Relámpagos sin trueno', 'Una mancha violeta']); cierto(T.conocimiento('arena', v) !== 'descubierto');
 	v.superados.push('nexoO'); T.revisar(v); eq(T.conocimiento('arena', v), 'descubierto'); eq(T.sellos('arena', v).map(x => x.encendido), [true, false, false]); cierto(v.nuevos.indexOf('sello:nexoO') >= 0 && /Ya brilla el del Nexo del Oeste\./.test(U.htmlPanel('arena', v)));
 	let h = U.htmlMapa('', v, 'bosque'); cierto(/av-barrera"/.test(h) && h.split('sello_1').length === 2 && h.split('sello_0').length === 3, 'un sello encendido'); v.superados.push('nexoN', 'nexoE'); T.revisar(v); cierto(/av-barrera completa/.test(U.htmlMapa('', v, 'bosque')), 'se ve deshacerse'); T.ensenado('', v); cierto(!/av-barrera/.test(U.htmlMapa('', v, 'bosque')) && A.estado('arena', v) === 'abierto', 'sin barrera'); T.revisar(v); eq(v.nuevos.filter(x => /sello/.test(x)), [], 'una sola vez');
 });
@@ -118,7 +118,7 @@ prueba('condiciones: y, o, lugar, llave, paso, bandera, mano, decisión y hazañ
 
 prueba('guardado de la fase 1 (contenido 1): Umbra sigue como estaba; el mundo y Ferrum, ya vistos, quedan descubiertos sin animarse; las llaves se anuncian', () => {
 	const v1 = {formato: 3, contenido: 1, superados: ['umbra/molen', 'umbra/faroles'], descubiertos: ['umbra/molen', 'umbra/faroles', 'umbra/molino_greta'], zonas: ['umbra/molen', 'umbra/faroles'], nuevos: ['umbra/molino_greta'], vistas: {'prologo:antes': 1}, lugar: 'umbra/faroles', nudos: 9}; let v = guardado(v1);
-	eq([v.contenido, v.nuevos, v.nudos, sabe('descubierto', v)], [2, ['umbra/molino_greta'], 9, ['faroles', 'molen', 'molino_greta']]); cierto(A.ids('').every(id => A.nodo(id).abre || T.conocimiento(id, v) === 'descubierto'), 'el mundo ya se había visto'); cierto(!v.descubiertos.some(x => /^ferrum|^isla/.test(x)), 'Ferrum y la isla, no'); T.revisar(v); eq(v.nuevos.filter(x => /:/.test(x)), ['llave:niebla']); eq(A.limpiar(JSON.parse(JSON.stringify(v))), v, 'segunda lectura');
+	eq([v.contenido, v.nuevos, v.nudos, sabe('descubierto', v)], [2, ['umbra/molino_greta'], 9, ['faroles', 'molen', 'molino_greta']]); cierto(A.ids('').every(id => A.nodo(id).abre || v.descubiertos.indexOf(id) >= 0), 'el mundo ya se había visto'); cierto(!v.descubiertos.some(x => /^ferrum|^isla/.test(x)), 'Ferrum y la isla, no'); T.revisar(v); eq(v.nuevos.filter(x => /:/.test(x)), ['llave:niebla']); eq(A.limpiar(JSON.parse(JSON.stringify(v))), v, 'segunda lectura');
 	eq(guardado({formato: 3, contenido: 1}).descubiertos, [], 'quien no empezó, lo encuentra todo cubierto'); v = guardado({formato: 3, contenido: 2, pasos: ['puente', 'x', 5], llaves: ['rocas', 'toString'], sellos: ['nexoO', 'zz'], nuevos: ['paso:puente', 'paso:vado', 'llave:rocas', 'sello:zz', 'cosa:x', 'constructor:a']}); eq([v.pasos, v.llaves, v.sellos, v.nuevos], [['puente'], ['rocas'], ['nexoO'], ['paso:puente', 'llave:rocas']], 'lo dañado se ignora');
 });
 

@@ -1,10 +1,10 @@
 // Generado por tools/personajes_arte.js (npm run personajes). No editar a mano.
-// {id del NPC: {alto: altura relativa en pantalla, e: expresiones con imagen, c: 1 si tiene cara para el cuadro del torneo}}; archivos: img/aventura/personajes/<id>_<expresión>.webp e img/aventura/caras/<id>.webp
+// {id del NPC: {alto: altura relativa en pantalla, e: expresiones con imagen, c: 1 si tiene cara para el cuadro del torneo, v: otros dibujos suyos, {nombre: expresiones}, h: los que tienen otra altura}}; archivos: img/aventura/personajes/<id>_<expresión>.webp (o <id>-<nombre>_<expresión>.webp) e img/aventura/caras/<id>.webp
 var Game = Game || {};
 Game.PERSONAJES_ARTE = {
 	alistair: {"alto":1.06,"e":["neutral","alegre"],"c":1},
 	ambar: {"alto":1.08,"e":["neutral","alegre"],"c":1},
-	anunciador: {"alto":1,"e":["neutral","alegre"],"c":1},
+	anunciador: {"alto":1,"e":["neutral","alegre","tristeza","duda"],"c":1},
 	belladonna_flamel: {"alto":1,"e":["neutral","alegre","sorpresa","tristeza","duda"],"c":1},
 	billy: {"alto":1.04,"e":["neutral","alegre"],"c":1},
 	bram_kessel: {"alto":1,"e":["neutral","alegre","enojo","sorpresa","tristeza","duda"]},
@@ -12,6 +12,7 @@ Game.PERSONAJES_ARTE = {
 	candy_pop: {"alto":1.02,"e":["neutral","alegre"],"c":1},
 	cassandra: {"alto":1,"e":["neutral","alegre","sorpresa","tristeza","duda"],"c":1},
 	cedric: {"alto":1.04,"e":["neutral","alegre","sorpresa","tristeza","duda"],"c":1},
+	celia: {"alto":1,"e":["neutral","alegre","sorpresa","duda"]},
 	cirel: {"alto":0.86,"e":["neutral","alegre","enojo","sorpresa","tristeza","duda"]},
 	coralie_fisher: {"alto":1.02,"e":["neutral","alegre","sorpresa","tristeza","duda"],"c":1},
 	corvin_dast: {"alto":1.06,"e":["neutral","alegre","enojo","sorpresa","tristeza","duda"]},
@@ -28,7 +29,7 @@ Game.PERSONAJES_ARTE = {
 	invocador_viento: {"alto":1.02,"e":["neutral","alegre","enojo","sorpresa","tristeza","duda"]},
 	invocadora_tormentas: {"alto":0.98,"e":["neutral","alegre","enojo","sorpresa","tristeza","duda"]},
 	isaura_cobre: {"alto":1.04,"e":["neutral","alegre","enojo","sorpresa","tristeza","duda"],"c":1},
-	ivo_sarn: {"alto":1,"e":["neutral","alegre","enojo","sorpresa","tristeza","duda"]},
+	ivo_sarn: {"alto":1,"e":["neutral","alegre","enojo","sorpresa","tristeza","duda"],"v":{"mano":["tristeza"],"pluma":["neutral","alegre","tristeza","duda"]},"h":{"mano":1.138}},
 	lazuli: {"alto":1.04,"e":["neutral","alegre"],"c":1},
 	locke: {"alto":1,"e":["neutral","alegre","sorpresa","tristeza","duda"],"c":1},
 	lord_gideon: {"alto":1.1,"e":["neutral","alegre"],"c":1},
@@ -57,7 +58,8 @@ Game.PERSONAJES_ARTE = {
 	ruby_holloway: {"alto":1,"e":["neutral","alegre","sorpresa","tristeza","duda"],"c":1},
 	rugo: {"alto":1.02,"e":["neutral","alegre"],"c":1},
 	rusty_hamish: {"alto":1.1,"e":["neutral","alegre","sorpresa","tristeza","duda"],"c":1},
-	sparky: {"alto":0.94,"e":["neutral","alegre"],"c":1},
+	sparky: {"alto":0.94,"e":["neutral","alegre","sorpresa","tristeza"],"c":1},
+	tabitha: {"alto":1,"e":["neutral","alegre","sorpresa","duda"]},
 	tam: {"alto":0.8,"e":["neutral","alegre","enojo","sorpresa","tristeza","duda"]},
 	tesa: {"alto":0.95,"e":["neutral","alegre","enojo","sorpresa","tristeza","duda"]},
 	thomas_vance: {"alto":1.1,"e":["neutral","alegre","sorpresa","tristeza","duda"],"c":1},
@@ -68,10 +70,11 @@ Game.PERSONAJES_ARTE = {
 	ventisca: {"alto":1.08,"e":["neutral","alegre"],"c":1},
 	vesna: {"alto":1,"e":["neutral","alegre","enojo","sorpresa","tristeza","duda"]}
 };
-/** Imagen de un NPC con esa expresión; si falta, la neutral; si no tiene ninguna, "". */
-Game.personajeArte = function (id, expresion) {
-	var a = Game.PERSONAJES_ARTE[id];
+/** Imagen de un NPC con esa expresión; si falta, la neutral; si no tiene ninguna, "". dibujo: otro retrato suyo ([dibujo: …] en el guion), que nunca vuelve al de siempre porque le falte una cara. */
+Game.personajeArte = function (id, expresion, dibujo) {
+	var a = Game.PERSONAJES_ARTE[id], otro = dibujo && a && a.v && a.v[dibujo], caras;
 	if (!a) return "";
-	var e = a.e.indexOf(expresion) >= 0 ? expresion : a.e.indexOf("neutral") >= 0 ? "neutral" : a.e[0];
-	return e ? "img/aventura/personajes/" + id + "_" + e + ".webp" : "";
+	caras = otro || a.e;
+	var e = caras.indexOf(expresion) >= 0 ? expresion : caras.indexOf("neutral") >= 0 ? "neutral" : caras[0];
+	return e ? "img/aventura/personajes/" + id + (otro ? "-" + dibujo : "") + "_" + e + ".webp" : "";
 };

@@ -9,8 +9,8 @@
  */
 
 // <generado por tools/pwa.js (npm run pwa): no editar a mano>
-var VERSION = "010127.1920";
-var HUELLA_MEDIOS = "ec2ad53efa85";
+var VERSION = "010127.2319";
+var HUELLA_MEDIOS = "df2680bb1c2c";
 var PRECACHE = [
 	"basico/basico.css",
 	"basico/datos/ajustes.js",
@@ -41,6 +41,12 @@ var PRECACHE = [
 	"favicon-128.png",
 	"favicon.png",
 	"fonts/opensans-light-webfont.woff",
+	"img/aventura/acabados/aca_gemas_1.webp",
+	"img/aventura/acabados/aca_gemas_2.webp",
+	"img/aventura/acabados/aca_gemas_3.webp",
+	"img/aventura/acabados/aca_gemas_4.webp",
+	"img/aventura/acabados/aca_oro.webp",
+	"img/aventura/acabados/aca_plata.webp",
 	"img/aventura/dorso.webp",
 	"img/aventura/mentores/ulu.webp",
 	"img/board-mat.jpg",
@@ -61,6 +67,10 @@ var PRECACHE = [
 	"img/portal.png",
 	"img/special.png",
 	"img/tablero.webp",
+	"img/ulu/adornos/ulu_bufanda.webp",
+	"img/ulu/adornos/ulu_gafas.webp",
+	"img/ulu/adornos/ulu_gorro.webp",
+	"img/ulu/adornos/ulu_sombrero.webp",
 	"img/ulu/azul_canta.webp",
 	"img/ulu/azul_celebra.webp",
 	"img/ulu/azul_duda.webp",
@@ -118,6 +128,7 @@ var PRECACHE = [
 	"js/interfaz/mazos.js",
 	"js/interfaz/mis_estadisticas.js",
 	"js/interfaz/mochila.js",
+	"js/interfaz/murales.js",
 	"js/interfaz/nfc_ui.js",
 	"js/interfaz/novela_ui.js",
 	"js/interfaz/pista.js",
@@ -135,6 +146,7 @@ var PRECACHE = [
 	"js/juego/banco.js",
 	"js/juego/bazar.js",
 	"js/juego/central.js",
+	"js/juego/costura.js",
 	"js/juego/de_paso.js",
 	"js/juego/economia.js",
 	"js/juego/espejo.js",

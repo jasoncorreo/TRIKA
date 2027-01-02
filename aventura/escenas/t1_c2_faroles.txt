@@ -9,6 +9,7 @@ Tam (enojo): ¡Alto! Identifíquese. Es mi turno de guardia.
 Tam (neutral): Primero el oficial, por reglamento: Tam, farolero de este sendero.
 Lleva el pecho lleno de medallas. De cerca, son chapas de botella. El ojo morado sí es de verdad.
 Tam (enojo): ¡Cerilla! ¡Flanco izquierdo!
+[con mentor: Tam]
 Una polilla de papel da tres vueltas a su gorra y se le posa en el hombro derecho.
 Tam (neutral): Es exactamente la orden que le di.
 Tam (neutral): Seis faroles apagados. Y aparece alguien con una carta que brilla sola. ¡Sospechoso!

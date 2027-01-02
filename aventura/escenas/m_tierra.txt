@@ -59,6 +59,7 @@ Apoya las manos en las rodillas para levantarse. Hoy le cuesta un poco más que 
 Le ofreces tu cantimplora. La mitad.
 El viejo te observa. Mira la cantimplora. Vuelve a mirarte, como si recordara a alguien.
 Dunecaller (alegre): Buen trato.
+[con mentor: invocador_desierto]
 Bebe un sorbo y acepta tu mano. Heru, su jerbo, da dos saltitos en lo alto de la duna.
 
 === derrota

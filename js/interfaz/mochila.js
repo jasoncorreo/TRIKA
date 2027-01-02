@@ -9,6 +9,7 @@ Game.MochilaUI = {
 	/** Dibujos de lo que no es adorno: mapa, llave, billetes y trastos. */
 	icono: function(id) {
 		var d = {
+			revision: '<rect x="12" y="24" width="40" height="30" rx="4" fill="#8a5a34" stroke="#3a2414" stroke-width="2.5"/><path d="M12 24h40l-6-12H18z" fill="#a8733c" stroke="#3a2414" stroke-width="2.5" stroke-linejoin="round"/><path d="M12 34h40M12 44h40M25 24v30M39 24v30" stroke="#3a2414" stroke-width="2"/><g fill="#e8c06a"><circle cx="18.5" cy="29" r="1.800"/><circle cx="32" cy="29" r="1.800"/><circle cx="45.500" cy="29" r="1.800"/><circle cx="18.500" cy="39" r="1.800"/><circle cx="32" cy="39" r="1.800"/><circle cx="45.500" cy="39" r="1.800"/><circle cx="18.500" cy="49" r="1.800"/><circle cx="32" cy="49" r="1.800"/><circle cx="45.500" cy="49" r="1.800"/></g><path d="M20 18c8-8 16 4 26-6" fill="none" stroke="#ffe08a" stroke-width="2.500" stroke-linecap="round"/>',
 			lectura: '<rect x="8" y="16" width="24" height="36" rx="3" transform="rotate(-14 20 34)" fill="#8f2f3c" stroke="#3a1218" stroke-width="2"/><rect x="32" y="16" width="24" height="36" rx="3" transform="rotate(14 44 34)" fill="#8f2f3c" stroke="#3a1218" stroke-width="2"/><rect x="20" y="11" width="24" height="38" rx="3" fill="#efe2c0" stroke="#5a3b22" stroke-width="2.5"/><path d="M32 18v20M25 22h14M25 22l-4 9h8zM39 22l-4 9h8z" fill="none" stroke="#8a5a24" stroke-width="2" stroke-linejoin="round"/>',
 			mapa: '<path d="M8 14l16-5 16 5 16-5v41l-16 5-16-5-16 5z" fill="#e6cf9a" stroke="#6d4c25" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 9v41M40 14v41" stroke="#b08a50" stroke-width="2"/><path d="M13 40c8-2 9-12 18-11s9 5 12 3" fill="none" stroke="#6d4c25" stroke-width="2.5" stroke-dasharray="4 3"/><path d="M43 24l8 9M51 24l-8 9" stroke="#b23f3a" stroke-width="4" stroke-linecap="round"/>',
 			llave: '<circle cx="20" cy="22" r="11" fill="none" stroke="#d9a94c" stroke-width="6"/><path d="M28 30l24 24M44 46l6-6M38 40l5-5" stroke="#d9a94c" stroke-width="6" stroke-linecap="round"/><circle cx="20" cy="22" r="4" fill="#8a5a24"/>',
@@ -58,19 +59,25 @@ Game.MochilaUI = {
 			.concat(v.compras.map(function(id) { var x = B.de("llaves", id); return "<li>" + M.icono("llave") + "<div><b>" + esc(x.nombre) + "</b><br><small>" + esc(x.texto) + "</small></div></li>"; }));
 		return l.length ? '<section><h3>Mapas y llaves</h3><ul class="mo-lista">' + l.join("") + "</ul></section>" : "";
 	},
+	/** Cartas rotas que esperan a Tabitha y lo que les falta. */
+	htmlRotas: function(v) {
+		var esc = Game.Tutorial.esc, C = Game.Costura, l = C.pendientes(v);
+		return l.length ? '<section><h3>Por coser</h3><ul class="mo-lista">' + l.map(function(x) { return "<li>" + C.mitades(Game.AlbumUI.mini((Game.CRIATURA_DE[x.id] || {}).id)) + "<div><b>" + esc(x.nombre) + "</b><br><small>" + esc(C.falta(x)) + (x.hebra ? " " + (Game.Nombres.sabe("tabitha", v) ? "Tabitha puede coserla." : "Falta alguien que cosa.") : "") + "</small></div></li>"; }).join("") + "</ul></section>" : "";
+	},
 	htmlEncargos: function(v) {
 		var esc = Game.Tutorial.esc, l = v.objetos.map(function(id) { return Game.Objetos.buscar(id); }).filter(Boolean);
 		return l.length ? '<section><h3>Encargos</h3><ul class="mo-lista">' + l.map(function(o) { return "<li>" + Game.TiendaUI.icono(o.id) + "<div><b>" + esc(o.nombre) + "</b><br><small>" + esc(o.texto) + "</small></div></li>"; }).join("") + "</ul></section>" : "";
 	},
 	/** Los adornos comprados o ganados, para ponérselos y quitárselos. */
 	htmlAdornos: function(v) {
-		var M = Game.MochilaUI, esc = Game.Tutorial.esc, h = ["<section><h3>Adornos</h3>" + (v.adornos.length ? "<p>Lo que te pongas se ve en todos los modos de juego, y solo en tu pantalla.</p>" : "<p>Todavía no tienes ninguno. Hay tableros, fundas, bordes, álbumes, vitrinas, medalleros y alguna cosa para " + esc(Game.GUIDE_NAME) + ".</p>")];
-		if (v.adornos.length && !Game.Adornos.activos()) h.push('<p class="av-falta">Los adornos están apagados en Opciones → Efectos y ayudas.</p>');
+		var M = Game.MochilaUI, esc = Game.Tutorial.esc, h = ["<section><h3>Adornos</h3><p>Lo que te pongas se ve en todos los modos de juego, y solo en tu pantalla.</p>"];
+		if (!v.adornos.length) return "";
+		if (!Game.Adornos.activos()) h.push('<p class="av-falta">Los adornos están apagados en Opciones → Efectos y ayudas.</p>');
 		Game.Adornos.TIPOS.forEach(function(tipo) {
 			var l = v.adornos.map(function(id) { return Game.Bazar.de("adornos", id); }).filter(function(a) { return a.tipo === tipo; });
 			if (l.length) h.push("<h4>" + esc(Game.Adornos.NOMBRE[tipo]) + '</h4><div class="mo-adornos">' + l.map(function(a) {
 				var si = Game.Adornos.elegido(tipo) === a.id;
-				return '<button type="button" data-av="adorno" data-npc="' + a.id + '" aria-pressed="' + si + '" title="' + esc(a.texto) + '">' + M.muestra(a) + "<b>" + esc(a.nombre) + "</b><span>" + (si ? "Puesto" : "Ponértelo") + "</span></button>";
+				return '<button type="button" data-av="adorno" data-npc="' + a.id + '" aria-pressed="' + si + '" title="' + esc(a.texto) + '">' + M.muestra(a) + "<b>" + esc(a.nombre) + "</b><span>" + (a.tipo === "caja" ? (si ? "En todos tus mazos" : "Para todos tus mazos") : si ? "Puesto" : "Ponértelo") + "</span></button>";
 			}).join("") + "</div>");
 		});
 		return h.join("") + "</section>";
@@ -86,19 +93,19 @@ Game.MochilaUI = {
 	html: function(v) {
 		var M = Game.MochilaUI, B = Game.Bazar, D = Game.BAZAR, A = Game.Aventura, esc = Game.Tutorial.esc, h = [], t, l, tipos = Object.keys(D.billetes).filter(function(x) { return v.billetes[x]; });
 		h.push('<div class="av-diario mochila"><header><h2>Mochila</h2><button type="button" data-av="cerrar-diario">Volver al mapa</button></header>');
-		h.push("<section><h3>Billetes</h3>" + (tipos.length ? "" : "<p>No te queda ninguno. En las tiendas los hay de tren, de barco y de barco volador: te llevan de golpe a lugares que ya conoces.</p>"));
+		if (tipos.length) h.push("<section><h3>Billetes</h3>");   // lo que no se tiene no sale (Yei, 1-ene-2027)
 		tipos.forEach(function(x) {
 			l = B.destinos(x, v);
 			h.push('<div class="mo-billete">' + M.icono(x) + "<div><p><b>" + esc(D.billetes[x].nombre) + "</b> × " + v.billetes[x] + "</p>" + (l.length ? '<div class="mo-destinos">' + l.map(function(id) {
 				return '<button type="button" data-av="billete" data-npc="' + x + "|" + id + '">' + esc(A.nodo(id).nombre) + "</button>";
 			}).join("") + "</div>" : "<p>Ahora mismo no lleva a ningún sitio donde no estés ya.</p>") + "</div></div>");
 		});
-		h.push("</section>");
+		if (tipos.length) h.push("</section>");
 		t = Game.Album.espacio(null, v.album);
 		h.push("<section><h3>Tu Álbum</h3><p>" + (t.guardadas ? (t.guardadas === 1 ? "Hay 1 carta en depósito" : "Hay " + t.guardadas + " cartas en depósito") + ": Nell guarda lo que no cabe. En las tiendas venden páginas nuevas." : t.libres ? (t.libres === 1 ? "Queda sitio para 1 carta más." : "Queda sitio para " + t.libres + " cartas más.") : "No queda sitio. En las tiendas venden páginas nuevas.") +
-			(v.album.m ? " Tienes " + (v.album.m === 1 ? "un estuche" : v.album.m + " estuches") + " de mazo." : "") + "</p>" + M.htmlLibros(v) + "</section>");
+			(v.album.c ? " Tienes " + (v.album.c + 1) + " cajas de mazo." : "") + "</p>" + M.htmlLibros(v) + "</section>");
 		if (v.bolsa) h.push('<section><h3>Bolsa para el pasaje</h3><ul class="mo-lista"><li>' + M.icono("bolsa") + "<div><b>" + Game.Economia.cr(v.bolsa) + "</b><br><small>La guarda " + esc(Game.GUIDE_NAME) + ". Solo paga el viaje a Ferrum.</small></div></li></ul></section>");
-		return h.join("") + M.htmlMapas(v) + M.htmlEncargos(v) + M.htmlAdornos(v) + M.htmlRecuerdos(v) + "</div>";
+		return h.join("") + M.htmlMapas(v) + M.htmlRotas(v) + M.htmlEncargos(v) + M.htmlAdornos(v) + M.htmlRecuerdos(v) + "</div>";
 	},
 
 	/** Sonido de cada viaje. */

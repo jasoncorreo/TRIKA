@@ -13,7 +13,7 @@ const gana = (v, o) => { A.guardar(v); const id = A.todos().find(x => /abierto|s
 
 prueba('datos: cada medalla se mide, tiene su grabado y sus tres metales existen', () => {
 	eq(G.MEDALLAS.map(m => m.id).sort(), Object.keys(M.MIDE).sort(), 'medidas'); eq(Object.keys(M.GRABADO).sort(), Object.keys(M.MIDE).sort(), 'grabados');
-	[1, 2, 3].forEach(n => cierto(fs.existsSync(path.join(raiz, M.imagen(n))), M.imagen(n))); cierto(G.MEDALLAS.length <= 16, 'en el medallero caben 16');
+	[1, 2, 3].forEach(n => cierto(fs.existsSync(path.join(raiz, M.imagen(n))), M.imagen(n))); cierto(G.MEDALLAS.length <= 20, 'en el medallero caben 20');
 	const v = limpio(); G.MEDALLAS.forEach(m => eq(M.nivel(m, v), 0, 'quien empieza no tiene ' + m.id));
 });
 prueba('se ganan jugando, suben de metal, no se pierden y se guardan', () => {
@@ -31,16 +31,16 @@ prueba('se anuncian: una a una, y juntas si llegan muchas', () => {
 	eq(M.frases([]), []); eq(M.frases(undefined), []); eq(M.frases([{nombre: 'Mano firme', metal: 'plata'}]), ['Medalla de plata: Mano firme']); eq(M.frases([1, 2, 3].map(() => ({nombre: 'x', metal: 'oro'}))).length, 1);
 });
 prueba('Premios: sin muebles, sueltas y con pocas siluetas; con ellos, en la vitrina y el medallero; nunca totales', () => {
-	const v = limpio(); cierto(/Aún no tienes ninguna/.test(P.html.medallas(v))); v.medallas = {duelos: 1, paz: 3}; v.codice = ['copa', 'llave', 'mapa', 'farol'].filter(x => G.Codice.buscar(x)); P.medalla = 'paz';
+	const v = limpio(); cierto(/Aún no tienes ninguna/.test(P.html.medallas(v)) && !/sombra/.test(P.html.medallas(v))); v.medallas = {duelos: 1, paz: 3}; v.codice = ['copa', 'llave', 'mapa', 'farol'].filter(x => G.Codice.buscar(x)); P.medalla = 'paz';
 	let h = P.html.medallas(v); eq((h.match(/data-av="medalla"/g) || []).length, 2); eq((h.match(/sombra/g) || []).length, M.SOMBRAS); cierto(/Que descansen/.test(h) && /Medalla de oro/.test(h) && !/cambiará de metal/.test(h));
 	v.adornos = ['vit_nogal', 'med_terciopelo']; A.guardar(v); cierto(W.poner('vit_nogal', v.adornos) && W.poner('med_terciopelo', v.adornos));
-	h = P.html.medallas(v); cierto(/muebles\/med_terciopelo/.test(h) && !/sombra/.test(h), 'colgadas'); h = P.html.trofeos(v); cierto(/muebles\/vit_nogal/.test(h)); eq((h.match(/vt-pieza/g) || []).length, v.codice.length);
+	h = P.html.medallas(v); cierto(/muebles\/med_terciopelo/.test(h) && !/sombra/.test(h), 'colgadas'); h = P.html.trofeos(v); cierto(/muebles\/vit_nogal/.test(h) && !/vista|\?\?\?/.test(h), 'solo lo ganado'); eq((h.match(/vt-pieza/g) || []).length, v.codice.length);
 	for (const q of [P.html.medallas(v), h]) cierto(!/\d+ ?(\/|de) ?\d+/.test(q.replace(/style="[^"]*"|<svg.*?<\/svg>/g, '')), 'sin totales'); P.medalla = ''; W.alternar(); cierto(!/muebles/.test(P.html.trofeos(v)), 'apagados, como siempre'); W.alternar();
 	cierto(G.CODICE.length <= G.Vitrina.BALDAS.length * G.Vitrina.POR_BALDA, 'caben todos los trofeos');
 });
 prueba('adornos pintados: cada uno con su archivo y ningún archivo de más; los tableros, lo más caro entre lo de diario', () => {
 	const L = G.BAZAR.adornos.filter(a => W.archivo(a.id)), usados = L.map(a => W.archivo(a.id)); usados.forEach(f => cierto(fs.existsSync(path.join(raiz, f)), f));
-	for (const d of ['fundas', 'albumes', 'tableros', 'muebles']) eq(fs.readdirSync(path.join(raiz, 'img/aventura', d)).filter(f => usados.indexOf('img/aventura/' + d + '/' + f) < 0), [], d);
+	for (const d of ['fundas', 'albumes', 'tableros', 'muebles', 'cajas']) eq(fs.readdirSync(path.join(raiz, 'img/aventura', d)).filter(f => f !== W.CAJA + '.webp' && usados.indexOf('img/aventura/' + d + '/' + f) < 0), [], d);
 	cierto(L.some(a => a.tipo === 'tablero') && L.some(a => a.tipo === 'album')); eq(W.tablero({drawImage() { throw new Error('sin tablero puesto no se dibuja'); }}), undefined);
 	const css = fs.readFileSync(path.join(raiz, 'styles.css'), 'utf8'); cierto(/prefers-reduced-motion: reduce\) \{ #album \.al-tapa \{ display: none/.test(css), 'la cubierta no se mueve con menos efectos');
 });

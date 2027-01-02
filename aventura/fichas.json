@@ -87,7 +87,7 @@
    {"si": "vence:candy_pop", "t": "Nadie sabe de qué son los caramelos rojos. A quien se comió uno le salieron pecas azules durante una semana, y pidió otro."}]},
   {"id": "ventisca", "oficio": "La que sonríe cuando pierde", "lugar": "Coliseo de la Campana", "paginas": [
    {"t": "Solo cree en el poder de las cartas. Se ríe cuando va perdiendo, y cuanto peor le va, más despacio se ríe. A sus rivales les quita las ganas de ir ganando."},
-   {"si": "vence:ventisca", "t": "Creció donde el invierno dura diez meses. Allí, dice, quien se enfada pierde el calor, así que aprendió a sonreír cuando las cosas se tuercen."}]},
+   {"si": "vence:ventisca", "t": "Creció donde el invierno dura diez meses. Allí, dice, quien se enfada pierde el calor, así que aprendió a sonreír cuando las cosas se tuercen. Al despedirse te da la mano. Está helada, y lleva guantes."}]},
   {"id": "rosalind", "oficio": "La que habla por los dos", "lugar": "Coliseo de la Campana", "paginas": [
    {"t": "Ama la belleza y tiene unos modales impecables. Habla muchísimo: de sus rosas, de tu jugada y de la que habría sido más elegante. Es hermana de Rowan, y también contesta por él."},
    {"si": "vence:rosalind", "t": "Los Blackwood cultivan rosas desde hace seis generaciones. Ella les habla para que crezcan. Rowan dice que crecen para no oírla. Bueno, lo dijo una vez."}]},
@@ -96,7 +96,7 @@
    {"si": "vence:ambar", "t": "Juega como Rugo, y los dos se llevan muy bien: entre ronda y ronda ven quién levanta más mesas. De momento van empatados."}]},
   {"id": "honey", "oficio": "La niña de miel", "lugar": "Coliseo de la Campana", "paginas": [
    {"t": "Dulce, literalmente dulce. Llama cariño a todo el mundo, también cuando te está ganando."},
-   {"si": "vence:honey", "t": "Viene con su abuela, que se sienta en la primera fila y teje. A quien haga trampas con Honey, la abuela le explica las reglas otra vez. Despacio."}]},
+   {"si": "vence:honey", "t": "Viene con su abuela, que se sienta en la primera fila y teje. Las alas se las hizo ella, y también las antenas. A quien haga trampas con Honey, la abuela le explica las reglas otra vez. Despacio."}]},
   {"id": "billy", "oficio": "El vaquero de la máscara", "lugar": "Coliseo de la Campana", "paginas": [
    {"t": "Habla como tejano y casi no se le entiende por la máscara de gas. Él cree que se explica perfectamente."},
    {"si": "vence:billy", "t": "Lleva la máscara porque sus propias cartas de veneno le dan alergia. Lo contó una vez, con todo detalle. Nadie entendió nada."}]},
@@ -178,6 +178,9 @@
    {"si": "vence:isaura_cobre", "t": "La campanita del cinturón es para que la grande no se sienta sola. Sin el auricular habla tan bajito que hay que acercarse. Por eso se lo pone."}]},
   {"id": "celia", "oficio": "Lectora de cartas", "edad": "70 años", "lugar": "De paso", "paginas": [
    {"t": "Monta su mesa en mitad del camino y baraja con los ojos cerrados. Lee las cartas a quien pague. No explica lo que sale, no lo corrige y no devuelve coronas."}]},
+  {"id": "tabitha", "oficio": "La reina de las cartas", "edad": "27 años", "lugar": "De paso", "paginas": [
+   {"t": "Habla tan bajito que hay que acercarse. Cose cartas y vende cajas, fundas y bordes. Lleva un costurero con cien cajones, y ninguna etiqueta dice la verdad. Es actriz. Con la gente le da vergüenza, así que ensaya los grandes dramas delante de las cartas."},
+   {"si": "bandera:cefiro=si", "t": "Conoce todas las cartas y a la criatura que guarda cada una, y habla con ellas sin ninguna vergüenza. Céfiro, su colibrí, le sujeta el hilo y aplaude. Cobra el hilo. La cura, nunca."}]},
   {"id": "quincy_tack", "oficio": "Buhonero de mapas", "edad": "48 años", "lugar": "De paso", "paginas": [
    {"t": "Lleva el forro del abrigo lleno de mapas y un bigote que termina en dos espirales. Los dibuja él. «Caros, sí. Falsos, jamais». Viaja con Prisa, un perezoso de carga que no la tiene. Se pierde en todas partes: siempre va hacia el puerto."},
    {"si": {"o": ["mapa:umbra/templo", "mapa:cala", "mapa:ferrum/desvan", "mapa:pozo"]}, "t": "Fue a buscar un tesoro una sola vez y llegó segundo. Desde entonces dibuja el camino y deja que vayan otros."}]},
@@ -229,6 +232,9 @@
    {"t": "Hace una sola pregunta, y el pantano solo se abre a quien contesta la verdad. A Varek se la hizo delante de ti. Necesitó tres respuestas."}]},
   {"id": "morlo", "de": "oren", "nombre": "Morlo", "que": "Una tortuga de piedra", "si": {"o": ["lugar:nexoO", "lugar:nexoE"]}, "paginas": [
    {"t": "Rastrilla el jardín diminuto que lleva en el caparazón y contesta siempre con otra pregunta. Oren dice que así aprendió lo poco que sabe."}]},
+  {"id": "cefiro", "de": "tabitha", "nombre": "Céfiro", "que": "Un colibrí con cola de pavo real", "si": "bandera:cefiro=si", "paginas": [
+   {"t": "Es el presentador de Tabitha, y todo su público cuando no hay nadie más. Le tira de la manga hasta que se sube a escena, y pide otra antes de que se baje. Solo se calla para coser: entonces sujeta el hilo con el pico."}
+  ]},
   {"id": "matamoscas", "de": "doxy", "nombre": "Matamoscas", "que": "Un sapo con sombrero", "paginas": [
    {"t": "No es un perro. No tolera la lactosa. Se lo ha dicho a Moxy mil veces. Es el ser más pesimista de todos los caminos, y casi siempre tiene razón."},
    {"si": "vence:doxy", "t": "Con su libro dibuja círculos de luz por los que se escapan de los líos. Él habría preferido pasar el día en casa."}]}

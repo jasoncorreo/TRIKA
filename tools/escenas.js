@@ -9,9 +9,9 @@ const POSTURAS = ['aliado', 'rival', 'neutral', 'desden', 'amenaza', 'enemigo'],
 const PERFIL = (() => { const G = {}; new Function('Game', fs.readFileSync(path.join(__dirname, '..', 'js/juego/perfil.js'), 'utf8'))(G); return G.Perfil.EJES; })();
 const MAX = {ulu: 90, dialogo: 170, narracion: 190, opcion: 60};
 // quien habla sin ser NPC: las guías astrales y la Voluntad. El nombre corto de un NPC también vale (Bram, Dast, Hob...).
-const VOCES = {matamoscas: 'Matamoscas', sibila: 'Sibila', volantin: 'Volantín', pyra: 'Pyra', tic: 'Tic', corax: 'Corax', zenit: 'Zenit', voluntad: 'La Voluntad', sombra: '???'};
+const VOCES = {matamoscas: 'Matamoscas', sibila: 'Sibila', volantin: 'Volantín', pyra: 'Pyra', tic: 'Tic', corax: 'Corax', zenit: 'Zenit', cefiro: 'Céfiro', voluntad: 'La Voluntad', sombra: '???'};
 // y cómo sale cada uno hasta que se oye su nombre (Game.Nombres); los personajes lo llevan en extras.json, `anonimo`
-const VOCES_ANONIMAS = {matamoscas: 'Sapo con sombrero', sibila: 'Serpiente', volantin: 'Ardilla voladora', pyra: 'Salamandra', tic: 'Grillo de bronce', corax: 'Cuervo de hierro', zenit: 'Halcón dorado'};
+const VOCES_ANONIMAS = {matamoscas: 'Sapo con sombrero', sibila: 'Serpiente', volantin: 'Ardilla voladora', pyra: 'Salamandra', tic: 'Grillo de bronce', corax: 'Cuervo de hierro', zenit: 'Halcón dorado', cefiro: 'Colibrí de colores'};
 // LAS CARTAS NO HABLAN (regla de Yei, 26-dic-2026): los espíritus sellados entran en escena como carta (su clave en extras.json, «cartas») y nunca dicen nada.
 // Se muestran con su luz, «apagada» o con «candado»; lo que sienten lo cuentan Ulu o la narración.
 // Tampoco tienen nombre propio (regla de Yei, misma fecha): en las escenas se escribe {clave} y aquí se cambia por el nombre de su criatura en la base ({caldera} = Water Elemental).
@@ -76,6 +76,8 @@ function compilar(texto, id, C, err, elecciones) {
 		if ((m = /^traves[ií]a (\d+)(\+?)$/.exec(c))) return r(['travesia', +m[1], m[2] ? 1 : 0]);
 		if ((m = /^venci[oó] (.+)$/.exec(c))) return r(['vencio', npc(m[1])]);
 		if ((m = /^conoce (.+)$/.exec(c))) return r(['conoce', quien(m[1])]);   // ya se ha oído su nombre
+		if (c === 'ya cosió Tabitha') return r(['cosida']);
+		if ((m = /^lugar (\S+)$/.exec(c))) return r(['lugar', nodo(m[1])]);   // donde ocurre una escena que sirve para varios sitios
 		if (/^tras derrota$/.test(c)) return r(['trasDerrota']);
 		if ((m = /^superado (\S+)$/.exec(c))) return r(['superado', nodo(m[1])]);
 		if ((m = /^alcanza (\S+)$/.exec(c))) { if (!C.pasajes[m[1]]) mal('no existe el pasaje «' + m[1] + '» (aventura/economia.json)'); return r(['pasaje', m[1]]); }
@@ -92,7 +94,7 @@ function compilar(texto, id, C, err, elecciones) {
 		if (PROHIBIDO.test(l)) mal('nombre que no puede salir: «' + PROHIBIDO.exec(l)[0] + '»');
 		if (/^\{[a-z_]+\}(?: \([^)]+\))?:/.test(l) && !/^\{guia\}/.test(l)) { mal('las cartas no hablan: lo que siente ' + l.split(/[ :]/)[0] + ' lo cuentan Ulu o la narración'); continue; }
 		if (l[0] !== '[') l = l.replace(/\{([a-z_]+)\}/g, (t, k) => { if (k === 'guia') return t; if (!C.nombreDe[k]) mal('no existe la carta de la historia «' + t + '»'); return C.nombreDe[k] || t; });
-		if ((m = /^===\s*(antes|victoria|derrota|repetir|otra_travesia|ronda[1-4]|presenta|fuera|campeon|lectura)(?::\s*(\S+))?\s*$/.exec(l))) {   // rondaN y presenta: el anunciador de un torneo; fuera y campeon: el veredicto de la jueza
+		if ((m = /^===\s*(antes|victoria|derrota|repetir|otra_travesia|ronda[1-4]|presenta|fuera|campeon|lectura|coser)(?::\s*(\S+))?\s*$/.exec(l))) {   // rondaN y presenta: el anunciador de un torneo; fuera y campeon: el veredicto de la jueza
 			if (pila.length > 1) mal('sección nueva con un bloque sin [fin]');
 			sec = m[1] + (m[2] ? ':' + (m[1] === 'victoria' && /^ronda[123]$/.test(m[2]) || m[1] === 'derrota' && m[2] === 'vuelco' ? m[2] : npc(m[2])) : '');   // rondaN: tras ganar esa ronda de un torneo; derrota:vuelco = en un duelo imposible, si antes hubo que repetir la partida
 			if (E.s[sec]) mal('sección repetida: ' + sec);
@@ -112,7 +114,7 @@ function compilar(texto, id, C, err, elecciones) {
 			});
 			ult.l.push(o); continue;
 		}
-		if (ult && (ult.l.length < (ult.j ? 3 : 2) || ult.l.length > 3)) mal('la elección «' + ult.id + '» debe tener 2 o 3 opciones (3, si son cartas)');
+		if (ult && (ult.l.length < (ult.j || ult.z ? 3 : 2) || ult.l.length > 3)) mal('la elección «' + ult.id + '» debe tener 2 o 3 opciones (3, si son cartas o detalles de un mural)');
 		ult = null;
 		if (l[0] === '[') {
 			if (!(m = /^\[([^:\]]+)(?::\s*(.*?))?\]$/.exec(l))) { mal('marca mal escrita: ' + l); continue; }
@@ -124,6 +126,11 @@ function compilar(texto, id, C, err, elecciones) {
 			if (k === 'o') { const p = pila[pila.length - 1]; if (p.tipo !== 'varia') mal('[o] fuera de [varía]'); else { p.op.l.push([]); p.ops = p.op.l[p.op.l.length - 1]; } continue; }
 			if (k === 'fin') { if (pila.length < 2) mal('[fin] de más'); else { const p = pila.pop(); if (p.tipo === 'varia' && p.op.l.some(x => !x.length)) mal('variante vacía'); } continue; }
 			if (k === 'fondo') { if (v !== 'lugar' && !C.extras.fondos[v]) mal('no existe el fondo «' + v + '»'); pon({o: 'fondo', v}); continue; }
+			if (k === 'mirada') {   // la cámara sobre un mural (js/interfaz/murales.js): x y acercamiento inicial y final y, de pie, de dónde a dónde lo recorre
+				const z = v === 'entera' ? [] : v.split(/\s+/).map(Number), en = (i, a, b) => i.every(j => z[j] === undefined || (z[j] >= a && z[j] <= b));
+				if (v !== 'entera' && (!(z.length === 4 || z.length === 6) || !en([0, 1, 4, 5], 0, 100) || !en([2, 3], 1, 2))) mal('[mirada: x y z0 z1 p0 p1] (x, y, p en %; z de 1 a 2) o [mirada: entera]');
+				pon({o: 'mirada', v: z}); continue;
+			}
 			if (k === 'musica') { if (!C.extras.musica[v]) mal('no existe la música «' + v + '»'); pon({o: 'musica', v}); continue; }
 			if (k === 'cuento') { if (!/^(sí|no)$/.test(v)) mal('[cuento: sí] o [cuento: no]'); pon({o: 'cuento', v: v === 'sí' ? 1 : 0}); continue; }   // narración centrada, para la introducción
 			if (k === 'sonido') { if (!C.sonidos.has(v)) mal('no existe el sonido «' + v + '»'); pon({o: 'sonido', v}); continue; }
@@ -131,12 +138,24 @@ function compilar(texto, id, C, err, elecciones) {
 				if (!(q = /^(.+?)(?:\s*\((\S+)\))?\s+(izquierda|centro|derecha)$/.exec(v))) { mal('falta la posición: ' + l); continue; }
 				const p = quien(q[1]); if (p === 'ulu') mal('Ulu no entra: siempre está sobre la caja'); pon({o: 'entra', q: p, e: gesto(p, q[2]), p: LADOS[q[3]]}); continue;
 			}
-			if (k === 'sale') { pon({o: 'sale', q: quien(v)}); continue; }
+			if (k === 'sale' || k === 'se desvanece') { pon(Object.assign({o: 'sale', q: quien(v)}, k === 'sale' ? null : {l: 1})); continue; }   // «se desvanece»: no se marcha, se apaga despacio
+			if (k === 'dibujo') {   // otro retrato de alguien, o de un Mentor, desde aquí hasta el final de la sección: [dibujo: Ivo, pluma]; solo el nombre, el de siempre
+				const p = v.split(',').map(x => x.trim()); if (p.length > 2 || p[1] !== undefined && !/^[a-z_]+$/.test(p[1])) mal('se escribe [dibujo: Nombre, dibujo]'); pon({o: 'dibujo', q: quien(p[0]), v: p[1] || ''}); continue;
+			}
+			if (/^(sin mentor|con mentor|mentor aqui)$/.test(k)) {   // desde cuándo se ve al Mentor de alguien sobre el cuadro: «con», desde aquí y en las escenas siguientes; «aquí», solo en esta sección; «sin», ahora no está
+				const p = quien(v); if (!(C.npcs.find(n => n.id === p) || {}).guia) mal(v + ' no tiene Mentor'); pon({o: 'mentor', q: p, n: k === 'sin mentor' ? 1 : k === 'con mentor' ? 0 : 2}); continue;
+			}
 			if (k === 'naipe') { if (!C.extras.atrezo[v]) mal('no existe la carta de atrezo «' + v + '» (aventura/extras.json)'); naipe = C.extras.atrezo[v]; continue; }   // la frase siguiente la enseña
 			if (k === 'trile') {   // una elección con las tres opciones como tres cartas boca abajo que se mueven: la que se busca y la que siempre sale
 				if (!(q = /^([a-z0-9_]+) ([a-z_]+) ([a-z_]+)$/.exec(v)) || !C.extras.atrezo[q[2]] || !C.extras.atrezo[q[3]] || q[2] === q[3]) { mal('[trile: id buscada la-que-sale], con dos cartas distintas de atrezo'); continue; }
 				if (elecciones[q[1]]) mal('elección repetida en ' + elecciones[q[1]]);
 				elecciones[q[1]] = id; ult = pon({o: 'elige', id: q[1], l: [], j: [C.extras.atrezo[q[2]], C.extras.atrezo[q[3]]]}); continue;
+			}
+			if (k === 'detalles') {   // una elección que se contesta tocando un detalle del mural: x y ancho alto de cada uno, en %
+				const z = v.replace(/^\S+\s*/, '').split('/').map(x => x.trim().split(/\s+/).map(Number)), i = v.split(' ')[0];
+				if (!/^[a-z0-9_]+$/.test(i) || z.length !== 3 || !z.every(d => d.length === 4 && d.every(n => n > 0) && d[0] + d[2] <= 100 && d[1] + d[3] <= 100)) { mal('[detalles: id x y ancho alto / … / …], tres zonas en %'); continue; }
+				if (elecciones[i]) mal('elección repetida en ' + elecciones[i]);
+				elecciones[i] = id; ult = pon({o: 'elige', id: i, l: [], z}); continue;
 			}
 			if (k === 'eleccion') {
 				if (!/^[a-z0-9_]+$/.test(v)) mal('la elección necesita un id: [elección: algo]'); if (elecciones[v] && elecciones[v] !== id) mal('elección repetida en ' + elecciones[v]);
@@ -145,6 +164,7 @@ function compilar(texto, id, C, err, elecciones) {
 			if (k === 'duelo') { pon({o: 'duelo', q: v === 'paso_*' ? v : npc(v)}); continue; }
 			if (k === 'duelo imposible' || k === 'duelo ganado') { pon({o: 'duelo', q: npc(v), f: k === 'duelo ganado' ? 2 : 1}); continue; }   // final que pide la trama (js/juego/trama.js): 1 = se pierde siempre, 2 = se gana siempre
 			if (k === 'carta' || k === 'sellar') { if (!C.extras.cartas[v]) mal('no existe la carta de la historia «' + v + '»'); pon(k === 'sellar' ? {o: 'carta', v, s: 1} : {o: 'carta', v}); continue; }   // sellar = un espíritu suelto entra en la carta (animación)
+			if (k === 'carta rota' || k === 'carta cosida') { pon({o: k.slice(6)}); continue; }   // la de este lugar, partida en dos, o la que acaban de coser (js/juego/costura.js)
 			if (k === 'nudos' || k === 'coronas') { if (!(+v > 0 && +v <= 100)) mal('coronas fuera de 1-100'); pon({o: 'nudos', v: +v}); continue; }
 			if (k === 'bolsa') { if (!C.pasajes[v]) mal('no existe el pasaje «' + v + '» (aventura/economia.json)'); pon({o: 'bolsa', v}); continue; }
 			if (k === 'adorno') { if (!C.bazar.adornos.some(a => a.id === v)) mal('no existe el adorno «' + v + '» (aventura/bazar.json)'); pon({o: 'adorno', v}); continue; }   // regalo de la historia: Game.Bazar.dar
@@ -201,6 +221,7 @@ function ensena(op, l, C) {
 function presentar(ops, C) {
 	const hay = new Set();
 	recorrer(ops, op => { if ((op.o === 'entra' || op.o === 'di') && op.q) hay.add(op.q); });
+	C.npcs.forEach(n => { if (n.guia && hay.has(n.id)) Object.keys(VOCES_ANONIMAS).forEach(k => { if (VOCES[k] === n.guia.split(',')[0]) hay.add(k); }); });   // su Mentor está con él aunque calle
 	recorrer(ops, op => {
 		const l = op.o === 'di' ? ensena(op, [...hay].filter(q => C.npcIds.has(q) || VOCES_ANONIMAS[q]), C) : [];
 		if (l.length) op.p = l;
@@ -235,8 +256,8 @@ function adelantos(ops, sabe, C, mal) {
 	return S;
 }
 // banderas que solo se ponen al presentarse alguien, y capítulo que seguro se ha pasado al llegar a lo que no es un capítulo (sin él, el 5: ya se salió de Umbra)
-const BANDERAS = {moxy: ['doxy', 'matamoscas'], oso: ['remiendo']};
-const TRAS = {prologo: 0, entrenadores: 1, embaucador: 1, practica_novato_del_torneo: 1, t1_pozas: 1, t1_atajo_rio: 1, visita_gemelas: 2, t1_quemado: 2, t1_claro_santuarios: 3, visita_celia: 3, visita_doxy: 3, visita_buhonero: 4, tesoro_templo: 4, tesoro_desvan: 4, tesoro_pozo: 4, tesoro_cala: 4,
+const BANDERAS = {moxy: ['doxy', 'matamoscas'], oso: ['remiendo'], cefiro: ['tabitha', 'cefiro']};
+const TRAS = {prologo: 0, entrenadores: 1, embaucador: 1, practica_novato_del_torneo: 1, t1_pozas: 1, t1_atajo_rio: 1, visita_gemelas: 2, t1_quemado: 2, t1_claro_santuarios: 3, visita_celia: 3, visita_doxy: 3, visita_buhonero: 4, tesoro_templo: 4, tesoro_desvan: 4, tesoro_pozo: 4, tesoro_cala: 4, carta_rota: 4,
 	pasaje_ferrum: 6, trabajo_edda_krell: 7, torneo_anuncio: 7, copa_campana: 7, t1_mercado: 7, t1_relojeria: 7, t1_tejados: 7, t1_canales: 7, expedicion_astillero: 8, t1_galeria_horas: 7, t1_pararrayos: 8, cierre_t1: 10};
 /** Todos los nombres adelantados de la temporada, siguiendo el orden de los capítulos. @return {Array<string>} */
 function nombresAdelantados(C, esc) {
@@ -258,6 +279,13 @@ function nombresAdelantados(C, esc) {
 		Object.keys(s).filter(k => k !== 'antes').forEach(k => adelantos(s[k], k === 'otra_travesia' ? new Set(Object.keys(oidos(C))) : k === 'victoria:otto' ? adelantos(s['victoria:tesa'], tras, C, nada) : tras, C, mal(k)));
 	});
 	return [...new Set(out)];
+}
+
+/** {invocador: ["escena:sección"]} de cada [con mentor: …]. */
+function mentoresVistos(esc) {
+	const r = {};
+	Object.keys(esc).forEach(e => Object.keys(esc[e].s).forEach(s => recorrer(esc[e].s[s], op => { if (op.o === 'mentor' && op.n === 0 && (r[op.q] = r[op.q] || []).indexOf(e + ':' + s) < 0) r[op.q].push(e + ':' + s); })));
+	return r;
 }
 
 /** Recorre las operaciones, también dentro de los bloques. */
@@ -299,6 +327,7 @@ function construir(soloArchivos) {
 		mercaderes(C, esc, err);
 		bazar(C, err);
 		medallas(err);
+		costura(C, esc, err);
 		fichas(C, err);
 		Object.keys(C.extras.fondos).forEach(k => { const f = C.extras.fondos[k][4]; if (f && !fs.existsSync(path.join(RAIZ, f))) err.push('extras.json: falta la imagen ' + f); });
 		Object.keys(C.extras.atrezo).forEach(k => { const n = C.extras.atrezo[k]; if (!C.criaturas[n] || !C.criaturas[n].carta || !fs.readdirSync(path.join(RAIZ, 'img/cards')).some(f => f.indexOf(n + '-') === 0) || C.extras.cartas[k]) err.push('extras.json: atrezo «' + k + '»: criatura con carta e ilustración, y clave propia'); });
@@ -343,6 +372,16 @@ function medallas(err) {
 		if (PROHIBIDO.test(t) || RESERVADAS.some(p => t.toLowerCase().indexOf(p.toLowerCase()) >= 0)) err.push('medallas.json: ' + m.id + ' dice algo que no se puede');
 	});
 }
+/** Cartas rotas y revisión de Tabitha (aventura/costura.json). Que las cartas sean Raras y tengan dibujo lo comprueba test/prueba_costura.js. */
+function costura(C, esc, err) {
+	const D = json('aventura/costura.json'), mal = m => err.push('costura.json: ' + m), R = D.revision, t = JSON.stringify([R, D.frases]), ids = Object.values(D.rotas).map(x => x.carta), tiene = (id, k, o) => { let si = false; recorrer(((esc[id] || {s: {}}).s[k]) || [], op => { if (op.o === o) si = true; }); return si; };
+	Object.keys(D.rotas).forEach(k => { if (!C.nodos[k] || C.nodos[k].tipo !== 'tesoro' || !(D.rotas[k].precio > 0 && D.rotas[k].precio <= 400)) mal(k + ': no es un lugar del tesoro o le falta el precio'); });
+	Object.keys(C.nodos).forEach(k => { if (C.nodos[k].tipo === 'tesoro' && !D.rotas[k]) mal('falta la carta rota de ' + k); });
+	if (new Set(ids).size !== ids.length) mal('dos puertas con la misma carta');
+	if (!(R.precio > 0 && R.precio <= 100) || ['nombre', 'texto', 'gratis', 'cuenta', 'pie'].some(k => !R[k]) || ['igual', 'variedad', 'medalla'].some(k => !D.frases[k]) || PROHIBIDO.test(t) || RESERVADAS.some(p => t.toLowerCase().indexOf(p.toLowerCase()) >= 0)) mal('revisión: precio o textos');
+	if (/\b(re)?sella|rehac|devolver/i.test(t)) mal('Tabitha cose el papel, no el sello');
+	if (!tiene('carta_rota', 'antes', 'rota') || !tiene('visita_tabitha', 'coser', 'cosida')) mal('faltan [carta rota] en carta_rota o [carta cosida] en visita_tabitha');
+}
 /** Lo que se vende y se gana fuera de las cartas (aventura/bazar.json). */
 function bazar(C, err) {
 	const B = C.bazar, ids = {}, mal = m => err.push('bazar.json: ' + m), tienda = (x, donde) => (x || []).forEach(t => { if (!(C.npcs.find(n => n.id === t) || {}).tienda) mal(donde + ': ' + t + ' no tiene tienda'); });
@@ -352,7 +391,7 @@ function bazar(C, err) {
 	Object.keys(C.nodos).forEach(id => { if (C.nodos[id].tipo === 'tesoro' && !B.mapas.some(m => m.lugar === id)) mal('nadie vende el mapa de ' + id); });
 	B.llaves.forEach(x => { bien(x, x.id); lugar(x.lugar, '', 'compra:' + x.id); if (C.nodos[x.lugar] && C.nodos[x.lugar].capitulo) mal(x.id + ': la historia principal no puede exigir una compra'); });
 	Object.keys(B.billetes).forEach(t => { bien(B.billetes[t], t); B.billetes[t].red.forEach(id => { if (!C.nodos[id]) mal(t + ': no existe ' + id); }); });
-	B.adornos.forEach(a => { bien(a, a.id); if (['tablero', 'funda', 'borde', 'album', 'acabado', 'vitrina', 'medallero', 'ulu'].indexOf(a.tipo) < 0) mal(a.id + ': tipo desconocido'); if (!!a.tiendas !== a.precio > 0) mal(a.id + ': precio y tiendas van juntos'); });
+	B.adornos.forEach(a => { bien(a, a.id); if (['tablero', 'funda', 'borde', 'album', 'acabado', 'caja', 'vitrina', 'medallero', 'ulu'].indexOf(a.tipo) < 0) mal(a.id + ': tipo desconocido'); if (!!a.tiendas !== a.precio > 0) mal(a.id + ': precio y tiendas van juntos'); });
 	B.chatarra.forEach(x => bien(x, x.id));
 	if (!(B.venta.factor > 0 && B.venta.factor < 1) || !(B.venta.trasto > 0)) mal('venta: se compra siempre por menos de lo que vale');
 	B.moxy.adornos.forEach(id => { const a = B.adornos.find(x => x.id === id); if (!a || a.tiendas) mal('moxy: ' + id + ' no existe o se vende'); });
@@ -373,7 +412,7 @@ function mercaderes(C, esc, err) {
 	const M = C.G.AVENTURA_MERCADERES, D = json('aventura/chismes.json'), mal = m => err.push('chismes.json: ' + m), ids = {}, veta = s => PROHIBIDO.test(s) || RESERVADAS.some(p => s.toLowerCase().indexOf(p.toLowerCase()) >= 0);
 	Object.keys(M).forEach(k => {
 		const r = M[k], s = (esc[r.escena] || {s: {}}).s.antes; let t = 0; if (s) recorrer(s, op => { if (op.o === 'tienda' && op.q === k) t = 1; });
-		if (!(C.npcs.find(x => x.id === k) || {}).tienda || !C.nodos[r.tras] || !(r.cada > 0) || !(r.queda > 0) || !(r.prob > 0 && r.prob <= 1) || !(r.suma > 0) || !/^(noticias|mapas|lecturas)$/.test(r.vende)) err.push('mercader ' + k + ': tienda, lugar «tras», cada, queda o probabilidad');
+		if (!(C.npcs.find(x => x.id === k) || {}).tienda || !C.nodos[r.tras] || !(r.cada > 0) || !(r.queda > 0) || !(r.prob > 0 && r.prob <= 1) || !(r.suma > 0) || !/^(noticias|mapas|lecturas|costura)$/.test(r.vende)) err.push('mercader ' + k + ': tienda, lugar «tras», cada, queda o probabilidad');
 		if (!t) err.push('mercader ' + k + ': la escena ' + r.escena + ' tiene que terminar en su tienda');
 		if (r.aviso.length > MAX.ulu || r.aviso.indexOf('{lugar}') < 0 || !r.acercarse || !r.seVa || veta(r.aviso + r.acercarse + r.seVa)) err.push('mercader ' + k + ': textos (aviso, máximo ' + MAX.ulu + ' letras)');
 	});
@@ -434,8 +473,8 @@ function escribir(r) {
 		npcs[n.id] = Object.assign(o, {corto: e.corto || n.nombre.split(' ')[0].toUpperCase()}, e.anonimo ? {anonimo: e.anonimo} : {}, {mazo: e.mazo, prefiere: e.prefiere, color: e.color}, e.aviso ? {aviso: e.aviso} : {}, e.elemento ? {elemento: e.elemento} : {}, e.elemento2 ? {elemento2: e.elemento2} : {}, e.gusta ? {gusta: e.gusta} : {}, e.mana ? {mana: e.mana} : {}, MAZOS[n.id] ? {cartas: MAZOS[n.id].map(q => parseInt(q, 10))} : {}, e.secreto ? {secreto: 1} : {}, e.con ? {con: e.con} : {}, e.ia ? {ia: e.ia} : {});
 	});
 	const J = o => sinNombre(JSON.stringify(o)), lista = (n, o) => n + ' = {\n' + Object.keys(o).map(k => '\t' + J(k) + ': ' + J(o[k])).join(',\n') + '\n};\n';
-	fs.writeFileSync(path.join(RAIZ, 'js/datos/npcs.js'), CAB + lista('Game.NPCS', npcs) + lista('Game.VOCES', VOCES) + lista('Game.VOCES_ANONIMAS', VOCES_ANONIMAS) + lista('Game.CARTAS_HISTORIA', x.cartas) + lista('Game.FONDOS', x.fondos) + lista('Game.FIGURAS', x.figuras) + lista('Game.MUSICA_LUGARES', x.musica) +
-		'Game.HITOS = ' + J(C.hitos) + ';\nGame.MEDALLAS = ' + J(json('aventura/medallas.json')) + ';\nGame.ECONOMIA = ' + J(json('aventura/economia.json')) + ';\nGame.CODICE = ' + J(json('aventura/codice.json')) + ';\nGame.ENCARGOS = ' + J(C.encargos) + ';\nGame.BAZAR = ' + J(Object.assign({}, C.bazar, {nota: undefined})) + ';\nGame.CHISMES = ' + J(Object.assign({}, json('aventura/chismes.json'), {nota: undefined})) + ';\nGame.LECTURAS = ' + J(Object.assign({}, json('aventura/lecturas.json'), {nota: undefined})) + ';\nGame.FICHAS = ' + J(Object.assign({}, json('aventura/fichas.json'), {nota: undefined})) + ';\nGame.REPARTO = ' + J(require('./reparto.js').paraJuego(json('aventura/reparto.json'))) + ';\nGame.conGuia(Game.NPCS); Game.conGuia(Game.HITOS); Game.conGuia(Game.VOCES); Game.conGuia(Game.BAZAR); Game.conGuia(Game.FICHAS); Game.conGuia(Game.CHISMES); Game.conGuia(Game.LECTURAS);\n', 'utf8');
+	fs.writeFileSync(path.join(RAIZ, 'js/datos/npcs.js'), CAB + lista('Game.NPCS', npcs) + '/** Secciones que enseñan por primera vez al Mentor de cada invocador ([con mentor: …]): vista una, sale con él (Game.NovelaUI.mentorDe). */\nGame.MENTORES_VISTOS = ' + J(mentoresVistos(r.esc)) + ';\n' + lista('Game.VOCES', VOCES) + lista('Game.VOCES_ANONIMAS', VOCES_ANONIMAS) + lista('Game.CARTAS_HISTORIA', x.cartas) + lista('Game.FONDOS', x.fondos) + lista('Game.FIGURAS', x.figuras) + lista('Game.MUSICA_LUGARES', x.musica) +
+		'Game.HITOS = ' + J(C.hitos) + ';\nGame.MEDALLAS = ' + J(json('aventura/medallas.json')) + ';\nGame.ECONOMIA = ' + J(json('aventura/economia.json')) + ';\nGame.CODICE = ' + J(json('aventura/codice.json')) + ';\nGame.ENCARGOS = ' + J(C.encargos) + ';\nGame.BAZAR = ' + J(Object.assign({}, C.bazar, {nota: undefined})) + ';\nGame.CHISMES = ' + J(Object.assign({}, json('aventura/chismes.json'), {nota: undefined})) + ';\nGame.LECTURAS = ' + J(Object.assign({}, json('aventura/lecturas.json'), {nota: undefined})) + ';\nGame.COSTURA = ' + J(Object.assign({}, json('aventura/costura.json'), {nota: undefined})) + ';\nGame.FICHAS = ' + J(Object.assign({}, json('aventura/fichas.json'), {nota: undefined})) + ';\nGame.REPARTO = ' + J(require('./reparto.js').paraJuego(json('aventura/reparto.json'))) + ';\nGame.conGuia(Game.NPCS); Game.conGuia(Game.HITOS); Game.conGuia(Game.VOCES); Game.conGuia(Game.BAZAR); Game.conGuia(Game.FICHAS); Game.conGuia(Game.CHISMES); Game.conGuia(Game.LECTURAS);\n', 'utf8');
 	fs.writeFileSync(path.join(RAIZ, 'js/datos/escenas.js'), CAB + lista('Game.ESCENAS', r.esc) + 'Game.conGuia(Game.ESCENAS);\n', 'utf8');
 }
 module.exports = {construir, compilar, contexto, recorrer, tapados, nombresAdelantados};

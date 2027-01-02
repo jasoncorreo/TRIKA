@@ -5,18 +5,18 @@
  * docs/AVENTURA_PLAN.md). Sin pantalla: js/interfaz/novela_ui.js pide el siguiente paso y lo dibuja.
  * Una sesión trabaja sobre una COPIA del guardado y solo se confirma al acabar (`confirmar`): si se cierra a medias, la escena se repite entera y nada
  * queda a medio dar. En repaso (volver a ver una escena) no cambia nada y las elecciones salen como se tomaron.
- * Paso (`avanzar`): {tipo: "di", q: quién ("" = narración), e: expresión, t, a: cómo se le llama si aún no se ha oído su nombre} | {tipo: "elige", id, l: [textos]} | {tipo: "carta", id, nombre} |
- *   {tipo: "nudos", n} | {tipo: "pausa"} | {tipo: "fin", duelo, tienda, ir}. Lo que cambia en escena está en la sesión: fondo, musica, figuras {i, c, d}
+ * Paso (`avanzar`): {tipo: "di", q: quién ("" = narración), e: expresión, t, a: cómo se le llama si aún no se ha oído su nombre} | {tipo: "elige", id, l: [textos]} | {tipo: "carta", id, nombre, rota: "rota" | "cosida"} |
+ *   {tipo: "nudos", n} | {tipo: "pausa"} | {tipo: "fin", duelo, tienda, ir}. Lo que cambia en escena está en la sesión: fondo, mirada (la cámara sobre un mural), musica, figuras {i, c, d}
  *   y `sonidos` (los pedidos desde el paso anterior).
  */
 Game.Novela = {
-	/** o: {nodo, npc (rival de la escena), repaso, v (Banco de pruebas: el guardado con el que se cuenta), y: otra sección de la misma escena que se cuenta a continuación}. null si no existe la sección. */
+	/** o: {nodo, npc (rival de la escena), repaso, v (Banco de pruebas: el guardado con el que se cuenta), rota: el lugar de la carta que se cose, y: otra sección de la misma escena que se cuenta a continuación}. null si no existe la sección. */
 	crear: function(escena, sec, v, o) {
 		var E = Game.ESCENAS[escena], S;
 		o = o || {};
 		if (!E || !E.s[sec]) return null;
 		S = {escena: escena, sec: sec, titulo: E.t, nodo: o.nodo || "", npc: o.npc || "", repaso: !!o.repaso, prueba: !!o.v, v: JSON.parse(JSON.stringify(v)), pila: [{l: E.s[sec], i: 0}],
-			fondo: "", musica: "", figuras: {i: null, c: null, d: null}, sonidos: [], cuento: 0, mano: "", opcion: 0, espera: null, cartas: [], adornos: [], fin: null, historial: []};
+			fondo: "", mirada: null, musica: "", figuras: {i: null, c: null, d: null}, sinMentor: {}, dibujo: {}, sonidos: [], cuento: 0, mano: "", opcion: 0, espera: null, cartas: [], adornos: [], rotas: [], rota: o.rota || "", fin: null, historial: []};
 		if (o.y && E.s[o.y]) S.pila.unshift({l: E.s[o.y], i: 0});
 		S.veces = S.v.vistas[escena + ":" + sec] || 0;
 		return S;
@@ -43,6 +43,8 @@ Game.Novela = {
 			case "superado": return A.superado(c[1], v);
 			case "objeto": return Game.Objetos.tiene(c[1], v);
 			case "pasaje": return Game.Economia.alcanza(c[1], v);
+			case "lugar": return S.nodo === c[1];
+			case "cosida": return Object.keys(v.rotas).some(function(k) { return v.rotas[k].e === 3; });   // Tabitha ya cosió alguna carta; no se olvida en otra travesía
 		}
 		return false;
 	},
@@ -65,6 +67,7 @@ Game.Novela = {
 		S.sonidos = [];
 		if (S.espera) return S.espera;
 		if (S.fin) return S.fin;
+		S.trae = ""; S.solo = false;
 		while (S.pila.length) {
 			m = S.pila[S.pila.length - 1];
 			if (m.i >= m.l.length) { S.pila.pop(); continue; }
@@ -84,6 +87,7 @@ Game.Novela = {
 					x = S.v.elecciones[o.id];
 					if (typeof x === "number" && o.l[x]) {   // ya contestada en esta travesía: sale tal como se dijo, sin sumar otra vez
 						N.aplicar(S, o, x, true);
+						if (o.z) break;   // mirar un detalle no es decir nada
 						x = {tipo: "di", q: "tu", e: "", t: o.l[x].t};
 						S.historial.push(x);
 						return x;
@@ -93,8 +97,11 @@ Game.Novela = {
 				case "si": S.pila.push({l: o.c.every(function(c) { return N.condicion(c, S); }) ? o.a : o.b, i: 0}); break;
 				case "varia": S.pila.push({l: o.l[S.veces % o.l.length], i: 0}); break;
 				case "entra": N.quitar(S, o.q); S.figuras[o.p] = {q: o.q, e: o.e}; break;
-				case "sale": N.quitar(S, o.q); break;
-				case "fondo": S.fondo = o.v === "lugar" ? N.fondoDe(S.nodo) : o.v; S.figuras = {i: null, c: null, d: null}; break;
+				case "sale": N.quitar(S, o.q); S.desvanece = o.l ? o.q : ""; break;
+				case "mentor": S.sinMentor[o.q] = o.n === 1 ? 1 : 0; S.trae = o.n === 1 ? "" : o.q; S.solo = o.n === 2; break;   // su Mentor no está (1) o se ve desde aquí (0 y 2); trae: lo presenta la frase que sigue (con 2, aunque su invocador no esté). Game.NovelaUI.mentorDe
+				case "dibujo": S.dibujo[o.q] = o.v; break;   // otro retrato suyo: Game.personajeArte y Game.NovelaUI.rutaMentor
+				case "fondo": S.fondo = o.v === "lugar" ? N.fondoDe(S.nodo) : o.v; S.figuras = {i: null, c: null, d: null}; S.mirada = null; break;
+				case "mirada": S.mirada = o.v; break;
 				case "musica": S.musica = o.v; break;
 				case "cuento": S.cuento = o.v; break;
 				case "sonido": S.sonidos.push(o.v); break;
@@ -110,6 +117,10 @@ Game.Novela = {
 					if (S.repaso && !S.prueba) break;   // en el Banco de pruebas se ve, aunque no se guarda
 					S.cartas.push(o.v);
 					return {tipo: "carta", clave: o.v, id: Game.Aventura.cartaHistoria(o.v), nombre: Game.Aventura.nombreCarta(o.v), sellar: !!o.s};
+				case "rota": case "cosida":   // una carta partida en dos, o la que Tabitha acaba de coser (js/juego/costura.js)
+					x = Game.Costura.enEscena(S, o.o);
+					if (!x) break;
+					return {tipo: "carta", clave: "", id: x, nombre: Game.Costura.nombre(x), rota: o.o};
 				case "nudos": if (!S.repaso || S.prueba) { S.v.nudos += o.v; return {tipo: "nudos", n: o.v}; } break;
 				case "bolsa": if (!S.repaso) S.v.bolsa = Game.ECONOMIA.pasajes[o.v].precio; break;   // solo paga ese pasaje (Game.Economia.viajar)
 				case "adorno": if (!S.repaso && Game.Bazar.dar(o.v, S.v)) S.adornos.push(o.v); break;
@@ -125,6 +136,10 @@ Game.Novela = {
 		S.fin = {tipo: "fin", duelo: "", tienda: (!S.repaso && S.tienda) || "", ir: (!S.repaso && S.ir) || ""};
 		return S.fin;
 	},
+	/** La orden que viene justo después, sin avanzar. */
+	siguiente: function(S) { var m = S.pila[S.pila.length - 1]; return (m && m.l[m.i]) || null; },
+	/** El próximo fondo de la escena, para pedir su imagen antes de que haga falta. */
+	proximoFondo: function(S) { var m = S.pila[S.pila.length - 1], l = m ? m.l.slice(m.i).filter(function(o) { return o.o === "fondo" && o.v !== "lugar"; }) : []; return l.length ? l[0].v : ""; },
 	/** Fondo del lugar donde ocurre ([fondo: lugar]): el primero de su propia escena. */
 	fondoDe: function(id) {
 		var n = Game.Aventura.nodo(id), E = n && Game.ESCENAS[n.escena], l = E ? E.s.antes.filter(function(o) { return o.o === "fondo" && o.v !== "lugar"; }) : [];
@@ -165,7 +180,7 @@ Game.Novela = {
 		S.espera = null;
 		Game.Novela.aplicar(S, e.op, i, false);
 		Game.Novela.reaccion(S, e.op.l[i]);
-		S.historial.push({tipo: "di", q: "tu", e: "", t: e.op.l[i].t});
+		if (!e.op.z) S.historial.push({tipo: "di", q: "tu", e: "", t: e.op.l[i].t});
 		return true;
 	},
 
@@ -179,6 +194,7 @@ Game.Novela = {
 		if (S.nodo) v.lugar = S.nodo;
 		if (/^trabajo_/.test(S.escena)) Object.keys(v.elecciones).forEach(function(x) { if (/^trabajo_/.test(x)) delete v.elecciones[x]; });   // la próxima vez se vuelve a preguntar
 		S.cartas.forEach(function(c) { var x = A.darCarta(c, v, (n && n.nombre) || S.titulo); if (x) o.cartas.push(x); });
+		S.rotas.forEach(function(id) { Game.Album.hallar(id, Date.now(), (n && n.nombre) || S.titulo); });
 		o.piezas = Game.Codice.revisar(v);
 		o.hazanas = A.hazanas(v, null);
 		o.cartas = o.cartas.concat(A.cartasDeHazanas(v));

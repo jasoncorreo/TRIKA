@@ -17,7 +17,7 @@
  *   descubiertos, zonas, pasos, llaves, sellos, nuevos, destino, contenido: lo que se sabe del mapa (Game.Atlas, js/juego/atlas.js)
  *   actividad, codice, encargos, acertijos: Game.Actividades, Game.Codice y Game.Tablon (js/juego/actividades.js)
  *   visita {id, nodo, n}: rival errante que espera en un lugar (Game.AVENTURA_VISITAS), o null | visitas {id: {g, s, n}}: victorias al último encuentro, al último
- *   sorteo y encuentros jugados | adornos, billetes, compras, mapas, mapa, mapasN, mapaDesde, vitrina, chatarra: Game.Bazar (js/juego/bazar.js)
+ *   sorteo y encuentros jugados | rotas, revision: cartas rotas y la última revisión de Tabitha (js/juego/costura.js) | adornos, billetes, compras, mapas, mapa, mapasN, mapaDesde, vitrina, chatarra: Game.Bazar (js/juego/bazar.js)
  *   tiendas (Game.Economia) | travesia (1, 2...)
  */
 Game.Aventura = {
@@ -218,6 +218,7 @@ Game.Aventura = {
 		}
 		if ((e = Game.Torneo.veredicto(v))) return e;
 		if (!A.vista("prologo", "antes", v) && !A.vista("prologo", "otra_travesia", v)) return {escena: "prologo", sec: v.travesia > 1 ? "otra_travesia" : "antes", nodo: "", npc: ""};
+		if ((e = Game.Costura.porHallar(v))) return {escena: Game.Costura.ESCENA, sec: "antes", nodo: e, npc: ""};   // detrás de otra puerta, en un lugar del tesoro
 		if ((e = Game.Economia.rescate(v))) return {escena: e, sec: "antes", nodo: "", npc: ""};
 		if (A.temporada(v) && !A.vista("cierre_t1", "antes", v)) return {escena: "cierre_t1", sec: "antes", nodo: "", npc: ""};
 		return null;
@@ -230,7 +231,7 @@ Game.Aventura = {
 		return {formato: 3, contenido: Game.Atlas.CONTENIDO, superados: [], previos: [], descubiertos: [], zonas: [], pasos: [], llaves: [], sellos: [], nuevos: [], destino: "", lugar: Game.AVENTURA.INICIO, nudos: 0, hitos: [], pistas: [], titulos: [],
 			contadores: {jugadas: 0, ganadas: 0, perdidas: 0, racha: 0, perdonadas: 0, exhumadas: 0, victorias_sin_exhumar: 0, nexos: 0, triadas: 0, copas: 0, porNodo: {}},
 			npcs: {}, nombres: [], banderas: {}, elecciones: {}, tendencia: 0, mano: "", manoPrevia: "", duelo: {}, vistas: {}, pendiente: null, viajes: [], apuesta: null, ultimo: "", actividad: null, codice: [], medallas: {}, objetos: [], encargos: 0, acertijos: [], visita: null, visitas: {}, tiendas: {},
-			adornos: [], billetes: {}, compras: [], mapas: [], mapa: "", copa: {s: 0, hasta: 0, d: ""}, bolsa: 0, mapasN: 0, mapaDesde: 0, vitrina: 0, chatarra: {}, album: {f: [], p: 0, m: 0}, fichas: [], mercaderes: {}, chismes: [], lecturas: [], paso: 0, travesia: 1};
+			adornos: [], billetes: {}, compras: [], mapas: [], mapa: "", copa: {s: 0, hasta: 0, d: ""}, bolsa: 0, mapasN: 0, mapaDesde: 0, vitrina: 0, chatarra: {}, album: {f: [], p: 0, c: 0}, fichas: [], mercaderes: {}, chismes: [], lecturas: [], rotas: {}, revision: null, paso: 0, travesia: 1};
 	},
 	/** Guardado del formato 1 ({vencidos, lugar, respuestas}): lo ganado se conserva y Umbra y Ferrum quedan por jugar. */
 	migrar: function(r) {
@@ -278,7 +279,7 @@ Game.Aventura = {
 		v.billetes = mapa(r.billetes, function(x) { return Object.prototype.hasOwnProperty.call(Game.BAZAR.billetes, x); }, function(x) { return num(x, 1, Game.Bazar.MAX_BILLETES); });
 		v.chatarra = mapa(r.chatarra, function(x) { return !!Game.Bazar.de("chatarra", x); }, function(x) { return num(x, 1, 1e6); });
 		if (r.album && typeof r.album === "object") v.album = {f: lista(r.album.f, function(x) { return Game.BAZAR.album.funciones.some(function(q) { return q.id === x; }); }),
-			p: num(r.album.p, 0, 99) ? r.album.p : 0, m: num(r.album.m, 0, Game.BAZAR.album.huecos.precios.length) ? r.album.m : 0};
+			p: num(r.album.p, 0, 99) ? r.album.p : 0, c: num(r.album.c, 0, Game.BAZAR.album.huecos.precios.length) ? r.album.c : num(r.album.m, 1, 3) ? Math.min(Game.BAZAR.album.huecos.precios.length, r.album.m + 4) : 0};   // m = los estuches de antes (se partía de 5 mazos): quien los pagó conserva su sitio
 		v.fichas = lista(r.fichas, function(x) { return typeof x === "string" && Game.Fichas.valida(x); });
 		v.chismes = lista(r.chismes, function(x) { return typeof x === "string" && !!Game.Mercaderes.buscar(x); });
 		v.lecturas = lista(r.lecturas, function(x) { return x === "destino" || !!Game.Mercaderes.lectura(x); });
@@ -336,6 +337,8 @@ Game.Aventura = {
 		for (k in Game.AVENTURA_VISITAS) delete v.banderas[k];   // «va en tu equipo», de cuando se unía (29-dic-2026)
 		v.travesia = num(r.travesia, 1, 9999) ? r.travesia : 1;
 		v.paso = num(r.paso, 0, Game.Torneo.MAXIMO) ? r.paso : 0;
+		for (k in Game.COSTURA.rotas) if (r.rotas && r.rotas[k] && num(r.rotas[k].e, 1, 3) && num(r.rotas[k].c, 1, Game.MAX_CARD_ID) && Game.Album.disponible(r.rotas[k].c)) v.rotas[k] = {c: r.rotas[k].c, e: r.rotas[k].e};
+		if (r.revision && typeof r.revision === "object" && /^\d{1,6}:\d{1,6}$/.test(r.revision.f)) v.revision = {f: r.revision.f, e: cuenta(r.revision.e) ? r.revision.e : 0, n: cuenta(r.revision.n) ? r.revision.n : 0, r: cuenta(r.revision.r) ? r.revision.r : 0};
 		for (k in r.tiendas || {}) if (A.npc(k) && r.tiendas[k])
 			v.tiendas[k] = {m: cuenta(r.tiendas[k].m) ? r.tiendas[k].m : 0, s: cuenta(r.tiendas[k].s) ? r.tiendas[k].s : -1, ids: lista(r.tiendas[k].ids, cuenta).slice(0, 20), r: cuenta(r.tiendas[k].r) ? r.tiendas[k].r : 0, d: r.tiendas[k].d ? 1 : 0};
 		if (r.pendiente && nodo(r.pendiente.nodo) && texto(r.pendiente.sec)) v.pendiente = {nodo: r.pendiente.nodo, sec: r.pendiente.sec, npc: A.npc(r.pendiente.npc) ? r.pendiente.npc : ""};
@@ -608,7 +611,7 @@ Game.Aventura = {
 		if (!n || !A.npc(r.npc) || (r.id && r.id === v.ultimo)) return null;
 		if (r.id) v.ultimo = r.id;
 		if (Game.Trama.cierra()) return Game.Trama.terminar(r, v);   // derrota programada (ni coronas ni fama, y la historia sigue), partida que se repite o prueba suelta
-		var o = {lugar: r.nodo, npc: r.npc, ganador: r.ganador, nuevos: [], primera: false, premio: null, abre: [], hazanas: [], cartas: [], reto: "", animo: false, escena: false, actividad: null, encargo: 0, piezas: [], medallas: [], anuncio: null};
+		var o = {lugar: r.nodo, npc: r.npc, ganador: r.ganador, nuevos: [], primera: false, premio: null, abre: [], hazanas: [], cartas: [], reto: "", animo: false, escena: false, actividad: null, encargo: 0, piezas: [], medallas: [], anuncio: null, hebra: null};
 		A.jugadas++;
 		esc = A.escenaDe(r.nodo, r.npc);
 		E = Game.ESCENAS[esc];
@@ -646,6 +649,7 @@ Game.Aventura = {
 			o.animo = c.racha >= Game.ECONOMIA.recuperacion.derrotas_seguidas;
 			p.d = (p.d || 0) + 1;
 		}
+		if (r.ganador > 0) o.hebra = Game.Costura.hebra(r.npc, v);
 		if (vis && r.ganador) {
 			o.moxy = Game.Bazar.encuentro(r, v);
 			if (o.moxy.carta) o.cartas.push(o.moxy.carta);

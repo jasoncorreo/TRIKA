@@ -45,6 +45,7 @@ Y como no sabe qué hacer con eso, le da la mano a todo el mundo, uno por uno.
 [sale: Bram]
 Le das a Greta la nota que Hob te dio para ella. La lee de pie, junto al fuego. No es larga, pero le lleva su tiempo.
 Greta la dobla en cuatro y se la guarda en el delantal. Jengi se tapa la boca para no reírse. No le sale.
+[mentor aquí: Hob Calder]
 Entonces se hunde el suelo. Por el agujero asoma un topo de hollín, muy satisfecho, y detrás, tosiendo, un bigote.
 [entra: Hob Calder (alegre) izquierda]
 [si: mano abierta]
@@ -53,6 +54,9 @@ Hob Calder (alegre): Tuvimos dos martes seguidos. Al tercero, por fin, miércole
 Hob Calder (alegre): Nueve mañanas distintas. ¡Nueve! Hoy ha llovido. Ayer no. ¿No es una maravilla?
 [fin]
 Hob Calder (duda): Trufa me cavó un túnel hasta el molino. Es por el pan.
+[si: mano cerrada]
+Detrás de él salen del túnel dos niños de Ferrum, negros de hollín y encantados.
+[fin]
 Greta (alegre): Me llegaron más de sesenta notas el mismo día, cariño. Todas decían buenos días.
 Hob se pone del color del cobre. Greta le ha guardado el bollo más grande. Los dos miran el fuego con muchísima atención.
 [sale: Hob Calder]
@@ -65,6 +69,7 @@ Tesa (duda): No me necesita. Se siente rarísimo. ¿Hay sitio?
 Hay sitio. Se quita el guante de trabajo, y el brazo de bronce brilla al lado de la lumbre. No lo esconde.
 [si no]
 Tesa ha venido con su mochila. La deja en el suelo, a su lado, cerrada.
+Habla mirando el fuego, no a ti.
 Tesa (neutral): Voy con ustedes. No por ti. Tú tienes la llave de medio Ferrum, y prefiero ver qué haces con ella.
 [si: bandera tesa_oferta=si]
 Tesa (neutral): Y me la prometiste. Está anotado.
@@ -82,6 +87,9 @@ De Tam llega un farol, con una chapa de botella prendida y una nota.
 «Yo quería ser como él. Y él piensa en mí».
 Ulu (habla): Descansa, soldado. A él ya le basta con que seas Tam.
 [si: postura vesna=aliado|rival]
+[si: superado hielo y superado fuego]
+[mentor aquí: vesna]
+[fin]
 [entra: Vesna (neutral) izquierda]
 Vesna: No había previsto estar aquí. He dejado de escribirlo antes.
 [sale: Vesna]
@@ -148,6 +156,7 @@ En el regazo de Maren, una de las cinco cartas se enciende. Muy poco. Como una v
 [sale: Mili]
 Las otras cuatro miran hacia el camino. No tienen ojos, y aun así miran hacia el camino.
 [música: vn_tensa]
+[dibujo: Ivo, pluma]
 [entra: Ivo (tristeza) izquierda]
 Hay alguien de pie donde termina la luz. Lleva el puño apretado, y por entre los dedos asoma algo dorado.
 Ivo (neutral): No vengo a quedarme. Vengo a decirlo bien.
@@ -188,7 +197,7 @@ Ivo vuelve a guardarse el papel. Las castañas, no.
 [fin]
 Ivo (tristeza): Las compro cada otoño. Por si se acordaba.
 Las mira un momento. Luego las echa a las brasas, una por una, hasta vaciar la bolsa.
-Ivo (neutral): Que le vaya bien.
+Ivo (alegre): Que le vaya bien.
 Por primera vez no suena a despedida, sino a deseo. Cuando están asadas, las reparte. Se queda sin ninguna.
 Maren (enojo): Te busqué por todo Ferrum, pedazo de #$%&.
 Ivo (duda): Me lo avisaste. ¿Ahora viene la cena?
@@ -229,7 +238,7 @@ Ulu (celebra): Una ha robado pan. No voy a decir cuál.
 [si no]
 Esperan en fila, encendidas y muy quietas. No sale ninguna.
 Ulu (habla): Están en orden. Ninguna se ha movido. ¿Lo has notado?
-Lo has notado. También has notado a dos niños de Ferrum que discuten con toda seriedad sobre qué van a hacer mañana.
+Lo has notado. También has notado a los dos niños de Ferrum que discuten con toda seriedad sobre qué van a hacer mañana.
 [fin]
 El fuego baja. Los que quedan miran el mapa, donde hay caminos que se cortan de golpe.
 [si: elección c1_motivo=1]
@@ -259,7 +268,7 @@ No hay en ella ni un cabello fuera de su sitio. La liebre no mira el fuego ni a 
 ???: Así que eras tú. Te imaginaba con menos sueño.
 Tienes la mano sobre tus cartas, y ninguna late.
 ???: No he venido a jugar. Aún no tienes nada que yo quiera ganar.
-Se ajusta un guante que ya estaba perfecto.
+Se mira las uñas, que ya estaban perfectas.
 ???: Dale las gracias a Corvin. Hizo lo que pudo.
 [sale: Mujer de la liebre]
 [sale: Liebre blanca]

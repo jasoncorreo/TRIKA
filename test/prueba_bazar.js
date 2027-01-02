@@ -20,6 +20,7 @@ const TIENDAS = Object.keys(G.NPCS).filter(q => G.NPCS[q].tienda);
 
 prueba('datos: cada adorno tiene dibujo y dueño; los exclusivos no se venden; la vitrina es lo más caro; nada de premio al azar', () => {
 	for (const a of D.adornos) { cierto(W.existe(a) && W.TIPOS.indexOf(a.tipo) >= 0, a.id + ' sin dibujo'); cierto(a.tiendas ? a.precio > 0 : D.moxy.adornos.indexOf(a.id) >= 0 || JSON.stringify(G.ESCENAS).indexOf('"' + a.id + '"') > 0, a.id + ' no se puede conseguir'); }
+	for (const a of D.adornos) if (a.tipo === 'ulu') { const h = /href="([^"]+)"/.exec(W.ulu(a.id)); cierto(h && fs.existsSync(path.join(raiz, h[1])), a.id + ': falta su imagen'); }
 	for (const k of W.TIPOS) cierto(D.adornos.some(a => a.tipo === k && a.tiendas) && W.NOMBRE[k], 'sin nada de ' + k);
 	const v = rico(), precios = TIENDAS.reduce((l, q) => l.concat(B.enVenta(q, v).map(x => x.precio)), []); cierto(precios.every(p => p > 0 && p < D.vitrina.precio), 'algo cuesta más que la carta única'); cierto(D.mapa.precio >= 400, 'los mapas son caros');
 	cierto(!/undefined|\{guia\}/.test(JSON.stringify(D)));
@@ -81,7 +82,7 @@ prueba('adornos: se compran, se ponen, se quitan y se apagan; valen fuera de la 
 	limpio(); eq([W.hay(), W.puesto('tablero'), W.dorso(80)], [false, '', null], 'sin comprar nada, todo como siempre'); cierto(!G.filasAyudas().some(f => /Adornos/.test(f.texto)), 'la opción no sale sin adornos');
 	A.guardar(rico()); const reglas = JSON.stringify(t.global('Engine').DEFAULT_RULES); U.abrir('umbra/cruce'); T.abrir('nell'); T.accion('estante', 'adornos'); cierto(/Borde de hiedra/.test(els.tienda.innerHTML)); T.accion('poner', 'adorno|bor_hiedra'); eq(W.elegido('borde'), '', 'no se pone lo que no se tiene'); T.accion('bazar', 'adorno|bor_hiedra'); T.accion('bazar', 'adorno|fun_trigo'); T.accion('bazar', 'adorno|ulu_bufanda'); T.accion('bazar', 'adorno|tab_musgo'); eq(A.leer().adornos, ['bor_hiedra', 'fun_trigo', 'ulu_bufanda', 'tab_musgo']); const cr = A.leer().nudos; T.accion('bazar', 'adorno|bor_hiedra'); eq(A.leer().nudos, cr, 'no se cobra dos veces');
 	T.accion('poner', 'adorno|bor_hiedra'); T.accion('poner', 'adorno|fun_trigo'); T.accion('poner', 'adorno|ulu_bufanda'); T.accion('poner', 'adorno|tab_musgo'); cierto(/>Puesto</.test(els.tienda.innerHTML)); T.cerrar(); cierto(/trika-adorno/.test(U.htmlMapa('umbra', U.v, 'umbra/cruce')), 'Ulu la lleva en el mapa'); U.cerrar(true); A.salir();
-	W.cargar(); eq(W.TIPOS.map(k => W.puesto(k)), ['tab_musgo', 'fun_trigo', 'bor_hiedra', '', '', '', '', 'ulu_bufanda'], 'al volver a abrir el juego'); const f = G.filasAyudas().find(x => /Adornos/.test(x.texto)); cierto(f && f.on); f.hacer(); eq(W.TIPOS.map(k => W.puesto(k)), ['', '', '', '', '', '', '', ''], 'apagados'); eq(W.elegido('borde'), 'bor_hiedra', 'pero no se olvidan'); W.alternar();
+	W.cargar(); eq(W.TIPOS.map(k => W.puesto(k)), ['tab_musgo', 'fun_trigo', 'bor_hiedra', '', '', '', '', '', 'ulu_bufanda'], 'al volver a abrir el juego'); const f = G.filasAyudas().find(x => /Adornos/.test(x.texto)); cierto(f && f.on); f.hacer(); eq(W.TIPOS.map(k => W.puesto(k)), W.TIPOS.map(() => ''), 'apagados'); eq(W.elegido('borde'), 'bor_hiedra', 'pero no se olvidan'); W.alternar();
 	{ let pintado = 0; const modo = G.modo, ctx = {drawImage() { pintado++; }}; try { G.modo = 'tutorial'; W.tablero(ctx); eq(pintado, 0, 'Aprende, con su mesa'); } finally { G.modo = modo; } }
 	cierto(W.poner('fun_trigo', A.leer().adornos)); eq(W.elegido('funda'), '', 'pulsar otra vez lo quita'); eq(JSON.stringify(t.global('Engine').DEFAULT_RULES), reglas); A.borrar(); eq([W.hay(), W.puesto('borde')], [false, ''], 'al borrar la Aventura se van');
 });
@@ -90,7 +91,7 @@ prueba('Mochila: enseña lo que hay, viaja con un billete y pone adornos; nunca 
 	const v = rico(); v.billetes = {tren: 2}; v.adornos = ['fun_trigo', 'alb_bosque']; v.chatarra = {banana: 2}; v.compras = ['relojeria']; v.mapas = ['umbra/templo']; A.guardar(v); U.abrir('umbra/cruce'); cierto(/data-av="mochila"/.test(els.aventura.innerHTML), 'botón'); U.cerrarDiario && U.tecla(66); let h = G.MochilaUI.html(U.v);
 	cierto(/Billete de tren<\/b> × 2/.test(h) && /Cáscara de banana<\/b> × 2/.test(h) && /Llave de la relojería/.test(h) && /Mapa del templo dormido/.test(h) && /Fundas de trigo/.test(h)); cierto(!/undefined|NaN|\d+ ?(de|\/) ?\d+|faltan? \d/.test(h.replace(/<svg.*?<\/svg>/g, '').replace(/style="[^"]*"/g, '')), 'totales');
 	U.accion('adorno', 'alb_bosque'); eq(W.elegido('album'), 'alb_bosque'); const q = G.settings.REDUCED_FX; G.settings.REDUCED_FX = true; try { U.accion('billete', 'tren|ferrum/plaza'); } finally { G.settings.REDUCED_FX = q; } eq([A.leer().lugar, A.leer().billetes.tren, U.region], ['ferrum/plaza', 1, 'ferrum']); U.cerrar(true);
-	cierto(/No te queda ninguno/.test(G.MochilaUI.html(A.vacio())) && !/undefined/.test(G.MochilaUI.html(A.vacio())), 'vacía');
+	h = G.MochilaUI.html(A.vacio()); cierto(!/Billetes|Adornos|Mapas|Recuerdos|undefined/.test(h) && /Tu Álbum/.test(h), 'vacía: lo que no se tiene no sale');
 });
 
 prueba('guardado: lo dañado se descarta, lo antiguo se convierte (Moxy ya no va en el equipo) y otra travesía conserva lo comprado', () => {

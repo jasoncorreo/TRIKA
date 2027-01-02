@@ -202,6 +202,11 @@ Card.dibujarVistaPrevia = function(ctx, datos, L, margen) {
 		jaws.context = previo;
 	}
 };
+/** ¿Se dibuja con su costura? En la vista previa y, en una partida en este aparato, en las cartas de quien juega. */
+Card.cosida = function(c) {
+	if (!Game.Album || !Game.Album.cosidas || !(Card._vistaPrevia || (c.deckOwner === Game.PLAYER && Game.modo === "cpu"))) return false;
+	return !!Game.Album.cosidas()[c.id];
+};
 /** Empties the cache of faces (the card size changed). */
 Card.vaciarCache = function() { Card._cache = {}; Card._cacheN = 0; };
 
@@ -418,6 +423,10 @@ Card.prototype = {
 		// frame that matches the card level (1 to MAX_LEVEL), over the illustration
 		ctx.drawImage(cara.marco, x, y, length0, length0);
 
+		// la costura dorada de una carta que estuvo rota (js/juego/costura.js): debajo de los números
+		if (Card.cosida(this))
+			this.drawCostura(ctx, x, y, length0);
+
 		// values: one in the center of each side, clockwise (top, right, bottom, left), each in a small dark rhombus
 		// (the whole card turns with `giro`, so a turned card shows its values upside down: they point at the rival)
 		this.drawValores(ctx, x, y, length0, this.shownRanks(), Card.materialNivel(this.level));
@@ -466,6 +475,36 @@ Card.prototype = {
 		}
 		if (giro)
 			ctx.restore();
+	},
+
+	/** Costura dorada, de lado a lado, por donde se partió (Game.Costura.LINEA): hilo fino y puntadas. Solo es dibujo. */
+	drawCostura: function(ctx, x, y, L) {
+		var l = Game.Costura.LINEA, i, k, a, b, dx, dy, d, px, py;
+		var hilo = function(ancho, color) {
+			ctx.lineWidth = Math.max(L * ancho, 1);
+			ctx.strokeStyle = color;
+			ctx.beginPath();
+			for (i = 0; i < l.length; i++) ctx[i ? "lineTo" : "moveTo"](x + L * l[i][0] / 100, y + L * l[i][1] / 100);
+			ctx.stroke();
+		};
+		ctx.save();
+		ctx.lineJoin = ctx.lineCap = "round";
+		hilo(0.022, "rgba(50, 26, 4, 0.5)");
+		hilo(0.011, "#e8b64a");
+		hilo(0.004, "#fff0b8");
+		ctx.lineWidth = Math.max(L * 0.007, 1);
+		ctx.strokeStyle = "#f4c95a";
+		ctx.beginPath();
+		for (i = 1; i < l.length; i++) {
+			a = l[i - 1]; b = l[i]; dx = b[0] - a[0]; dy = b[1] - a[1]; d = Math.sqrt(dx * dx + dy * dy);
+			for (k = 4; k < d; k += 9) {
+				px = a[0] + dx * k / d; py = a[1] + dy * k / d;
+				ctx.moveTo(x + L * (px - dy / d * 2.4) / 100, y + L * (py + dx / d * 2.4) / 100);
+				ctx.lineTo(x + L * (px + dy / d * 2.4) / 100, y + L * (py - dx / d * 2.4) / 100);
+			}
+		}
+		ctx.stroke();
+		ctx.restore();
 	},
 
 	/**

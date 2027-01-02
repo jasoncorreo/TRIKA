@@ -19,12 +19,13 @@ function mundo() {
 		vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), sb, {filename: f});
 	const datos = {};
 	Game.Mazos._almacen = {getItem: k => (k in datos ? datos[k] : null), setItem: (k, v) => { datos[k] = String(v); }, removeItem: k => { delete datos[k]; }};
+	Game.BAZAR = {album: {huecos: {precios: [1, 2, 3, 4, 5, 6]}}}; Game.cajas = 4; Game.Album = {compras: () => ({c: Game.cajas})};   // con cuatro cajas compradas; sin Game.Album.utiles no se exige el Álbum
 	return {Game, M: Game.Mazos, L: Game.Mazos.logica(), datos};
 }
 const aleatorio = (w, semilla, mana) => Engine.randomDeck(w.Game.CARTAS, mana || 300, semilla).map(c => c.id);
 const sinOrden = ids => ids.slice().sort((a, b) => a - b).join();
 
-prueba('guardar, cargar, duplicar y borrar mazos en el localStorage falso (clave trika.mazos); nombres únicos y tope de 5', () => {
+prueba('guardar, cargar, duplicar y borrar mazos en el localStorage falso (clave trika.mazos); nombres únicos y tope de cajas', () => {
 	const w = mundo(), M = w.M, ids = aleatorio(w, 1);
 	eq(M.listar(), []);
 	const r = M.guardar('  Mi   mazo ', ids); cierto(r.ok && r.nombre === 'Mi mazo', 'nombre limpio');
@@ -34,8 +35,8 @@ prueba('guardar, cargar, duplicar y borrar mazos en el localStorage falso (clave
 	const d = M.duplicar('Mi mazo'); cierto(d.ok && d.nombre !== 'Mi mazo'); eq(M.buscar(d.nombre).ids, ids);
 	eq(M.guardar('Renombrado', ids.slice(0, 5), 'Mi mazo').ok, true); eq(M.buscar('Mi mazo'), null); eq(M.buscar('Renombrado').ids.length, 5); eq(M.listar().length, 2);
 	cierto(M.borrar('Renombrado') && !M.borrar('Renombrado')); eq(M.listar().length, 1);
-	for (let i = 0; M.listar().length < M.MAX_MAZOS; i++) cierto(M.guardar('Relleno ' + i, [1, 2, 3]).ok);
-	const lleno = M.guardar('Uno más', [1]); cierto(!lleno.ok && lleno.razon === 'limite', 'máximo 5'); eq(M.MAX_MAZOS, 5);
+	for (let i = 0; M.listar().length < M.tope(); i++) cierto(M.guardar('Relleno ' + i, [1, 2, 3]).ok);
+	const lleno = M.guardar('Uno más', [1]); cierto(!lleno.ok && lleno.razon === 'limite' && /5 cajas de mazo están llenas: compra otra/.test(lleno.mensaje), lleno.mensaje); eq([M.MAX_MAZOS, M.tope()], [1, 5]); w.Game.cajas = 6; eq(M.tope(), 7); cierto(/borra algún mazo/.test(M.textoLleno()), 'siete y se acabó'); w.Game.cajas = 0; cierto(/Solo tienes una caja/.test(M.textoLleno())); w.Game.cajas = 4;
 	cierto(M.guardar(M.listar()[0].nombre, [1, 2], M.listar()[0].nombre).ok, 'con el tope se puede reemplazar uno existente');
 	w.datos['trika.mazos'] = JSON.stringify(Array.from({length: 9}, (x, i) => ({nombre: 'Viejo ' + i, ids: [1]}))); eq(M.listar().length, 9, 'los que ya había no se pierden');
 	eq(M.guardar('Otro', [1]).razon, 'limite'); cierto(M.guardar('Viejo 8', [2], 'Viejo 8').ok && M.borrar('Viejo 0')); eq(M.listar().length, 8, 'editar o borrar no quita los demás');
@@ -216,7 +217,7 @@ prueba('exportar e importar: ida y vuelta legal, no legal como borrador con avis
 	M.importar('[1, 2]'); eq(M.vista, 'lista'); cierto(/NO ES LEGAL/.test(M.htmlLista()) && /data-acc="exportar"/.test(M.htmlLista()) && /data-acc="importar"/.test(M.htmlLista()), 'aviso y botones en la lista');
 	M.porExportar = '<b>Roto</b>'; cierto(M.htmlExportar().indexOf('<b>Roto') < 0 && /data-acc="descargar"/.test(M.htmlExportar()) && /data-acc="copiar"/.test(M.htmlExportar()));
 	M.vista = 'importar'; eq(M.tecla(27), true); eq(M.vista, 'lista', 'Esc vuelve a la lista');
-	for (let i = M.listar().length; i < 5; i++) M.importarTexto('[1, 2]'); r = M.importarTexto(t); eq(r.ok, false); cierto(/Máximo 5/.test(r.mensaje));
+	for (let i = M.listar().length; i < 5; i++) M.importarTexto('[1, 2]'); r = M.importarTexto(t); eq(r.ok, false); cierto(/5 cajas de mazo están llenas/.test(r.mensaje));
 });
 
 prueba('integración con el juego completo (main.js): Contra la CPU y Dos jugadores usan el mazo activo; Pruebas no; el ilegal cae a aleatorio', () => {
@@ -224,6 +225,7 @@ prueba('integración con el juego completo (main.js): Contra la CPU y Dos jugado
 	const datos = {};
 	M._almacen = {getItem: k => (k in datos ? datos[k] : null), setItem: (k, v) => { datos[k] = String(v); }, removeItem: k => { delete datos[k]; }};
 	const libres = G.CARTAS.filter(c => G.cartaDisponible(c.id));
+	M.MAX_MAZOS = 5;   // aquí no se prueban las cajas
 	const ids = Engine.randomDeck(libres, 300, 41).map(c => c.id), ids2 = Engine.randomDeck(libres, 300, 42).map(c => c.id);
 	console.info = () => {};
 	try {

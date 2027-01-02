@@ -1,0 +1,42 @@
+# Una carta partida en dos (Yei, 1-ene-2027; textos de la muestra aprobada). Está detrás de otra puerta, en los lugares que abren los mapas del tesoro, se gane o se pierda contra Moxy.
+# Una por lugar (aventura/costura.json). Nadie dice quién la partió. Solo está roto el papel: el espíritu sigue dentro, sin poder salir ni descansar.
+[título: Media carta]
+
+=== antes
+[fondo: lugar]
+[música: triste]
+[si: lugar umbra/templo]
+Detrás del templo hay otra puerta, más pequeña. Esta no enseña los dientes.
+[fin]
+[si: lugar cala]
+Al irse la marea, en la roca queda a la vista una puerta baja.
+[fin]
+[si: lugar ferrum/desvan]
+Detrás de un reloj sin agujas, que nadie había contado, hay una puerta.
+[fin]
+[si: lugar pozo]
+Por dentro del pozo baja una escalera. A mitad de camino hay una puerta.
+[fin]
+[si: visita 1]
+Un cuarto pequeño, sin ventanas. En el suelo hay media carta. La otra media está al fondo, como si alguien la hubiera lanzado.
+Ulu (duda): Sigue ahí dentro. No puede salir y tampoco puede descansar.
+[elección: carta_rota]
+> Recoger las dos mitades con cuidado.
+> Buscar si queda algún trozo más.
+[si: opción 2]
+No queda ninguno. Son dos mitades justas.
+[fin]
+[si no]
+Otro cuarto sin ventanas. Otra carta partida en dos.
+Ulu (duda): Esta tampoco puede descansar. Vamos a recogerla.
+[fin]
+[carta rota]
+[si: ya cosió Tabitha]
+Ulu (habla): Ya sabemos quién cose. Y cómo les habla.
+[si no]
+[si: conoce Tabitha]
+Ulu (duda): Conocemos a alguien que cose. Bueno, a alguien que dice que cose.
+[si no]
+Ulu (duda): Hará falta alguien que cosa. Yo no tengo manos.
+[fin]
+[fin]

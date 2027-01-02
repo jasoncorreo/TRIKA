@@ -32,6 +32,7 @@ Rookie (neutral): Apunté: no dejar el lado bajo mirando hacia fuera. O hacia de
 Rookie (alegre): Apunté las dos, por si acaso.
 [o]
 Rookie (tristeza): Hoy no sé si jugar. A lo mejor no sirvo para esto.
+[mentor aquí: novato_del_torneo]
 Algo diminuto y furioso sale volando de su olla y se le planta en la oreja. Es Brizna, y le dice una sola palabra.
 Rookie (sorpresa): ¡Sí! ¡Sí, señora! ¡Juego! ¡Claro que sirvo!
 Ulu (habla): Lo ha llamado por su nombre. El de verdad. No, no te lo voy a decir.

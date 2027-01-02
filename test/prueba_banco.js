@@ -19,10 +19,11 @@ prueba('datos de prueba: se hacen encima de una copia y «Volver a mi partida» 
 	const antes = foto(); cierto(!B.activo());
 	for (const [n, f] of TODAS) {
 		cierto(f(), n); cierto(B.activo(), n + ' activa los datos de prueba');
-		eq([al['trika.mazos'], al['trika.bonos']], ['[1]', '{}'], n + ': ni mazos ni bonos');
+		eq([al['trika.mazos'], al['trika.bonos']], [n === 'todo' ? undefined : '[1]', '{}'], n + ': los bonos, nunca; los mazos, solo al empezar de cero');
 		if (n === 'mapa') { B.volver(); eq(foto(), antes, n); cierto(!B.activo()); }
 	}
 	B.volver(); eq(foto(), antes); eq(A.leer().nudos, 37);
+	B.coronas(5); const c = JSON.parse(al[B.CLAVE]); delete c.c['trika.mazos']; al[B.CLAVE] = JSON.stringify(c); B.volver(); eq(foto(), antes, 'una copia de antes, sin los mazos, no los borra');
 });
 prueba('sin sitio para la copia no se cambia nada', () => {
 	const antes = foto(); tope = 300;
@@ -57,6 +58,14 @@ prueba('eventos: cada uno deja su lugar listo para entrar, desde cero y después
 	}
 	for (const [id, s] of [['embaucador', 'embaucador'], ['veredicto_fuera', 'torneo_anuncio'], ['veredicto_campeon', 'torneo_anuncio'], ['cierre', 'cierre_t1']]) { B.evento(id); eq(A.escenaPendiente(A.leer()).escena, s, id); }
 	eq(B.evento('no_existe'), null);
+	B.evento('bienvenida'); eq(A.escenaPendiente(A.leer()).escena, 'prologo');
+	B.evento('bienvenida'); for (const id of ['moxy', 'gemelas', 'quincy', 'celia', 'tabitha']) cierto(B.evento(id), id + ', con los demás visitantes ya en el mapa');
+	B.evento('revision'); { const v = A.leer(), r = G.Costura.revisar(v); eq(['variedad', 'ojo', 'niveles'].filter(m => !v.medallas[m]), [], 'medallas de la revisión'); cierto(r.recuento.total > 300); }
+});
+prueba('lo nuevo: cada botón lleva a algo que existe', () => {
+	const esc = [].concat(...B.escenas().map(g => g[1])), ev = [].concat(...B.eventos().map(g => g[1].map(e => e.id))), N = B.novedades(); U.seccion = 'arte'; U.abiertas = {}; const arte = U.htmlPantalla(A.leer());
+	const ver = {evento: x => ev.indexOf(x) >= 0, escena: x => { const p = x.split('|'); return esc.indexOf(p[0]) >= 0 && !!G.ESCENAS[p[0]].s[p[1]]; }, persona: x => !!G.NPCS[x], galeria: x => arte.indexOf('data-x="a:' + x + '"') >= 0, abrir: x => ['album', 'premios', 'mapa', 'mazos'].indexOf(x) >= 0, premios: x => x === '', seccion: x => U.SECCIONES.some(s => s[0] === x)};
+	cierto(N.length); for (const g of N) for (const b of g[2]) cierto(ver[b[0]] && ver[b[0]](b[1]), g[0] + ': ' + b.slice(0, 3).join(' · '));
 });
 prueba('duelos: los 66 rivales se pueden jugar en el nivel elegido, sin guardar nada', () => {
 	t.sb.window.confirm = () => true; const antes = foto(), l = [].concat(...B.rivales().map(g => g[1]));

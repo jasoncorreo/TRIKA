@@ -2,6 +2,7 @@
 [título: Un cofre muy blando]
 
 === antes
+[con mentor: Moxy]
 [fondo: costa]
 [música: moxy]
 La marea baja deja a la vista una cala pequeña. Alguien cava con un cucharón.
@@ -19,8 +20,8 @@ Moxy (alegre): ¡Lo jugamos! ¡Quien gane se queda con el agujero!
 === victoria
 [fondo: costa]
 [música: moxy]
-[entra: Moxy (tristeza) derecha]
-Moxy (tristeza): El agujero es tuyo. Riégalo los martes. Le gusta que le hablen.
+[entra: Moxy (duda) derecha]
+Moxy (duda): El agujero es tuyo. Riégalo los martes. Le gusta que le hablen.
 Llega una ola y lo tapa.
 Moxy (sorpresa): ¡Se escapó! ¡Ya se siente en casa!
 [incluye: moxy_se_va]

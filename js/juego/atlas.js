@@ -44,9 +44,13 @@ Game.Atlas = {
 	conocimiento: function(id, v) {
 		var A = Game.Aventura, T = Game.Atlas, e = A.estado(id, v);
 		if (e === "oculto") return "nada";   // un secreto solo existe cuando se consigue lo que lo abre
-		if (!T.conNubes(A.regionDe(id)) || v.descubiertos.indexOf(id) >= 0 || /abierto|superado/.test(e)) return "descubierto";
+		if (!T.conNubes(A.regionDe(id)) || /abierto|superado/.test(e)) return "descubierto";
+		// visto de lejos y aún cerrado: no se nombra hasta llegar (Yei, 1-ene-2027), salvo lo que enseña la historia (`muestra`: la Arena y sus sellos); en otra travesía ya se conoce
+		if (v.descubiertos.indexOf(id) >= 0) return v.travesia > 1 || T.mostrado(id, v) ? "descubierto" : "avistado";
 		return T.vecinos(id, v).some(function(x) { return v.descubiertos.indexOf(x) >= 0 || /abierto|superado/.test(A.estado(x, v)); }) ? "avistado" : "nada";
 	},
+	/** ¿Lo enseñó un lugar ya superado? */
+	mostrado: function(id, v) { var A = Game.Aventura; return A.ids(A.regionDe(id)).some(function(x) { return (A.nodo(x).muestra || []).indexOf(id) >= 0 && A.superado(x, v); }); },
 	/** Nombre que se puede decir de un lugar sin contar de más. */
 	nombre: function(id, v) {
 		var n = Game.Aventura.nodo(id), c = Game.Atlas.conocimiento(id, v);
@@ -104,7 +108,7 @@ Game.Atlas = {
 
 	// ---------------------------------------------------------------- descubrir
 	/**
-	 * Despeja lo que ya corresponde: lo que se puede visitar o se superó, los vecinos de lo superado, las zonas de la historia, las llaves conseguidas, los pasos que
+	 * Despeja lo que ya corresponde: lo que se puede visitar o se superó, los vecinos de lo superado a los que ya se puede llegar, las zonas de la historia, las llaves conseguidas, los pasos que
 	 * abrió una hazaña y los sellos. Se puede llamar las veces que se quiera. Cambia `v` y devuelve los lugares recién descubiertos.
 	 */
 	revisar: function(v) {
@@ -122,7 +126,8 @@ Game.Atlas = {
 				if (/abierto|superado/.test(A.estado(id, v))) ver(id);
 				T.sellos(id, v).forEach(function(s) { if (s.encendido && v.sellos.indexOf(s.id) < 0) { v.sellos.push(s.id); nuevo("sello:" + s.id); } });
 				if (!A.superado(id, v)) return;
-				T.vecinos(id, v).concat(n.muestra || []).forEach(ver);
+				T.vecinos(id, v).forEach(function(x) { if (/abierto|superado/.test(A.estado(x, v))) ver(x); });
+				(n.muestra || []).forEach(ver);
 				if (n.zona && v.zonas.indexOf(id) < 0) { v.zonas.push(id); nuevo("zona:" + id); }
 			});
 		});

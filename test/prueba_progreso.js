@@ -72,7 +72,7 @@ prueba('guardado: trika.progreso validado (lo dañado se ignora); conseguir; bor
 	t.global('window.confirm = () => true'); cierto(P.pedirBorrar(), 'aceptar borra');
 	cierto(!('trika.progreso' in almacen) && !('trika.aprende' in almacen), 'récord, logros y lecciones fuera');
 	cierto(!('trika.desbloquearTodo' in almacen), 'los niveles que abrió el Banco de pruebas se cierran'); eq(G.idsNivelesIA().filter(n => P.desbloqueado(n, P.leer(), P.todo())), [G.idsNivelesIA()[0]], 'solo queda abierto el primero');
-	cierto(almacen['trika.mazos'] === '[1]' && almacen['trika.nivelIA'] === 'GUARDIAN', 'los mazos y las opciones se quedan');
+	cierto(!('trika.mazos' in almacen) && almacen['trika.nivelIA'] === 'GUARDIAN', 'los mazos se van con el Álbum; las opciones se quedan');
 	let dicho = ''; G.__dicho = x => { dicho += x; return true; }; t.global('window.confirm = Game.__dicho'); G.Banco.premios(); G.Progreso.alternarTodo(); cierto(G.Banco.activo() && P.pedirBorrar() && /Banco de pruebas/.test(dicho), 'avisa de que hay datos de prueba');
 	cierto(!G.Banco.activo() && !G.Banco.volver() && !P.todo() && !G.Aventura.leer().adornos.length, 'y nada de lo borrado vuelve'); dicho = ''; P.pedirBorrar(); cierto(!/Banco/.test(dicho), 'sin datos de prueba no se nombra');
 	limpio();

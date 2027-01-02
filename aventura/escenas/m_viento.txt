@@ -33,6 +33,9 @@ Windcaller: Juguemos. Si hablo de islas con el estómago vacío, invento.
 [duelo: invocador_viento]
 
 === victoria
+[si: bandera carta_viento]
+[mentor aquí: invocador_viento]
+[fin]
 [fondo: islas_cielo]
 [música: mapa]
 [entra: Windcaller (neutral) derecha]
@@ -53,6 +56,9 @@ Windcaller (tristeza): Yo la vi una tarde, sentado aquí, sin hacer nada. Soplé
 [fin]
 
 === derrota
+[si: bandera carta_viento]
+[mentor aquí: invocador_viento]
+[fin]
 [fondo: islas_cielo]
 [música: mapa]
 [entra: Windcaller (alegre) derecha]
@@ -60,6 +66,9 @@ Windcaller: Se te fue la partida ladera abajo. Hay red. Casi siempre.
 Ulu (habla): Ataca por donde no te espera. Mira su lado más bajo antes de elegir casilla.
 
 === repetir
+[si: bandera carta_viento]
+[mentor aquí: invocador_viento]
+[fin]
 [fondo: islas_cielo]
 [música: mapa]
 [entra: Windcaller (alegre) derecha]

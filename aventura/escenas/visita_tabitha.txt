@@ -1,0 +1,49 @@
+# Tabitha Thimble (Yei, 1-ene-2027; textos de la muestra aprobada): costurera de cartas. Aparece de paso (Game.AVENTURA_MERCADERES). Cose el papel, nunca el sello. Invocadora, tímida y actriz: oye a las cartas. Su Mentor es Céfiro, un colibrí que la presenta y la empuja a escena.
+# «antes» es el primer encuentro; «coser», cada vez que repara una carta rota (aventura/costura.json).
+[título: La costurera de cartas]
+
+=== antes
+[fondo: lugar]
+[música: tienda]
+Junto al camino hay un costurero con cien cajones. Todos tienen etiqueta. Ninguna dice la verdad.
+[entra: Tabitha (sorpresa) derecha]
+Una mujer de pelo blanquísimo actúa para una fila de cartas. Va de blanco y oro, como para salir a escena.
+Tabitha (sorpresa): ¡Díganle al mar que no me espere! ¡Volveré con la primavera, o no volveré!
+Se desmaya con mucho cuidado. Enseguida se levanta: una de las cartas tiene la esquina doblada.
+Tabitha (neutral): Ya está, bonita. Ya pasó. ¿Ves? Solo era la esquina.
+Ulu (habla): Creo que estaba asustada. Ahora ya no.
+La mujer da un respingo y se tapa media cara con el abanico.
+Tabitha (duda): Eso me ha dicho a mí también. Perdón. No los había visto.
+Tabitha (neutral): Casi nadie pregunta cómo están. Preguntan cuánto valen.
+Tabitha (duda): Me sé el nombre de todas las criaturas. El de la gente se me olvida, de los nervios.
+[con mentor: Tabitha]
+Mira el costurero como quien mira un escenario. Un colibrí de todos los colores le tira de la manga.
+Céfiro: Hay público. Son dos. ¡Un lleno!
+Respira hondo. Se sube. El abanico se abre de un golpe.
+Tabitha (sorpresa): ¡Tabitha Thimble, la reina de las cartas! ¡Las coso, las cuento y las visto de gala!
+Hace una reverencia hasta el suelo.
+Céfiro: ¡Bravo! ¡Otra! ¡Otra!
+Se baja. Vuelve a ser la de antes.
+Tabitha (duda): También vendo cajas y fundas. Si quieren. Bajito, que duerme.
+[tienda: Tabitha]
+
+=== coser
+[fondo: lugar]
+[música: tienda]
+[entra: Tabitha (neutral) derecha]
+Tabitha se pone un dedal encima del guante.
+Enhebra lo que le has traído y acerca las dos mitades. Al pasar por el dedal, el hilo se enciende.
+El colibrí sujeta la punta con el pico, sin dejar de batir las alas.
+Tabitha (neutral): Quieto, Céfiro. Un poquito más.
+[bandera: cefiro=si]
+Tabitha (neutral): Aguanta, bonita. Este pinchazo es para mí, no para ti.
+La costura brilla un momento. Queda una línea dorada, muy fina, de lado a lado.
+[carta cosida]
+Ulu (habla): Se ha acurrucado. Creo que por fin duerme.
+[si: visita 1]
+Tabitha (alegre): Yo coso el papel. Lo otro no se ha roto nunca.
+Tabitha (neutral): La costura no se quita. No la escondas: por ahí ya no se rompe.
+Ulu (duda): ¿Y por curarla?
+Tabitha (alegre): El hilo ya está pagado. Por curar a una carta no se cobra.
+[fin]
+[tienda: Tabitha]

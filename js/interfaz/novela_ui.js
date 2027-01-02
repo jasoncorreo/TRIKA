@@ -47,7 +47,7 @@ Game.NovelaUI = {
 		nell: [0.98, 1.04, "ala", ""], edda_krell: [1, 0.8, "mono", "lentes"], lotte_brenn: [0.96, 1.12, "panuelo", ""], lorne_vey: [1, 0.86, "", "lentes"],
 		novato_del_torneo: [0.92, 0.78, "revuelto", ""], oren: [1.04, 1.16, "corto", "barba baston"], maren: [0.98, 0.92, "trenza", ""], invocador_viento: [1.02, 0.84, "corto", "panuelo"],
 		vesna: [1.04, 0.86, "mono", "cuello"], invocadora_tormentas: [1, 0.94, "puas", "baston"], brann: [1.08, 1.28, "corto", "barba"], invocador_desierto: [0.98, 0.86, "turbante", "barba"],
-		varek: [1.1, 0.9, "capucha", "farol"], encadenador: [1.04, 1.06, "capucha", ""], encapuchado: [1.12, 0.96, "capucha", "baston"], doxy: [0.98, 0.86, "mono", ""], tik: [0.96, 0.9, "melena", ""], tok: [0.96, 0.9, "trenza", ""], penny_fairweather: [0.95, 0.96, "gorra", "panuelo"], monty_flick: [1.04, 0.82, "ala", "bigote"], anunciador: [1.06, 0.94, "melena", ""], quincy_tack: [1.14, 0.84, "ala", "bigote"], celia: [0.92, 1, "panuelo", ""], paso_curioso: [0.98, 0.9, "ala", ""], paso_calculista: [0.98, 0.88, "corto", "lentes"],
+		varek: [1.1, 0.9, "capucha", "farol"], encadenador: [1.04, 1.06, "capucha", ""], encapuchado: [1.12, 0.96, "capucha", "baston"], doxy: [0.98, 0.86, "mono", ""], tik: [0.96, 0.9, "melena", ""], tok: [0.96, 0.9, "trenza", ""], penny_fairweather: [0.95, 0.96, "gorra", "panuelo"], monty_flick: [1.04, 0.82, "ala", "bigote"], anunciador: [1.06, 0.94, "melena", ""], tabitha: [0.92, 0.94, "mono", ""], quincy_tack: [1.14, 0.84, "ala", "bigote"], celia: [0.92, 1, "panuelo", ""], paso_curioso: [0.98, 0.9, "ala", ""], paso_calculista: [0.98, 0.88, "corto", "lentes"],
 		paso_veterano: [1, 1, "capucha", "baston"],
 		rugo: [1.12, 1.4, "puas", ""], lord_gideon: [1.06, 1.36, "corto", "bigote"], lazuli: [1, 0.88, "arlequin", ""], valeria: [1.06, 1.08, "puas", "cuello"], candy_pop: [0.98, 0.84, "mono", ""],
 		ventisca: [1.06, 1, "trenza", "cuello"], rosalind: [1, 0.9, "ala", ""], ambar: [1.06, 1.12, "melena", ""], honey: [0.66, 0.7, "melena", ""], billy: [1.02, 1, "ala", "panuelo"],
@@ -128,11 +128,16 @@ Game.NovelaUI = {
 		return '<div class="nv-espiritu' + (e === "apagada" || e === "candado" ? " " + e : "") + '" style="--luz:' + U.LUZ[Game.Aventura.elementoDe(c)] + ";--fuerza:" + (0.55 + 0.17 * (c.level || 1)).toFixed(2) + '" role="img" aria-label="Carta' + (n ? " de " + U.esc(n) : "") + '"><canvas width="360" height="360" data-carta="' + id + '"></canvas>' + (e === "candado" ? U.CANDADO : "") + "</div>";
 	},
 	/** Figura de un personaje: ilustración, carta (los espíritus), luz o figura en penumbra. Los muy bajos se posan sobre el cuadro de texto (--sobre), que si no los taparía. */
-	htmlFigura: function(q, e) {
+	/** Tamaño de un retrato. Un dibujo con el lienzo más alto (PERSONAJES_ARTE.h) sobresale un poco para que la persona no cambie de tamaño; en el celular, hasta los botones (--tope). */
+	medidas: function(q, dibujo) {
+		var a = Game.PERSONAJES_ARTE[q], h = a.h && a.h[dibujo], alto = h || a.alto || 1;
+		return "height:" + Math.round(100 * alto) + "%" + (h ? ";max-width:102%;max-height:var(--tope)" : "") + (alto < 0.6 ? ";margin-bottom:var(--sobre)" : "");
+	},
+	htmlFigura: function(q, e, dibujo) {
 		var F = Game.FIGURAS[q];
 		if (F) return '<img class="nv-retrato' + (F[3] ? ' ' + F[3] + '" src="' + F[1] + '"' : '" src="' + F[1] + '" style="height:' + Math.round(100 * F[2]) + '%"') + ' alt="" draggable="false">';   // aparición con una sola imagen: no habla
-		var U = Game.NovelaUI, N = Game.NPCS[q], c = Game.CARTAS_HISTORIA[q], arte = Game.personajeArte(q, e), alto = arte && Game.PERSONAJES_ARTE[q].alto || 1;
-		if (arte) return '<img class="nv-retrato" src="' + arte + '" style="height:' + Math.round(100 * alto) + '%' + (alto < 0.6 ? ';margin-bottom:var(--sobre)' : '') + '" alt="" draggable="false">';
+		var U = Game.NovelaUI, N = Game.NPCS[q], c = Game.CARTAS_HISTORIA[q], arte = Game.personajeArte(q, e, dibujo);
+		if (arte) return '<img class="nv-retrato" src="' + arte + '" style="' + U.medidas(q, dibujo) + '" alt="" draggable="false">';
 		if (c && !N) return U.htmlEspiritu(q, e);
 		return N ? U.silueta(q, e) : U.chispa(q, e);
 	},
@@ -182,6 +187,11 @@ Game.NovelaUI = {
 		return '<div class="nv-carta"><p class="nv-rotulo">' + (tengo ? "Ya viajaba contigo" : "Se une a tu Álbum") + '</p><canvas width="360" height="360"></canvas><h2>' + U.esc(nombre) + "</h2>" +
 			(tengo ? '<p class="nv-extra">+' + Game.ECONOMIA.carta_repetida + " Cr</p>" : "") + "</div>";
 	},
+	/** Una carta partida en dos; al coserla, las mitades se juntan y queda la costura (js/juego/costura.js). */
+	htmlRota: function(p) {
+		var si = p.rota === "cosida";
+		return '<div class="nv-carta nv-rota' + (si ? " cosida" : "") + '"><p class="nv-rotulo">' + (si ? "Entera otra vez" : "Partida en dos") + '</p><div class="nv-mitades"><canvas width="360" height="360"></canvas><canvas width="360" height="360"></canvas></div><h2>' + Game.NovelaUI.esc(p.nombre || "") + '</h2><p class="nv-extra">' + (si ? "Ya puede ir en tus mazos." : "Sus dos mitades esperan en tu Álbum.") + "</p></div>";
+	},
 	/** Carta vacía, la que se alza ante un espíritu suelto: el dorso de tarot que eligió Yei (27-dic-2026), con la proporción de una carta física. Solo en la Aventura; la carta que se gana sigue cuadrada. */
 	DORSO: "img/aventura/dorso.webp",
 	SELLADO_MS: 3700,
@@ -218,7 +228,7 @@ Game.NovelaUI = {
 		U.alFin = alFin || null;
 		U.ajustes = U.leerAjustes();
 		if (Game.Gestos) Game.Gestos.escena();
-		U.fondo = ""; U.musica = ""; U.foco = ""; U.capa = 0;
+		U.fondo = ""; U.musica = ""; U.foco = ""; U.mentor = ""; U.capa = 0;
 		U.reparto(Game.ESCENAS[o.escena].s[o.sec].concat(Game.ESCENAS[o.escena].s[o.y] || [])).forEach(U.precargar);
 		if (typeof Image !== "undefined" && !U.pedidas[U.DORSO]) (U.pedidas[U.DORSO] = new Image()).src = U.DORSO;
 		e.innerHTML = U.htmlBase(S.titulo, S.repaso && !S.prueba);
@@ -247,7 +257,7 @@ Game.NovelaUI = {
 		U.ambiente();
 		S.sonidos.forEach(U.sonar);
 		U.figuras(p.tipo === "di" ? p.q : "");
-		if (centro) { centro.innerHTML = ""; centro.className = "nv-centro" + (p.tipo === "carta" ? " con-carta" : ""); }
+		if (centro) { centro.innerHTML = ""; centro.className = "nv-centro" + (p.tipo === "carta" ? " con-carta" : p.tipo === "elige" && p.op.z ? " con-mural" : ""); }
 		if (p.tipo === "pausa") {
 			if (caja) caja.className = "nv-caja vacia";
 			setTimeout(function() { if (turno === U.turno) U.siguiente(); }, U.quieto() ? 250 : 900);
@@ -260,7 +270,7 @@ Game.NovelaUI = {
 		}
 		if (p.tipo === "elige") {
 			U.baraja = Date.now();
-			if (centro) centro.innerHTML = p.op.j ? U.htmlTrile(p.l, p.op.j) : U.htmlOpciones(p.l, p.op.l, p.id);
+			if (centro) centro.innerHTML = p.op.z ? Game.Murales.htmlDetalles(p.l, p.op.z) : p.op.j ? U.htmlTrile(p.l, p.op.j) : U.htmlOpciones(p.l, p.op.l, p.id);
 			if (caja) caja.className = caja.className.replace(/ ?eligiendo/, "") + " eligiendo";
 			b = U.uno(".nv-opciones button");
 			if (b && b.focus) b.focus({preventScroll: true});
@@ -269,6 +279,17 @@ Game.NovelaUI = {
 		if (p.tipo === "nudos") {
 			U.sonar("MANA_GAIN");
 			U.decir({q: "", t: "Recibes " + p.n + " Cr."}, turno);
+			return;
+		}
+		if (p.rota) {   // partida en dos, o recién cosida
+			U.sonar(p.rota === "cosida" ? "CRYSTAL" : "CARD");
+			if (p.rota === "cosida") setTimeout(function() { if (turno === U.turno) U.sonar("RARE_REVEAL"); }, U.quieto() ? 0 : 1100);
+			if (caja) caja.className = "nv-caja vacia";
+			if (centro) centro.innerHTML = U.htmlRota(p) + '<button type="button" class="oro nv-continua" data-nv="seguir">Continuar</button>';
+			if (lector) lector.textContent = (p.rota === "cosida" ? "Cosida: " : "Una carta partida en dos: ") + (p.nombre || "");
+			Array.prototype.forEach.call(U.el().querySelectorAll ? U.el().querySelectorAll(".nv-rota canvas") : [], function(c) { U.pintarEn(c, p.id, function() { return turno === U.turno; }); });
+			b = U.uno(".nv-continua");
+			if (b && b.focus) b.focus({preventScroll: true});
 			return;
 		}
 		// carta de la historia
@@ -298,20 +319,24 @@ Game.NovelaUI = {
 
 	/** Fondo y música de la escena, si cambiaron. */
 	ambiente: function() {
-		var U = Game.NovelaUI, S = U.S, f = Game.FONDOS[S.fondo], e = U.el(), l, capa;
+		var U = Game.NovelaUI, S = U.S, f = Game.FONDOS[S.fondo], e = U.el(), l = e.querySelectorAll ? e.querySelectorAll(".nv-fondo") : [], capa, nueva = false, k;
 		if (f && S.fondo !== U.fondo) {
 			U.fondo = S.fondo;
 			if (Game.Sonoro) Game.Sonoro.fondo(S.fondo);
-			l = e.querySelectorAll ? e.querySelectorAll(".nv-fondo") : [];
 			if (l.length === 2) {
+				nueva = true;
 				U.capa = 1 - U.capa;
 				capa = l[U.capa];
 				capa.style.backgroundColor = f[2];
-				capa.style.backgroundImage = (f[4] ? 'url("' + f[4] + '"), ' : "") + "linear-gradient(" + f[1] + " 0%, " + f[2] + " 58%, " + f[3] + " 100%)";
-				capa.className = "nv-fondo ver";
-				l[1 - U.capa].className = "nv-fondo";
+				capa.innerHTML = S.mirada ? '<img class="nv-mural" src="' + f[4] + '" alt="" draggable="false">' : "";
+				capa.style.backgroundImage = (f[4] && !S.mirada ? 'url("' + f[4] + '"), ' : "") + "linear-gradient(" + f[1] + " 0%, " + f[2] + " 58%, " + f[3] + " 100%)";
+				capa.className = "nv-fondo ver" + (S.mirada ? " mural" : "");
+				l[1 - U.capa].className = "nv-fondo" + (l[1 - U.capa].querySelector(".nv-mural") ? " mural" : "");
 			}
+			k = Game.FONDOS[Game.Novela.proximoFondo(S)];
+			if (k && k[4] && !U.pedidas[k[4]] && typeof Image !== "undefined") (U.pedidas[k[4]] = new Image()).src = k[4];
 		}
+		if (S.mirada && l.length === 2) Game.Murales.mostrar(l[U.capa], S.mirada, nueva, U.quieto());
 		if (S.musica && S.musica !== U.musica) {
 			U.musica = S.musica;
 			if (Game.Sound && Game.Sound.musica) Game.Sound.musica("lugar:" + S.musica);
@@ -322,6 +347,8 @@ Game.NovelaUI = {
 	precargar: function(q) {
 		var a = Game.PERSONAJES_ARTE[q], P = Game.NovelaUI.pedidas, F = Game.FIGURAS[q], c = typeof q === "number" ? Game.NovelaUI.artePequeno(q) : "";
 		if (c && !P[c] && typeof Image !== "undefined") (P[c] = new Image()).src = c;
+		[q, Game.NovelaUI.MENTOR_DE[q]].forEach(function(k) { if (Game.NovelaUI.MENTORES[k] && !P[k] && typeof Image !== "undefined") (P[k] = new Image()).src = Game.NovelaUI.rutaMentor(k); });   // un Mentor, o el de quien entra
+		if (/-/.test(q)) { c = q.split("-"); ((Game.PERSONAJES_ARTE[c[0]] || {}).v || {})[c[1]].forEach(function(e) { var r = Game.personajeArte(c[0], e, c[1]); if (!P[r] && typeof Image !== "undefined") (P[r] = new Image()).src = r; }); }
 		if (F && !P[F[1]] && typeof Image !== "undefined") (P[F[1]] = new Image()).src = F[1];
 		if (a && typeof Image !== "undefined") a.e.forEach(function(e) { var r = Game.personajeArte(q, e); if (!P[r]) (P[r] = new Image()).src = r; });
 	},
@@ -329,7 +356,8 @@ Game.NovelaUI = {
 	reparto: function(l, quienes) {
 		quienes = quienes || [];
 		(l || []).forEach(function(o) {
-			if (o.o === "entra" && quienes.indexOf(o.q) < 0) quienes.push(o.q);
+			if ((o.o === "entra" || o.o === "di" && Game.NovelaUI.MENTORES[o.q]) && quienes.indexOf(o.q) < 0) quienes.push(o.q);
+			if (o.o === "dibujo" && o.v && Game.PERSONAJES_ARTE[o.q] && quienes.indexOf(o.q + "-" + o.v) < 0) quienes.push(o.q + "-" + o.v);   // el otro retrato, para que no parpadee
 			(o.j || (o.o === "di" && o.n ? [o.n] : [])).forEach(function(n) { if (quienes.indexOf(n) < 0) quienes.push(n); });   // ilustraciones de atrezo
 			if (o.o === "si") { Game.NovelaUI.reparto(o.a, quienes); Game.NovelaUI.reparto(o.b, quienes); }
 			if (o.o === "varia") o.l.forEach(function(x) { Game.NovelaUI.reparto(x, quienes); });
@@ -337,8 +365,8 @@ Game.NovelaUI = {
 		return quienes;
 	},
 	/** El mismo personaje cambia de cara: la nueva se funde encima de la anterior (las seis comparten lienzo). false = hay que dibujarlo entero. */
-	cambiarCara: function(d, q, e) {
-		var ruta = Game.personajeArte(q, e), viejas = d.querySelectorAll ? Array.prototype.slice.call(d.querySelectorAll(".nv-retrato")) : [], n;
+	cambiarCara: function(d, q, e, dibujo) {
+		var ruta = Game.personajeArte(q, e, dibujo), viejas = d.querySelectorAll ? Array.prototype.slice.call(d.querySelectorAll(".nv-retrato")) : [], n;
 		if (!ruta || !viejas.length || Game.NovelaUI.quieto()) return false;
 		n = viejas[viejas.length - 1].cloneNode(false);
 		if (n.getAttribute("src") === ruta) return true;
@@ -348,6 +376,7 @@ Game.NovelaUI = {
 			setTimeout(function() { viejas.forEach(function(v) { if (v.parentNode === d) d.removeChild(v); }); }, 260);
 		};
 		n.onerror = function() { if (n.parentNode === d) d.removeChild(n); };
+		n.setAttribute("style", Game.NovelaUI.medidas(q, dibujo));
 		n.setAttribute("src", ruta);
 		d.appendChild(n);
 		return true;
@@ -363,24 +392,63 @@ Game.NovelaUI = {
 		if (!alguna && nuevas.length === 1 && Game.FIGURAS[S.figuras[nuevas[0]].q]) foco = S.figuras[nuevas[0]].q;   // y quien no habla se ve al entrar, mientras se cuenta cómo es
 		U.foco = alguna ? habla : foco;   // de pie, en el celular, solo se ve a uno: quien habla o el último que habló
 		["i", "c", "d"].forEach(function(p) {
-			var d = U.uno(".nv-fig." + p), f = S.figuras[p], clave;
+			var d = U.uno(".nv-fig." + p), f = S.figuras[p], clave, otro = f && S.dibujo && S.dibujo[f.q] || "";
 			if (!d) return;
-			clave = f ? f.q + ":" + f.e : "";
+			clave = f ? f.q + ":" + f.e + (otro ? ":" + otro : "") : "";
 			if (d.getAttribute("data-clave") !== clave) {
 				d.setAttribute("data-clave", clave);
-				if (!f || d.getAttribute("data-quien") !== f.q || !U.cambiarCara(d, f.q, f.e)) { d.innerHTML = f ? U.htmlFigura(f.q, f.e) : ""; U.pintarEspiritu(d); }
+				if (!f && S.desvanece && d.getAttribute("data-quien") === S.desvanece && !U.quieto()) d.setAttribute("data-va", "1");   // [se desvanece: …]: su dibujo se queda y se apaga despacio (styles.css, .despacio)
+				else if (d.setAttribute("data-va", ""), !f || d.getAttribute("data-quien") !== f.q || !U.cambiarCara(d, f.q, f.e, otro)) { d.innerHTML = f ? U.htmlFigura(f.q, f.e, otro) : ""; U.pintarEspiritu(d); }
 				d.setAttribute("data-quien", f ? f.q : "");
 			}
-			d.className = "nv-fig " + p + (f ? " esta" : "") + (f && f.q === habla ? " habla" : "") + (f && f.q === U.foco ? " foco" : "") + (f && alguna && f.q !== habla && !Game.CARTAS_HISTORIA[f.q] ? " calla" : "");
+			d.className = "nv-fig " + p + (f ? " esta" : d.getAttribute("data-va") ? " despacio" : "") + (f && f.q === habla ? " habla" : "") + (f && f.q === U.foco ? " foco" : "") + (f && alguna && f.q !== habla && !Game.CARTAS_HISTORIA[f.q] ? " calla" : "");
 		});
 	},
+
+	/** Mentores: clave → dibujo de img/aventura/mentores. Salen sobre el cuadro, en el sitio de Ulu. */
+	MENTORES: {matamoscas: "matamoscas", sibila: "sibila_voz", volantin: "volantin", pyra: "pyra", tic: "tic", corax: "corax", cefiro: "cefiro_voz", cerilla: "cerilla", jengi: "jengi", rastro: "rastro", big_ben: "big_ben",
+		trufa: "trufa", coco: "coco", morlo: "morlo", heru: "heru", brizna: "brizna", escarcha: "escarcha", ascua: "ascua", remiendo: "remiendo"},
+	/** Otros dibujos del mismo Mentor. Los elige dibujoMentor o el guion ([dibujo: Corax, candado]). */
+	MENTOR_DIBUJOS: {remiendo: {cosido: "remiendo_cosido"}, corax: {candado: "corax", sin_candado: "corax_sin_candado"}},
+	/**
+	 * El Mentor que acompaña a cada invocador mientras está en escena (pedido de Yei, 1-ene-2027). Sale solo desde que una escena lo enseña: Game.MENTORES_VISTOS.
+	 * No están Ivo, porque Zenit vuela siempre más arriba y la única vez que baja sale en su retrato ([dibujo: Ivo, mano]); aquellos a quienes la historia aún no ha enseñado
+	 * con su Mentor; ni los participantes de la Copa, que van sin él (Yei).
+	 */
+	MENTOR_DE: {milo: "remiendo", corvin_dast: "corax", tam: "cerilla", greta: "jengi", bram_kessel: "pyra", rhea_vorn: "rastro", tesa: "tic", otto: "big_ben", hob_calder: "trufa", maren: "coco",
+		oren: "morlo", invocador_desierto: "heru", varek: "sibila", invocador_viento: "volantin", novato_del_torneo: "brizna", vesna: "escarcha", brann: "ascua", doxy: "matamoscas", tabitha: "cefiro"},
+	mentor: "",
+	/**
+	 * Quién se ve sobre el cuadro en esta línea: un Mentor o "" (Ulu).
+	 * Habla Ulu: ella. Habla un Mentor: él. Habla un invocador que está en escena: su Mentor, que se queda escuchando mientras su invocador siga ahí,
+	 * aunque hable otro o se narre. La frase que lo presenta lo saca ya (S.trae), y con [mentor aquí] aunque su invocador no esté en escena. Si ya está dibujado en la escena no se repite, y el guion dice desde cuándo se ve ([con mentor: Tesa]) y cuándo no está ([sin mentor: Tesa]).
+	 */
+	mentorDe: function(p) {
+		var U = Game.NovelaUI, F = (U.S && U.S.figuras) || {}, sin = (U.S && U.S.sinMentor) || {}, m = "";
+		function esta(q) { return ["i", "c", "d"].some(function(k) { return F[k] && F[k].q === q; }); }
+		/** Lo enseñó esta escena o una anterior, y ahora mismo está con él. */
+		function visto(q) { return sin[q] === 0 || (sin[q] === undefined && (Game.MENTORES_VISTOS[q] || []).some(function(k) { return U.S.v.vistas[k] > 0; })); }
+		function suyo(q) { return U.MENTOR_DE[q] && esta(q) && visto(q) ? U.MENTOR_DE[q] : ""; }
+		if (p.q === "ulu") return "";
+		if (U.MENTORES[p.q]) m = p.q;
+		else m = suyo(p.q || U.S && U.S.trae) || U.S && U.S.solo && U.MENTOR_DE[U.S.trae] || (U.mentor && Object.keys(U.MENTOR_DE).some(function(q) { return suyo(q) === U.mentor; }) ? U.mentor : "");
+		return m && !esta(m) ? m : "";
+	},
+	/** Cuál de sus dibujos toca según la partida: el oso de Mili lleva un ojo colgando hasta que se lo cosen (encargo «oso») y el cuervo suelta el candado en la torre. */
+	dibujoMentor: function(q) {
+		var S = Game.NovelaUI.S, v = S && S.v;
+		if (S && S.dibujo && S.dibujo[q]) return S.dibujo[q];
+		return q === "remiendo" && v && v.banderas.oso === "listo" ? "cosido" : q === "corax" && v && v.superados.indexOf("ferrum/torre") >= 0 ? "sin_candado" : "";
+	},
+	rutaMentor: function(q) { var U = Game.NovelaUI; return "img/aventura/mentores/" + ((U.MENTOR_DIBUJOS[q] || {})[U.dibujoMentor(q)] || U.MENTORES[q]) + ".webp"; },
 
 	/** Escribe una línea letra a letra. */
 	decir: function(p, turno) {
 		var U = Game.NovelaUI, caja = U.uno(".nv-caja"), n = U.uno(".nv-nombre"), lector = U.uno(".nv-lector"), g = U.uno(".nv-guia"), esGuia = p.q === "ulu", ms = U.quieto() ? 0 : U.VELOCIDADES[U.ajustes.vel][1], N = Game.NPCS[p.q];
-		if (caja) caja.className = "nv-caja" + (p.q ? (p.q === "tu" ? " tu" : "") : U.S.cuento ? " narra cuento" : " narra") + (esGuia ? " guia" : "");
+		U.mentor = U.mentorDe(p);
+		if (caja) caja.className = "nv-caja" + (p.q ? (p.q === "tu" ? " tu" : "") : U.S.cuento ? " narra cuento" : " narra") + (esGuia || U.mentor && U.mentor === p.q ? " guia" : U.mentor && (U.MENTOR_DE[p.q] === U.mentor || U.MENTOR_DE[U.S.trae] === U.mentor) ? " mentor" : "");
 		if (n) { n.textContent = p.a || (p.q ? Game.Aventura.nombreDe(p.q) : ""); if (n.style) n.style.borderColor = (N && N.color) || ""; }
-		if (g) g.innerHTML = Game.Trika.svg(esGuia ? p.e : "habla", U.S.mano || Game.Postura.mano(U.S.v));
+		if (g) g.innerHTML = U.mentor ? '<img class="nv-mentor" src="' + U.rutaMentor(U.mentor) + '" alt="">' : Game.Trika.svg(esGuia ? p.e : "habla", U.S.mano || Game.Postura.mano(U.S.v));
 		if (lector) lector.textContent = (p.q ? (p.a || Game.Aventura.nombreDe(p.q)) + ": " : "") + p.t;
 		U.texto = p.t;
 		U.letras = ms ? 0 : p.t.length;
@@ -397,10 +465,11 @@ Game.NovelaUI = {
 		var U = Game.NovelaUI, t = U.uno(".nv-texto"), c = U.uno(".nv-sigue"), g = U.uno(".nv-guia");
 		if (t) t.innerHTML = U.esc(U.texto.slice(0, U.letras)) + '<span class="nv-resto">' + U.esc(U.texto.slice(U.letras)) + "</span>";
 		if (c) c.className = "nv-sigue" + (U.letras >= U.texto.length ? " listo" : "");
-		if (g) g.className = "nv-guia" + (U.letras < U.texto.length && U.paso && U.paso.q === "ulu" ? " habla" : "");   // Ulu mueve el pico mientras se escribe su línea
+		if (g) g.className = "nv-guia" + (U.letras < U.texto.length && U.paso && U.paso.q === (U.mentor || "ulu") ? " habla" : "");   // Ulu mueve el pico mientras se escribe su línea; un Mentor se balancea
 	},
 	esperaAuto: function(turno) {
-		var U = Game.NovelaUI;
+		var U = Game.NovelaUI, s = U.S && U.paso && U.paso.tipo === "di" && Game.Novela.siguiente(U.S);
+		if (s && s.z) { if (turno === U.turno && !U.hoja()) U.siguiente(); return; }   // los detalles del mural se pueden tocar en cuanto se acaba de leer la frase
 		if (!U.ajustes.auto) return;
 		setTimeout(function() { if (turno === U.turno && U.ajustes.auto && !U.hoja()) U.siguiente(); }, 1100 + U.texto.length * 42);
 	},
@@ -531,6 +600,12 @@ Game.NovelaUI = {
 			else if ((q = t.getAttribute("data-vel")) !== null) U.ajustar("vel", +q);
 			else if ((q = t.getAttribute("data-letra")) !== null) U.ajustar("letra", +q);
 			else if ((q = t.getAttribute("data-nv"))) U.accion(q);
+		}, false);
+		window.addEventListener("resize", function() {   // al girar el teléfono, el mural y sus detalles se recolocan
+			var S = U.S, l = S && S.mirada && U.el().querySelectorAll(".nv-fondo"), p = U.paso;
+			if (!l || l.length !== 2) return;
+			Game.Murales.mostrar(l[U.capa], S.mirada, true, true);
+			if (p && p.tipo === "elige" && p.op.z && U.uno(".nv-centro")) U.uno(".nv-centro").innerHTML = Game.Murales.htmlDetalles(p.l, p.op.z);
 		}, false);
 		window.addEventListener("keydown", function(ev) {   // en captura y antes que el mapa: con una escena abierta, el teclado es suyo
 			if (!U.abierta() || ev.keyCode === 116 || ev.ctrlKey || ev.altKey || ev.metaKey) return;

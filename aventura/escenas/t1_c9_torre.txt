@@ -3,6 +3,7 @@
 [título: La Torre del Reloj]
 
 === antes
+[dibujo: Corax, candado]
 [fondo: talleres]
 [música: vn_tranquila]
 [incluye: grupo_alcanza]
@@ -75,6 +76,8 @@ Bram (alegre): Bram sujeta el contrapeso. Si no te caes, fue plan de Bram.
 Bram (neutral): Bram vino a mirar. Solo a mirar. Bueno, Bram trajo una cuerda.
 [fin]
 [sale: Bram]
+[con mentor: Maren]
+[sin mentor: Mili]
 Detrás suben Maren, con Coco agarrado al sombrero, y Mili, a hombros de Remiendo. Ivo va el último.
 Dos veces lo oyes pararse. Dos veces piensas que va a dar la vuelta.
 De la plaza llega un escándalo de ollas golpeadas. En Ferrum, a quien sube a la torre se le hace ruido, y punto.
@@ -141,6 +144,8 @@ Ulu (habla): Con los tres al terminar tu jugada, ganas. Una línea rival los apa
 [duelo: corvin_dast]
 
 === victoria
+[dibujo: Corax, candado]
+[sin mentor: Mili]
 [si: mano abierta]
 [fondo: cima_tormenta]
 [música: torre_abierta]
@@ -157,6 +162,8 @@ Los candados caen. Primero uno, luego tres, luego todos los demás. Suenan como 
 Quien se sienta a la mesa cumple. Corvin se saca una llave del abrigo y la deja en el suelo, entre los dos.
 Corvin Dast (neutral): Pesa más de lo que parece.
 [fin]
+[dibujo: Corax, sin_candado]
+[mentor aquí: Corvin Dast]
 Corax abre el pico, y el último candado golpea el suelo. Le dice a Corvin una sola palabra, muy bajo.
 Corvin Dast (sorpresa): No. Esa palabra no. Tú no puedes...
 [elección: t1_c9_dast]
@@ -191,21 +198,24 @@ Abajo, en la escalera, algo de hierro se abre. Huele a mecha recién apagada.
 Ulu (duda): Eso es un Vórtice. Pero aquí no hay mesa.
 [sonido: BANISH]
 Un frío sin viento sube por los peldaños. No hace ruido. Cada farol que toca se queda sin color.
+[sin mentor: Bram]
 A Bram le roza el brazo, y el guante se le apaga de golpe.
 Bram (tristeza): Bram no la siente. Pyra. Bram no siente la mano.
 [sale: Bram]
 Remiendo ya es más alto que los engranajes. Ha envuelto a Mili entera, y el frío le está dejando gris una oreja.
-[entra: Ivo (neutral) derecha]
+[entra: Ivo (tristeza) derecha]
 [entra: Maren (duda) izquierda]
-Ivo (neutral): Esto es por mí. Prometí traerlos hasta aquí y bajar antes de las ocho.
+Ivo (tristeza): Esto es por mí. Prometí traerlos hasta aquí y bajar antes de las ocho.
 Maren (duda): ¿Traer a quién, Ivo?
 Ivo (tristeza): A ustedes.
 Nadie habla.
 [sale: Maren]
 Ivo se pone delante de todos, solo, y se quita el guante.
-Ivo (neutral): Zenit, vete. Arriba. Es una orden.
+Ivo (enojo): Zenit, vete. Arriba. Es una orden.
 El halcón da una vuelta sobre la torre, la más alta de su vida. Y entonces baja.
 [música: triste]
+[dibujo: Ivo, mano]
+[entra: Ivo (tristeza) derecha]
 Hacía mucho que no se posaba en esa mano. Aprieta las garras una sola vez y abre las alas.
 [sonido: ELEM_VIENTO]
 Un escudo de luz cubre a Bram. Cubre a Maren y a Tesa. Cubre a un oso enorme con una niña dentro. Te cubre a ti.
@@ -215,6 +225,8 @@ El frío golpea. El escudo se dobla y aguanta. Golpea otra vez.
 Ivo (sorpresa): Ya está. Ya basta. ¡Suéltalo, Zenit! ¡Suéltalo!
 Zenit no chilla. Nunca le hizo falta. Solo lo mira, como miraba a los rivales, buscando lo que no dicen.
 [sonido: HEARTBEAT]
+# mientras Zenit se apaga no se ve a nadie: los dos se desvanecen y queda la torre
+[se desvanece: Ivo]
 Primero se apaga la cola. Después, las alas. Lo último que se apaga son los ojos, y no se apartan de él.
 El frío se va. El escudo también.
 [si: mano abierta]
@@ -225,12 +237,16 @@ Abajo no han dejado de pedirlo. El reloj da las ocho, y nadie lo celebra.
 El reloj da las ocho, sin un segundo de más. Aquí arriba nadie lo celebra.
 [fin]
 [música: triste]
+[dibujo: Ivo, pluma]
+[entra: Ivo (tristeza) derecha]
 En la mano de Ivo queda una pluma dorada. La cierra despacio, para que no se la lleve el aire. Con la otra saca sus cartas.
 Ivo (tristeza): Contesten. Una. La que sea.
 Se apagan una a una, sin ruido, como las ventanas de un pueblo que se va a dormir.
 Ulu (duda): No te castigan, Ivo. Están de luto contigo.
 [entra: Maren (tristeza) izquierda]
+[sin mentor: Maren]
 Maren se sienta a su lado, en el suelo. Abre la boca para decir algo gracioso. No le sale.
+[mentor aquí: Mili]
 Mili se ha bajado del oso. Mira la pluma y no hace ninguna pregunta. Es la primera vez desde que la conoces.
 Ivo pone las cartas en las manos de Maren y se las cierra.
 Ivo (tristeza): Quédatelas. Contigo volverán a encenderse. Que sirva de algo lo que hizo.
@@ -324,6 +340,7 @@ Lo coge como si pesara muchísimo.
 [sale: Mili]
 [fin]
 [sale: Corvin Dast]
+[mentor aquí: Corvin Dast]
 Se va por la calle más oscura, y esta vez Corax lo sigue sin que lo llame.
 [sale: Tesa]
 Ulu (duda): No le noté ni una mentira. El hueco, sí. Tendría que haber preguntado más.
@@ -383,6 +400,7 @@ Corvin Dast (neutral): Volví a mirar el reloj. No falla ni un segundo.
 Corvin Dast (tristeza): Creí que eso me dejaría dormir. Juguemos.
 [fin]
 [o]
+[mentor aquí: Corvin Dast]
 Corax ladea la cabeza. Ya no lleva candado.
 Corvin Dast (tristeza): Desde aquella palabra me mira sin parar. Siéntate.
 [o]

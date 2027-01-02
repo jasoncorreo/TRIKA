@@ -5,10 +5,13 @@
  * decide Game.Economia (cambia con las victorias); la carta comprada pasa al Álbum. Se elige la carta y se compra con un segundo botón.
  * Los mercaderes de paso (js/juego/mercaderes.js) no venden cartas: solo tienen sus propios estantes. Tik y Tok atienden a dos voces.
  * Vender (31-dic-2026): las tiendas con cartas compran adornos a mitad de precio y trastos (Game.Bazar.vendibles), siempre con un segundo toque para confirmar.
- * Cuatro estantes (30-dic-2026): cartas (con la vitrina: una sola carta única), Álbum (funciones, páginas y huecos de mazo), viaje (billetes, mapas del tesoro, llaves) y adornos. Lo que no son cartas, en Game.Bazar.
+ * Cuatro estantes (30-dic-2026): cartas (con la vitrina: una sola carta única), Álbum (funciones, páginas y cajas de mazo), viaje (billetes, mapas del tesoro, llaves) y adornos. Lo que no son cartas, en Game.Bazar.
+ * Tabitha (1-ene-2027) tiene además el «Taller»: coser cartas rotas y revisar la colección (js/juego/costura.js).
  */
 Game.TiendaUI = {
 	npc: "", v: null, estante: "cartas", elegida: 0, venta: "", dice: "", alCerrar: null, dado: null, veces: 0,
+	recuento: null,   // lo que contó Tabitha en esta visita
+	traer: [],        // medallas ganadas al coser: se entregan al volver de su escena
 
 	el: function() { return (typeof document !== "undefined") ? document.getElementById("tienda") : null; },
 	abierta: function() { var e = Game.TiendaUI.el(); return !!e && e.hidden === false; },
@@ -50,12 +53,12 @@ Game.TiendaUI = {
 		return h + "</div>";
 	},
 	/** Estante de cada cosa. */
-	estanteDe: function(x) { return x.k === "adorno" ? "adornos" : x.k === "chisme" || x.k === "lectura" ? "noticias" : /^(funcion|paginas|huecos)$/.test(x.k) ? "album" : "viaje"; },
+	estanteDe: function(x) { return x.k === "adorno" ? "adornos" : x.k === "chisme" || x.k === "lectura" ? "noticias" : x.k === "coser" || x.k === "revision" ? "taller" : /^(funcion|paginas|huecos)$/.test(x.k) ? "album" : "viaje"; },
 	/** ¿Vende cartas? Los mercaderes de paso, no. */
 	conCartas: function() { return !!Game.Economia.SETS[Game.TiendaUI.npc]; },
 	/** Pestañas de la tienda; solo las que tienen algo, y ninguna si hay una sola. */
 	htmlEstantes: function(bazar) {
-		var T = Game.TiendaUI, hay = {cartas: T.conCartas()}, n = {cartas: "Cartas", noticias: "Noticias", album: "Tu Álbum", viaje: "Viaje y mapas", adornos: "Adornos", vender: "Vender"}, l;
+		var T = Game.TiendaUI, hay = {cartas: T.conCartas()}, n = {cartas: "Cartas", noticias: "Noticias", taller: "Taller", album: "Tu Álbum", viaje: "Viaje y mapas", adornos: "Adornos", vender: "Vender"}, l;
 		bazar.forEach(function(x) { hay[T.estanteDe(x)] = true; });
 		hay.vender = hay.cartas && Game.Bazar.vendibles(T.v).length > 0;
 		l = Object.keys(n).filter(function(k) { return hay[k]; });
@@ -84,9 +87,9 @@ Game.TiendaUI = {
 	htmlBazar: function(l) {
 		var T = Game.TiendaUI, esc = Game.Tutorial.esc, M = Game.MochilaUI;
 		if (T.estante !== "adornos") return l.map(function(x) {
-			return '<div class="ti-pieza ti-objeto">' + M.icono(x.k === "billete" || x.k === "funcion" ? x.id : x.k === "chisme" || x.k === "lectura" ? x.clase : x.k) + "<p><b>" + esc(x.nombre) + "</b>" + (x.hay ? " <small>" + (x.k === "billete" ? "Tienes " : "Ya compraste ") + x.hay + ".</small>" : "") + "<br>" + esc(x.texto) + (x.k === "mapa" ? " <small>Un mapa sirve para un duelo.</small>" : "") +
-				'</p><button type="button" data-ti="bazar" data-objeto="' + x.k + "|" + x.id + '"' + (T.v.nudos < x.precio || x.no ? " disabled" : "") + (x.k === "lectura" ? ">Pedir una por " : ">Comprar por ") + Game.Economia.cr(x.precio) + "</button></div>";
-		}).join("");
+			return '<div class="ti-pieza ti-objeto">' + (x.k === "coser" ? Game.Costura.mitades(Game.AlbumUI.mini((Game.CRIATURA_DE[x.carta] || {}).id)) : M.icono(x.k === "billete" || x.k === "funcion" ? x.id : x.k === "chisme" || x.k === "lectura" ? x.clase : x.k)) + "<p><b>" + esc(x.nombre) + "</b>" + (x.hay ? " <small>" + (x.k === "billete" ? "Tienes " : "Ya compraste ") + x.hay + ".</small>" : "") + "<br>" + esc(x.texto) + (x.k === "mapa" ? " <small>Un mapa sirve para un duelo.</small>" : "") +
+				'</p><button type="button" data-ti="bazar" data-objeto="' + x.k + "|" + x.id + '"' + (T.v.nudos < x.precio || x.no ? " disabled" : "") + (x.k === "revision" && !x.precio ? ">Pedírselo" : ({lectura: ">Pedir una por ", coser: ">Coserla por ", revision: ">Pedírselo por "}[x.k] || ">Comprar por ") + Game.Economia.cr(x.precio)) + "</button></div>";
+		}).join("") + (T.estante === "taller" && T.recuento ? Game.Costura.htmlRecuento(T.recuento) : "");
 		return '<div class="mo-adornos">' + l.map(function(x) {
 			var si = x.tengo && Game.Adornos.elegido(x.tipo) === x.id;
 			return '<button type="button" data-ti="' + (x.tengo ? "poner" : "bazar") + '" data-objeto="adorno|' + x.id + '"' + (x.tengo ? ' aria-pressed="' + si + '"' : T.v.nudos < x.precio ? " disabled" : "") + ">" + M.muestra(x) + "<b>" + esc(x.nombre) + "</b><small>" + esc(x.texto) + "</small><span>" +
@@ -128,12 +131,15 @@ Game.TiendaUI = {
 		T.venta = "";
 		T.estante = T.conCartas() ? "cartas" : "";
 		T.alCerrar = alCerrar || null;
-		T.dado = {hazanas: [], cartas: []};
+		T.dado = {hazanas: [], cartas: [], medallas: T.traer};
+		T.recuento = null;
 		nuevo = [npc].concat(Game.NPCS[npc].con || []).filter(function(q) { return Game.Nombres.conocer(q, T.v); }).length > 0;   // quien atiende se presenta al entrar
 		Game.Aventura.guardar(T.v);
 		T.dice = T.frase(T.surtido().length || Game.Bazar.enVenta(npc, T.v).length ? "bienvenida" : "sin_existencias");
 		if (nuevo && Game.NPCS[npc].tienda.presenta) T.dice = T.frase("presenta");
 		else if (Game.Aventura.azar() < 0.6) T.dice = Game.Bazar.plato(npc, T.v) || T.dice;
+		if (T.traer.length) T.dice = Game.COSTURA.frases.medalla;
+		T.traer = [];
 		if (m) m.inert = true;
 		e.hidden = false;
 		Game.MapaUI.sonar("PANEL_OPEN");
@@ -149,7 +155,7 @@ Game.TiendaUI = {
 		e.hidden = true;
 		e.innerHTML = "";
 		if (m) m.inert = false;
-		T.dado.medallas = Game.Medallas.revisar(T.v);   // lo comprado también cuenta
+		T.dado.medallas = T.dado.medallas.concat(Game.Medallas.revisar(T.v));   // lo comprado también cuenta
 		if (T.dado.medallas.length) Game.Aventura.guardar(T.v);
 		Game.MapaUI.sonar("PANEL_CLOSE");
 		T.alCerrar = null;
@@ -198,14 +204,18 @@ Game.TiendaUI = {
 		else if (k === "bazar") {
 			if (!(x = Game.Bazar.comprar(T.npc, q[0], q[1], T.v))) return;
 			Game.Aventura.guardar(T.v);
-			if (x.escena && Game.Mercaderes.en(Game.MapaUI.elegido, T.v) === T.npc) {   // la primera lectura de Celia se cuenta en su mesa y vuelve aquí
-				k = {escena: Game.Mercaderes.de(T.npc).escena, sec: "lectura", nodo: Game.MapaUI.elegido, npc: T.npc};
+			if (q[0] === "coser") Game.Album.coser(T.v.rotas[q[1]].c);
+			if (x.escena && Game.Mercaderes.en(Game.MapaUI.elegido, T.v) === T.npc) {   // la primera lectura de Celia y cada carta que cose Tabitha se cuentan en su sitio y se vuelve aquí
+				T.traer = x.medallas || [];
+				k = {escena: Game.Mercaderes.de(T.npc).escena, sec: x.escena, nodo: Game.MapaUI.elegido, npc: T.npc, rota: q[1]};
 				T.cerrar();
 				Game.MapaUI.contar(k);
 				return;
 			}
-			T.dice = x.dice || T.frase("compra");   // lo que se paga a Tik y Tok, o a Celia, es que lo cuenten
-			Game.MapaUI.sonar(/^(mapa|funcion)$/.test(q[0]) ? "RARE_REVEAL" : "BUTTON");
+			if (x.medallas) T.dado.medallas = T.dado.medallas.concat(x.medallas);
+			if (x.recuento) T.recuento = x.recuento;
+			T.dice = x.dice || T.frase("compra");   // lo que se paga a Tik y Tok, o a Celia y a Tabitha, es que lo cuenten
+			Game.MapaUI.sonar(/^(mapa|funcion)$/.test(q[0]) || (x.medallas && x.medallas.length) ? "RARE_REVEAL" : "BUTTON");
 			T.pintar(q[0] === "adorno" ? '[data-objeto="' + objeto + '"]' : "[data-ti=cerrar]");
 		}
 		else if (k === "objeto" && (k = Game.Objetos.comprar(T.npc, objeto, T.v))) {

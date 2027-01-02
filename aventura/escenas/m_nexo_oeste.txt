@@ -16,6 +16,7 @@ Oren: Ya estuviste en el norte. Traes escarcha en las botas y menos ruido en la 
 [si no]
 Oren: Antes que a mí, saluda al santuario. Yo solo barro.
 [fin]
+[con mentor: oren]
 A sus pies, una tortuga de piedra rastrilla el jardín diminuto que lleva en el caparazón.
 «¿Quién ha llegado: tus pies o tú?», pregunta la tortuga, sin levantar la vista.
 Oren: Se llama Morlo. Contesta siempre con otra pregunta. Así aprendí lo poco que sé.

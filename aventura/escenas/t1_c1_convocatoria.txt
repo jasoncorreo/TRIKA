@@ -30,6 +30,7 @@ La carta pesa un poco más que hace un momento.
 [fin]
 Mili (alegre): ¡Juguemos! ¡Va a ser divertidoso! Si despierta contigo, es tuya. Total, es solo un juego.
 Reparte las cartas antes de que contestes. Dos se le caen de los guantes.
+[con mentor: Mili]
 Luego sienta al oso de cara a ti.
 Mili (neutral): Él vigila. Hoy está enojoso. No se fía de nadie, pero ya se le pasará.
 Ulu (duda): Ese peluche me está mirando. No, en serio. Me está mirando.
@@ -155,6 +156,7 @@ Las migas se acaban entre los árboles. Algo grande respira ahí delante.
 Mili (sorpresa): ¡No te muevas! O sí. ¡Eso es monstruoso! Yo solo venía por moras.
 Ulu (habla): Es un espíritu suelto. Tiene tanto miedo como ella.
 Las ramas se parten. El espíritu sale corriendo, y Mili está en medio.
+[sin mentor: Mili]
 El oso se le cae de los brazos.
 [sonido: HEARTBEAT]
 [sale: Mili]
@@ -187,6 +189,7 @@ Echa a andar hacia Greenland con Mili al hombro. Ella canta. A él no parece mol
 Mili despeja la mesa de un soplido. Vuelan la harina y dos cartas.
 Mili (sorpresa): ¡El botón! ¡Y el hilo! ¡Y la aguja! ¡Qué pinchoso!
 Ulu (duda): Despacio. No te quita el ojo de encima. Bueno, el que le queda.
+[sin mentor: Mili]
 [elección: t1_oso_coser]
 > Coserlo con mucho cuidado (confianza milo +1)
 > Guiar la mano de Mili (confianza milo +1)
@@ -197,15 +200,17 @@ Mili (neutral): No le duele. Me lo habría dicho. Bueno, no. Pero se lo noto.
 Mili saca la lengua para apuntar mejor. Cada puntada le sale más torcida que la anterior.
 Mili (alegre): ¡Quedó chuecoso! Ahora se parece más a él.
 [fin]
+[bandera: oso=listo]
+[mentor aquí: Mili]
 Remiendo mira a Mili con los dos ojos. Después te mira a ti, y no gruñe.
 Nadie lo ha movido, pero tiene una pata de trapo apoyada en tu mano.
 Mili (sorpresa): ¡Te dio la pata! ¡Eso no se lo hace a nadie! Ni a Tam, que le trajo galletas.
 Ulu (celebra): Confía en ti. No lo va a repetir, así que disfrútalo.
-[bandera: oso=listo]
 [confianza: milo +2]
 Mili (alegre): ¿Jugamos? Remiendo quiere mirar. Ahora ve por los dos lados.
 [si no]
 [si: no bandera oso y superado umbra/faroles]
+[mentor aquí: Mili]
 En la puerta, el oso vuelve a ser de trapo. El ojo de botón le cuelga hasta la boca.
 Mili (tristeza): Se le soltó más al crecer. Y si no ve, ¿cómo me cuida?
 Mili (duda): Ese botón se lo puse yo. El suyo se le perdió una noche, y no me quiso decir dónde.

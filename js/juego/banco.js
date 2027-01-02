@@ -11,7 +11,7 @@
  */
 Game.Banco = {
 	CLAVE: "trika.pruebas",
-	CLAVES: ["trika.aventura", "trika.album", "trika.progreso", "trika.aprende", "trika.adornos", "trika.consejos", "trika.globos", "trika.desbloquearTodo"],
+	CLAVES: ["trika.aventura", "trika.album", "trika.progreso", "trika.aprende", "trika.adornos", "trika.consejos", "trika.globos", "trika.desbloquearTodo", "trika.mazos", "trika.mazoActivo"],
 	TODO_EL_DINERO: 99999,
 	abierto: false,   // ya se puso la contraseña en esta visita: un duelo de prueba puede volver al banco sin pedirla otra vez
 	auto: false,      // la IA juega también por la persona
@@ -34,7 +34,8 @@ Game.Banco = {
 		try { r = JSON.parse(window.localStorage.getItem(B.CLAVE) || "null"); } catch (e) { r = null; }
 		if (!r || !r.c) return false;
 		try {
-			B.CLAVES.forEach(function(k) { if (typeof r.c[k] === "string") window.localStorage.setItem(k, r.c[k]); else window.localStorage.removeItem(k); });
+			// una copia hecha antes de que existiera esa clave no dice nada de ella: no se toca
+			B.CLAVES.forEach(function(k) { if (typeof r.c[k] === "string") window.localStorage.setItem(k, r.c[k]); else if (k in r.c) window.localStorage.removeItem(k); });
 			window.localStorage.removeItem(B.CLAVE);
 		} catch (e2) { return false; }
 		B.alDia();
@@ -57,9 +58,13 @@ Game.Banco = {
 	coronas: function(n, suma) { return Game.Banco.cambiar(function(v) { v.nudos = Math.max(0, Math.min(Game.Banco.TODO_EL_DINERO, suma ? v.nudos + n : n)); }); },
 	/** Todas las cartas que puede tener una persona (hasta la rareza que se enseña), con sitio para todas, y todo lo que se le puede añadir al Álbum. */
 	album: function() {
-		var A = Game.Album, d, n = 0, ahora = Date.now();
 		if (!Game.Banco.apartar()) return false;
-		d = A.leer();
+		Game.Banco.llenar();
+		return Game.Banco.cambiar(function(v) { v.album.f = Game.BAZAR.album.funciones.map(function(x) { return x.id; }); });
+	},
+	/** Todas las cartas que se pueden nombrar, con sitio de sobra. Solo toca el Álbum. */
+	llenar: function() {
+		var A = Game.Album, d = A.leer(), n = 0, ahora = Date.now();
 		Game.CARTAS.forEach(function(c) {
 			if (!Game.cartaDisponible(c.id) || (c.rarity || 1) > Game.RAREZA_VISIBLE) return;
 			A.poner.obtener(d, c.id, ahora);
@@ -68,7 +73,6 @@ Game.Banco = {
 		});
 		d.sitio = Math.max(d.sitio, n + 100);
 		A.guardar(d);
-		return Game.Banco.cambiar(function(v) { v.album.f = Game.BAZAR.album.funciones.map(function(x) { return x.id; }); });
 	},
 	/** Las cartas que guardan los rivales y los entrenadores, con quién las dio anotado. */
 	confiar: function() {
@@ -92,7 +96,7 @@ Game.Banco = {
 			for (k in B.billetes) v.billetes[k] = Game.Bazar.MAX_BILLETES;
 			B.chatarra.forEach(function(x) { v.chatarra[x.id] = v.chatarra[x.id] || 1; });
 			v.album.f = B.album.funciones.map(id);
-			v.album.m = B.album.huecos.precios.length;
+			v.album.c = B.album.huecos.precios.length;
 			Game.MEDALLAS.forEach(function(m) { v.medallas[m.id] = 3; });
 			Game.HITOS.forEach(function(h) { if (v.hitos.indexOf(h.id) < 0) Game.Hitos.conceder(h, v); });
 			for (k in Game.ECONOMIA.actividades) if (Game.ECONOMIA.actividades[k].titulo && v.titulos.indexOf(Game.ECONOMIA.actividades[k].titulo) < 0) v.titulos.push(Game.ECONOMIA.actividades[k].titulo);
@@ -184,7 +188,7 @@ Game.Banco = {
 		v.nudos = Math.max(v.nudos, x.nudos);
 		["adornos", "codice", "fichas"].forEach(function(k) { x[k].forEach(function(y) { if (v[k].indexOf(y) < 0) v[k].push(y); }); });
 		x.album.f.forEach(function(y) { if (v.album.f.indexOf(y) < 0) v.album.f.push(y); });
-		v.album.p = Math.max(v.album.p, x.album.p); v.album.m = Math.max(v.album.m, x.album.m);
+		v.album.p = Math.max(v.album.p, x.album.p); v.album.c = Math.max(v.album.c, x.album.c);
 		id = meta ? meta.id : v.lugar;
 		if (A.regionDe(id) || !A.nodo(id).region) v.lugar = id;
 		A.guardar(v);
@@ -250,10 +254,26 @@ Game.Banco = {
 		if (A.regionDe(v.lugar) === "ferrum" || v.lugar === "rayo") v.lugar = Game.AVENTURA.INICIO;
 		return "rayo";
 	},
+	/** El primer lugar del tesoro, ya resuelto: e 0 = su carta rota por encontrar; 1 = recogida; 2 = con su hebra. */
+	rota: function(v, e) {
+		var id = Object.keys(Game.COSTURA.rotas)[0], c;
+		if (v.mapas.indexOf(id) < 0) v.mapas.push(id);
+		if (v.mapa === id) v.mapa = "";
+		if (v.superados.indexOf(id) < 0) v.superados.push(id);
+		delete v.rotas[id];
+		v.lugar = id;
+		c = Game.Costura.carta(id, v);
+		if (e && c) { v.rotas[id] = {c: c, e: e}; Game.Album.hallar(c, Date.now(), Game.Aventura.nodo(id).nombre); }
+		return id;
+	},
+	/** Pone a un mercader en el mapa. Los demás visitantes se van: al empezar hay pocos lugares libres y, con varios eventos seguidos, no quedaría ninguno. */
 	mercader: function(id) {
 		return function(v) {
-			var M = Game.Mercaderes, l = M.sitios(v), x = v.mercaderes[id];
+			var M = Game.Mercaderes, l, x = v.mercaderes[id], k;
 			if (x && x.nodo) return x.nodo;
+			for (k in v.mercaderes) if (v.mercaderes[k]) v.mercaderes[k].nodo = "";
+			v.visita = null;
+			l = M.sitios(v);
 			if (!l.length) return "";
 			M.poner(id, v, l[l.length - 1]);
 			return v.mercaderes[id].nodo;
@@ -267,16 +287,25 @@ Game.Banco = {
 			return "ferrum/coliseo";
 		};
 	},
+	/** La Copa recién ganada, a falta del veredicto; el Estandarte se vuelve a contar. */
+	campeon: function(v) { v.actividad = null; v.copa.d = "campeon"; delete v.banderas.copa_estandarte; return "ferrum/coliseo"; },
 	/** Eventos por grupos. cap: capítulo mínimo de la historia; f(v) cambia el guardado y devuelve el lugar del mapa donde mirar; hoja: panel del mapa que se abre. */
 	eventos: function() {
 		var B = Game.Banco, A = Game.Aventura, ir = function(id) { return function(v) { if (Game.Economia.viaje(id, v)) v.nudos = Math.max(v.nudos, 200); return id; }; };
 		return [
+			["El comienzo", [
+				{id: "bienvenida", t: "La bienvenida a Auren", d: "La Historia desde cero, con sus murales, como la ve quien empieza.", f: function(v) { var n = A.vacio(), k; for (k in n) v[k] = n[k]; return Game.AVENTURA.INICIO; }}
+			]],
 			["Encuentros", [
 				{id: "moxy", t: "Moxy, de paso", d: "Espera en un lugar ya superado. Se juega contra ella.", cap: 5, f: function(v) { v.visita = null; A.ponerVisita("doxy", v); return v.visita ? v.visita.nodo : ""; }},
 				{id: "tesoro", t: "Un mapa del tesoro", d: "El primer lugar que marca el mapa. Alguien llegó antes.", cap: 5, f: function(v) { var m = Game.BAZAR.mapas[0].lugar; if (v.mapas.indexOf(m) < 0) v.mapas.push(m); v.mapa = m; v.mapaDesde = v.contadores.ganadas; if (A.regionDe(m) === "ferrum") B.hasta(8, v); return m; }},
 				{id: "gemelas", t: "Tik y Tok", d: "Pistas, secretos y chismes.", cap: 5, f: B.mercader("tik")},
 				{id: "quincy", t: "Quincy Tack", d: "El de los mapas.", cap: 5, f: B.mercader("quincy_tack")},
 				{id: "celia", t: "Celia", d: "Lee las cartas.", cap: 5, f: B.mercader("celia")},
+				{id: "tabitha", t: "Tabitha", d: "Cose cartas, las cuenta y vende cajas y fundas.", cap: 5, f: function(v) { v.nudos = Math.max(v.nudos, 500); return B.mercader("tabitha")(v); }},
+				{id: "rota", t: "Una carta rota", d: "Detrás de la otra puerta de un lugar del tesoro.", cap: 5, f: function(v) { return B.rota(v, 0); }},
+				{id: "coser", t: "Coser una carta", d: "Con la carta rota, su hebra y las coronas: falta Tabitha, que ya está en el mapa.", cap: 5, f: function(v) { B.rota(v, 2); v.nudos = Math.max(v.nudos, 500); return B.mercader("tabitha")(v); }},
+				{id: "revision", t: "Tabitha cuenta tus cartas", d: "Con el Álbum lleno: dice qué tienes y entrega medallas.", cap: 5, f: function(v) { B.llenar(); v.revision = null; ["variedad", "ojo", "niveles"].forEach(function(m) { delete v.medallas[m]; }); v.nudos = Math.max(v.nudos, 500); return B.mercader("tabitha")(v); }},
 				{id: "isla", t: "La isla de Chainbinder", d: "El camino ya descubierto, hasta él.", cap: 6, f: function(v) { if (v.hitos.indexOf("isla_revelada") < 0) v.hitos.push("isla_revelada"); return "isla"; }},
 				{id: "capucha", t: "El hombre de la capucha", d: "Capítulo 11, con su escena entera.", cap: 11, f: function(v) { B.hacer("veneno", v); return "vuelta"; }}
 			]],
@@ -291,7 +320,10 @@ Game.Banco = {
 				{id: "inscripcion", t: "Inscribirse en la Copa", d: "Con dinero y fama suficientes.", cap: 9, f: function(v) { v.actividad = null; v.copa.hasta = 0; v.nudos = Math.max(v.nudos, 300); v.contadores.ganadas = Math.max(v.contadores.ganadas, 30); return "ferrum/coliseo"; }}
 			].concat(Game.Torneo.RONDAS.map(function(t, i) { return {id: "ronda" + i, t: t, d: i === 3 ? "Contra la campeona." : "Al mejor de tres.", cap: 9, f: B.copa(i)}; }), [
 				{id: "veredicto_fuera", t: "Odila: quedas fuera", d: "Lo que dice al perder la Copa.", cap: 9, f: function(v) { v.actividad = null; v.copa.d = "fuera"; return "ferrum/coliseo"; }},
-				{id: "veredicto_campeon", t: "Odila: ganas la Copa", d: "Lo que dice al ganarla.", cap: 9, f: function(v) { v.actividad = null; v.copa.d = "campeon"; return "ferrum/coliseo"; }}
+				{id: "veredicto_campeon", t: "Odila: ganas la Copa", d: "Lo que dice al ganarla, con el grupo y el Estandarte.", cap: 9, f: B.campeon},
+				{id: "grada_torre", t: "Cuartos, después de la torre", d: "En la grada ya no están todos.", cap: 11, f: function(v) { v.banderas.ivo = "perdido"; return B.copa(1)(v); }},
+				{id: "grada_hoguera", t: "Cuartos, después de la hoguera", d: "La grada del final de la temporada.", cap: 11, f: function(v) { v.banderas.ivo = "con_maren"; return B.copa(1)(v); }},
+				{id: "campeon_torre", t: "Ganas la Copa después de la torre", d: "Con el Estandarte ya en casa.", cap: 11, f: function(v) { v.banderas.ivo = "perdido"; return B.campeon(v); }}
 			])],
 			["Encargos y tablón", [
 				{id: "tablon", t: "Tablón del Gremio", d: "Encargo del día y acertijos.", cap: 6, hoja: "tablon", f: ir(Game.ECONOMIA.tablon.lugares[0])}
@@ -313,6 +345,48 @@ Game.Banco = {
 		if (!e) return null;
 		nodo = B.cambiar(function(v) { if (e.cap) B.hasta(e.cap, v); v.pendiente = null; v.copa.d = ""; return e.f(v) || ""; });
 		return nodo ? {nodo: nodo, hoja: e.hoja || ""} : null;
+	},
+
+	/**
+	 * Lo último que ha entrado en el juego, con un botón para verlo: [[título, explicación, [[acción de la pantalla, su dato, texto, nota]]]]. Se cambia en cada entrega grande
+	 * (pedido de Yei, 1-ene-2027): lo anterior ya tiene su sitio en las demás secciones. Cada acción la comprueba test/prueba_banco.js.
+	 */
+	novedades: function() {
+		return [
+			["El comienzo de la Historia", "", [
+				["evento", "bienvenida", "La bienvenida a Auren", "Ocho murales cuentan el mundo"],
+				["galeria", "escenas", "Los murales, uno a uno", "Entre los fondos de las escenas"]
+			]],
+			["Tabitha y las cartas rotas", "Cada botón prepara lo que hace falta y te lleva al mapa.", [
+				["evento", "rota", "Encontrar una carta rota", "Detrás de otra puerta de un lugar del tesoro"],
+				["evento", "coser", "Coserla con Tabitha", "Con su hebra y las coronas"],
+				["evento", "revision", "Tabitha cuenta tus cartas", "Y entrega medallas"],
+				["persona", "tabitha", "Tabitha, sus caras y sus escenas", ""]
+			]],
+			["Mentores y escenas", "El Mentor sale sobre el cuadro de diálogo, junto a su invocador.", [
+				["escena", "visita_doxy|antes", "Moxy y Matamoscas", "Con sus caras nuevas"],
+				["persona", "doxy", "Las seis caras de Moxy", ""],
+				["escena", "t1_c1_convocatoria|antes", "Mili y Remiendo", "Con el ojo suelto"],
+				["escena", "t1_c9_torre|victoria", "Ivo y Zenit, en la torre", "La despedida"],
+				["escena", "cierre_t1|antes", "El cierre de la temporada", "Con la pluma"],
+				["persona", "celia", "Celia", "Sus seis caras"],
+				["seccion", "personajes", "Todos los personajes", "Con cada cara, sus escenas y su duelo"]
+			]],
+			["Copa de la Campana", "Para ver la cara del rival al acabar: entra en el duelo, abre el menú de la partida y toca «Ganar ahora» o «Perder ahora».", [
+				["evento", "ronda0", "Octavos de final", "Felix presenta y el grupo anima"],
+				["evento", "ronda3", "La final", "Contra Isaura"],
+				["evento", "veredicto_campeon", "Ganar la Copa", "Con Odila y el grupo"],
+				["persona", "anunciador", "Las caras de Felix", ""],
+				["persona", "sparky", "Las caras de Sparky", ""]
+			]],
+			["Mazos, medallas y adornos", "", [
+				["premios", "", "Tener todos los premios", "Medallas, fundas, tableros y las siete cajas de mazo"],
+				["abrir", "premios", "Ver los Premios", "Con la vitrina y el medallero"],
+				["abrir", "mazos", "Ver los Mazos", "Cada uno, con su caja"],
+				["galeria", "cosmeticos", "Las pinturas, en grande", "Fundas, tableros, álbumes, cajas y muebles"],
+				["galeria", "guia", Game.GUIDE_NAME + ", clara y violeta", "Con sus gestos"]
+			]]
+		];
 	},
 
 	// ---------------------------------------------------------------- duelos
@@ -355,7 +429,7 @@ Game.Banco = {
 	enPartida: function() { return Game.modo === "cpu" && !Game.enMenu && (Game.Trama.prueba || Game.Banco.activo()); },
 
 	// ---------------------------------------------------------------- escenas y personajes
-	SECCION: {antes: "Al llegar", victoria: "Al ganar", derrota: "Al perder", repetir: "Al volver", otra_travesia: "Otra travesía", entrada: "Entrada", fuera: "Al quedar fuera", campeon: "Al ganar la Copa", presenta: "Presentación"},
+	SECCION: {antes: "Al llegar", victoria: "Al ganar", derrota: "Al perder", repetir: "Al volver", otra_travesia: "Otra travesía", entrada: "Entrada", fuera: "Al quedar fuera", campeon: "Al ganar la Copa", presenta: "Presentación", coser: "Coser una carta"},
 	/** Título de una sección, en palabras: «Al ganar · Greta». */
 	tituloSeccion: function(s) {
 		var limpio = function(x) { return x.replace(/_/g, " ").replace(/([a-z])(\d+)$/, "$1 $2"); }, p = s.split(":"), t = Game.Banco.SECCION[p[0]] || limpio(p[0]);
@@ -363,7 +437,7 @@ Game.Banco = {
 	},
 	/** Las escenas por grupos: [[título, [claves]]]. */
 	escenas: function() {
-		var g = [["La historia, por capítulos", /^(prologo|t1_|cierre_)/], ["El mundo", /^m_/], ["Visitas y mercaderes", /^visita_/], ["Viajes, trabajo y expediciones", /^(pasaje_|embaucador|trabajo_|expedicion_|tesoro_)/], ["Copa y entrenadores", /./]], ya = {};
+		var g = [["La historia, por capítulos", /^(prologo|t1_|cierre_)/], ["El mundo", /^m_/], ["Visitas y mercaderes", /^visita_/], ["Viajes, trabajo y expediciones", /^(pasaje_|embaucador|trabajo_|expedicion_|tesoro_|carta_rota)/], ["Copa y entrenadores", /./]], ya = {};
 		var orden = function(k) { var m = /^t1_c(\d+)/.exec(k); return k === "prologo" ? 0 : m ? +m[1] : k === "cierre_t1" ? 99 : 50; };
 		return g.map(function(x) {
 			return [x[0], Object.keys(Game.ESCENAS).filter(function(k) { if (ya[k] || !x[1].test(k)) return false; return (ya[k] = 1); }).sort(function(a, b) { return orden(a) - orden(b) || (a < b ? -1 : 1); })];

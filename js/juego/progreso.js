@@ -129,13 +129,14 @@ Game.Progreso = {
 		} catch (e) { /* nada */ }
 		if (Game.Aventura) Game.Aventura.borrar();
 		if (Game.Album) Game.Album.borrar();
+		if (Game.Mazos && Game.Mazos.borrarTodos) Game.Mazos.borrarTodos();   // salen del Álbum: sin él no queda con qué jugarlos
 		Game.Progreso.partida = null;
 	},
 	/** «Borrar progreso» de Opciones (pantalla de título): pide confirmación DOS veces (decisión del usuario, 25-dic-2026). */
 	pedirBorrar: function() {
 		var pruebas = Game.Banco && Game.Banco.activo();
 		if (typeof window === "undefined" || typeof window.confirm !== "function") return false;
-		if (!window.confirm("Se borrarán tu récord contra la CPU, los rivales desbloqueados, los logros, las lecciones de Aprende TRIKA, tu recorrido de la Historia y tu Álbum de cartas." + (pruebas ? "\nTambién los datos del Banco de pruebas y la partida que tenías apartada." : "") + "\nSe conservan tus mazos y tus opciones.\n¿Borrar el progreso?")) return false;
+		if (!window.confirm("Se borrarán tu récord contra la CPU, los rivales desbloqueados, los logros, las lecciones de Aprende TRIKA, tu recorrido de la Historia tu Álbum de cartas y los mazos que armaste con él." + (pruebas ? "\nTambién los datos del Banco de pruebas y la partida que tenías apartada." : "") + "\nSe conservan tus opciones.\n¿Borrar el progreso?")) return false;
 		if (!window.confirm("Última comprobación: esto NO se puede deshacer.\n¿Borrar todo tu progreso para siempre?")) return false;
 		Game.Progreso.borrar();
 		if (pruebas) try { window.localStorage.removeItem(Game.Banco.CLAVE); } catch (e) { /* nada */ }   // si no, «Volver a mi partida» traería de vuelta lo borrado

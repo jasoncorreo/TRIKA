@@ -14,5 +14,9 @@
  {"id": "reliquias", "nombre": "Bolsillos curiosos", "n": [3, 7, 11], "texto": ["Guardas 3 recuerdos del camino.", "Guardas 7 recuerdos del camino.", "Guardas 11 recuerdos del camino."]},
  {"id": "hazanas", "nombre": "Se habla de ti", "n": [3, 6, 10], "texto": ["Lograste 3 hazañas.", "Lograste 6 hazañas.", "Lograste 10 hazañas."]},
  {"id": "adornos", "nombre": "Con estilo", "n": [3, 10, 20], "texto": ["Tienes 3 adornos.", "Tienes 10 adornos.", "Tienes 20 adornos. Algunos hasta combinan."]},
+ {"id": "variedad", "nombre": "Un poco de todo", "n": [1, 3, 6], "texto": ["Reuniste una carta de cada elemento.", "Reuniste 3 cartas de cada elemento.", "Reuniste 6 cartas de cada elemento."]},
+ {"id": "ojo", "nombre": "Buen ojo", "n": [3, 8, 15], "texto": ["Reuniste 3 cartas Raras.", "Reuniste 8 cartas Raras.", "Reuniste 15 cartas Raras."]},
+ {"id": "niveles", "nombre": "De menor a mayor", "n": [3, 6, 10], "texto": ["Reuniste 3 cartas de cada nivel.", "Reuniste 6 cartas de cada nivel.", "Reuniste 10 cartas de cada nivel."]},
+ {"id": "costura", "nombre": "Hilo y paciencia", "n": [1, 2, 3], "texto": ["Una carta rota volvió a estar entera.", "Dos cartas rotas volvieron a estar enteras.", "Tres cartas rotas volvieron a estar enteras."]},
  {"id": "travesia", "nombre": "Otra vuelta al mundo", "n": [2, 3, 5], "texto": ["Empezaste la Historia por segunda vez.", "Empezaste la Historia por tercera vez.", "Empezaste la Historia por quinta vez."]}
 ]

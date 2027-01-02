@@ -2,6 +2,7 @@
 [título: ¿Quién es Tictac?]
 
 === antes
+[con mentor: Moxy]
 [fondo: galeria_horas]
 [música: moxy]
 Subes por una escalera que no está en el plano. En el desván suenan cien relojes, cada uno a su hora.
@@ -31,7 +32,7 @@ Los cien relojes dan la hora. Cada uno, la suya. Suena a aplauso.
 [entra: Moxy (alegre) derecha]
 Moxy (alegre): ¡Gané! ¡Ya no me debes nada, Tictac! ¡Quedamos en paz!
 Matamoscas: Sigue sin ser Tictac.
-Moxy (tristeza): Dale recuerdos, entonces.
+Moxy (duda): Dale recuerdos, entonces.
 [incluye: moxy_palomitas]
 
 === repetir

@@ -100,7 +100,7 @@ prueba('sin habilidades (decisión del usuario, 1-ene-2027): ni en los datos, ni
 		if (/habilidad|hability/i.test(sin(f))) throw new Error(path.relative(raiz, f) + ' habla de habilidades');
 	});
 	['js', 'basico'].forEach(d => mira(path.join(raiz, d)));
-	if (/habilidad/i.test(fs.readFileSync(path.join(raiz, 'index.html'), 'utf8'))) throw new Error('index.html habla de habilidades');
+	['index.html', 'revision/index.html'].forEach(f => { if (/habilidad/i.test(fs.readFileSync(path.join(raiz, f), 'utf8'))) throw new Error(f + ' habla de habilidades'); });
 	if (fs.existsSync(path.join(raiz, 'js/datos/habilidades.js'))) throw new Error('js/datos/habilidades.js no debe volver');
 	if (/IDHabilidad|CAR_Habilidad/.test(sin(path.join(raiz, 'tools/creadores/traer_base.js')))) throw new Error('traer_base lee habilidades');
 });

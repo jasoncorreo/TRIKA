@@ -28,6 +28,29 @@ Felix Clarion (neutral): Qué elegancia. Yo habría tardado diez minutos, con ta
 Felix Clarion (alegre): ¡En el lado azul! ¡Su viaje empezó en Greenland, entre molinos! ¡Siente a las cartas y nunca llega sin su lechuza de cristal!
 Felix Clarion (neutral): No me han dado su nombre. No importa. Hoy se lo aprenden ustedes gritando.
 Felix Clarion (alegre): ¡Un aplauso enorme para…! ¡TÚ!
+[varía]
+En la segunda grada hay un banco entero de gente conocida.
+[entra: Bram (alegre) izquierda]
+Bram (alegre): ¡Bram te enseñó todo lo que sabe! ¡Tardó muy poco!
+[entra: Mili (alegre) centro]
+Mili (alegre): ¡Que te diviertas muchoso! ¡Ganar también vale!
+[sale: Mili]
+[sale: Bram]
+[si: elección trato_mano=2 y no bandera ivo=con_maren]
+Tesa no ha venido. O eso parece: al fondo, junto a la puerta, brilla un brazo de bronce.
+[si no]
+[entra: Tesa (neutral) izquierda]
+[si: superado ferrum/torre]
+Tesa (neutral): Empezaba a las siete. Son las siete y cuatro.
+Tesa (alegre): Ya era hora.
+[si no]
+Tesa (neutral): Empezaba a las siete. Por una vez, llegamos a tiempo.
+[fin]
+[sale: Tesa]
+[fin]
+[o]
+En el banco de la segunda grada ya están todos de pie. Mili levanta a Remiendo para que vea.
+[fin]
 
 === ronda2
 [fondo: coliseo]
@@ -38,6 +61,41 @@ La grada aplaude ocho veces. Alguien cuenta mal, y son nueve.
 Felix Clarion (alegre): ¡En el lado azul! ¡Entró sin hacer ruido, y ya hay quien corea sus jugadas!
 Felix Clarion (neutral): Pregunté su nombre en la entrada. Me dijeron: «¿Quién?». Después de hoy, no lo preguntan más.
 Felix Clarion (alegre): ¡Vuelve a la mesa…! ¡TÚ!
+[varía]
+[si: bandera ivo=con_maren]
+[entra: Mili (alegre) centro]
+Mili (alegre): ¡Maren dejó encargado su grito! ¡PESCADO!
+[entra: Bram (alegre) izquierda]
+Bram (alegre): ¡Bram no lo entiende, pero lo grita! ¡PESCADO!
+La grada entera lo corea: «¡PES-CA-DO!».
+[sale: Bram]
+[sale: Mili]
+[si no]
+[si: superado ferrum/torre]
+[entra: Maren (neutral) izquierda]
+Maren ha puesto cinco cartas apagadas en el respaldo del banco, de cara a la mesa.
+Maren (neutral): Para que vean algo bueno.
+Maren (alegre): ¡Y tú, a lo tuyo! ¡Que he apostado hasta el abrigo!
+[sale: Maren]
+A su lado queda un sitio vacío, con un trozo de pan. Nadie pregunta para quién es.
+[si no]
+[entra: Maren (alegre) izquierda]
+Maren (alegre): ¡He apostado por ti hasta la pelusa de Coco! ¡Como pierdas, te tiro al #$%& mar!
+[entra: Mili (neutral) centro]
+Mili sacude el tarro de las monedas.
+Mili (neutral): Una.
+[sale: Mili]
+[entra: Ivo (neutral) centro]
+Ivo (neutral): Grite menos. En la mesa se oye todo.
+Maren (alegre): ¡De eso se trata, señorito!
+Ivo aplaude. Dos veces, sin hacer ruido. Viniendo de él, eso es una ovación.
+[sale: Ivo]
+[sale: Maren]
+[fin]
+[fin]
+[o]
+Desde el banco de siempre vuela una bota. Era para animar.
+[fin]
 
 === ronda3
 [fondo: coliseo]
@@ -45,12 +103,37 @@ Felix Clarion (alegre): ¡Vuelve a la mesa…! ¡TÚ!
 [entra: Felix Clarion (alegre) derecha]
 Felix Clarion (alegre): ¡Semifinal! ¡Cuatro nombres! ¡Dos mesas! ¡Y una grada que no se ha sentado en toda la Copa!
 [entra: Maestra Odila (neutral) izquierda]
-Felix Clarion (neutral): Jueza, una duda técnica. ¿Usted sabe cómo se llama quien juega en el lado azul?
+Felix Clarion (duda): Jueza, una duda técnica. ¿Usted sabe cómo se llama quien juega en el lado azul?
 Maestra Odila (neutral): Por supuesto. Está en actas.
-Felix Clarion (neutral): ¿Y me lo podría decir?
+Felix Clarion (duda): ¿Y me lo podría decir?
 Maestra Odila (alegre): Podría. Hay un formulario.
 [sale: Maestra Odila]
 Felix Clarion (alegre): ¡No hay tiempo para formularios! ¡En el lado azul, a dos partidas de la gran final…! ¡TÚ!
+[varía]
+[si: elección trato_mano=2 y no bandera ivo=con_maren]
+[entra: Mili (alegre) centro]
+Mili (alegre): ¡Remiendo dice que ganas tú! ¡Bueno, lo digo yo!
+[sale: Mili]
+[si no]
+[entra: Tesa (neutral) izquierda]
+Tesa (neutral): Según mis cuentas, no llegabas a semifinales.
+Tesa (alegre): Las revisé. Estaban mal.
+Tic chasquea a compás. Media grada lo sigue sin darse cuenta.
+[sale: Tesa]
+[fin]
+[si: no superado ferrum/talleres]
+[entra: Corvin Dast (neutral) izquierda]
+Corvin reparte pan por el banco, en trozos iguales. Uno es para ti.
+Corvin Dast (neutral): Come. Nadie piensa bien con hambre.
+[sale: Corvin Dast]
+[si no]
+[entra: Bram (alegre) izquierda]
+Bram (alegre): ¡Bram te guardó la cena! Media. Olía muy bien.
+[sale: Bram]
+[fin]
+[o]
+Los del banco han aprendido a gritar a la vez. Casi.
+[fin]
 
 === ronda4
 [fondo: coliseo]
@@ -62,8 +145,21 @@ El polvo del techo cae como si fuera confeti.
 [entra: Maestra Odila (neutral) izquierda]
 Maestra Odila (neutral): Las dos partes han llegado hasta aquí por mérito propio. Que conste. Y que conste bien.
 [sale: Maestra Odila]
-Felix Clarion (neutral): En el lado azul… No. Esta vez no lo digo yo. Dilo tú, Coliseo.
+Felix Clarion (duda): En el lado azul… No. Esta vez no lo digo yo. Dilo tú, Coliseo.
+[entra: Felix Clarion (tristeza) derecha]
 Todo el Coliseo, a la vez: «¡TÚ!».
+[varía]
+El banco de siempre lo grita a destiempo, y más alto que nadie.
+Felix Clarion (duda): ¡Un momento! ¡La niña del oso! ¿Tú sabes cómo se llama quien juega ahí?
+[entra: Mili (duda) izquierda]
+Mili (duda): ¿Usted no? Si lo acaba de gritar todo el mundo.
+[sale: Mili]
+[o]
+Felix Clarion (neutral): Esta vez no le pregunto a la niña.
+[entra: Mili (alegre) izquierda]
+Mili (alegre): ¡Se lo puedo repetir!
+[sale: Mili]
+[fin]
 
 === fuera
 [fondo: coliseo]
@@ -85,12 +181,38 @@ Maestra Odila (alegre): Aún te queda alguna lección. Permíteme precisar: meno
 [fin]
 Maestra Odila (neutral): El reglamento es claro. Quien cae vuelve a empezar: desde octavos y con otro sorteo.
 Felix Clarion (alegre): ¡Traducción: te guardo el sitio! ¡Y la voz!
+[sale: Maestra Odila]
+
+Abajo, junto a la puerta, te esperan los del banco.
+[varía]
+[entra: Bram (neutral) izquierda]
+Bram (neutral): Bram perdió una vez. Bueno, dos. Bram dejó de contar.
+[entra: Mili (alegre) centro]
+Mili (alegre): ¿Jugamos otra? ¿Ahora? ¿Y mañana?
+[o]
+[si: elección trato_mano=2 y no bandera ivo=con_maren]
+[entra: Mili (neutral) centro]
+Mili (neutral): ¿Quieres a Remiendo un ratito? Te lo presto.
+[si no]
+[entra: Tesa (neutral) izquierda]
+Tesa (neutral): Se rompió en un solo sitio. Sé cuál. Se arregla.
+[fin]
+[o]
+[si: bandera ivo=con_maren]
+[entra: Bram (alegre) izquierda]
+Bram (alegre): ¡Bram invita a la sopa! ¿Alguien le presta a Bram?
+[si no]
+[entra: Maren (enojo) izquierda]
+Maren (enojo): Perdí mi apuesta. Me debes una sopa.
+Maren (alegre): Bah. Invito yo.
+[fin]
+[fin]
 
 === campeon
 [fondo: coliseo]
 [música: arena]
 [entra: Felix Clarion (alegre) derecha]
-Felix Clarion (neutral): Tenemos… Un segundo. Me he quedado sin voz. No me había pasado nunca.
+Felix Clarion (tristeza): Tenemos… Un segundo. Me he quedado sin voz. No me había pasado nunca.
 El Coliseo entero espera. Felix respira hondo.
 Felix Clarion (alegre): ¡LA COPA! ¡DE LA CAMPANA! ¡ES PARA…! ¡TÚ!
 [entra: Maestra Odila (duda) izquierda]
@@ -105,6 +227,55 @@ Maestra Odila (duda): He dejado de anotar pronósticos sobre ti. Ninguno acierta
 Maestra Odila (alegre): Me parece de lo más interesante.
 [fin]
 Felix Clarion (alegre): ¡Eso, en ella, es un grito! ¡Que alguien lo enmarque!
+[si: no bandera copa_estandarte]
+Felix Clarion (alegre): ¡Y ahora, lo que se lleva quien gana un torneo! ¡El Estandarte de Ferrum!
+[si: superado ferrum/torre]
+Maestra Odila (neutral): Ya lo tiene, señor Clarion. No hay dos.
+Maestra Odila (alegre): Permítame precisar. Hay uno, y se ha merecido dos veces. Eso sí lo anoto.
+[si no]
+Nadie trae nada. Felix mira a la jueza.
+Maestra Odila (neutral): Permítame precisar. El Estandarte de Ferrum se entrega a las ocho en punto.
+Nadie mira la hora. No hace falta.
+Felix Clarion (neutral): Son las siete.
+Maestra Odila (neutral): Son las siete. Queda anotado quién lo ganó. Falta la hora.
+Ulu (duda): Entonces solo hay que esperar a las ocho. Qué fácil.
+[fin]
+[bandera: copa_estandarte=si]
+[fin]
+[sale: Maestra Odila]
+
+En la segunda grada ya no queda nadie en el banco. Vienen todos corriendo.
+[varía]
+[entra: Bram (alegre) izquierda]
+Bram (alegre): ¡Bram siempre lo supo! ¡Pregúntenle a Bram!
+Te sube a hombros. Pyra se tapa los ojos con la cola.
+[entra: Mili (alegre) centro]
+Mili (alegre): ¡Fue triunfoso! ¿Puedo tocar la campana? ¿Y la Copa? ¿Y al gato?
+[sale: Bram]
+[si: bandera ivo=con_maren]
+Arriba del todo, el gato de la última fila abre un ojo. Lo vuelve a cerrar.
+[si no]
+[entra: Maren (alegre) izquierda]
+[si: superado ferrum/torre]
+Maren (alegre): ¡Sopa para todos! Y una de más. Por si acaso.
+[si no]
+Maren (alegre): ¡Hoy cenamos todos! ¡Pago yo! Bueno. Paga mi apuesta.
+[fin]
+[sale: Maren]
+[fin]
+[si: elección trato_mano=2 y no bandera ivo=con_maren]
+En la puerta brilla un brazo de bronce. Cuando vuelves a mirar, ya no hay nadie.
+[si no]
+[entra: Tesa (neutral) izquierda]
+Tesa (neutral): Esto no estaba en el plano.
+Tesa (alegre): Lo añado.
+[fin]
+[o]
+[entra: Mili (alegre) centro]
+Mili (alegre): ¡Otra vez! ¡Otra vezosa!
+[entra: Bram (alegre) izquierda]
+Bram (alegre): ¡A Bram ya le duelen los hombros de tanta Copa!
+[fin]
 
 === presenta:rugo
 Felix Clarion (alegre): ¡En el lado rojo! ¡Siete mesas rotas y ninguna disculpa! ¡Juega igual que entra: llevándose la puerta por delante!
@@ -270,6 +441,7 @@ Felix Clarion (alegre): ¿Están listos? ¡No los oigo! ¿ESTÁN LISTOS? ¡Baraj
 === presenta:rowan
 Felix Clarion (alegre): ¡En el lado rojo! ¡El mayor de los Blackwood! ¡Rosas, bosque y ni una palabra de más!
 Felix Clarion (neutral): Me dio su presentación por escrito. Es una hoja en blanco. La voy a leer con sentimiento.
+[entra: Felix Clarion (tristeza) derecha]
 Felix mira la hoja, respira hondo y se emociona de verdad.
 Felix Clarion (alegre): ¡ROWAN BLACKWOOD!
 [entra: Rowan Blackwood (neutral) izquierda]

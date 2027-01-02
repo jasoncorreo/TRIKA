@@ -67,6 +67,7 @@ Varek: Una cerca. ¿Y quién decide cuándo se abre? Yo no me fiaría de mí.
 [fin]
 Del agua turbia sube un espíritu enorme. Rodea la hoja sin rozarla y se inclina ante ti.
 [sellar: veneno]
+[con mentor: varek]
 Sibila, la serpiente que lleva en el brazo, baja despacio y mete la cabeza entre las piedras.
 Sibila: Tengo una pregunta para ti.
 Varek (duda): Qué desagradable novedad.

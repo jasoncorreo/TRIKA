@@ -26,6 +26,7 @@ Otto (alegre): Es ahora. Siempre es ahora. Qué despiste el mío.
 Cada reloj va a lo suyo. Otto cierra los ojos y sonríe.
 Otto (alegre): ¿Lo oyes? Lo de ayer ya sonó. Lo de mañana, todavía no. Esto, sí.
 [fin]
+[mentor aquí: Otto]
 Dos cuernos asoman despacísimo por la puerta. Detrás viene un caracol. «Ya... lle... ga... mos...», dice.
 Otto (enojo): ¡Tarde, Big Ben! ¡Con lo que corre este caracol, y siempre tarde!
 Otto (alegre): Toma. Las hicieron ellos, para jugar los domingos. Me hace ilusión que vuelvan a salir.
@@ -35,6 +36,7 @@ Te da un paquete de fundas para tus cartas. Los engranajes son de él; las costu
 [superado]
 
 === repetir
+[mentor aquí: Otto]
 [fondo: casa_empenos]
 [música: vn_tranquila]
 [entra: Otto (alegre) derecha]

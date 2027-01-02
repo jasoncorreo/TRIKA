@@ -21,6 +21,7 @@ Se callan los grillos. Todos a la vez.
 Delante hay alguien de pie, con una capucha blanca. Nadie lo ha visto llegar. Estaba.
 Bram (alegre): ¡Apártate, amigo! Bram tiene prisa.
 encapuchado (neutral): No tienes prisa. Tienes miedo, y andas rápido.
+[sin mentor: Bram]
 Bram abre la boca y no le sale nada. Pyra se mete en el guante hasta la cola.
 [sale: Bram]
 [entra: Maren (enojo) izquierda]
@@ -44,6 +45,7 @@ encapuchado (duda): Saca tus cartas. A ver qué tenías de especial.
 [duelo imposible: encapuchado]
 
 === derrota
+[sin mentor: Bram]
 [fondo: camino_noche]
 [música: capucha]
 [entra: encapuchado (neutral) derecha]
@@ -52,6 +54,7 @@ Tus cartas se apagan. No una por una. Todas.
 [incluye: camino_despedida]
 
 === derrota: vuelco
+[sin mentor: Bram]
 [fondo: camino_noche]
 [música: capucha]
 [entra: encapuchado (duda) derecha]

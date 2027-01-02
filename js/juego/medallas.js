@@ -9,7 +9,7 @@
  */
 Game.Medallas = {
 	METAL: ["", "bronce", "plata", "oro"],
-	SOMBRAS: 3,   // siluetas «???» como mucho, y solo sin medallero
+	SOMBRAS: 3,   // siluetas «???» como mucho, y solo sin medallero y con alguna ya ganada
 	buscar: function(id) { return Game.MEDALLAS.filter(function(m) { return m.id === id; })[0] || null; },
 
 	/** Lo que lleva hecho quien juega, por medalla. */
@@ -29,7 +29,12 @@ Game.Medallas = {
 		reliquias: function(v) { return v.codice.length; },
 		hazanas: function(v) { return v.hitos.length; },
 		adornos: function(v) { return v.adornos.length; },
-		travesia: function(v) { return v.travesia; }
+		travesia: function(v) { return v.travesia; },
+		// las de Tabitha (js/juego/costura.js): cuentan lo que ella vio en la última revisión, sin las cartas del mazo inicial
+		variedad: function(v) { return v.revision ? v.revision.e : 0; },
+		ojo: function(v) { return v.revision ? v.revision.r : 0; },
+		niveles: function(v) { return v.revision ? v.revision.n : 0; },
+		costura: function(v) { return Object.keys(v.rotas).filter(function(k) { return v.rotas[k].e === 3; }).length; }
 	},
 	nivel: function(m, v) { var c = Game.Medallas.MIDE[m.id](v), i = 0; while (i < 3 && c >= m.n[i]) i++; return i; },
 	/** Apunta en `v` las medallas que se ganan o cambian de metal. @return {Array<{id, nombre, metal}>} solo lo nuevo */
@@ -67,7 +72,11 @@ Game.Medallas = {
 		reliquias: '<circle cx="20" cy="22" r="10"/><path d="M28 29L52 53M44 45L51 38M36 37L42 31"/>',
 		hazanas: '<path class="lleno" d="M32 6L37 23L52 12L41 27L58 32L41 37L52 52L37 41L32 58L27 41L12 52L23 37L6 32L23 27L12 12L27 23Z"/>',
 		adornos: '<path d="M18 14H46L56 28L32 54L8 28ZM8 28H56M24 28L32 52L40 28L32 14Z"/>',
-		travesia: '<path d="M50 36A19 19 0 1 1 43 17M45 6V19H32"/><circle class="lleno" cx="32" cy="32" r="5"/>'
+		travesia: '<path d="M50 36A19 19 0 1 1 43 17M45 6V19H32"/><circle class="lleno" cx="32" cy="32" r="5"/>',
+		variedad: '<g class="lleno"><circle cx="32" cy="12" r="5"/><circle cx="46" cy="18" r="5"/><circle cx="52" cy="32" r="5"/><circle cx="46" cy="46" r="5"/><circle cx="32" cy="52" r="5"/><circle cx="18" cy="46" r="5"/><circle cx="12" cy="32" r="5"/><circle cx="18" cy="18" r="5"/></g>',
+		ojo: '<path d="M6 32C16 15 48 15 58 32C48 49 16 49 6 32Z"/><circle class="lleno" cx="32" cy="32" r="8"/>',
+		niveles: '<path class="grueso" d="M14 52V42M26 52V34M38 52V25M50 52V14"/>',
+		costura: '<path d="M54 10L24 40"/><circle cx="50" cy="14" r="3"/><path d="M24 40C10 52 8 36 18 36C30 36 30 54 42 54C50 54 54 48 54 42"/>'
 	},
 	imagen: function(nivel) { return "img/aventura/medallas/" + Game.Medallas.METAL[nivel] + ".webp"; },
 	dibujo: function(m, nivel) {
@@ -82,7 +91,7 @@ Game.Medallas = {
 		var ficha = n ? '<section class="vt-ficha">' + M.dibujo(m, n) + "<div><h3>" + esc(m.nombre) + "</h3><p class=\"md-metal " + M.METAL[n] + "\">Medalla de " + M.METAL[n] + "</p><p>" + esc(m.texto[n - 1]) + "</p>" + (n < 3 ? "<p><small>Si sigues así, cambiará de metal.</small></p>" : "") + "</div></section>" :
 			'<p class="vt-ficha vacia' + (tengo.length ? "" : " pr-vacio") + '">' + (tengo.length ? "Las medallas se ganan en la Historia; ninguna tienda las vende. Toca una para recordar por qué es tuya." : "Aún no tienes ninguna. Se ganan en la Historia, sin buscarlas; ninguna tienda las vende.") + "</p>";
 		if (tabla) return '<div class="vt-sala"><div class="vt-mueble medallero" style="background-image:url(' + Game.Adornos.archivo(tabla) + ')"><div class="md-campo">' + tengo.map(function(x) { return M.boton(x, v.medallas[x.id], elegida); }).join("") + "</div></div>" + ficha + "</div>";
-		for (i = Math.min(M.SOMBRAS, Game.MEDALLAS.length - tengo.length); i > 0; i--) s += '<span class="md-medalla sombra" aria-label="Medalla desconocida">?</span>';
+		if (tengo.length) for (i = Math.min(M.SOMBRAS, Game.MEDALLAS.length - tengo.length); i > 0; i--) s += '<span class="md-medalla sombra" aria-label="Medalla desconocida">?</span>';
 		return '<div class="vt-suelta">' + ficha + '<div class="md-fila">' + tengo.map(function(x) { return M.boton(x, v.medallas[x.id], elegida); }).join("") + s + "</div></div>";
 	}
 };
@@ -95,13 +104,11 @@ Game.Vitrina = {
 	BALDAS: [24.6, 47.2, 69.5, 91.6],
 	POR_BALDA: 3,
 	html: function(v, elegida) {
-		var V = Game.Vitrina, C = Game.CodiceUI, esc = Game.Tutorial.esc, id = Game.Adornos ? Game.Adornos.puesto("vitrina") : "", p = Game.Codice.buscar(elegida), e = p && Game.Codice.estado(p, v), ancho = 86 / V.POR_BALDA, vistas;
+		var V = Game.Vitrina, C = Game.CodiceUI, esc = Game.Tutorial.esc, id = Game.Adornos ? Game.Adornos.puesto("vitrina") : "", p = Game.Codice.buscar(elegida), e = p && Game.Codice.estado(p, v), ancho = 86 / V.POR_BALDA;
 		if (!id) return "";
-		vistas = Game.CODICE.filter(function(x) { return Game.Codice.estado(x, v) === "vista"; });
 		return '<div class="vt-sala"><div class="vt-mueble" style="background-image:url(' + Game.Adornos.archivo(id) + ')">' + v.codice.map(Game.Codice.buscar).slice(0, V.BALDAS.length * V.POR_BALDA).map(function(x, i) {
 			return '<button type="button" class="vt-pieza' + (x.id === elegida ? " elegida" : "") + '" style="left:' + (7 + (i % V.POR_BALDA) * ancho).toFixed(2) + "%;top:" + (V.BALDAS[Math.floor(i / V.POR_BALDA)] - 17.5).toFixed(2) + "%;width:" + ancho.toFixed(2) + '%" data-av="pieza" data-npc="' + x.id + '" aria-label="' + esc(x.nombre) + '"><img src="' + C.imagen(x) + '" alt=""></button>';
-		}).join("") + "</div><div>" + (p && e !== "oculta" ? '<section class="vt-ficha"><img src="' + C.imagen(p) + '" alt=""' + (e === "vista" ? ' class="vista"' : "") + "><div><h3>" + (e === "obtenida" ? esc(p.nombre) : "Sin nombre todavía") + "</h3><p>" + esc(e === "obtenida" ? p.texto : p.pista) + "</p></div></section>" :
-			'<p class="vt-ficha vacia">' + (v.codice.length ? "Toca un trofeo para recordar de dónde salió." : "La vitrina espera su primer trofeo.") + "</p>") +
-			(vistas.length ? '<div class="av-codice vt-vistas"><p>Lo que has visto y aún no es tuyo:</p><div class="cx-piezas">' + vistas.map(function(x) { return C.boton(x, "vista", elegida); }).join("") + "</div></div>" : "") + "</div></div>";
+		}).join("") + "</div><div>" + (p && e === "obtenida" ? '<section class="vt-ficha"><img src="' + C.imagen(p) + '" alt=""><div><h3>' + esc(p.nombre) + "</h3><p>" + esc(p.texto) + "</p></div></section>" :
+			'<p class="vt-ficha vacia">' + (v.codice.length ? "Toca un trofeo para recordar de dónde salió." : "La vitrina espera su primer trofeo.") + "</p>") + "</div></div>";
 	}
 };

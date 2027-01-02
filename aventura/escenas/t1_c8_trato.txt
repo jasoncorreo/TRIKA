@@ -1,6 +1,7 @@
 [título: El trato]
 
 === antes
+[dibujo: Corax, candado]
 [fondo: canales]
 [música: vn_tranquila]
 [incluye: grupo_alcanza]
@@ -71,6 +72,7 @@ Hob Calder (neutral): Quien se sienta a la mesa cumple. Aquí y en todas partes.
 [duelo: hob_calder]
 
 === victoria
+[dibujo: Corax, candado]
 [fondo: talleres]
 [música: vn_tensa]
 [entra: Hob Calder (neutral) centro]
@@ -132,7 +134,9 @@ Corvin se detiene un momento en la puerta. No contesta.
 [sale: Mili]
 [sale: Corvin Dast]
 [sonido: WARNING]
+[mentor aquí: Corvin Dast]
 El cuervo no se va enseguida. Golpea el candado tres veces y te mira.
+[mentor aquí: Corvin Dast]
 Corvin Dast (neutral): Corax. Vamos.
 Ulu (duda): ¿Tres golpes? Entre tú y yo, eso sonó a palabra.
 Tesa (neutral): Voy a llamarlos uno por uno. Empiezo por el más pequeño.
@@ -206,7 +210,9 @@ Tesa (neutral): Te espero en la torre. No para ayudarte.
 Bram (tristeza): Bram habría firmado. Por eso Bram no te lo reprocha.
 [sale: Bram]
 [sonido: WARNING]
+[mentor aquí: Corvin Dast]
 El cuervo golpea el candado tres veces.
+[mentor aquí: Corvin Dast]
 Corvin Dast (duda): ¿Corax? Eso no lo habías hecho nunca.
 Ulu (duda): ¿Tres golpes? Entre tú y yo, eso sonó a palabra.
 [entra: Corvin Dast (neutral) derecha]

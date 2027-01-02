@@ -254,7 +254,7 @@
    "aviso": "Se planta en las esquinas y espera. No le regales los Nexos."
   },
   "maren": {
-   "anonimo": "Capitana",
+   "anonimo": "Mujer del parche",
    "corto": "MAREN",
    "mazo": 8,
    "prefiere": "abierta",
@@ -435,6 +435,7 @@
    "color": "#5fa889"
   },
   "celia": {"anonimo": "Mujer de los ojos cerrados", "corto": "CELIA", "mazo": 0, "prefiere": "", "color": "#c9607a"},
+  "tabitha": {"anonimo": "Mujer del abanico", "corto": "TABITHA", "mazo": 0, "prefiere": "", "color": "#d9a441"},
   "paso_curioso": {
    "corto": "CAMINANTE",
    "mazo": 70,
@@ -1164,6 +1165,62 @@
    "#4a4270",
    "#17131f",
    "img/aventura/fondos/cima_violeta.webp"
+  ],
+  "templo_mundo": [
+   "Murales: el mundo",
+   "#0d0a09",
+   "#1a120c",
+   "#0a0807",
+   "img/aventura/templo/mundo.webp"
+  ],
+  "templo_voluntad": [
+   "Murales: la Voluntad",
+   "#0d0a09",
+   "#1a120c",
+   "#0a0807",
+   "img/aventura/templo/voluntad.webp"
+  ],
+  "templo_cartas": [
+   "Murales: los espíritus y las cartas",
+   "#0d0a09",
+   "#1a120c",
+   "#0a0807",
+   "img/aventura/templo/cartas.webp"
+  ],
+  "templo_invocadores": [
+   "Murales: los invocadores",
+   "#0d0a09",
+   "#1a120c",
+   "#0a0807",
+   "img/aventura/templo/invocadores.webp"
+  ],
+  "templo_suenos": [
+   "Murales: lo que dicen las abuelas",
+   "#0d0a09",
+   "#1a120c",
+   "#0a0807",
+   "img/aventura/templo/suenos.webp"
+  ],
+  "templo_esperanza": [
+   "Murales: la esperanza",
+   "#0d0a09",
+   "#1a120c",
+   "#0a0807",
+   "img/aventura/templo/esperanza.webp"
+  ],
+  "templo_luces": [
+   "Murales: las cuatro luces",
+   "#0d0a09",
+   "#1a120c",
+   "#0a0807",
+   "img/aventura/templo/luces.webp"
+  ],
+  "templo_blanca": [
+   "Murales: la última pared",
+   "#0d0a09",
+   "#1a120c",
+   "#0a0807",
+   "img/aventura/templo/blanca.webp"
   ],
   "convocatoria_luces": [
    "Las cuatro luces",

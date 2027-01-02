@@ -1,0 +1,16 @@
+{
+ "nota": "Cartas rotas y Tabitha Thimble (pedido de Yei, 1-ene-2027; muestra aprobada: «Sí, prográmalo»). rotas: {lugar del tesoro: carta Rara que espera partida tras otra puerta y precio del hilo}; la carta de cada puerta es siempre la misma y se sabe cuál es antes de pagar. revision: lo que cuesta que Tabitha cuente tus cartas. Cartas y precios, provisionales. Lógica: js/juego/costura.js.",
+ "rotas": {
+  "umbra/templo": {"carta": 6334, "precio": 60},
+  "cala": {"carta": 2263, "precio": 90},
+  "ferrum/desvan": {"carta": 2723, "precio": 120},
+  "pozo": {"carta": 8882, "precio": 150}
+ },
+ "revision": {"nombre": "Que Tabitha mire tus cartas", "precio": 30, "texto": "Las cuenta por elemento, por nivel y por rareza. Si tu colección lo merece, saca una medalla de un cajón.",
+  "gratis": "Tus cartas son las mismas que la última vez: no cobra.", "cuenta": "Tabitha pasa tus cartas una a una. Cuenta moviendo los labios.", "pie": "Para las medallas no cuentan las cartas con las que empezaste."},
+ "frases": {
+  "igual": "Las conté hace nada y siguen igual de guapas. Guárdate las coronas.",
+  "variedad": "Y una de cada elemento. Para eso hace falta paciencia.",
+  "medalla": "Toma. Esto no lo vendo: te lo has ganado."
+ }
+}

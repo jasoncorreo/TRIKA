@@ -2,6 +2,7 @@
 [título: Una amiga en el pozo]
 
 === antes
+[con mentor: Moxy]
 [fondo: desierto]
 [música: moxy]
 En mitad de la arena hay un pozo. Dos orejas largas asoman por el borde: el resto está dentro, gritando.

@@ -14,6 +14,7 @@ Game.Perfil = {
 	},
 	/** {elección: [una lista por opción de "eje:valor" o "eje:valor:peso"]}. Una elección sin fila no dice nada de quien juega. */
 	SENALES: {
+		pr_mural: [["motivo:entender"], ["motivo:medirse"], ["motivo:cuidar"]],
 		c1_fia_oido: [["trato:escuchar"], ["trato:directo"]],
 		c1_motivo: [["motivo:cuidar:3"], ["motivo:medirse:3"], ["motivo:entender:3"]],
 		t1_oso_bosque: [["trato:escuchar"], ["trato:directo", "riesgo:lanzarse"]],

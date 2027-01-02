@@ -11,4 +11,5 @@ Bardin le ofrece una taza de chocolate caliente.
 Bardin (alegre): ¿Tenías planes para esta tarde?
 Vesna abre su cuaderno, mira una página llena de anotaciones y arranca la hoja.
 Vesna (neutral): Ahora no.
+[mentor aquí: vesna]
 A sus pies, su zorro de seis colas no se mueve, digno como una estatua. En el hielo, su reflejo las agita todas.

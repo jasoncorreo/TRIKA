@@ -9,6 +9,7 @@
  *   Quincy Tack   el único que vende mapas del tesoro, y en cada visita trae una pieza que no tiene nadie más
  *   Celia         (Yei, 31-dic-2026) lee las cartas por unas coronas: la primera lectura es siempre la misma y se cuenta en una escena; las demás, al azar,
  *                 como un horóscopo (Game.LECTURAS, aventura/lecturas.json). No dan pistas ni ventajas. Guardado: v.lecturas [ids], con «destino» la primera
+ *   Tabitha       (Yei, 1-ene-2027) costurera de cartas: repara las rotas, cuenta tu colección (js/juego/costura.js) y vende cajas, fundas, bordes y cubiertas
  * Reglas: se cuenta en victorias, nunca en días reales. La historia no los exige, se ve qué se compra antes de pagar, y nada da ventaja en un duelo.
  * Guardado: v.mercaderes {id: {g: victorias al irse, s: victoria del último sorteo, n: visitas, nodo: dónde está o "", hasta: victoria en que se va, v: 1 si
  * ya se le visitó esta vez, a: adorno que trae}}, v.chismes [ids]. En otra travesía se van, pero lo comprado se queda.
@@ -34,7 +35,7 @@ Game.Mercaderes = {
 		});
 	},
 	/** ¿Trae algo que vender? */
-	surtido: function(id, v) { return Game.Mercaderes.de(id).vende === "lecturas" ? true : Game.Mercaderes.de(id).vende === "mapas" ? !!Game.Bazar.mapaNuevo(v) : Game.Mercaderes.noticias(id, v).length > 0; },
+	surtido: function(id, v) { return /^(lecturas|costura)$/.test(Game.Mercaderes.de(id).vende) ? true : Game.Mercaderes.de(id).vende === "mapas" ? !!Game.Bazar.mapaNuevo(v) : Game.Mercaderes.noticias(id, v).length > 0; },
 	/**
 	 * Al abrir el mapa: se van los que ya cumplieron y, una vez por victoria nueva, se sortea si llega alguno. La primera vez llega seguro. Cambia `v`.
 	 * @return {{cambia: boolean, llega: string[], van: string[]}}
@@ -73,12 +74,13 @@ Game.Mercaderes = {
 	},
 	/** El adorno que trae en esta visita: el primero de los suyos que no se tiene, empezando cada vez por uno distinto. */
 	pieza: function(id, n, v) {
+		if (Game.Mercaderes.de(id).vende === "costura") return "";   // lo lleva todo encima
 		var l = Game.BAZAR.adornos.filter(function(a) { return a.tiendas && a.tiendas.indexOf(id) >= 0; }).map(function(a) { return a.id; }), i, k;
 		for (i = 0; i < l.length; i++) { k = l[(n + i) % l.length]; if (v.adornos.indexOf(k) < 0) return k; }
 		return "";
 	},
-	/** ¿Se le ofrece ese adorno? A quien tiene tienda fija, siempre; un mercader de paso trae solo uno. */
-	trae: function(id, adorno, v) { return !Game.Mercaderes.de(id) || !!v.mercaderes[id] && v.mercaderes[id].a === adorno; },
+	/** ¿Se le ofrece ese adorno? A quien tiene tienda fija, siempre; un mercader de paso trae solo uno, menos Tabitha, que lleva cien cajones. */
+	trae: function(id, adorno, v) { var r = Game.Mercaderes.de(id); return !r || r.vende === "costura" || !!v.mercaderes[id] && v.mercaderes[id].a === adorno; },
 
 	// ---------------------------------------------------------------- noticias de Tik y Tok
 	buscar: function(id) { return Game.CHISMES.lista.filter(function(c) { return c.id === id; })[0] || null; },
@@ -86,6 +88,7 @@ Game.Mercaderes = {
 	noticias: function(id, v) {
 		var r = Game.Mercaderes.de(id), D = Game.CHISMES, l = [];
 		if (r && r.vende === "lecturas") return [{k: "lectura", id: "lectura", clase: "lectura", nombre: Game.LECTURAS.nombre, texto: Game.LECTURAS.texto, precio: Game.LECTURAS.precio}];
+		if (r && r.vende === "costura") return Game.Costura.enVenta(v);
 		if (!r || r.vende !== "noticias") return l;
 		Object.keys(D.clases).forEach(function(k) {
 			var c = D.clases[k];

@@ -12,10 +12,10 @@ TRIKA es un juego de cartas de estrategia de Yei. El código de reglas, la IA, l
 
 | Recurso | Autor | Licencia | Origen |
 |---|---|---|---|
-| jaws.js (motor de juego para canvas) | Ippa Lundgren | LGPL v3 (PENDIENTE: confirmar en la cabecera del archivo) | https://github.com/ippa/jaws |
-| jaws_extend.js (extensiones de jaws) | PENDIENTE (probablemente Jeffrey Han, del fork) | PENDIENTE (probablemente GPL v3, como el fork) | triple-triad-html5 |
+| jaws.js (motor de juego para canvas) | Ippa Lundgren | LGPL v3 (LGPL en la cabecera del archivo; versión 3 en la licencia de su repositorio) | https://github.com/ippa/jaws |
+| jaws_extend.js (extensiones de jaws) | Jeffrey Han (@itdelatrisu) | GNU GPL v3, como el resto de su proyecto (el archivo no trae cabecera) | https://github.com/itdelatrisu/triple-triad-html5 |
 | PeerJS 1.5.4 (`js/red/peerjs.min.js`; juego en red, solo se carga al elegir «En red») | Michelle Bu y Eric Zhang | MIT (`js/red/LICENCIA_peerjs.txt`) | https://peerjs.com |
-| howler.js (audio) | James Simpson (GoldFire Studios) | MIT (PENDIENTE: confirmar en la cabecera del archivo) | https://howlerjs.com |
+| howler.js 1.1.24 (audio) | James Simpson (GoldFire Studios), 2013-2014 | MIT (en la cabecera del archivo) | https://howlerjs.com |
 | Capacitor 9.2.0 (solo en el APK de Android) | Ionic / equipo de Capacitor | MIT | https://capacitorjs.com |
 | @capgo/capacitor-nfc 9.0.2 (solo en el APK de Android; lectura de cartas por NFC) | Capgo | MPL 2.0 | https://github.com/Cap-go/capacitor-nfc |
 
@@ -159,6 +159,6 @@ El modo Historia adapta la estructura y las técnicas de estos proyectos libres.
 
 ## Material propio
 
-El logo de los iconos (`tools/arte/logo_trika.webp`), las letras del título (`img/logo.webp`), el dorso de las cartas (`img/card-back.png`) y su dorso en la Historia (`img/aventura/dorso.webp`) los aportó el autor del juego. Los fondos pintados (`img/fondos/`), el mapa, los personajes y los adornos pintados de la Historia (fundas, álbumes, tableros, vitrinas, medalleros y medallas, en `img/aventura/`) y las ilustraciones de cartas añadidas desde el 25-dic-2026 se generaron con ChatGPT (algunas cartas, con Gemini) a partir de indicaciones propias. El cursor, la cara por defecto, el tablero, las animaciones de elementos, cristal, orbe y portal, el favicon, los textos de bonos y los efectos de sonido (salvo las grabaciones de la tabla anterior) se generan por código en `tools/`. El fondo, el marco por nivel, los valores, los iconos (SVG) y el texto de resultado se dibujan por código. La música de partida son las pistas de la tabla «Música» (CC0 y cuatro propias).
+El logo de los iconos (`tools/arte/logo_trika.webp`), las letras del título (`img/logo.webp`), el dorso de las cartas (`img/card-back.png`) y su dorso en la Historia (`img/aventura/dorso.webp`) los aportó el autor del juego. Los fondos pintados (`img/fondos/`), el mapa, los murales de la bienvenida, los personajes y los adornos pintados de la Historia (fundas, álbumes y sus acabados, tableros, vitrinas, medalleros y medallas, en `img/aventura/`; los accesorios de la lechuza, en `img/ulu/adornos/`) y las ilustraciones de cartas añadidas desde el 25-dic-2026 se generaron con ChatGPT (algunas cartas, con Gemini) a partir de indicaciones propias. El cursor, la cara por defecto, el tablero, las animaciones de elementos, cristal, orbe y portal, el favicon, los textos de bonos y los efectos de sonido (salvo las grabaciones de la tabla anterior) se generan por código en `tools/`. El fondo, el marco por nivel, los valores, los iconos (SVG) y el texto de resultado se dibujan por código. La música de partida son las pistas de la tabla «Música» (CC0 y cuatro propias).
 
 Final Fantasy y Triple Triad son marcas de Square Enix. TRIKA no está afiliado ni respaldado por Square Enix.

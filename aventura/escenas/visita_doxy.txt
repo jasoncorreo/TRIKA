@@ -3,6 +3,7 @@
 [título: Alguien discute con un sapo]
 
 === antes
+[con mentor: Moxy]
 [fondo: lugar]
 [música: moxy]
 [varía]
@@ -32,7 +33,7 @@ Moxy (alegre): ¡Para los duendes!
 [entra: Moxy (alegre) derecha]
 Moxy (alegre): ¿Quién es un buen chico? ¡Toma, queso!
 Matamoscas: Soy un sapo. Y no tolero la lactosa. Te lo dije mil veces.
-Moxy (tristeza): Pobrecito. Cuando tiene hambre, ladra raro.
+Moxy (duda): Pobrecito. Cuando tiene hambre, ladra raro.
 El sapo mira el queso. El queso, de algún modo, también lo mira a él.
 [o]
 [entra: Moxy (alegre) derecha]

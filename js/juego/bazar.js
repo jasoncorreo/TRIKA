@@ -6,12 +6,12 @@
  *   Moxy errante      Game.AVENTURA_VISITAS (js/datos/aventura.js): aparece de vez en cuando en un lugar ya superado
  *   llaves            abren un lugar opcional | billetes: viaje rápido (tren, barco, barco volador) | adornos: solo cambian el dibujo (js/grafica/adornos.js)
  *   vitrina           una carta única (Muy rara) a la vista, la cosa más cara de la tienda | chatarra: el recuerdo de perder contra Moxy
- *   Álbum             Game.BAZAR.album: funciones (Crónica, Leyendas, familias y los libros de personajes y de Mentores, js/juego/fichas.js), páginas para más cartas y huecos de mazo; lo usan Game.Album y Game.Mazos
+ *   Álbum             Game.BAZAR.album: funciones (Crónica, Leyendas, familias y los libros de personajes y de Mentores, js/juego/fichas.js), páginas para más cartas y cajas de mazo («huecos»); lo usan Game.Album y Game.Mazos
  *   Penny Fairweather  vende todos los billetes (campo `taquilla` de un lugar, js/datos/aventura.js; 31-dic-2026)
  *   vender            adornos de tienda a mitad de precio y trastos; nunca cartas, objetos de encargos, mapas, llaves, billetes ni premios
  * Reglas: la historia principal solo pide pagar un pasaje (Game.Economia.pasaje), y nadie se queda atascado por dinero; nada de sobres ni azar pagado (se sabe qué se compra y qué se puede ganar); nada da ventaja en un duelo.
  * Guardado: v.adornos [ids], v.billetes {tipo: n}, v.compras [llaves], v.mapas [lugares conocidos], v.mapa (el que está sin resolver, o ""), v.mapasN,
- * v.album {f: [funciones], p: páginas, m: huecos de mazo}, v.mapaDesde y v.vitrina (victorias desde las que vuelve a haber uno), v.chatarra {id: n}. Todo se conserva en otra travesía.
+ * v.album {f: [funciones], p: páginas, c: cajas de mazo}, v.mapaDesde y v.vitrina (victorias desde las que vuelve a haber uno), v.chatarra {id: n}. Todo se conserva en otra travesía.
  */
 Game.Bazar = {
 	MAX_BILLETES: 9,
@@ -32,7 +32,7 @@ Game.Bazar = {
 		var R = Game.REPARTO, dadas = {}, k;
 		for (k in R.rivales) R.rivales[k].forEach(function(x) { dadas[x[1]] = 1; });
 		for (k in R.hazanas) dadas[R.hazanas[k]] = 1;
-		return (Game.CARTAS || []).filter(function(c) { return c.rarity === rareza && !dadas[c.id] && !Game.Economia.soloSeGana(c.id) && Game.cartaDisponible(c.id); })
+		return (Game.CARTAS || []).filter(function(c) { return c.rarity === rareza && !dadas[c.id] && !Game.Economia.soloSeGana(c.id) && !Game.Costura.reservada(c.id) && Game.cartaDisponible(c.id); })
 			.map(function(c) { return {id: c.id, venta: Game.Economia.seVende(c) ? 1 : 0, o: Game.Bazar.hash("bazar" + c.id)}; })
 			.sort(function(a, b) { return a.venta - b.venta || a.o - b.o; }).map(function(c) { return c.id; });   // primero las que no se pueden comprar
 	},
@@ -66,12 +66,12 @@ Game.Bazar = {
 	delAlbum: function(vende, v) {
 		var D = Game.BAZAR.album, l = D.funciones.filter(function(x) { return vende(x) && v.album.f.indexOf(x.id) < 0 && Game.Aventura.cumple(x.abre, v); }).map(function(x) { return {k: "funcion", id: x.id, nombre: x.nombre, texto: x.texto, precio: x.precio}; });
 		["paginas", "huecos"].forEach(function(q) {
-			var n = v.album[q === "paginas" ? "p" : "m"], p = Game.Bazar.siguiente(q, n);
+			var n = v.album[q === "paginas" ? "p" : "c"], p = Game.Bazar.siguiente(q, n);
 			if (vende(D[q]) && p && Game.Aventura.cumple(D[q].abre, v)) l.push({k: q, id: q, nombre: D[q].nombre, texto: D[q].texto, precio: p, hay: n});
 		});
 		return l;
 	},
-	/** Lo que vende esa tienda además de cartas: [{k: "chisme" | "funcion" | "paginas" | "huecos" | "mapa" | "llave" | "billete" | "adorno", id, nombre, texto, precio, tipo, hay}]. */
+	/** Lo que vende esa tienda además de cartas: [{k: "chisme" | "lectura" | "coser" | "revision" | "funcion" | "paginas" | "huecos" | "mapa" | "llave" | "billete" | "adorno", id, nombre, texto, precio, tipo, hay}]. */
 	enVenta: function(npc, v) {
 		var B = Game.BAZAR, A = Game.Aventura, l = [], vende = function(x) { return !!x.tiendas && x.tiendas.indexOf(npc) >= 0; }, m = Game.Bazar.mapaNuevo(v), t, b;
 		l = Game.Bazar.delAlbum(vende, v);
@@ -90,15 +90,17 @@ Game.Bazar = {
 		var A = Game.Aventura, x = Game.Bazar.enVenta(npc, v).filter(function(q) { return q.k === k && q.id === id; })[0];
 		if (!x || x.tengo || x.no || v.nudos < x.precio) return null;
 		v.nudos -= x.precio;
-		if (k !== "chisme" && k !== "lectura") Game.Economia.gastarRebaja(npc, v);
+		if (!/^(chisme|lectura|coser|revision)$/.test(k)) Game.Economia.gastarRebaja(npc, v);
 		if (k === "adorno") v.adornos.push(id);
 		else if (k === "billete") v.billetes[id] = (v.billetes[id] || 0) + 1;
 		else if (k === "llave") v.compras.push(id);
 		else if (k === "funcion") v.album.f.push(id);
 		else if (k === "chisme") x.dice = Game.Mercaderes.contar(npc, id, v);
-		else if (k === "lectura") { k = Game.Mercaderes.leer(v); x.dice = k.t; x.escena = k.destino; }
+		else if (k === "lectura") { k = Game.Mercaderes.leer(v); x.dice = k.t; x.escena = k.destino ? "lectura" : ""; }
+		else if (k === "coser") { v.rotas[id].e = 3; x.escena = "coser"; x.medallas = Game.Medallas.revisar(v); }   // el Álbum lo cambia la tienda
+		else if (k === "revision") { k = Game.Costura.revisar(v); x.dice = k.dice; x.medallas = k.medallas; x.recuento = k.recuento; }
 		else if (k === "paginas") v.album.p++;
-		else if (k === "huecos") v.album.m++;
+		else if (k === "huecos") v.album.c++;
 		else {
 			if (v.mapas.indexOf(id) < 0) v.mapas.push(id);
 			v.mapa = id;
@@ -174,7 +176,7 @@ Game.Bazar = {
 			x.g = x.s = v.contadores.ganadas;
 		}
 		if (o.gana) {
-			id = Game.Bazar.libres(4).filter(function(c) { return Game.Album.estado(c) !== "obtenida"; })[0];
+			id = Game.Bazar.libres(4).filter(function(c) { return !/^(obtenida|rota)$/.test(Game.Album.estado(c)); })[0];
 			o.carta = id ? A.entregar(id, "Duelo: " + A.npc(r.npc).nombre) : null;
 			if (!o.carta) { o.nudos = B.moxy.coronas; v.nudos += o.nudos; }
 			id = B.moxy.adornos.filter(function(a) { return v.adornos.indexOf(a) < 0; })[0];

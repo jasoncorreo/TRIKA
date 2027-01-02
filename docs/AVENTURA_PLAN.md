@@ -58,6 +58,11 @@ Una instrucción por línea; `#` al principio = comentario. Secciones con `=== n
 | `[fondo: id]` `[música: id]` `[sonido: CLAVE]` | Ids de `extras.json`; la clave de sonido, de `Game.Sound` |
 | `[entra: Bram (alegre) izquierda]` | Izquierda, centro o derecha. Expresiones: neutral, alegre, enojo, sorpresa, tristeza, duda. Dos personajes no pueden compartir sitio |
 | `[sale: Bram]` | |
+| `[se desvanece: Ivo]` | Como `[sale]`, pero su dibujo se apaga despacio, sin que parezca que se marcha |
+| `[con mentor: Tesa]` | Desde esta frase, y en las escenas siguientes, su Mentor se ve sobre el cuadro. Nunca dentro de una rama |
+| `[mentor aquí: Otto]` | Lo mismo, solo hasta el final de esta sección |
+| `[sin mentor: Bram]` | Está en escena, pero su Mentor no se ve |
+| `[dibujo: Ivo, pluma]` | Otro retrato de alguien, o de un Mentor, hasta el final de la sección; `[dibujo: Ivo]` vuelve al de siempre |
 | `Bram (enojo): texto` | Diálogo. Sin nombre, narración. Ulu usa los gestos habla, celebra y duda |
 | `[elección: id]` + líneas `> Romper el candado (mano abierta)` | De 2 a 3 opciones. El id es único en todo el juego. Lo elegido no se cambia dentro de la misma travesía |
 | Efectos de una opción, entre paréntesis y separados por `;` | `mano abierta`, `mano cerrada`, `confianza bram_kessel +2`, `respeto tesa -1`, `bandera x=y` |
@@ -65,7 +70,10 @@ Una instrucción por línea; `#` al principio = comentario. Secciones con `=== n
 | `[varía]` … `[o]` … `[fin]` | Bloques que rotan con cada visita |
 | `[duelo: npc]` | Acaba la sección y empieza el duelo |
 | `[carta: id]` `[nudos: n]` `[hito: id]` `[bandera: x=y]` `[confianza: npc +1]` | Entregas y memoria |
-| `[cuento: sí]` `[cuento: no]` | La narración sale centrada sobre la ilustración, sin caja ni guía, hasta que se apaga. Es para la introducción |
+| `[cuento: sí]` `[cuento: no]` | La guía no sale sobre la caja hasta que se apaga. Es para la introducción, antes de conocerla |
+| `[mirada: x y z0 z1 p0 p1]` `[mirada: entera]` | La cámara sobre un mural (fondo de 1536 × 1024): punto que se mira (en %), acercamiento al empezar y al acabar (de 1 a 2) y, con el teléfono de pie, de dónde a dónde lo recorre (opcional). `entera` lo enseña completo, para tocar un detalle |
+| `[detalles: id x y ancho alto / … / …]` + tres líneas `> …` | Una elección que se contesta tocando una parte del mural (en %). Lo que se mira no sale en el historial como si se hubiera dicho |
+| `[carta rota]` `[carta cosida]` | Enseña las dos mitades de la carta de ese lugar del tesoro, o la que Tabitha acaba de coser (`aventura/costura.json`) |
 | `[decisión: mano]` | Fija la mano de la travesía con la última elección |
 | `[superado]` | El nodo cuenta como superado sin duelo |
 | `[tienda: npc]` `[ir: nodo]` `[pausa]` | |
@@ -73,7 +81,7 @@ Una instrucción por línea; `#` al principio = comentario. Secciones con `=== n
 Condiciones (se unen con ` y `; `no` delante niega): `mano abierta`, `mano cerrada` (la última elección de mano de esta escena o, si no hubo, la
 tendencia de la travesía), `opción 1` (última elección de la escena), `elección id=1`, `bandera x`, `bandera x=y`, `hito id`,
 `postura npc=aliado|rival`, `fama novel|promesa|temible`, `visita 1`, `visita 2+`, `venció npc`, `conoce npc` (ya se ha oído su nombre; también `no conoce npc`), `tras derrota` (el último duelo contra el rival de la
-escena se perdió), `travesía 2+`, `superado nodo`.
+escena se perdió), `travesía 2+`, `superado nodo`, `lugar nodo` (donde ocurre una escena que sirve para varios sitios), `ya cosió Tabitha` (alguna carta rota, en esta travesía o en otra).
 
 ## Decisiones menores tomadas (sin cambiar reglas)
 

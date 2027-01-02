@@ -552,6 +552,16 @@ body.sin-pruebas #menu-pruebas { display: none; }
 #fin-partida .fin-caja.pierde { border-color: rgba(214, 90, 80, 0.6); }
 #fin-partida p { margin: 0 0 6px; }
 #fin-partida .fin-rival b { color: #f6e7b8; font-size: 1.1em; }
+/* En la Copa, el rival de medio cuerpo junto a su nombre y su frase */
+#fin-partida .fin-quien { display: flex; align-items: center; margin-bottom: 8px; text-align: left; }
+#fin-partida .fin-quien > div { flex: 1; min-width: 0; }
+#fin-partida .fin-cara { position: relative; flex: none; width: 104px; height: 132px; margin-right: 14px; overflow: hidden; border: 1px solid rgba(233, 201, 138, 0.45); border-radius: 8px; background: linear-gradient(#2c3566, #151935); }
+#fin-partida .fin-cara img { position: absolute; left: 50%; top: 4px; height: 226%; max-width: none; transform: translateX(-50%); }
+#fin-partida .fin-quien p:last-child { margin: 0; }
+#fin-partida .fin-quien ~ .fin-botones button { padding: 6px 12px; }
+@media (max-width: 480px) { #fin-partida .fin-cara { width: 84px; height: 104px; margin-right: 12px; } #fin-partida .fin-quien ~ .fin-botones { gap: 6px; margin-left: -8px; margin-right: -8px; } #fin-partida .fin-quien ~ .fin-botones button { padding: 6px 7px; font-size: 0.95em; } }
+/* celular tumbado: más ancho y más bajo */
+@media (max-height: 480px) { #fin-partida .fin-caja.copa { margin: 0 calc((min(92vw, 440px) - min(92vw, 640px)) / 2); padding: 8px 16px; } #fin-partida .fin-cara { width: 66px; height: 78px; } #fin-partida .fin-quien { margin-bottom: 2px; } #fin-partida .copa p { margin-bottom: 2px; } #fin-partida .copa .fin-botones { margin-top: 4px; } }
 #fin-partida .fin-rival span { color: #e9c98a; font-size: 0.85em; margin-left: 6px; }
 #fin-partida .fin-frase { font-style: italic; color: #f3e9cf; }
 #fin-partida .fin-logro, #fin-partida .fin-nuevo { color: #9fe0a8; font-weight: 700; }
@@ -651,15 +661,23 @@ body.sin-pruebas #menu-pruebas { display: none; }
 #mazos .mz-nota { margin: 4px 0 10px; font-size: 0.85em; color: #8d93a6; line-height: 1.4; }
 #mazos .mz-nota b { color: #e9d596; font-weight: normal; }
 #mazos .mz-lista-mazos { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
-#mazos .mz-mazo { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: rgba(11, 12, 24, 0.7); border: 1px solid #3a3f52; border-radius: 4px; }
+#mazos .mz-mazo { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 8px 12px; background: rgba(11, 12, 24, 0.7); border: 1px solid #3a3f52; border-radius: 4px; }
 #mazos .mz-mazo.activo { border-color: #d4b05a; box-shadow: 0 0 10px rgba(212, 176, 90, 0.25); }
 #mazos .mz-info { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 #mazos .mz-info b { font-weight: normal; color: #f6e7b8; }
 #mazos .mz-info small { color: #8d93a6; font-size: 0.78em; }
 #mazos small.legal, #mazos .legal { color: #7fd89a; }
 #mazos small.ilegal, #mazos .ilegal { color: #ff9a8a; }
-#mazos .mz-chapa { font-size: 0.65em; letter-spacing: 0.1em; padding: 1px 6px; border: 1px solid #d4b05a; border-radius: 3px; color: #d4b05a; vertical-align: middle; }
+#mazos .mz-chapa { font-size: 0.65em; align-self: flex-start; letter-spacing: 0.1em; padding: 1px 6px; border: 1px solid #d4b05a; border-radius: 3px; color: #d4b05a; vertical-align: middle; }
 #mazos .mz-acc { display: flex; gap: 6px; flex-wrap: wrap; }
+#mazos .mz-caja { flex: none; width: 76px; height: 76px; padding: 0; border: 0; background: none; cursor: default; }
+#mazos button.mz-caja { cursor: pointer; border-radius: 6px; }
+#mazos button.mz-caja:hover, #mazos button.mz-caja[aria-expanded="true"] { background: rgba(212, 176, 90, 0.16); }
+#mazos .mz-caja img, #mazos .mz-cajas img { display: block; width: 100%; height: 100%; object-fit: contain; }
+#mazos .mz-cajas { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding-top: 8px; border-top: 1px solid #3a3f52; }
+#mazos .mz-cajas button { width: 72px; height: 72px; padding: 4px; background: rgba(20, 22, 40, 0.8); border: 1px solid #3a3f52; border-radius: 6px; cursor: pointer; }
+#mazos .mz-cajas button[aria-pressed="true"] { border-color: #d4b05a; }
+#mazos .mz-lleno { color: #e9d596; }
 #mazos .mz-botones { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
 #mazos .mz-vacio { padding: 14px; color: #6b7184; font-size: 0.9em; text-align: center; }
 #mazos .mz-ed { display: flex; gap: 14px; align-items: flex-start; }
@@ -1327,7 +1345,7 @@ input, textarea { -webkit-touch-callout: default; -webkit-user-select: text; use
 @media (prefers-reduced-motion: reduce) { #aventura .av-nodo.abierto span { animation: none; } }
 
 /* ---------- AVENTURA: novela (js/interfaz/novela_ui.js) ---------- */
-#novela { --letra: 1; --sobre: calc(2.6vh + 147px + 30px * (var(--letra) - 1) * 4 + env(safe-area-inset-bottom, 0px)); position: fixed; inset: 0; z-index: 18; overflow: hidden; background: #0b0c14; color: #f3ecdc; font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif; font-size: 18px; line-height: 1.45; user-select: none; -webkit-user-select: none; cursor: pointer; }
+#novela { --letra: 1; --tope: none; --sobre: calc(2.6vh + 147px + 30px * (var(--letra) - 1) * 4 + env(safe-area-inset-bottom, 0px)); position: fixed; inset: 0; z-index: 18; overflow: hidden; background: #0b0c14; color: #f3ecdc; font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif; font-size: 18px; line-height: 1.45; user-select: none; -webkit-user-select: none; cursor: pointer; }
 #novela[hidden] { display: none; }
 #novela.letra1 { --letra: 1.2; }
 #novela.letra2 { --letra: 1.4; }
@@ -1340,6 +1358,7 @@ input, textarea { -webkit-touch-callout: default; -webkit-user-select: text; use
 #novela .nv-fig.c { left: 30%; transform: translateY(14px); }
 #novela .nv-fig.d { right: 8%; transform: translateX(24px); }
 #novela .nv-fig.esta { opacity: 1; transform: none; }
+#novela .nv-fig.despacio { transform: none; transition: opacity 3.2s ease-in; }
 #novela .nv-fig.calla { filter: brightness(0.48) saturate(0.7); }
 #novela .nv-fig.habla { z-index: 2; filter: drop-shadow(0 0 18px rgba(255, 226, 160, 0.28)); }
 #novela .nv-retrato { display: block; height: 100%; max-width: 100%; object-fit: contain; object-position: bottom; }
@@ -1367,25 +1386,39 @@ input, textarea { -webkit-touch-callout: default; -webkit-user-select: text; use
 #novela .nv-caja { position: absolute; z-index: 3; left: 50%; bottom: calc(2.6vh + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); box-sizing: border-box; width: min(1080px, 94%); height: calc(150px + 30px * (var(--letra) - 1) * 4); padding: 32px 52px 18px 38px; background: rgba(13, 12, 24, 0.88); border: 2px solid #cdb372; border-radius: 12px; box-shadow: inset 0 0 0 4px rgba(13, 12, 24, 0.9), inset 0 0 0 5px rgba(205, 179, 114, 0.42), 0 10px 34px rgba(0, 0, 0, 0.6); }
 #novela .nv-caja.vacia { display: none; }
 #novela .nv-caja.eligiendo { opacity: 0.82; }
+#novela .nv-caja.eligiendo .nv-sigue { display: none; }
 #novela .nv-nombre { position: absolute; left: 26px; top: -20px; min-width: 90px; padding: 4px 20px; border: 2px solid #cdb372; border-radius: 8px; background: #1c1a30; color: #fff3d2; font-size: 19px; text-align: center; }
 #novela .nv-caja.narra .nv-nombre { display: none; }
 #novela .nv-caja.tu .nv-nombre { left: auto; right: 26px; }
 #novela .nv-texto { margin: 0; font-size: calc(21px * var(--letra)); line-height: 1.42; height: 100%; overflow-y: auto; }
 #novela .nv-caja.narra .nv-texto { font-style: italic; color: #d9d3c4; }
 #novela .nv-resto { visibility: hidden; }
-/* Introducción ([cuento: sí]): el texto, centrado sobre la ilustración, y toda la pantalla avanza. La guía aún no ha aparecido. */
-#novela .nv-caja.cuento { left: 0; top: 0; bottom: 0; width: 100%; height: auto; max-height: none; transform: none; display: flex; align-items: center; justify-content: center; padding: 76px 7vw 64px; border: 0; border-radius: 0; box-shadow: none; text-align: center; background: radial-gradient(ellipse 78% 46% at 50% 50%, rgba(13, 12, 24, 0.86), rgba(13, 12, 24, 0.5) 62%, rgba(13, 12, 24, 0.12)); }
+/* Introducción ([cuento: sí]): la guía aún no ha aparecido, así que no está sobre la caja. */
 #novela .nv-caja.cuento .nv-guia { display: none; }
-#novela .nv-caja.cuento .nv-texto { width: min(820px, 100%); height: auto; max-height: 100%; font-size: calc(28px * var(--letra)); line-height: 1.5; font-style: normal; color: #f8eed6; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9); }
-#novela .nv-caja.cuento .nv-sigue { right: calc(50% - 7px); bottom: calc(28px + env(safe-area-inset-bottom, 0px)); }
-@media (max-aspect-ratio: 1/1) { #novela .nv-caja.cuento .nv-texto { font-size: calc(23px * var(--letra)); } }
-@media (max-height: 480px) and (min-aspect-ratio: 1/1) { #novela .nv-caja.cuento { padding: 48px 7vw 40px; } #novela .nv-caja.cuento .nv-texto { font-size: calc(20px * var(--letra)); } #novela .nv-caja.cuento .nv-sigue { bottom: 14px; } }
+#novela .nv-caja.cuento .nv-texto { font-style: normal; color: #f8eed6; }
+/* Murales (js/interfaz/murales.js): la pintura se mueve dentro de su capa; los detalles que se pueden tocar laten con una luz. */
+.con-vida #novela .nv-fondo.mural { animation: none; translate: none; }
+#novela .nv-mural { position: absolute; left: 0; top: 0; width: 1536px; height: 1024px; max-width: none; transform-origin: 0 0; transition: transform 9s cubic-bezier(0.35, 0.1, 0.35, 1); will-change: transform; }
+#novela .nv-centro.con-mural { inset: 0; padding: 0; z-index: 2; }
+#novela .nv-opciones.nv-detalles { position: absolute; inset: 0; display: block; width: auto; max-height: none; overflow: visible; padding: 0; pointer-events: none; }
+#novela .nv-opciones.nv-detalles button { position: absolute; display: block; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: none; pointer-events: auto; }
+#novela .nv-opciones.nv-detalles button::after { content: ""; position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px; border-radius: 50%; background: radial-gradient(#fff 0, rgba(255, 240, 190, 0.95) 10%, rgba(255, 214, 120, 0.5) 28%, rgba(255, 190, 90, 0.16) 52%, transparent 70%); animation: nvDetalle 2.6s ease-in-out infinite; }
+#novela .nv-opciones.nv-detalles button:hover, #novela .nv-opciones.nv-detalles button:focus-visible { background: radial-gradient(rgba(255, 214, 120, 0.28), transparent 70%); }
+#novela.quieto .nv-opciones.nv-detalles button::after { animation: none; }
+@media (max-aspect-ratio: 1/1) { #novela .nv-mural { -webkit-mask-image: linear-gradient(transparent, #000 7%, #000 90%, transparent); mask-image: linear-gradient(transparent, #000 7%, #000 90%, transparent); } }
+@keyframes nvDetalle { 50% { transform: scale(1.5); opacity: 0.45; } }
 #novela .nv-sigue { position: absolute; right: 22px; bottom: 16px; width: 13px; height: 13px; background: #f0d48c; transform: rotate(45deg); opacity: 0; }
 #novela .nv-sigue.listo { opacity: 1; animation: nvSigue 1.1s ease-in-out infinite; }
 @keyframes nvSigue { 50% { opacity: 0.35; } }
 #novela .nv-guia { position: absolute; right: 26px; bottom: calc(100% - 8px); width: 74px; filter: brightness(0.66) saturate(0.8) drop-shadow(0 3px 5px rgba(0, 0, 0, 0.7)); transition: filter 0.25s, transform 0.25s; transform-origin: 50% 100%; }
 #novela .nv-guia svg { display: block; width: 100%; height: auto; }
 #novela .nv-caja.guia .nv-guia { filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.7)); transform: scale(1.5); }
+#novela .nv-caja.mentor .nv-guia { filter: brightness(0.95) drop-shadow(0 3px 5px rgba(0, 0, 0, 0.7)); }
+/* un Mentor en el sitio de Ulu: algo más grande que ella y de pie sobre el borde del cuadro */
+#novela .nv-mentor { display: block; width: auto; height: 112px; max-width: none; margin-left: 50%; transform: translateX(-50%); transform-origin: 50% 100%; }
+#novela .nv-guia.habla .nv-mentor { animation: nvMentor 0.7s ease-in-out infinite; }
+#novela.quieto .nv-guia.habla .nv-mentor { animation: none; }
+@keyframes nvMentor { 50% { transform: translateX(-50%) scale(1.03, 0.97); } }
 #novela .nv-lector { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
 #novela .nv-centro { position: absolute; z-index: 5; inset: 60px 0 200px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 0 16px; pointer-events: none; }
 #novela .nv-centro > * { pointer-events: auto; }
@@ -1470,7 +1503,7 @@ input, textarea { -webkit-touch-callout: default; -webkit-user-select: text; use
 #novela fieldset button { min-height: 44px; padding: 6px 16px; }
 #novela.quieto *, #novela.quieto { animation: none !important; transition: none !important; }
 @media (max-aspect-ratio: 1/1) {
-	#novela { --sobre: calc(min(204px + 60px * (var(--letra) - 1) * 4, 46vh) + 2.6vh - 193px + env(safe-area-inset-bottom, 0px)); }
+	#novela { --tope: 100%; --sobre: calc(min(204px + 60px * (var(--letra) - 1) * 4, 46vh) + 2.6vh - 193px + env(safe-area-inset-bottom, 0px)); }
 	#novela .nv-fig, #novela .nv-fig.i, #novela .nv-fig.c, #novela .nv-fig.d { left: 2%; right: auto; width: 96%; height: calc(100% - 300px - env(safe-area-inset-top, 0px)); bottom: 190px; }
 	#novela .nv-fig.esta:not(.foco) { opacity: 0; }
 	#novela .nv-retrato.ancha { width: 104%; }
@@ -1496,11 +1529,13 @@ input, textarea { -webkit-touch-callout: default; -webkit-user-select: text; use
 	#novela .nv-texto { font-size: calc(16px * var(--letra)); }
 	#novela .nv-nombre { top: -18px; padding: 2px 14px; font-size: 15px; }
 	#novela .nv-guia { width: 46px; }
+	#novela .nv-mentor { height: 74px; }
 	#novela .nv-centro { inset: 50px 0 calc(116px + 2.6vh + env(safe-area-inset-bottom, 0px)); z-index: 6; }
 	#novela .nv-opciones { gap: 7px; }
 	#novela .nv-opciones button { min-height: 44px; padding: 6px 14px; font-size: calc(15px * var(--letra)); }
 	#novela .nv-carta { display: grid; grid-template-columns: auto auto; align-items: center; gap: 0 18px; text-align: left; }
 	#novela .nv-carta canvas { grid-row: 1 / 5; width: 52vh; height: 52vh; }
+	#novela .nv-rota .nv-mitades { grid-row: 1 / 5; width: 52vh; height: 52vh; }
 	#novela .nv-sello { grid-row: 1 / 5; width: 52vh; height: 52vh; }
 	#novela .nv-sello canvas { width: 100%; height: 100%; }
 }
@@ -1626,6 +1661,8 @@ input, textarea { -webkit-touch-callout: default; -webkit-user-select: text; use
 	.av-diario h2 { font-size: 24px; }
 	.av-diario header button { white-space: nowrap; }
 }
+/* celular estrecho: el nombre del mapa ya está en «← Mundo» y en la ficha; los botones caben enteros */
+@media (max-width: 440px) { #aventura .av-barra { gap: 5px; } #aventura .av-barra h1 { display: none; } #aventura #av-nudos { margin-left: auto; white-space: nowrap; } #aventura .av-barra button { padding: 6px 7px; font-size: 14px; } }
 .av-codice header { margin-bottom: 14px; }
 /* Con muchos botones, en vertical van de dos en dos y no se quedan fijos: tapaban lo que se cuenta del lugar */
 @media (max-aspect-ratio: 1/1) {
@@ -1701,6 +1738,38 @@ input, textarea { -webkit-touch-callout: default; -webkit-user-select: text; use
 .av-diario .mo-lista li { display: flex; align-items: center; gap: 12px; margin: 0; padding: 8px 12px; border: 1px solid #4a4636; border-radius: 8px; background: rgba(255, 255, 255, 0.03); }
 .av-diario .mo-lista li.toca { border-color: #ffd766; }
 .mo-lista svg, .mo-billete svg { flex: none; width: 48px; height: 48px; }
+/* cartas rotas y Tabitha (js/juego/costura.js): las dos mitades, por la misma línea que Game.Costura.LINEA */
+.rota-mitades { position: relative; display: block; flex: none; width: 56px; height: 56px; margin-right: 12px; }
+.rota-mitades i { position: absolute; top: 4%; left: 4%; width: 92%; height: 92%; clip-path: polygon(0 0, 30% 0, 45% 30%, 40% 52%, 57% 70%, 70% 100%, 0 100%); transform: translate(-5%, 2%) rotate(-5deg); }
+.rota-mitades i + i { clip-path: polygon(30% 0, 100% 0, 100% 100%, 70% 100%, 57% 70%, 40% 52%, 45% 30%); transform: translate(6%, -2%) rotate(5deg); }
+.rota-mitades img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 6%; }
+.mo-lista .rota-mitades { margin-right: 0; }
+#album .al-arte .rota-mitades { width: 100%; height: 100%; margin: 0; }
+#album .al-arte .rota-mitades img { object-fit: contain; }
+#album .al-costura { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+#album .al-costura path { fill: none; stroke: #f0c45a; stroke-width: 1; stroke-linejoin: round; stroke-dasharray: 3.2 0.7; filter: drop-shadow(0 0 1px #4a2a08); }
+#album .al-carta.rota { border-color: #8a6a3a; background: linear-gradient(180deg, #241a10, #0d0a07); }
+#album .al-marca.rota { color: #ffe3ac; background: rgba(48, 28, 8, 0.92); border-color: #a87c38; }
+#album .al-ficha.rota .al-lamina { border-color: #8a6a3a; }
+#novela .nv-rota .nv-mitades { position: relative; width: min(300px, 44vh); height: min(300px, 44vh); margin: 0 auto; }
+#novela .nv-rota .nv-mitades canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; margin: 0; filter: none; animation: none; clip-path: polygon(0 0, 32.67% 0, 32.67% 6.67%, 45.67% 32.67%, 41.33% 51.73%, 56.07% 67.33%, 67.33% 93.33%, 67.33% 100%, 0 100%); transform: translate(-6%, 2%) rotate(-5deg); }
+#novela .nv-rota .nv-mitades canvas + canvas { clip-path: polygon(32.67% 0, 100% 0, 100% 100%, 67.33% 100%, 67.33% 93.33%, 56.07% 67.33%, 41.33% 51.73%, 45.67% 32.67%, 32.67% 6.67%); transform: translate(7%, -3%) rotate(6deg); }
+#novela .nv-rota.cosida .nv-mitades { filter: drop-shadow(0 0 26px rgba(255, 220, 140, 0.6)); }
+#novela .nv-rota.cosida .nv-mitades canvas, #novela .nv-rota.cosida .nv-mitades canvas + canvas { transform: none; }
+#novela:not(.quieto) .nv-rota.cosida .nv-mitades canvas { animation: nvMitadA 1.1s ease-in-out; }
+#novela:not(.quieto) .nv-rota.cosida .nv-mitades canvas + canvas { animation-name: nvMitadB; }
+@keyframes nvMitadA { from { transform: translate(-6%, 2%) rotate(-5deg); } }
+@keyframes nvMitadB { from { transform: translate(7%, -3%) rotate(6deg); } }
+#tienda .ti-recuento { margin: 4px 0 12px; padding: 12px 16px; border: 1px solid #6b604a; border-radius: 8px; background: rgba(0, 0, 0, .25); }
+#tienda .ti-recuento p { margin: 0 0 8px; }
+#tienda .ti-recuento h3 { margin: 10px 0 4px; font-size: 15px; font-weight: 600; color: #f0cf7a; }
+#tienda .ti-recuento dl { display: flex; flex-wrap: wrap; margin: 0; }
+#tienda .ti-recuento dl div { display: flex; align-items: center; margin: 0 8px 6px 0; padding: 4px 10px; border: 1px solid #4a4636; border-radius: 14px; background: rgba(255, 255, 255, .04); }
+#tienda .ti-recuento dt { display: flex; align-items: center; }
+#tienda .ti-recuento dt img { width: 20px; height: 20px; margin-right: 6px; object-fit: contain; }
+#tienda .ti-recuento dt span { color: #f0cf7a; }
+#tienda .ti-recuento dd { margin: 0 0 0 8px; font-weight: 700; }
+#tienda .ti-pieza .rota-mitades img { width: 100%; height: 100%; margin: 0; }
 .mo-billete { display: flex; align-items: flex-start; gap: 14px; margin: 0 0 14px; }
 .mo-billete p { margin: 0 0 8px; }
 .mo-destinos { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -1715,31 +1784,32 @@ input, textarea { -webkit-touch-callout: default; -webkit-user-select: text; use
 #aventura .av-nodo.t-tesoro.superado { --c: #6b6470; }
 /* Álbum: encuadernaciones */
 /* Álbum que se amplía (30-dic-2026): sitio, depósito, familias y acabados */
-#album .al-sitio, #album .al-ampliar { margin: 10px auto 0; max-width: 640px; text-align: center; font-size: 0.86em; line-height: 1.45; color: var(--tenue); }
+#album .al-sitio { margin: 10px auto 0; max-width: 640px; text-align: center; font-size: 0.86em; line-height: 1.45; color: var(--tenue); }
 #album .al-sitio.lleno { color: #f0c9a0; border: 1px solid #7a5230; border-radius: 4px; padding: 8px 12px; background: rgba(60, 34, 16, 0.45); }
-#album .al-ampliar b { font-weight: normal; color: var(--oro-claro); }
-#album .al-ampliar span { color: var(--oro); }
-#album .al-ficha .al-sitio, #album .al-ficha .al-ampliar { text-align: left; margin-left: 0; margin-bottom: 10px; }
+#album .al-ficha .al-sitio { text-align: left; margin-left: 0; margin-bottom: 10px; }
 #album .al-modo { display: flex; justify-content: center; gap: 8px; padding: 0 0 14px; }
 #album .al-guardada { position: absolute; left: 0; right: 0; top: 0; padding: 3px 4px; font-style: normal; font-size: 0.62em; letter-spacing: 0.08em; text-align: center; text-transform: uppercase; color: #f6dcc0; background: rgba(60, 34, 16, 0.88); }
 #album .al-carta .al-guardada + .al-nueva { top: 22px; }
 #album .al-cantos { position: sticky; top: 0; height: 0; z-index: 5; max-width: none; pointer-events: none; display: none; }
-#album .al-cantos i { position: fixed; width: clamp(44px, 9vw, 92px); height: clamp(44px, 9vw, 92px); clip-path: polygon(0 0, 100% 0, 76% 12%, 58% 30%, 48% 48%, 30% 58%, 12% 76%, 0 100%); background: linear-gradient(135deg, var(--m1), var(--m2) 45%, var(--m3)); }
-#album .al-cantos i::after { content: ""; position: absolute; left: 13%; top: 13%; width: 24%; height: 24%; border-radius: 50%; background: radial-gradient(circle at 32% 28%, #fff 0 9%, var(--g, var(--m2)) 26%, var(--g, var(--m3)) 100%); box-shadow: 0 0 0 2px var(--m3), 0 0 0 4px var(--m1); }
+#album .al-cantos i { position: fixed; width: var(--canto); height: var(--canto); background: center / 100% 100% no-repeat; }
 #album .al-cantos i:nth-child(1) { left: 0; top: 0; }
 #album .al-cantos i:nth-child(2) { right: 0; top: 0; transform: scaleX(-1); }
 #album .al-cantos i:nth-child(3) { right: 0; bottom: 0; transform: scale(-1, -1); }
 #album .al-cantos i:nth-child(4) { left: 0; bottom: 0; transform: scaleY(-1); }
+[data-acabado] #album { --canto: clamp(44px, 6vw, 68px); }
 [data-acabado] #album .al-cantos { display: block; }
 [data-acabado] #album::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 4; border: 5px solid; border-image: linear-gradient(135deg, var(--m1), var(--m2) 30%, var(--m3) 52%, var(--m2) 70%, var(--m1)) 1; }
-[data-acabado] #album .al-barra { padding-left: 30px; padding-right: 30px; }
+[data-acabado] #album .al-barra { padding-left: calc(var(--canto) - 8px); padding-right: calc(var(--canto) - 8px); }   /* más el margen de .al-base: los botones quedan fuera de las esquinas */
 [data-acabado=aca_plata] #album { --m1: #ffffff; --m2: #b9c3d0; --m3: #57626f; --oro: #aab6c4; --oro-claro: #eef3f8; }
 [data-acabado=aca_oro] #album { --m1: #fff3c4; --m2: #e0b04a; --m3: #7a5316; --oro: #dcae4c; --oro-claro: #ffeab0; }
 [data-acabado=aca_gemas] #album { --m1: #fff0c0; --m2: #d8a84a; --m3: #6b4813; --oro: #d8a84a; --oro-claro: #ffe9b0; }
-[data-acabado=aca_gemas] #album .al-cantos i:nth-child(1) { --g: #e0324a; }
-[data-acabado=aca_gemas] #album .al-cantos i:nth-child(2) { --g: #3a7bff; }
-[data-acabado=aca_gemas] #album .al-cantos i:nth-child(3) { --g: #ffb52e; }
-[data-acabado=aca_gemas] #album .al-cantos i:nth-child(4) { --g: #2fbf71; }
+[data-acabado=aca_plata] #album .al-cantos i { background-image: url("img/aventura/acabados/aca_plata.webp"); }
+[data-acabado=aca_oro] #album .al-cantos i { background-image: url("img/aventura/acabados/aca_oro.webp"); }
+[data-acabado=aca_gemas] #album .al-cantos i:nth-child(n) { transform: none; }
+[data-acabado=aca_gemas] #album .al-cantos i:nth-child(1) { background-image: url("img/aventura/acabados/aca_gemas_1.webp"); }
+[data-acabado=aca_gemas] #album .al-cantos i:nth-child(2) { background-image: url("img/aventura/acabados/aca_gemas_2.webp"); }
+[data-acabado=aca_gemas] #album .al-cantos i:nth-child(3) { background-image: url("img/aventura/acabados/aca_gemas_3.webp"); }
+[data-acabado=aca_gemas] #album .al-cantos i:nth-child(4) { background-image: url("img/aventura/acabados/aca_gemas_4.webp"); }
 #tienda .ti-sitio { margin: 0 0 12px; font-size: 15px; color: #b8b09c; }
 /* Álbum de personajes y Álbum de Mentores */
 .av-fichas header { margin-bottom: 14px; }
@@ -1815,14 +1885,13 @@ input, textarea { -webkit-touch-callout: default; -webkit-user-select: text; use
 #premios .vt-ficha { display: flex; align-items: center; gap: 18px; margin: 0 0 16px; }
 #premios .vt-ficha.vacia { display: block; max-width: 44ch; color: #b9bdca; }
 #premios .vt-ficha > img { flex: none; width: 132px; height: 132px; object-fit: contain; }
-#premios .vt-ficha > img.vista { filter: grayscale(1) brightness(.42); }
 #premios .vt-ficha h3 { margin: 0 0 6px; color: #f0cf7a; }
 #premios .vt-ficha p { margin: 0 0 6px; }
-#premios .vt-vistas > p { margin: 0 0 10px; color: #b9bdca; }
-#premios .md-campo { position: absolute; left: 7%; right: 7%; top: 7%; bottom: 7%; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, 1fr); gap: 1% 0; }
+#premios .md-campo { position: absolute; left: 7%; right: 7%; top: 7%; bottom: 7%; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(5, 1fr); gap: 1% 0; }
 #premios .md-medalla { display: grid; place-items: center; min-width: 0; min-height: 0; margin: 0; padding: 0; background: none; border: 0; border-radius: 8px; cursor: pointer; }
 #premios .md-pieza { position: relative; display: block; height: 91%; aspect-ratio: 13 / 22; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .65)); transition: transform .18s; transform-origin: 50% 0; }
 #premios .md-pieza img { display: block; width: 100%; height: 100%; }
+#premios .md-campo .md-pieza { width: 64%; height: auto; }
 #premios .md-medalla:hover .md-pieza, #premios .md-medalla:focus-visible .md-pieza { transform: rotate(3deg) scale(1.05); }
 #premios .md-medalla.elegida .md-pieza { filter: drop-shadow(0 0 7px rgba(255, 226, 150, 1)); }
 #premios .md-pieza svg { position: absolute; left: 28%; top: 58.5%; width: 44%; height: auto; overflow: visible; fill: none; stroke: currentColor; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .45)); }

@@ -11,11 +11,11 @@ Game.CodiceUI = {
 	html: function(v, elegida) {
 		return '<div class="av-diario av-codice"><header><h2>Códice</h2><button type="button" data-av="cerrar-diario">Volver al mapa</button></header>' + Game.CodiceUI.htmlPiezas(v, elegida) + "</div>";
 	},
-	/** La pieza que se mira y todas las demás (también en la pantalla «Premios» del Invocador). */
-	htmlPiezas: function(v, elegida) {
+	/** La pieza que se mira y todas las demás. mias: solo las conseguidas (la pantalla «Premios» del Invocador). */
+	htmlPiezas: function(v, elegida, mias) {
 		var C = Game.CodiceUI, esc = Game.Tutorial.esc, tengo, vistas, ocultas, p = Game.Codice.buscar(elegida), e = p && Game.Codice.estado(p, v);
 		var por = function(q) { return Game.CODICE.filter(function(x) { return Game.Codice.estado(x, v) === q; }); };
-		tengo = v.codice.map(Game.Codice.buscar); vistas = por("vista"); ocultas = por("oculta").slice(0, C.SOMBRAS);
+		tengo = v.codice.map(Game.Codice.buscar); vistas = mias ? [] : por("vista"); ocultas = mias ? [] : por("oculta").slice(0, C.SOMBRAS);
 		return (p && e !== "oculta" ? '<section class="cx-ficha ' + e + '"><img src="' + C.imagen(p) + '" alt=""><div><h3>' + (e === "obtenida" ? esc(p.nombre) : "Sin nombre todavía") + "</h3><p>" + esc(e === "obtenida" ? p.texto : p.pista) + "</p>" +
 				(e === "vista" && p.de.precio ? "<p>" + esc(Game.Nombres.de(p.de.tienda, v)) + " pide " + Game.Economia.cr(p.de.precio) + ".</p>" : "") + "</div></section>" :
 				'<p class="cx-intro">' + (tengo.length ? "Lo que los caminos te han dejado. Toca una pieza para recordarla." : "Aún está vacío. Los caminos dejan cosas a quien los recorre.") + "</p>") +

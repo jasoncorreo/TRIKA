@@ -21,7 +21,7 @@ const llenar = n => { for (let i = 0; i < n; i++) L.obtener(libres[i], 1000 + i,
 prueba('empieza sencillo: lo que hace falta para jugar se ve siempre; crónica, leyendas y familias, solo con su función', () => {
 	limpio(); const id = Object.keys(L.leer().cartas)[0], ver = f => { const v = partida(TODO); v.album.f = f; A.guardar(v); U.abrir(); const h = U.htmlDetalle(U.fichaDe(+id)), p = U.htmlPantalla(); U.cerrar(); return [h, p]; };
 	let [h, p] = ver([]); for (const x of ['Coste de maná', 'al-cruz', 'al-estrellas', 'al-elem']) cierto(h.indexOf(x) > 0, 'falta ' + x);
-	cierto(!/Crónica<\/h3>|Afinidad|Veces jugada|Obtenida<|al-lore/.test(h), 'se ve de más'); cierto(/tiendas del modo Historia/.test(h) && !/Más usadas|data-f="familia"|al-modo/.test(p) && /queda sitio para 30 cartas/.test(p), p.slice(0, 900));
+	cierto(!/Crónica<\/h3>|Afinidad|Veces jugada|Obtenida<|al-lore/.test(h), 'se ve de más'); cierto(!/ampliar|Crónica|leyendas|[Ff]amilia/.test(h + p) && !/Más usadas|data-f="familia"|al-modo/.test(p) && /queda sitio para 30 cartas/.test(p), p.slice(0, 900));
 	[h] = ver(['cronica']); cierto(/Crónica<\/h3>/.test(h) && /Veces jugada/.test(h) && !/al-lore|Obtenida</.test(h));
 	[h] = ver(['leyendas']); cierto(/al-lore/.test(h) && /Obtenida</.test(h) && !/Veces jugada/.test(h));
 	[h, p] = ver(['cronica', 'leyendas', 'familias', 'personajes', 'mentores']); cierto(/Veces jugada/.test(h) && /al-lore/.test(h) && !/al-ampliar/.test(h + p) && /data-f="familia"/.test(p) && /al-modo/.test(p) && /Más usadas/.test(p));
@@ -34,8 +34,8 @@ prueba('compras: cada función una vez y a su hora; sin coronas, no; las página
 	const v = partida(TODO, 149); eq([B.comprar('nell', 'funcion', 'cronica', v), v.nudos], [null, 149]); v.nudos = 1e5;
 	for (const f of D.funciones) { const n = v.nudos; cierto(B.comprar('edda_krell', 'funcion', f.id, v)); eq(v.nudos, n - f.precio); eq(B.comprar('nell', 'funcion', f.id, v), null, 'dos veces'); }
 	const pago = (k, n) => { const l = []; for (let i = 0; i < n; i++) { const a = v.nudos; if (!B.comprar('nell', k, k, v)) break; l.push(a - v.nudos); } return l; };
-	eq(pago('paginas', 5), [60, 90, 120, 120, 120], 'nadie se queda sin poder guardar sus cartas'); eq(pago('huecos', 9), D.huecos.precios); eq([v.album.p, v.album.m], [5, 3]); eq(vende('nell', v), ['paginas']);
-	eq(A.limpiar(JSON.parse(JSON.stringify(v))).album, v.album); eq(A.limpiar({formato: 3, album: {f: ['cronica', 'cronica', 'x', 3], p: -2, m: 77}}).album, {f: ['cronica'], p: 0, m: 0}); eq(A.limpiar({formato: 3}).album, {f: [], p: 0, m: 0});
+	eq(pago('paginas', 5), [60, 90, 120, 120, 120], 'nadie se queda sin poder guardar sus cartas'); eq(pago('huecos', 9), D.huecos.precios); eq([v.album.p, v.album.c], [5, 6]); eq(M.tope(), 1); A.guardar(v); eq(M.tope(), 7, 'siete mazos como mucho'); limpio(); eq(vende('nell', v), ['paginas']);
+	eq(A.limpiar(JSON.parse(JSON.stringify(v))).album, v.album); eq(A.limpiar({formato: 3, album: {f: ['cronica', 'cronica', 'x', 3], p: -2, c: 77}}).album, {f: ['cronica'], p: 0, c: 0}); eq(A.limpiar({formato: 3}).album, {f: [], p: 0, c: 0}); eq([1, 3].map(m => A.limpiar({formato: 3, album: {f: [], p: 0, m}}).album.c), [5, 6], 'quien pagó estuches de los de antes conserva su sitio');
 	const top = D.funciones.map(x => x.precio); cierto(Math.min(...top) >= 150 && Math.max(...top) < G.BAZAR.vitrina.precio, 'caras, pero no más que la carta única');
 });
 
@@ -51,8 +51,24 @@ prueba('sitio: lo que no cabe queda en depósito, no se pierde y no viaja; con p
 prueba('quien ya jugaba no pierde nada: ni sitio para sus cartas, ni mazos', () => {
 	limpio(); llenar(75); const d = JSON.parse(almacen['trika.album']); delete d.sitio; almacen['trika.album'] = JSON.stringify(d); let e = L.espacio(); cierto(e.guardadas === 0 && e.libres > 0 && e.sitio === 150, JSON.stringify([e.sitio, e.libres, e.guardadas]));
 	eq(JSON.parse(almacen['trika.album']).sitio, 150, 'queda anotado una vez'); llenar(95); cierto(L.espacio().guardadas === 5 && L.leer().sitio === 150, 'y no crece solo');
-	const ids = M.mazoInicial(); for (let i = 0; i < 5; i++) cierto(M.guardar('M' + i, ids).ok); const no = M.guardar('otro', ids); cierto(!no.ok && /5 mazos/.test(no.mensaje));
-	const v = partida(); B.comprar('nell', 'huecos', 'huecos', v); A.guardar(v); eq([M.tope(), M.guardar('otro', ids).ok, M.guardar('más', ids).ok], [6, true, false]); almacen['trika.mazos'] = JSON.stringify(Array.from({length: 12}, (_, i) => ({nombre: 'V' + i, ids}))); eq(M.listar().length, 12);
+	const ids = M.mazoInicial(); cierto(M.guardar('M0', ids).ok); const no = M.guardar('otro', ids); cierto(!no.ok && /Solo tienes una caja/.test(no.mensaje), no.mensaje);
+	const v = partida(); B.comprar('nell', 'huecos', 'huecos', v); A.guardar(v); eq([M.tope(), M.guardar('otro', ids).ok, M.guardar('más', ids).ok], [2, true, false]); almacen['trika.mazos'] = JSON.stringify(Array.from({length: 12}, (_, i) => ({nombre: 'V' + i, ids}))); eq(M.listar().length, 12);
+});
+
+prueba('los mazos salen del Álbum: el editor, el relleno, «Hacer legal», copiar e importar solo usan cartas propias; una carta vale en varios mazos', () => {
+	limpio(); const mias = L.utiles(), tuya = +Object.keys(mias)[0], ajena = libres.filter(id => !mias[id])[0], todas = l => l.every(id => mias[id]); const v0 = partida(); v0.album.c = 6; A.guardar(v0);
+	M.vista = 'editor'; M.nuevo(); cierto(new RegExp('· ' + Object.keys(mias).length + ' cartas').test(M.htmlCatalogo()), 'el catálogo es el Álbum'); eq([M.anadirCarta(ajena).razon, M.anadirCarta(tuya).ok, M.anadirCarta(tuya).razon], ['album', true, 'repetida']); cierto(/no está en tu Álbum|ya está en el mazo/.test(M.ed.msg));
+	M.rellenar(3); cierto(todas(M.ed.ids) && M.estado(M.ed.ids).valido && new Set(M.ed.ids).size === M.ed.ids.length, 'relleno'); cierto(M.guardarEditor(false).ok && M.duplicar(M.ed.nombre).ok, 'la misma carta en dos mazos'); const dos = M.listar(); eq(dos[0].ids, dos[1].ids);
+	const viejo = M.setsHechos().map(s => M.hecho('set:' + s)).filter(x => !todas(x.ids))[0]; cierto(M.copiarHecho(viejo.nombre) && todas(M.ed.ids) && /Álbum/.test(M.ed.msg), M.ed.msg); eq(M.hecho(viejo.nombre).ids.length, viejo.ids.length);
+	eq(M.importarTexto(JSON.stringify([ajena])).ok, false); const r = M.importarTexto(JSON.stringify([ajena, tuya])); cierto(r.ok && /fuera 1 que no/.test(r.mensaje), r.mensaje); eq(M.buscar(r.nombre).ids, [tuya]);
+	cierto(M.guardar('De antes', viejo.ids).ok && M.usar('De antes').ok, 'un mazo de antes se conserva y se usa'); M.editar('De antes'); cierto(/no están? en tu Álbum/.test(M.htmlMazo())); M.hacerLegal(2); cierto(todas(M.ed.ids) && M.estado(M.ed.ids).valido, 'Hacer legal lo pasa a cartas propias'); M.cerrar();
+});
+
+prueba('cajas de mazo: la de cartón siempre; las compradas, una por mazo; apagadas o ajenas, la de cartón; no cambian el mazo', () => {
+	limpio(); const W = G.Adornos, ids = M.mazoInicial(), nodo = (n, a) => ({getAttribute: k => (k === 'data-n' ? n : k === 'data-arg' ? a : null)}); cierto(M.guardar('Uno', ids).ok); let h = M.htmlLista(); cierto(/<span class="mz-caja"><img src="img\/aventura\/cajas\/caj_cordel/.test(h), 'sin elección'); cierto(!M.ponerCaja('Uno', 'caj_gala'), 'sin comprarla, no');
+	const v = partida(); v.nudos = 999; v.album.c = 1; v.adornos = ['caj_bosque', 'fun_trigo']; A.guardar(v); eq(M.cajas(), ['caj_cordel', 'caj_bosque']); cierto(M.guardar('Dos', ids).ok); M.accion('verCajas', nodo('Uno')); h = M.htmlLista(); eq((h.match(/data-acc="ponerCaja"/g) || []).length, 2); M.accion('ponerCaja', nodo('Uno', 'caj_bosque'));
+	h = M.htmlLista(); cierto(/caj_bosque[^]*caj_cordel/.test(h) && !/ponerCaja/.test(h), 'cada mazo la suya'); M.guardar('Uno', ids.slice(1), 'Uno'); eq([M.buscar('Uno').caja, M.buscar('Uno').ids.length], ['caj_bosque', ids.length - 1], 'editar no la pierde'); M.guardar('Uno', ids, 'Uno');
+	cierto(W.poner('caj_bosque', v.adornos)); cierto((M.htmlLista().match(/caj_bosque/g) || []).length === 2, 'puesta en la Mochila, para todos'); M.ponerCaja('Dos', 'caj_cordel'); cierto(/caj_cordel/.test(M.htmlLista())); W.alternar(); cierto(!/caj_bosque/.test(M.htmlLista()), 'adornos apagados'); W.alternar(); W.poner('caj_bosque', v.adornos); M.cerrar();
 });
 
 prueba('familias: dragones con dragones; las del agua, también aparte; una carta solo avistada no descubre qué es; sin totales', () => {
@@ -65,7 +81,7 @@ prueba('familias: dragones con dragones; las del agua, también aparte; una cart
 
 prueba('acabados: plata, oro y piedras van encima de cualquier cubierta', () => {
 	limpio(); const v = partida(TODO); for (const [q, id] of [['nell', 'alb_bosque'], ['edda_krell', 'aca_plata'], ['lotte_brenn', 'aca_oro'], ['lorne_vey', 'aca_gemas']]) cierto(B.comprar(q, 'adorno', id, v), id); cierto(W.poner('alb_bosque', v.adornos) && W.poner('aca_gemas', v.adornos)); eq([W.puesto('album'), W.puesto('acabado')], ['alb_bosque', 'aca_gemas']);
-	const css = fs.readFileSync(path.join(raiz, 'styles.css'), 'utf8'); for (const a of G.BAZAR.adornos) if (/^(album|acabado)$/.test(a.tipo)) cierto(css.indexOf('[data-' + a.tipo + '=' + a.id + '] #album') > 0 && W.existe(a), a.id + ' sin estilo'); cierto(/al-cantos/.test(U.htmlPantalla.toString()));
+	const css = fs.readFileSync(path.join(raiz, 'styles.css'), 'utf8'); for (const id in W.ACABADOS) W.esquineras(id).forEach((r, i) => { cierto(fs.existsSync(path.join(raiz, r)), r); cierto(css.indexOf('[data-acabado=' + id + '] #album .al-cantos i' + (W.ACABADOS[id][1] > 1 ? ':nth-child(' + (i + 1) + ')' : '') + ' { background-image: url("' + r + '")') > 0, 'la misma esquina en el Álbum y en la tienda: ' + r); }); for (const a of G.BAZAR.adornos) if (/^(album|acabado)$/.test(a.tipo)) cierto(css.indexOf('[data-' + a.tipo + '=' + a.id + '] #album') > 0 && W.existe(a), a.id + ' sin estilo'); cierto(/al-cantos/.test(U.htmlPantalla.toString()));
 });
 
 prueba('libros de personajes y de Mentores: nadie sale antes de conocerlo, ni una página antes de vivirla, y nunca se dice cuántos faltan', () => {
@@ -77,7 +93,7 @@ prueba('libros de personajes y de Mentores: nadie sale antes de conocerlo, ni un
 });
 
 prueba('libros: lo que se supo no se olvida en otra travesía; lo dañado se descarta; fichas completas y con su dibujo', () => {
-	limpio(); const v = partida(A.todos().filter(id => !A.nodo(id).region)); v.vistas['cierre_t1:antes'] = 1; v.banderas = {oso: 'listo', silla_nota: 'si', carta_viento: 'si', sopa_pagada: 'si', estuche_visto: 'si'}; v.mano = 'abierta'; v.mapas = ['cala']; for (const x of G.FICHAS.personajes) v.npcs[x.id] = {visto: 1, v: 1}; const antes = F.LIBROS && Object.keys(F.LIBROS).map(l => F.lista(l, v)); cierto(A.nuevaTravesia(v)); eq(v.banderas, {});
+	limpio(); const v = partida(A.todos().filter(id => !A.nodo(id).region)); v.vistas['cierre_t1:antes'] = 1; v.banderas = {oso: 'listo', silla_nota: 'si', carta_viento: 'si', sopa_pagada: 'si', estuche_visto: 'si', cefiro: 'si'}; v.mano = 'abierta'; v.mapas = ['cala']; for (const x of G.FICHAS.personajes) v.npcs[x.id] = {visto: 1, v: 1}; const antes = F.LIBROS && Object.keys(F.LIBROS).map(l => F.lista(l, v)); cierto(A.nuevaTravesia(v)); eq(v.banderas, {});
 	const quita = l => l.map(x => [x.id, x.nombre, x.paginas.length]); eq(quita(F.lista('mentores', v)), quita(antes[1])); eq(quita(F.lista('personajes', v)), quita(antes[0])); eq(A.limpiar(JSON.parse(JSON.stringify(v))).fichas, v.fichas); eq(A.limpiar({formato: 3, fichas: ['personajes.milo', 'personajes.milo', 'nada.x', 'mentores.remiendo.nombre', 'mentores.tic.7', 4]}).fichas, ['personajes.milo', 'mentores.remiendo.nombre']);
 	for (const l of antes) for (const x of l) { cierto(x.nombre && (x.imagen ? fs.existsSync(path.join(raiz, x.imagen)) : !G.personajeArte(x.id, 'neutral') && /<svg/.test(F.foto(x))), x.id + ': ' + x.imagen); cierto(!x.mas || /^(corvin_dast|tesa)$/.test(x.id), x.id + ' guarda una página imposible'); cierto(!/undefined|null|\{guia/.test(JSON.stringify(x)), x.id); }
 	const final = mano => { const p = partida(['ferrum/plaza', 'ferrum/torre']); p.mano = mano; p.npcs.tesa = {visto: 1}; return F.de('personajes', 'tesa', p).paginas.join(' '); };   // cada final de la torre cuenta solo lo suyo

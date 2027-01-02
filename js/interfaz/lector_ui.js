@@ -103,7 +103,7 @@ Game.LectorUI = {
 	enMazos: function(carta) {
 		var U = Game.LectorUI, M = Game.Mazos, R = Game.Lector.R, n = U.nombre(carta), r, faltan;
 		if (M.vista !== "editor" || !M.ed) return {codigo: R.NO_TOCA, texto: "Abre un mazo tuyo («Nuevo mazo» o «Editar») para añadir la carta."};
-		r = M.anadirCarta(carta.id);
+		r = M.anadirCarta(carta.id, true);
 		faltan = Math.max(0, M.logica().minimoDe(Game) - M.ed.ids.length);
 		if (r.ok) { M.verCarta(carta.id); return {codigo: R.ANADIDA_AL_MAZO, texto: n + " añadida al mazo.", faltan: faltan}; }
 		if (r.razon === "repetida") return {codigo: R.ANADIDA_AL_MAZO, texto: n + " ya estaba en el mazo.", faltan: faltan};

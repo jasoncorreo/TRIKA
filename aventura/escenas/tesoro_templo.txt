@@ -2,6 +2,7 @@
 [título: Una puerta secreta]
 
 === antes
+[con mentor: Moxy]
 [fondo: claro_santuarios]
 [música: moxy]
 El mapa termina en un templo que el bosque se comió. Alguien empuja la puerta con la cabeza.
@@ -10,7 +11,7 @@ Moxy (alegre): ¡Matamoscas! ¡Encontré una puerta secreta!
 Matamoscas: Magnífico. La última tenía dientes.
 Moxy (alegre): ¡Esta no tiene dientes!
 Matamoscas: Todavía.
-Moxy (duda): ¿Entramos?
+Moxy (neutral): ¿Entramos?
 Matamoscas: Preferiría vivir.
 Moxy (alegre): ¡Eso es un sí!
 Matamoscas: Eso es exactamente lo contrario de un sí.

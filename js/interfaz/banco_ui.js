@@ -7,8 +7,8 @@
  * Botones: data-bp = acción, data-x = su dato.
  */
 Game.BancoUI = {
-	SECCIONES: [["partida", "Partida"], ["mapa", "Mapa"], ["duelos", "Duelos"], ["personajes", "Personajes"], ["escenas", "Escenas"], ["eventos", "Eventos"], ["tiendas", "Economía"], ["arte", "Arte"], ["sonido", "Sonido"], ["efectos", "Efectos"], ["mas", "Mecánicas"]],
-	seccion: "partida",
+	SECCIONES: [["nuevo", "Lo nuevo"], ["partida", "Partida"], ["mapa", "Mapa"], ["duelos", "Duelos"], ["personajes", "Personajes"], ["escenas", "Escenas"], ["eventos", "Eventos"], ["tiendas", "Economía"], ["arte", "Arte"], ["sonido", "Sonido"], ["efectos", "Efectos"], ["mas", "Mecánicas"]],
+	seccion: "nuevo",
 	quien: "", cara: "neutral",   // personaje que se mira y su expresión
 	nivel: "", ver: false,        // duelos: nivel elegido ("" = el de cada uno) y si la IA juega también por la persona
 	mano: "abierta",              // escenas y saltos de capítulo
@@ -37,20 +37,26 @@ Game.BancoUI = {
 	elegir: function(k, l, v) { return Game.BancoUI.fila(l.map(function(x) { return Game.BancoUI.b(k, x[0], x[1], {si: x[0] === v}); })); },
 	niveles: function() { return [["", "El de cada uno"]].concat(Game.idsNivelesIA().map(function(n) { return [n, Game.NIVELES_IA[n].nombre]; })); },
 	foto: function(q) {
-		var a = Game.PERSONAJES_ARTE[q], esc = Game.Tutorial.esc;
-		return '<span class="bp-foto" style="border-color:' + ((Game.NPCS[q] || {}).color || "#6b6040") + '">' + (a ? '<img src="' + (a.c ? "img/aventura/caras/" + q + ".webp" : Game.personajeArte(q, "neutral")) + '"' + (a.c ? ' class="cara"' : "") + ' alt="" loading="lazy">' : esc(Game.Banco.nombre(q).charAt(0))) + "</span>";
+		var a = Game.PERSONAJES_ARTE[q], esc = Game.Tutorial.esc, src = q === "ulu" ? "img/ulu/azul_habla.webp" : a ? (a.c ? "img/aventura/caras/" + q + ".webp" : Game.personajeArte(q, "neutral")) : "";
+		return '<span class="bp-foto" style="border-color:' + ((Game.NPCS[q] || {}).color || "#6b6040") + '">' + (src ? '<img src="' + src + '"' + (a && a.c ? ' class="cara"' : "") + ' alt="" loading="lazy">' : esc(Game.Banco.nombre(q).charAt(0))) + "</span>";
 	},
 	miniatura: function(url, t) { return Game.BancoUI.b("lupa", url, '<img src="' + Game.Tutorial.esc(url) + '" alt="" loading="lazy"><span>' + Game.Tutorial.esc(t) + "</span>", {html: true, clase: "bp-mini"}); },
 	galeria: function(l) { return '<div class="bp-galeria">' + l.map(function(x) { return Game.BancoUI.miniatura(x[0], x[1]); }).join("") + "</div>"; },
 
 	// ---------------------------------------------------------------- secciones
 	html: {
+		nuevo: function() {
+			var U = Game.BancoUI;
+			return "<p>Lo último que ha entrado en el juego, reunido para revisarlo. Con el primer cambio se guarda una copia de tu partida, y «Volver a mi partida», en la pestaña Partida, la repone.</p>" + Game.Banco.novedades().map(function(g) {
+				return U.sec(g[0], '<div class="bp-rejilla">' + g[2].map(function(x) { return U.b(x[0], x[1], x[2], {nota: x[3]}); }).join("") + "</div>", g[1]);
+			}).join("");
+		},
 		partida: function(v) {
 			var U = Game.BancoUI, B = Game.Banco, b = U.b, si = B.activo();
 			return '<div class="bp-estado' + (si ? " si" : "") + '"><p>' + (si ? "<b>Estás usando datos de prueba.</b> Tu partida de verdad está guardada aparte, tal como la dejaste. Mientras tanto, tus partidas no entran en las estadísticas." :
 				"<b>Ahora se ve tu partida de verdad.</b> Con el primer cambio que hagas aquí se guarda una copia, y podrás recuperarla con un botón. Tus mazos, tus bonos y tus opciones no se tocan.") + "</p>" + (si ? U.fila([b("volver", "", "Volver a mi partida", {clase: "oro"})]) : "") + "</div>" +
 				U.sec("Dinero", U.fila([b("coronas", "100", "+100"), b("coronas", "1000", "+1 000"), b("coronas", "todo", "Todo el dinero"), b("coronas", "0", "Sin dinero")]), "Tienes <b>" + Game.Economia.cr(v.nudos) + "</b>.") +
-				U.sec("Desbloquear", U.fila([b("album", "", "Desbloquear álbum", {nota: "Todas las cartas y todas sus páginas"}), b("premios", "", "Todos los premios", {nota: "Trofeos, fundas, títulos, mapas y cartas de los rivales"}), b("conocer", "", "Conocer a todos", {nota: "Nombres e historias de los personajes"}),
+				U.sec("Desbloquear", U.fila([b("album", "", "Desbloquear álbum", {nota: "Todas las cartas y todas sus páginas"}), b("premios", "", "Todos los premios", {nota: "Trofeos, medallas, fundas, tableros, cajas de mazo, mapas y cartas de los rivales"}), b("conocer", "", "Conocer a todos", {nota: "Nombres e historias de los personajes"}),
 					b("niveles", "", "Todos los niveles de Versus: " + (Game.Progreso.todo() ? "sí" : "no"), {si: Game.Progreso.todo()}), b("lecciones", "", "Todas las lecciones hechas")]), "Luego lo ves fuera, en el Álbum, en Premios y en Versus, como si lo hubieras conseguido.") +
 				U.sec("Ver cómo queda", U.fila([b("abrir", "album", "Álbum"), b("abrir", "premios", "Premios"), b("abrir", "mapa", "Mapa de la Historia"), b("abrir", "mazos", "Mazos")])) +
 				U.sec("Empezar de nuevo", U.fila([b("reiniciar", "todo", "Restablecer todo", {nota: "Como una persona que abre el juego por primera vez"}), b("reiniciar", "historia", "Solo la Historia", {nota: "Conserva el Álbum y los niveles"})]), "También son datos de prueba: tu partida de verdad se recupera igual.");
@@ -112,7 +118,13 @@ Game.BancoUI = {
 				["escenas", "Fondos de las escenas", Object.keys(F).filter(function(k) { return F[k][4]; }).map(function(k) { return [F[k][4], F[k][0]]; })],
 				["batalla", "Fondos de las partidas", M.BATALLA.concat(M.OTROS).map(function(k) { return [M.archivo(k), k.charAt(0).toUpperCase() + k.slice(1)]; })],
 				["mapas", "Mapas", grafos.map(function(g) { return [g.IMAGEN, g.nombre || "El mundo"]; })],
-				["mentores", "Mentores", Game.FICHAS.mentores.reduce(function(t, x) { return t.concat(["img/aventura/mentores/" + (x.imagen || x.id) + ".webp"].concat(x.paginas.filter(function(p) { return p.imagen; }).map(function(p) { return "img/aventura/mentores/" + p.imagen + ".webp"; })).map(function(u) { return [u, x.nombre || x.alias]; })); }, [])],
+				["mentores", "Mentores", Game.FICHAS.mentores.reduce(function(t, x) { return t.concat(["img/aventura/mentores/" + (x.imagen || x.id) + ".webp"].concat(x.paginas.filter(function(p) { return p.imagen; }).map(function(p) { return "img/aventura/mentores/" + p.imagen + ".webp"; })).map(function(u) { return [u, x.nombre || x.alias]; })); }, []).concat(Object.keys(Game.NovelaUI.MENTORES).reduce(function(t, q) { var V = Game.NovelaUI.MENTOR_DIBUJOS[q] || {}, f = Game.FICHAS.mentores.filter(function(x) { return x.id === q; })[0]; return t.concat([Game.NovelaUI.MENTORES[q]].concat(Object.keys(V).map(function(k) { return V[k]; })).map(function(a) { return ["img/aventura/mentores/" + a + ".webp", f ? f.nombre || f.alias : q]; })); }, []))],
+				["retratos", "Retratos de una sola escena", Object.keys(Game.PERSONAJES_ARTE).reduce(function(t, q) { var V = Game.PERSONAJES_ARTE[q].v || {}; Object.keys(V).forEach(function(k) { V[k].forEach(function(e) { t.push([Game.personajeArte(q, e, k), Game.NPCS[q].nombre]); }); }); return t; }, [])],
+				["guia", Game.GUIDE_NAME, ["azul", "violeta"].reduce(function(t, c) { var a = Game.Trika.ARTE[c]; return t.concat(Object.keys(a).map(function(g) { return [a[g][0], (c === "azul" ? "Clara" : "Violeta") + ", " + g]; })); }, [])],
+				["cosmeticos", "Fundas, tableros, álbumes, cajas y muebles", [["img/card-back.png", "Dorso oficial"]].concat(Game.BAZAR.adornos.filter(function(a) { return Game.Adornos.archivo(a.id); }).map(function(a) { return [Game.Adornos.archivo(a.id), a.nombre]; }), [["img/aventura/cajas/" + Game.Adornos.CAJA + ".webp", "Caja de cartón y cordel"]])],
+				["acabados", "Acabados del Álbum", Object.keys(Game.Adornos.ACABADOS).reduce(function(t, id) { return t.concat(Game.Adornos.esquineras(id).map(function(u) { return [u, Game.Adornos.buscar(id).nombre]; })); }, [])],
+				["medallas", "Medallas", [1, 2, 3].map(function(n) { return [Game.Medallas.imagen(n), ["Bronce", "Plata", "Oro"][n - 1]]; })],
+				["menus", "Fondos de los menús", [["titulo", "Menú principal"], ["biblioteca", "Mazos"], ["album", "Álbum"], ["estudio", "Aprende TRIKA"], ["subasta", "Subasta"]].map(function(x) { return ["img/fondos/" + x[0] + ".jpg", x[1]]; })],
 				["figuras", "Apariciones", Object.keys(Game.FIGURAS).map(function(k) { return [Game.FIGURAS[k][1], Game.FIGURAS[k][0]]; })],
 				["codice", "Piezas del Códice", Game.CODICE.map(function(p) { return [Game.CodiceUI.imagen(p), p.nombre]; })]
 			];
@@ -136,7 +148,7 @@ Game.BancoUI = {
 			var U = Game.BancoUI, b = U.b;
 			return U.sec("Mesa de efectos", U.fila([b("mesa", "", "Abrir la mesa", {clase: "oro"})]), "Un tablero lleno donde ver cada efecto las veces que quieras: capturas, líneas, bonos, multiplicadores y victorias.") +
 				U.sec("En el mapa", U.fila(["carruaje", "tren", "barco", "volador"].map(function(x) { return b("vehiculo", x, {carruaje: "Carruaje", tren: "Tren", barco: "Barco", volador: "Barco volador"}[x]); }).concat(b("nubes", "", "Nubes que se abren"))), "Los viajes y el mapa al descubrirse.") +
-				U.sec("En las escenas", U.fila([b("escena", "t1_c3_molino_greta|victoria", "Una carta que se sella"), b("escena", "embaucador|antes", "Las tres cartas de Monty"), b("seccion", "escenas", "Todas las escenas")])) +
+				U.sec("En las escenas", U.fila([b("escena", "t1_c3_molino_greta|victoria", "Una carta que se sella"), b("escena", "embaucador|antes", "Las tres cartas de Monty"), b("escena", "prologo|antes", "Los murales de la bienvenida"), b("escena", "carta_rota|antes", "Una carta rota"), b("escena", "visita_tabitha|coser", "Una carta que se cose"), b("escena", "t1_c9_torre|victoria", "Alguien que se desvanece", {nota: "Después del duelo de la torre"}), b("seccion", "escenas", "Todas las escenas")])) +
 				U.sec("En el Álbum", U.fila([b("revelar", "", "Cartas nuevas que se revelan", {nota: "Usa datos de prueba"})])) +
 				(Game.settings.REDUCED_FX ? '<p class="av-falta">«Reducir efectos» está encendido: la mayoría no se moverá. Está en Opciones → Efectos y ayudas.</p>' : "");
 		},
@@ -258,6 +270,8 @@ Game.BancoUI = {
 		case "nivel": Game.Sound.play("BUTTON"); U.nivel = x; U.pintar(x ? foco : ""); break;
 		case "ver": Game.Sound.play("BUTTON"); U.ver = !!x; U.pintar(x ? foco : ""); break;
 		case "quien": Game.Sound.play("BUTTON"); r = U.quien; U.quien = x; U.cara = "neutral"; U.pintar(x ? "" : '[data-x="' + r + '"]', !!x); break;
+		case "persona": Game.Sound.play("BUTTON"); U.seccion = "personajes"; U.quien = x; U.cara = "neutral"; U.dicho = ""; U.pintar("", true); break;
+		case "galeria": Game.Sound.play("BUTTON"); U.seccion = "arte"; U.quien = ""; U.dicho = ""; U.abiertas["a:" + x] = true; U.pintar('[data-bp="lista"][data-x="a:' + x + '"]', true); if (document.activeElement && document.activeElement.scrollIntoView) document.activeElement.scrollIntoView(); break;
 		case "cara": U.cara = x; Game.Gestos.probar(U.quien, Game.Gestos.DE_EXPRESION[x]); U.pintar(foco); break;
 		case "gesto": Game.Gestos.probar(U.quien, x); break;
 		case "volver": B.volver(); if (Game.Titulo.rellenarNiveles) Game.Titulo.rellenarNiveles(); U.contar(true, "Ya estás otra vez en tu partida de verdad."); break;

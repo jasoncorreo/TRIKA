@@ -12,6 +12,7 @@ Oren (alegre): Soy Oren. Llegas a tiempo: todavía no he decidido nada.
 [fin]
 Ulu (duda): Oren... ¿eso son zapatos?
 Oren: Son una idea.
+[con mentor: oren]
 «¿Van hacia alguien o huyen de algo?», pregunta una tortuga de piedra, desde su jardín.
 Oren: Lleva tres días preguntándomelo.
 [si: superado nexoN]

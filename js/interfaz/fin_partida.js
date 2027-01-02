@@ -30,9 +30,10 @@ Game.FinPartida = {
 
 	/** HTML de una partida del modo Historia (pura). r = Game.Aventura.alTerminar(). Con una escena por ver, lo primero es seguir la historia. */
 	htmlAventura: function(r) {
-		var A = Game.Aventura, G = Game.GUIA_LINEAS, n = A.nodo(r.lugar), N = A.npc(r.npc), esc = Game.Tutorial.esc, g = r.ganador, p = r.premio, quien = A.sinNombre || N.nombre, l, h = [], nuevas = [], t = r.actividad && r.actividad.torneo;   // t: marcador de un torneo
+		var A = Game.Aventura, G = Game.GUIA_LINEAS, n = A.nodo(r.lugar), N = A.npc(r.npc), esc = Game.Tutorial.esc, g = r.ganador, p = r.premio, quien = A.sinNombre || N.nombre, l, h = [], nuevas = [], t = r.actividad && r.actividad.torneo,   // t: marcador de un torneo
+			cara = t && !r.repite && !r.prueba && r.trama !== "imposible" ? Game.personajeArte(r.npc, g > 0 ? "tristeza" : g < 0 ? "alegre" : "neutral") : "";   // en la Copa, el rival con la cara que se le queda (pedido de Yei, 1-ene-2027)
 		var habla = function(quien, texto) { return /^\(.*\)$/.test(texto) ? "<p class=\"fin-frase\"><b>" + esc(quien) + "</b> <i>" + esc(texto.slice(1, -1)) + "</i></p>" : texto ? "<p class=\"fin-frase\"><b>" + esc(quien) + ":</b> «" + esc(texto) + "»</p>" : ""; };
-		h.push("<div class=\"fin-caja " + (g > 0 ? "gana" : (g < 0 ? "pierde" : "empata")) + "\"><p class=\"fin-rival\"><b>" + esc(quien) + "</b> <span>" + (Game.Espejo.es(r.npc) ? "Juega como tú" : Game.Progreso.estrellasHtml(Game.Trama.nivel || A.rangoEn(r.npc, r.lugar)) + " " + esc(Game.NIVELES_IA[A.rangoEn(r.npc, r.lugar)].nombre)) + "</span></p>");
+		h.push("<div class=\"fin-caja " + (g > 0 ? "gana" : (g < 0 ? "pierde" : "empata")) + (cara ? " copa" : "") + "\">" + (cara ? "<div class=\"fin-quien\"><span class=\"fin-cara\"><img src=\"" + cara + "\" alt=\"\" draggable=\"false\"></span><div>" : "") + "<p class=\"fin-rival\"><b>" + esc(quien) + "</b> <span>" + (Game.Espejo.es(r.npc) ? "Juega como tú" : Game.Progreso.estrellasHtml(Game.Trama.nivel || A.rangoEn(r.npc, r.lugar)) + " " + esc(Game.NIVELES_IA[A.rangoEn(r.npc, r.lugar)].nombre)) + "</span></p>");
 		if (r.repite)   // un final que la historia no quiere: no vale, y se vuelve a jugar
 			return h.join("") + "<p>" + esc(Game.Trama.TEXTO_FIN) + "</p><div class=\"fin-botones\"><button type=\"button\" class=\"oro\" data-fin=\"revancha\">Volver a empezar</button><button type=\"button\" data-fin=\"" + (r.prueba ? "banco\">Banco de pruebas" : "mapa\">Volver al mapa") + "</button></div></div>";
 		if (r.prueba)   // Banco de pruebas
@@ -40,8 +41,13 @@ Game.FinPartida = {
 		if (r.trama === "imposible")   // derrota programada: la historia sigue desde aquí, sin revancha
 			return h.join("") + habla(quien, A.frase(r.npc, "al_ganar", A.jugadas)) + "<p>Esta derrota no te quita coronas ni fama.</p><div class=\"fin-botones\"><button type=\"button\" class=\"oro\" data-fin=\"mapa\">" + (r.escena ? "Seguir la historia" : "Volver al mapa") + "</button></div></div>";
 		if (g) {
+			l = A.frase(r.npc, g > 0 ? "al_perder" : "al_ganar", A.jugadas);
+			h.push(cara && !/^\(.*\)$/.test(l) ? "<p class=\"fin-frase\">«" + esc(l) + "»</p>" : habla(quien, l));   // junto a su retrato no hace falta repetir el nombre
+		}
+		if (cara) h.push("</div></div>");
+		if (g && !(t && r.anuncio)) {
 			l = G[(g > 0 ? "victoria" : "derrota") + (N.rango === "NOVATO" || N.rango === "INICIADO" ? "Aprendiz" : "")];
-			h.push(habla(quien, A.frase(r.npc, g > 0 ? "al_perder" : "al_ganar", A.jugadas)) + (t && r.anuncio ? "" : habla(Game.GUIDE_NAME, l[A.jugadas % l.length])));
+			h.push(habla(Game.GUIDE_NAME, l[A.jugadas % l.length]));
 		}
 		if (r.anuncio) h.push(habla(Game.NPCS[r.anuncio[0]].nombre, r.anuncio[1]));
 		if (!t || r.primera) h.push("<p>" + (r.moxy ? esc(quien) + (g > 0 ? " tiene muchísima prisa, pero te deja algo." : " se esfumó. En el suelo queda algo.") : g > 0 ? (r.primera ? "Has superado " + esc(n.nombre) + "." : "Vences en " + esc(n.nombre) + ".") : "No pierdes tu lugar en el mapa: puedes volver a intentarlo.") + "</p>");
@@ -58,6 +64,7 @@ Game.FinPartida = {
 			nuevas = nuevas.concat(x.abre);
 			h.push("<p class=\"fin-logro\">Hazaña: " + esc(x.nombre) + (x.nudos ? " · +" + x.nudos + " Cr" : "") + (x.titulo ? " · te llaman «" + esc(x.titulo) + "»" : "") + "</p>");
 		});
+		if (r.hebra) h.push("<p class=\"fin-nuevo\">Una hebra de " + esc(r.hebra.elemento) + ". Con ella alguien podría coser a <b>" + esc(r.hebra.nombre) + "</b>.</p>");
 		Game.Medallas.frases(r.medallas).forEach(function(x) { h.push("<p class=\"fin-logro\">" + esc(x) + "</p>"); });
 		if (r.moxy && r.moxy.nudos) h.push("<p class=\"fin-nudos\">+" + r.moxy.nudos + " Cr <small>(en un calcetín)</small></p>");
 		if (r.moxy && r.moxy.adorno) h.push("<p class=\"fin-nuevo\">Adorno nuevo en tu Mochila: <b>" + esc(r.moxy.adorno.nombre) + "</b></p>");

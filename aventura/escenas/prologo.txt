@@ -2,26 +2,82 @@
 [título: Las cuatro luces]
 
 === antes
-# Introducción (Yei, 29-dic-2026): se ve una sola vez, al empezar la primera travesía. Las siguientes usan «otra_travesia».
+# Bienvenida ante los murales del templo (aprobada por Yei el 30-dic-2026; textos conformes el 1-ene-2027: no se cambia ninguna frase sin preguntar).
+# Se ve una sola vez, al empezar la primera travesía. Las siguientes usan «otra_travesia».
 [cuento: sí]
-[fondo: convocatoria_luces]
 [música: vn_tranquila]
-La magia es vida prestada. Se gasta al usarla, y alguien tiene que sostenerla.
-Ese alguien es la Gran Voluntad. Nadie le ha visto el rostro.
-Hace mucho, los espíritus andaban sueltos. Hoy viven sellados en cartas.
-Casi todos ven en ellas un dibujo bonito. Muy pocos sienten lo que hay dentro. Se les llama invocadores.
+[fondo: templo_mundo]
+[mirada: 50 90 1.25 1.12]
+Acércate. Esta pared lleva mucho tiempo esperando a que alguien la mire.
+[mirada: 50 40 1.12 1 12 86]
+Nuestro mundo se llama Auren. Tiene bosques que escuchan y caminos que nadie ha terminado de andar.
+[mirada: 47 50 1.4 1.6 47 47]
+Aquí la magia no es un truco. Está en el pan que sube, en el farol que aguanta el viento, en la puerta que te reconoce.
+[fondo: templo_voluntad]
+[mirada: 50 48 1.7 1.35]
+Pero la magia es vida prestada. Se gasta al usarla, y alguien tiene que sostenerla.
+[mirada: 50 18 1.15 1.6]
+Ese alguien es la Gran Voluntad. Nadie le ha visto el rostro. Quien pintó esta pared dejó el hueco.
+[fondo: templo_cartas]
+[mirada: 15 40 1.45 1.15 14 56]
+Hubo un tiempo en que los espíritus andaban sueltos. Unos cabían en una mano. Otros tapaban el sol.
+[mirada: 88 38 1.15 1.6 60 87]
+Hoy viven sellados en cartas. Se cuenta que así se salvó el mundo. Se cuenta.
+[fondo: templo_invocadores]
+[mirada: 50 38 1.6 1.15 78 50]
+Casi todos ven en ellas un dibujo bonito. Pero hay quien, al tocarlas, siente que algo respira.
+[mirada: 42 42 1.15 1.45 50 38]
+A esas personas se las llama invocadores. Son muy pocas. Casi ninguna lo andaba buscando.
+[fondo: templo_suenos]
+[mirada: 45 20 1.35 1.05 12 74]
+Las abuelas dicen que cada carta guarda el sueño de alguien. Nadie les hace mucho caso.
+[mirada: 86 52 1.25 1.6 60 85]
+Por si acaso, en muchas casas duermen con una bajo la almohada.
+[fondo: templo_esperanza]
+[mirada: 50 45 1.55 1.12 14 52]
+La gente siembra, enciende faroles y guarda un plato para quien tarda. Aquí eso tiene nombre: esperanza.
+[mirada: 92 42 1.2 1.7 60 92]
+No hace ruido. Se nota cuando empieza a faltar.
+[fondo: templo_luces]
+[mirada: 50 30 1.4 1.02 10 88]
+Cuando la Voluntad busca a quien la suceda, enciende cuatro luces en el cielo. Llevaban muchos años apagadas.
+[fondo: convocatoria_luces]
 [sonido: CRYSTAL]
-Cuando la Voluntad busca a quien la suceda, enciende cuatro luces en el cielo de todos los mundos. Es la Convocatoria.
-No hay honor más grande, en este mundo ni en los otros.
-Las luces llevaban muchos años apagadas. Hasta esta noche.
-Algunos ya juran que el Trono es suyo.
+Esta noche han vuelto.
+[fondo: templo_cartas]
+[mirada: entera]
+La lámpara todavía alcanza. Mira de cerca lo que quieras.
+[detalles: pr_mural 5 12 38 36 / 44 10 28 26 / 74 20 22 40]
+> Los espíritus que corren
+> El ave de fuego
+> Las manos y la carta
+[si: opcion 1]
+[mirada: 24 30 1.05 1.45]
+El ciervo no huye. Corre. No es lo mismo, y quien lo pintó lo sabía.
+[fin]
+[si: opcion 2]
+[mirada: 58 23 1.05 1.45]
+Al acercarte, el oro del ave se aviva. Como si supiera que la miran.
+[fin]
+[si: opcion 3]
+[mirada: 85 40 1.05 1.45]
+Las manos no agarran la carta. La sostienen. Te quedas ahí un rato.
+[fin]
+[fondo: templo_blanca]
+[mirada: 50 45 1 1.15 80 45]
+Al fondo queda una última pared, sin pintar. El yeso está fresco.
+[mirada: 28 80 1.3 1.8 45 27]
+Alguien ha dejado los pinceles.
 [pausa]
 [fondo: molen_noche]
 [música: molen]
-Greenland es un pueblo de molinos. Huele a pan y nunca pasa nada.
-Aquí vives tú. Y hoy no puedes dormir.
-Algo te llama desde el molino viejo. No es una voz. Se parece a recordar un nombre.
-Te echas el abrigo encima y cruzas la plaza.
+Greenland es un pueblo de molinos. Huele a pan y nunca pasa nada. Aquí vives tú.
+Hoy no puedes dormir. Algo te llama desde el molino viejo. No es una voz. Se parece a recordar un nombre.
+Te echas el abrigo encima. Antes de salir, guardas algo en el bolsillo.
+[elección: pr_bolsillo]
+> Un trozo de pan
+> Un cordel, por si acaso
+> La piedra de siempre
 [pausa]
 [fondo: molino_interior]
 La puerta está abierta. Nunca está abierta.

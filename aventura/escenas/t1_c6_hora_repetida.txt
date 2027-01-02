@@ -74,6 +74,7 @@ Ulu (duda): Ese panadero ya sacó ese pan. Lo vi. Y lo vi. Y lo... uy.
 Muy lejos, más allá de los tejados, entre dos nubes negras, un barco de vela echa una red. La recoge llena de luz.
 Bram (alegre): Pescadores de rayos. Bram no les tiene envidia. Un poco.
 [entra: Tesa (neutral) derecha]
+[con mentor: Tesa]
 Una mecánica revisa engranajes. En su muñeca, un grillo de bronce marca el compás.
 Tesa (neutral): Cuidado con los pies. Ese engranaje estaba contado.
 Bram (alegre): ¡Tranquila! Llegó Bram, el elegido.
@@ -203,6 +204,8 @@ Donde siempre son las siete de la mañana, todas las posadas están a punto de a
 [entra: Mili (tristeza) centro]
 Mili (tristeza): Tengo hambre, sueño y un zapato roto. Por ese orden.
 [entra: Corvin Dast (neutral) derecha]
+[dibujo: Corax, candado]
+[con mentor: Corvin Dast]
 Un paraguas negro se abre por encima de ella. Es el hombre del cuervo.
 Corvin Dast (neutral): Tengo dos habitaciones alquiladas y duermo poco. Les sobra a ustedes más frío que a mí espacio.
 [entra: Maren (duda) izquierda]
