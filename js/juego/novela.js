@@ -183,6 +183,7 @@ Game.Novela = {
 		o.hazanas = A.hazanas(v, null);
 		o.cartas = o.cartas.concat(A.cartasDeHazanas(v));
 		o.hazanas.forEach(function(h) { if (h.entrega) o.cartas.push(h.entrega); });
+		o.medallas = Game.Medallas.revisar(v);
 		A.guardar(v);
 		return o;
 	}

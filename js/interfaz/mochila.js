@@ -64,7 +64,7 @@ Game.MochilaUI = {
 	},
 	/** Los adornos comprados o ganados, para ponérselos y quitárselos. */
 	htmlAdornos: function(v) {
-		var M = Game.MochilaUI, esc = Game.Tutorial.esc, h = ["<section><h3>Adornos</h3>" + (v.adornos.length ? "<p>Lo que te pongas se ve en todos los modos de juego, y solo en tu pantalla.</p>" : "<p>Todavía no tienes ninguno. Hay tableros, fundas, bordes, álbumes y alguna cosa para " + esc(Game.GUIDE_NAME) + ".</p>")];
+		var M = Game.MochilaUI, esc = Game.Tutorial.esc, h = ["<section><h3>Adornos</h3>" + (v.adornos.length ? "<p>Lo que te pongas se ve en todos los modos de juego, y solo en tu pantalla.</p>" : "<p>Todavía no tienes ninguno. Hay tableros, fundas, bordes, álbumes, vitrinas, medalleros y alguna cosa para " + esc(Game.GUIDE_NAME) + ".</p>")];
 		if (v.adornos.length && !Game.Adornos.activos()) h.push('<p class="av-falta">Los adornos están apagados en Opciones → Efectos y ayudas.</p>');
 		Game.Adornos.TIPOS.forEach(function(tipo) {
 			var l = v.adornos.map(function(id) { return Game.Bazar.de("adornos", id); }).filter(function(a) { return a.tipo === tipo; });

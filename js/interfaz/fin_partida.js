@@ -58,6 +58,7 @@ Game.FinPartida = {
 			nuevas = nuevas.concat(x.abre);
 			h.push("<p class=\"fin-logro\">Hazaña: " + esc(x.nombre) + (x.nudos ? " · +" + x.nudos + " Cr" : "") + (x.titulo ? " · te llaman «" + esc(x.titulo) + "»" : "") + "</p>");
 		});
+		Game.Medallas.frases(r.medallas).forEach(function(x) { h.push("<p class=\"fin-logro\">" + esc(x) + "</p>"); });
 		if (r.moxy && r.moxy.nudos) h.push("<p class=\"fin-nudos\">+" + r.moxy.nudos + " Cr <small>(en un calcetín)</small></p>");
 		if (r.moxy && r.moxy.adorno) h.push("<p class=\"fin-nuevo\">Adorno nuevo en tu Mochila: <b>" + esc(r.moxy.adorno.nombre) + "</b></p>");
 		if (r.moxy && r.moxy.chatarra) h.push("<p class=\"fin-frase\">En tu Mochila: " + esc(r.moxy.chatarra.nombre) + ". " + esc(r.moxy.chatarra.texto) + "</p>");

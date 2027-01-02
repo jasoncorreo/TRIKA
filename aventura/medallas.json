@@ -1,0 +1,18 @@
+[
+ {"id": "duelos", "nombre": "Mano firme", "n": [5, 20, 60], "texto": ["Ganaste 5 duelos.", "Ganaste 20 duelos.", "Ganaste 60 duelos."]},
+ {"id": "perdidas", "nombre": "De vuelta a la mesa", "n": [3, 12, 30], "texto": ["Perdiste 3 duelos y volviste a barajar.", "Perdiste 12 duelos y volviste a barajar.", "Perdiste 30 duelos. Aquí sigues."]},
+ {"id": "nexos", "nombre": "Cuatro esquinas", "n": [1, 4, 10], "texto": ["Ganaste un duelo conquistando los Nexos.", "Ganaste 4 duelos conquistando los Nexos.", "Ganaste 10 duelos conquistando los Nexos."]},
+ {"id": "triada", "nombre": "Tres caminos", "n": [1, 5, 15], "texto": ["Ganaste un duelo con la Tríada perfecta.", "Ganaste 5 duelos con la Tríada perfecta.", "Ganaste 15 duelos con la Tríada perfecta."]},
+ {"id": "paz", "nombre": "Que descansen", "n": [5, 20, 50], "texto": ["Ganaste 5 duelos sin exhumar ninguna carta.", "Ganaste 20 duelos sin exhumar ninguna carta.", "Ganaste 50 duelos sin exhumar ninguna carta."]},
+ {"id": "cartas", "nombre": "Manos llenas", "n": [75, 120, 200], "texto": ["Reuniste 75 cartas.", "Reuniste 120 cartas.", "Reuniste 200 cartas."]},
+ {"id": "lugares", "nombre": "Suelas gastadas", "n": [5, 15, 28], "texto": ["Superaste 5 lugares del mapa.", "Superaste 15 lugares del mapa.", "Superaste 28 lugares del mapa."]},
+ {"id": "nombres", "nombre": "Con nombre propio", "n": [8, 20, 35], "texto": ["Ya sabes cómo se llaman 8 personas.", "Ya sabes cómo se llaman 20 personas.", "Ya sabes cómo se llaman 35 personas."]},
+ {"id": "entrenadores", "nombre": "Gente del camino", "n": [2, 5, 9], "texto": ["Venciste a 2 invocadores que entrenan por el mundo.", "Venciste a 5 invocadores que entrenan por el mundo.", "Venciste a 9 invocadores que entrenan por el mundo."]},
+ {"id": "moxy", "nombre": "Otra vez Moxy", "n": [1, 3, 6], "texto": ["Venciste a Moxy.", "Venciste a Moxy 3 veces. Dice que se dejó.", "Venciste a Moxy 6 veces. Ya no dice nada."]},
+ {"id": "tesoros", "nombre": "La equis marca el sitio", "n": [1, 2, 4], "texto": ["Seguiste un mapa del tesoro hasta el final.", "Seguiste 2 mapas del tesoro hasta el final.", "Seguiste 4 mapas del tesoro hasta el final."]},
+ {"id": "copa", "nombre": "Que suene la campana", "n": [1, 3, 7], "texto": ["Ganaste la Copa de la Campana.", "Ganaste 3 veces la Copa de la Campana.", "Ganaste 7 veces la Copa de la Campana."]},
+ {"id": "reliquias", "nombre": "Bolsillos curiosos", "n": [3, 7, 11], "texto": ["Guardas 3 recuerdos del camino.", "Guardas 7 recuerdos del camino.", "Guardas 11 recuerdos del camino."]},
+ {"id": "hazanas", "nombre": "Se habla de ti", "n": [3, 6, 10], "texto": ["Lograste 3 hazañas.", "Lograste 6 hazañas.", "Lograste 10 hazañas."]},
+ {"id": "adornos", "nombre": "Con estilo", "n": [3, 10, 20], "texto": ["Tienes 3 adornos.", "Tienes 10 adornos.", "Tienes 20 adornos. Algunos hasta combinan."]},
+ {"id": "travesia", "nombre": "Otra vuelta al mundo", "n": [2, 3, 5], "texto": ["Empezaste la Historia por segunda vez.", "Empezaste la Historia por tercera vez.", "Empezaste la Historia por quinta vez."]}
+]

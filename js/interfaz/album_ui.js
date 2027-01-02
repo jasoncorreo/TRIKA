@@ -395,11 +395,23 @@ Game.AlbumUI = {
 			el.innerHTML = U.htmlPantalla();
 			el.hidden = false;
 			U.pintarCapa();
-			if (!U.revelado) U.enfocar(".al-volver");
+			if (!U.revelado) { U.enfocar(".al-volver"); U.tapa(); }
 		}
 		return true;
 	},
 
+	/** La cubierta pintada que se lleva puesta: se ve cerrada un momento y se abre. Un toque la salta; con «Reducir efectos» no sale. */
+	tapa: function() {
+		var U = Game.AlbumUI, e = U.el(), f = Game.Adornos ? Game.Adornos.archivo(Game.Adornos.puesto("album")) : "", t;
+		if (!f || U.quieto() || !e || !e.appendChild || typeof document === "undefined" || !document.createElement) return;
+		t = document.createElement("div");
+		t.className = "al-tapa";
+		t.setAttribute("aria-hidden", "true");
+		t.innerHTML = '<img src="' + f + '" alt="">';
+		t.onclick = function() { if (t.parentNode) t.parentNode.removeChild(t); };
+		e.appendChild(t);
+		setTimeout(t.onclick, 1500);
+	},
 	cerrar: function() {
 		var U = Game.AlbumUI, el = U.el();
 		if (!U.abiertoYa) return;

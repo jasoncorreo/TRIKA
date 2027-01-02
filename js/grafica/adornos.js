@@ -9,8 +9,8 @@
  * apagados}. Un adorno puesto que ya no se tiene (se borró el progreso) no se ve.
  */
 Game.Adornos = (function() {
-	var A = {CLAVE: "trika.adornos", TIPOS: ["tablero", "funda", "borde", "album", "acabado", "ulu"],
-		NOMBRE: {tablero: "Tablero", funda: "Funda de las cartas", borde: "Borde de las cartas", album: "Cubierta del Álbum", acabado: "Acabado del Álbum", ulu: "Para llevar puesto"}};
+	var A = {CLAVE: "trika.adornos", TIPOS: ["tablero", "funda", "borde", "album", "acabado", "vitrina", "medallero", "ulu"],
+		NOMBRE: {tablero: "Tablero", funda: "Funda de las cartas", borde: "Borde de las cartas", album: "Cubierta del Álbum", acabado: "Acabado del Álbum", vitrina: "Vitrina de trofeos", medallero: "Medallero", ulu: "Para llevar puesto"}};
 	var puestos = {}, apagados = false, cache = {}, nCache = 0;
 
 	// ---------------------------------------------------------------- lo que se lleva puesto
@@ -51,6 +51,7 @@ Game.Adornos = (function() {
 		var d = typeof document !== "undefined" ? document.documentElement : null, al = A.puesto("album"), ac = A.puesto("acabado"), fu = A.puesto("funda"), c, url = "";
 		if (typeof Card !== "undefined" && Card.vaciarCache) Card.vaciarCache();
 		if (!d || !d.setAttribute || !d.style || !d.style.setProperty) return;
+		["tablero", "album"].forEach(function(k) { var x = A.puesto(k); if (A.archivo(x)) pintura(x); });   // se piden ya: al empezar la partida o abrir el Álbum no cambian de golpe
 		if (al) d.setAttribute("data-album", al); else if (d.removeAttribute) d.removeAttribute("data-album");
 		if (ac) d.setAttribute("data-acabado", ac); else if (d.removeAttribute) d.removeAttribute("data-acabado");
 		if (fu && A.archivo(fu)) url = A.archivo(fu);
@@ -160,10 +161,10 @@ Game.Adornos = (function() {
 			marco(g, w, "#7a5a9a", "#ffd0dc");
 		}
 	};
-	/** Fundas pintadas (1-ene-2027): img/aventura/fundas/<id>.webp. Solo se descarga la que se lleva puesta y las que se ven en la tienda o la Mochila. */
-	var PINTADAS = {fun_antiguas: 1, fun_emblema: 1, fun_tarot: 1, fun_brasas: 1, fun_olas: 1, fun_tierra: 1, fun_rayo: 1, fun_hielo: 1, fun_viento: 1, fun_veneno: 1, fun_bosque: 1, fun_faroles: 1, fun_acero: 1, fun_oro: 1, fun_joyas: 1, fun_diamantes: 1}, pinturas = {};
-	A.archivo = function(id) { return PINTADAS[id] ? "img/aventura/fundas/" + id + ".webp" : ""; };
-	/** La pintura de una funda, o null mientras se descarga (se ve el dorso de siempre); `luego` se llama al llegar. */
+	/** Adornos pintados (1-ene-2027): img/aventura/<carpeta del tipo>/<id>.webp. Solo se descarga lo que se lleva puesto y lo que se ve en la tienda o la Mochila. */
+	var CARPETAS = {funda: "fundas", album: "albumes", tablero: "tableros", vitrina: "muebles", medallero: "muebles"}, PINTADAS = {alb_bosque: 1, alb_bitacora: 1, alb_noche: 1, tab_luna: 1, tab_cobre: 1, tab_musgo: 1, tab_mercado: 1, tab_templo: 1, tab_mapa: 1, vit_nogal: 1, vit_medianoche: 1, med_terciopelo: 1, med_onix: 1, fun_antiguas: 1, fun_emblema: 1, fun_tarot: 1, fun_brasas: 1, fun_olas: 1, fun_tierra: 1, fun_rayo: 1, fun_hielo: 1, fun_viento: 1, fun_veneno: 1, fun_bosque: 1, fun_faroles: 1, fun_acero: 1, fun_oro: 1, fun_joyas: 1, fun_diamantes: 1}, pinturas = {};
+	A.archivo = function(id) { var a = PINTADAS[id] && buscar(id); return a ? "img/aventura/" + CARPETAS[a.tipo] + "/" + id + ".webp" : ""; };
+	/** La pintura de un adorno, o null mientras se descarga (se ve el dorso de siempre); `luego` se llama al llegar. */
 	function pintura(id, luego) {
 		var p = pinturas[id];
 		if (!p) {
@@ -235,37 +236,27 @@ Game.Adornos = (function() {
 	/** Borde puesto, encima del metal del marco (Card.cara lo guarda ya dibujado). f = margen, t = ancho del metal. */
 	A.borde = function(g, f, lado, r, t, id) { id = id || A.puesto("borde"); if (!BORDES[id]) return; g.save(); BORDES[id](g, f, lado, r, t); g.restore(); };
 
-	/** Cada tablero: [tinte de las losas, tinte de los Nexos, líneas, dibujo de cada losa]. Se pinta encima de la imagen, que se sigue viendo debajo. */
-	var TABLEROS = {
-		tab_luna: ["rgba(60,96,170,0.34)", "rgba(170,206,255,0.24)", "rgba(200,222,255,0.6)", function(g, s) { aro(g, 0, 0, s * 0.27, "rgba(200,222,255,0.35)", s * 0.012); g.beginPath(); g.arc(0, 0, s * 0.19, PI * 0.35, PI * 1.65); g.arc(s * 0.09, 0, s * 0.155, PI * 1.55, PI * 0.45, true); g.closePath(); g.fillStyle = "rgba(210,228,255,0.3)"; g.fill(); }],
-		tab_cobre: ["rgba(168,92,48,0.36)", "rgba(240,176,120,0.3)", "rgba(240,184,132,0.65)", function(g, s) { engranaje(g, 0, 0, s * 0.27, 12, "rgba(232,164,108,0.26)", "rgba(40,20,12,0.4)"); }],
-		tab_musgo: ["rgba(66,120,58,0.36)", "rgba(176,220,140,0.26)", "rgba(176,214,128,0.55)", function(g, s) { var i; for (i = 0; i < 6; i++) hoja(g, 0, 0, s * 0.17, i * PI / 3, i % 2 ? "rgba(150,200,104,0.26)" : "rgba(112,164,78,0.3)"); }],
-		tab_mapa: ["rgba(188,146,80,0.5)", "rgba(244,216,150,0.4)", "rgba(92,56,26,0.75)", function(g, s) {
-			var i; g.strokeStyle = "rgba(74,42,18,0.26)"; g.lineWidth = s * 0.008;
-			for (i = 0; i < 8; i++) { g.save(); g.rotate(i * PI / 4); g.beginPath(); g.moveTo(0, s * 0.1); g.lineTo(0, s * 0.4); g.stroke(); g.restore(); }   // rumbos
-			aro(g, 0, 0, s * 0.4, "rgba(74,42,18,0.2)", s * 0.01);
-			g.fillStyle = "rgba(74,42,18,0.5)";
-			for (i = 0; i < 6; i++) { g.beginPath(); g.arc(-s * 0.32 + i * s * 0.052, s * 0.27 - Math.sin(i * 0.9) * s * 0.06 - i * s * 0.03, s * 0.012, 0, PI * 2); g.fill(); }   // el camino de puntos
-			g.strokeStyle = "rgba(176,40,28,0.62)"; g.lineWidth = s * 0.035; g.lineCap = "round"; g.beginPath(); g.moveTo(-s * 0.075, -s * 0.075); g.lineTo(s * 0.075, s * 0.075); g.moveTo(s * 0.075, -s * 0.075); g.lineTo(-s * 0.075, s * 0.075); g.stroke();
-		}],
-		tab_mercado: ["rgba(110,50,150,0.36)", "rgba(226,176,255,0.24)", "rgba(255,206,130,0.65)", function(g, s) { var i; for (i = 0; i < 4; i++) { g.save(); g.rotate(i * PI / 2); g.strokeStyle = "rgba(255,206,130,0.34)"; g.lineWidth = s * 0.014; g.beginPath(); g.arc(0, -s * 0.15, s * 0.15, 0, PI); g.stroke(); g.restore(); } estrella(g, 0, 0, s * 0.13, "rgba(255,214,150,0.32)"); }],
-		tab_templo: ["rgba(150,140,112,0.3)", "rgba(255,236,170,0.26)", "rgba(236,214,150,0.6)", function(g, s, n) { var i; g.strokeStyle = "rgba(236,214,150,0.34)"; g.lineWidth = s * 0.014; g.strokeRect(-s * 0.24, -s * 0.24, s * 0.48, s * 0.48); g.fillStyle = "rgba(236,214,150,0.34)"; for (i = 0; i < 5; i++) { g.beginPath(); g.moveTo(-s * 0.2 + i * s * 0.08, (n % 2 ? 1 : -1) * s * 0.07); g.lineTo(-s * 0.12 + i * s * 0.08, (n % 2 ? 1 : -1) * s * 0.07); g.lineTo(-s * 0.16 + i * s * 0.08, 0); g.closePath(); g.fill(); } }]
-	};
-	/** Tablero de n x n losas de lado s, con la esquina en (0, 0). */
-	function pintarTablero(g, id, s, n) {
-		var T = TABLEROS[id], i, j, m = s * 0.035, nx, lado = s * n;
-		g.strokeStyle = T[2]; g.lineWidth = Math.max(1, s * 0.012); g.globalAlpha = 0.7; caja(g, s * 0.008, s * 0.008, lado - s * 0.016, lado - s * 0.016, s * 0.07); g.stroke(); g.globalAlpha = 1;
+	/** Tablero pintado: un solo cuadro cortado en losas, con los Nexos más claros para que se sigan distinguiendo. */
+	function losas(g, img, s, n) {
+		var i, j, m = s * 0.035, l = s - 2 * m, x, y, q;
 		for (i = 0; i < n; i++) for (j = 0; j < n; j++) {
-			nx = (i === 0 || i === n - 1) && (j === 0 || j === n - 1);
-			caja(g, i * s + m, j * s + m, s - 2 * m, s - 2 * m, s * 0.06); g.fillStyle = T[nx ? 1 : 0]; g.fill(); g.strokeStyle = T[2]; g.lineWidth = Math.max(1, s * 0.012); g.stroke();
-			g.save(); g.translate((i + 0.5) * s, (j + 0.5) * s); T[3](g, s, i + j); g.restore();
+			x = i * s + m; y = j * s + m;
+			g.save(); caja(g, x, y, l, l, s * 0.06); g.clip();
+			g.drawImage(img, 0, 0, s * n, s * n);
+			if ((i === 0 || i === n - 1) && (j === 0 || j === n - 1)) { q = g.createRadialGradient(x + l / 2, y + l / 2, 0, x + l / 2, y + l / 2, l * 0.75); q.addColorStop(0, "rgba(255,250,232,0.5)"); q.addColorStop(1, "rgba(255,246,220,0.26)"); }
+			else { q = g.createRadialGradient(x + l / 2, y + l / 2, l * 0.1, x + l / 2, y + l / 2, l * 0.78); q.addColorStop(0, "rgba(6,8,18,0.3)"); q.addColorStop(1, "rgba(6,8,18,0.52)"); }   // más oscuro: encima van las cartas
+			g.fillStyle = q; g.fillRect(x, y, l, l);
+			g.restore();
+			g.lineWidth = Math.max(1, s * 0.014); g.strokeStyle = "rgba(0,0,0,0.6)"; caja(g, x, y, l, l, s * 0.06); g.stroke();
+			g.lineWidth = Math.max(1, s * 0.008); g.strokeStyle = "rgba(255,255,255,0.22)"; caja(g, x + s * 0.012, y + s * 0.012, l - s * 0.024, l - s * 0.024, s * 0.05); g.stroke();
 		}
 	}
 	/** Dibuja el tablero puesto debajo de las casillas vivas y las cartas. En Aprende, el de siempre. */
 	A.tablero = function(ctx) {
 		var id = A.puesto("tablero"), s = Game.CARD_LENGTH, n = Game.BOARD_SIZE || 4, c;
-		if (!TABLEROS[id] || Game.modo === "tutorial" || !s) return;
-		c = hecho(id + "_" + Math.round(s), Math.round(s * n), function(g, w) { g.scale(w / (s * n), w / (s * n)); pintarTablero(g, id, s, n); });
+		if (!id || Game.modo === "tutorial" || !s) return;
+		if (!A.archivo(id) || !pintura(id)) return;   // aún se descarga: el de siempre
+		c = hecho(id + "_" + Math.round(s), Math.round(s * n), function(g, w) { g.imageSmoothingQuality = "high"; g.scale(w / (s * n), w / (s * n)); losas(g, pintura(id), s, n); });
 		if (c) ctx.drawImage(c, Game.cellX(0) - s / 2, Game.cellY(0) - s / 2, s * n, s * n);
 	};
 
@@ -280,9 +271,8 @@ Game.Adornos = (function() {
 
 	// ---------------------------------------------------------------- muestras (tienda y Mochila)
 	/** ¿Hay dibujo para ese adorno? */
-	A.existe = function(a) { return !!A.archivo(a.id) || !!({tablero: TABLEROS, funda: FUNDAS, borde: BORDES, ulu: ULU, album: A.ALBUMES, acabado: A.ACABADOS}[a.tipo] || {})[a.id]; };
+	A.existe = function(a) { return !!A.archivo(a.id) || !!({funda: FUNDAS, borde: BORDES, ulu: ULU, acabado: A.ACABADOS}[a.tipo] || {})[a.id]; };
 	/** Encuadernaciones del Álbum: [cuero, sombra, metal]; los colores de la pantalla, en styles.css ([data-album=…]). */
-	A.ALBUMES = {alb_bosque: ["#2f5a36", "#12240f", "#d8c27a"], alb_bitacora: ["#1f4c66", "#0a1c2a", "#dfe6e2"], alb_noche: ["#54286e", "#1c0c2a", "#f0b8d0"]};
 	/** Acabados del Álbum: [metal claro, metal, sombra, piedras de las cuatro esquinas]. Van encima de cualquier cubierta; los de la pantalla, en styles.css ([data-acabado=…]). */
 	A.ACABADOS = {aca_plata: ["#ffffff", "#c3ccd8", "#5f6b7a", null], aca_oro: ["#fff3c4", "#e0b04a", "#7a5316", null], aca_gemas: ["#fff0c0", "#d8a84a", "#6b4813", ["#e0324a", "#3a7bff", "#2fbf71", "#ffb52e"]]};
 	/** Una esquinera de metal con el vértice en (0, 0), abierta hacia abajo y a la derecha; con piedra, engastada. */
@@ -299,14 +289,15 @@ Game.Adornos = (function() {
 		var a = buscar(id), c, m, q;
 		if (!a || !g) return;
 		g.save();
-		if (a.tipo === "funda") { caja(g, w * 0.04, w * 0.04, w * 0.92, w * 0.92, w * 0.06); g.clip(); if (A.archivo(id)) pintura(id, function() { A.muestra(g, id, w); }); c = A.dorso(w * 0.92, id); if (c) g.drawImage(c, w * 0.04, w * 0.04, w * 0.92, w * 0.92); else { g.fillStyle = "#15131f"; g.fillRect(0, 0, w, w); } }
-		else if (a.tipo === "tablero") { g.fillStyle = "#15131f"; caja(g, w * 0.04, w * 0.04, w * 0.92, w * 0.92, w * 0.05); g.fill(); g.translate(w * 0.08, w * 0.08); m = w * 0.84 / 3; g.fillStyle = "#b9b7a8"; [[0, 0], [2, 0], [0, 2], [2, 2]].forEach(function(p) { g.fillRect((p[0] + 0.035) * m, (p[1] + 0.035) * m, m * 0.93, m * 0.93); }); pintarTablero(g, id, m, 3); }
+		if (A.archivo(id) && a.tipo !== "funda") {
+			c = pintura(id, function() { A.muestra(g, id, w); });
+			if (c && a.tipo === "tablero") { g.fillStyle = "#15131f"; caja(g, w * 0.04, w * 0.04, w * 0.92, w * 0.92, w * 0.05); g.fill(); g.translate(w * 0.06, w * 0.06); losas(g, c, w * 0.22, 4); }
+			else if (c) { q = w * 0.94 * c.width / c.height; caja(g, (w - q) / 2, w * 0.03, q, w * 0.94, w * 0.03); g.clip(); g.drawImage(c, (w - q) / 2, w * 0.03, q, w * 0.94); }
+		}
+		else if (a.tipo === "funda") { caja(g, w * 0.04, w * 0.04, w * 0.92, w * 0.92, w * 0.06); g.clip(); if (A.archivo(id)) pintura(id, function() { A.muestra(g, id, w); }); c = A.dorso(w * 0.92, id); if (c) g.drawImage(c, w * 0.04, w * 0.04, w * 0.92, w * 0.92); else { g.fillStyle = "#15131f"; g.fillRect(0, 0, w, w); } }
 		else if (a.tipo === "borde") {
 			m = w * 0.06; q = w * 0.88; c = g.createLinearGradient(0, m, 0, m + q); c.addColorStop(0, "#3b6fb4"); c.addColorStop(1, "#14305c"); g.fillStyle = c; caja(g, m, m, q, q, w * 0.09); g.fill();
 			A.borde(g, m, q, w * 0.09, w * 0.075, id);
-		} else if (a.tipo === "album") {
-			c = A.ALBUMES[id]; q = g.createLinearGradient(0, 0, w, w); q.addColorStop(0, c[0]); q.addColorStop(1, c[1]); g.fillStyle = q; caja(g, w * 0.16, w * 0.05, w * 0.7, w * 0.9, w * 0.05); g.fill();
-			g.fillStyle = "rgba(0,0,0,0.3)"; g.fillRect(w * 0.16, w * 0.05, w * 0.1, w * 0.9); g.strokeStyle = c[2]; g.lineWidth = w * 0.014; caja(g, w * 0.31, w * 0.11, w * 0.49, w * 0.78, w * 0.03); g.stroke(); estrella(g, w * 0.555, w * 0.5, w * 0.14, c[2]); aro(g, w * 0.555, w * 0.5, w * 0.17, c[2], w * 0.01);
 		} else if (a.tipo === "acabado") {
 			c = A.ACABADOS[id]; q = g.createLinearGradient(0, 0, w, w); q.addColorStop(0, "#4a3426"); q.addColorStop(1, "#1a110b"); g.fillStyle = q; caja(g, w * 0.14, w * 0.05, w * 0.72, w * 0.9, w * 0.03); g.fill();
 			g.fillStyle = "rgba(0,0,0,0.3)"; g.fillRect(w * 0.14, w * 0.05, w * 0.1, w * 0.9); g.strokeStyle = c[1]; g.lineWidth = w * 0.025; caja(g, w * 0.15, w * 0.06, w * 0.7, w * 0.88, w * 0.03); g.stroke(); estrella(g, w * 0.55, w * 0.5, w * 0.12, c[1]);

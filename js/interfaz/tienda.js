@@ -149,6 +149,8 @@ Game.TiendaUI = {
 		e.hidden = true;
 		e.innerHTML = "";
 		if (m) m.inert = false;
+		T.dado.medallas = Game.Medallas.revisar(T.v);   // lo comprado también cuenta
+		if (T.dado.medallas.length) Game.Aventura.guardar(T.v);
 		Game.MapaUI.sonar("PANEL_CLOSE");
 		T.alCerrar = null;
 		if (f) f(T.dado);

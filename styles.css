@@ -1804,6 +1804,52 @@ input, textarea { -webkit-touch-callout: default; -webkit-user-select: text; use
 #premios .pr-cartas img { flex: none; width: 56px; height: 56px; object-fit: cover; border-radius: 6px; }
 #premios .pr-cuerpo > section:first-child h3, #premios .pr-cuerpo > .mochila > section > h3 { margin-top: 12px; }
 #premios .pr-cuerpo > .mochila > section > h3 { display: none; }
+/* vitrina de trofeos y medallero (1-ene-2027, js/juego/medallas.js): un mueble pintado de 2 x 3 con las piezas encima; al lado, la que se mira */
+#premios .vt-sala { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 22px; align-items: start; margin-top: 14px; }
+#premios .vt-mueble { position: relative; aspect-ratio: 2 / 3; background: #1a120c center / 100% 100% no-repeat; border-radius: 6px; box-shadow: 0 12px 34px rgba(0, 0, 0, .6); }
+#premios .vt-pieza { position: absolute; height: 17.5%; min-height: 0; margin: 0; padding: 0 2%; background: none; border: 0; border-radius: 8px; cursor: pointer; }
+#premios .vt-pieza img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 5px 4px rgba(0, 0, 0, .7)); transition: transform .18s; }
+#premios .vt-pieza:hover img, #premios .vt-pieza:focus-visible img { transform: translateY(-4%) scale(1.06); }
+#premios .vt-pieza.elegida img { filter: drop-shadow(0 0 7px rgba(255, 222, 140, .95)) drop-shadow(0 5px 4px rgba(0, 0, 0, .7)); }
+#premios .vt-pieza:focus-visible, #premios .md-medalla:focus-visible { outline: 3px solid #ffd766; outline-offset: -2px; }
+#premios .vt-ficha { display: flex; align-items: center; gap: 18px; margin: 0 0 16px; }
+#premios .vt-ficha.vacia { display: block; max-width: 44ch; color: #b9bdca; }
+#premios .vt-ficha > img { flex: none; width: 132px; height: 132px; object-fit: contain; }
+#premios .vt-ficha > img.vista { filter: grayscale(1) brightness(.42); }
+#premios .vt-ficha h3 { margin: 0 0 6px; color: #f0cf7a; }
+#premios .vt-ficha p { margin: 0 0 6px; }
+#premios .vt-vistas > p { margin: 0 0 10px; color: #b9bdca; }
+#premios .md-campo { position: absolute; left: 7%; right: 7%; top: 7%; bottom: 7%; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, 1fr); gap: 1% 0; }
+#premios .md-medalla { display: grid; place-items: center; min-width: 0; min-height: 0; margin: 0; padding: 0; background: none; border: 0; border-radius: 8px; cursor: pointer; }
+#premios .md-pieza { position: relative; display: block; height: 91%; aspect-ratio: 13 / 22; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .65)); transition: transform .18s; transform-origin: 50% 0; }
+#premios .md-pieza img { display: block; width: 100%; height: 100%; }
+#premios .md-medalla:hover .md-pieza, #premios .md-medalla:focus-visible .md-pieza { transform: rotate(3deg) scale(1.05); }
+#premios .md-medalla.elegida .md-pieza { filter: drop-shadow(0 0 7px rgba(255, 226, 150, 1)); }
+#premios .md-pieza svg { position: absolute; left: 28%; top: 58.5%; width: 44%; height: auto; overflow: visible; fill: none; stroke: currentColor; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .45)); }
+#premios .md-pieza svg .lleno { fill: currentColor; stroke: none; }
+#premios .md-pieza svg .grueso { stroke-width: 9; }
+#premios .md-pieza.bronce { color: #4a1f0c; } #premios .md-pieza.plata { color: #2b323c; } #premios .md-pieza.oro { color: #6b3f04; }
+#premios .vt-ficha .md-pieza { flex: none; width: 104px; height: 176px; }
+#premios .md-metal { font-size: 15px; color: #d9a074; } #premios .md-metal.plata { color: #cfd6e0; } #premios .md-metal.oro { color: #f2c95c; }
+#premios .vt-suelta { margin-top: 14px; }
+#premios .md-fila { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 14px 10px; }
+#premios .md-fila .md-medalla { height: 156px; }
+#premios .md-medalla.sombra { height: 130px; font-size: 34px; color: #454b60; border: 1px dashed #454b60; cursor: default; }
+#premios .pr-tapa { float: left; width: 104px; margin: 0 16px 10px 0; border-radius: 4px; box-shadow: 0 6px 18px rgba(0, 0, 0, .6); }
+#premios .pr-cuerpo > section + section { clear: both; }
+@media (max-width: 719px) {
+	#premios .vt-sala { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+	#premios .vt-sala > :last-child { order: -1; }   /* en el celular, la ficha arriba: se ve al tocar una pieza */
+	#premios .vt-sala .vt-ficha { min-height: 124px; }
+	#premios .vt-sala .vt-ficha > img { width: 104px; height: 104px; }
+	#premios .vt-sala .vt-ficha .md-pieza { width: 74px; height: 125px; }
+}
+/* cubierta pintada del Álbum (adorno «album»): cerrada un momento, y se abre como un libro */
+#album .al-tapa { position: absolute; inset: 0; z-index: 7; display: flex; align-items: center; justify-content: center; perspective: 1600px; background: rgba(4, 4, 7, .94); cursor: pointer; animation: al-tapa-fondo 1.45s ease-in both; }
+#album .al-tapa img { display: block; height: min(88%, 138vw); max-width: 92%; object-fit: contain; border-radius: 6px 10px 10px 6px; box-shadow: 0 24px 60px rgba(0, 0, 0, .8); transform-origin: 0 50%; animation: al-tapa-abre 1.45s cubic-bezier(.6, .02, .4, 1) both; }
+@keyframes al-tapa-abre { 0% { transform: scale(.94); opacity: 0; } 14%, 48% { transform: none; opacity: 1; } 92% { opacity: 1; } 100% { transform: rotateY(-102deg); opacity: 0; } }
+@keyframes al-tapa-fondo { 0%, 52% { background-color: rgba(4, 4, 7, .94); } 100% { background-color: rgba(4, 4, 7, 0); } }
+@media (prefers-reduced-motion: reduce) { #album .al-tapa { display: none; } }
 #banco h3 { margin: 24px 0 8px; }
 #banco h4 { margin: 14px 0 6px; font-weight: 400; color: #d9ccae; }
 #banco section > p { max-width: 75ch; color: #b9bdca; }

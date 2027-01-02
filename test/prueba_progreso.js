@@ -67,11 +67,14 @@ prueba('guardado: trika.progreso validado (lo dañado se ignora); conseguir; bor
 	eq(P.leer(), {victorias: {GUARDIAN: 2}, derrotas: {}, empates: {}, logros: {primera: 5}});
 	almacen['trika.progreso'] = '{roto'; eq(P.leer(), P.vacio());
 	cierto(P.conseguir('tutorial') && !P.conseguir('tutorial') && !P.conseguir('inventado'), 'conseguir: nuevo una vez, desconocido no');
-	almacen['trika.aprende'] = '{"hechas":[1]}'; almacen['trika.desbloquearTodo'] = '1'; almacen['trika.nivelIA'] = 'GUARDIAN';
+	almacen['trika.aprende'] = '{"hechas":[1]}'; almacen['trika.desbloquearTodo'] = '1'; almacen['trika.nivelIA'] = 'GUARDIAN'; almacen['trika.mazos'] = '[1]';
 	t.global('window.confirm = () => false'); cierto(!P.pedirBorrar() && 'trika.progreso' in almacen, 'cancelar no borra');
 	t.global('window.confirm = () => true'); cierto(P.pedirBorrar(), 'aceptar borra');
 	cierto(!('trika.progreso' in almacen) && !('trika.aprende' in almacen), 'récord, logros y lecciones fuera');
-	cierto(almacen['trika.desbloquearTodo'] === '1' && almacen['trika.nivelIA'] === 'GUARDIAN', 'el interruptor de Pruebas y el nivel elegido se quedan');
+	cierto(!('trika.desbloquearTodo' in almacen), 'los niveles que abrió el Banco de pruebas se cierran'); eq(G.idsNivelesIA().filter(n => P.desbloqueado(n, P.leer(), P.todo())), [G.idsNivelesIA()[0]], 'solo queda abierto el primero');
+	cierto(almacen['trika.mazos'] === '[1]' && almacen['trika.nivelIA'] === 'GUARDIAN', 'los mazos y las opciones se quedan');
+	let dicho = ''; G.__dicho = x => { dicho += x; return true; }; t.global('window.confirm = Game.__dicho'); G.Banco.premios(); G.Progreso.alternarTodo(); cierto(G.Banco.activo() && P.pedirBorrar() && /Banco de pruebas/.test(dicho), 'avisa de que hay datos de prueba');
+	cierto(!G.Banco.activo() && !G.Banco.volver() && !P.todo() && !G.Aventura.leer().adornos.length, 'y nada de lo borrado vuelve'); dicho = ''; P.pedirBorrar(); cierto(!/Banco/.test(dicho), 'sin datos de prueba no se nombra');
 	limpio();
 });
 

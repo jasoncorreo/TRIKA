@@ -120,10 +120,11 @@ Game.Progreso = {
 		return true;
 	},
 
-	/** Borra el récord, los logros, el progreso de Aprende TRIKA, el recorrido de Aventura y el Álbum (no el interruptor de Pruebas ni las opciones). */
+	/** Borra el récord, los logros, el progreso de Aprende TRIKA, el recorrido de Aventura y el Álbum. Con ello se cierran también los niveles que abrió el interruptor del Banco de pruebas (Yei, 1-ene-2027). No toca los mazos ni las opciones. */
 	borrar: function() {
 		try {
 			window.localStorage.removeItem(Game.Progreso.CLAVE);
+			window.localStorage.removeItem(Game.Progreso.CLAVE_TODO);
 			if (Game.Tutorial && Game.Tutorial.CLAVE) window.localStorage.removeItem(Game.Tutorial.CLAVE);
 		} catch (e) { /* nada */ }
 		if (Game.Aventura) Game.Aventura.borrar();
@@ -132,10 +133,12 @@ Game.Progreso = {
 	},
 	/** «Borrar progreso» de Opciones (pantalla de título): pide confirmación DOS veces (decisión del usuario, 25-dic-2026). */
 	pedirBorrar: function() {
+		var pruebas = Game.Banco && Game.Banco.activo();
 		if (typeof window === "undefined" || typeof window.confirm !== "function") return false;
-		if (!window.confirm("Se borrarán tu récord contra la CPU, los rivales desbloqueados, los logros, las lecciones de Aprende TRIKA, tu recorrido de la Historia y tu Álbum de cartas.\nSe conservan tus mazos y tus opciones.\n¿Borrar el progreso?")) return false;
+		if (!window.confirm("Se borrarán tu récord contra la CPU, los rivales desbloqueados, los logros, las lecciones de Aprende TRIKA, tu recorrido de la Historia y tu Álbum de cartas." + (pruebas ? "\nTambién los datos del Banco de pruebas y la partida que tenías apartada." : "") + "\nSe conservan tus mazos y tus opciones.\n¿Borrar el progreso?")) return false;
 		if (!window.confirm("Última comprobación: esto NO se puede deshacer.\n¿Borrar todo tu progreso para siempre?")) return false;
 		Game.Progreso.borrar();
+		if (pruebas) try { window.localStorage.removeItem(Game.Banco.CLAVE); } catch (e) { /* nada */ }   // si no, «Volver a mi partida» traería de vuelta lo borrado
 		if (Game.Titulo && Game.Titulo.rellenarNiveles) Game.Titulo.rellenarNiveles();
 		return true;
 	},

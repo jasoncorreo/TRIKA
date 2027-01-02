@@ -528,6 +528,7 @@ Game.MapaUI = {
 			l.push("Hazaña: " + h.nombre + (h.nudos ? " (+" + h.nudos + " Cr)" : "") + (h.titulo ? ". Te llaman «" + h.titulo + "»" : "") + ".");
 			h.abre.forEach(function(x) { var n = Game.Aventura.nodo(x); if (n) l.push("Un camino nuevo: " + Game.Nombres.lugar(x, U.v) + "."); });
 		});
+		Game.Medallas.frases(dado && dado.medallas).forEach(function(x) { l.push(x + (/\.$/.test(x) ? "" : ".")); });
 		(dado && dado.cartas || []).forEach(function(c) {
 			if ((vistas || []).indexOf(c.clave) >= 0) return;
 			l.push((c.repetida ? "Carta repetida: +" + c.repetida + " Cr." : "Carta nueva en tu Álbum: " + U.nombreCarta(c) + (c.deposito ? ". No cabe: Nell te la guarda hasta que tengas páginas nuevas." : ".")));

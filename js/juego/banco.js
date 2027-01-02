@@ -93,6 +93,7 @@ Game.Banco = {
 			B.chatarra.forEach(function(x) { v.chatarra[x.id] = v.chatarra[x.id] || 1; });
 			v.album.f = B.album.funciones.map(id);
 			v.album.m = B.album.huecos.precios.length;
+			Game.MEDALLAS.forEach(function(m) { v.medallas[m.id] = 3; });
 			Game.HITOS.forEach(function(h) { if (v.hitos.indexOf(h.id) < 0) Game.Hitos.conceder(h, v); });
 			for (k in Game.ECONOMIA.actividades) if (Game.ECONOMIA.actividades[k].titulo && v.titulos.indexOf(Game.ECONOMIA.actividades[k].titulo) < 0) v.titulos.push(Game.ECONOMIA.actividades[k].titulo);
 			Game.Banco.conocer(v);

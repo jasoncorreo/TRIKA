@@ -7,9 +7,10 @@
  * (viajar con un billete, comprar) sigue en el mapa. Como en ellos, nunca se dice cuánto falta ni cuánto hay.
  */
 Game.Premios = {
-	SECCIONES: [["trofeos", "Trofeos"], ["fundas", "Fundas y tableros"], ["albumes", "Álbumes"], ["cartas", "Cartas"], ["hazanas", "Hazañas"], ["objetos", "Objetos"]],
+	SECCIONES: [["trofeos", "Trofeos"], ["medallas", "Medallas"], ["fundas", "Fundas y tableros"], ["albumes", "Álbumes"], ["cartas", "Cartas"], ["hazanas", "Hazañas"], ["objetos", "Objetos"]],
 	seccion: "trofeos",
 	pieza: "",   // pieza del Códice que se mira
+	medalla: "",   // medalla que se mira
 	libro: "",   // álbum abierto: "" | "personajes" | "mentores"
 	ficha: "",   // página abierta de ese álbum
 
@@ -27,13 +28,14 @@ Game.Premios = {
 	html: {
 		trofeos: function(v) {
 			var P = Game.Premios, C = Game.Codice, n = v.codice.length;
-			return (n ? "" : P.vacio("Aún no tienes ninguno. Los dan los lugares de la Historia, los torneos y las expediciones.")) +
+			return Game.Vitrina.html(v, P.pieza) || (n ? "" : P.vacio("Aún no tienes ninguno. Los dan los lugares de la Historia, los torneos y las expediciones.")) +
 				(n || Game.CODICE.some(function(x) { return C.estado(x, v) === "vista"; }) ? '<div class="av-codice">' + Game.CodiceUI.htmlPiezas(v, P.pieza) + "</div>" : "");
 		},
+		medallas: function(v) { return Game.Medallas.html(v, Game.Premios.medalla); },
 		fundas: function(v) { return v.adornos.length ? '<div class="mochila">' + Game.MochilaUI.htmlAdornos(v) + "</div>" : Game.Premios.vacio("Aún no tienes fundas, bordes ni tableros. Se compran en las tiendas de la Historia, y algunos solo se ganan."); },
 		albumes: function(v) {
-			var l = Game.MochilaUI.htmlLibros(v);
-			return '<section><h3>Tu Álbum de cartas</h3><p>Todas las cartas que has conseguido.</p><button type="button" data-av="album">Abrir el Álbum</button></section>' +
+			var l = Game.MochilaUI.htmlLibros(v), tapa = Game.Adornos ? Game.Adornos.archivo(Game.Adornos.puesto("album")) : "";
+			return '<section><h3>Tu Álbum de cartas</h3>' + (tapa ? '<img class="pr-tapa" src="' + tapa + '" alt="">' : "") + '<p>Todas las cartas que has conseguido.</p><button type="button" data-av="album">Abrir el Álbum</button></section>' +
 				"<section><h3>Lo que le has añadido</h3>" + (l || Game.Premios.vacio("Nada todavía. En las tiendas de la Historia se venden páginas, álbumes de personajes y otras mejoras.")) + "</section>";
 		},
 		cartas: function() {
@@ -72,9 +74,11 @@ Game.Premios = {
 		if (b && b.focus) b.focus({preventScroll: true});
 	},
 	abrir: function() {
-		var P = Game.Premios, e = P.el();
+		var P = Game.Premios, e = P.el(), v;
 		if (!e) return false;
-		P.seccion = "trofeos"; P.pieza = ""; P.libro = ""; P.ficha = "";
+		P.seccion = "trofeos"; P.pieza = ""; P.medalla = ""; P.libro = ""; P.ficha = "";
+		v = Game.Aventura.leer();
+		if (Game.Medallas.revisar(v).length) Game.Aventura.guardar(v);   // las que ya se merecían antes de que existieran
 		Game.Sound.play("PANEL_OPEN");
 		e.hidden = false;
 		P.pintar("[data-av=cerrar]", true);
@@ -101,6 +105,7 @@ Game.Premios = {
 		else if (k === "cerrar-diario") P.atras();
 		else if (k === "seccion" && P.html[x]) { Game.Sound.play("BUTTON"); P.seccion = x; P.pintar('[data-npc="' + x + '"]'); }
 		else if (k === "pieza") { Game.Sound.play("BUTTON"); P.pieza = x; P.pintar('[data-npc="' + x + '"]'); }
+		else if (k === "medalla") { Game.Sound.play("BUTTON"); P.medalla = x; P.pintar('[data-npc="' + x + '"]'); }
 		else if (k === "adorno") { if (Game.Adornos.poner(x, Game.Aventura.leer().adornos)) { Game.Sound.play("PICK"); P.pintar('[data-npc="' + x + '"]'); } }
 		else if (Game.Fichas.LIBROS[k]) { Game.Sound.play("BUTTON"); P.libro = k; P.ficha = ""; P.pintar("[data-av=cerrar-diario]", true); }
 		else if (k === "ficha") { if (!x) P.atras(); else { Game.Sound.play("BUTTON"); P.ficha = x; P.pintar("[data-av=ficha]", true); } }

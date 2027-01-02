@@ -298,6 +298,7 @@ function construir(soloArchivos) {
 		nombresAdelantados(C, esc).forEach(x => err.push(x));
 		mercaderes(C, esc, err);
 		bazar(C, err);
+		medallas(err);
 		fichas(C, err);
 		Object.keys(C.extras.fondos).forEach(k => { const f = C.extras.fondos[k][4]; if (f && !fs.existsSync(path.join(RAIZ, f))) err.push('extras.json: falta la imagen ' + f); });
 		Object.keys(C.extras.atrezo).forEach(k => { const n = C.extras.atrezo[k]; if (!C.criaturas[n] || !C.criaturas[n].carta || !fs.readdirSync(path.join(RAIZ, 'img/cards')).some(f => f.indexOf(n + '-') === 0) || C.extras.cartas[k]) err.push('extras.json: atrezo «' + k + '»: criatura con carta e ilustración, y clave propia'); });
@@ -332,6 +333,16 @@ function construir(soloArchivos) {
 	return {err, esc, C};
 }
 
+/** Medallas de la Historia (aventura/medallas.json): tres metales, cada uno con su cuenta y su frase. Que cada una se mida y tenga su grabado lo comprueba test/prueba_medallas.js. */
+function medallas(err) {
+	const ids = {};
+	json('aventura/medallas.json').forEach(m => {
+		const t = [m.nombre].concat(m.texto || []).join(' ');
+		if (!/^[a-z_]+$/.test(m.id || '') || ids[m.id]) err.push('medallas.json: id repetido o raro: ' + m.id); ids[m.id] = 1;
+		if (!m.nombre || (m.texto || []).length !== 3 || m.texto.some(x => !x || x.length > 80) || (m.n || []).length !== 3 || !(m.n[0] > 0 && m.n[1] > m.n[0] && m.n[2] > m.n[1])) err.push('medallas.json: ' + m.id + ' necesita nombre, tres cuentas que suban y tres frases de hasta 80 letras');
+		if (PROHIBIDO.test(t) || RESERVADAS.some(p => t.toLowerCase().indexOf(p.toLowerCase()) >= 0)) err.push('medallas.json: ' + m.id + ' dice algo que no se puede');
+	});
+}
 /** Lo que se vende y se gana fuera de las cartas (aventura/bazar.json). */
 function bazar(C, err) {
 	const B = C.bazar, ids = {}, mal = m => err.push('bazar.json: ' + m), tienda = (x, donde) => (x || []).forEach(t => { if (!(C.npcs.find(n => n.id === t) || {}).tienda) mal(donde + ': ' + t + ' no tiene tienda'); });
@@ -341,7 +352,7 @@ function bazar(C, err) {
 	Object.keys(C.nodos).forEach(id => { if (C.nodos[id].tipo === 'tesoro' && !B.mapas.some(m => m.lugar === id)) mal('nadie vende el mapa de ' + id); });
 	B.llaves.forEach(x => { bien(x, x.id); lugar(x.lugar, '', 'compra:' + x.id); if (C.nodos[x.lugar] && C.nodos[x.lugar].capitulo) mal(x.id + ': la historia principal no puede exigir una compra'); });
 	Object.keys(B.billetes).forEach(t => { bien(B.billetes[t], t); B.billetes[t].red.forEach(id => { if (!C.nodos[id]) mal(t + ': no existe ' + id); }); });
-	B.adornos.forEach(a => { bien(a, a.id); if (['tablero', 'funda', 'borde', 'album', 'acabado', 'ulu'].indexOf(a.tipo) < 0) mal(a.id + ': tipo desconocido'); if (!!a.tiendas !== a.precio > 0) mal(a.id + ': precio y tiendas van juntos'); });
+	B.adornos.forEach(a => { bien(a, a.id); if (['tablero', 'funda', 'borde', 'album', 'acabado', 'vitrina', 'medallero', 'ulu'].indexOf(a.tipo) < 0) mal(a.id + ': tipo desconocido'); if (!!a.tiendas !== a.precio > 0) mal(a.id + ': precio y tiendas van juntos'); });
 	B.chatarra.forEach(x => bien(x, x.id));
 	if (!(B.venta.factor > 0 && B.venta.factor < 1) || !(B.venta.trasto > 0)) mal('venta: se compra siempre por menos de lo que vale');
 	B.moxy.adornos.forEach(id => { const a = B.adornos.find(x => x.id === id); if (!a || a.tiendas) mal('moxy: ' + id + ' no existe o se vende'); });
@@ -424,7 +435,7 @@ function escribir(r) {
 	});
 	const J = o => sinNombre(JSON.stringify(o)), lista = (n, o) => n + ' = {\n' + Object.keys(o).map(k => '\t' + J(k) + ': ' + J(o[k])).join(',\n') + '\n};\n';
 	fs.writeFileSync(path.join(RAIZ, 'js/datos/npcs.js'), CAB + lista('Game.NPCS', npcs) + lista('Game.VOCES', VOCES) + lista('Game.VOCES_ANONIMAS', VOCES_ANONIMAS) + lista('Game.CARTAS_HISTORIA', x.cartas) + lista('Game.FONDOS', x.fondos) + lista('Game.FIGURAS', x.figuras) + lista('Game.MUSICA_LUGARES', x.musica) +
-		'Game.HITOS = ' + J(C.hitos) + ';\nGame.ECONOMIA = ' + J(json('aventura/economia.json')) + ';\nGame.CODICE = ' + J(json('aventura/codice.json')) + ';\nGame.ENCARGOS = ' + J(C.encargos) + ';\nGame.BAZAR = ' + J(Object.assign({}, C.bazar, {nota: undefined})) + ';\nGame.CHISMES = ' + J(Object.assign({}, json('aventura/chismes.json'), {nota: undefined})) + ';\nGame.LECTURAS = ' + J(Object.assign({}, json('aventura/lecturas.json'), {nota: undefined})) + ';\nGame.FICHAS = ' + J(Object.assign({}, json('aventura/fichas.json'), {nota: undefined})) + ';\nGame.REPARTO = ' + J(require('./reparto.js').paraJuego(json('aventura/reparto.json'))) + ';\nGame.conGuia(Game.NPCS); Game.conGuia(Game.HITOS); Game.conGuia(Game.VOCES); Game.conGuia(Game.BAZAR); Game.conGuia(Game.FICHAS); Game.conGuia(Game.CHISMES); Game.conGuia(Game.LECTURAS);\n', 'utf8');
+		'Game.HITOS = ' + J(C.hitos) + ';\nGame.MEDALLAS = ' + J(json('aventura/medallas.json')) + ';\nGame.ECONOMIA = ' + J(json('aventura/economia.json')) + ';\nGame.CODICE = ' + J(json('aventura/codice.json')) + ';\nGame.ENCARGOS = ' + J(C.encargos) + ';\nGame.BAZAR = ' + J(Object.assign({}, C.bazar, {nota: undefined})) + ';\nGame.CHISMES = ' + J(Object.assign({}, json('aventura/chismes.json'), {nota: undefined})) + ';\nGame.LECTURAS = ' + J(Object.assign({}, json('aventura/lecturas.json'), {nota: undefined})) + ';\nGame.FICHAS = ' + J(Object.assign({}, json('aventura/fichas.json'), {nota: undefined})) + ';\nGame.REPARTO = ' + J(require('./reparto.js').paraJuego(json('aventura/reparto.json'))) + ';\nGame.conGuia(Game.NPCS); Game.conGuia(Game.HITOS); Game.conGuia(Game.VOCES); Game.conGuia(Game.BAZAR); Game.conGuia(Game.FICHAS); Game.conGuia(Game.CHISMES); Game.conGuia(Game.LECTURAS);\n', 'utf8');
 	fs.writeFileSync(path.join(RAIZ, 'js/datos/escenas.js'), CAB + lista('Game.ESCENAS', r.esc) + 'Game.conGuia(Game.ESCENAS);\n', 'utf8');
 }
 module.exports = {construir, compilar, contexto, recorrer, tapados, nombresAdelantados};

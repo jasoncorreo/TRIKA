@@ -9,7 +9,7 @@
  *
  * Guardado en localStorage «trika.aventura» (formato 3; el 1 se convierte en `migrar` y el 2, en Game.Atlas.alDia). `v` es siempre ese objeto:
  *   superados: lugares de esta travesía | previos: lugares de una anterior (dejan pasar, pero su historia se puede volver a vivir)
- *   lugar, nudos, hitos, pistas, titulos, contadores {jugadas, ganadas, perdidas, exhumadas, victorias_sin_exhumar, porNodo: {lugar: victorias}}
+ *   lugar, nudos, hitos, pistas, titulos, medallas {id: metal 1-3}, contadores {jugadas, ganadas, perdidas, exhumadas, victorias_sin_exhumar, nexos, triadas, copas, porNodo: {lugar: victorias}}
  *   npcs {id: {v, d: victorias y derrotas de quien juega, c: confianza, r: respeto, u: último resultado, visto}} | nombres: [de quién se ha oído el nombre] (Game.Nombres)
  *   banderas, elecciones {id: opción}, tendencia (> 0 mano abierta), mano (decidida en la historia), manoPrevia (la de la travesía anterior)
  *   duelo {lugar: por cuál va, si tiene varios} | vistas {"escena:sección": veces} | pendiente {nodo, sec, npc} (escena ganada y sin ver)
@@ -228,8 +228,8 @@ Game.Aventura = {
 	// ---------------------------------------------------------------- guardado
 	vacio: function() {
 		return {formato: 3, contenido: Game.Atlas.CONTENIDO, superados: [], previos: [], descubiertos: [], zonas: [], pasos: [], llaves: [], sellos: [], nuevos: [], destino: "", lugar: Game.AVENTURA.INICIO, nudos: 0, hitos: [], pistas: [], titulos: [],
-			contadores: {jugadas: 0, ganadas: 0, perdidas: 0, racha: 0, perdonadas: 0, exhumadas: 0, victorias_sin_exhumar: 0, porNodo: {}},
-			npcs: {}, nombres: [], banderas: {}, elecciones: {}, tendencia: 0, mano: "", manoPrevia: "", duelo: {}, vistas: {}, pendiente: null, viajes: [], apuesta: null, ultimo: "", actividad: null, codice: [], objetos: [], encargos: 0, acertijos: [], visita: null, visitas: {}, tiendas: {},
+			contadores: {jugadas: 0, ganadas: 0, perdidas: 0, racha: 0, perdonadas: 0, exhumadas: 0, victorias_sin_exhumar: 0, nexos: 0, triadas: 0, copas: 0, porNodo: {}},
+			npcs: {}, nombres: [], banderas: {}, elecciones: {}, tendencia: 0, mano: "", manoPrevia: "", duelo: {}, vistas: {}, pendiente: null, viajes: [], apuesta: null, ultimo: "", actividad: null, codice: [], medallas: {}, objetos: [], encargos: 0, acertijos: [], visita: null, visitas: {}, tiendas: {},
 			adornos: [], billetes: {}, compras: [], mapas: [], mapa: "", copa: {s: 0, hasta: 0, d: ""}, bolsa: 0, mapasN: 0, mapaDesde: 0, vitrina: 0, chatarra: {}, album: {f: [], p: 0, m: 0}, fichas: [], mercaderes: {}, chismes: [], lecturas: [], paso: 0, travesia: 1};
 	},
 	/** Guardado del formato 1 ({vencidos, lugar, respuestas}): lo ganado se conserva y Umbra y Ferrum quedan por jugar. */
@@ -303,6 +303,7 @@ Game.Aventura = {
 			}
 		}
 		v.codice = lista(r.codice, function(x) { return !!Game.Codice.buscar(x); });
+		v.medallas = mapa(r.medallas, function(x) { return !!Game.Medallas.buscar(x); }, function(x) { return num(x, 1, 3); });
 		v.objetos = lista(r.objetos, function(x) { return typeof x === "string" && !!Game.Objetos.buscar(x); });
 		v.encargos = cuenta(r.encargos) ? r.encargos : 0;
 		v.acertijos = lista(r.acertijos, function(x) { return Game.ACERTIJOS.some(function(a) { return a.id === x; }); });
@@ -607,7 +608,7 @@ Game.Aventura = {
 		if (!n || !A.npc(r.npc) || (r.id && r.id === v.ultimo)) return null;
 		if (r.id) v.ultimo = r.id;
 		if (Game.Trama.cierra()) return Game.Trama.terminar(r, v);   // derrota programada (ni coronas ni fama, y la historia sigue), partida que se repite o prueba suelta
-		var o = {lugar: r.nodo, npc: r.npc, ganador: r.ganador, nuevos: [], primera: false, premio: null, abre: [], hazanas: [], cartas: [], reto: "", animo: false, escena: false, actividad: null, encargo: 0, piezas: [], anuncio: null};
+		var o = {lugar: r.nodo, npc: r.npc, ganador: r.ganador, nuevos: [], primera: false, premio: null, abre: [], hazanas: [], cartas: [], reto: "", animo: false, escena: false, actividad: null, encargo: 0, piezas: [], medallas: [], anuncio: null};
 		A.jugadas++;
 		esc = A.escenaDe(r.nodo, r.npc);
 		E = Game.ESCENAS[esc];
@@ -629,6 +630,7 @@ Game.Aventura = {
 			c.racha = 0;
 			p.v = (p.v || 0) + 1;
 			if (!r.exhumaciones) c.victorias_sin_exhumar++;
+			if (r.motivo === "nexos") c.nexos++; else if (r.motivo === "triada") c.triadas++;
 			if (!practica && !vis && !suelto) {
 				c.porNodo[r.nodo] = (c.porNodo[r.nodo] || 0) + 1;
 				if (!act && !A.hecho(r.nodo, v)) {
@@ -655,6 +657,7 @@ Game.Aventura = {
 			x0 = Game.Torneo.de(r.nodo);
 			if (x0 && x0.anunciador) o.anuncio = [x0.anunciador, Game.Torneo.anuncio(o.actividad.torneo, r.ganador, r.npc, o.actividad.fin, v.contadores.jugadas)];
 			x0 = o.actividad.fin && x0;
+			if (x0) c.copas++;
 			if (x0 && x0.carta && (x0 = A.entregar(x0.carta, n.nombre))) o.cartas.push(x0);   // la del torneo, la primera vez que se gana
 			if (Game.Torneo.veredicto(v)) o.escena = true;   // la jueza habla siempre que se acaba una Copa
 		} else if (!act && !practica) o.encargo = Game.Tablon.cobrar(r, v);
@@ -675,6 +678,7 @@ Game.Aventura = {
 		o.cartas = o.cartas.concat(A.cartasDeHazanas(v));
 		clave = function(id) { return /superado|abierto/.test(A.estado(id, v)) && antes.indexOf(id) < 0; };
 		o.abre = A.todos().filter(clave);
+		o.medallas = Game.Medallas.revisar(v);
 		A.guardar(v);
 		return o;
 	}
