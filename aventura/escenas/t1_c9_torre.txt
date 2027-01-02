@@ -19,6 +19,28 @@ Pyra sube hasta esa mano, que nunca había tocado sin cobre de por medio, y se e
 Pyra (neutral): Ahora sí te he oído.
 [sale: Bram]
 [sale: Pyra]
+[música: vn_tranquila]
+Junto a la puerta hay otros dos que no duermen. Hablan bajo, pero el taller tiene buen eco.
+[entra: Ivo (duda) derecha]
+[entra: Maren (neutral) izquierda]
+Ivo (duda): Le debo una disculpa.
+Maren (neutral): ¿Por lo del pescado?
+Ivo tarda en contestar.
+Ivo (tristeza): Sí. Por lo del pescado.
+Maren (alegre): Perdonado. Te ha salido barato.
+Ivo (duda): ¿Cómo haces para estar siempre contenta?
+Maren (sorpresa): Anda. Me has tuteado.
+Ivo (duda): Es el humo.
+Maren (neutral): Siempre, no. Cada mañana. Me levanto y lo decido.
+Maren (alegre): Hay mañanas que cuesta un #$%&. Y lo decido igual.
+Ivo (duda): ¿Y si uno de los tuyos te vendiera?
+Maren (neutral): Lo busco por todos los mares y le digo de todo. Y luego le doy de cenar. Con hambre no se discute.
+Maren (alegre): ¿Por qué? ¿Te ofrecen cinco por mí?
+Ivo no se ríe.
+Cuando por fin toma aire para decir algo, ella ya respira despacio, con el sombrero en la cara.
+[sale: Maren]
+Ella se duerme. Él, no.
+[sale: Ivo]
 [pausa]
 [fondo: canales]
 [música: liebre]

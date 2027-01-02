@@ -132,10 +132,16 @@ Cuando fueron a decirle que había sitio, ya no estaba. En la hierba quedaba un 
 Maren se ha quedado mirando a Mili más rato que los demás.
 Maren (neutral): Me voy mañana.
 Maren (tristeza): Tuve una hermana. Tengo. Zarpamos juntas y volví sola. Llevo años juntando oro para ir a buscarla con un barco bueno.
-Maren (neutral): Y he pensado que ya está bien de juntar. Me alquilan un barco malo. Pues me voy con el barco malo.
+Maren (neutral): Y he pensado que ya está bien de juntar. Me alquilan un barco malo, y me voy con el barco malo.
+Maren (alegre): Dicen que está maldito. ¡Pues mejor! Así nadie nos lo roba.
 Mili (duda): ¿Se parece a mí?
 Maren (tristeza): Nada. Ella se callaba a veces.
 Mili le pasa los brazos por el cuello. No le cabe el sombrero, así que se lo quita y se lo pone ella.
+Luego corre hasta los bultos y vuelve despacio, abrazada a un tarro de galletas lleno de monedas: una por palabrota.
+Mili (alegre): Es de tus pescados. Para tu barco. Para que sea menos malo.
+Maren (tristeza): #$%&.
+Lo dice muy bajito. Mili le acerca el tarro.
+Maren busca una moneda. Tarda, porque no ve bien.
 [sonido: CRYSTAL]
 [sonido: DESPIERTA]
 En el regazo de Maren, una de las cinco cartas se enciende. Muy poco. Como una ventana en la que alguien se acaba de levantar.
@@ -184,12 +190,19 @@ Ivo (tristeza): Las compro cada otoño. Por si se acordaba.
 Las mira un momento. Luego las echa a las brasas, una por una, hasta vaciar la bolsa.
 Ivo (neutral): Que le vaya bien.
 Por primera vez no suena a despedida, sino a deseo. Cuando están asadas, las reparte. Se queda sin ninguna.
-Maren parte la suya y le da la mitad.
+Maren (enojo): Te busqué por todo Ferrum, pedazo de #$%&.
+Ivo (duda): Me lo avisaste. ¿Ahora viene la cena?
+Maren parte su castaña y le da la mitad.
 Maren (alegre): Esto no te lo cobro.
 Ivo (duda): No me queda ni una carta que me conteste. No sirvo para gran cosa en un barco.
 Maren (alegre): Me ofrecen cinco monedas por ti. Les he dicho que ya no estás en venta.
-Le pone en la mano la carta que se ha encendido, y no aparta la suya enseguida.
-Maren (neutral): Zarpamos temprano. Trae abrigo.
+Ivo (duda): Te dejé cinco cartas. Cinco es impar. ¿Por qué no tiraste una?
+Por una vez, Maren no contesta. Le pone en la mano la carta que se ha encendido, y no aparta la suya enseguida.
+Maren (neutral): Ahora yo tengo cuatro. Y tú, una. Una es impar.
+Maren (alegre): Así que no te me separes. Es por la mala suerte.
+Ivo (alegre): La suerte no existe.
+Pero se acerca medio tronco.
+Maren (alegre): Zarpamos temprano. Trae abrigo.
 Coco se saca del chaleco el mejor de sus corchos y se lo mete a Ivo en el bolsillo.
 [bandera: ivo=con_maren]
 [sale: Ivo]

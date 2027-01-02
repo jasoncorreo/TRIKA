@@ -137,7 +137,7 @@
   {"id": "otis_boone", "oficio": "Pescador de rayos", "lugar": "Campo de pararrayos", "paginas": [
    {"t": "Pesca relámpagos entre los pararrayos y los guarda en botellas. Ha visto tantas tormentas que solo se sobresalta con el silencio."}]},
   {"id": "maren", "oficio": "Cazadora de tesoros", "edad": "24 años", "lugar": "Agua", "paginas": [
-   {"t": "Le pone precio a todo, hasta a los consejos, y luego los regala. Busca el mayor tesoro del mar y vigila de noche una costa de donde los espíritus se están yendo."},
+   {"t": "Le pone precio a todo, hasta a los consejos, y luego los regala. Busca el mayor tesoro del mar y vigila de noche una costa de donde los espíritus se están yendo. Nunca juega con una baraja impar: dice que trae naufragios."},
    {"si": "lugar:agua", "t": "Antes cada ola traía un espíritu al amanecer. Hay quien pagaría una fortuna por encontrarlos. Ella los buscaría gratis, y te pidió que no se lo dijeras a nadie."},
    {"si": "lugar:arena", "t": "En la Arena se enteró de que su costa no es la única donde los espíritus dejan de contestar. No hay causa conocida. O no hay causa que se pueda escribir, dice ella."}]},
   {"id": "invocador_viento", "oficio": "Cartero de las islas del cielo", "edad": "30 años", "lugar": "Viento", "paginas": [

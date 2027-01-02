@@ -65,6 +65,8 @@ Rhea: Tengo tiempo. Poco.
 
 **Figuras sin voz** (Remiendo gigante, Prisa): en `figuras` de `aventura/extras.json`, `[nombre, imagen, altura]`, y `"ancha"` al final si es un animal apaisado. Entran y salen de la escena con `[entra: …]`, tienen una sola imagen y `npm run escenas` no las deja hablar.
 
+**Palabrotas** (1-ene-2027, pedido de Yei): solo las dice Maren, una o dos por capítulo, y siempre tapadas con `#$%&`; la palabra nunca se lee. Es supersticiosa: nada de barajas impares.
+
 ### Nadie lleva puesto su nombre (1-ene-2027, pedido de Yei)
 Quien juega no adivina nombres ni sabe quién espera en un lugar. Lógica en `js/juego/nombres.js` (`Game.Nombres`, `v.nombres`); prueba `test/prueba_nombres.js`.
 - **En una escena**, cada personaje sale con lo que se ve de él (`anonimo` en `extras.json`: «Molinera», «Hombre del cuervo») hasta que alguien **dice su nombre en voz alta con esa persona delante**. El compilador lo detecta solo (`p` en cada frase): basta con que el guion lo diga. Desde esa misma frase ya sale su nombre, y se recuerda para siempre.

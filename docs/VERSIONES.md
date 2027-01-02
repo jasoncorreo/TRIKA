@@ -4,6 +4,8 @@ Cada compilación queda aquí (la más nueva arriba). Se hace con `npm run compi
 
 | Versión | Fecha y hora (Costa Rica) | Qué cambió | Pruebas |
 |---|---|---|---|
+| 010127.1841 | 2027-01-01 18:41 | Maren, supersticiosa y mal hablada (con las palabras tapadas), y nuevos momentos entre ella e Ivo en la Historia, desde que se conocen en la costa | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
+| 010127.1831 | 2027-01-01 18:31 | Maren, supersticiosa y mal hablada (con las palabras tapadas), y nuevos momentos entre ella e Ivo en la Historia | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 010127.1751 | 2027-01-01 17:51 | Maren estrena cara, con sus seis expresiones | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 010127.1746 | 2027-01-01 17:46 | Dorso nuevo de las cartas con el logo del juego, que también sale en la moneda de la subasta y en las cartas sin ilustración; 16 fundas pintadas (trece nuevas) en las tiendas de la Historia: una por cada elemento, los dorsos anteriores y cuatro de lujo; los iconos de la app cambian de nombre para que se actualicen en los teléfonos | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 010127.1659 | 2027-01-01 16:59 | Limpieza y orden de la carpeta (pedido del usuario): lo que ya no se usa pasa a BORRAR, fuera de git; los documentos sueltos, a docs; y se retiran cinco sonidos que el juego no usaba. Música: «Tapped Piano» pasa a la música tenebrosa | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |

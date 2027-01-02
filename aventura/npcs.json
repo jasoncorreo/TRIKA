@@ -1488,7 +1488,7 @@
     "temple": 65
    },
    "motivacion": "Encontrar el mayor tesoro del mar, y a quien se está llevando los espíritus de su costa.",
-   "voz": "Entusiasta y llena de energía. Regatea, se ríe fuerte y da buenos consejos, casi siempre gratis.",
+   "voz": "Enérgica y contagiosa, contenta a pesar de todo. Regatea, se ríe fuerte, es supersticiosa y se le escapan palabrotas, siempre tapadas con #$%&.",
    "muletillas": [
     "¡A toda vela!",
     "Eso vale oro",
@@ -1505,32 +1505,32 @@
      "¡Tú! Coco ya te revisó los bolsillos. Perdón. No encontró nada bueno."
     ],
     "antes_del_duelo": [
-     "Consejo gratis: mira la marea antes de saltar. El próximo lo cobro.",
-     "Apuesto a que gano. Apuesto dos veces."
+     "¡A sus puestos, perros de mar! ¡Preparen los cañones!",
+     "¿Llevas cartas pares? Baraja impar, naufragio seguro."
     ],
     "al_capturar": [
-     "¡Botín!",
-     "Esa brilla. Esa es mía."
+     "¡Al abordaje!",
+     "¡El oro no espera a los cobardes!"
     ],
     "al_dominar_zona": [
      "¡Tres cofres en fila!",
-     "¡Sube la marea, y sube con premio!"
+     "¡Que ruja el cañón!"
     ],
     "al_recibir_dano": [
-     "¡Au! Eso me salió caro.",
-     "Buena esa. Luego te la cobro."
+     "¡#$%&! Eso me salió caro.",
+     "¡Por mil rayos y centellas! Esa te la cobro."
     ],
     "al_ganar": [
-     "¡Gané! Consejo gratis: guarda tu carta fuerte para el final.",
+     "¡Alcen las jarras! ¡Hoy nadamos en oro! Consejo gratis: guarda tu carta fuerte para el final.",
      "¡Tesoro! Vuelve cuando quieras. Tu compañía también suma."
     ],
     "al_perder": [
      "Ganaste limpio. Eso no se compra, y mira que lo he intentado.",
-     "Bah. Otra carta, otro mar. ¿Comemos?"
+     "¡Pero qué #$%&! Bah. Otra carta, otro mar. ¿Comemos?"
     ],
     "revancha": [
      "¡Revancha! Como la marea: siempre vuelvo.",
-     "Doble o nada. Bueno, solo doble."
+     "¡Ni un paso atrás! ¡Hoy cenamos en el infierno o nadamos en oro!"
     ],
     "hito": [
      "Sé de una cala con luces. No está en venta, pero a ti te la enseño.",

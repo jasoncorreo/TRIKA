@@ -41,6 +41,25 @@ Ulu (habla): Gracias por no preguntar todavía.
 [fin]
 Ulu (habla): Vamos a necesitar más pan.
 [pausa]
+[fondo: camino_ferrum]
+[música: vn_tranquila]
+En la puerta del norte, un guardia les hace un gesto para que pasen. Entonces se fija en la hombrera de Ivo.
+[entra: Ivo (neutral) derecha]
+«¿De Fulgor?», dice, sin bajar la voz. «Esos venden a su madre».
+Ivo no contesta. Se pone más recto todavía.
+[entra: Maren (enojo) izquierda]
+Maren (enojo): ¡Este es de los míos, pedazo de #$%&! ¡Y a los míos no los toca ni la marea!
+El guardia se aparta. Coco, de paso, se queda con uno de sus botones.
+[entra: Mili (neutral) centro]
+Mili agita el tarro de las monedas.
+Mili (neutral): Tres.
+[sale: Mili]
+Ivo no dice nada en toda la calle. Mira hacia arriba, donde el halcón da vueltas y no baja.
+Ivo (duda): Nadie había perdido los modales por mí.
+Maren (alegre): ¿Qué modales?
+[sale: Ivo]
+[sale: Maren]
+[pausa]
 [fondo: plaza_reloj]
 [música: ferrum]
 [sonido: RELOJ_HORA]

@@ -18,12 +18,25 @@ Ivo va a contestar. Se lo piensa. Baraja otra vez.
 La costa está llena de barcas y vacía de gente. En la arena hay un banco de caracolas que nadie hace sonar.
 [entra: Maren (alegre) derecha]
 Un mono con chaleco te revisa los bolsillos, se queda con una pelusa y sale corriendo, feliz.
-Maren (alegre): ¡Coco! ¡Devuelve eso! Ah, es una pelusa. Quédatela. ¡Hola! Soy Maren, y ando detrás de un tes...
+Maren (enojo): ¡Coco! ¡Suelta eso, hijo de la gran #$%&!
+Maren (alegre): Ah, es una pelusa. Quédatela, mi vida. ¡Hola! Soy Maren, y ando detrás de un tes...
 No termina. Mira a Mili, que se ha quitado los zapatos y corre detrás del mono.
 Maren (duda): ¿Cuántos años tiene?
 Le dices que nueve.
 Maren (tristeza): Claro. Claro que nueve.
 Maren (alegre): ¡De un tesoro! Ando detrás de un tesoro.
+[entra: Mili (duda) centro]
+Mili (duda): ¿Qué es «#$%&»?
+Maren (sorpresa): Un pescado.
+[sale: Mili]
+[entra: Ivo (neutral) izquierda]
+Ivo (neutral): Disculpe. ¿Lo vende usted?
+Maren (duda): ¿El qué?
+Ivo (neutral): El pescado. Buscamos a quien mande en esta costa.
+Maren (enojo): ¡Aquí mando yo, señorito de #$%&!
+Ivo (neutral): Ah. No se nota.
+Coco le pone la pelusa en la hombrera recién pulida.
+[sale: Ivo]
 Sopla una caracola. El mar hace lo suyo y nada más.
 Maren (tristeza): Antes, al amanecer, toda esta orilla brillaba: un espíritu en cada ola. Ni el oro brilla así.
 Maren (tristeza): Cada marea vuelven menos. Y mira el suelo.
@@ -47,6 +60,12 @@ Maren (alegre): Me han dicho que pierdes bastante. ¡Perfecto! Apuesto por mí.
 Maren: Me han contado cómo ganas. Si eres tú quien se los lleva, te lo noto en las cartas.
 [fin]
 Maren (alegre): Primero jugamos. A la gente se la conoce en la mesa. Y sin trampas, ¿eh? Lo digo por Coco.
+Maren (duda): ¿Cuántas cartas llevas? Es de mal augurio llevar una baraja impar. Naufragio seguro.
+[entra: Ivo (neutral) izquierda]
+Ivo (neutral): La suerte no existe.
+Maren busca madera que tocar. Lo que tiene más a mano es la cabeza de Ivo. Le da tres golpecitos.
+Maren (alegre): De nada. Nos acabo de salvar a todos.
+[sale: Ivo]
 [duelo: maren]
 
 === victoria
@@ -64,6 +83,11 @@ Maren: Juegas como una red de arrastre. Déjame acostumbrarme.
 Maren (alegre): ¡Vale! Juegas de verdad. Aún no sé qué más haces.
 [fin]
 [fin]
+[entra: Ivo (sorpresa) izquierda]
+Ivo (sorpresa): Es usted invocadora.
+Maren (alegre): ¿Y el mono qué creías que era? ¿Un sombrero?
+Ivo se limpia la hombrera. Hace rato que no queda ninguna pelusa.
+[sale: Ivo]
 La caracola que ella dejó caer se llena de luz. Dentro, sin un sonido, hay una carta.
 [carta: agua]
 Maren (sorpresa): Esa no es de las mías. Ha salido del agua ahora mismo. Y te ha elegido sin cobrar.
@@ -101,8 +125,16 @@ Coco se guarda la más pequeña en el chaleco. Maren lo ve. Por una vez, no le d
 [fondo: costa]
 [música: vn_tranquila]
 Esa noche hay sopa, porque Maren tiene una olla y opiniones sobre la sal.
+[entra: Maren (enojo) derecha]
+[entra: Mili (alegre) centro]
+Maren se quema con la cuchara y vuelve a decir lo del pescado.
+Mili (alegre): Mi mamá también dice ese pescado cuando se quema. Tiene un tarro. Una moneda cada vez.
+Le pone delante un tarro de galletas vacío.
+Maren (sorpresa): ¡#$%&!
+Mili (alegre): Dos.
+Maren paga las dos. El tarro suena a muy vacío.
+[sale: Mili]
 [entra: Ivo (neutral) izquierda]
-[entra: Maren (alegre) derecha]
 Ivo se ha quedado fuera del corro, mirando un halcón que no baja. A su lado aparece un plato.
 Maren (alegre): Te vendería por dos monedas.
 Ivo (sorpresa): ¿Tan poco?

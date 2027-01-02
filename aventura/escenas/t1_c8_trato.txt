@@ -145,6 +145,15 @@ Tesa (sorpresa): Prendió. ¿Y mañana?
 Ulu (habla): Mañana lo llamas otra vez. Así funciona.
 [sale: {chispa}]
 Van caldera por caldera y rueda por rueda. Unos se encienden enseguida. Otros tardan tanto que Hob trae sillas.
+[entra: Maren (alegre) centro]
+Maren (alegre): ¡Ni un paso atrás, perros de mar! ¡Hoy despertamos calderas o nos quedamos sin voz!
+Golpea una olla y canta. Canta fatal. Es una canción de barco, y casi todo el estribillo es #$%&. Mili la sigue con el tarro.
+Al rato cantan los caldereros, Bram y hasta el vapor. Se enciende un sello que llevaba un buen rato sin querer.
+[entra: Ivo (neutral) derecha]
+Ivo lleva el compás con una cuchara. No se ha dado cuenta.
+Maren, sí.
+[sale: Ivo]
+[sale: Maren]
 Al fondo del taller hay uno que no se enciende, y lo dejan estar.
 [entra: Hob Calder (neutral) derecha]
 Tesa (neutral): Mañana, cuando oigan tres golpes en la tubería, pídanselo. Todos a la vez.
@@ -183,6 +192,8 @@ Tesa (tristeza): ¿Oyes a Tic? Yo tampoco. A él nadie le ha puesto un candado. 
 [sonido: CANDADO_CIERRA]
 Los cierran esa misma tarde, caldera por caldera y rueda por rueda. Los sellos se apagan con un chasquido muy limpio.
 Mili va contando y, hacia el treinta, deja de contar.
+Maren golpea una olla y se pone a cantar, por animar. No la sigue nadie. Ni el vapor.
+Solo Ivo lleva el compás con una cuchara, muy bajo, hasta que ella se calla.
 [si: bandera candado_lira=puesto]
 La carta de {candado} asoma en tu mazo, apagada. Tesa ve el candado y entiende que no es el primero.
 [fin]
