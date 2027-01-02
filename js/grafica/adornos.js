@@ -197,7 +197,17 @@ Game.Adornos = (function() {
 		ulu_gorro: ["img/ulu/adornos/ulu_gorro.webp", 35.3, -7.8, 35.9, 21.4],
 		ulu_sombrero: ["img/ulu/adornos/ulu_sombrero.webp", 33.8, -12.5, 32.8, 23.3]
 	};
-	A.ulu = function(id) { var u = ULU[id || A.puesto("ulu")]; return u ? '<g class="trika-adorno"><image href="' + u[0] + '" x="' + u[1] + '" y="' + u[2] + '" width="' + u[3] + '" height="' + u[4] + '" preserveAspectRatio="none"/></g>' : ""; };
+	// Al celebrar y al dudar se usa el mismo dibujo, llevado a donde quedan los ojos: [x, y, giro, tamaño]. La bufanda va por su cuenta: rodea el cuello, no la cara.
+	var ULU_POSTURA = {
+		azul: {celebra: [50.1, 27.6, 0, 0.85], duda: [47.05, 26.1, -21.5, 0.92], bufanda: {celebra: [50.1, 29.4, 0, 0.85], duda: [50.6, 27.8, -9, 0.88]}},
+		violeta: {celebra: [49.8, 30, 0, 0.83], duda: [47, 30.2, -21.8, 0.88], bufanda: {celebra: [49.8, 30.6, 0, 0.83], duda: [50.2, 31.2, -9, 0.85]}}
+	};
+	A.ulu = function(id, color, gesto) {
+		var q = id || A.puesto("ulu"), u = ULU[q], P = ULU_POSTURA[color || "azul"], p;
+		if (!u) return "";
+		p = q === "ulu_bufanda" ? P.bufanda[gesto] : P[gesto];
+		return '<g class="trika-adorno"' + (p ? ' transform="translate(' + p[0] + " " + p[1] + ") rotate(" + p[2] + ") scale(" + p[3] + ') translate(-50 -22.7)"' : "") + '><image href="' + u[0] + '" x="' + u[1] + '" y="' + u[2] + '" width="' + u[3] + '" height="' + u[4] + '" preserveAspectRatio="none"/></g>';
+	};
 
 	// ---------------------------------------------------------------- muestras (tienda y Mochila)
 	/** ¿Hay dibujo para ese adorno? */

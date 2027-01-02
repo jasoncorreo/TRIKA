@@ -933,7 +933,7 @@ Game.Mazos = {
 		case "ver": M.verCarta(id); break;
 		case "duplicar": var du = M.duplicar(n); if (!du.ok) { M.msgLista = du.mensaje; M.msgMal = true; } M.pintar(); break;
 		case "verCajas": M.cajaDe = M.cajaDe === n ? null : n; M.pintar(); break;
-		case "ponerCaja": M.ponerCaja(n, arg); M.cajaDe = null; M.pintar(); break;
+		case "ponerCaja": if (M.ponerCaja(n, arg) && Game.Sound && Game.Sound.play) Game.Sound.play("DECK_SAVE"); M.cajaDe = null; M.pintar(); break;
 		case "borrar": if (M.confirmar("¿Borrar el mazo «" + n + "»? No se puede deshacer.")) { M.borrar(n); M.pintar(); } break;
 		case "usar": var u = M.usar(n); if (!u.ok) M.avisar(u.mensaje); M.pintar(); break;
 		case "quitarActivo": M.quitarActivo(); M.pintar(); break;

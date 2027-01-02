@@ -351,8 +351,42 @@ Game.Banco = {
 	 * Lo último que ha entrado en el juego, con un botón para verlo: [[título, explicación, [[acción de la pantalla, su dato, texto, nota]]]]. Se cambia en cada entrega grande
 	 * (pedido de Yei, 1-ene-2027): lo anterior ya tiene su sitio en las demás secciones. Cada acción la comprueba test/prueba_banco.js.
 	 */
+	/** El nombre de un objeto pintado (Game.MochilaUI.OBJETOS), como lo llama el juego. */
+	nombreObjeto: function(id) {
+		var B = Game.BAZAR, l = B.chatarra.concat(B.album.funciones, [].concat.apply([], Game.ENCARGOS.map(function(e) { return e.objetos; }))).filter(function(x) { return x.id === id; })[0], C = Game.CHISMES.clases;
+		return l ? l.nombre : B.billetes[id] ? B.billetes[id].nombre : C[id] ? C[id].nombre : {mapa: "Mapa del tesoro", llave: "Llave", bolsa: "Bolsa para el pasaje", paginas: "Páginas del Álbum", huecos: "Cajas de mazo", revision: "Revisión de Tabitha", lectura: "Lectura de Celia", hebra: "Hebra"}[id] || id;
+	},
 	novedades: function() {
 		return [
+			["Arte nuevo", "Lo que faltaba por pintar.", [
+				["persona", "rugo", "Caras de derrota de la Copa", "Ya las tienen todos: abre a cada participante en Personajes"],
+				["galeria", "mentores_sin", "Cinco Mentores", "Nana, Bell, Nimbo, Ganzúa y Zenit. Aún no salen en la historia"],
+				["galeria", "objetos", "Objetos", "Billetes, mapas, llaves, libros y trastos"],
+				["galeria", "escenas", "Fondos de las escenas", "Siete nuevos, al final de la lista"],
+				["galeria", "accesorios", Game.GUIDE_NAME + " con sus accesorios", "También al celebrar y al dudar"]
+			]],
+			["Dónde se ven", "Cada botón te lleva al sitio.", [
+				["escena", "tesoro_cala|antes", "La cala sin nombre", ""],
+				["escena", "tesoro_pozo|antes", "El pozo que canta", ""],
+				["escena", "tesoro_desvan|antes", "El desván de los relojes", ""],
+				["escena", "tesoro_templo|antes", "El templo dormido", ""],
+				["escena", "m_nexo_norte|antes", "El Nexo del Norte", ""],
+				["escena", "m_nexo_este|antes", "El Nexo del Este", ""],
+				["escena", "pasaje_ferrum|antes", "La estación de Umbra", "Con Penny"],
+				["abrir", "premios", "La sala de los Premios", "Más abajo puedes tenerlos todos"],
+				["tienda", "penny_fairweather", "La taquilla de Penny", "Con los billetes pintados"],
+				["vehiculo", "volador", "Un viaje por el mapa", ""]
+			]],
+			["Sonidos y música", "Cada sonido tiene dos versiones que se alternan: toca dos veces para oír las dos.", [
+				["sonido", "MEDALLA_BRONCE", "Medalla de bronce", ""],
+				["sonido", "MEDALLA_PLATA", "Medalla de plata", ""],
+				["sonido", "MEDALLA_ORO", "Medalla de oro", ""],
+				["sonido", "COMPRA", "Comprar", ""],
+				["sonido", "CARTA_ROTA", "Una carta que se rompe", ""],
+				["sonido", "COSTURA", "Coser una carta", ""],
+				["sonido", "MURAL", "De un mural a otro", ""],
+				["seccion", "sonido", "Las once pistas nuevas", "Música de la Historia, de la 26 a la 36"]
+			]],
 			["El comienzo de la Historia", "", [
 				["evento", "bienvenida", "La bienvenida a Auren", "Ocho murales cuentan el mundo"],
 				["galeria", "escenas", "Los murales, uno a uno", "Entre los fondos de las escenas"]
@@ -369,7 +403,7 @@ Game.Banco = {
 				["escena", "t1_c1_convocatoria|antes", "Mili y Remiendo", "Con el ojo suelto"],
 				["escena", "t1_c9_torre|victoria", "Ivo y Zenit, en la torre", "La despedida"],
 				["escena", "cierre_t1|antes", "El cierre de la temporada", "Con la pluma"],
-				["persona", "celia", "Celia", "Sus seis caras"],
+				["persona", "celia", "Celia", "Sus caras y sus lecturas"],
 				["seccion", "personajes", "Todos los personajes", "Con cada cara, sus escenas y su duelo"]
 			]],
 			["Copa de la Campana", "Para ver la cara del rival al acabar: entra en el duelo, abre el menú de la partida y toca «Ganar ahora» o «Perder ahora».", [

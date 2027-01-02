@@ -1278,6 +1278,56 @@
    "#0f1a22",
    "img/aventura/fondos/costa.webp"
   ],
+  "cala": [
+   "Una cala sin nombre",
+   "#7f93b8",
+   "#b98a52",
+   "#1b1a24",
+   "img/aventura/fondos/cala.webp"
+  ],
+  "pozo_canta": [
+   "El pozo que canta",
+   "#4a2f6a",
+   "#a8613c",
+   "#2a1830",
+   "img/aventura/fondos/pozo_canta.webp",
+   "4%"
+  ],
+  "desvan": [
+   "El desván de los relojes",
+   "#2a3540",
+   "#5a3a28",
+   "#14100e",
+   "img/aventura/fondos/desvan.webp"
+  ],
+  "ruina_templo": [
+   "El templo dormido",
+   "#4a3a5e",
+   "#4f4a3a",
+   "#1f1a22",
+   "img/aventura/fondos/ruina_templo.webp"
+  ],
+  "nexo_norte": [
+   "Nexo del Norte",
+   "#1f2a5c",
+   "#6f7ea8",
+   "#10142a",
+   "img/aventura/fondos/nexo_norte.webp"
+  ],
+  "nexo_este": [
+   "Nexo del Este",
+   "#8a3a3c",
+   "#8a7460",
+   "#15171f",
+   "img/aventura/fondos/nexo_este.webp"
+  ],
+  "anden_penny": [
+   "La estación de Umbra",
+   "#4f9ad8",
+   "#8a6a48",
+   "#1a1210",
+   "img/aventura/fondos/anden_penny.webp"
+  ],
   "islas_cielo": [
    "Islas del cielo",
    "#6a9ac0",
@@ -1364,7 +1414,7 @@
   ]
  },
  "musica": {
-		"moxy": ["escena21", "escena22"],
+		"moxy": ["escena21", "escena22", "escena30", "escena31", "escena32", "escena33", "escena34", "escena35", "escena36"],
 		"mapa": ["calma1", "calma4", "menu3"],
 		"molen": ["menu1", "menu4"],
 		"umbra": ["calma2", "calma5", "escena1", "escena2", "escena3", "escena4", "escena5"],
@@ -1382,7 +1432,7 @@
 		"hielo": ["calma6", "calma3"],
 		"fuego": ["bgm11", "bgm9"],
 		"veneno": ["calma7", "bgm14"],
-		"liebre": ["escena11", "escena12", "escena13", "escena6"],
+		"liebre": ["escena11", "escena12", "escena13", "escena6", "escena26", "escena27", "escena28", "escena29"],
 		"liebre_cara": ["escena11"],
 		"capucha": ["escena14", "escena15", "escena16", "escena17"],
 		"gemelas": ["escena18", "escena19", "escena20"],

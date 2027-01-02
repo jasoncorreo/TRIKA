@@ -19,6 +19,7 @@ Game.SONIDO_DE_FONDO = {
 	convocatoria_luces: "noche", despertar_tablero: "nexo", espiritu_candado: "nexo", estatua_sin_rostro: "sotano", sotano_murales: "sotano", torre_dos_sombras: "altura", vitral_luna: "noche", torre_una_sombra: "altura",
 	final_mano_abierta: "bosque", final_mano_cerrada: "altura",
 	costa: "mar", islas_cielo: "altura", isla_niebla: "isla", glaciar: "hielo", crater: "volcan", desierto: "desierto", zona_muerta: "pantano",
+	cala: "mar", pozo_canta: "desierto", desvan: "reloj", ruina_templo: "bosque", nexo_norte: "hielo", nexo_este: "nexo", anden_penny: "mar",
 	// fondos de batalla
 	bosque: "bosque", agua: "mar", fuego: "volcan", tierra: "desierto", rayo: "tormenta", hielo: "hielo", viento: "altura", veneno: "pantano",
 	nexo: "nexo", arena: "arena", isla: "isla", estudio: "tienda", victoria: "", derrota: ""

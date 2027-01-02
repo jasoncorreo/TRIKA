@@ -2,7 +2,7 @@
 [título: Lo que no dices]
 
 === antes
-[fondo: nexo]
+[fondo: nexo_norte]
 [música: santuarios]
 Escarcha en el aire, piedra seca bajo los pies. Aquí cada susurro vuelve entero.
 [entra: Oren (neutral) derecha]
@@ -37,7 +37,7 @@ Ulu (habla): Si alguien baja a 10 de vida o menos, los santuarios se apagan. No 
 [duelo: oren]
 
 === victoria
-[fondo: nexo]
+[fondo: nexo_norte]
 [música: santuarios]
 [entra: Oren (neutral) derecha]
 Oren: Aún estaba defendiendo una esquina cuando me di cuenta de que ya había perdido.
@@ -54,14 +54,14 @@ Oren (sorpresa): Llevaba ahí desde que ella se fue.
 Oren se calla. El eco, por una vez, también.
 
 === derrota
-[fondo: nexo]
+[fondo: nexo_norte]
 [música: santuarios]
 [entra: Oren (neutral) derecha]
 Oren: El eco ya se está riendo. No le hagas caso, hace lo mismo conmigo.
 Ulu (habla): Las esquinas pronto, mientras los dos tengan más de 10. Luego ya no cuentan.
 
 === repetir
-[fondo: nexo]
+[fondo: nexo_norte]
 [música: santuarios]
 [entra: Oren (neutral) derecha]
 [varía]

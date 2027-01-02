@@ -282,8 +282,7 @@ Game.NovelaUI = {
 			return;
 		}
 		if (p.rota) {   // partida en dos, o recién cosida
-			U.sonar(p.rota === "cosida" ? "CRYSTAL" : "CARD");
-			if (p.rota === "cosida") setTimeout(function() { if (turno === U.turno) U.sonar("RARE_REVEAL"); }, U.quieto() ? 0 : 1100);
+			U.sonar(p.rota === "cosida" ? "COSTURA" : "CARTA_ROTA");
 			if (caja) caja.className = "nv-caja vacia";
 			if (centro) centro.innerHTML = U.htmlRota(p) + '<button type="button" class="oro nv-continua" data-nv="seguir">Continuar</button>';
 			if (lector) lector.textContent = (p.rota === "cosida" ? "Cosida: " : "Una carta partida en dos: ") + (p.nombre || "");
@@ -325,11 +324,13 @@ Game.NovelaUI = {
 			if (Game.Sonoro) Game.Sonoro.fondo(S.fondo);
 			if (l.length === 2) {
 				nueva = true;
+				if (S.mirada && S.fondo !== "templo_blanca" && l[U.capa].querySelector(".nv-mural")) U.sonar("MURAL");   // de una pared pintada a la siguiente; ante la última, en blanco, silencio
 				U.capa = 1 - U.capa;
 				capa = l[U.capa];
 				capa.style.backgroundColor = f[2];
 				capa.innerHTML = S.mirada ? '<img class="nv-mural" src="' + f[4] + '" alt="" draggable="false">' : "";
 				capa.style.backgroundImage = (f[4] && !S.mirada ? 'url("' + f[4] + '"), ' : "") + "linear-gradient(" + f[1] + " 0%, " + f[2] + " 58%, " + f[3] + " 100%)";
+				capa.style.backgroundPosition = f[5] ? f[5] + " 50%" : "";   // con la pantalla en vertical solo cabe un tercio del cuadro: qué parte se ve, si no es el centro
 				capa.className = "nv-fondo ver" + (S.mirada ? " mural" : "");
 				l[1 - U.capa].className = "nv-fondo" + (l[1 - U.capa].querySelector(".nv-mural") ? " mural" : "");
 			}
@@ -408,6 +409,8 @@ Game.NovelaUI = {
 	/** Mentores: clave → dibujo de img/aventura/mentores. Salen sobre el cuadro, en el sitio de Ulu. */
 	MENTORES: {matamoscas: "matamoscas", sibila: "sibila_voz", volantin: "volantin", pyra: "pyra", tic: "tic", corax: "corax", cefiro: "cefiro_voz", cerilla: "cerilla", jengi: "jengi", rastro: "rastro", big_ben: "big_ben",
 		trufa: "trufa", coco: "coco", morlo: "morlo", heru: "heru", brizna: "brizna", escarcha: "escarcha", ascua: "ascua", remiendo: "remiendo"},
+	/** Los que ya están pintados y ninguna escena ha enseñado todavía: no salen en la historia, solo en el banco de pruebas. Al presentarlos, pasan a MENTORES y MENTOR_DE. */
+	MENTORES_SIN_ESCENA: {nana: "Nana", bell: "Bell", nimbo: "Nimbo", ganzua: "Ganzúa", zenit: "Zenit"},
 	/** Otros dibujos del mismo Mentor. Los elige dibujoMentor o el guion ([dibujo: Corax, candado]). */
 	MENTOR_DIBUJOS: {remiendo: {cosido: "remiendo_cosido"}, corax: {candado: "corax", sin_candado: "corax_sin_candado"}},
 	/**

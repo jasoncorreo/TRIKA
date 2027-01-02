@@ -3,7 +3,7 @@
 
 === antes
 [con mentor: Moxy]
-[fondo: costa]
+[fondo: cala]
 [música: moxy]
 La marea baja deja a la vista una cala pequeña. Alguien cava con un cucharón.
 [entra: Moxy (alegre) derecha]
@@ -18,7 +18,7 @@ Moxy (alegre): ¡Lo jugamos! ¡Quien gane se queda con el agujero!
 [duelo: doxy]
 
 === victoria
-[fondo: costa]
+[fondo: cala]
 [música: moxy]
 [entra: Moxy (duda) derecha]
 Moxy (duda): El agujero es tuyo. Riégalo los martes. Le gusta que le hablen.
@@ -27,7 +27,7 @@ Moxy (sorpresa): ¡Se escapó! ¡Ya se siente en casa!
 [incluye: moxy_se_va]
 
 === derrota
-[fondo: costa]
+[fondo: cala]
 [música: moxy]
 [entra: Moxy (alegre) derecha]
 Moxy (alegre): ¡Es mío! ¡Matamoscas, agarra el agujero, que nos lo llevamos!
@@ -36,7 +36,7 @@ Moxy (duda): Por los bordes, claro. Qué perro tan poco práctico.
 [incluye: moxy_palomitas]
 
 === repetir
-[fondo: costa]
+[fondo: cala]
 [música: moxy]
 [varía]
 La cala está vacía. Hay veintisiete agujeros y un cucharón doblado.

@@ -29,7 +29,7 @@ Game.TiendaUI = {
 			'<div class="ti-tendero' + (N.con ? " dos" : "") + '">' + [T.npc].concat(N.con || []).map(function(q) { return '<div class="ti-figura" aria-hidden="true">' + Game.NovelaUI.htmlFigura(q, "neutral") + "</div>"; }).join("") +
 			'<p role="status">' + Game.Mercaderes.voces(T.npc, T.dice).map(function(p) { return (p[0] ? "<b>" + esc(p[0]) + ":</b> " : "") + esc(p[1]); }).join("<br>") + "</p></div>";
 		h += Game.Objetos.enVenta(T.npc, T.v).map(function(o) {
-			return '<div class="ti-pieza ti-objeto">' + T.icono(o.id) + "<p><b>" + esc(o.nombre) + "</b><br>" + esc(o.texto) + '</p><button type="button" data-ti="objeto" data-objeto="' + o.id + '"' + (T.v.nudos < o.precio ? " disabled" : "") + ">Comprar por " + Game.Economia.cr(o.precio) + "</button></div>";
+			return '<div class="ti-pieza ti-objeto">' + Game.MochilaUI.icono(o.id) + "<p><b>" + esc(o.nombre) + "</b><br>" + esc(o.texto) + '</p><button type="button" data-ti="objeto" data-objeto="' + o.id + '"' + (T.v.nudos < o.precio ? " disabled" : "") + ">Comprar por " + Game.Economia.cr(o.precio) + "</button></div>";
 		}).join("");
 		h += T.htmlEstantes(bazar);
 		if (!T.estante) return h + '<p class="ti-vacia">' + esc(T.conCartas() ? "" : "Por hoy no trae nada más.") + "</p></div>";
@@ -79,7 +79,7 @@ Game.TiendaUI = {
 		var T = Game.TiendaUI, esc = Game.Tutorial.esc, M = Game.MochilaUI;
 		return '<p class="ti-sitio">Los adornos, a mitad de precio; los trastos, por lo que den. Cartas, encargos, mapas, llaves, billetes y premios no se venden.</p>' + Game.Bazar.vendibles(T.v).map(function(x) {
 			var q = x.k + "|" + x.id, si = T.venta === q;
-			return '<div class="ti-pieza ti-objeto">' + (x.k === "adorno" ? M.muestra(x) : M.icono("trasto")) + "<p><b>" + esc(x.nombre) + "</b>" + (x.hay > 1 ? " <small>Tienes " + x.hay + ".</small>" : x.k === "adorno" && Game.Adornos.elegido(x.tipo) === x.id ? " <small>Lo llevas puesto.</small>" : "") + "<br>" + esc(x.texto) +
+			return '<div class="ti-pieza ti-objeto">' + (x.k === "adorno" ? M.muestra(x) : M.icono(x.id)) + "<p><b>" + esc(x.nombre) + "</b>" + (x.hay > 1 ? " <small>Tienes " + x.hay + ".</small>" : x.k === "adorno" && Game.Adornos.elegido(x.tipo) === x.id ? " <small>Lo llevas puesto.</small>" : "") + "<br>" + esc(x.texto) +
 				'</p><button type="button" data-ti="vender" data-objeto="' + q + '"' + (si ? ' class="oro"' : "") + ">" + (si ? "Sí, vender por " : "Vender por ") + Game.Economia.cr(x.precio) + "</button></div>";
 		}).join("");
 	},
@@ -95,15 +95,6 @@ Game.TiendaUI = {
 			return '<button type="button" data-ti="' + (x.tengo ? "poner" : "bazar") + '" data-objeto="adorno|' + x.id + '"' + (x.tengo ? ' aria-pressed="' + si + '"' : T.v.nudos < x.precio ? " disabled" : "") + ">" + M.muestra(x) + "<b>" + esc(x.nombre) + "</b><small>" + esc(x.texto) + "</small><span>" +
 				(si ? "Puesto" : x.tengo ? "Tuyo: ponértelo" : Game.Economia.cr(x.precio)) + "</span></button>";
 		}).join("") + "</div>";
-	},
-	/** Dibujos de los objetos clave, por id. */
-	icono: function(id) {
-		var d = {
-			boton: '<circle cx="32" cy="32" r="22" fill="#e9dfd3" stroke="#8d7a62" stroke-width="3"/><circle cx="32" cy="32" r="16" fill="none" stroke="#b9a58c" stroke-width="2"/><path d="M17 25c4-7 11-9 17-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><g fill="#4a3f33"><circle cx="26" cy="26" r="3"/><circle cx="38" cy="26" r="3"/><circle cx="26" cy="38" r="3"/><circle cx="38" cy="38" r="3"/></g>',
-			hilo: '<path d="M46 36c10 2 12 12 4 16" fill="none" stroke="#c8534a" stroke-width="2.5" stroke-linecap="round"/><rect x="18" y="18" width="28" height="28" rx="4" fill="#b23f3a"/><path d="M18 25l28-4M18 31l28-4M18 37l28-4M18 43l28-4" stroke="#e08a7c" stroke-width="2"/><rect x="13" y="10" width="38" height="8" rx="3" fill="#c99a5b" stroke="#6d4c25" stroke-width="2"/><rect x="13" y="46" width="38" height="8" rx="3" fill="#c99a5b" stroke="#6d4c25" stroke-width="2"/>',
-			aguja: '<path d="M50 12c4 4 3 8 0 11L14 52 41 14c3-4 6-5 9-2z" fill="#dfe6ee" stroke="#76818f" stroke-width="2" stroke-linejoin="round"/><path d="M47 16l-6 8" stroke="#3c4552" stroke-width="3" stroke-linecap="round"/><path d="M43 21c-14-10-26 0-20 8s-8 12-13 6" fill="none" stroke="#c8534a" stroke-width="2.5" stroke-linecap="round"/>'
-		}[id];
-		return d ? '<svg viewBox="0 0 64 64" aria-hidden="true">' + d + "</svg>" : "";
 	},
 	pintar: function(foco) {
 		var T = Game.TiendaUI, e = T.el(), l = T.surtido(), b, pinta;
@@ -145,7 +136,8 @@ Game.TiendaUI = {
 		Game.MapaUI.sonar("PANEL_OPEN");
 		Game.MapaUI.musica(Game.NPCS[npc].tienda.musica || "tienda");
 		if (Game.Sonoro) Game.Sonoro.poner("tienda");
-		if (Game.Gestos) Game.Gestos.hacer(npc, "risa");   // el saludo de quien atiende
+		if (Game.Gestos) Game.Gestos.hacer(npc, npc === "tabitha" ? "suspiro" : "risa");   // el saludo de quien atiende; Tabitha es tímida
+		Game.MapaUI.sonarMedallas(T.dado.medallas, 700);
 		T.pintar("[data-ti=cerrar]");
 		return true;
 	},
@@ -215,13 +207,14 @@ Game.TiendaUI = {
 			if (x.medallas) T.dado.medallas = T.dado.medallas.concat(x.medallas);
 			if (x.recuento) T.recuento = x.recuento;
 			T.dice = x.dice || T.frase("compra");   // lo que se paga a Tik y Tok, o a Celia y a Tabitha, es que lo cuenten
-			Game.MapaUI.sonar(/^(mapa|funcion)$/.test(q[0]) || (x.medallas && x.medallas.length) ? "RARE_REVEAL" : "BUTTON");
+			Game.MapaUI.sonar(/^(mapa|funcion)$/.test(q[0]) ? "RARE_REVEAL" : q[0] === "revision" ? "EXTRA_CARD" : "COMPRA");   // la revisión: cartas que pasan de mano en mano
+			Game.MapaUI.sonarMedallas(x.medallas, 900);
 			T.pintar(q[0] === "adorno" ? '[data-objeto="' + objeto + '"]' : "[data-ti=cerrar]");
 		}
 		else if (k === "objeto" && (k = Game.Objetos.comprar(T.npc, objeto, T.v))) {
 			Game.Aventura.guardar(T.v);
 			T.dice = k.tiendas[T.npc];
-			Game.MapaUI.sonar("BUTTON");
+			Game.MapaUI.sonar("COMPRA");
 			T.pintar("[data-ti=cerrar]");
 		}
 		else if (k === "comprar") T.comprar();

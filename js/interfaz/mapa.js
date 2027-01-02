@@ -521,6 +521,8 @@ Game.MapaUI = {
 		var p = Game.Aventura.escenaPendiente(Game.MapaUI.v);
 		return !!p && Game.MapaUI.contar(p);
 	},
+	/** El metal de las medallas recién ganadas, `ms` después de lo que esté sonando. */
+	sonarMedallas: function(l, ms) { var k = Game.Medallas.sonido(l); if (k && Game.Sound && Game.Sound.later) Game.Sound.later(k, ms); },
 	/** Apunta en la ficha lo que dieron una escena o una tienda (las cartas que la escena ya enseñó no se repiten). */
 	anunciar: function(dado, vistas, suma) {
 		var U = Game.MapaUI, l = suma ? U.noticias : [];
@@ -531,6 +533,7 @@ Game.MapaUI = {
 			h.abre.forEach(function(x) { var n = Game.Aventura.nodo(x); if (n) l.push("Un camino nuevo: " + Game.Nombres.lugar(x, U.v) + "."); });
 		});
 		Game.Medallas.frases(dado && dado.medallas).forEach(function(x) { l.push(x + (/\.$/.test(x) ? "" : ".")); });
+		U.sonarMedallas(dado && dado.medallas, 500);
 		(dado && dado.cartas || []).forEach(function(c) {
 			if ((vistas || []).indexOf(c.clave) >= 0) return;
 			l.push((c.repetida ? "Carta repetida: +" + c.repetida + " Cr." : "Carta nueva en tu Álbum: " + U.nombreCarta(c) + (c.deposito ? ". No cabe: Nell te la guarda hasta que tengas páginas nuevas." : ".")));

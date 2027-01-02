@@ -9,7 +9,7 @@ var _soundTimers = [];
 /** Whether the counter ticks are asked directly (Game.Sound.counterTick): then chainParams stops adding its stand-in tick layer. */
 var _tickDriven = false;
 /** Sonidos con variantes que se alternan (clave pedida a play -> cuántas: CLAVE_1, CLAVE_2...) y la última que sonó de cada uno. */
-var SONIDO_VARIANTES = {PICK: 3, PLACE: 3, EXHUMAR: 4, TRIADA: 2, PRIMER_GOLPE: 2, VENTAJA: 2, ASEDIO: 2, RESILIENCIA: 2, ULTRA: 2, MULTIPLICA: 2, VICTORIA_NEXOS: 2, VICTORIA_TRIADA: 2, CANDADO_CIERRA: 2, CANDADO_ABRE: 2, SELLADO: 2, DESPIERTA: 2}, _variante = {};
+var SONIDO_VARIANTES = {PICK: 3, PLACE: 3, EXHUMAR: 4, TRIADA: 2, PRIMER_GOLPE: 2, VENTAJA: 2, ASEDIO: 2, RESILIENCIA: 2, ULTRA: 2, MULTIPLICA: 2, VICTORIA_NEXOS: 2, VICTORIA_TRIADA: 2, CANDADO_CIERRA: 2, CANDADO_ABRE: 2, SELLADO: 2, DESPIERTA: 2, MEDALLA_BRONCE: 2, MEDALLA_PLATA: 2, MEDALLA_ORO: 2, COMPRA: 2, CARTA_ROTA: 2, COSTURA: 2, MURAL: 2}, _variante = {};
 /** Rotation of the three COUNTER_TICK variants, and the last tick time (ms) to avoid a rattle. */
 var _tickIndex = 0, _tickLast = -1e9;
 
@@ -198,6 +198,21 @@ Game.Sound = {
 	SELLADO_2: ["sounds/escenas/sellado-2.mp3"],   // la luz se cuaja como hielo
 	DESPIERTA_1: ["sounds/escenas/despierta-1.mp3"],   // la carta late y se enciende
 	DESPIERTA_2: ["sounds/escenas/despierta-2.mp3"],   // la carta se despliega y respira
+	// Medallas, compras, cartas rotas, costura y murales (1-ene-2027, «Las dos, alternándose»): se piden sin el número
+	MEDALLA_BRONCE_1: ["sounds/escenas/medalla-bronce-1.mp3"],   // metal que se posa en su estuche; la plata y el oro, con más cuerpo
+	MEDALLA_BRONCE_2: ["sounds/escenas/medalla-bronce-2.mp3"],   // pieza que cae y se guarda
+	MEDALLA_PLATA_1: ["sounds/escenas/medalla-plata-1.mp3"],
+	MEDALLA_PLATA_2: ["sounds/escenas/medalla-plata-2.mp3"],
+	MEDALLA_ORO_1: ["sounds/escenas/medalla-oro-1.mp3"],
+	MEDALLA_ORO_2: ["sounds/escenas/medalla-oro-2.mp3"],
+	COMPRA_1: ["sounds/escenas/compra-1.mp3"],   // puñado de monedas sobre el mostrador
+	COMPRA_2: ["sounds/escenas/compra-2.mp3"],   // dos monedas y el papel que se cierra
+	CARTA_ROTA_1: ["sounds/escenas/carta-rota-1.mp3"],   // la carta se rasga despacio
+	CARTA_ROTA_2: ["sounds/escenas/carta-rota-2.mp3"],   // cruje y se parte en dos
+	COSTURA_1: ["sounds/escenas/costura-1.mp3"],   // tres puntadas y la luz que cierra
+	COSTURA_2: ["sounds/escenas/costura-2.mp3"],   // el hilo que corre por la tela
+	MURAL_1: ["sounds/escenas/murales-1.mp3"],   // pasos lejanos en una sala de piedra
+	MURAL_2: ["sounds/escenas/murales-2.mp3"],   // solo el aire de la sala
 
 
 	/**

@@ -38,6 +38,10 @@ prueba('Premios: sin muebles, sueltas y con pocas siluetas; con ellos, en la vit
 	for (const q of [P.html.medallas(v), h]) cierto(!/\d+ ?(\/|de) ?\d+/.test(q.replace(/style="[^"]*"|<svg.*?<\/svg>/g, '')), 'sin totales'); P.medalla = ''; W.alternar(); cierto(!/muebles/.test(P.html.trofeos(v)), 'apagados, como siempre'); W.alternar();
 	cierto(G.CODICE.length <= G.Vitrina.BALDAS.length * G.Vitrina.POR_BALDA, 'caben todos los trofeos');
 });
+prueba('al ganar medallas suena una sola vez, la del metal más alto', () => {
+	const l = [{id: 'a', nombre: 'A', metal: 'bronce'}, {id: 'b', nombre: 'B', metal: 'oro'}, {id: 'c', nombre: 'C', metal: 'plata'}];
+	eq([M.sonido(l), M.sonido(l), M.sonido([]), M.sonido(null), M.sonido([{metal: 'bronce'}])], ['MEDALLA_ORO', '', '', '', 'MEDALLA_BRONCE']);
+});
 prueba('adornos pintados: cada uno con su archivo y ningún archivo de más; los tableros, lo más caro entre lo de diario', () => {
 	const L = G.BAZAR.adornos.filter(a => W.archivo(a.id)), usados = L.map(a => W.archivo(a.id)); usados.forEach(f => cierto(fs.existsSync(path.join(raiz, f)), f));
 	for (const d of ['fundas', 'albumes', 'tableros', 'muebles', 'cajas']) eq(fs.readdirSync(path.join(raiz, 'img/aventura', d)).filter(f => f !== W.CAJA + '.webp' && usados.indexOf('img/aventura/' + d + '/' + f) < 0), [], d);

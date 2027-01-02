@@ -85,7 +85,7 @@ prueba('objetos clave: el encargo de Remiendo se abre, se compra en tres tiendas
 	const O = G.Objetos, N = G.Novela, TI = G.TiendaUI, MOLEN = 'umbra/molen', TIENDAS = ['nell', 'edda_krell', 'lorne_vey', 'lotte_brenn'];
 	const habla = op => { const S = N.crear('t1_c1_convocatoria', 'repetir', A.leer(), {nodo: MOLEN, npc: 'milo'}), d = []; for (let i = 0; i < 200; i++) { const p = N.avanzar(S); if (p.tipo === 'di') d.push(p.t); else if (p.tipo === 'elige') N.elegir(S, op); else if (p.tipo === 'fin') { N.confirmar(S); return {t: d.join('\n'), duelo: p.duelo}; } } throw new Error('sin fin'); };
 	const datos = G.ENCARGOS.reduce((l, e) => l.concat(e.objetos), []); eq(new Set(datos.map(o => o.id)).size, datos.length, 'ids repetidos');
-	datos.forEach(o => { cierto(/^<svg/.test(TI.icono(o.id)), 'dibujo de ' + o.id); Object.keys(o.tiendas).forEach(q => cierto(G.NPCS[q].tienda && o.tiendas[q].length <= 120, o.id + ' ' + q)); });
+	datos.forEach(o => { cierto(/^<img/.test(G.MochilaUI.icono(o.id)), 'dibujo de ' + o.id); Object.keys(o.tiendas).forEach(q => cierto(G.NPCS[q].tienda && o.tiendas[q].length <= 120, o.id + ' ' + q)); });
 	for (const op of [0, 1]) {
 		// quien solo ha pasado el capítulo 1 todavía no lo conoce, y sin encargo nadie vende nada
 		base({superados: [MOLEN], banderas: {}}); let r = habla(op); cierto(!/Remiendo|ruge/.test(r.t) && r.duelo === 'milo'); eq([O.porEmpezar('milo', A.leer()), U.acciones(MOLEN, A.leer()).some(a => a.t === 'Buscar a Mili')], [null, false]); TIENDAS.forEach(q => eq(O.enVenta(q, A.leer()), []));

@@ -87,6 +87,17 @@ prueba('adornos: se compran, se ponen, se quitan y se apagan; valen fuera de la 
 	cierto(W.poner('fun_trigo', A.leer().adornos)); eq(W.elegido('funda'), '', 'pulsar otra vez lo quita'); eq(JSON.stringify(t.global('Engine').DEFAULT_RULES), reglas); A.borrar(); eq([W.hay(), W.puesto('borde')], [false, ''], 'al borrar la Aventura se van');
 });
 
+prueba('objetos pintados: cada cosa que se vende o se guarda tiene su dibujo, y ninguno sobra', () => {
+	const P = G.MochilaUI, B = G.BAZAR, quiero = [].concat(Object.keys(B.billetes), B.album.funciones.map(x => x.id), B.chatarra.map(x => x.id), ...G.ENCARGOS.map(e => e.objetos.map(o => o.id)), Object.keys(G.CHISMES.clases), ['mapa', 'llave', 'bolsa', 'paginas', 'huecos', 'revision', 'lectura', 'hebra']);
+	quiero.forEach(k => cierto(/^<img class="objeto" src="img\/aventura\//.test(P.icono(k)), k)); eq(P.icono('nada'), '');
+	P.OBJETOS.forEach(k => cierto(fs.existsSync(path.join(raiz, P.rutaObjeto(k))) && quiero.indexOf(k) >= 0, k)); eq(fs.readdirSync(path.join(raiz, 'img/aventura/objetos')).filter(f => P.OBJETOS.indexOf(f.replace('.webp', '')) < 0), []);
+});
+
+prueba('la guía conserva su accesorio al hablar, celebrar y dudar, clara y violeta', () => {
+	for (const a of G.BAZAR.adornos.filter(x => x.tipo === 'ulu')) for (const m of ['abierta', 'cerrada']) for (const g of ['habla', 'celebra', 'duda']) { const h = G.Trika.svg(g, m, a.id); cierto(h.indexOf('adornos/' + a.id) > 0 && !/undefined|NaN/.test(h), [a.id, m, g].join()); eq(/clip-path/.test(h), g === 'duda' && a.id === 'ulu_bufanda'); }
+	cierto(!/trika-adorno/.test(G.Trika.svg('celebra', '', '')), 'sin accesorio, nada');
+});
+
 prueba('Mochila: enseña lo que hay, viaja con un billete y pone adornos; nunca dice totales', () => {
 	const v = rico(); v.billetes = {tren: 2}; v.adornos = ['fun_trigo', 'alb_bosque']; v.chatarra = {banana: 2}; v.compras = ['relojeria']; v.mapas = ['umbra/templo']; A.guardar(v); U.abrir('umbra/cruce'); cierto(/data-av="mochila"/.test(els.aventura.innerHTML), 'botón'); U.cerrarDiario && U.tecla(66); let h = G.MochilaUI.html(U.v);
 	cierto(/Billete de tren<\/b> × 2/.test(h) && /Cáscara de banana<\/b> × 2/.test(h) && /Llave de la relojería/.test(h) && /Mapa del templo dormido/.test(h) && /Fundas de trigo/.test(h)); cierto(!/undefined|NaN|\d+ ?(de|\/) ?\d+|faltan? \d/.test(h.replace(/<svg.*?<\/svg>/g, '').replace(/style="[^"]*"/g, '')), 'totales');

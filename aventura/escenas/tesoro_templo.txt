@@ -3,7 +3,7 @@
 
 === antes
 [con mentor: Moxy]
-[fondo: claro_santuarios]
+[fondo: ruina_templo]
 [música: moxy]
 El mapa termina en un templo que el bosque se comió. Alguien empuja la puerta con la cabeza.
 [entra: Moxy (alegre) derecha]
@@ -20,7 +20,7 @@ Moxy (sorpresa): ¡Hay alguien detrás de nosotros! ¿Amigo o enemigo? Da igual,
 [duelo: doxy]
 
 === victoria
-[fondo: claro_santuarios]
+[fondo: ruina_templo]
 [música: moxy]
 [entra: Moxy (sorpresa) derecha]
 Moxy (sorpresa): ¡Perdí! Bueno, pero la puerta es mía. ¡Yo la vi primero!
@@ -30,7 +30,7 @@ La puerta se vuelve a cerrar, con educación.
 [incluye: moxy_se_va]
 
 === derrota
-[fondo: claro_santuarios]
+[fondo: ruina_templo]
 [música: moxy]
 [entra: Moxy (alegre) derecha]
 Moxy (alegre): ¡Gané! ¡Matamoscas, sus zapatos! ¿De qué número son?
@@ -39,7 +39,7 @@ Moxy (sorpresa): ¡Por eso soy tan alta!
 [incluye: moxy_palomitas]
 
 === repetir
-[fondo: claro_santuarios]
+[fondo: ruina_templo]
 [música: umbra]
 [varía]
 El templo duerme. La puerta está cerrada. En el marco hay marcas de orejas.

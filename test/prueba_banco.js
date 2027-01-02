@@ -64,7 +64,8 @@ prueba('eventos: cada uno deja su lugar listo para entrar, desde cero y después
 });
 prueba('lo nuevo: cada botón lleva a algo que existe', () => {
 	const esc = [].concat(...B.escenas().map(g => g[1])), ev = [].concat(...B.eventos().map(g => g[1].map(e => e.id))), N = B.novedades(); U.seccion = 'arte'; U.abiertas = {}; const arte = U.htmlPantalla(A.leer());
-	const ver = {evento: x => ev.indexOf(x) >= 0, escena: x => { const p = x.split('|'); return esc.indexOf(p[0]) >= 0 && !!G.ESCENAS[p[0]].s[p[1]]; }, persona: x => !!G.NPCS[x], galeria: x => arte.indexOf('data-x="a:' + x + '"') >= 0, abrir: x => ['album', 'premios', 'mapa', 'mazos'].indexOf(x) >= 0, premios: x => x === '', seccion: x => U.SECCIONES.some(s => s[0] === x)};
+	const ver = {evento: x => ev.indexOf(x) >= 0, escena: x => { const p = x.split('|'); return esc.indexOf(p[0]) >= 0 && !!G.ESCENAS[p[0]].s[p[1]]; }, persona: x => !!G.NPCS[x], galeria: x => arte.indexOf('data-x="a:' + x + '"') >= 0, abrir: x => ['album', 'premios', 'mapa', 'mazos'].indexOf(x) >= 0, premios: x => x === '', seccion: x => U.SECCIONES.some(s => s[0] === x),
+		tienda: x => !!G.NPCS[x].tienda, vehiculo: x => !!G.BAZAR.billetes[x], sonido: x => [1, 2].every(n => typeof G.Sound[x + '_' + n] === 'object')};
 	cierto(N.length); for (const g of N) for (const b of g[2]) cierto(ver[b[0]] && ver[b[0]](b[1]), g[0] + ': ' + b.slice(0, 3).join(' · '));
 });
 prueba('duelos: los 66 rivales se pueden jugar en el nivel elegido, sin guardar nada', () => {

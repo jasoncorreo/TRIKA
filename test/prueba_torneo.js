@@ -33,7 +33,8 @@ prueba('cuadro: 16 distintos, quien juega el 1 y la campeona la 16; 15 duelos; s
 prueba('al acabar un duelo de la Copa se ve la cara del rival: la de derrota si la tiene, alegre si gana; fuera de la Copa, no', () => {
 	const cara = (npc, g, mas) => { base(); const r = Object.assign({ganador: g, lugar: ID, npc, hazanas: [], cartas: [], abre: [], medallas: [], actividad: {torneo: {w: 1, l: 0, ronda: 0}, ronda: 1, rondas: 4}}, mas), h = G.FinPartida.htmlAventura(r); eq(h.split('<div').length, h.split('</div').length, 'etiquetas cerradas'); return ((/class="fin-cara"><img src="[^"]*\/([a-z_]+)\.webp"/.exec(h)) || [])[1] || ''; };
 	eq([cara('sparky', 1), cara('sparky', -1), cara('sparky', 0)], ['sparky_tristeza', 'sparky_alegre', 'sparky_neutral']);
-	eq([cara('rugo', 1), cara('rugo', -1), cara('isaura_cobre', 1)], ['rugo_neutral', 'rugo_alegre', 'isaura_cobre_tristeza']);
+	eq([cara('rugo', 1), cara('rugo', -1), cara('isaura_cobre', 1)], ['rugo_tristeza', 'rugo_alegre', 'isaura_cobre_tristeza']);
+	cfg.inscritos.concat(cfg.campeona).forEach(q => eq(cara(q, 1), q + '_tristeza', 'todos tienen cara de derrota'));
 	cfg.inscritos.concat(cfg.campeona).forEach(q => [1, 0, -1].forEach(g => cierto(fs.existsSync(path.join(raiz, 'img/aventura/personajes', cara(q, g) + '.webp')), q + ' ' + g)));
 	eq([cara('sparky', 1, {actividad: null}), cara('sparky', 1, {prueba: true}), cara('sparky', 1, {repite: true})], ['', '', '']);
 });

@@ -64,11 +64,11 @@ Game.FinPartida = {
 			nuevas = nuevas.concat(x.abre);
 			h.push("<p class=\"fin-logro\">Hazaña: " + esc(x.nombre) + (x.nudos ? " · +" + x.nudos + " Cr" : "") + (x.titulo ? " · te llaman «" + esc(x.titulo) + "»" : "") + "</p>");
 		});
-		if (r.hebra) h.push("<p class=\"fin-nuevo\">Una hebra de " + esc(r.hebra.elemento) + ". Con ella alguien podría coser a <b>" + esc(r.hebra.nombre) + "</b>.</p>");
+		if (r.hebra) h.push("<p class=\"fin-nuevo\">" + Game.MochilaUI.icono("hebra") + "Una hebra de " + esc(r.hebra.elemento) + ". Con ella alguien podría coser a <b>" + esc(r.hebra.nombre) + "</b>.</p>");
 		Game.Medallas.frases(r.medallas).forEach(function(x) { h.push("<p class=\"fin-logro\">" + esc(x) + "</p>"); });
 		if (r.moxy && r.moxy.nudos) h.push("<p class=\"fin-nudos\">+" + r.moxy.nudos + " Cr <small>(en un calcetín)</small></p>");
 		if (r.moxy && r.moxy.adorno) h.push("<p class=\"fin-nuevo\">Adorno nuevo en tu Mochila: <b>" + esc(r.moxy.adorno.nombre) + "</b></p>");
-		if (r.moxy && r.moxy.chatarra) h.push("<p class=\"fin-frase\">En tu Mochila: " + esc(r.moxy.chatarra.nombre) + ". " + esc(r.moxy.chatarra.texto) + "</p>");
+		if (r.moxy && r.moxy.chatarra) h.push("<p class=\"fin-frase\">" + Game.MochilaUI.icono(r.moxy.chatarra.id) + "En tu Mochila: " + esc(r.moxy.chatarra.nombre) + ". " + esc(r.moxy.chatarra.texto) + "</p>");
 		r.cartas.forEach(function(c) { h.push("<p class=\"fin-nuevo\">" + (c.repetida ? "Carta repetida: +" + c.repetida + " Cr" : (c.rival ? esc(c.rival) + " te confía una carta: <b>" : "Carta nueva: <b>") + esc(Game.MapaUI.nombreCarta(c)) + "</b>" + (c.deposito ? " <small>(en depósito: no cabe en tu Álbum)</small>" : "")) + "</p>"); });
 		if (r.reto) h.push("<p class=\"fin-frase\">Siguiente reto: " + esc(r.reto) + "</p>");
 		nuevas = r.abre.concat(nuevas.filter(function(x) { return r.abre.indexOf(x) < 0 && A.nodo(x); }));
@@ -121,6 +121,8 @@ Game.FinPartida = {
 		b.innerHTML = Game.FinPartida.html(r, nivel);
 		b.className = Game.settings && Game.settings.REDUCED_FX ? "quieto" : "";
 		b.hidden = false;
+		if (r && r.hebra && Game.Sound && Game.Sound.later) Game.Sound.later("MANA_FLY", 1100);   // la hebra llega volando
+		if (r && r.medallas) Game.MapaUI.sonarMedallas(r.medallas, 1900);   // después del sonido de ganar o perder
 	},
 	ocultar: function() {
 		var b = Game.FinPartida.el();

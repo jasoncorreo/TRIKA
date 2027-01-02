@@ -122,6 +122,17 @@ TRIKA es un juego de cartas de estrategia de Yei. El código de reglas, la IA, l
 | `sounds/musica/escena23.mp3` | Emotional Piano | Rafael Krux | Dominio público (FreePD) | https://archive.org/details/freepd (FreePD) |
 | `sounds/musica/escena24.mp3` | Parhelion | Alexander Nakarada | Dominio público (FreePD) | https://archive.org/details/freepd (FreePD) |
 | `sounds/musica/escena25.mp3` | Patience Party | Kevin MacLeod | Dominio público (FreePD) | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/escena26.mp3` | Pantscrapper | Alexander Nakarada | Dominio público (FreePD) | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/escena27.mp3` | Satin Danger | Kevin MacLeod | Dominio público (FreePD) | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/escena28.mp3` | Hidden Truth | Rafael Krux | Dominio público (FreePD) | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/escena29.mp3` | Creepy Setting A | Kevin MacLeod | Dominio público (FreePD) | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/escena30.mp3` | Ghost Town | Rafael Krux | Dominio público (FreePD) | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/escena31.mp3` | Madness of Linda | Rafael Krux | Dominio público (FreePD) | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/escena32.mp3` | Attic Secrets | Rafael Krux | Dominio público (FreePD) | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/escena33.mp3` | Llama in Pajama | Rafael Krux | Dominio público (FreePD) | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/escena34.mp3` | Night in the Castle | Kevin MacLeod | Dominio público (FreePD) | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/escena35.mp3` | Fright Night Twist | Bryan Teoh | Dominio público (FreePD) | https://archive.org/details/freepd (FreePD) |
+| `sounds/musica/escena36.mp3` | Lurking Sloth | Alexander Nakarada | Dominio público (FreePD) | https://archive.org/details/freepd (FreePD) |
 
 Música por momentos: `menuN` en los menús, `calmaN` al empezar la partida, `bgmN` a media partida, `intensaN` al final, y `victoriaN` o `derrotaN` al terminar. Licencias CC0 comprobadas en cada ficha (11 y 14-dic-2026). A las pistas añadidas el 15-dic-2026 se les igualó el volumen y se recodificaron en mp3.
 
@@ -146,6 +157,7 @@ Mezclas y recortes hechos con `tools/sonido/preparar_mundo.py` (26-dic-2026). Lo
 | Reloj (`ambiente/reloj`, `tienda`) y respiraciones (`voces/*`) | The Designer's Choice (Nicholas Judy) | CC0 | https://archive.org/details/Designers-Choice-Collection-Clocks · https://archive.org/details/Designers-Choice-Collection-Human |
 | `sounds/escenas/candado-*`, `reloj-*`, `sellado-*`, `despierta-*` (mezclados con sonidos propios) | The Designer's Choice (Nicholas Judy); USC Cinema | CC0 | https://archive.org/details/Designers-Choice-Collection-Objects · https://archive.org/details/Designers-Choice-Collection-Clocks · https://archive.org/details/Designers-Choice-Collection-Ice · https://archive.org/details/SSE_Library_CHAINS · https://archive.org/details/Red_Library_Tools |
 | `sounds/escenas/vapor-*` | USC Cinema | CC0 | https://archive.org/details/SSE_Library_WATER · https://archive.org/details/SSE_Library_MACHINES |
+| `sounds/escenas/medalla-*`, `compra-*`, `carta-rota-*`, `costura-*`, `murales-1` (mezclados con sonidos propios; `murales-2` es propio) | The Designer's Choice (Nicholas Judy); USC Cinema | CC0 | https://archive.org/details/Designers-Choice-Collection-Metal · https://archive.org/details/Designers-Choice-Collection-Objects · https://archive.org/details/Designers-Choice-Collection-Paper · https://archive.org/details/Red_Library_Foley_Props_1 · https://archive.org/details/Red_Library_Foley_Props_2 · https://archive.org/details/Red_Library_Footsteps_2 |
 
 ## Referencias de la novela gráfica
 

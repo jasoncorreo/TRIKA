@@ -13,6 +13,8 @@ Game.Trika = {
 	_n: 0,
 
 	/** Dónde va cada imagen en un marco de 100 x 112: [archivo, x, y, ancho, alto]. Las caras de «habla» comparten postura y se encienden encima. */
+	/** Contorno del ala levantada en «duda», en unidades del dibujo. */
+	ALA_DUDA: {azul: "M52 37 46 37.4 40 38.6 33 41.5 27 46 18 58 18 76 42 66 43.6 50 47 43.6Z", violeta: "M52 40.6 46 41 40 42 33 45 27 49.5 18 61 18 79 42 69 43.6 53.4 47 47Z"},
 	ARTE: {
 		azul: {
 			habla: ["img/ulu/azul_habla.webp", 18.7, 0, 62.7, 112],
@@ -32,7 +34,7 @@ Game.Trika = {
 
 	/** SVG de la lechuza (viewBox 0 0 100 112). Cada llamada usa ids propios: dos figuras en la página no se pisan los degradados. */
 	svg: function(gesto, mano, adorno) {
-		var G = Game.Trika, g = (gesto === "celebra" || gesto === "duda") ? gesto : "habla", id = "tk" + (++G._n), o = [], color = mano === "cerrada" ? "violeta" : "azul", A = G.ARTE[color];
+		var l, G = Game.Trika, g = (gesto === "celebra" || gesto === "duda") ? gesto : "habla", id = "tk" + (++G._n), o = [], color = mano === "cerrada" ? "violeta" : "azul", A = G.ARTE[color];
 		var brillo = color === "violeta" ? "#d9dcf6" : "#ffe9a8", metal = color === "violeta" ? "#c9cede" : "#e9c98a";
 		var pinta = function(cual, clase) {
 			var a = A[cual];
@@ -43,7 +45,12 @@ Game.Trika = {
 		if (g === "celebra") o.push("<circle cx=\"50\" cy=\"56\" r=\"60\" fill=\"url(#" + id + "c)\" class=\"trika-brillo\"/>");
 		o.push("<g class=\"trika-cuerpo\">");
 		if (g === "habla") o.push(pinta("habla", "trika-cara"), pinta("canta", "trika-canta"), pinta("parpadea", "trika-parpadea"), Game.Adornos ? Game.Adornos.ulu(adorno) : "");
-		else if (A[g]) o.push(pinta(g, "trika-cara"));
+		else if (A[g]) {
+			l = Game.Adornos ? Game.Adornos.ulu(adorno, color, g) : "";
+			o.push(pinta(g, "trika-cara"), l);
+			// la bufanda pasa por detrás del ala con la que se tapa el pico
+			if (g === "duda" && /ulu_bufanda/.test(l)) o.push("<clipPath id=\"" + id + "a\"><path d=\"" + G.ALA_DUDA[color] + "\"/></clipPath><g clip-path=\"url(#" + id + "a)\">" + pinta(g, "trika-ala") + "</g>");
+		}
 		else o.push("<g transform=\"" + (g === "duda" ? "rotate(-9 50 90)" : "translate(0 -4)") + "\">" + pinta("habla", "trika-cara") + "</g>");
 		o.push("</g>");
 		if (g === "duda") o.push("<text x=\"90\" y=\"20\" font-size=\"24\" font-weight=\"700\" fill=\"" + metal + "\" stroke=\"#10131f\" stroke-width=\"0.8\" font-family=\"Georgia, serif\" text-anchor=\"middle\">?</text>");

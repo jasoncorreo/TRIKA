@@ -3,7 +3,7 @@
 
 === antes
 [con mentor: Moxy]
-[fondo: desierto]
+[fondo: pozo_canta]
 [música: moxy]
 En mitad de la arena hay un pozo. Dos orejas largas asoman por el borde: el resto está dentro, gritando.
 Moxy (alegre): ¡Hola!
@@ -17,7 +17,7 @@ Moxy (duda): Ella dice que juguemos. Bueno, lo dije yo primero. ¡Pero ella tamb
 [duelo: doxy]
 
 === victoria
-[fondo: desierto]
+[fondo: pozo_canta]
 [música: moxy]
 [entra: Moxy (tristeza) derecha]
 Moxy (tristeza): Perdimos. Las dos. Ella está destrozada.
@@ -26,7 +26,7 @@ Moxy (alegre): ¡Y se llama Agua! ¡Qué nombre tan bonito!
 [incluye: moxy_se_va]
 
 === derrota
-[fondo: desierto]
+[fondo: pozo_canta]
 [música: moxy]
 [entra: Moxy (alegre) derecha]
 Moxy (alegre): ¡Ganamos!
@@ -37,7 +37,7 @@ Moxy (sorpresa): ¡También hay otro Matamoscas!
 [incluye: moxy_palomitas]
 
 === repetir
-[fondo: desierto]
+[fondo: pozo_canta]
 [música: moxy]
 [varía]
 Te asomas al pozo. Está hondo y fresco. Alguien bajó un queso atado a un hilo de lana.

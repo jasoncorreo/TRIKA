@@ -48,6 +48,12 @@ Game.Medallas = {
 		});
 		return l;
 	},
+	/** Sonido para anunciarlas: uno solo, el del metal más alto, y una sola vez por medalla (marca las que ya sonaron). "" si no hay ninguna por sonar. */
+	sonido: function(l) {
+		var n = 0;
+		(l || []).forEach(function(m) { if (!m.oida) n = Math.max(n, Game.Medallas.METAL.indexOf(m.metal)); m.oida = 1; });
+		return n > 0 ? "MEDALLA_" + Game.Medallas.METAL[n].toUpperCase() : "";
+	},
 	/** Frases para anunciarlas: una por medalla y, si llegan muchas juntas, una sola. */
 	frases: function(l) {
 		if (!l || !l.length) return [];

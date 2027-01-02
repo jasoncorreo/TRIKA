@@ -3,7 +3,7 @@
 [título: Asientos para Ferrum]
 
 === antes
-[fondo: costa]
+[fondo: anden_penny]
 [música: umbra]
 [incluye: grupo_alcanza]
 [incluye: maren_alcanza]
@@ -33,7 +33,7 @@ Ulu (habla): Un bolsillo vacío pesa poco. Es lo único bueno que tiene.
 [fin]
 
 === repetir
-[fondo: costa]
+[fondo: anden_penny]
 [música: umbra]
 [entra: Penny (alegre) derecha]
 [si: alcanza rayo]

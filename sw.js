@@ -9,8 +9,8 @@
  */
 
 // <generado por tools/pwa.js (npm run pwa): no editar a mano>
-var VERSION = "010127.2319";
-var HUELLA_MEDIOS = "df2680bb1c2c";
+var VERSION = "010127.2359";
+var HUELLA_MEDIOS = "8ff6af1e99f9";
 var PRECACHE = [
 	"basico/basico.css",
 	"basico/datos/ajustes.js",
@@ -47,6 +47,7 @@ var PRECACHE = [
 	"img/aventura/acabados/aca_gemas_4.webp",
 	"img/aventura/acabados/aca_oro.webp",
 	"img/aventura/acabados/aca_plata.webp",
+	"img/aventura/cajas/caj_cordel.webp",
 	"img/aventura/dorso.webp",
 	"img/aventura/mentores/ulu.webp",
 	"img/board-mat.jpg",

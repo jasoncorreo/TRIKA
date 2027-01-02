@@ -4,6 +4,7 @@ Cada compilación queda aquí (la más nueva arriba). Se hace con `npm run compi
 
 | Versión | Fecha y hora (Costa Rica) | Qué cambió | Pruebas |
 |---|---|---|---|
+| 010127.2359 | 2027-01-01 23:59 | Arte y sonido que faltaban: cara de derrota para todos los rivales de la Copa; fondos propios para la cala, el pozo, el desván, el templo, los Nexos del Norte y del Este, la estación y la sala de los Premios; billetes, mapas, llaves, libros y trastos pintados; la lechuza conserva su accesorio al celebrar y al dudar; sonidos de medallas, compras, carta rota, costura y murales; once pistas nuevas en la Historia; cinco Mentores pintados, a la espera de su escena; Banco de pruebas al día | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 010127.2319 | 2027-01-01 23:19 | Banco de pruebas: pestaña «Lo nuevo» para revisar lo último, galerías de fundas, tableros, cajas, medallas y la lechuza, y los encuentros ya caben todos seguidos en el mapa; Moxy, con su cara de duda nueva | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 010127.2309 | 2027-01-01 23:09 | En la Copa se ve la cara del rival al acabar cada duelo; Felix, con dos caras nuevas llenas de energía; Moxy, en pánico cómico | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 010127.2251 | 2027-01-01 22:51 | Ivo despide a Zenit con el halcón en la mano y vuelve con su pluma; la mano de Celia, corregida; dos caras nuevas de Sparky | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |

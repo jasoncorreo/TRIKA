@@ -47,6 +47,7 @@ html { height: 100%; overflow: hidden; }
 .con-fondos #mazos { background: linear-gradient(rgba(6, 6, 11, 0.62), rgba(6, 6, 11, 0.62)), #0b0c14 url("img/fondos/biblioteca.jpg") center / cover no-repeat; }
 /* la subasta deja entrever la mesa (z-index -1: encima de su velo y debajo del panel) */
 .con-fondos #auction::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgba(6, 5, 12, 0.18), rgba(6, 5, 12, 0.34)), url("img/fondos/subasta.jpg") center / cover no-repeat; }
+.con-fondos #premios { background: linear-gradient(rgba(8, 7, 10, 0.72), rgba(8, 7, 10, 0.84)), #0d0b0e url("img/fondos/premios.jpg") center / cover no-repeat; }
 .con-fondos #album { background: linear-gradient(rgba(10, 8, 8, 0.8), rgba(10, 8, 8, 0.86)), #0d0b0e url("img/fondos/album.jpg") center / cover no-repeat; }
 @media (prefers-reduced-motion: reduce) { #ambiente .am-capa, #ambiente .am-velo { transition: none; } }
 
@@ -1647,7 +1648,9 @@ input, textarea { -webkit-touch-callout: default; -webkit-user-select: text; use
 #tienda .ti-pieza p { flex: 1; margin: 0; }
 #tienda .ti-objeto { border-color: #d4b05a; background: rgba(212, 176, 90, .18); }
 #tienda .ti-objeto svg { flex: none; width: 56px; height: 56px; margin-right: 12px; }
+#tienda .ti-objeto img.objeto { flex: none; width: 68px; height: 68px; margin-right: 12px; object-fit: contain; }
 .av-diario .av-objetos .si b:after { content: " ✓"; color: #9fcfa6; }
+#fin-partida img.objeto { display: block; width: 72px; height: 72px; margin: 4px auto; }
 #fin-partida .fin-pieza img { display: block; width: 96px; height: 96px; margin: 4px auto; object-fit: contain; }
 @media (max-width: 480px) {
 	.av-codice .cx-piezas { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
@@ -1738,6 +1741,7 @@ input, textarea { -webkit-touch-callout: default; -webkit-user-select: text; use
 .av-diario .mo-lista li { display: flex; align-items: center; gap: 12px; margin: 0; padding: 8px 12px; border: 1px solid #4a4636; border-radius: 8px; background: rgba(255, 255, 255, 0.03); }
 .av-diario .mo-lista li.toca { border-color: #ffd766; }
 .mo-lista svg, .mo-billete svg { flex: none; width: 48px; height: 48px; }
+.mo-lista img.objeto, .mo-billete img.objeto { flex: none; width: 60px; height: 60px; object-fit: contain; }
 /* cartas rotas y Tabitha (js/juego/costura.js): las dos mitades, por la misma línea que Game.Costura.LINEA */
 .rota-mitades { position: relative; display: block; flex: none; width: 56px; height: 56px; margin-right: 12px; }
 .rota-mitades i { position: absolute; top: 4%; left: 4%; width: 92%; height: 92%; clip-path: polygon(0 0, 30% 0, 45% 30%, 40% 52%, 57% 70%, 70% 100%, 0 100%); transform: translate(-5%, 2%) rotate(-5deg); }
@@ -1775,8 +1779,8 @@ input, textarea { -webkit-touch-callout: default; -webkit-user-select: text; use
 .mo-destinos { display: flex; flex-wrap: wrap; gap: 8px; }
 .av-viaje { position: absolute; inset: 0; z-index: 6; overflow: hidden; background: rgba(8, 9, 15, 0.45); animation: moVelo 1.5s ease-in-out both; }
 .av-viaje i { position: absolute; left: -22%; top: 42%; width: 18%; animation: moCruza 1.5s cubic-bezier(.45, .05, .55, .95) both; }
-.av-viaje i svg { display: block; width: 100%; height: auto; animation: moMece 0.75s ease-in-out infinite alternate; }
-.av-viaje.tren i, .av-viaje.carruaje i { top: 62%; } .av-viaje.tren i svg { animation-duration: 0.18s; } .av-viaje.carruaje i svg { animation-duration: 0.3s; } .av-viaje.volador i { top: 20%; }
+.av-viaje i img { display: block; width: 100%; height: auto; animation: moMece 0.75s ease-in-out infinite alternate; }
+.av-viaje.tren i, .av-viaje.carruaje i { top: 62%; } .av-viaje.tren i img { animation-duration: 0.18s; } .av-viaje.carruaje i img { animation-duration: 0.3s; } .av-viaje.volador i { top: 20%; }
 @keyframes moVelo { 0%, 100% { opacity: 0; } 18%, 82% { opacity: 1; } }
 @keyframes moCruza { to { left: 104%; } }
 @keyframes moMece { from { transform: translateY(-3%) rotate(-2deg); } to { transform: translateY(3%) rotate(2deg); } }

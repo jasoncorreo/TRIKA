@@ -119,19 +119,25 @@ Game.BancoUI = {
 				["batalla", "Fondos de las partidas", M.BATALLA.concat(M.OTROS).map(function(k) { return [M.archivo(k), k.charAt(0).toUpperCase() + k.slice(1)]; })],
 				["mapas", "Mapas", grafos.map(function(g) { return [g.IMAGEN, g.nombre || "El mundo"]; })],
 				["mentores", "Mentores", Game.FICHAS.mentores.reduce(function(t, x) { return t.concat(["img/aventura/mentores/" + (x.imagen || x.id) + ".webp"].concat(x.paginas.filter(function(p) { return p.imagen; }).map(function(p) { return "img/aventura/mentores/" + p.imagen + ".webp"; })).map(function(u) { return [u, x.nombre || x.alias]; })); }, []).concat(Object.keys(Game.NovelaUI.MENTORES).reduce(function(t, q) { var V = Game.NovelaUI.MENTOR_DIBUJOS[q] || {}, f = Game.FICHAS.mentores.filter(function(x) { return x.id === q; })[0]; return t.concat([Game.NovelaUI.MENTORES[q]].concat(Object.keys(V).map(function(k) { return V[k]; })).map(function(a) { return ["img/aventura/mentores/" + a + ".webp", f ? f.nombre || f.alias : q]; })); }, []))],
+				["mentores_sin", "Mentores que la historia aún no enseña", Object.keys(Game.NovelaUI.MENTORES_SIN_ESCENA).map(function(k) { return ["img/aventura/mentores/" + k + ".webp", Game.NovelaUI.MENTORES_SIN_ESCENA[k]]; })],
 				["retratos", "Retratos de una sola escena", Object.keys(Game.PERSONAJES_ARTE).reduce(function(t, q) { var V = Game.PERSONAJES_ARTE[q].v || {}; Object.keys(V).forEach(function(k) { V[k].forEach(function(e) { t.push([Game.personajeArte(q, e, k), Game.NPCS[q].nombre]); }); }); return t; }, [])],
 				["guia", Game.GUIDE_NAME, ["azul", "violeta"].reduce(function(t, c) { var a = Game.Trika.ARTE[c]; return t.concat(Object.keys(a).map(function(g) { return [a[g][0], (c === "azul" ? "Clara" : "Violeta") + ", " + g]; })); }, [])],
 				["cosmeticos", "Fundas, tableros, álbumes, cajas y muebles", [["img/card-back.png", "Dorso oficial"]].concat(Game.BAZAR.adornos.filter(function(a) { return Game.Adornos.archivo(a.id); }).map(function(a) { return [Game.Adornos.archivo(a.id), a.nombre]; }), [["img/aventura/cajas/" + Game.Adornos.CAJA + ".webp", "Caja de cartón y cordel"]])],
 				["acabados", "Acabados del Álbum", Object.keys(Game.Adornos.ACABADOS).reduce(function(t, id) { return t.concat(Game.Adornos.esquineras(id).map(function(u) { return [u, Game.Adornos.buscar(id).nombre]; })); }, [])],
+				["objetos", "Objetos", Game.MochilaUI.OBJETOS.map(function(k) { return [Game.MochilaUI.rutaObjeto(k), Game.Banco.nombreObjeto(k)]; })],
 				["medallas", "Medallas", [1, 2, 3].map(function(n) { return [Game.Medallas.imagen(n), ["Bronce", "Plata", "Oro"][n - 1]]; })],
-				["menus", "Fondos de los menús", [["titulo", "Menú principal"], ["biblioteca", "Mazos"], ["album", "Álbum"], ["estudio", "Aprende TRIKA"], ["subasta", "Subasta"]].map(function(x) { return ["img/fondos/" + x[0] + ".jpg", x[1]]; })],
+				["menus", "Fondos de los menús", [["titulo", "Menú principal"], ["biblioteca", "Mazos"], ["album", "Álbum"], ["premios", "Premios"], ["estudio", "Aprende TRIKA"], ["subasta", "Subasta"]].map(function(x) { return ["img/fondos/" + x[0] + ".jpg", x[1]]; })],
 				["figuras", "Apariciones", Object.keys(Game.FIGURAS).map(function(k) { return [Game.FIGURAS[k][1], Game.FIGURAS[k][0]]; })],
 				["codice", "Piezas del Códice", Game.CODICE.map(function(p) { return [Game.CodiceUI.imagen(p), p.nombre]; })]
 			];
 			return U.sec("Imágenes", l.map(function(x) {
 				x[2] = x[2].filter(function(y) { return y[0] && !ya[y[0]] && (ya[y[0]] = 1); });
 				return U.lista("a:" + x[0], x[1], x[2].length, function() { return U.galeria(x[2]); });
-			}).join("") + U.lista("a:adornos", "Adornos dibujados", Game.BAZAR.adornos.length, function() {
+			}).join("") + U.lista("a:accesorios", "Accesorios de " + Game.GUIDE_NAME, Game.BAZAR.adornos.filter(function(a) { return a.tipo === "ulu"; }).length, function() {
+				return '<div class="bp-galeria">' + Game.BAZAR.adornos.filter(function(a) { return a.tipo === "ulu"; }).map(function(a) {
+					return [["habla", ""], ["celebra", ""], ["duda", ""], ["celebra", "cerrada"], ["duda", "cerrada"]].map(function(g) { return '<figure class="bp-adorno"><span class="mo-ulu" aria-hidden="true">' + Game.Trika.svg(g[0], g[1], a.id) + "</span><figcaption>" + Game.Tutorial.esc(a.nombre) + "</figcaption></figure>"; }).join("");
+				}).join("") + "</div>";
+			}) + U.lista("a:adornos", "Adornos dibujados", Game.BAZAR.adornos.length, function() {
 				return '<div class="bp-galeria">' + Game.BAZAR.adornos.map(function(a) { return '<figure class="bp-adorno">' + Game.MochilaUI.muestra(a) + "<figcaption>" + Game.Tutorial.esc(a.nombre) + "</figcaption></figure>"; }).join("") + "</div>";
 			}), "Toca una para verla en grande. Los retratos y sus expresiones están en Personajes.") +
 				U.sec("Cartas", U.fila([U.b("muestra", "", "Álbum de muestra", {nota: "Todas las cartas, con sus estados y cómo se revelan"})]));

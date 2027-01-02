@@ -170,6 +170,13 @@ Game.FONDOS = {
 	"final_mano_cerrada": ["El reloj perfecto","#4a3a78","#7a7a90","#15131f","img/aventura/fondos/final_mano_cerrada.webp"],
 	"nexo": ["Santuario del Nexo","#5a6a86","#a89a78","#1c1a18","img/aventura/fondos/nexo.webp"],
 	"costa": ["La costa de Maren","#2c5a7a","#6a7a6a","#0f1a22","img/aventura/fondos/costa.webp"],
+	"cala": ["Una cala sin nombre","#7f93b8","#b98a52","#1b1a24","img/aventura/fondos/cala.webp"],
+	"pozo_canta": ["El pozo que canta","#4a2f6a","#a8613c","#2a1830","img/aventura/fondos/pozo_canta.webp","4%"],
+	"desvan": ["El desván de los relojes","#2a3540","#5a3a28","#14100e","img/aventura/fondos/desvan.webp"],
+	"ruina_templo": ["El templo dormido","#4a3a5e","#4f4a3a","#1f1a22","img/aventura/fondos/ruina_templo.webp"],
+	"nexo_norte": ["Nexo del Norte","#1f2a5c","#6f7ea8","#10142a","img/aventura/fondos/nexo_norte.webp"],
+	"nexo_este": ["Nexo del Este","#8a3a3c","#8a7460","#15171f","img/aventura/fondos/nexo_este.webp"],
+	"anden_penny": ["La estación de Umbra","#4f9ad8","#8a6a48","#1a1210","img/aventura/fondos/anden_penny.webp"],
 	"islas_cielo": ["Islas del cielo","#6a9ac0","#8aa07a","#22303c","img/aventura/fondos/islas_cielo.webp"],
 	"isla_niebla": ["Isla sin nombre","#6a7080","#4a4f58","#16181d","img/aventura/fondos/isla_niebla.webp"],
 	"glaciar": ["El glaciar de Vesna","#8ab0c8","#c8dce6","#2a3a48","img/aventura/fondos/glaciar.webp"],
@@ -191,7 +198,7 @@ Game.FIGURAS = {
 	"grulla_negra": ["Grulla negra","img/aventura/figuras/grulla_negra.webp",0.92]
 };
 Game.MUSICA_LUGARES = {
-	"moxy": ["escena21","escena22"],
+	"moxy": ["escena21","escena22","escena30","escena31","escena32","escena33","escena34","escena35","escena36"],
 	"mapa": ["calma1","calma4","menu3"],
 	"molen": ["menu1","menu4"],
 	"umbra": ["calma2","calma5","escena1","escena2","escena3","escena4","escena5"],
@@ -209,7 +216,7 @@ Game.MUSICA_LUGARES = {
 	"hielo": ["calma6","calma3"],
 	"fuego": ["bgm11","bgm9"],
 	"veneno": ["calma7","bgm14"],
-	"liebre": ["escena11","escena12","escena13","escena6"],
+	"liebre": ["escena11","escena12","escena13","escena6","escena26","escena27","escena28","escena29"],
 	"liebre_cara": ["escena11"],
 	"capucha": ["escena14","escena15","escena16","escena17"],
 	"gemelas": ["escena18","escena19","escena20"],

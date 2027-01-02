@@ -2,7 +2,7 @@
 [título: El guardián que se iba]
 
 === antes
-[fondo: nexo]
+[fondo: nexo_este]
 [música: santuarios]
 La lava enrojece un lado del cielo. Las losas siguen frescas.
 [entra: Oren (neutral) derecha]
@@ -45,7 +45,7 @@ Oren: Antes de pensar en caminos, se barre la casa.
 [duelo: oren]
 
 === victoria
-[fondo: nexo]
+[fondo: nexo_este]
 [música: santuarios]
 [entra: Oren (neutral) derecha]
 Oren: Pasa. Este santuario ya no necesita que te anuncie.
@@ -65,14 +65,14 @@ Ulu (duda): Oren, ¿y si quien te falta no quiere volver?
 Oren (tristeza): Entonces quiero oírlo de su boca.
 
 === derrota
-[fondo: nexo]
+[fondo: nexo_este]
 [música: santuarios]
 [entra: Oren (neutral) derecha]
 Oren: Hoy gana la casa. El hatillo puede esperar.
 Ulu (habla): No ataques solo. Antes de colocar, mira qué lado dejas al aire.
 
 === repetir
-[fondo: nexo]
+[fondo: nexo_este]
 [música: santuarios]
 [entra: Oren (neutral) derecha]
 [varía]

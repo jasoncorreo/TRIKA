@@ -3,7 +3,7 @@
 
 === antes
 [con mentor: Moxy]
-[fondo: galeria_horas]
+[fondo: desvan]
 [música: moxy]
 Subes por una escalera que no está en el plano. En el desván suenan cien relojes, cada uno a su hora.
 [entra: Moxy (duda) derecha]
@@ -17,7 +17,7 @@ Moxy (alegre): ¡Eso lo decidirán las cartas!
 [duelo: doxy]
 
 === victoria
-[fondo: galeria_horas]
+[fondo: desvan]
 [música: moxy]
 [entra: Moxy (alegre) derecha]
 Moxy (alegre): Bueno, no eres Tictac. Tictac juega muchísimo peor.
@@ -27,7 +27,7 @@ Los cien relojes dan la hora. Cada uno, la suya. Suena a aplauso.
 [incluye: moxy_se_va]
 
 === derrota
-[fondo: galeria_horas]
+[fondo: desvan]
 [música: moxy]
 [entra: Moxy (alegre) derecha]
 Moxy (alegre): ¡Gané! ¡Ya no me debes nada, Tictac! ¡Quedamos en paz!
@@ -36,7 +36,7 @@ Moxy (duda): Dale recuerdos, entonces.
 [incluye: moxy_palomitas]
 
 === repetir
-[fondo: galeria_horas]
+[fondo: desvan]
 [música: moxy]
 [varía]
 Los relojes siguen a lo suyo. En la pared alguien dibujó a Tictac. Es un pato.
