@@ -4,6 +4,7 @@ Cada compilación queda aquí (la más nueva arriba). Se hace con `npm run compi
 
 | Versión | Fecha y hora (Costa Rica) | Qué cambió | Pruebas |
 |---|---|---|---|
+| 010127.1920 | 2027-01-01 19:20 | Nueva cara del hombre de la capucha, en el capítulo 11: ojos oscuros y lágrimas violetas, con sus tres expresiones | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 010127.1907 | 2027-01-01 19:07 | Nueve cosméticos pintados más: álbumes de bitácora y violeta, tableros de cobre, musgo, mercado, templo y mapa viejo, vitrina de medianoche y medallero de ónix; y «Borrar progreso» deja abierto solo el primer nivel contra la CPU, también si el Banco de pruebas los había abierto todos | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 010127.1854 | 2027-01-01 18:54 | Historia: medallas de bronce, plata y oro que se ganan jugando (Premios → Medallas), vitrina de trofeos y medallero que se compran, y primeros cosméticos pintados: Álbum del roble, tablero de luna, vitrina de nogal y medallero de terciopelo; los tableros cuestan más que los demás adornos | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
 | 010127.1841 | 2027-01-01 18:41 | Maren, supersticiosa y mal hablada (con las palabras tapadas), y nuevos momentos entre ella e Ivo en la Historia, desde que se conocen en la costa | reglas 345 · IA 48 · sonidos 18 · creador 11 · humo 3 partidas, 0 anomalías |
